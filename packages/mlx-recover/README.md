@@ -42,8 +42,34 @@ adapter they produce can be gated and packaged here. Every stage is a thin layer
 | `teacher_dump` | Runs the float teacher once and stores top-k logits per batch on disk (same layout as `mlx_lm.dwq --target-dir`), so teacher and student never share memory. |
 | `recover_dwq` | `mlx-lm` DWQ: tunes quantization scales and biases against the teacher dump. |
 | `recover_lora` | Trains LoRA only on layers at or below `max_bits`, against the teacher dump. Never fused: the base stays byte-identical and the adapter loads with stock `mlx_lm.load(model, adapter_path=...)`. |
-| `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model with `mlx_lm.server` and runs a task suite under the shared verifier contract (for example `evals/soma-eval run --smoke`). Missing a threshold stops the run. |
-| `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. |
+| `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model and runs a task suite under the shared verifier contract (see below). Missing a threshold stops the run. |
+| `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. When that gate ran the eval suite against a baseline gate that also ran it, writes a self-attested `receipts/<suite>.self.json` naming both reports' hashes. |
+
+### Gating on the coding eval suite
+
+```yaml
+- {stage: validate_gate, id: gate_base, suite: {evals: smoke}}
+# ... quantize, recover ...
+- {stage: validate_gate, id: gate_final, baseline: gate_base, suite: {evals: smoke, min_delta: 0.0, max_regression: 0.05}}
+```
+
+`evals: smoke` (or `full`) runs `evals/soma-eval run --smoke --jobs 1 --max-tokens 2048` from this
+repo (found by walking up from the working directory, or set `SOMA_EVALS=<repo>/evals`) against the
+served model; needs cargo and `pip install blake3`. `cmd:` runs any other command that writes a
+`soma.eval_report` instead. `server:` is `mlx_lm` (default, serves the adapter too), `zebra`
+(`zebra serve <model>`, binary from `ZEBRA_BIN`; the model must be a file Zebra loads, and adapters
+are not served yet) or an argv with `{model}` `{port}` `{adapter}`; `FNORDS_SERVER` overrides it.
+The gate records `suite/<metric>`, `suite_hash` and `eval_report_hash` (the report's content hash,
+the same value a receipt's `results.candidate_report` holds), so the craft's `ext.fnords.gates`
+and its receipt both point at the exact report. A failed suite command or dead server is an error,
+never a score of zero. Example: `recipes/eval-gate-qwen3-0.6b.yaml`.
+
+`tests/test_eval_gate.py` checks this on the tiny model in CI: a candidate whose weights were wiped
+is rejected and stops the run, a 4-bit candidate passes and is packaged with a receipt. The server
+there is `tests/oracle_server.py`, which answers with each task's reference solution only when the
+served weights match the base model's logits; everything after the answer (patch parsing,
+`cargo test` of the hidden tests, the report) is the real runner. No model small enough for CI can
+write these fixes, so the test proves the wiring, not a model's skill.
 
 Safety rules built in: a recovery stage that makes KL worse passes its input through unchanged
 (DWQ) or discards its adapter (LoRA); a threshold on a metric that was not measured fails; a
