@@ -1,0 +1,54 @@
+# PRIMARY MoE TARGET for a 16 GB Mac: IBM Granite 3.1 1B-A400M (24 layers, 32 experts, top-8).
+# About 2.7 GB as a bf16 teacher, under 1 GB quantized. Exercises every stage, including REAP.
+# Pruning and quantization each get their own gate. Thresholds are first guesses: run once,
+# read `fnords status -v`, then tighten.
+name: granite-1b-a400m-reap25-mixed
+base: ibm-granite/granite-3.1-1b-a400m-instruct
+workdir: runs/granite-1b-a400m-reap25-mixed
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture   # needs `pip install "mlx-recover[hf]"`; or `path: calib.jsonl`
+  num_samples: 512
+  num_valid: 32
+  max_seq_length: 513
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}          # ~0.4 GB on disk
+
+  - {stage: validate_gate, id: gate_base}
+
+  - stage: reap_prune                          # 32 -> 24 experts per layer
+    prune_ratio: 0.25
+    num_batches: 64
+
+  - {stage: validate_gate, id: gate_pruned, baseline: gate_base, on_fail: warn}   # pruning alone
+
+  - stage: quantize_mixed
+    default_bits: 4
+    group_size: 64
+    rules:
+      - {match: "*embed_tokens", bits: 8}      # tied to the output head in this model
+      - {match: "*.router.layer", bits: 8}     # routers: tiny, and errors here misroute tokens
+      - {match: "*.switch_mlp.*", bits: 3}     # the experts
+
+  - {stage: validate_gate, id: gate_pruned_quant, baseline: gate_base, on_fail: warn}
+
+  - {stage: recover_dwq, learning_rate: 1.0e-6}
+
+  - stage: recover_lora                        # 3-bit expert layers only; never fused
+    max_bits: 3
+    rank: 16
+    learning_rate: 1.0e-4
+
+  - stage: validate_gate
+    id: gate_final
+    baseline: gate_base
+    max_ppl_ratio: 1.25
+    min_top1_agreement: 0.75
+
+  - stage: package
+    name: granite-1b-a400m-reap25-recover
+    license: Apache-2.0                        # Granite 3.1 is Apache-2.0
+    domains: [general]
