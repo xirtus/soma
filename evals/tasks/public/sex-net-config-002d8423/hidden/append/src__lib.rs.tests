@@ -1,0 +1,73 @@
+#[cfg(test)]mod soma_hidden_tests {
+ use super::*;
+ fn rejected(config:Config) {assert!(!config.valid(),"{config:?}");assert_eq!(Config::from_words(config.to_words()),None);}
+
+ #[test]fn canonical_baseline_words_and_exact_roundtrip() {
+  let config=Config::CONTROLLED;assert!(config.valid());
+  assert_eq!(config.to_words(),[0x010001180a00020f,0x0a0002020a000202,0xbb80b3fcb3feb3ff,0x0a000202]);
+  assert_eq!(Config::from_words(config.to_words()),Some(config));
+ }
+ #[test]fn each_reserved_bit_and_unknown_version_is_rejected() {
+  for bit in 48..56 {let mut words=Config::CONTROLLED.to_words();words[0]|=1<<bit;assert_eq!(Config::from_words(words),None);}
+  for bit in 32..64 {let mut words=Config::CONTROLLED.to_words();words[3]|=1<<bit;assert_eq!(Config::from_words(words),None);}
+  for version in [0,2,127,255] {let mut words=Config::CONTROLLED.to_words();words[0]=(words[0]&0x00ffffffffffffff)|((version as u64)<<56);assert_eq!(Config::from_words(words),None);}
+ }
+ #[test]fn known_profile_has_exact_bounded_protocol_name() {
+  assert_eq!(Config::CONTROLLED.hostname(),Some(b"probe.sexos.test" as &[u8]));
+  assert_eq!(DNS_QUESTION,b"\x05probe\x05sexos\x04test\0\0\x01\0\x01");assert_eq!(DNS_QUESTION.len(),22);
+  for profile in [0,2,127,255] {let config=Config {profile,..Config::CONTROLLED};assert_eq!(config.hostname(),None);rejected(config);}
+ }
+ #[test]fn alternate_onlink_private_configuration_and_protocol_port_overlap() {
+  let config=Config {local:[192,168,7,9],prefix:27,gateway:[192,168,7,1],dns:[192,168,7,2],
+   dns_port:53,http:[192,168,7,3],http_port:53,listen_port:1000,..Config::CONTROLLED};
+  assert!(config.valid());assert_eq!(Config::from_words(config.to_words()),Some(config));
+  assert!(config.contains([192,168,7,30]));assert!(!config.contains([192,168,7,33]));
+ }
+ #[test]fn prefixes_are_bounded_and_contains_never_shifts_invalid_values() {
+  for prefix in [0,31,32,33,255] {let config=Config {prefix,..Config::CONTROLLED};assert!(!config.contains(config.local));rejected(config);}
+  for prefix in [1,8,24,30] {let config=Config {local:[10,0,2,1],gateway:[10,0,2,2],dns:[10,0,2,2],http:[10,0,2,2],prefix,..Config::CONTROLLED};assert!(config.valid());assert_eq!(Config::from_words(config.to_words()),Some(config));}
+ }
+ #[test]fn unusable_local_ipv4_ranges_and_subnet_hosts_are_rejected() {
+  for local in [[0,0,0,0],[0,12,2,1],[127,0,0,1],[224,0,0,1],[239,255,2,1],[240,0,2,1],[255,255,255,255],[10,0,2,0],[10,0,2,255]] {rejected(Config {local,..Config::CONTROLLED});}
+ }
+ #[test]fn gateway_requires_onlink_host_and_endpoints_reject_local_reserved_and_broadcast() {
+  for address in [[0,0,0,1],[127,0,0,1],[224,0,0,1],[240,0,0,1],[10,0,2,0],[10,0,2,255]] {
+   assert!(!Config::CONTROLLED.contains(address));
+   rejected(Config {gateway:address,..Config::CONTROLLED});rejected(Config {dns:address,..Config::CONTROLLED});rejected(Config {http:address,..Config::CONTROLLED});
+  }
+  rejected(Config {gateway:[10,0,3,2],..Config::CONTROLLED});
+  rejected(Config {gateway:Config::CONTROLLED.local,..Config::CONTROLLED});
+  rejected(Config {dns:Config::CONTROLLED.local,..Config::CONTROLLED});
+  rejected(Config {http:Config::CONTROLLED.local,..Config::CONTROLLED});
+ }
+ #[test]fn offlink_configured_endpoints_keep_one_onlink_gateway_and_canonical_words() {
+  let config=Config {dns:[198,51,100,53],http:[203,0,113,9],..Config::CONTROLLED};
+  assert!(config.valid());assert!(!config.contains(config.dns));assert!(!config.contains(config.http));
+  assert!(config.contains(config.gateway));assert_eq!(Config::from_words(config.to_words()),Some(config));
+ }
+ #[test]fn subnet_edges_use_configured_prefix_not_a_fixed_slash24() {
+  let config=Config {local:[172,16,1,9],prefix:23,gateway:[172,16,0,1],dns:[172,16,1,254],http:[172,16,0,255],..Config::CONTROLLED};
+  assert!(config.valid());assert!(config.contains([172,16,0,255]));assert!(config.contains([172,16,1,0]));
+  assert!(!config.contains([172,16,0,0]));assert!(!config.contains([172,16,1,255]));assert!(!config.contains([172,16,2,1]));
+ }
+ #[test]fn zero_ports_and_listener_overlap_are_rejected() {
+  rejected(Config {dns_port:0,..Config::CONTROLLED});rejected(Config {http_port:0,..Config::CONTROLLED});rejected(Config {listen_port:0,..Config::CONTROLLED});
+  for listen_port in [48000,48001,u16::MAX] {rejected(Config {listen_port,..Config::CONTROLLED});}
+  let config=Config {listen_port:47999,dns_port:u16::MAX,http_port:u16::MAX,..Config::CONTROLLED};assert!(config.valid());
+ }
+ #[test]fn source_port_ticket_namespace_is_finite_and_never_wraps() {
+  for source_base in [0,1,47999,48001,u16::MAX] {rejected(Config {source_base,..Config::CONTROLLED});}
+  let config=Config::CONTROLLED;
+  assert_eq!(config.source_base.checked_add(1),Some(48001));assert_eq!(config.source_base.checked_add(MAX_TICKET as u16),Some(u16::MAX));assert_eq!(config.source_base.checked_add((MAX_TICKET+1)as u16),None);
+ }
+}
+
+#[cfg(test)]mod soma_hidden_tests_1{
+ use super::*;
+ #[test]fn canonical_name_question_and_http_host_share_one_profile(){
+  assert_eq!(&DNS_QUESTION[..DNS_NAME.len()],DNS_NAME);assert_eq!(&DNS_QUESTION[DNS_NAME.len()..],&[0,1,0,1]);
+  let mut at=0;let mut out=[0u8;63];let mut len=0;
+  while DNS_NAME[at]!=0{let n=DNS_NAME[at]as usize;at+=1;assert!(n>0&&n<=63&&at+n<DNS_NAME.len());if len>0{out[len]=b'.';len+=1;}out[len..len+n].copy_from_slice(&DNS_NAME[at..at+n]);len+=n;at+=n;}
+  assert_eq!(at+1,DNS_NAME.len());assert_eq!(&out[..len],HOST_NAME);assert_eq!(Config::CONTROLLED.hostname(),Some(HOST_NAME));
+ }
+}

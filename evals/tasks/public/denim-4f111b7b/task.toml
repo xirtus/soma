@@ -1,0 +1,31 @@
+schema = "soma.eval.task/v0.1"
+id = "denim-4f111b7b"
+kind = "bugfix"
+title = "LZ4 page compressor emits blocks that strict decoders reject"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "soma_hidden_tests::damaged_blocks_are_refused",
+  "soma_hidden_tests::last_match_keeps_lz4_end_rules",
+  "soma_hidden_tests::mixed_pages_round_trip",
+  "soma_hidden_tests::random_does_not_break",
+  "soma_hidden_tests::text_shrinks",
+  "soma_hidden_tests::zero_and_fill",
+]
+
+[verify.append]
+"src/lib.rs" = "append/src__lib.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "4f111b7b68821007fed20d65e55532f06688e048"
+parent = "38e5f4f18c602336b2ee072642f1461a44acb6e4"
+crate = "crates/denim"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "test_failed"

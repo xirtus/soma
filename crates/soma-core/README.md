@@ -24,9 +24,28 @@ a TOML reader. They are tested against the reference BLAKE3 digests and against 
 Python `soma-contract` package produces, including the example bundle in
 `packages/soma-contract/examples/demo.soma`.
 
+It also covers what a running app does with a bundle:
+
+- `epoch::history` lists every epoch (hash, parent, reason, crafts, scores, whether its
+  link to its parent holds) and which one is live; `epoch::journal` reads the flips.
+- Each `Craft` carries the receipts in its `receipts/` folder, each checked on its own
+  (base, subject, and that a gate it says passed does pass); a bad one is reported, not fatal.
+- `epoch::activate` and `epoch::rollback` move the live pointer: the target epoch is
+  verified in full first, then manifest.toml is replaced atomically and a journal line is
+  added, under the same `.lock` the Python harness takes. Epoch files are never changed.
+- `route::route` is a dry run of craft routing with the reason for each pick; its picks
+  carry the craft hash Zebra takes as `"crafts": [{"id": hash, "scale": 1.0}]`.
+- `experience` appends to and reads `experience/YYYY-MM-DD.jsonl`, the same records the
+  Python harness writes.
+
+Parity with the Python harness is tested both ways: `tests/data/route_cases.json` holds
+routing cases the Python router answered, and `packages/soma-harness/tests/test_parity.py`
+has the harness read a bundle soma-core rolled back and soma-core read an experience log
+the harness wrote (through `examples/soma-core-cli.rs`).
+
 Not yet: Ed25519 signatures, full JSON Schema validation (only the fields read are
-checked), writing bundles (epoch flips stay in the Python harness), craft routing, the
-experience log.
+checked), promoting a new epoch through the receipt gate (stays in the Python harness),
+handbook lookup, the verifier runner.
 
 ```
 cargo test -p soma-core --features std
