@@ -76,3 +76,7 @@ The bit rules, learning rates and gate thresholds in every recipe are first gues
 tuned values. Known limits: `reap_prune` supports Qwen3-MoE and Granite-MoE blocks
 and removes the same number of experts per layer; quantization is affine mode only; `eval_cmd` is
 not yet wired to the shared eval suite; crafts are unsigned.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
