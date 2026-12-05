@@ -10,6 +10,10 @@ pub mod package;
 pub mod reap;
 pub mod plan_bits;
 pub mod quantize_mixed;
+#[cfg(feature = "mlx")]
+pub mod recover_dwq;
+#[cfg(feature = "mlx")]
+pub mod teacher_dump;
 
 pub fn registry() -> Registry {
     let mut r = Registry::new();
@@ -18,5 +22,10 @@ pub fn registry() -> Registry {
     r.insert("reap_prune", reap::Reap::default());
     r.insert("quantize_mixed", quantize_mixed::QuantizeMixedStage);
     // plan_bits: r.insert("plan_bits", plan_bits::PlanBitsStage(<a DistillGrads backend>));
+    #[cfg(feature = "mlx")]
+    {
+        r.insert("teacher_dump", teacher_dump::TeacherDump);
+        r.insert("recover_dwq", recover_dwq::RecoverDwq);
+    }
     r
 }
