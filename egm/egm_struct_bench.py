@@ -31,6 +31,7 @@ from egm.structs import make_batch, score
 
 BUCKETS = {"16-32B (train dist)": (16, 32), "33-63B": (33, 63), "64-128B": (64, 128)}
 EP = dict(beta=0.05, steps=30, mom=0.7)
+RULE = dict(rule="ep", wcap=None)  # local learning rule for the EGM rows: ep | alm | sweep
 
 
 class TorchRunner:
@@ -61,7 +62,8 @@ class EGMRunner:
         return self.egm.n_params()
 
     def step(self, batch):
-        self.egm.train_step(batch, lr=self.lr, **EP)
+        kw = EP if RULE["rule"] == "ep" else {} if RULE["rule"] == "sweep" else {"steps": EP["steps"]}
+        self.egm.train_step(batch, lr=self.lr, rule=RULE["rule"], wcap=RULE["wcap"], **kw)
 
     def predict(self, batch):
         return self.egm.predict(batch)
@@ -74,6 +76,13 @@ class EGMRunner:
 
 
 class EGMBackpropRunner(TorchRunner):
+    def step(self, batch):
+        super().step(batch)
+        if RULE["wcap"]:  # same per-factor spectral cap as the local rules get
+            with torch.no_grad():
+                sn = torch.linalg.matrix_norm(self.model.W, 2)
+                self.model.W.mul_(torch.clamp(RULE["wcap"] / sn, max=1.0)[:, None, None])
+
     def new_rule(self):
         # fresh Adam moments, otherwise stale momentum keeps moving the
         # repr(C) factors even though their gradient is exactly zero
@@ -175,6 +184,8 @@ def main():
     ap.add_argument("--d", type=int, default=64)
     ap.add_argument("--n-eval", type=int, default=2000)
     ap.add_argument("--ep-steps", type=int, default=EP["steps"], help="settling steps per nudged phase")
+    ap.add_argument("--rule", default="ep", choices=["ep", "alm", "sweep"])
+    ap.add_argument("--wcap", type=float, default=None, help="spectral-norm cap on FIELD factor W")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--only", default=None, help="substring filter on model names")
     ap.add_argument("--out", default="results/results.json")
@@ -182,6 +193,7 @@ def main():
     if args.quick:
         args.seeds, args.steps_a, args.steps_b, args.n_eval = 1, 300, 100, 500
     EP["steps"] = args.ep_steps
+    RULE.update(rule=args.rule, wcap=args.wcap)
     torch.set_num_threads(1)
     models = [m for m in MODELS if not args.only or args.only in m]
     out = dict(config=vars(args), ep=EP, seeds={})

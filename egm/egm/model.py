@@ -271,11 +271,136 @@ class EGM:
         gm = self._dE_dtheta(batch, self._settle(batch, st0, seg, -beta, steps, eta, mom), seg)
         return {k: (gp[k] - gm[k]) / (2 * beta * B) for k in gp}
 
-    def train_step(self, batch, lr=2e-3, **ep):
+    # ---------------------------------------------------------------- PC-ALM
+    def alm_gradient(self, batch, steps=30, rho=1.0, alpha=1.0, eta=None):
+        """Augmented-Lagrangian predictive coding (PC-ALM, arXiv 2605.31022)
+        adapted to this graph.
+
+        Constraint per FIELD factor: r = h_next - (W rho(h_prev) + b) = 0.
+        The output ports carry the loss at full weight (targets clamped, no
+        nudging).  Each settling step is one local primal step on the states
+        and one local dual step  lam += alpha * r  on each factor's multiplier.
+        Weights then move along  -(lam + rho r) (x) rho(h_prev): still a product
+        of quantities on the factor's own ports.  At the KKT point this equals
+        the backprop gradient.
+        """
+        p, dt = self.p, self.dtype
+        st = self.free_phase(batch)
+        seg = self._segments(batch, st["f"])
+        eta = eta or self.step_size()
+        H = st["H"]
+        B, T1, d = H.shape
+        T = T1 - 1
+        perm, inv, sel, e = seg["perm"], seg["inv"], st["sel"], st["e"]
+        repf = xp.array(np.repeat(batch["rep"], T))[perm]
+        ty = _onehot(batch["pads"], N_PAD, dt).reshape(B * T, N_PAD)[perm]
+        tt = _onehot(batch["tail"], N_PAD, dt)
+        ta = _onehot(batch["align"], N_ALIGN, dt)
+        Vt, Va = p["Vt"][e], p["Va"][e]
+        lam = None
+        z = xp.zeros((B, 1, d), dtype=dt)
+
+        def unsort(a):
+            a = xp.concatenate([a, xp.zeros((1, a.shape[1]), dtype=dt)])
+            return a[inv].reshape(B, T, a.shape[1])
+
+        for it in range(steps + 1):
+            R = xp.tanh(H)
+            Rp = R[:, :-1].reshape(B * T, d)[perm]
+            Hn = H[:, 1:].reshape(B * T, d)[perm]
+            res, dy = [], []
+            for k, a, b in seg["segs"]:
+                r = Rp[a:b]
+                res.append(Hn[a:b] - (r @ p["W"][k].T + p["b"][k] + p["U"][repf[a:b]]))
+                dy.append(_softmax(r @ p["V"][k].T + p["c"][k] + p["Uy"][repf[a:b]]) - ty[a:b])
+            res, dy = xp.concatenate(res), xp.concatenate(dy)
+            lam = xp.zeros_like(res) if lam is None else lam + alpha * res  # dual step
+            q = rho * res + lam
+            rn = xp.tanh((sel[:, :, None] * H).sum(1))
+            d_t = _softmax((Vt @ rn[:, :, None])[:, :, 0] + p["ct"][e]) - tt
+            d_a = _softmax((Va @ rn[:, :, None])[:, :, 0] + p["ca"][e]) - ta
+            if it == steps:
+                break
+            back = xp.concatenate([q[a:b] @ p["W"][k] - dy[a:b] @ p["V"][k] for k, a, b in seg["segs"]])
+            bk_end = -((d_t[:, None, :] @ Vt)[:, 0] + (d_a[:, None, :] @ Va)[:, 0])
+            gH = (xp.concatenate([z, unsort(q)], 1)
+                  - (1 - R * R) * (xp.concatenate([unsort(back), z], 1) + sel[:, :, None] * bk_end[:, None, :]))
+            H = xp.concatenate([H[:, :1], H[:, 1:] - eta * gH[:, 1:]], 1)  # primal step, h_0 clamped
+
+        out = {k: [xp.zeros_like(v[i]) for i in range(v.shape[0])] for k, v in p.items()}
+        for k, a, b in seg["segs"]:
+            out["W"][k] = -(q[a:b].T @ Rp[a:b]) / B
+            out["b"][k] = -q[a:b].sum(0) / B
+            out["V"][k] = (dy[a:b].T @ Rp[a:b]) / B
+            out["c"][k] = dy[a:b].sum(0) / B
+        if not self.route:
+            oh = _onehot(np.array(repf), N_REPRS, dt)
+            U, Uy = -(oh.T @ q) / B, (oh.T @ dy) / B
+            out["U"] = [U[i] for i in range(N_REPRS)]
+            out["Uy"] = [Uy[i] for i in range(N_REPRS)]
+        en = np.array(e)
+        for i in np.unique(en):
+            w = xp.array((en == i).astype(dt))[:, None]
+            out["Vt"][i] = ((d_t * w).T @ rn) / B
+            out["ct"][i] = (d_t * w).sum(0) / B
+            out["Va"][i] = ((d_a * w).T @ rn) / B
+            out["ca"][i] = (d_a * w).sum(0) / B
+        return {k: xp.stack(v) for k, v in out.items()}
+
+    def sweep_gradient(self, batch):
+        """Port-order error sweep: visit STATE nodes from the END factor back to
+        the start and let each one take its local stationarity step once,
+            eps_j = rho'(h_j) * (W^T eps_{j+1} + V^T eps_y),
+        recording each factor's error as the sweep passes it.  Every step uses
+        only quantities on one node's ports, but the visiting order is global,
+        and on a DAG this is exactly backprop (tests/test_ep.py).  It is here
+        to make that equivalence explicit, not as a new learning rule."""
+        p, dt = self.p, self.dtype
+        st = self.free_phase(batch)
+        H, f, e, sel = st["H"], st["f"], st["e"], st["sel"]
+        B, T1, d = H.shape
+        T = T1 - 1
+        m = xp.array(batch["mask"].astype(dt))
+        R = xp.tanh(H)
+        ey = -(_softmax(st["Y"]) - _onehot(batch["pads"], N_PAD, dt)) * m[:, :, None]
+        et = -(_softmax(st["tail"]) - _onehot(batch["tail"], N_PAD, dt))
+        ea = -(_softmax(st["align"]) - _onehot(batch["align"], N_ALIGN, dt))
+        end = (et[:, None, :] @ p["Vt"][e])[:, 0] + (ea[:, None, :] @ p["Va"][e])[:, 0]
+        eh = [None] * T1
+        nxt = xp.zeros((B, d), dtype=dt)
+        for j in range(T, 0, -1):
+            down = sel[:, j:j + 1] * end
+            if j < T:
+                fj = xp.array(f[:, j])
+                down = down + m[:, j:j + 1] * ((nxt[:, None, :] @ p["W"][fj])[:, 0]
+                                               + (ey[:, j][:, None, :] @ p["V"][fj])[:, 0])
+            nxt = eh[j] = (1 - R[:, j] ** 2) * down
+        out = {k: xp.zeros_like(v) for k, v in p.items()}
+        g = {k: np.zeros(v.shape, dtype=dt) for k, v in p.items()}
+        Rn, EH, EY, fn = np.array(R), np.stack([np.array(x) for x in eh[1:]], 1), np.array(ey), f
+        mm = batch["mask"] > 0
+        for k in np.unique(fn[mm]):
+            w = mm & (fn == k)
+            r, a, b = Rn[:, :-1][w], EH[w], EY[w]
+            g["W"][k], g["b"][k] = -(a.T @ r) / B, -a.sum(0) / B
+            g["V"][k], g["c"][k] = -(b.T @ r) / B, -b.sum(0) / B
+        if not self.route:
+            for r_ in np.unique(batch["rep"]):
+                w = mm & (batch["rep"][:, None] == r_)
+                g["U"][r_], g["Uy"][r_] = -EH[w].sum(0) / B, -EY[w].sum(0) / B
+        rn = np.tanh((np.array(sel)[:, :, None] * np.array(H)).sum(1))
+        en, et_, ea_ = np.array(e), np.array(et), np.array(ea)
+        for i in np.unique(en):
+            w = en == i
+            g["Vt"][i], g["ct"][i] = -(et_[w].T @ rn[w]) / B, -et_[w].sum(0) / B
+            g["Va"][i], g["ca"][i] = -(ea_[w].T @ rn[w]) / B, -ea_[w].sum(0) / B
+        return {k: xp.array(v) for k, v in g.items()}
+
+    def train_step(self, batch, lr=2e-3, rule="ep", wcap=None, **ep):
         """Adam on the EP estimate.  Moments are kept per factor and only
         advance for factors that were instantiated in this batch, so an unused
         factor type really does stay bit-identical."""
-        g = self.ep_gradient(batch, **ep)
+        g = {"ep": self.ep_gradient, "alm": self.alm_gradient, "sweep": self.sweep_gradient}[rule](batch, **ep)
         b1, b2 = 0.9, 0.999
         for k in self.p:
             if self.route and k in ("U", "Uy"):
@@ -293,3 +418,8 @@ class EGM:
             self._adam[k] = (m, v)
             mh, vh = m / (1 - b1 ** t), v / (1 - b2 ** t)
             self.p[k] = self.p[k] - on * lr * mh / (xp.sqrt(vh) + 1e-8)
+        if wcap:
+            # per-factor spectral cap: keeps the settling problem well conditioned
+            W = np.array(self.p["W"])
+            sn = np.linalg.norm(W, 2, axis=(1, 2))
+            self.p["W"] = xp.array((W * np.minimum(1.0, wcap / sn)[:, None, None]).astype(self.dtype))
