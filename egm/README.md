@@ -36,7 +36,10 @@ generalises to unseen nesting depth far better than a bidirectional GRU (85%
 vs 42%) and ties it elsewhere. **Round 4 update:** a forward-only EGM run
 backwards by energy settling recovers hidden field types that pass the layout
 verifier 96-100% of the time, against 28-96% for a GRU trained directly on
-that inverse task. See Rounds 2-4 below.
+that inverse task. **Round 5 update:** on N-Queens, the first truly loopy
+graph, simple settling fails (0%) and a learned-energy version reaches only
+18% single-pass on 10x10 after 25 CPU minutes, far behind published results.
+See Rounds 2-5 below.
 
 ## What is in the box
 
@@ -48,6 +51,9 @@ egm/nested.py         nested-struct layout rules and sampler (round 3)
 egm/tree.py           tree EGM and BiGRU baseline for nested structs (round 3)
 nested_bench.py       nested-struct benchmark (round 3)
 inverse_bench.py      two-way inference by settling (round 4)
+egm/queens.py         N-Queens puzzles + loopy EGM v2 (round 5)
+egm/queens_ebm.py     loopy EGM v3, learned factor energies (round 5)
+queens_bench.py, queens_ebm_bench.py   N-Queens size-transfer benchmarks (round 5)
 egm_struct_bench.py   the benchmark (--rule ep|alm|sweep, --wcap)
 rule_delta_bench.py   new-rule adaptation: cloned factors vs low-rank deltas
 report.py             results/*.json -> the tables below
@@ -324,6 +330,59 @@ Mean over 3 seeds, 1000 structs each, all models trained on 16-32B only:
   answers questions it was never trained on when a verifier-style energy is
   clamped on its outputs. That is the "world model + constraint settling"
   role proposed for EGM inside Soma, shown here at toy scale.
+
+## Round 5: the first truly loopy graph, N-Queens (2026-12-05)
+
+Protocol from Tiny Recursive Message Passing (arXiv 2610.18649): boards with
+all but 1-3 queens removed, any valid completion that keeps the clues counts,
+train on 10x10 (solutions split by symmetry orbit), test zero-shot on larger
+boards. Graph: a CELL node per square, a LINE factor per row, column and
+diagonal, four ports per cell, no parameter depends on N. There is no sweep
+order that finishes in one pass, so this is the first round where settling
+has to do the work. **It mostly does not work yet.**
+
+| design | learning | 10x10 solved |
+|---|---|---|
+| v1: bilinear (Hopfield) cell-line energy, `egm/queens.py` history | EP and backprop | 0% |
+| v2: prediction-error line factors + learned cell sharpening (`egm/queens.py`, 377 params) | EP and backprop, 1500 steps | 0% |
+| v2 with weights set by hand (Hopfield-Tank style) | none | about 3% |
+| v3: a learned Deep Sets energy network per line type (`egm/queens_ebm.py`, 13,943 params) | backprop through descent, 4053 steps, 25 min CPU | see below |
+
+- **v1 cannot represent the task.** With weights shared along a line, a
+  bilinear coupling makes the energy a concave function of the line's summed
+  activity, so queens on a line can only attract. "At most one" is not
+  expressible.
+- **v2 can represent it but descent gets stuck.** Squared prediction error on a
+  box-constrained line state is a convex hinge on the line sum (repulsion), and
+  a learned self-coupling pushes answers to 0/1. This is a Hopfield-Tank
+  network with learned features, and like those it lands in invalid local
+  minima almost every time, whether trained by EP or by backprop.
+- **v3 learns, slowly and noisily.** One seed, one 25-minute CPU run, still
+  improving when stopped (in-training 10x10 accuracy swung between 5% and 37%):
+
+| board | single pass | best of 16 by lowest energy (no verifier) | best of 16 with verifier |
+|---|---|---|---|
+| 10x10 | 18.0 | 51.0 | 74.3 |
+| 12x12 | 12.6 | 38.7 | 63.2 |
+| 14x14 | 3.9 | 21.2 | 48.1 |
+| 16x16 | 0.0 | 0.0 | 0.0 |
+
+  For scale, the TRMP paper reports about 63% single-pass at 16x16 for a 16k
+  parameter model, and an RRN baseline at 2-26%. v3 is far behind that, and its
+  16x16 result is a total failure whose cause has not been diagnosed (settling
+  length and step size were simply scaled with N).
+- **One encouraging property:** picking the lowest-energy sample out of 16 lifts
+  10x10 from 18% to 51% with no verifier, so the learned energy is a meaningful
+  self-check.
+- **v3 is not local learning.** It is trained by backprop through unrolled
+  descent, as the published energy-based reasoners are. EP or PC-ALM on this
+  energy family is untested.
+
+**Takeaway.** The settling that was sufficient on structs (rounds 1-4) does not
+transfer to hard constraint puzzles. Here the energy function itself has to be
+a learned network, training needs many more steps, and the local learning rules
+are unproven. This is where the published methods spend millions of parameters
+and GPU days.
 
 ## What this does and does not show
 
