@@ -1,7 +1,7 @@
-# macq: name=fnords-compare-qwen3-0.6b
+# macq: name=fnords-compare-qwen3-0.6b-r2
 # macq: repo=~/Projects/soma/soma-repo
 # macq: branch=claude/project-thread-95a2lm
-# macq: results=docs/macq/fnords-compare-qwen3-0.6b
+# macq: results=docs/macq/fnords-compare-qwen3-0.6b-r2
 # macq: min_free_gib=5
 # macq: timeout_min=120
 # macq: swap_storm_gib=6
@@ -32,7 +32,11 @@ fnords() { python -m mlx_recover.cli "$@"; }
   echo
 } > "$MACQ_OUT/RESULTS.md"
 
-fnords calib "$HOME/Projects" --out "$WORK/calib.jsonl" --max-rows 1500 > "$MACQ_OUT/calib_summary.json" || exit 1
+# The teacher dump is tied to the exact calibration rows, so an existing calib file is reused:
+# finished stages are skipped and only new branches of the recipe run.
+if [ ! -s "$WORK/calib.jsonl" ]; then
+  fnords calib "$HOME/Projects" --out "$WORK/calib.jsonl" --max-rows 1500 > "$MACQ_OUT/calib_summary.json" || exit 1
+fi
 mkdir -p runs && ln -sf "$WORK/calib.jsonl" runs/calib.jsonl
 
 RECIPE=recipes/compare-qwen3-0.6b.yaml
@@ -54,7 +58,7 @@ code=$?
   echo '```'
 } >> "$MACQ_OUT/RESULTS.md"
 cp "$OUT/state.json" "$MACQ_OUT/state.json" 2>/dev/null
-for p in plan_45 plan_40; do
+for p in plan_45 plan_40 plan_45e plan_40e; do
   cp "$OUT/stages/$p/bit_plan.json" "$MACQ_OUT/$p.bit_plan.json" 2>/dev/null
 done
 exit $code
