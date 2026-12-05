@@ -29,9 +29,13 @@ export PYTHONPATH="$WORK/soma/packages/mlx-recover/src:$WORK/soma/packages/soma-
 "$PY" -c 'import tomli_w' 2>/dev/null || "$PY" -m pip -q install --target "$WORK/pylib" tomli-w
 export SOMA_EVALS="$WORK/soma/evals"
 
-# Calibration text: the one earlier runs used, else make it from local repos.
-if [ ! -s runs/calib.jsonl ]; then mkdir -p runs; "$PY" -m mlx_recover.cli calib "$HOME/Projects" --out runs/calib.jsonl; fi
-shasum -a 256 runs/calib.jsonl > "$MACQ_OUT/calib.sha256"
+# Calibration text stays outside the checkout and out of the results: reuse the file earlier runs
+# made (read only), else build one in the scratch folder. Only its hash is kept.
+mkdir -p "$WORK/runs"
+if [ -s "$ROOT/runs/calib.jsonl" ]; then cp "$ROOT/runs/calib.jsonl" "$WORK/runs/calib.jsonl"
+else "$PY" -m mlx_recover.cli calib "$HOME/Projects/soma" --out "$WORK/runs/calib.jsonl" > /dev/null; fi
+shasum -a 256 "$WORK/runs/calib.jsonl" | cut -d' ' -f1 > "$MACQ_OUT/calib.sha256"
+cd "$WORK"   # the recipe's data.path is runs/calib.jsonl, relative to here
 
 RUN="$WORK/run"
 set +e
