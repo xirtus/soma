@@ -31,7 +31,12 @@ pub struct Lora<'a> {
 }
 
 impl Lora<'_> {
-    pub const NONE: Lora<'static> = Lora { params: &[], scale: 0.0, dropout: 0.0, train: false };
+    pub const NONE: Lora<'static> = Lora {
+        params: &[],
+        scale: 0.0,
+        dropout: 0.0,
+        train: false,
+    };
 }
 
 pub struct Linear {
@@ -50,7 +55,15 @@ impl Linear {
             Some((q, s, b)) => (Some(q), Some(s), Some(b)),
             None => (None, None, None),
         };
-        Linear { path: path.to_string(), w, scales, biases, bias, quant, lora: None }
+        Linear {
+            path: path.to_string(),
+            w,
+            scales,
+            biases,
+            bias,
+            quant,
+            lora: None,
+        }
     }
 
     fn load(path: &str, ws: &mut HashMap<String, Array>, qc: &QuantConfig) -> anyhow::Result<Self> {
@@ -140,7 +153,13 @@ impl Embedding {
             Some(_) => Some(qc.spec(path)?),
             None => None,
         };
-        Ok(Embedding { path: path.to_string(), w, scales, biases, quant })
+        Ok(Embedding {
+            path: path.to_string(),
+            w,
+            scales,
+            biases,
+            quant,
+        })
     }
 
     /// `QuantizedEmbedding.__call__`: dequantize the gathered rows.
@@ -150,7 +169,11 @@ impl Embedding {
                 self.w.take_axis(ids, 0)?,
                 self.scales.as_ref().unwrap().take_axis(ids, 0)?,
                 Some(&self.biases.as_ref().unwrap().take_axis(ids, 0)?),
-                DequantizeOptions { group_size: Some(q.group_size), bits: Some(q.bits), ..Default::default() },
+                DequantizeOptions {
+                    group_size: Some(q.group_size),
+                    bits: Some(q.bits),
+                    ..Default::default()
+                },
             )?),
             None => self.w.take_axis(ids, 0),
         }
@@ -186,7 +209,10 @@ pub struct QuantConfig {
 impl QuantConfig {
     fn parse(cfg: &Value) -> anyhow::Result<Self> {
         let Some(q) = cfg.get("quantization").filter(|v| v.is_object()) else {
-            return Ok(QuantConfig { global: None, per_path: HashMap::new() });
+            return Ok(QuantConfig {
+                global: None,
+                per_path: HashMap::new(),
+            });
         };
         let spec = |v: &Value| -> Option<QuantSpec> {
             Some(QuantSpec {
@@ -210,7 +236,10 @@ impl QuantConfig {
                 }
             }
         }
-        Ok(QuantConfig { global: spec(q), per_path })
+        Ok(QuantConfig {
+            global: spec(q),
+            per_path,
+        })
     }
 
     fn spec(&self, path: &str) -> anyhow::Result<QuantSpec> {
@@ -245,8 +274,20 @@ impl Rope {
                 .ok_or_else(|| anyhow!("rope_scaling.{key} missing"))
         };
         match rope_type {
-            "default" => Ok(Rope { dims, traditional, base: Some(base), scale: 1.0, freqs: None }),
-            "linear" => Ok(Rope { dims, traditional, base: Some(base), scale: (1.0 / f("factor", None)?) as f32, freqs: None }),
+            "default" => Ok(Rope {
+                dims,
+                traditional,
+                base: Some(base),
+                scale: 1.0,
+                freqs: None,
+            }),
+            "linear" => Ok(Rope {
+                dims,
+                traditional,
+                base: Some(base),
+                scale: (1.0 / f("factor", None)?) as f32,
+                freqs: None,
+            }),
             "llama3" => {
                 let freqs = llama3_freqs(
                     dims,
@@ -257,14 +298,28 @@ impl Rope {
                     f("original_max_position_embeddings", Some(8192.0))?,
                 );
                 let freqs = Array::from_slice(&freqs, &[freqs.len() as i32]);
-                Ok(Rope { dims, traditional, base: None, scale: 1.0, freqs: Some(freqs) })
+                Ok(Rope {
+                    dims,
+                    traditional,
+                    base: None,
+                    scale: 1.0,
+                    freqs: Some(freqs),
+                })
             }
             other => bail!("rope type {other:?} is not supported (default, linear, llama3)"),
         }
     }
 
     pub fn apply(&self, x: &Array) -> Result<Array> {
-        fast::rope(x, self.dims, self.traditional, self.base, self.scale, 0, self.freqs.as_ref())
+        fast::rope(
+            x,
+            self.dims,
+            self.traditional,
+            self.base,
+            self.scale,
+            0,
+            self.freqs.as_ref(),
+        )
     }
 }
 
@@ -280,7 +335,11 @@ pub fn llama3_freqs(dims: i32, base: f64, factor: f64, low: f64, high: f64, old_
             let f = if wl > low_wl { freq * factor } else { freq };
             let medium = wl > high_wl && wl < low_wl;
             let smooth = (old_ctx / wl - low) / (high - low);
-            let out = if medium { f / ((1.0 - smooth) / factor + smooth) } else { f };
+            let out = if medium {
+                f / ((1.0 - smooth) / factor + smooth)
+            } else {
+                f
+            };
             out as f32
         })
         .collect()
@@ -315,7 +374,8 @@ impl Attention {
         let v = heads(self.v_proj.forward(x, lora)?, self.n_kv_heads, &None)?;
         let q = rope.apply(&q)?;
         let k = rope.apply(&k)?;
-        let o = fast::scaled_dot_product_attention(&q, &k, &v, self.scale, ScaledDotProductAttentionMask::Causal, None)?;
+        let o =
+            fast::scaled_dot_product_attention(&q, &k, &v, self.scale, ScaledDotProductAttentionMask::Causal, None)?;
         let o = o.transpose_axes(&[0, 2, 1, 3])?.reshape(&[b, l, -1])?;
         self.o_proj.forward(&o, lora)
     }
@@ -347,9 +407,14 @@ pub struct Block {
 
 impl Block {
     fn forward(&self, x: &Array, rope: &Rope, lora: &Lora) -> Result<Array> {
-        let r = self.self_attn.forward(&fast::rms_norm(x, Some(&self.input_layernorm), self.eps)?, rope, lora)?;
+        let r = self
+            .self_attn
+            .forward(&fast::rms_norm(x, Some(&self.input_layernorm), self.eps)?, rope, lora)?;
         let h = x.add(&r)?;
-        let r = self.mlp.forward(&fast::rms_norm(&h, Some(&self.post_attention_layernorm), self.eps)?, lora)?;
+        let r = self.mlp.forward(
+            &fast::rms_norm(&h, Some(&self.post_attention_layernorm), self.eps)?,
+            lora,
+        )?;
         h.add(&r)
     }
 }
@@ -369,14 +434,16 @@ fn take(ws: &mut HashMap<String, Array>, key: &str) -> anyhow::Result<Array> {
 }
 
 fn cfg_i(cfg: &Value, key: &str) -> anyhow::Result<i32> {
-    cfg.get(key).and_then(Value::as_i64).map(|v| v as i32).ok_or_else(|| anyhow!("config.json: missing {key}"))
+    cfg.get(key)
+        .and_then(Value::as_i64)
+        .map(|v| v as i32)
+        .ok_or_else(|| anyhow!("config.json: missing {key}"))
 }
 
 impl Model {
     pub fn load(dir: &Path) -> anyhow::Result<Self> {
-        let cfg: Value = serde_json::from_str(
-            &std::fs::read_to_string(dir.join("config.json")).context("reading config.json")?,
-        )?;
+        let cfg: Value =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("config.json")).context("reading config.json")?)?;
         let model_type = cfg.get("model_type").and_then(Value::as_str).unwrap_or("").to_string();
         let qwen3 = match model_type.as_str() {
             "llama" => false,
@@ -392,8 +459,15 @@ impl Model {
         let n_layers = cfg_i(&cfg, "num_hidden_layers")?;
         let n_heads = cfg_i(&cfg, "num_attention_heads")?;
         let n_kv_heads = cfg_i(&cfg, "num_key_value_heads").unwrap_or(n_heads);
-        let head_dim = cfg.get("head_dim").and_then(Value::as_i64).map(|v| v as i32).unwrap_or(hidden / n_heads);
-        let eps = cfg.get("rms_norm_eps").and_then(Value::as_f64).ok_or_else(|| anyhow!("missing rms_norm_eps"))? as f32;
+        let head_dim = cfg
+            .get("head_dim")
+            .and_then(Value::as_i64)
+            .map(|v| v as i32)
+            .unwrap_or(hidden / n_heads);
+        let eps = cfg
+            .get("rms_norm_eps")
+            .and_then(Value::as_f64)
+            .ok_or_else(|| anyhow!("missing rms_norm_eps"))? as f32;
         // transformers >= 5 nests these under rope_parameters (qwen3.py handles that; do the same).
         let rope_params = cfg.get("rope_parameters").filter(|v| v.is_object());
         let rope_theta = cfg
@@ -403,7 +477,10 @@ impl Model {
             .unwrap_or(10000.0);
         let rope_scaling = cfg.get("rope_scaling").filter(|v| v.is_object()).or(rope_params);
         let traditional = cfg.get("rope_traditional").and_then(Value::as_bool).unwrap_or(false);
-        let tie = cfg.get("tie_word_embeddings").and_then(Value::as_bool).unwrap_or(!qwen3);
+        let tie = cfg
+            .get("tie_word_embeddings")
+            .and_then(Value::as_bool)
+            .unwrap_or(!qwen3);
         let rope = Rope::new(head_dim, rope_theta as f32, traditional, rope_scaling)?;
         let qc = QuantConfig::parse(&cfg)?;
 
@@ -433,8 +510,16 @@ impl Model {
                 k_proj: lin("self_attn.k_proj", &mut ws)?,
                 v_proj: lin("self_attn.v_proj", &mut ws)?,
                 o_proj: lin("self_attn.o_proj", &mut ws)?,
-                q_norm: if qwen3 { Some(take(&mut ws, &format!("{p}.self_attn.q_norm.weight"))?) } else { None },
-                k_norm: if qwen3 { Some(take(&mut ws, &format!("{p}.self_attn.k_norm.weight"))?) } else { None },
+                q_norm: if qwen3 {
+                    Some(take(&mut ws, &format!("{p}.self_attn.q_norm.weight"))?)
+                } else {
+                    None
+                },
+                k_norm: if qwen3 {
+                    Some(take(&mut ws, &format!("{p}.self_attn.k_norm.weight"))?)
+                } else {
+                    None
+                },
                 n_heads,
                 n_kv_heads,
                 scale: (head_dim as f32).powf(-0.5),
@@ -460,7 +545,15 @@ impl Model {
         } else {
             Some(Linear::load("lm_head", &mut ws, &qc)?)
         };
-        Ok(Model { model_type, embed_tokens, layers, norm, lm_head, rope, eps })
+        Ok(Model {
+            model_type,
+            embed_tokens,
+            layers,
+            norm,
+            lm_head,
+            rope,
+            eps,
+        })
     }
 
     pub fn linears(&self) -> impl Iterator<Item = &Linear> {
@@ -499,8 +592,10 @@ impl Model {
 
     /// `ops.quant_map`: path -> spec for every quantized module (embedding included).
     pub fn quant_map(&self) -> BTreeMap<String, QuantSpec> {
-        let mut m: BTreeMap<String, QuantSpec> =
-            self.linears().filter_map(|l| l.quant.map(|q| (l.path.clone(), q))).collect();
+        let mut m: BTreeMap<String, QuantSpec> = self
+            .linears()
+            .filter_map(|l| l.quant.map(|q| (l.path.clone(), q)))
+            .collect();
         if let Some(q) = self.embed_tokens.quant {
             m.insert(self.embed_tokens.path.clone(), q);
         }
@@ -551,9 +646,18 @@ mod tests {
 
     fn quantized_linear(path: &str, out_d: i32, in_d: i32, bits: i32) -> Linear {
         let w = random::normal::<f32>(&[out_d, in_d], None, None, None).unwrap();
-        let opts = ops::QuantizeOptions { group_size: Some(64), bits: Some(bits), ..Default::default() };
+        let opts = ops::QuantizeOptions {
+            group_size: Some(64),
+            bits: Some(bits),
+            ..Default::default()
+        };
         let (wq, s, b) = ops::quantize(&w, opts).unwrap();
-        Linear::new(path, wq, Some((QuantSpec { bits, group_size: 64 }, s, b.unwrap())), None)
+        Linear::new(
+            path,
+            wq,
+            Some((QuantSpec { bits, group_size: 64 }, s, b.unwrap())),
+            None,
+        )
     }
 
     #[test]
@@ -569,15 +673,34 @@ mod tests {
         let a = random::uniform::<_, f32>(-0.1, 0.1, &[128, 4], None).unwrap();
         let b = ops::zeros::<f32>(&[4, 32]).unwrap();
         let params = [a.clone(), b];
-        let lora = Lora { params: &params, scale: 2.0, dropout: 0.0, train: true };
+        let lora = Lora {
+            params: &params,
+            scale: 2.0,
+            dropout: 0.0,
+            train: true,
+        };
         let y = l.forward(&x, &lora).unwrap();
         assert!(y.all_close(&base, 0.0, 0.0, None).unwrap());
 
         let b1 = ops::ones::<f32>(&[4, 32]).unwrap();
         let params = [a.clone(), b1.clone()];
-        let lora = Lora { params: &params, scale: 2.0, dropout: 0.0, train: false };
+        let lora = Lora {
+            params: &params,
+            scale: 2.0,
+            dropout: 0.0,
+            train: false,
+        };
         let y = l.forward(&x, &lora).unwrap();
-        let want = base.add(x.matmul(&a).unwrap().matmul(&b1).unwrap().multiply(Array::from_f32(2.0)).unwrap()).unwrap();
+        let want = base
+            .add(
+                x.matmul(&a)
+                    .unwrap()
+                    .matmul(&b1)
+                    .unwrap()
+                    .multiply(Array::from_f32(2.0))
+                    .unwrap(),
+            )
+            .unwrap();
         assert!(y.all_close(&want, 1e-4, 1e-4, None).unwrap());
     }
 
@@ -587,7 +710,7 @@ mod tests {
         let f = llama3_freqs(64, 500000.0, 32.0, 1.0, 4.0, 8192.0);
         assert_eq!(f.len(), 32);
         assert!((f[0] - 1.0).abs() < 1e-6); // highest frequency untouched
-        // lowest frequencies are scaled by `factor`
+                                            // lowest frequencies are scaled by `factor`
         let raw_last = 500000f64.powf(62.0 / 64.0);
         assert!(((f[31] as f64) / (raw_last * 32.0) - 1.0).abs() < 1e-5);
     }
