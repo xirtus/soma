@@ -544,3 +544,51 @@ impl Model {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn quantized_linear(path: &str, out_d: i32, in_d: i32, bits: i32) -> Linear {
+        let w = random::normal::<f32>(&[out_d, in_d], None, None, None).unwrap();
+        let opts = ops::QuantizeOptions { group_size: Some(64), bits: Some(bits), ..Default::default() };
+        let (wq, s, b) = ops::quantize(&w, opts).unwrap();
+        Linear::new(path, wq, Some((QuantSpec { bits, group_size: 64 }, s, b.unwrap())), None)
+    }
+
+    #[test]
+    fn lora_zero_init_is_identity_and_b_matters() {
+        random::seed(0).unwrap();
+        let mut l = quantized_linear("model.layers.0.mlp.down_proj", 32, 128, 3);
+        assert_eq!(l.in_dims(), 128);
+        assert_eq!(l.out_dims(), 32);
+        let x = random::normal::<f32>(&[2, 5, 128], None, None, None).unwrap();
+        let base = l.forward(&x, &Lora::NONE).unwrap();
+
+        l.lora = Some(0);
+        let a = random::uniform::<_, f32>(-0.1, 0.1, &[128, 4], None).unwrap();
+        let b = ops::zeros::<f32>(&[4, 32]).unwrap();
+        let params = [a.clone(), b];
+        let lora = Lora { params: &params, scale: 2.0, dropout: 0.0, train: true };
+        let y = l.forward(&x, &lora).unwrap();
+        assert!(y.all_close(&base, 0.0, 0.0, None).unwrap());
+
+        let b1 = ops::ones::<f32>(&[4, 32]).unwrap();
+        let params = [a.clone(), b1.clone()];
+        let lora = Lora { params: &params, scale: 2.0, dropout: 0.0, train: false };
+        let y = l.forward(&x, &lora).unwrap();
+        let want = base.add(x.matmul(&a).unwrap().matmul(&b1).unwrap().multiply(Array::from_f32(2.0)).unwrap()).unwrap();
+        assert!(y.all_close(&want, 1e-4, 1e-4, None).unwrap());
+    }
+
+    #[test]
+    fn llama3_freqs_match_reference() {
+        // Llama 3.2: theta 500000, factor 32, low 1, high 4, original 8192, head_dim 64.
+        let f = llama3_freqs(64, 500000.0, 32.0, 1.0, 4.0, 8192.0);
+        assert_eq!(f.len(), 32);
+        assert!((f[0] - 1.0).abs() < 1e-6); // highest frequency untouched
+        // lowest frequencies are scaled by `factor`
+        let raw_last = 500000f64.powf(62.0 / 64.0);
+        assert!(((f[31] as f64) / (raw_last * 32.0) - 1.0).abs() < 1e-5);
+    }
+}
