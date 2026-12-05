@@ -5,7 +5,7 @@
 use super::{calibration, data, dwq, model::{Model, Overrides}, teacher::Teacher};
 use crate::backend::Measure;
 use crate::stage::{Context, Plan};
-use anyhow::{anyhow, bail, Result};
+use anyhow::{anyhow, Result};
 use serde_json::{json, Map, Value};
 use std::path::Path;
 
@@ -13,12 +13,12 @@ pub struct MlxMeasure;
 
 impl Measure for MlxMeasure {
     fn measure(&self, ctx: &Context, _plan: &Plan, model: &Path, adapter: Option<&Path>, teacher: Option<&Value>) -> Result<Map<String, Value>> {
-        if adapter.is_some() {
-            bail!("the Rust MLX backend cannot load LoRA adapters yet (recover_lora port pending)");
-        }
         super::limit_cache();
         let dir = data::resolve_model_path(&model.to_string_lossy())?;
-        let m = Model::load(&dir)?;
+        let mut m = Model::load(&dir)?;
+        if let Some(a) = adapter {
+            m.load_adapter(a)?;
+        }
         let s = calibration(ctx, &dir)?;
         let d = &ctx.recipe.data;
         let seed = ctx.recipe.seed;
