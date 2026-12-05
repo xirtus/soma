@@ -61,6 +61,10 @@ def craft(tmp_path):
     return make_craft(tmp_path / "src")
 
 
+# What the fake server's /v1/models lists as loaded crafts; tests fill it.
+LOADED_CRAFTS: list[str] = []
+
+
 @pytest.fixture
 def llm():
     """A minimal OpenAI-compatible server that records requests and echoes the last user message."""
@@ -78,9 +82,19 @@ def llm():
             self.end_headers()
             self.wfile.write(out)
 
+        def do_GET(self):
+            # /v1/models as Zebra answers it: the craft ids the server was started with.
+            out = json.dumps({"object": "list", "data": [{"id": "m", "crafts": list(LOADED_CRAFTS)}]}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
         def log_message(self, *a):
             pass
 
+    LOADED_CRAFTS.clear()
     srv = HTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{srv.server_port}/v1", seen

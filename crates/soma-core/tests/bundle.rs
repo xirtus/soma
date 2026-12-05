@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+//! The contract's example bundle (packages/soma-contract/examples/demo.soma,
+//! written by the Python package) opens and verifies; every kind of tampering
+//! is caught.
+
+use soma_core::bundle::{open, tree_hash};
+use soma_core::host::Dir;
+use std::path::{Path, PathBuf};
+
+fn demo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/soma-contract/examples/demo.soma")
+}
+
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        let dest = to.join(e.file_name());
+        if e.file_type().unwrap().is_dir() { copy(&e.path(), &dest) } else { std::fs::copy(e.path(), dest).map(|_| ()).unwrap() }
+    }
+}
+
+/// A copy of the example bundle to break.
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new(name: &str) -> Scratch {
+        let dir = std::env::temp_dir().join(format!("soma-core-test-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        copy(&demo(), &dir);
+        Scratch(dir)
+    }
+    fn edit(&self, path: &str, from: &str, to: &str) {
+        let p = self.0.join(path);
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains(from), "{path} has no {from}");
+        std::fs::write(p, text.replacen(from, to, 1)).unwrap();
+    }
+    fn error(&self) -> String {
+        open(&Dir::new(&self.0)).err().unwrap_or_default()
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+const CRAFT: &str = "crafts/rust-nostd.craft";
+
+#[test]
+fn example_bundle_verifies() {
+    let b = open(&Dir::new(demo())).unwrap();
+    assert_eq!((b.name.as_str(), b.epoch), ("demo", 1));
+    assert_eq!(b.epoch_hash, "blake3:6ff32cace856460503f3802e3668f9de359da7820d8c876783a522bb2f8b8eb2");
+    assert_eq!(b.spine.hash, "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2");
+    assert_eq!(b.spine.quantization, "mlx-4bit");
+    assert_eq!(b.crafts.len(), 1);
+    let c = &b.crafts[0];
+    assert_eq!((c.name.as_str(), c.version.as_str(), c.kind.as_str(), c.mount.as_str()), ("rust-nostd", "0.1.0", "lora", "on_demand"));
+    assert_eq!(c.hash, "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37");
+    assert_eq!(c.dir, CRAFT);
+    assert_eq!(c.weights, ["adapters/adapters.safetensors"]);
+    assert_eq!(c.domains, ["rust"]);
+    assert_eq!(c.keywords, ["no_std", "panic_handler", "alloc"]);
+    assert_eq!(c.exclusive_group, "lang");
+}
+
+#[test]
+fn reformatting_changes_nothing() {
+    // The hash is of the parsed document, so comments, spacing and key order
+    // on disk do not matter.
+    let s = Scratch::new("reformat");
+    s.edit("epochs/epoch_0001.toml", "epoch = 1\nparent = 0\n", "# moved\nparent    =   0\nepoch = 1\n");
+    s.edit(&format!("{CRAFT}/craft.toml"), "rank = 16", "rank = 1_6 # same number");
+    assert_eq!(s.error(), "");
+}
+
+#[test]
+fn tampering_is_caught() {
+    let cases: [(&str, &dyn Fn(&Scratch), &str); 13] = [
+        ("epoch-edited", &|s| s.edit("epochs/epoch_0001.toml", "mount rust-nostd 0.1.0", "mount rust-nostd 0.1.1"), "manifest.toml says"),
+        ("parent-edited", &|s| s.edit("epochs/epoch_0000.toml", "genesis: base only", "genesis"), "parent hash does not match"),
+        ("epoch-number", &|s| s.edit("manifest.toml", "active_epoch = 1", "active_epoch = 0"), "manifest.toml says"),
+        ("craft-edited", &|s| s.edit(&format!("{CRAFT}/craft.toml"), "rank = 16", "rank = 64"), "craft hash is"),
+        ("weights-changed", &|s| std::fs::write(s.0.join(CRAFT).join("adapters/adapters.safetensors"), [7u8; 64]).unwrap(), "content does not match"),
+        ("file-missing", &|s| std::fs::remove_file(s.0.join(CRAFT).join("adapters/adapter_config.json")).unwrap(), "missing"),
+        ("file-added", &|s| std::fs::write(s.0.join(CRAFT).join("adapters/extra.json"), "{}").unwrap(), "not declared"),
+        ("code-added", &|s| std::fs::write(s.0.join(CRAFT).join("run.py"), "print(1)").unwrap(), "not declared"),
+        ("receipt-edited", &|s| s.edit(&format!("{CRAFT}/receipts/self.json"), "\"pass_rate\": 0.625", "\"pass_rate\": 0.9"), "receipt hash is"),
+        ("schema-version", &|s| s.edit("manifest.toml", "soma.manifest/0.1", "soma.manifest/9.0"), "this reader wants"),
+        ("no-epoch-file", &|s| std::fs::remove_file(s.0.join("epochs/epoch_0001.toml")).unwrap(), "epoch_0001.toml"),
+        ("datetime", &|s| s.edit("manifest.toml", "updated_at = \"2026-12-05T17:06:01Z\"", "updated_at = 2026-12-05T17:06:01Z"), "dates and times"),
+        ("bad-hash", &|s| s.edit("manifest.toml", "blake3:6ff3", "sha256:6ff3"), "not a blake3 hash"),
+    ];
+    for (name, f, want) in cases {
+        let s = Scratch::new(name);
+        f(&s);
+        let e = s.error();
+        assert!(e.contains(want), "{name}: {e:?}");
+    }
+    // Receipts and dotfiles are outside the craft's hash: adding them is fine.
+    let s = Scratch::new("receipt-added");
+    std::fs::write(s.0.join(CRAFT).join("receipts/hub.json"), "{}").unwrap();
+    std::fs::write(s.0.join(CRAFT).join(".DS_Store"), "x").unwrap();
+    assert_eq!(s.error(), "");
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinks_are_refused() {
+    let s = Scratch::new("symlink");
+    std::os::unix::fs::symlink("/etc/hosts", s.0.join(CRAFT).join("adapters/link.json")).unwrap();
+    assert!(s.error().contains("symbolic links"), "{}", s.error());
+}
+
+#[test]
+fn tree_hash_matches_python() {
+    // soma-contract hash packages/soma-contract/examples/demo.soma/crafts/rust-nostd.craft/adapters
+    let got = tree_hash(&Dir::new(demo()), "crafts/rust-nostd.craft/adapters").unwrap();
+    assert_eq!(got, "blake3:f446bcbda16f6d5dcc45e5b4c72c27a27062e63758d618f26b77794e811a9858");
+}
