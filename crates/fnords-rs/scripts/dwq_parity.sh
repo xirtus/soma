@@ -10,9 +10,9 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 COMPARE_ONLY=0; if [ "${1:-}" = "--compare-only" ]; then COMPARE_ONLY=1; shift; fi
 W=${1:-/tmp/fnords-dwq-parity}
-trap 'for f in "$W"/*.log; do [ -f "$f" ] && { echo "--- $f"; tail -n 40 "$f"; }; done' ERR
 if [ "$COMPARE_ONLY" = 0 ]; then
 rm -rf "$W"; mkdir -p "$W"
+trap 'for f in "$W"/*.log; do [ -f "$f" ] && { echo "--- $f"; tail -n 40 "$f"; }; done' ERR
 cargo build -q --release --manifest-path "$HERE/../Cargo.toml" --features mlx --example mlx_dwq
 python3 - "$W" "$ROOT" <<'PY'
 import sys, pathlib
@@ -42,6 +42,7 @@ PY
 python3 -m mlx_recover.cli run "$W/tiny.yaml" > "$W/py.log" 2>&1
 cp -r "$W/py" "$W/rs"
 "$ROOT/target/release/examples/mlx_dwq" run "$W/tiny.yaml" --workdir "$W/rs" --redo teacher_dump,gate_base,u3_dwq,gate_dwq,lora,gate_lora > "$W/rs.log" 2>&1
+trap - ERR
 fi
 python3 - "$W" <<'PY'
 import os, sys, json, mlx.core as mx
