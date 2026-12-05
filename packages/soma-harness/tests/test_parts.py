@@ -96,6 +96,49 @@ def test_model_router_roles_failover_and_adapter(llm):
         ModelRouter([dead]).chat([{"role": "user", "content": "x"}])
 
 
+def test_backend_kinds_mount_crafts_their_own_way(llm):
+    from conftest import LOADED_CRAFTS
+    from soma.models import zebra_serve_args
+
+    url, seen = llm
+    h = sc.hash_bytes(b"craft")
+    msg = [{"role": "user", "content": "x"}]
+
+    # Zebra: by hash, never by path, and only a hash the server says it holds.
+    zebra = ModelRouter([Endpoint("z", url, kind="zebra")])
+    with pytest.raises(ModelError, match="not loaded"):
+        zebra.chat(msg, adapter_path="/a/b", craft_hash=h)
+    LOADED_CRAFTS.append(h)
+    zebra.chat(msg, adapter_path="/a/b", craft_hash=h)
+    assert seen[-1]["crafts"] == [{"id": h, "scale": 1.0}] and "adapters" not in seen[-1]
+    zebra.chat(msg, adapter_path="/a/b", craft_hash=h, craft_scale=0.5)
+    assert seen[-1]["crafts"] == [{"id": h, "scale": 0.5}]
+    zebra.chat(msg)
+    assert "crafts" not in seen[-1]
+    with pytest.raises(ModelError, match="by hash"):
+        zebra.chat(msg, adapter_path="/a/b")
+
+    # mlx_lm: by path.
+    ModelRouter([Endpoint("m", url, kind="mlx_lm")]).chat(msg, adapter_path="/a/b", craft_hash=h)
+    assert seen[-1]["adapters"] == "/a/b" and "crafts" not in seen[-1]
+
+    # openai: a craft is never sent, and never silently dropped either.
+    n = len(seen)
+    with pytest.raises(ModelError, match="can mount an adapter"):
+        ModelRouter([Endpoint("o", url)]).chat(msg, adapter_path="/a/b", craft_hash=h)
+    assert len(seen) == n
+
+    # Zebra first, mlx_lm as the fallback when Zebra does not hold the craft.
+    LOADED_CRAFTS.clear()
+    ep, _ = ModelRouter([Endpoint("z", url, kind="zebra"), Endpoint("m", url, kind="mlx_lm")]).chat(msg, adapter_path="/a/b", craft_hash=h)
+    assert ep.name == "m" and seen[-1]["adapters"] == "/a/b"
+
+    with pytest.raises(ModelError, match="unknown kind"):
+        Endpoint("bad", url, kind="llama")
+    assert zebra_serve_args("/m/base.gguf", [(h, "/b/crafts/c.craft")], port=8081, extra=["--exact"]) == [
+        "zebra", "serve", "/m/base.gguf", "--host", "127.0.0.1", "--port", "8081", "--craft", f"{h}=/b/crafts/c.craft", "--exact"]
+
+
 def test_run_gate_builds_consistent_receipt():
     subject = {"kind": "craft", "name": "c", "version": "0.1.0", "hash": sc.hash_bytes(b"c")}
     v = FakeVerifier({"base": (0.5, 0.8), "cand": (0.6, 0.8), "worse": (0.6, 0.7)})
