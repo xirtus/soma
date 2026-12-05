@@ -31,8 +31,8 @@ Two finer, non-gating views:
 ## How the GGUFs were made
 
 - Qwen3-0.6B: `macq/hf_qwen3_to_gguf.py` on the Hugging Face folder (bf16 kept as BF16, norms F32).
-- Fnords output: `mlx_lm fuse --dequantize` (or `convert -d` if the LoRA gate discarded the adapter),
-  then the same converter. Zebra can't load MLX mixed-bit folders yet, so it serves the same
-  function in float weights; size and speed numbers do not carry over, only quality.
+- Fnords output: `zebra import` of the mixed-bit DWQ folder (every layer keeps its bits), served
+  with the recovery LoRA mounted for every request (`--craft fnords=ADAPTER --mount fnords`, Zebra
+  PR 30). Size and speed carry over; `zebra-*.log` has per-request tok/s.
 - Llama 3.2 3B: `zebra import` of mlx-community/Llama-3.2-3B-Instruct-4bit (4-bit kept as is).
   It runs at 0.7 tok/s on the cloud's x86 CPU (no fast A4_64 path there), so it runs on the Mac.
