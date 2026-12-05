@@ -23,13 +23,15 @@ seed: 123
 data: {{path: {w}/calib.jsonl, num_samples: 160, num_valid: 16, num_test: 16, max_seq_length: 65, batch_size: 4}}
 stages:
   - {{stage: teacher_dump, top_k: 32, dtype: float32}}
+  - {{stage: validate_gate, id: gate_base}}
   - {{stage: quantize_mixed, id: u3, input: base, default_bits: 3}}
   - {{stage: recover_dwq, id: u3_dwq, learning_rate: 3.0e-4, temperature: 1.0}}
+  - {{stage: validate_gate, id: gate_dwq, baseline: gate_base}}
 """)
 PY
 python3 -m mlx_recover.cli run "$W/tiny.yaml" > "$W/py.log" 2>&1
 cp -r "$W/py" "$W/rs"
-"$ROOT/target/release/examples/mlx_dwq" run "$W/tiny.yaml" --workdir "$W/rs" --redo teacher_dump,u3_dwq > "$W/rs.log" 2>&1
+"$ROOT/target/release/examples/mlx_dwq" run "$W/tiny.yaml" --workdir "$W/rs" --redo teacher_dump,gate_base,u3_dwq,gate_dwq > "$W/rs.log" 2>&1
 python3 - "$W" <<'PY'
 import sys, json, mlx.core as mx
 w = sys.argv[1]
@@ -46,5 +48,11 @@ print(f"fingerprint {ip['fingerprint']} matches; teacher top-k max |diff| {d:.2e
 print(f"DWQ KL  python {p['kl_before']:.4f} -> {p['kl_after']:.4f}   rust {r['kl_before']:.4f} -> {r['kl_after']:.4f}")
 assert d < 1e-4 and abs(p["kl_before"] - r["kl_before"]) < 1e-5
 assert r["improved"] and abs(p["kl_after"] - r["kl_after"]) / p["kl_after"] < 0.05
+for g in ("gate_base", "gate_dwq"):
+    mp, mr = st["py"][g]["result"]["metrics"], st["rs"][g]["result"]["metrics"]
+    print(g, {k: (round(mp[k], 5), round(mr[k], 5)) for k in ("ppl", "kl", "top1_agreement", "bits_per_weight")}, mp["eval_split"], mr["eval_split"])
+    assert mp["eval_split"] == mr["eval_split"]
+mp, mr = st["py"]["gate_base"]["result"]["metrics"], st["rs"]["gate_base"]["result"]["metrics"]
+assert abs(mp["ppl"] - mr["ppl"]) / mp["ppl"] < 1e-4 and abs(mp["kl"] - mr["kl"]) < 1e-5
 print("parity OK")
 PY
