@@ -93,17 +93,29 @@ impl FsMut for Dir {
 
     fn append(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
         let mut f = std::fs::OpenOptions::new().create(true).append(true).open(self.0.join(path)).map_err(|e| format!("{path}: {e}"))?;
-        f.lock().map_err(|e| format!("{path}: {e}"))?;
+        // Platforms without file locks (some SexOS targets) append unlocked: one
+        // short write of a whole line in append mode.
+        if let Err(e) = f.lock() {
+            if e.kind() != std::io::ErrorKind::Unsupported {
+                return Err(format!("{path}: {e}"));
+            }
+        }
         f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| format!("{path}: {e}"))
     }
 
     fn locked(&self, f: &mut dyn FnMut() -> Result<(), String>) -> Result<(), String> {
         // flock(2) on Unix, as the Python harness's fcntl.flock: the two exclude each other.
         let lock = std::fs::OpenOptions::new().create(true).append(true).open(self.0.join(".lock")).map_err(|e| format!(".lock: {e}"))?;
-        lock.lock().map_err(|e| format!(".lock: {e}"))?;
-        let out = f();
-        let _ = lock.unlock();
-        out
+        match lock.lock() {
+            Ok(()) => {
+                let out = f();
+                let _ = lock.unlock();
+                out
+            }
+            // No file locks on this platform (some SexOS targets): one writer is assumed.
+            Err(e) if e.kind() == std::io::ErrorKind::Unsupported => f(),
+            Err(e) => Err(format!(".lock: {e}")),
+        }
     }
 }
 
