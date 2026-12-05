@@ -156,3 +156,130 @@ distribution, handbook schema, live fast-weights (`plasticity/`), world-model pa
   A quantized base is a base model, not a craft.
 - **EGM** can ship a solver as a craft with `kind = "egm_solver"` and a `[runtime]`, once it earns a receipt.
 - **Soma harness** owns bundles, epochs, flips, receipts and mounting.
+
+---
+
+# v0.2 draft: lineage and scale-neutral receipts
+
+**Draft, not frozen.** Nothing below changes a v0.1 schema, and v0.1 readers ignore it. It records where
+the contract is going so that today's crafts and reports are not a dead end. Field names may change
+before 0.2 is frozen.
+
+The goal: the same formats work on a 16 GB laptop and in a datacenter, and verified crafts can flow
+upstream into new base models that everyone then builds on.
+
+## A. Lineage: crafts flow into bases, and move between bases
+
+### A1. Base families: one craft, many machine sizes
+
+In v0.1 a base is one exact set of weight files, so the 4-bit and 8-bit builds of the same model are
+different bases. v0.2 adds a family to relate them:
+
+```toml
+[base]
+model_id = "org/model-mlx-4bit"
+hash     = "blake3:…"      # these exact files, as loaded (unchanged from v0.1)
+family   = "blake3:…"      # tree hash of the upstream full-precision release this was derived from
+quantization = "mlx-4bit"
+```
+
+- A craft is still trained against one `base.hash`. It may additionally list other members of the same
+  family it claims to work on: `[[compatible]] hash = "…", quantization = "…"`.
+- **A claim of compatibility is not a receipt.** Mounting on a compatible base requires a passing
+  receipt measured on that base hash. Rule 1 becomes: mount only if the epoch's spine hash is the
+  craft's `base.hash`, or is listed under `compatible` and has its own receipt.
+- This is what lets a craft trained on a laptop's 4-bit build be verified and used on a datacenter's
+  full-precision build of the same family, and the reverse.
+
+### A2. `base.toml`: a base that absorbed crafts says so
+
+A base model built by merging, fusing or distilling crafts into a parent carries a `base.toml` next to
+its weights. It is excluded from the tree hash, like receipts are excluded from a craft hash.
+
+```toml
+schema   = "soma.base/0.2"
+model_id = "community/model-2027.01"
+hash     = "blake3:…"            # tree hash of this base's weights
+family   = "blake3:…"            # a new family if the full-precision weights changed
+method   = "merge"               # merge | fuse | distill | retrain | quantize
+recipe_hash = "blake3:…"
+
+[parent]                         # absent only for an original upstream release
+model_id = "org/model"
+hash     = "blake3:…"
+
+[[absorbed]]                     # every craft folded into the weights
+name = "rust-nostd"
+version = "0.3.1"
+hash = "blake3:…"
+receipts = ["blake3:…", "blake3:…"]   # the hub receipts that qualified it for absorption
+```
+
+- A new base is itself gated. Its receipt has `subject.kind = "base"` (already allowed in v0.1) and
+  its **baseline is the parent base with the absorbed crafts mounted**, not the bare parent. The new
+  base must hold what those crafts earned on their own suites and must not regress elsewhere.
+- Only crafts with hub-level receipts may be listed under `absorbed`.
+- Following `parent` links and `absorbed` lists gives the full history of any base: which upstream
+  release it started from and whose verified work is inside it.
+- Quantizing a base is `method = "quantize"` with a `parent` and no `absorbed`. Family is unchanged.
+
+### A3. Moving a craft to a new base
+
+Old weights deltas do not transfer by themselves. A craft on a new base is a new craft:
+
+```toml
+[provenance]
+method = "rebase"                # or "retrain"
+[provenance.rebased_from]
+craft = "blake3:…"               # the craft on the old base
+base  = "blake3:…"               # the old base hash
+```
+
+- Receipts never transfer. The rebased craft needs a fresh passing receipt on the new base.
+- A craft that was absorbed into the new base is retired there: epochs on that base do not list it.
+  The harness can detect this from `base.toml` and drop it during the base upgrade.
+- A base upgrade is one epoch flip: new spine, absorbed crafts removed, surviving crafts replaced by
+  their rebased versions, each with its receipt. If any piece fails its gate, the flip does not
+  happen and the old epoch stays live. Rollback returns to the old base and old crafts as a unit.
+
+## B. Scale-neutral receipts
+
+A score must mean the same thing whatever machine produced it. The rules:
+
+1. **Identity of a measurement.** Two eval reports are comparable when they share the comparison key
+   `(suite.hash, target.base_hash, target.crafts, target.sampling)`. Everything in `environment` is
+   information about the run and never part of the key.
+2. **No speed in `metrics`.** Metrics measure correctness only. Tokens per second, wall time and memory
+   go under `ext`. A slow machine and a fast one must be able to earn the same score.
+3. **Budgets are counted where possible, and relative where timed.** Generation limits are expressed in
+   tokens, steps or tool calls. Running model-written code needs a wall-clock limit, and hitting it is
+   the model's failure (`failure: "timeout"`): a patch that loops forever must fail its task, not void
+   the run. To keep that limit fair across machines it is defined as a multiple of the reference
+   solution's time measured on the same machine at run start, with a generous floor. Only failing to
+   reach the endpoint or to start the toolchain is an infrastructure failure.
+4. **Fixed sampling.** A suite fixes temperature, seed, max tokens and sample count, and the report
+   records them. Different sampling means a different comparison key. Tiers may fix different values,
+   for example a smaller max tokens for small-context models.
+5. **Agreement is statistical, not bit-exact.** The same weights give slightly different outputs on
+   different hardware and runtimes. A hub that reproduces a claim accepts it when the scores agree
+   within a tolerance derived from the number of tasks, not when they are equal. v0.2 will fix the
+   formula; the working rule is two standard errors of a pass rate over `suite.tasks` tasks.
+6. **Paired comparison.** Baseline and candidate run the same tasks, so the gate should compare task
+   by task. v0.2 adds an optional paired test result to `gate` so a small suite cannot pass on noise.
+   Until then, set `min_delta` above the noise for your suite size.
+7. **Tiers are separate suites.** A suite may publish nested subsets, for example smoke, standard and
+   full, each with its own `suite.hash`, a shared `suite.id` and a new `suite.tier` field. A laptop can run smoke in minutes and
+   a datacenter can run full. Receipts are only compared within the same hash; a hub decides which
+   tier it requires for which channel.
+8. **Sharding.** A shard report carries the hash of the whole suite, lists only its own tasks, and
+   says which shard it is. Reports for disjoint shards of one suite hash merge by concatenating
+   `tasks` and recomputing `metrics` from the merged rows. Metrics are never averaged across shards.
+   So a run split across many machines produces the same report as a run on one. Hidden-split shards
+   are merged by the verifier from detailed reports, and task rows are stripped only afterwards.
+
+## Still open for 0.2
+
+- The exact tolerance and paired-test definitions in B5 and B6.
+- Whether `compatible` belongs in `craft.toml` or in a separate signed statement, so compatibility can
+  be added after a craft is published without changing its hash.
+- How a hub selects and merges crafts into a base. The contract only records the result.
