@@ -74,9 +74,25 @@ from 4 to 3 bits. Measured against the 4-bit model on 3,910 held-out tokens:
 | after DWQ | 3.84 | 1.07 | 0.161 | 0.810 |
 | after LoRA | discarded: it raised KL to 0.217, so the adapter was dropped and DWQ's result stands |
 
-Whole run about 5 minutes, peak memory 12.9 GB with heavy swap during DWQ. The calibration set was
-277 chunks of this repo's own files, so treat the numbers as a working demonstration, not a
-benchmark. The LoRA settings need tuning. No recipe has yet been run from a float base.
+That run took about 5 minutes and peaked at 12.9 GB with heavy swap during DWQ.
+
+From a float base, with `recipes/smoke-qwen3-0.6b.yaml` (Qwen3-0.6B, MLPs at 3 bits, the rest at 4,
+embeddings at 8), measured against the float model on 3,916 held-out tokens:
+
+| Step | bits/weight | perplexity ratio | KL | top-1 agreement |
+|---|---|---|---|---|
+| float base | 16 | 1.00 | 0 | 1.00 |
+| mixed 3/4/8-bit | 5.10 | 1.47 | 0.583 | 0.675 |
+| after DWQ | 5.10 | 1.34 | 0.463 | 0.710 |
+| after selective LoRA (unfused, 11 MB) | 5.25 | 1.15 | 0.318 | 0.754 |
+
+Weights went from 1.50 GB to 380 MB. The emitted `.craft` passes `soma-contract verify-craft`.
+About 4.5 minutes including the download; peak memory 12.7 GB, which is more than a model this
+size should need and is not yet explained.
+
+The calibration set for both runs was 277 chunks of this repo's own files, so these are working
+demonstrations, not benchmarks. LoRA helped with scale 2 and learning rate 2e-5, and hurt with
+scale 10 and 1e-4. MoE pruning has not yet run on real weights.
 
 | Recipe | Model | Float teacher | Notes |
 |---|---|---|---|
