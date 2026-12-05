@@ -251,10 +251,7 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
     let mut receipt_names = Vec::new();
     for suite in &hub.cfg.suites {
         let cache = cache_path(hub, &base_hash, suite)?;
-        let mut baseline = match read_json(&cache) {
-            Ok(b) => Some(b),
-            Err(_) => None,
-        };
+        let mut baseline = read_json(&cache).ok();
         if baseline.is_none() {
             baseline = Some(measure(hub, &sb, &base_path, &[], suite)?);
         }
