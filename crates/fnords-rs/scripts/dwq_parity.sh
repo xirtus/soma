@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Python vs Rust parity for teacher_dump + recover_dwq on a tiny random Qwen3 (CPU is fine).
+# LoRA here starts from different random inits; the strict LoRA check is lora_parity.sh.
 # Needs: pip install -e packages/mlx-recover (with mlx, mlx-lm), and the `mlx` feature built
 # (on Linux run patch-mlx-sys-linux.sh first). Usage: scripts/dwq_parity.sh [workdir]
 set -euo pipefail
