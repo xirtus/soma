@@ -208,10 +208,11 @@ def find(prefix):
 def cmd_cancel(a):
     jid = find(a.id)
     st = load_state(jid)
-    if st["status"] == "running" and st.get("pgid"):
-        kill_group(st["pgid"])
-    st["status"] = "cancelled"
+    was = st["status"]
+    st["status"] = "cancelled"  # first, so the worker sees it before the job dies
     save_state(jid, st)
+    if was == "running" and st.get("pgid") and st.get("boot") == boot_id():
+        kill_group(st["pgid"])
     print("cancelled", jid)
 
 
@@ -268,9 +269,11 @@ class Lock:
         self.f.close()
 
 
-def wait_for_memory(min_free, on_wait=None):
+def wait_for_memory(min_free, on_wait=None, cancelled=None):
     said = 0.0
     while True:
+        if cancelled and cancelled():
+            return None
         avail, _ = mem()
         if avail >= min_free * GIB:
             return avail
@@ -280,6 +283,27 @@ def wait_for_memory(min_free, on_wait=None):
             if on_wait:
                 on_wait(avail)
         time.sleep(POLL)
+
+
+def boot_id():
+    """Changes on every boot, so a saved process group is never confused with a new one."""
+    if platform.system() == "Darwin":
+        return _run(["sysctl", "-n", "kern.boottime"]).strip()
+    try:
+        return open("/proc/sys/kernel/random/boot_id").read().strip()
+    except OSError:
+        return ""
+
+
+def group_alive(pgid):
+    try:
+        os.killpg(pgid, 0)
+        return True
+    except (ProcessLookupError, PermissionError):
+        return False
+
+
+RUNNING = {}  # pgid of the job this worker is running, for clean shutdown
 
 
 def kill_group(pgid, proc=None):
@@ -309,6 +333,7 @@ def supervise(argv, cwd, env, logpath, timeout_s, storm_bytes, on_start=None):
     with open(logpath, "ab") as lf:
         proc = subprocess.Popen(argv, cwd=cwd, env=env, stdout=lf, stderr=subprocess.STDOUT,
                                 start_new_session=True)
+        RUNNING["pgid"] = proc.pid
         if on_start:
             on_start(proc.pid)
         while True:
@@ -329,6 +354,7 @@ def supervise(argv, cwd, env, logpath, timeout_s, storm_bytes, on_start=None):
                 kill_group(proc.pid, proc)
                 rc = proc.wait()
                 break
+    RUNNING.pop("pgid", None)
     stats["rc"] = rc
     stats["seconds"] = round(time.time() - t0, 1)
     return stats
@@ -438,13 +464,22 @@ def run_job(jid):
     st = load_state(jid)
     meta = parse_job(p("queue", jid + ".sh"))
     out = p("out", jid)
-    os.makedirs(out, exist_ok=True)
+    shutil.rmtree(out, ignore_errors=True)  # every attempt starts with an empty $MACQ_OUT
+    os.makedirs(out)
+
+    def cancelled():
+        return (load_state(jid) or {}).get("status") == "cancelled"
+
     with Lock("macq job " + jid):
+        if cancelled():
+            return
         st["status"] = "waiting"
         save_state(jid, st)
-        wait_for_memory(float(meta["min_free_gib"]))
+        if wait_for_memory(float(meta["min_free_gib"]), cancelled=cancelled) is None:
+            log("%s was cancelled while waiting" % jid)
+            return
         st.update(status="running", attempts=st["attempts"] + 1, started=now(),
-                  worker=os.getpid(), reason="")
+                  worker=os.getpid(), boot=boot_id(), reason="")
         save_state(jid, st)
         log("start %s (attempt %d)" % (jid, st["attempts"]))
         env = dict(os.environ, MACQ_OUT=out, MACQ_JOB=jid, MACQ_NAME=meta["name"],
@@ -490,6 +525,10 @@ def recover():
         if not st:
             continue
         if st["status"] in ("waiting", "running"):
+            pg = st.get("pgid")
+            if st["status"] == "running" and pg and st.get("boot") == boot_id() and group_alive(pg):
+                log("%s: stopping its leftover processes (group %d)" % (jid, pg))
+                kill_group(pg)
             if st["status"] == "running" and st["attempts"] >= MAX_ATTEMPTS:
                 st.update(status="failed", reason="interrupted %d times" % st["attempts"])
             else:
@@ -507,7 +546,14 @@ def cmd_run(a):
     if other and other != os.getpid():
         raise SystemExit("a worker is already running (pid %d)" % other)
     open(p("worker.pid"), "w").write(str(os.getpid()))
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    def stop(*_):
+        # never leave a job running without the lock: take it down with the worker
+        if RUNNING.get("pgid"):
+            kill_group(RUNNING["pgid"])
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
     recover()
     while True:
         nxt = None

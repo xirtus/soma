@@ -135,3 +135,45 @@ def test_push_survives_concurrent_commit(env):
     assert state(env, jid)["status"] == "done"
     assert remote_file(env, "code.rs") == "y"
     assert remote_file(env, "docs/macq/race/r.txt") == "r"
+
+
+def test_cancel_while_waiting_never_runs(env):
+    env["env"]["MACQ_FAKE_AVAIL_GIB"] = "1"
+    marker = env["tmp"] / "ran"
+    jid = macq(env, "add", job(env, "nope", "touch %s\n" % marker)).stdout.strip()
+    w = subprocess.Popen([sys.executable, MACQ, "run", "--once"], env=env["env"])
+    time.sleep(1.5)
+    macq(env, "cancel", "nope")
+    env["env"]["MACQ_FAKE_AVAIL_GIB"] = "8"
+    w.wait(timeout=20)
+    assert state(env, jid)["status"] == "cancelled"
+    assert not marker.exists()
+
+
+def test_retry_starts_with_empty_out(env):
+    body = 'if [ -f %s ]; then echo second > "$MACQ_OUT/b.txt"; else touch %s; echo first > "$MACQ_OUT/a.txt"; fi\n' % (
+        env["tmp"] / "flag", env["tmp"] / "flag")
+    jid = macq(env, "add", job(env, "twice", body, branch="")).stdout.strip()
+    macq(env, "run", "--once")
+    macq(env, "retry", "twice")
+    macq(env, "run", "--once")
+    out = os.path.join(env["env"]["MACQ_HOME"], "out", jid)
+    assert sorted(os.listdir(out)) == ["MACQ_RUN.md", "b.txt", "macq.log"]
+
+
+def test_worker_stop_takes_job_down(env):
+    pidfile = env["tmp"] / "jobpid"
+    jid = macq(env, "add", job(env, "long", "echo $$ > %s; sleep 60\n" % pidfile)).stdout.strip()
+    w = subprocess.Popen([sys.executable, MACQ, "run"], env=env["env"])
+    for _ in range(50):
+        if pidfile.exists() and pidfile.read_text().strip():
+            break
+        time.sleep(0.2)
+    w.terminate()
+    w.wait(timeout=30)
+    pid = int(pidfile.read_text())
+    time.sleep(0.5)
+    with pytest.raises(ProcessLookupError):
+        os.kill(pid, 0)
+    # a fresh worker requeues and reruns it rather than doubling up
+    assert state(env, jid)["status"] == "running"
