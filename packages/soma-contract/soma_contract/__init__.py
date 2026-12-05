@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Reference implementation of the Soma shared contract v0.1 (see CONTRACT.md)."""
 from .core import (
     CONTRACT_VERSION,
