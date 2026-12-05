@@ -28,8 +28,15 @@ name = "local"
 base_url = "http://127.0.0.1:8080/v1"
 model = "default"
 roles = ["chat", "code"]
-adapter_param = "adapters"   # only if your server can take a LoRA path per request; otherwise omit
+kind = "zebra"               # zebra | mlx_lm | openai (default): how the server mounts a craft
 ```
+
+- `zebra` (the default backend for crafts): crafts are mounted by hash. Start the server with each craft under its
+  hash, `zebra serve BASE.gguf --craft <hash>=<craft dir>` (`soma.models.zebra_serve_args` builds the line), and the
+  harness sends `"crafts": [{"id": "<hash>", "scale": 1.0}]`. It first checks `/v1/models` that the server holds
+  that hash.
+- `mlx_lm`: `mlx_lm.server`, the cross-check. The harness sends the craft's adapter folder in `"adapters"`.
+- `openai`: any other server. Crafts are never sent to it.
 
 ## The nightly loop: `soma sleep`
 
@@ -70,7 +77,7 @@ per-request craft id, so the server must be started with the adapter).
 The harness never loads weights itself, so it runs anywhere. What needs memory is the model server you point it at.
 
 - **Pick a small base as the spine.** Crafts are pinned to one base hash and only mount on a local server that holds that base, so choose a model that fits your RAM at 4-bit with room to spare. The bundle and every craft carry over unchanged to a bigger machine only if the base stays the same; a new base means new crafts.
-- **Use cloud endpoints for heavy roles.** Any OpenAI-compatible API works. Give it its own role (for example `plan` or `teacher`) and keep the key in an environment variable. Crafts are never sent to an endpoint without `adapter_param`.
+- **Use cloud endpoints for heavy roles.** Any OpenAI-compatible API works. Give it its own role (for example `plan` or `teacher`) and keep the key in an environment variable. Crafts are never sent to an endpoint of kind `openai`.
 - **Gate with one server at a time.** Serve the bare base, run a promotion once, and keep the baseline report it saves under `staging/reports/`. Later promotions reuse it with `--baseline-report`, so only the candidate server needs to be up. A baseline is valid for one base hash and one suite hash.
 
 ```toml
@@ -90,6 +97,6 @@ api_key_env = "CLOUD_API_KEY"
 ## Limits in v0.1
 
 - You start the model servers. For a gate you need two endpoints: the bare base, and the base with the candidate craft loaded.
-- One LoRA per request. If no endpoint has `adapter_param`, requests run on the bare base and the log records which craft would have been routed.
+- One LoRA per request. If no endpoint is of kind `zebra` or `mlx_lm`, requests run on the bare base and the log records which craft would have been routed.
 - Craft routing is keyword and domain matching; embedding triggers are not used yet.
 - No live fast-weights, no hub client.

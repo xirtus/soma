@@ -1,0 +1,49 @@
+#[cfg(test)]
+mod soma_hidden_tests_1 {
+    use super::*;
+
+    fn rate(clock: u32, c: Counts) -> u32 { clock / (c.high as u32 + c.low as u32 + 8) }
+
+    #[test]
+    fn fast_mode_never_exceeds_400_khz_and_keeps_minimums() {
+        for clock in [INTEL_TGL_HZ, INTEL_CNL_HZ, 120_000_000, AMD_CZ_HZ, AMD_FCH_HZ] {
+            let c = counts(clock, Speed::Fast, 300);
+            assert!(rate(clock, c) <= 400_000, "{clock}: {c:?}");
+            assert!(c.low as u64 * 1_000_000_000 / clock as u64 >= 1300);
+            assert!(c.high as u64 * 1_000_000_000 / clock as u64 >= 600);
+        }
+        assert_eq!(counts(INTEL_TGL_HZ, Speed::Fast, 300), Counts { high: 105, low: 137, sda_hold: 30 });
+    }
+
+    #[test]
+    fn standard_mode_never_exceeds_100_khz() {
+        for clock in [INTEL_TGL_HZ, INTEL_CNL_HZ, AMD_FCH_HZ] {
+            let c = counts(clock, Speed::Standard, 300);
+            assert!(rate(clock, c) <= 100_000);
+            assert!(c.low as u64 * 1_000_000_000 / clock as u64 >= 4700);
+        }
+    }
+
+    #[test]
+    fn knows_the_clock_of_comet_and_tiger_lake() {
+        assert_eq!(intel_clock(0x02e8), INTEL_CNL_HZ);
+        assert_eq!(intel_clock(0x43e8), INTEL_TGL_HZ);
+        assert_eq!(intel_clock(0xa0e8), INTEL_TGL_HZ);
+    }
+
+    #[test]
+    fn linux_counts_for_the_amd_fch_clock() {
+        // 150 MHz: fast 135-3 / 240-1, standard 645-3 / 750-1 (i2c-designware-master.c).
+        assert_eq!(linux_counts(AMD_FCH_HZ, Speed::Fast), Counts { high: 132, low: 239, sda_hold: 0 });
+        assert_eq!(linux_counts(AMD_FCH_HZ, Speed::Standard), Counts { high: 642, low: 749, sda_hold: 0 });
+        let c = linux_counts(AMD_FCH_HZ, Speed::Fast);
+        assert!(rate(AMD_FCH_HZ, c) <= 400_000);
+    }
+
+    #[test]
+    fn knows_the_clock_of_amd_fch_i2c() {
+        assert_eq!(amd_clock("AMDI0010"), Some(AMD_FCH_HZ));
+        assert_eq!(amd_clock("AMD0010"), Some(AMD_CZ_HZ));
+        assert_eq!(amd_clock("INT34C6"), None);
+    }
+}

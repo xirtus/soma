@@ -1,0 +1,37 @@
+# The smoke recipe, gated on the coding eval suite (evals/, --smoke: 13 tasks that fit a small model).
+# Each suite gate serves the model with mlx_lm.server (one model process at a time), runs
+#   evals/soma-eval run --smoke --jobs 1 --max-tokens 2048 ...
+# and records the report's content hash; `package` writes a self receipt naming both reports.
+# Needs cargo and `pip install blake3`. Run from the repo (or set SOMA_EVALS=<repo>/evals):
+#   fnords run packages/mlx-recover/recipes/eval-gate-qwen3-0.6b.yaml
+# A 0.6B base scores near zero on these tasks, so here the gate mostly guards against regressions;
+# it needs a base that solves some tasks (3B+) to reward a recovery.
+name: eval-gate-qwen3-0.6b
+base: Qwen/Qwen3-0.6B
+workdir: runs/eval-gate-qwen3-0.6b
+seed: 123
+
+data:
+  path: runs/calib.jsonl
+  num_samples: 128
+  num_valid: 16
+  max_seq_length: 257
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 1024}
+  - {stage: validate_gate, id: gate_base, suite: {evals: smoke}}
+  - stage: quantize_mixed
+    default_bits: 4
+    rules:
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "*.mlp.*", bits: 3}
+  - {stage: recover_dwq, learning_rate: 1.0e-6}
+  - {stage: recover_lora, max_bits: 3, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - stage: validate_gate
+    id: gate_final
+    baseline: gate_base
+    max_ppl_ratio: 1.25
+    # Contract gate rule: pass_rate must not fall, no other suite metric may drop by more than 0.05.
+    suite: {evals: smoke, min_delta: 0.0, max_regression: 0.05}
+  - {stage: package, name: eval-gate-qwen3-0.6b-recover, license: Apache-2.0}

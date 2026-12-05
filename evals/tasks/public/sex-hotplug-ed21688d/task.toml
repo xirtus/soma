@@ -1,0 +1,34 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-hotplug-ed21688d"
+kind = "bugfix"
+title = "Hot-plug planner puts a 32-bit prefetchable BAR above 4 GiB"
+domains = ["rust"]
+editable = ["src/plan.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "attention_button_waits_five_seconds_and_can_be_cancelled",
+  "bar_sizing_and_bridge_registers_round_trip",
+  "card_arrives_after_settle_and_link",
+  "control_sets_power_and_leds_in_one_write",
+  "egpu_enclosure_gets_nested_windows",
+  "link_that_never_comes_up_fails_once",
+  "narrow_prefetchable_bar_stays_below_4g",
+  "nvme_below_root_port_fits_window",
+  "prefetchable_bars_use_memory_window_without_pref_window",
+  "slot_caps_decode_qemu_root_port",
+  "surprise_removal_leaves_at_once",
+  "too_small_window_is_refused",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "ed21688d6e5139e3c823558bfcfabd86c3245ccd"
+parent = "3a61fad25df01dde406e304103c8d0ec561a874d"
+crate = "crates/sex-hotplug"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "test_failed"
