@@ -80,6 +80,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=123)
     ap.add_argument("--keep-if-worse", action="store_true")
     ap.add_argument("--report", required=True)
+    ap.add_argument("--init-adapter", help="start from these LoRA weights (e.g. fnords-lora's <out>/adapter_init.safetensors)")
     args = ap.parse_args()
 
     t_start = time.perf_counter()
@@ -102,6 +103,12 @@ def main() -> None:
     lora = {"rank": args.rank, "scale": args.scale, "dropout": args.dropout, "keys": targets}
     model.freeze()
     linear_to_lora_layers(model, 0, lora)
+    if args.init_adapter:
+        init = mx.load(args.init_adapter)
+        have = ops.trainable(model)
+        if set(init) != set(have):
+            raise SystemExit(f"--init-adapter keys differ from the LoRA params: {sorted(set(init) ^ set(have))[:4]}")
+        model.load_weights(list(init.items()), strict=False)
     n_train = sum(v.size for v in ops.trainable(model).values())
 
     def loss_fn(x, y, t_logits, ids, mask):

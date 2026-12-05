@@ -63,6 +63,11 @@ struct Args {
     keep_if_worse: bool,
     #[arg(long)]
     report: PathBuf,
+    /// Start from these LoRA weights (adapters.safetensors layout) instead of a fresh init. The
+    /// fresh init is always written to <out>/adapter_init.safetensors, so passing that file to
+    /// bench_python.py --init-adapter gives both implementations the same starting point.
+    #[arg(long)]
+    init_adapter: Option<PathBuf>,
 }
 
 /// Python's `fnmatch.fnmatchcase`: `*`, `?`, `[seq]`, `[!seq]`; `*` also matches dots.
@@ -220,7 +225,24 @@ fn main() -> anyhow::Result<()> {
     eprintln!("[fnords-lora] before: {before}");
 
     let mut params = model.attach_lora(&targets, args.rank)?;
+    if let Some(init) = &args.init_adapter {
+        let mut w = Array::load_safetensors(init).with_context(|| format!("loading {}", init.display()))?;
+        for (i, t) in targets.iter().enumerate() {
+            for (j, suffix) in ["lora_a", "lora_b"].iter().enumerate() {
+                let key = format!("{t}.{suffix}");
+                let a = w.remove(&key).with_context(|| format!("{} has no {key}", init.display()))?;
+                if a.shape() != params[2 * i + j].shape() {
+                    bail!("{key}: shape {:?} != expected {:?}", a.shape(), params[2 * i + j].shape());
+                }
+                params[2 * i + j] = a.as_dtype(mlx_rs::Dtype::Float32)?;
+            }
+        }
+    }
     eval(params.iter())?;
+    let lora_names: Vec<String> =
+        targets.iter().flat_map(|t| [format!("{t}.lora_a"), format!("{t}.lora_b")]).collect();
+    std::fs::create_dir_all(&args.out)?;
+    Array::save_safetensors(lora_names.iter().zip(params.iter()), None, args.out.join("adapter_init.safetensors"))?;
     let n_train: usize = params.iter().map(Array::size).sum();
     let n = params.len();
 
@@ -286,12 +308,7 @@ fn main() -> anyhow::Result<()> {
     if improved || args.keep_if_worse {
         let dir = args.out.join("adapter");
         std::fs::create_dir_all(&dir)?;
-        let named: Vec<(String, &Array)> = targets
-            .iter()
-            .enumerate()
-            .flat_map(|(i, t)| [(format!("{t}.lora_a"), &params[2 * i]), (format!("{t}.lora_b"), &params[2 * i + 1])])
-            .collect();
-        Array::save_safetensors(named, None, dir.join("adapters.safetensors"))?;
+        Array::save_safetensors(lora_names.iter().zip(params.iter()), None, dir.join("adapters.safetensors"))?;
         std::fs::write(
             dir.join("adapter_config.json"),
             serde_json::to_string_pretty(&json!({"fine_tune_type": "lora", "num_layers": 0, "lora_parameters": lora_cfg}))?,
@@ -311,7 +328,7 @@ fn main() -> anyhow::Result<()> {
             "rank": args.rank, "scale": args.scale, "dropout": args.dropout, "lr": args.lr,
             "epochs": args.epochs, "max_bits": args.max_bits, "match": args.matches,
             "temperature": args.temperature, "ce_weight": args.ce_weight, "seed": args.seed,
-            "keep_if_worse": args.keep_if_worse, "batches": args.batches, "teacher": args.teacher, "out": args.out,
+            "keep_if_worse": args.keep_if_worse, "init_adapter": args.init_adapter, "batches": args.batches, "teacher": args.teacher, "out": args.out,
         },
         "targets": targets.len(),
         "trainable_params": n_train,
