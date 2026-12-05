@@ -1,0 +1,17 @@
+[package]
+name = "soma-core"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Soma's runtime half in Rust: read and verify a .soma bundle (contract v0.1), no_std, no dependencies"
+
+[features]
+default = []
+# Host conveniences: bundles on a std filesystem.
+std = []
+
+[dependencies]
+
+[[test]]
+name = "bundle"
+required-features = ["std"]
