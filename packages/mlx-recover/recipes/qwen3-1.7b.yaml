@@ -1,0 +1,37 @@
+# PRIMARY DENSE TARGET for a 16 GB Mac: Qwen3-1.7B (~3.4 GB bf16 teacher). No MoE, so no reap_prune.
+name: qwen3-1.7b-mixed
+base: Qwen/Qwen3-1.7B
+workdir: runs/qwen3-1.7b-mixed
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture
+  num_samples: 512
+  num_valid: 32
+  max_seq_length: 513
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base}
+
+  - stage: quantize_mixed
+    default_bits: 4
+    group_size: 64
+    rules:
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "re:layers\\.(0|1|26|27)\\.", bits: 4}   # keep the first and last blocks at 4 bits
+      - {match: "*.mlp.*", bits: 3}                      # MLPs elsewhere go to 3 bits
+
+  - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
+  - {stage: recover_dwq, learning_rate: 1.0e-6}
+  - {stage: validate_gate, id: gate_dwq, baseline: gate_base, on_fail: warn}
+  - {stage: recover_lora, max_bits: 3, rank: 16, learning_rate: 1.0e-4}
+
+  - stage: validate_gate
+    id: gate_final
+    baseline: gate_base
+    max_ppl_ratio: 1.20
+    min_top1_agreement: 0.80
+
+  - {stage: package, name: qwen3-1.7b-recover, license: Apache-2.0, domains: [general]}
