@@ -3,7 +3,7 @@
   soma init <dir> --name NAME --base-id ID (--base-path DIR | --base-hash HASH) [--quantization Q]
   soma status [-C dir]            active epoch, crafts, last flips
   soma verify [-C dir]            full integrity check of the active epoch
-  soma promote <craft-dir> --verifier "CMD {endpoint} {out}" --baseline URL --candidate URL [-C dir]
+  soma promote <craft-dir> --verifier "CMD {endpoint} {out}" (--baseline URL | --baseline-report FILE) --candidate URL [-C dir]
   soma rollback [--to N] [-C dir]
   soma ask "prompt" [-C dir]
   soma log [-n 20] [-C dir]
@@ -43,7 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     p = common(sub.add_parser("promote"))
     p.add_argument("craft")
     p.add_argument("--verifier", required=True, help="command template with {endpoint} {model} {out} {seed}")
-    p.add_argument("--baseline", required=True, help="URL serving the bare base")
+    p.add_argument("--baseline", default="", help="URL serving the bare base")
+    p.add_argument("--baseline-report", help="reuse a saved baseline eval report instead of running the base again")
     p.add_argument("--candidate", required=True, help="URL serving base + this craft")
     p.add_argument("--model", default="default")
     p.add_argument("--metric", default="pass_rate")
@@ -86,8 +87,13 @@ def main(argv: list[str] | None = None) -> int:
             e = b.verify()
             print(f"ok: epoch {e['epoch']} with {len(e.get('crafts', []))} crafts and {len(e.get('handbooks', []))} handbooks")
         elif a.cmd == "promote":
+            if not a.baseline and not a.baseline_report:
+                print("error: give --baseline URL or --baseline-report FILE", file=sys.stderr)
+                return 2
+            cached = sc.load(a.baseline_report, "eval_report") if a.baseline_report else None
             res = Soma(b).try_promote(
                 a.craft, CommandVerifier(a.verifier), baseline_endpoint=a.baseline, candidate_endpoint=a.candidate,
+                baseline_report=cached,
                 model=a.model, primary_metric=a.metric, min_delta=a.min_delta, max_regression=a.max_regression, seed=a.seed,
             )
             r = res.receipt["results"]
