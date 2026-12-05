@@ -5,8 +5,14 @@
 
 use crate::stage::Registry;
 
+pub mod gate;
+pub mod package;
+pub mod reap;
+
 pub fn registry() -> Registry {
-    #[allow(unused_mut)]
     let mut r = Registry::new();
+    r.insert("validate_gate", gate::Gate::default());
+    r.insert("package", package::PackageStage);
+    r.insert("reap_prune", reap::Reap::default());
     r
 }
