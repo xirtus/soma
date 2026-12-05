@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
 license = "Apache-2.0"
-description = "Soma's runtime half in Rust: read and verify a .soma bundle (contract v0.1), no_std, no dependencies"
+description = "Soma's runtime half in Rust: verify a .soma bundle, sign, gate and promote (contract v0.1), no_std, no dependencies"
 
 [features]
 default = []
@@ -23,4 +23,8 @@ required-features = ["std"]
 
 [[example]]
 name = "soma-core-cli"
+required-features = ["std"]
+
+[[test]]
+name = "parity"
 required-features = ["std"]
