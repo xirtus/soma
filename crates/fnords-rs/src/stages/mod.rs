@@ -8,11 +8,15 @@ use crate::stage::Registry;
 pub mod gate;
 pub mod package;
 pub mod reap;
+pub mod plan_bits;
+pub mod quantize_mixed;
 
 pub fn registry() -> Registry {
     let mut r = Registry::new();
     r.insert("validate_gate", gate::Gate::default());
     r.insert("package", package::PackageStage);
     r.insert("reap_prune", reap::Reap::default());
+    r.insert("quantize_mixed", quantize_mixed::QuantizeMixedStage);
+    // plan_bits: r.insert("plan_bits", plan_bits::PlanBitsStage(<a DistillGrads backend>));
     r
 }
