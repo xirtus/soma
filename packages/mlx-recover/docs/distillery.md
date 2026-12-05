@@ -1,7 +1,8 @@
 # `fnords distillery` v0.1
 
-Status: spec plus a tested skeleton (`src/mlx_recover/distillery/`). Nothing here has been run
-against a real teacher yet.
+Status: spec plus a tested skeleton (`src/mlx_recover/distillery/`). Run once for real, on a 16 GB
+Mac with a local Llama-3.2-3B (4-bit) teacher: the plumbing works, and the results below show why
+the checks matter.
 
 ## What it is for
 
@@ -73,6 +74,13 @@ most of all about exact numbers, so `consistent` facts stay out by default. The 
 teacher-proposed facts is promotion: a proposed fact that then passes `--check-entry` becomes
 `verified`. One key gets one value: the best-supported candidate wins, and two equally supported
 candidates that disagree are both rejected.
+
+What `verified` by source match does and does not mean: the value really is in the cited file. It
+does not mean the key is a sensible name for it. In the first real run (Llama-3.2-3B over this
+repo's CONTRACT.md) both source facts that passed were of that kind: `canary = "beta"` from a list
+of channel names, and an example URL sealed as if it were a rule. A small teacher makes poor keys;
+a per-entry command, a stronger teacher, or a human pass over `evidence.json` is still needed
+before a handbook is trusted.
 
 A whole-handbook command (`--verify`, for example a `cargo check` on code generated from the
 handbook) must exit 0 or nothing is written.

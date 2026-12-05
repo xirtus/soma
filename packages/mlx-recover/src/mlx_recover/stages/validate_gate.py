@@ -17,6 +17,8 @@ from ..runner import GateFailed
 def check(cfg, metrics: dict, baseline: dict | None) -> list[str]:
     """Reasons the gate fails (empty list means pass). Pure function, no MLX."""
     fails = []
+    if baseline is not None and "ppl" in metrics:
+        metrics["ppl_ratio"] = metrics["ppl"] / baseline["ppl"]
 
     def need(name):
         if name not in metrics:
@@ -36,7 +38,6 @@ def check(cfg, metrics: dict, baseline: dict | None) -> list[str]:
             fails.append("max_ppl_ratio needs `baseline: <earlier gate id>`")
         elif (v := need("ppl")) is not None:
             ratio = v / baseline["ppl"]
-            metrics["ppl_ratio"] = ratio
             if ratio > cfg.max_ppl_ratio:
                 fails.append(f"ppl_ratio {ratio:.4f} > max {cfg.max_ppl_ratio}")
     if "eval_cmd_exit" in metrics and metrics["eval_cmd_exit"] != 0:

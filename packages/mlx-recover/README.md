@@ -63,8 +63,20 @@ Tested here (Linux, MLX CPU backend, mlx-lm 0.32.2): the whole pipeline end to e
 Qwen3-MoE, including pruning, mixed bits, both recovery stages lowering KL, gate failure, resume,
 and a `.craft` that passes `soma_contract.verify_craft_dir`. Those tests prove the mechanics only.
 
-Not yet run: anything on real weights (the cloud sandbox cannot reach Hugging Face). The recipes
-are sized for a 16 GB Apple Silicon Mac. Do these in order.
+First run on real weights (16 GB M5 MacBook, mlx 0.32.5, all tests passing on Metal), with
+`recipes/local-llama3.2-3b-requant.yaml`: Llama-3.2-3B 4-bit as base and teacher, MLPs re-quantized
+from 4 to 3 bits. Measured against the 4-bit model on 3,910 held-out tokens:
+
+| Step | bits/weight | perplexity ratio | KL | top-1 agreement |
+|---|---|---|---|---|
+| 4-bit base | 4.50 | 1.00 | 0 | 1.00 |
+| MLPs to 3 bits | 3.84 | 1.26 | 0.279 | 0.755 |
+| after DWQ | 3.84 | 1.07 | 0.161 | 0.810 |
+| after LoRA | discarded: it raised KL to 0.217, so the adapter was dropped and DWQ's result stands |
+
+Whole run about 5 minutes, peak memory 12.9 GB with heavy swap during DWQ. The calibration set was
+277 chunks of this repo's own files, so treat the numbers as a working demonstration, not a
+benchmark. The LoRA settings need tuning. No recipe has yet been run from a float base.
 
 | Recipe | Model | Float teacher | Notes |
 |---|---|---|---|
