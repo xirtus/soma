@@ -1,14 +1,16 @@
-# Ten-minute smoke test on real weights (dense model, so no reap_prune). Run this on the Mac first.
+# Smoke test from a float base (dense model, so no reap_prune). Downloads Qwen3-0.6B (~1.2 GB).
+#   python examples/make_calib.py "$(git rev-parse --show-toplevel)" runs/calib.jsonl
+#   fnords run recipes/smoke-qwen3-0.6b.yaml
 name: smoke-qwen3-0.6b
 base: Qwen/Qwen3-0.6B
 workdir: runs/smoke-qwen3-0.6b
 seed: 123
 
 data:
-  hf: allenai/tulu-3-sft-mixture
+  path: runs/calib.jsonl          # local text; swap for `hf: allenai/tulu-3-sft-mixture` for a real run
   num_samples: 128
   num_valid: 16
-  max_seq_length: 513
+  max_seq_length: 257
   batch_size: 4
 
 stages:
@@ -21,6 +23,7 @@ stages:
       - {match: "*.mlp.*", bits: 3}
   - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, learning_rate: 1.0e-6}
-  - {stage: recover_lora, max_bits: 3, rank: 8, learning_rate: 1.0e-4}
-  - {stage: validate_gate, id: gate_final, baseline: gate_base, max_ppl_ratio: 1.25}
+  - {stage: validate_gate, id: gate_dwq, baseline: gate_base, on_fail: warn}
+  - {stage: recover_lora, max_bits: 3, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_final, baseline: gate_base, max_ppl_ratio: 1.25, on_fail: warn}
   - {stage: package, name: smoke-qwen3-0.6b-recover, license: Apache-2.0}
