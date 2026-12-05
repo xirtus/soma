@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Python vs Rust parity for teacher_dump + recover_dwq on a tiny random Qwen3 (CPU is fine).
+# Needs: pip install -e packages/mlx-recover (with mlx, mlx-lm), and the `mlx` feature built
+# (on Linux run patch-mlx-sys-linux.sh first). Usage: scripts/dwq_parity.sh [workdir]
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
+W=${1:-/tmp/fnords-dwq-parity}; rm -rf "$W"; mkdir -p "$W"
+cargo build -q --release --manifest-path "$HERE/../Cargo.toml" --features mlx --example mlx_dwq
+python3 - "$W" "$ROOT" <<'PY'
+import sys, pathlib
+w, root = pathlib.Path(sys.argv[1]), sys.argv[2]
+sys.path.insert(0, f"{root}/packages/mlx-recover/tests")
+from conftest import build_tiny_model, write_corpus
+build_tiny_model(w / "base", {"model_type": "qwen3", "hidden_size": 64, "num_hidden_layers": 3,
+    "intermediate_size": 128, "num_attention_heads": 4, "num_key_value_heads": 2, "head_dim": 16,
+    "rms_norm_eps": 1e-6, "vocab_size": 128, "rope_theta": 1e6, "tie_word_embeddings": True,
+    "max_position_embeddings": 256, "eos_token_id": 1})
+write_corpus(w / "calib.jsonl", n=300)
+(w / "tiny.yaml").write_text(f"""name: tiny-dwq
+base: {w}/base
+workdir: {w}/py
+seed: 123
+data: {{path: {w}/calib.jsonl, num_samples: 160, num_valid: 16, num_test: 16, max_seq_length: 65, batch_size: 4}}
+stages:
+  - {{stage: teacher_dump, top_k: 32, dtype: float32}}
+  - {{stage: quantize_mixed, id: u3, input: base, default_bits: 3}}
+  - {{stage: recover_dwq, id: u3_dwq, learning_rate: 3.0e-4, temperature: 1.0}}
+""")
+PY
+python3 -m mlx_recover.cli run "$W/tiny.yaml" > "$W/py.log" 2>&1
+cp -r "$W/py" "$W/rs"
+"$ROOT/target/release/examples/mlx_dwq" run "$W/tiny.yaml" --workdir "$W/rs" --redo teacher_dump,u3_dwq > "$W/rs.log" 2>&1
+python3 - "$W" <<'PY'
+import sys, json, mlx.core as mx
+w = sys.argv[1]
+st = {k: json.load(open(f"{w}/{k}/state.json"))["stages"] for k in ("py", "rs")}
+ip, ir = (json.load(open(f"{w}/{k}/stages/teacher_dump/targets/index.json")) for k in ("py", "rs"))
+assert ip["fingerprint"] == ir["fingerprint"], "calibration batches differ"
+d = 0.0
+for i in range(ip["batches"]["train"]):
+    a, b = (mx.load(f"{w}/{k}/stages/teacher_dump/targets/train/{i:010d}.safetensors") for k in ("py", "rs"))
+    assert (mx.sort(a["indices"], -1) == mx.sort(b["indices"], -1)).all().item(), f"top-k ids differ in batch {i}"
+    d = max(d, mx.abs(mx.sort(a["logits"], -1) - mx.sort(b["logits"], -1)).max().item())
+p, r = st["py"]["u3_dwq"]["result"], st["rs"]["u3_dwq"]["result"]
+print(f"fingerprint {ip['fingerprint']} matches; teacher top-k max |diff| {d:.2e}")
+print(f"DWQ KL  python {p['kl_before']:.4f} -> {p['kl_after']:.4f}   rust {r['kl_before']:.4f} -> {r['kl_after']:.4f}")
+assert d < 1e-4 and abs(p["kl_before"] - r["kl_before"]) < 1e-5
+assert r["improved"] and abs(p["kl_after"] - r["kl_after"]) / p["kl_after"] < 0.05
+print("parity OK")
+PY

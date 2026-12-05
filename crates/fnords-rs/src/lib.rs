@@ -15,3 +15,5 @@ pub use recipe::{Recipe, StageConfig};
 pub use stage::{Context, GateFailed, Plan, Registry, Stage};
 pub mod backend;
 pub mod stages;
+#[cfg(feature = "mlx")]
+pub mod mlx;
