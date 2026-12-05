@@ -66,9 +66,13 @@ python report.py
 ```
 
 `egm/model.py` uses only matmul, gather and concatenate, and switches to
-`mlx.core` with `EGM_BACKEND=mlx`. **The MLX path has not been run** (no Apple
-GPU in the sandbox this was built in); at d=64 numpy on a laptop CPU is already
-fast enough, so MLX is not needed at this scale.
+`mlx.core` with `EGM_BACKEND=mlx` (`pip install mlx`). The tests run on both
+backends in CI (`.github/workflows/egm.yml`): numpy and MLX on Linux, and MLX
+on a macOS runner twice, on Metal and on the CPU device. Metal has no float64,
+so there the EGM runs in float32 against the float64 PyTorch reference with
+float32 tolerances; `EGM_MLX_DEVICE=cpu` keeps the strict float64 checks.
+At d=64 numpy on a laptop CPU is already fast enough, so MLX is not needed at
+this scale; the benchmarks have only been run on numpy.
 
 ## The task
 
