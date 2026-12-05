@@ -18,3 +18,5 @@ jobs:
         run: cargo build -p soma-core
       - name: Tests
         run: cargo test -p soma-core --features std
+      - name: soma-hub tests (end to end, sandboxed where the runner allows)
+        run: cargo test -p soma-hub
