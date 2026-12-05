@@ -1,0 +1,28 @@
+schema = "soma.eval.task/v0.1"
+id = "silkbar-model-41e16af4"
+kind = "bugfix"
+title = "Bar clock blocks on a network-time correction"
+domains = ["rust"]
+editable = ["src/civil_clock.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "test_civil_clock_state_machine",
+  "test_color_lighten_darken",
+  "test_contract_and_invariants",
+  "test_desktop_width_geometry",
+  "test_hit_testing",
+  "test_updates_and_queue",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "41e16af46c12b10b0a1c0cee5d5bc668273d957a"
+parent = "d692614493295c5b100f6ab205d77de398a88c8d"
+crate = "crates/silkbar-model"
+license = "GPL-3.0-only"
+fails_before = "test_failed"

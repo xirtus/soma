@@ -1,0 +1,31 @@
+#[cfg(test)]
+mod soma_hidden_tests {
+    use super::*;
+    extern crate std; struct Disk(std::vec::Vec<[u8; BLOCK]>);
+    impl Device for Disk {
+        fn blocks(&self) -> u64 { self.0.len() as u64 }
+        fn read(&mut self, block: u64, out: &mut [u8; BLOCK]) -> core::result::Result<(), ()> { *out = self.0[block as usize]; Ok(()) }
+        fn write(&mut self, block: u64, data: &[u8; BLOCK]) -> core::result::Result<(), ()> { self.0[block as usize] = *data; Ok(()) }
+        fn flush(&mut self) -> core::result::Result<(), ()> { Ok(()) }
+    }
+    #[test]
+    fn a_name_without_its_object_can_be_removed_or_created_again() {
+        let (mut cache, mut slots, mut used, mut pending, mut scratch) = ([[0; BLOCK]; 16], [Slot::EMPTY; 16], [0; 16], [0; 16], [0; BLOCK]);
+        let memory = Memory { cache: &mut cache, slots: &mut slots, used: &mut used, pending: &mut pending, scratch: &mut scratch };
+        let mut fs = Fs::format(Disk(std::vec![[0; BLOCK]; 1024]), memory).unwrap();
+        fs.mkdir(b"/data", 0).unwrap();
+        let id = fs.create(b"/data/wifi.conf", 0).unwrap();
+        fs.commit().unwrap();
+        // What the x17 had: the entry survived, its inode did not.
+        fs.guarded(|f| f.remove(Key { id, kind: K_INODE, off: 0 })).unwrap();
+        fs.commit().unwrap();
+        assert_eq!(fs.open(b"/data/wifi.conf").map(|s| s.id), Err(Error::NotFound));
+        let again = fs.create(b"/data/wifi.conf", 0).unwrap();
+        assert_ne!(again, id);
+        assert_eq!(fs.write(again, 0, b"ssid=x", 0), Ok(6));
+        assert_eq!(fs.open(b"/data/wifi.conf").unwrap().size, 6);
+        fs.guarded(|f| f.remove(Key { id: again, kind: K_INODE, off: 0 })).unwrap();
+        assert_eq!(fs.remove_path(b"/data/wifi.conf"), Ok(()));
+        assert_eq!(fs.open(b"/data/wifi.conf").map(|s| s.id), Err(Error::NotFound));
+    }
+}
