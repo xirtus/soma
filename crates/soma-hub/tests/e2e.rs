@@ -140,7 +140,8 @@ fn hub_end_to_end() {
 
     let out = ok(&["submit", &p("hub"), &p("toy.craft"), "--verify"]);
     assert!(out.contains("VERIFIED"), "{out}");
-    let sandboxed = !out.contains("sandbox none");
+    // Only a network namespace hides the host's own loopback; sandbox-exec allows localhost.
+    let sandboxed = out.contains("sandbox netns");
     // Receipt: signed by the hub, level hub, the claim reproduced.
     let hex = &good["blake3:".len()..];
     let rpath = t.join(format!("hub/public/crafts/{hex}/craft/receipts/hub-toy.json"));
