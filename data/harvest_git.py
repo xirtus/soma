@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Mine a git history for small, test-backed fixes in self-contained Rust crates.
 
 Each output line (JSONL, schema `soma.data.candidate/v1`, see data/schema_v1.md) names one

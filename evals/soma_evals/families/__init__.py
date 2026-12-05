@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Seeded task generators. Same seed, same task, byte for byte.
 
 Public tasks use the seeds committed in the repo. A hub derives hidden seeds from a secret and

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Build the `soma.eval_report/0.1` document defined in CONTRACT.md."""
 import platform
 import subprocess

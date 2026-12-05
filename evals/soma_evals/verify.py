@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic verifiers. A task passes only if a compiler/test run says so."""
 import os
 import re

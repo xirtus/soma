@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """RE family: recover a binary record layout (alignment, padding, packing, byte order) and parse it."""
 import random
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Just enough Rust lexing to find and cut `#[cfg(test)] mod NAME { ... }`."""
 import re
 

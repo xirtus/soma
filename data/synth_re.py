@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Write synthetic reverse-engineering / protocol training examples from the eval generators.
 
 The eval suite's seeded families (struct layouts, wire frames) can make endless fresh tasks with a

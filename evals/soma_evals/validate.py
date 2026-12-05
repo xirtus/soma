@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Suite self-check: every task must fail as shipped and pass with its reference solution."""
 import concurrent.futures as cf
 

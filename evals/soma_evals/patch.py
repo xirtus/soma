@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Turn a model reply into {path: new_content}. Deterministic, no model in the loop.
 
 Two accepted forms, described to the model in the prompt:

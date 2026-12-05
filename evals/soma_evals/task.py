@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Task loading, validation and digests."""
 import tomllib
 from dataclasses import dataclass, field
