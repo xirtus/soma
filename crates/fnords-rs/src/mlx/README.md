@@ -9,7 +9,10 @@ Rust ports of the Fnords `teacher_dump` and `recover_dwq` stages on [mlx-rs] 0.3
 | `data.rs` | `load_calibration`, `iterate_batches`, dump `fingerprint` (HF `tokenizers` for `{"text"}` rows) |
 | `model.rs` | dense decoder (qwen3, qwen2, llama incl. llama3 rope) over the mlx-lm weight layout, affine-quantized or float, per-layer bits from `config["quantization"]`; tensors overridable per call |
 | `teacher.rs` | top-k teacher dump + reader, same files and `index.json` as Python / `mlx_lm.dwq --target-dir` |
+| `grads.rs` | `plan_bits` gradient pass (`DistillGrads`): distill-loss gradients at the low-bit weights, summed over `num_batches` |
 | `dwq.rs` | `dwq_quantize` port (KL over teacher top-k, mlx Adam with bias correction), `evaluate` (ppl, KL, top-1) |
+
+plan_bits parity (tiny random Qwen3 bf16, CPU, Python teacher dump): same bit plan and planned bpw as the Python stage; per-layer sensitivities within 1e-5 to 8e-3 relative (bf16 gradients).
 
 Parity (tiny random Qwen3, CPU): `scripts/dwq_parity.sh`. Same fingerprint and top-k ids,
 teacher logits within 3e-6, DWQ KL 0.0867 → 0.0717 vs Python 0.0712.
