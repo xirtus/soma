@@ -12,10 +12,14 @@
 //! - [`epoch`] lists every epoch, reads the journal, and rolls back or forward.
 //! - [`route`] picks the crafts to mount for a prompt, as the Python harness does.
 //! - [`experience`] appends to and reads the experience log.
+//! - [`sig`] signs documents and checks their Ed25519 signatures.
+//! - [`gate`] is the receipt gate: the rule, the receipt, the run.
+//! - [`verifier`] runs the eval suite as an external command.
+//! - [`handbook`] looks up and searches handbooks.
+//! - [`promote`] stages a craft, proposes an epoch and flips to it behind the gate.
 //!
-//! What it does not do yet: check Ed25519 signatures, validate every field of
-//! the JSON Schemas (it checks the fields it reads), promote a new epoch
-//! through the receipt gate, or read handbooks.
+//! What it does not do: validate every field of the JSON Schemas (it checks
+//! the fields it reads).
 #![cfg_attr(not(feature = "std"), no_std)]
 
 extern crate alloc;
@@ -24,9 +28,14 @@ pub mod blake3;
 pub mod bundle;
 pub mod epoch;
 pub mod experience;
+pub mod gate;
+pub mod handbook;
+pub mod promote;
 pub mod route;
+pub mod sig;
 pub mod toml;
 pub mod value;
+pub mod verifier;
 
 #[cfg(feature = "std")]
 pub mod host;
