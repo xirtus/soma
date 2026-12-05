@@ -254,9 +254,9 @@ match (every nested struct's paddings, tail and alignment), 3 seeds,
 | model | params | 16-48B depth<=1 (train dist) | 64-128B depth<=1 | 64-128B depth=2 (unseen) | first 99% in distribution |
 |---|---|---|---|---|---|
 | Tree EGM (sweep), 3000 steps, m=16 | 114,140 | 93.8 [91.8-94.9] | 69.2 [62.8-72.5] | 54.5 [49.8-58.1] | not reached |
-| BiGRU (backprop), 3000 steps, m=16 | 127,764 | 96.8 [96.2-97.4] | 77.5 [72.4-80.7] | 39.3 [38.3-40.9] | not reached |
+| BiGRU (backprop), 3000 steps | 127,764 | 96.8 [96.2-97.4] | 77.5 [72.4-80.7] | 39.3 [38.3-40.9] | not reached |
 | Tree EGM (sweep), 6000 steps, m=32 | 190,060 | 98.8 [98.4-99.1] | 92.2 [89.6-95.2] | 85.0 [78.1-90.3] | 4667 steps, 200s |
-| BiGRU (backprop), 6000 steps, m=32 | 127,764 | 99.1 [98.6-99.6] | 91.4 [90.5-93.0] | 42.3 [38.7-49.4] | 5000 steps, 159s |
+| BiGRU (backprop), 6000 steps | 127,764 | 99.1 [98.6-99.6] | 91.4 [90.5-93.0] | 42.3 [38.7-49.4] | 5000 steps, 159s |
 
 - **Unseen nesting depth is the first clear win for the graph over a strong
   recurrent baseline:** 85% vs 42% on structs nested inside nested structs,
