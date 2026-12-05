@@ -117,3 +117,24 @@ def test_cli_promote_with_saved_baseline(bundle, craft, tmp_path, capsys):
                  "--baseline-report", str(base)]) == 0
     assert "promoted: now at epoch 1" in capsys.readouterr().out
     assert (bundle.root / "staging" / "reports" / "rust-nostd@0.1.0.baseline.json").is_file()
+
+
+def test_serving_on_zebra_mounts_the_craft_by_hash(bundle, craft, llm):
+    from conftest import LOADED_CRAFTS
+
+    url, seen = llm
+    s = Soma(bundle, ModelRouter([Endpoint("zebra", url, kind="zebra")]))
+    res = s.try_promote(craft, FakeVerifier({"base": 0.5, "cand": 0.6}), baseline_endpoint="base", candidate_endpoint=lambda staged: "cand", min_delta=0.05)
+    assert res.promoted
+    craft_hash = res.epoch["crafts"][0]["hash"]
+    # The server holds the craft under its hash, as `zebra serve --craft <hash>=<dir>` loads it.
+    LOADED_CRAFTS.append(craft_hash)
+    r = s.respond("my no_std build wants a panic_handler")
+    assert r.crafts == [craft_hash] and seen[-1]["crafts"] == [{"id": craft_hash, "scale": 1.0}] and "adapters" not in seen[-1]
+    r = s.respond("what is 2+2?")
+    assert r.crafts == [] and "crafts" not in seen[-1]
+    # A server that does not hold the craft is an error, not a reply from the bare base.
+    LOADED_CRAFTS.clear()
+    from soma.models import ModelError
+    with pytest.raises(ModelError, match="not loaded"):
+        s.respond("my no_std build wants a panic_handler")

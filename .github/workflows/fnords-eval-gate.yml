@@ -1,0 +1,23 @@
+name: fnords-eval-gate
+# Fnords (Python) on a tiny random MLX model, CPU: every test, including the coding eval suite as a
+# gate (packages/mlx-recover/tests/test_eval_gate.py: real evals/soma-eval --smoke and cargo test,
+# a broken candidate rejected, a good one packaged with a receipt naming its eval report's hash).
+on:
+  pull_request:
+    paths: ['packages/mlx-recover/**', 'packages/soma-contract/**', 'evals/**', '.github/workflows/fnords-eval-gate.yml']
+  push:
+    branches: [main]
+    paths: ['packages/mlx-recover/**', 'packages/soma-contract/**', 'evals/**', '.github/workflows/fnords-eval-gate.yml']
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install
+        run: |
+          pip install "mlx[cpu]" mlx-lm blake3 pytest tokenizers transformers tomli-w
+          pip install ./packages/soma-contract -e ./packages/mlx-recover
+      - name: Tests
+        run: python -m pytest -q packages/mlx-recover/tests

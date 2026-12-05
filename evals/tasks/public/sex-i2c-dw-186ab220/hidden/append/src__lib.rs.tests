@@ -1,0 +1,125 @@
+#[cfg(test)]
+mod soma_hidden_tests {
+    use super::*;
+    use crate::sim::{Sim, Device};
+
+    struct Eeprom { mem: [u8; 256], at: u8 }
+    impl Device for Eeprom {
+        fn write(&mut self, bytes: &[u8]) -> bool {
+            if let Some((&a, rest)) = bytes.split_first() {
+                self.at = a;
+                for b in rest { self.mem[self.at as usize] = *b; self.at = self.at.wrapping_add(1); }
+            }
+            true
+        }
+        fn read(&mut self, out: &mut [u8]) { for b in out { *b = self.mem[self.at as usize]; self.at = self.at.wrapping_add(1); } }
+    }
+
+    fn counts() -> Counts { timing::counts(100_000_000, Speed::Fast, 300) }
+
+    #[test]
+    fn writes_then_reads_back_through_a_repeated_start() {
+        let sim = Sim::new(0x50, Eeprom { mem: [0; 256], at: 0 });
+        let mut c = Controller::new(sim, Speed::Fast, counts(), true).unwrap();
+        c.write(0x50, &[0x10, 1, 2, 3, 4]).unwrap();
+        let mut out = [0u8; 4];
+        c.transfer(0x50, &[0x10], &mut out).unwrap();
+        assert_eq!(out, [1, 2, 3, 4]);
+        let sim = c.into_regs();
+        assert_eq!(sim.restarts, 1);
+        assert_eq!(sim.stops, 2);
+        assert!(sim.lpss_released);
+    }
+
+    #[test]
+    fn long_reads_never_overflow_the_receive_fifo() {
+        let mut mem = [0u8; 256];
+        for (i, b) in mem.iter_mut().enumerate() { *b = i as u8; }
+        let sim = Sim::new(0x2c, Eeprom { mem, at: 0 });
+        let mut c = Controller::new(sim, Speed::Fast, counts(), true).unwrap();
+        let mut out = [0u8; 200];
+        c.transfer(0x2c, &[0], &mut out).unwrap();
+        for (i, b) in out.iter().enumerate() { assert_eq!(*b, i as u8); }
+        assert!(c.into_regs().max_rx_level <= 16);
+    }
+
+    #[test]
+    fn a_missing_device_is_an_address_nack_and_the_bus_still_works() {
+        let sim = Sim::new(0x50, Eeprom { mem: [7; 256], at: 0 });
+        let mut c = Controller::new(sim, Speed::Fast, counts(), true).unwrap();
+        let mut out = [0u8; 2];
+        assert_eq!(c.transfer(0x51, &[0], &mut out), Err(Error::AddressNack));
+        c.transfer(0x50, &[0], &mut out).unwrap();
+        assert_eq!(out, [7, 7]);
+    }
+
+    #[test]
+    fn a_refused_byte_is_a_data_nack() {
+        struct Refuses;
+        impl Device for Refuses {
+            fn write(&mut self, _: &[u8]) -> bool { false }
+            fn read(&mut self, _: &mut [u8]) {}
+        }
+        let mut c = Controller::new(Sim::new(0x15, Refuses), Speed::Fast, counts(), true).unwrap();
+        assert_eq!(c.write(0x15, &[1, 2]), Err(Error::DataNack));
+    }
+
+    #[test]
+    fn programs_master_mode_speed_and_counts() {
+        let c = Controller::new(Sim::new(0x50, Eeprom { mem: [0; 256], at: 0 }), Speed::Fast, Counts { high: 104, low: 138, sda_hold: 30 }, true).unwrap();
+        let sim = c.into_regs();
+        let con = sim.reg(IC_CON);
+        assert_eq!(con & (CON_MASTER | CON_SLAVE_DISABLE | CON_RESTART_EN), CON_MASTER | CON_SLAVE_DISABLE | CON_RESTART_EN);
+        assert_eq!(con & (3 << 1), CON_SPEED_FAST);
+        assert_eq!((sim.reg(IC_FS_SCL_HCNT), sim.reg(IC_FS_SCL_LCNT), sim.reg(IC_SDA_HOLD)), (104, 138, 30));
+        assert_eq!(sim.reg(IC_INTR_MASK), 0);
+    }
+
+    #[test]
+    fn keeps_the_sda_hold_and_adds_an_rx_hold_like_linux() {
+        for (version, before, after) in [(0x3132_312A, 0x0000_001E, 0x0001_001E), (0x3132_312A, 0x0004_001E, 0x0004_001E), (0x3130_302A, 0x1E, 0x1E)] {
+            let mut sim = Sim::new(0x50, Eeprom { mem: [0; 256], at: 0 });
+            sim.write(IC_COMP_VERSION, version);
+            sim.write(IC_SDA_HOLD, before);
+            let mut c = Controller::new(sim, Speed::Fast, timing::linux_counts(timing::AMD_FCH_HZ, Speed::Fast), false).unwrap();
+            assert_eq!(c.keep_sda_hold(), after);
+            assert_eq!(c.into_regs().reg(IC_SDA_HOLD), after, "version {version:#x}");
+        }
+    }
+
+    #[test]
+    fn refuses_a_block_that_is_not_designware() {
+        let mut sim = Sim::new(0x50, Eeprom { mem: [0; 256], at: 0 });
+        sim.comp_type = 0xffff_ffff;
+        assert_eq!(Controller::new(sim, Speed::Fast, counts(), true).err(), Some(Error::NotDesignWare(0xffff_ffff)));
+    }
+
+    #[test]
+    fn ten_bit_addresses_set_the_ten_bit_mode() {
+        let sim = Sim::new(0x2a5, Eeprom { mem: [9; 256], at: 0 });
+        let mut c = Controller::new(sim, Speed::Standard, timing::counts(100_000_000, Speed::Standard, 300), false).unwrap();
+        let mut out = [0u8; 1];
+        c.transfer(0x2a5, &[0], &mut out).unwrap();
+        assert_eq!(out, [9]);
+        let sim = c.into_regs();
+        assert!(sim.reg(IC_CON) & CON_10BIT_MASTER != 0);
+        assert!(!sim.lpss_released);
+    }
+
+    #[test]
+    fn empty_and_oversized_transfers_are_refused() {
+        let mut c = Controller::new(Sim::new(0x50, Eeprom { mem: [0; 256], at: 0 }), Speed::Fast, counts(), true).unwrap();
+        assert_eq!(c.transfer(0x50, &[], &mut []), Err(Error::Length));
+        let mut big = [0u8; MAX_TRANSFER + 1];
+        assert_eq!(c.read(0x50, &mut big), Err(Error::Length));
+    }
+
+    #[test]
+    fn a_hung_bus_times_out_instead_of_spinning_forever() {
+        let mut sim = Sim::new(0x50, Eeprom { mem: [0; 256], at: 0 });
+        sim.hang = true;
+        let mut c = Controller::new(sim, Speed::Fast, counts(), true).unwrap();
+        let mut out = [0u8; 1];
+        assert_eq!(c.read(0x50, &mut out), Err(Error::Timeout));
+    }
+}
