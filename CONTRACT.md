@@ -251,11 +251,15 @@ A score must mean the same thing whatever machine produced it. The rules:
    information about the run and never part of the key.
 2. **No speed in `metrics`.** Metrics measure correctness only. Tokens per second, wall time and memory
    go under `ext`. A slow machine and a fast one must be able to earn the same score.
-3. **Budgets are counted, not timed.** Task limits are expressed in tokens, steps or tool calls.
-   Wall-clock timeouts exist only as a safety net set far above what the slowest supported machine
-   needs. A task that hits the safety net is reported as an infrastructure failure, not a model failure.
+3. **Budgets are counted where possible, and relative where timed.** Generation limits are expressed in
+   tokens, steps or tool calls. Running model-written code needs a wall-clock limit, and hitting it is
+   the model's failure (`failure: "timeout"`): a patch that loops forever must fail its task, not void
+   the run. To keep that limit fair across machines it is defined as a multiple of the reference
+   solution's time measured on the same machine at run start, with a generous floor. Only failing to
+   reach the endpoint or to start the toolchain is an infrastructure failure.
 4. **Fixed sampling.** A suite fixes temperature, seed, max tokens and sample count, and the report
-   records them. Different sampling means a different comparison key.
+   records them. Different sampling means a different comparison key. Tiers may fix different values,
+   for example a smaller max tokens for small-context models.
 5. **Agreement is statistical, not bit-exact.** The same weights give slightly different outputs on
    different hardware and runtimes. A hub that reproduces a claim accepts it when the scores agree
    within a tolerance derived from the number of tasks, not when they are equal. v0.2 will fix the
@@ -264,12 +268,14 @@ A score must mean the same thing whatever machine produced it. The rules:
    by task. v0.2 adds an optional paired test result to `gate` so a small suite cannot pass on noise.
    Until then, set `min_delta` above the noise for your suite size.
 7. **Tiers are separate suites.** A suite may publish nested subsets, for example smoke, standard and
-   full, each with its own `suite.hash` and a shared `suite.id`. A laptop can run smoke in minutes and
+   full, each with its own `suite.hash`, a shared `suite.id` and a new `suite.tier` field. A laptop can run smoke in minutes and
    a datacenter can run full. Receipts are only compared within the same hash; a hub decides which
    tier it requires for which channel.
-8. **Sharding.** Reports for disjoint task sets of the same suite hash merge into one report by
-   concatenating `tasks` and recomputing `metrics`. So a run split across many machines produces the
-   same report as a run on one.
+8. **Sharding.** A shard report carries the hash of the whole suite, lists only its own tasks, and
+   says which shard it is. Reports for disjoint shards of one suite hash merge by concatenating
+   `tasks` and recomputing `metrics` from the merged rows. Metrics are never averaged across shards.
+   So a run split across many machines produces the same report as a run on one. Hidden-split shards
+   are merged by the verifier from detailed reports, and task rows are stripped only afterwards.
 
 ## Still open for 0.2
 
