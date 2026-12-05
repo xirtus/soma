@@ -1,0 +1,38 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-lanes-45318230"
+kind = "implement"
+title = "Polling: spin-then-sleep budget for synchronous commands"
+domains = ["rust"]
+editable = ["src/poll.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "a_lying_peer_is_corrupt_not_a_crash",
+  "bad_sizes_refused",
+  "entry_threshold_adapts",
+  "hybrid_spins_about_as_long_as_the_device_takes",
+  "indirection_table_spreads_and_keeps_flows_together",
+  "nvme_doorbells_follow_the_stride",
+  "nvme_queue_commands",
+  "plan_one_queue_per_core_when_possible",
+  "plan_shares_when_the_device_is_small",
+  "polling_starts_on_a_burst_and_stops_when_idle",
+  "polling_yields_under_endless_load",
+  "ring_round_trip_and_wrap",
+  "threads_never_lose_a_wakeup",
+  "toeplitz_long_inputs_match_the_definition",
+  "toeplitz_matches_the_microsoft_verification_suite",
+  "wakeup_only_when_asked",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "45318230fd8f783f0a5631786fa84cc96778acd5"
+parent = "83801ab984d8c50a048ccd1c80a00da62fe04360"
+crate = "crates/sex-lanes"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"

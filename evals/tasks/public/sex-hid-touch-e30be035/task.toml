@@ -1,0 +1,60 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-hid-touch-e30be035"
+kind = "implement"
+title = "Touchpad pointer: faster base speed and pointer acceleration"
+domains = ["rust"]
+editable = ["src/gesture.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "descriptor::tests::finds_fingers_fields_and_input_mode",
+  "descriptor::tests::hostile_descriptors_do_not_panic",
+  "descriptor::tests::usage_range_near_u32_max_does_not_overflow",
+  "descriptor::tests::values_unpack_across_bytes_and_sign",
+  "five_finger_dell_descriptor_parses_all_fingers_button_and_mouse_collection",
+  "gesture::soma_hidden_tests::a_landing_finger_does_not_jump_the_pointer",
+  "gesture::soma_hidden_tests::clickpad_press_is_left_or_right",
+  "gesture::soma_hidden_tests::extreme_coordinates_do_not_overflow",
+  "gesture::soma_hidden_tests::one_finger_moves_the_pointer",
+  "gesture::soma_hidden_tests::pinch_zooms",
+  "gesture::soma_hidden_tests::quick_motion_goes_further_than_slow",
+  "gesture::soma_hidden_tests::taps_click_by_finger_count",
+  "gesture::soma_hidden_tests::three_finger_swipes_once_per_gesture",
+  "gesture::soma_hidden_tests::two_fingers_scroll_with_the_content",
+  "hybrid_single_slot_continuation_packet_is_decoded",
+  "i2c_hid::tests::commands_encode",
+  "i2c_hid::tests::descriptor_parses_and_rejects_garbage",
+  "i2c_hid::tests::input_mode_feature_report",
+  "i2c_hid::tests::input_reports_frame",
+  "malformed_and_glitch_packets_never_panic_and_pace_recovers_from_bad_irq",
+  "pace::tests::edge_line_drains",
+  "pace::tests::level_line_reads_on_interrupt_and_unmasks",
+  "pace::tests::polling_speeds_up_while_touched",
+  "pace::tests::silent_line_falls_back_to_polling",
+  "pace::tests::stuck_line_falls_back_to_polling",
+  "rejected_input_mode_falls_back_to_mouse_collection_cleanly",
+  "session::tests::a_finger_sliding_moves_the_pointer_end_to_end",
+  "session::tests::a_silent_address_and_a_bad_descriptor_fail_cleanly",
+  "session::tests::brings_a_precision_touchpad_into_touchpad_mode",
+  "session::tests::empty_answers_are_told_apart_from_reports",
+  "session::tests::repeated_reports_from_polling_are_dropped",
+  "session::tests::sleeps_the_pad",
+  "slow_reset_and_report_descriptor_retry_bring_up_and_gestures_work",
+  "touch::tests::decodes_two_fingers_and_button",
+  "touch::tests::empty_report_with_report_ids_is_ignored",
+]
+
+[verify.append]
+"src/gesture.rs" = "append/src__gesture.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "e30be035c20a665647531fea48f5960c0bad1071"
+parent = "e069312bd27e1e416bf1b8a370d8e351e04a7ab8"
+crate = "crates/sex-hid-touch"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"
