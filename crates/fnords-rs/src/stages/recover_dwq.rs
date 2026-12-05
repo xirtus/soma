@@ -44,7 +44,7 @@ impl Stage for RecoverDwq {
         let (bs, ml) = (d.batch_size as usize, d.max_seq_length as usize);
         let none = Overrides::new();
         let _ = mlx_rs::memory::reset_peak_memory();
-        let before = dwq::evaluate(&model, &none, &s.valid, bs, ml, seed, &teacher, "valid")?;
+        let before = dwq::evaluate(&model, &none, &s.valid, bs, ml, seed, Some(&teacher), "valid")?;
         let dcfg = dwq::DwqConfig {
             learning_rate: cfg.learning_rate as f32,
             temperature: cfg.temperature as f32,
@@ -58,7 +58,7 @@ impl Stage for RecoverDwq {
         let cast: Vec<(String, mlx_rs::Array)> =
             res.params.iter().map(|(k, a)| Ok((k.clone(), a.as_dtype(Dtype::Bfloat16)?))).collect::<Result<_>>()?;
         let o: Overrides = cast.iter().map(|(k, a)| (k.as_str(), a)).collect();
-        let after = dwq::evaluate(&model, &o, &s.valid, bs, ml, seed, &teacher, "valid")?;
+        let after = dwq::evaluate(&model, &o, &s.valid, bs, ml, seed, Some(&teacher), "valid")?;
         let peak = mlx_rs::memory::peak_memory().unwrap_or(0) as f64 / 1e9;
         let out = ctx.stage_dir(&plan.id)?.join("model");
         let improved = after.kl < before.kl;

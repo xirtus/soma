@@ -13,7 +13,7 @@ use mlx_rs::ops::indexing::{argmax_axis, take_along_axis};
 use mlx_rs::{Array, Dtype};
 use std::collections::HashMap;
 
-fn log_softmax(x: &Array) -> std::result::Result<Array, Exception> {
+pub(crate) fn log_softmax(x: &Array) -> std::result::Result<Array, Exception> {
     x.subtract(x.logsumexp_axis(-1, true)?)
 }
 
@@ -38,7 +38,7 @@ pub struct Eval {
 }
 
 /// `ops.evaluate` on `data` (perplexity, and KL / top-1 agreement against `split` of the dump).
-pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: usize, seed: i64, teacher: &Teacher, split: &str) -> Result<Eval> {
+pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: usize, seed: i64, teacher: Option<&Teacher>, split: &str) -> Result<Eval> {
     let (mut nll, mut ntok, mut kl, mut agree) = (0f64, 0f64, 0f64, 0f64);
     for (i, b) in batches(data, bs, max_len, seed)?.iter().enumerate() {
         let mask = b.mask();
@@ -48,6 +48,12 @@ pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: 
         let y = b.targets().expand_dims(-1)?;
         let ce = lf.logsumexp_axis(-1, false)?.subtract(take_along_axis(&lf, &y, -1)?.squeeze_axes(&[-1])?)?;
         let ce = ce.multiply(&mask)?.sum(false)?;
+        let Some(teacher) = teacher else {
+            mlx_rs::transforms::eval([&ce, &n])?;
+            nll += ce.try_item_cast::<f32>()? as f64;
+            ntok += n.try_item_cast::<f32>()? as f64;
+            continue;
+        };
         let (tl, ids) = teacher.get(split, i)?;
         let d = distill_loss(&logits, &tl, &ids, &mask, 1.0)?.multiply(&n)?;
         let t_top = take_along_axis(&ids, &argmax_axis(&tl, -1, true)?, -1)?;
@@ -81,18 +87,36 @@ pub struct DwqResult {
     pub seconds: f64,
 }
 
-/// mlx `optimizers.Adam(bias_correction=True)`, betas (0.9, 0.999), eps 1e-8.
-struct Adam {
-    lr: f32,
-    m: Vec<Array>,
-    v: Vec<Array>,
-    step: i32,
+/// mlx `optimizers.Adam`, betas (0.9, 0.999), eps 1e-8.
+pub(crate) struct Adam {
+    pub lr: f32,
+    pub bias_correction: bool,
+    pub m: Vec<Array>,
+    pub v: Vec<Array>,
+    pub step: i32,
 }
 
 impl Adam {
-    fn update(&mut self, params: &mut [Array], grads: &[Array]) -> Result<()> {
+    pub fn new(lr: f32, bias_correction: bool, params: &[Array]) -> Result<Adam> {
+        let z = || params.iter().map(mlx_rs::ops::zeros_like).collect::<std::result::Result<Vec<_>, _>>();
+        Ok(Adam { lr, bias_correction, m: z()?, v: z()?, step: 0 })
+    }
+
+    pub fn update(&mut self, params: &mut [Array], grads: &[Array]) -> Result<()> {
         let (b1, b2, eps) = (0.9f32, 0.999f32, 1e-8f32);
         self.step += 1;
+        if !self.bias_correction {
+            for (j, g) in grads.iter().enumerate() {
+                let g = g.as_dtype(Dtype::Float32)?;
+                let m = self.m[j].multiply(Array::from_f32(b1))?.add(g.multiply(Array::from_f32(1.0 - b1))?)?;
+                let v = self.v[j].multiply(Array::from_f32(b2))?.add(g.square()?.multiply(Array::from_f32(1.0 - b2))?)?;
+                let upd = Array::from_f32(self.lr).multiply(&m)?.divide(v.sqrt()?.add(Array::from_f32(eps))?)?;
+                params[j] = params[j].subtract(upd)?;
+                self.m[j] = m;
+                self.v[j] = v;
+            }
+            return Ok(());
+        }
         let c1 = Array::from_f32(self.lr / (1.0 - b1.powi(self.step)));
         let c2 = Array::from_f32(1.0 / (1.0 - b2.powi(self.step)).sqrt());
         for (j, g) in grads.iter().enumerate() {
@@ -148,12 +172,7 @@ pub fn dwq_quantize(model: &Model, train: &[Row], valid: &[Row], teacher: &Teach
 
     let argnums: Vec<i32> = (0..n as i32).collect();
     let mut vg = mlx_rs::transforms::value_and_grad_with_argnums(loss_fn, &argnums[..]);
-    let mut opt = Adam {
-        lr: cfg.learning_rate,
-        m: params.iter().map(|p| mlx_rs::ops::zeros_like(p)).collect::<std::result::Result<_, _>>()?,
-        v: params.iter().map(|p| mlx_rs::ops::zeros_like(p)).collect::<std::result::Result<_, _>>()?,
-        step: 0,
-    };
+    let mut opt = Adam::new(cfg.learning_rate, true, &params)?;
 
     let t_start = std::time::Instant::now();
     let initial = validate(&params)?;
