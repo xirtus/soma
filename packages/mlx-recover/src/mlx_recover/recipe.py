@@ -68,6 +68,10 @@ class QuantizeMixed(_Stage):
     default_bits: int = 4
     group_size: int = 64
     rules: list[BitRule] = []
+    # For a base that is already quantized (many MLX community models exist only as 4-bit):
+    # layers whose rule asks for a different precision are dequantized and quantized again.
+    # Layers whose rule matches their current precision are left byte-identical.
+    requantize: bool = False
 
     def resolve(self, path: str) -> Optional[dict]:
         """Quantization params for a module path, or None to leave it in float."""

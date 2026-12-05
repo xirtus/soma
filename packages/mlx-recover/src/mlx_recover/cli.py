@@ -28,6 +28,9 @@ def _run(args) -> int:
     except runner.GateFailed as e:
         print(f"[gate failed] {e}", file=sys.stderr)
         return 2
+    except Exception as e:  # state.json already records which stage failed
+        print(f"[failed] {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
     return 0
 
 

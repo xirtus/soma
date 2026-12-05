@@ -15,9 +15,14 @@ TEXT_SUFFIXES = {".md", ".txt", ".rs", ".c", ".h", ".toml", ".json", ".py", ".s"
 
 def _source_files(paths):
     for p in map(Path, paths):
-        files = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
-        for f in files:
-            if f.suffix.lower() in TEXT_SUFFIXES and not any(part.startswith(".") for part in f.parts):
+        if not p.exists():
+            raise SystemExit(f"--source {p} does not exist")
+        if p.is_file():  # a file named outright is always read
+            yield p
+            continue
+        for f in sorted(x for x in p.rglob("*") if x.is_file()):
+            # Hidden files and folders are skipped below the directory given, never because of how it was spelled.
+            if f.suffix.lower() in TEXT_SUFFIXES and not any(part.startswith(".") for part in f.relative_to(p).parts):
                 yield f
 
 

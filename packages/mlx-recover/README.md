@@ -68,6 +68,7 @@ are sized for a 16 GB Apple Silicon Mac. Do these in order.
 
 | Recipe | Model | Float teacher | Notes |
 |---|---|---|---|
+| `recipes/local-llama3.2-3b-requant.yaml` | Llama-3.2-3B, already 4-bit MLX | ~2 GB | no float model needed: re-quantizes MLPs 4 to 3 bits against the 4-bit teacher |
 | `recipes/smoke-qwen3-0.6b.yaml` | Qwen3-0.6B | ~1.2 GB | ten-minute smoke test |
 | `recipes/granite-1b-a400m-reap.yaml` | Granite 3.1 1B-A400M (MoE, 32 experts) | ~2.7 GB | primary MoE target, every stage including REAP |
 | `recipes/qwen3-1.7b.yaml` | Qwen3-1.7B | ~3.4 GB | primary dense target |

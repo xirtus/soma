@@ -67,6 +67,37 @@ def parse_json(text: str):
         return None
 
 
+def parse_objects(text: str) -> list[dict]:
+    """Every complete JSON object in the text, in order. Survives a reply cut off mid-array."""
+    out, dec, i = [], json.JSONDecoder(), text.find("{")
+    while i != -1:
+        try:
+            obj, end = dec.raw_decode(text, i)
+            if isinstance(obj, dict):
+                out.append(obj)
+            i = text.find("{", end)
+        except json.JSONDecodeError:
+            i = text.find("{", i + 1)
+    return out
+
+
+def slug_key(key: str) -> str:
+    """'Hash format' -> 'hash_format'. Small teachers write prose keys; dots still separate levels."""
+    parts = [re.sub(r"[^a-z0-9]+", "_", p.lower()).strip("_") for p in str(key).split(".")]
+    return ".".join(p for p in parts if p)
+
+
+def parse_value(text: str):
+    """A proposed value: the JSON object asked for, or failing that a short bare answer like `%rdi`."""
+    for obj in parse_objects(text):
+        if "value" in obj:
+            return obj["value"]
+    bare = text.strip().strip("`\"'").strip()
+    if bare and "\n" not in bare and len(bare) <= 64 and bare.lower() not in ("null", "none"):
+        return bare
+    return None
+
+
 def check_source_match(entry: Entry, source_text: str) -> bool:
     """The quote must be in the source verbatim (whitespace and case aside) and must contain the value.
 
@@ -94,17 +125,17 @@ def check_command(entry: Entry, command: str, timeout: float = 120.0) -> bool:
     return ok
 
 
-def extract_from_source(teacher, path: str, text: str, chunk_chars: int = 6000) -> list[Entry]:
+def extract_from_source(teacher, path: str, text: str, chunk_chars: int = 2000) -> list[Entry]:
     """Ask the teacher to structure a source file. Every candidate is then checked against that file."""
     entries = []
     for start in range(0, len(text), chunk_chars):
-        rows = parse_json(teacher.ask(text[start : start + chunk_chars], system=EXTRACT_SYSTEM))
-        for row in rows if isinstance(rows, list) else []:
-            if not isinstance(row, dict) or not KEY_RE.match(str(row.get("key", ""))):
+        for row in parse_objects(teacher.ask(text[start : start + chunk_chars], system=EXTRACT_SYSTEM)):
+            key = slug_key(row.get("key", ""))
+            if not KEY_RE.match(key):
                 continue
             if isinstance(row.get("value"), (dict, list)) or row.get("value") is None:
                 continue
-            e = Entry(key=row["key"], value=row["value"], origin="source", quote=str(row.get("quote", "")), source=path)
+            e = Entry(key=key, value=row["value"], origin="source", quote=str(row.get("quote", "")), source=path)
             if check_source_match(e, text):
                 e.level = "verified"
             entries.append(e)
@@ -115,9 +146,9 @@ def propose_from_teacher(teacher, key: str, question: str, samples: int = 5, min
     """Mine the teacher's own knowledge: ask the same question several times and keep a stable answer."""
     answers = []
     for i in range(samples):
-        doc = parse_json(teacher.ask(question, system=PROPOSE_SYSTEM, temperature=0.8, seed=i))
-        if isinstance(doc, dict) and doc.get("value") is not None and not isinstance(doc["value"], (dict, list)):
-            answers.append(doc["value"])
+        value = parse_value(teacher.ask(question, system=PROPOSE_SYSTEM, temperature=0.8, seed=i))
+        if value is not None and not isinstance(value, (dict, list)):
+            answers.append(value)
     e = Entry(key=key, value=None, origin="teacher_proposed", quote=question)
     if not answers:
         e.add_check("consistency", False, "teacher declined or gave no parseable answer")
