@@ -66,4 +66,12 @@ expert axis (float or MLX-quantized `weight`/`scales`/`biases`), and fix `config
 Supports the MLX layouts of Qwen3-MoE and Granite-MoE. `fnords reap-apply` applies a
 `reap.json` measured by the Python port.
 
+With `--features mlx` the probe is `mlx::moe::MlxExpertProbe`, so `reap_prune` runs end to
+end in Rust: the shared model (`mlx/model.rs`) runs both MoE layouts (`mlx/moe.rs`), float
+or affine-quantized, and a recorder collects the statistics over the same calibration
+batches as Python. `scripts/reap_parity.sh` checks it against the Python stage on tiny
+random models of both layouts (float, a 7-batch subset, and 4-bit quantized): the same
+experts kept in every layer, saliencies within 1e-7 relative, pruned weights byte-identical.
+`reap.json` lists layers first to last (the Python stage used to write them last to first).
+
 Licence: Apache-2.0, like Fnords.

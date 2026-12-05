@@ -22,12 +22,14 @@ pub fn registry() -> Registry {
     #[cfg(not(feature = "mlx"))]
     r.insert("validate_gate", gate::Gate::default());
     r.insert("package", package::PackageStage);
+    #[cfg(not(feature = "mlx"))]
     r.insert("reap_prune", reap::Reap::default());
     r.insert("quantize_mixed", quantize_mixed::QuantizeMixedStage);
     // plan_bits: r.insert("plan_bits", plan_bits::PlanBitsStage(<a DistillGrads backend>));
     #[cfg(feature = "mlx")]
     {
         r.insert("teacher_dump", teacher_dump::TeacherDump);
+        r.insert("reap_prune", reap::Reap { probe: Some(Box::new(crate::mlx::moe::MlxExpertProbe)) });
         r.insert("recover_dwq", recover_dwq::RecoverDwq);
         r.insert("recover_lora", recover_lora::RecoverLora);
         r.insert("validate_gate", gate::Gate { measure: Some(Box::new(crate::mlx::measure::MlxMeasure)) });

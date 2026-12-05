@@ -84,13 +84,19 @@ class _Recorder(nn.Module):
 
 
 def moe_blocks(model) -> list[tuple[object, str, object]]:
-    """(parent module, attribute name, block) for every MoE block."""
+    """(parent module, attribute name, block) for every MoE block, in layer order.
+
+    `named_modules` walks the last layer first; reap.json lists layers first to last, which is
+    what `fnords reap-apply` and the Rust stage expect.
+    """
     found = []
-    for _, parent in model.named_modules():
+    for path, parent in model.named_modules():
         for name, child in parent.children().items():
             if isinstance(child, nn.Module) and is_moe_block(child):
-                found.append((parent, name, child))
-    return found
+                key = [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in f"{path}.{name}".split(".")]
+                found.append((key, parent, name, child))
+    found.sort(key=lambda f: f[0])
+    return [f[1:] for f in found]
 
 
 def measure(model, data, data_cfg, seed, max_batches=None) -> list[np.ndarray]:

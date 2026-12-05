@@ -72,7 +72,8 @@ def test_teacher_matches_itself(full_run):
     assert res["teacher_dump"]["top_k"] == 32
 
 
-def test_reap_prunes_every_moe_layer(full_run):
+def test_reap_prunes_every_moe_layer(full_run, tiny):
+    import mlx.core as mx
     from mlx_lm import load
 
     _, res, work = full_run
@@ -85,6 +86,10 @@ def test_reap_prunes_every_moe_layer(full_run):
     for kept, sal in zip(reap["kept"], reap["saliency"]):
         dropped = set(range(8)) - set(kept)
         assert len(kept) == 6 and max(sal[i] for i in dropped) <= min(sal[i] for i in kept)
+    # reap.json lists layers first to last: row i is what layer i kept.
+    base, _ = load(tiny["model"])
+    for before, after, kept in zip(base.layers, model.layers, reap["kept"]):
+        assert mx.array_equal(before.mlp.gate.weight[mx.array(kept)], after.mlp.gate.weight).item()
     # Pruning is measured on its own, before quantization compounds with it.
     assert res["gate_pruned"]["metrics"]["bits_per_weight"] == 32.0
     assert res["gate_pruned"]["metrics"]["kl"] > 0

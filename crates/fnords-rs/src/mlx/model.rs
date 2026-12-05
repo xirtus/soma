@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-//! A dense decoder (Qwen3, Qwen2, Llama) as plain functions over an MLX weight
-//! map, reading the mlx-lm on-disk layout (affine-quantized or float).
+//! A decoder (Qwen3, Qwen2, Llama; Qwen3-MoE and Granite-MoE via `moe.rs`) as plain
+//! functions over an MLX weight map, reading the mlx-lm on-disk layout
+//! (affine-quantized or float).
 //!
 //! Any tensor can be overridden per call (`Overrides`), which is how DWQ feeds
 //! its trainable scales and biases through `value_and_grad` without a module system.
@@ -34,6 +35,14 @@ pub struct Config {
     pub rope_freqs: Option<Array>,
     pub tie: bool,
     pub qk_norm: bool,
+    /// Attention scale: `head_dim^-0.5`, or Granite's `attention_multiplier`.
+    pub attn_scale: f32,
+    /// Granite multipliers (all 1 for the other architectures).
+    pub embed_mult: f32,
+    pub residual_mult: f32,
+    pub logits_scaling: f32,
+    /// Set for MoE architectures (see `moe.rs`).
+    pub moe: Option<super::moe::MoeConfig>,
 }
 
 pub struct Model {
@@ -84,8 +93,8 @@ impl Config {
     pub fn load(dir: &Path) -> Result<Config> {
         let raw: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("config.json")).context("config.json")?)?;
         let model_type = raw["model_type"].as_str().unwrap_or("").to_string();
-        if !matches!(model_type.as_str(), "qwen3" | "qwen2" | "llama") {
-            bail!("model_type {model_type:?} is not supported by the Rust backend yet (qwen3, qwen2, llama)");
+        if !matches!(model_type.as_str(), "qwen3" | "qwen2" | "llama" | "qwen3_moe" | "granitemoe") {
+            bail!("model_type {model_type:?} is not supported by the Rust backend yet (qwen3, qwen2, llama, qwen3_moe, granitemoe)");
         }
         let i = |k: &str| raw.get(k).and_then(|x| x.as_i64()).ok_or_else(|| anyhow!("config.json: missing {k}"));
         let hidden = i("hidden_size")? as i32;
@@ -93,6 +102,10 @@ impl Config {
         let kv_heads = raw.get("num_key_value_heads").and_then(|x| x.as_i64()).unwrap_or(heads as i64) as i32;
         let head_dim = raw.get("head_dim").and_then(|x| x.as_i64()).map(|x| x as i32).unwrap_or(hidden / heads);
         let rope_theta = f(&raw, "rope_theta").unwrap_or(10000.0) as f32;
+        let granite = model_type == "granitemoe";
+        let mult = |k: &str| if granite { f(&raw, k).unwrap_or(1.0) as f32 } else { 1.0 };
+        // mlx-lm's GraniteMoe ties the embeddings unless told otherwise.
+        let tie = raw.get("tie_word_embeddings").and_then(|x| x.as_bool()).unwrap_or(granite);
         Ok(Config {
             hidden,
             heads,
@@ -102,8 +115,13 @@ impl Config {
             eps: f(&raw, "rms_norm_eps").unwrap_or(1e-6) as f32,
             rope_theta,
             rope_freqs: llama3_freqs(&raw, head_dim, rope_theta),
-            tie: raw.get("tie_word_embeddings").and_then(|x| x.as_bool()).unwrap_or(false),
-            qk_norm: model_type == "qwen3",
+            tie,
+            qk_norm: matches!(model_type.as_str(), "qwen3" | "qwen3_moe"),
+            attn_scale: if granite { mult("attention_multiplier") } else { (head_dim as f32).powf(-0.5) },
+            embed_mult: mult("embedding_multiplier"),
+            residual_mult: mult("residual_multiplier"),
+            logits_scaling: mult("logits_scaling"),
+            moe: super::moe::MoeConfig::load(&model_type, &raw)?,
             model_type,
             raw,
         })
@@ -207,14 +225,14 @@ impl Model {
         out
     }
 
-    fn get<'a>(&'a self, o: &'a Overrides, k: &str) -> Result<&'a Array> {
+    pub(super) fn get<'a>(&'a self, o: &'a Overrides, k: &str) -> Result<&'a Array> {
         if let Some(a) = o.get(k) {
             return Ok(a);
         }
         self.weights.get(k).ok_or_else(|| anyhow!("missing tensor {k}"))
     }
 
-    fn has(&self, k: &str) -> bool {
+    pub(super) fn has(&self, k: &str) -> bool {
         self.weights.contains_key(k)
     }
 
@@ -278,8 +296,7 @@ impl Model {
         let q = self.rope(&heads(self.linear(o, &format!("{p}.q_proj"), x)?, c.heads, "q_norm")?)?;
         let k = self.rope(&heads(self.linear(o, &format!("{p}.k_proj"), x)?, c.kv_heads, "k_norm")?)?;
         let v = self.linear(o, &format!("{p}.v_proj"), x)?.reshape(&[b, t, c.kv_heads, c.head_dim])?.transpose_axes(&[0, 2, 1, 3])?;
-        let scale = (c.head_dim as f32).powf(-0.5);
-        let y = fast::scaled_dot_product_attention(q, k, v, scale, ScaledDotProductAttentionMask::Causal, None)?;
+        let y = fast::scaled_dot_product_attention(q, k, v, c.attn_scale, ScaledDotProductAttentionMask::Causal, None)?;
         let y = y.transpose_axes(&[0, 2, 1, 3])?.reshape(&[b, t, c.heads * c.head_dim])?;
         self.linear(o, &format!("{p}.o_proj"), &y)
     }
@@ -292,17 +309,30 @@ impl Model {
 
     /// Logits `[B, T, V]` for int token ids `[B, T]`.
     pub fn forward(&self, o: &Overrides, ids: &Array) -> Result<Array> {
-        let mut h = self.embed(o, ids)?;
-        for l in 0..self.cfg.layers {
+        self.forward_probed(o, ids, None)
+    }
+
+    /// `forward`, reporting every MoE block's routing to `probe` (REAP calibration).
+    pub fn forward_probed(&self, o: &Overrides, ids: &Array, mut probe: Option<&mut (dyn super::moe::MoeProbe + '_)>) -> Result<Array> {
+        let c = &self.cfg;
+        // Scalars take the activations' dtype: a float32 scalar would promote a bf16 model.
+        let times = |x: Array, m: f32| -> Result<Array> { Ok(if m == 1.0 { x } else { x.multiply(Array::from_f32(m).as_dtype(x.dtype())?)? }) };
+        let mut h = times(self.embed(o, ids)?, c.embed_mult)?;
+        for l in 0..c.layers {
             let p = format!("model.layers.{l}");
             let a = self.attention(o, &format!("{p}.self_attn"), &self.norm(o, &format!("{p}.input_layernorm"), &h)?)?;
-            h = h.add(a)?;
-            let m = self.mlp(o, &format!("{p}.mlp"), &self.norm(o, &format!("{p}.post_attention_layernorm"), &h)?)?;
-            h = h.add(m)?;
+            h = h.add(times(a, c.residual_mult)?)?;
+            let x = self.norm(o, &format!("{p}.post_attention_layernorm"), &h)?;
+            let m = match self.moe_block(&p) {
+                Some(block) => self.moe(o, &block, &x, probe.as_mut().map(|p| &mut **p as &mut dyn super::moe::MoeProbe))?,
+                None => self.mlp(o, &format!("{p}.mlp"), &x)?,
+            };
+            h = h.add(times(m, c.residual_mult)?)?;
         }
         let h = self.norm(o, "model.norm", &h)?;
-        let head = if self.cfg.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" };
-        self.linear(o, head, &h)
+        let head = if c.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" };
+        let y = self.linear(o, head, &h)?;
+        Ok(if c.logits_scaling == 1.0 { y } else { y.divide(Array::from_f32(c.logits_scaling).as_dtype(y.dtype())?)? })
     }
 
     /// Load an mlx-lm adapter folder (`adapters.safetensors` + `adapter_config.json`, LoRA only).
