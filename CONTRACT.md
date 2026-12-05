@@ -39,7 +39,7 @@ soma-contract hash path/to/base-model-dir         # tree hash for [base].hash
 │   ├── epoch_0001.toml
 │   └── journal.jsonl             # every flip and rollback
 ├── crafts/
-│   └── <name>.craft/
+│   └── <name>@<version>.craft/   # versions sit side by side so old epochs stay loadable
 │       ├── craft.toml
 │       ├── adapters/…            # payload: safetensors + json only
 │       └── receipts/*.json       # not part of the craft hash; any number, from any verifier
@@ -49,6 +49,9 @@ soma-contract hash path/to/base-model-dir         # tree hash for [base].hash
 ├── experience/                   # append-only interaction log (harness-owned)
 └── staging/                      # candidates under test; never read by the live path
 ```
+
+A craft travels as a directory named `<name>.craft`. Inside a bundle the epoch's `path` field says where each
+craft lives; the harness stores them as `crafts/<name>@<version>.craft`.
 
 Base model weights live outside the bundle and are referenced by hash, so many bundles share one copy.
 
