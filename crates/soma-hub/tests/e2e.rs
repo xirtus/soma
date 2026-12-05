@@ -12,14 +12,18 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const SERVER: &str = r#"
-import http.server, json, sys
+import http.server, json, socketserver, sys
 port = int(sys.argv[1]); crafts = [a for a in sys.argv[2:] if a.startswith("--craft")]
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         body = json.dumps({"data": [{"id": "default"}], "crafts": len(crafts)}).encode()
         self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a): pass
-http.server.HTTPServer(("127.0.0.1", port), H).serve_forever()
+class S(http.server.HTTPServer):
+    # HTTPServer.server_bind does a reverse DNS lookup that can stall ~30 s on macOS runners.
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self); self.server_name = "127.0.0.1"; self.server_port = port
+S(("127.0.0.1", port), H).serve_forever()
 "#;
 
 // Pass rate 0.5 bare, 0.75 with a craft. Also records whether it could reach
