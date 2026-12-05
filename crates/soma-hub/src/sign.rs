@@ -20,7 +20,7 @@ fn hex(b: &[u8]) -> String {
 }
 
 fn unhex(h: &str) -> Result<Vec<u8>, String> {
-    if h.len() % 2 != 0 || !h.bytes().all(|c| c.is_ascii_hexdigit()) {
+    if !h.len().is_multiple_of(2) || !h.bytes().all(|c| c.is_ascii_hexdigit()) {
         return Err(format!("not hex: {h}"));
     }
     (0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16).map_err(|e| e.to_string())).collect()
@@ -75,7 +75,7 @@ pub fn verify(doc: &Value) -> Result<String, String> {
 /// Checks the signature and that it was made by one of `trusted`.
 pub fn verify_by(doc: &Value, trusted: &[String]) -> Result<String, String> {
     let k = verify(doc)?;
-    if trusted.iter().any(|t| *t == k) {
+    if trusted.contains(&k) {
         Ok(k)
     } else {
         Err(format!("signed by {k}, which is not a trusted key"))
@@ -158,7 +158,7 @@ mod tests {
         sign(&mut d, &key).unwrap();
         let pk = verify(&d).unwrap();
         assert_eq!(pk, public_key_string(&key));
-        assert!(verify_by(&d, &[pk.clone()]).is_ok());
+        assert!(verify_by(&d, std::slice::from_ref(&pk)).is_ok());
         assert!(verify_by(&d, &["ed25519:00".into()]).is_err());
         crate::set(&mut d, "x", Value::Int(2));
         assert!(verify(&d).is_err());
