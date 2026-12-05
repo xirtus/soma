@@ -1,0 +1,38 @@
+# STRETCH TARGET for a 16 GB Mac: Qwen3-4B. The bf16 teacher is ~8 GB, so close other apps for the
+# teacher_dump and gate_base stages; everything after runs on the ~2.5 GB quantized student.
+# If teacher_dump swaps badly, run only that stage on a bigger machine and copy
+# runs/qwen3-4b-mixed/stages/teacher_dump over (it is plain safetensors).
+name: qwen3-4b-mixed
+base: Qwen/Qwen3-4B
+workdir: runs/qwen3-4b-mixed
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture
+  num_samples: 512
+  num_valid: 16
+  max_seq_length: 513
+  batch_size: 2
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base}
+
+  - stage: quantize_mixed
+    default_bits: 4
+    group_size: 64
+    rules:
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "*.mlp.*", bits: 3}
+
+  - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
+  - {stage: recover_dwq, learning_rate: 1.0e-6, grad_checkpoint: true}
+  - {stage: recover_lora, max_bits: 3, rank: 16, learning_rate: 1.0e-4}
+
+  - stage: validate_gate
+    id: gate_final
+    baseline: gate_base
+    max_ppl_ratio: 1.20
+    min_top1_agreement: 0.80
+
+  - {stage: package, name: qwen3-4b-recover, license: Apache-2.0, domains: [general]}

@@ -209,3 +209,40 @@ def test_teacher_dump_mismatch_is_caught(tiny, tmp_path):
 
     with pytest.raises(ValueError, match="different calibration batches"):
         ops.Teacher(ctx.result("teacher_dump")["targets"]).check("not-the-fingerprint")
+
+
+def test_granite_moe_prune_quantize_recover(tiny, tmp_path):
+    """The small-MoE dev target (Granite 1B-A400M) uses a different router layout."""
+    from mlx_lm import load
+
+    r = recipe(
+        tiny,
+        [
+            {"stage": "teacher_dump", "top_k": 32},
+            {"stage": "validate_gate", "id": "gate_base"},
+            {"stage": "reap_prune", "prune_ratio": 0.25},
+            {"stage": "validate_gate", "id": "gate_pruned", "baseline": "gate_base"},
+            dict(QUANT, rules=[{"match": "*.router.layer", "bits": 8}, {"match": "*.switch_mlp.*", "bits": 2}]),
+            {"stage": "recover_lora", "rank": 4, "learning_rate": 1e-4},
+            {"stage": "validate_gate", "id": "gate_final"},
+        ],
+    ).model_copy(update={"base": tiny["granite"]})
+    ctx = runner.run(r, workdir=tmp_path, log=lambda s: None)
+    res = {k: v["result"] for k, v in ctx.state["stages"].items()}
+    assert res["reap_prune"]["experts_after"] == 6 and res["reap_prune"]["moe_layers"] == 2
+    model, _ = load(res["quantize_mixed"]["model"])
+    for layer in model.layers:
+        moe = layer.block_sparse_moe
+        assert moe.router.layer.bits == 8 and moe.router.layer.weight.shape[0] == 6
+        assert moe.switch_mlp.up_proj.bits == 2 and moe.switch_mlp.up_proj.num_experts == 6
+    assert res["gate_pruned"]["metrics"]["kl"] > 0
+    assert res["recover_lora"]["targets"] == 6
+
+
+def test_reap_refuses_unknown_routers(tiny, tmp_path):
+    from mlx_recover.stages import reap_prune
+
+    class Lfm2MoeSparseMoeBlock:  # sigmoid routing: not supported, must not be treated as Qwen
+        pass
+
+    assert reap_prune._style(Lfm2MoeSparseMoeBlock()) is None

@@ -28,18 +28,44 @@ TINY_CONFIG = {
 }
 
 
-def build_tiny_model(path):
+TINY_GRANITE = {
+    "model_type": "granitemoe",
+    "hidden_size": 64,
+    "num_hidden_layers": 2,
+    "intermediate_size": 64,
+    "num_attention_heads": 4,
+    "num_key_value_heads": 2,
+    "rms_norm_eps": 1e-6,
+    "vocab_size": 128,
+    "logits_scaling": 1.0,
+    "attention_multiplier": 0.25,
+    "embedding_multiplier": 1.0,
+    "residual_multiplier": 1.0,
+    "max_position_embeddings": 256,
+    "attention_bias": False,
+    "rope_theta": 10000.0,
+    "num_local_experts": 8,
+    "num_experts_per_tok": 2,
+    "tie_word_embeddings": True,
+    "eos_token_id": 1,
+}
+
+
+def build_tiny_model(path, config=None):
+    import importlib
+
     import mlx.core as mx
     from mlx.utils import tree_flatten
-    from mlx_lm.models import qwen3_moe
     from tokenizers import Tokenizer, models, pre_tokenizers
     from transformers import PreTrainedTokenizerFast
 
     mx.random.seed(0)
-    model = qwen3_moe.Model(qwen3_moe.ModelArgs.from_dict(TINY_CONFIG))
+    config = config or TINY_CONFIG
+    arch = importlib.import_module(f"mlx_lm.models.{config['model_type']}")
+    model = arch.Model(arch.ModelArgs.from_dict(config))
     path.mkdir(parents=True)
     mx.save_safetensors(str(path / "model.safetensors"), dict(tree_flatten(model.parameters())))
-    (path / "config.json").write_text(json.dumps(TINY_CONFIG))
+    (path / "config.json").write_text(json.dumps(config))
 
     vocab = {"<pad>": 0, "<eos>": 1, "<unk>": 2}
     vocab.update({f"w{i}": i + 3 for i in range(TINY_CONFIG["vocab_size"] - 3)})
@@ -68,5 +94,6 @@ def tiny(tmp_path_factory):
     root = tmp_path_factory.mktemp("tiny")
     return {
         "model": str(build_tiny_model(root / "base")),
+        "granite": str(build_tiny_model(root / "granite", TINY_GRANITE)),
         "data": str(write_corpus(root / "calib.jsonl")),
     }

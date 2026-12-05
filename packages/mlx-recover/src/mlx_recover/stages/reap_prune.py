@@ -4,9 +4,10 @@ An expert's saliency is the mean, over the calibration tokens routed to it, of
 ``gate_value * ||expert_output||``. The lowest-saliency experts are removed from each MoE layer and
 the router's rows for them are dropped, so the remaining experts keep their independent gates.
 
-Supports blocks shaped like mlx-lm's Qwen3 MoE (``gate`` + ``switch_mlp`` + ``top_k``). The same
-number of experts is removed from every layer because the model config has a single ``num_experts``.
-Works on float or already-quantized weights: every tensor is sliced along its expert axis.
+Supports the MoE blocks of mlx-lm's Qwen3-MoE (softmax router) and Granite-MoE (softmax over the
+top-k logits). Other routers (for example LFM2's sigmoid gating) are refused, not guessed at. The
+same number of experts is removed from every layer because the model config has a single expert
+count. Works on float or already-quantized weights: every tensor is sliced along its expert axis.
 """
 
 from __future__ import annotations
@@ -21,8 +22,35 @@ from mlx.utils import tree_flatten, tree_unflatten
 from .. import ops
 
 
+CONFIG_KEYS = ("num_experts", "num_local_experts")
+
+
+STYLES = {"Qwen3MoeSparseMoeBlock": "qwen", "GraniteMoeMoE": "granite"}
+
+
+def _style(m) -> str | None:
+    return STYLES.get(type(m).__name__)
+
+
 def is_moe_block(m) -> bool:
-    return all(k in m for k in ("gate", "switch_mlp")) and hasattr(m, "top_k")
+    return _style(m) is not None
+
+
+def router_linear(block):
+    return block.router.layer if _style(block) == "granite" else block.gate
+
+
+def route(block, x):
+    """(expert indices, gate values REAP weights by, weights the block mixes outputs with)."""
+    if _style(block) == "granite":  # softmax over the top-k logits only
+        inds, gates = block.router(x)
+        return inds, gates, gates
+    gates = mx.softmax(block.gate(x), axis=-1, precise=True)
+    k = block.top_k
+    inds = mx.stop_gradient(mx.argpartition(gates, kth=-k, axis=-1)[..., -k:])
+    scores = mx.take_along_axis(gates, inds, axis=-1)
+    mix = scores / mx.sum(scores, axis=-1, keepdims=True) if getattr(block, "norm_topk_prob", False) else scores
+    return inds, scores, mix
 
 
 class _Recorder(nn.Module):
@@ -38,25 +66,18 @@ class _Recorder(nn.Module):
 
     def __call__(self, x):
         b = self.block
-        gates = mx.softmax(b.gate(x), axis=-1, precise=True)
-        k = b.top_k
-        inds = mx.argpartition(gates, kth=-k, axis=-1)[..., -k:]
-        scores = mx.take_along_axis(gates, inds, axis=-1)
+        inds, scores, mix = route(b, x)
+        k = inds.shape[-1]
         y = b.switch_mlp(x, inds)
-        # REAP weights by the raw router probability, before any top-k renormalisation.
         sal = scores * mx.linalg.norm(y.astype(mx.float32), axis=-1)
-        if self._mask is not None:
-            sal = sal * self._mask[..., None]
         mx.eval(sal, inds)
         inds_np, sal_np = np.array(inds).reshape(-1), np.array(sal).reshape(-1)
-        if self._mask is not None:
+        if self._mask is not None:  # drop padding tokens
             live = np.repeat(np.array(self._mask).reshape(-1), k).astype(bool)
             inds_np, sal_np = inds_np[live], sal_np[live]
         np.add.at(self._sum, inds_np, sal_np)
         np.add.at(self._count, inds_np, 1)
-        if getattr(b, "norm_topk_prob", False):
-            scores = scores / mx.sum(scores, axis=-1, keepdims=True)
-        return (y * scores[..., None]).sum(axis=-2).astype(y.dtype)
+        return (y * mix[..., None]).sum(axis=-2).astype(y.dtype)
 
     def saliency(self) -> np.ndarray:
         return self._sum / np.maximum(self._count, 1)
@@ -103,11 +124,12 @@ def _slice_experts(module, keep: mx.array, n: int) -> None:
 def prune_block(block, keep: list[int]) -> None:
     n = block.switch_mlp.gate_proj.num_experts
     idx = mx.array(sorted(keep))
-    _slice_experts(block.gate, idx, n)
+    _slice_experts(router_linear(block), idx, n)
     for name in ("gate_proj", "up_proj", "down_proj"):
         _slice_experts(block.switch_mlp[name], idx, n)
-    if hasattr(block, "num_experts"):
-        block.num_experts = len(keep)
+    for holder in (block, block.get("router")):
+        if holder is not None and isinstance(getattr(holder, "num_experts", None), int):
+            holder.num_experts = len(keep)
 
 
 def run(ctx, plan) -> dict:
@@ -117,8 +139,9 @@ def run(ctx, plan) -> dict:
     model.eval()
     blocks = moe_blocks(model)
     if not blocks:
-        raise ValueError("reap_prune: no MoE blocks found (expected `gate` + `switch_mlp` modules)")
-    n = config["num_experts"]
+        raise ValueError(f"reap_prune: no supported MoE blocks found (supported: {sorted(STYLES)})")
+    key = next(k for k in CONFIG_KEYS if k in config)
+    n = config[key]
     top_k = config["num_experts_per_tok"]
     n_keep = n - int(round(n * cfg.prune_ratio))
     if n_keep < top_k:
@@ -132,7 +155,7 @@ def run(ctx, plan) -> dict:
         prune_block(block, keep)
         kept.append(keep)
 
-    config = dict(config, num_experts=n_keep)
+    config = {**config, key: n_keep}
     out = ctx.stage_dir(plan.id)
     ops.save(out / "model", src, model, tokenizer, config)
     (out / "reap.json").write_text(

@@ -97,7 +97,7 @@ def test_digest_only_changes_downstream():
 
 
 def test_shipped_recipes_parse(pytestconfig):
-    recipes = sorted((pytestconfig.rootpath / "recipes").glob("*.yaml"))
+    recipes = sorted((pytestconfig.rootpath / "recipes").rglob("*.yaml"))
     assert recipes
     for f in recipes:
         runner.plan(load_recipe(f))
