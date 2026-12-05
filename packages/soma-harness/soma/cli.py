@@ -8,6 +8,8 @@
   soma rollback [--to N] [-C dir]
   soma ask "prompt" [-C dir]
   soma log [-n 20] [-C dir]
+  soma work (--suite-dir DIR | --gen FAMILY:N ...) [--serve] [-C dir]   answer verified tasks and log the outcomes
+  soma sleep [--init --evals-dir DIR --base-path DIR] [--stop-after PHASE] [-C dir]   the nightly cycle
 """
 from __future__ import annotations
 
@@ -60,8 +62,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--role", default="chat")
     p = common(sub.add_parser("log"))
     p.add_argument("-n", type=int, default=20)
+    p = common(sub.add_parser("work", help="answer eval-format tasks; a compiler and hidden tests log the verdicts"))
+    p.add_argument("--suite-dir", help="directory of task directories")
+    p.add_argument("--gen", action="append", default=[], metavar="FAMILY:N", help="N fresh generated tasks of a family")
+    p.add_argument("--label", default="", help="makes --gen pick different tasks (default: today's date)")
+    p.add_argument("--serve", action="store_true", help="start the model server from sleep.toml instead of using models.toml")
+    p = common(sub.add_parser("sleep", help="mine the day, practise, train a craft, gate it, flip or discard"))
+    p.add_argument("--init", action="store_true", help="write a default sleep.toml and stop")
+    p.add_argument("--evals-dir")
+    p.add_argument("--base-path")
+    p.add_argument("--stop-after", choices=["mine", "practice", "dataset", "train", "gate"])
 
     a = ap.parse_args(argv)
+    from .practice import PracticeError
+    from .sleep import SleepError
     try:
         if a.cmd == "init":
             base = {"model_id": a.base_id, "hash": a.base_hash or sc.tree_hash(a.base_path)}
@@ -114,9 +128,60 @@ def main(argv: list[str] | None = None) -> int:
             recs = list(Soma(b).log.read())[-a.n:]
             for r in recs:
                 print(json.dumps(r, ensure_ascii=False))
-    except (BundleError, sc.ContractError, ModelError, VerifierError, OSError) as e:
+        elif a.cmd == "work":
+            return _work(b, a)
+        elif a.cmd == "sleep":
+            from .sleep import Sleep, write_default_config
+            if a.init:
+                if not a.evals_dir or not a.base_path:
+                    print("error: --init needs --evals-dir and --base-path", file=sys.stderr)
+                    return 2
+                print(f"wrote {write_default_config(b.root, evals_dir=a.evals_dir, base_path=a.base_path)}")
+                return 0
+            rep = Sleep(b).run(stop_after=a.stop_after)
+            print(f"report: {rep['dir']}/report.json")
+            return 0 if rep["outcome"] in ("promoted", "stopped", "skipped") else 3
+    except (BundleError, sc.ContractError, ModelError, VerifierError, SleepError, PracticeError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+    return 0
+
+
+def _work(b: Bundle, a) -> int:
+    """Do verified tasks through the bundle's model and log every outcome. This is what `soma sleep` mines."""
+    import contextlib
+    import tempfile
+    from pathlib import Path
+
+    from .practice import TaskRunner
+    from .sleep import Server, Sleep
+    from .util import now
+
+    if not a.suite_dir and not a.gen:
+        print("error: give --suite-dir DIR or --gen FAMILY:N", file=sys.stderr)
+        return 2
+    sl = Sleep(b)
+    hold = sl.holdout()
+    with contextlib.ExitStack() as stack:
+        tasks = []
+        if a.suite_dir:
+            tasks += [t for t in sl.ev.task.load_suite(Path(a.suite_dir)) if not sl.held_out({"id": t.id, "digest": t.digest()}, hold)]
+        if a.gen:
+            out = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="soma-work-")))
+            for spec in a.gen:
+                fam, _, n = spec.partition(":")
+                if fam not in sl.ev.families.FAMILIES:
+                    print(f"error: no generator family {fam!r}", file=sys.stderr)
+                    return 2
+                tasks += sl.fresh_tasks(out, fam, int(n or 1), namespace=f"work:{a.label or now()[:10]}", hold=hold)
+        models = None
+        if a.serve:
+            srv = stack.enter_context(Server(sl.cfg, adapter=sl.incumbent_adapter(), log_path=sl.root / "server-work.log"))
+            models = srv.router()
+        runner = TaskRunner(Soma(b, models), sl.ev, max_tokens=int(sl.cfg.practice["max_tokens"]),
+                            sandbox=sl.cfg.practice["sandbox"], session=f"work-{now()}")
+        res = runner.work(tasks, progress=lambda r: print(f"{'PASS' if r.passed else 'FAIL'} {r.task_id} {r.failure or ''}"))
+    print(f"{sum(r.passed for r in res)}/{len(res)} passed; outcomes are in the experience log")
     return 0
 
 

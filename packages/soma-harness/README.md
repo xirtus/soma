@@ -31,6 +31,40 @@ roles = ["chat", "code"]
 adapter_param = "adapters"   # only if your server can take a LoRA path per request; otherwise omit
 ```
 
+## The nightly loop: `soma sleep`
+
+One command closes the loop from a day of verified work to a gated craft:
+
+```
+soma sleep -C my.soma --init --evals-dir ~/src/soma/evals --base-path ~/models/SomeModel-4bit   # once: writes sleep.toml
+soma work  -C my.soma --gen struct-layout:10 --gen frame:10 --serve   # a day of verified tasks (or your own turns + verdicts)
+soma sleep -C my.soma                                                  # the night
+```
+
+| Phase | What happens |
+| --- | --- |
+| mine | Reads the experience log since the last night. A turn whose verdict passed is a training row. A failed turn counts against its category (generator family or task kind). |
+| practice | For every failure, fresh tasks of the same family are generated with new seeds. The model tries each one; an answer that passes the compiler and hidden tests is kept (`self`). Otherwise the generator's own solution, which the same verifier accepts, stands in (`reference`). Set `use_reference = false` to learn only from the model's own verified answers. |
+| dataset | Tonight's rows plus a replay sample from every earlier night (`[replay].ratio`), so a new craft does not forget what older ones learned. |
+| train | Any command that turns a chat `.jsonl` directory into an mlx-lm adapter. The default is `mlx_lm.lora`. The result is packaged as a `soma.craft/0.1` pinned to the bundle's base hash. |
+| gate | The held-out suite runs on the bare base (once, then cached) and on base plus candidate, through the eval suite's own runner. The two reports become a receipt. |
+| flip | The epoch flips only if the receipt passes and, when a nightly craft is already active, the candidate also beats that craft by `min_delta`. Otherwise the candidate is deleted and nothing changes. |
+
+Held-out means held out. The gate tasks are generator instances whose seeds come from a secret that is created
+in the bundle and never leaves it (`sleep/gate.secret`). Mining, practice and `soma work` refuse any task whose
+id, digest or seed is in the gate suite or in the public eval suite.
+
+Everything a night makes is in `sleep/nights/<time>/`: the practice tasks, the dataset, the trainer log, raw model
+replies for both gate runs, both eval reports and `report.json`. Exit code 0 means promoted, skipped (too little
+new data) or stopped on request; 3 means the candidate was discarded.
+
+The cycle starts and stops the model server itself, one model at a time: practice, then training with no server
+up, then the baseline, then the candidate. On a 16 GB machine with a 3B 4-bit base, close other large apps first.
+
+What it does not do yet: practice for failures that have no generator (they are counted in the report and
+otherwise ignored), more than one nightly craft, and mounting through Zebra (the eval runner cannot send a
+per-request craft id, so the server must be started with the adapter).
+
 ## Running on a small machine plus cloud
 
 The harness never loads weights itself, so it runs anywhere. What needs memory is the model server you point it at.
@@ -58,4 +92,4 @@ api_key_env = "CLOUD_API_KEY"
 - You start the model servers. For a gate you need two endpoints: the bare base, and the base with the candidate craft loaded.
 - One LoRA per request. If no endpoint has `adapter_param`, requests run on the bare base and the log records which craft would have been routed.
 - Craft routing is keyword and domain matching; embedding triggers are not used yet.
-- No training loop, no live fast-weights, no hub client.
+- No live fast-weights, no hub client.
