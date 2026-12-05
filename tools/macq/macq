@@ -1,0 +1,607 @@
+#!/usr/bin/env python3
+"""macq: a one-at-a-time job queue for heavy model jobs on a small Mac.
+
+Every job runs alone, under one machine-wide lock, and only once the machine has
+enough free memory. Each job's results are committed to the docs folder of the
+PR branch it names and pushed. State lives on disk, so the queue picks up where
+it was after a crash or a reboot (run the worker under launchd: `macq install`).
+
+Stdlib only; runs on the macOS system Python (3.9) and on Linux (for tests).
+See README.md next to this file.
+"""
+import argparse
+import datetime as dt
+import fcntl
+import json
+import os
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser(os.environ.get("MACQ_HOME", "~/.macq"))
+GIB = 1024 ** 3
+POLL = float(os.environ.get("MACQ_POLL", "5"))
+IDLE_POLL = float(os.environ.get("MACQ_IDLE_POLL", "15"))
+MAX_ATTEMPTS = 2
+LOG_CAP = 2 * 1024 * 1024
+DEFAULTS = {
+    "name": None,
+    "repo": None,           # git checkout whose remote gets the results
+    "branch": None,         # PR branch to push results to; empty = keep local
+    "results": None,        # folder in the repo, default docs/macq/<name>
+    "remote": "origin",
+    "min_free_gib": "5",
+    "timeout_min": "180",
+    "swap_storm_gib": "4",  # kill the job if swap grows this much during it
+    "thread": "",           # free text: who is waiting for this
+}
+LABEL = "com.soma.macq"
+
+
+def p(*parts):
+    return os.path.join(HOME, *parts)
+
+
+def now():
+    return dt.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def log(msg):
+    print("[macq %s] %s" % (now(), msg), flush=True)
+
+
+def ensure_dirs():
+    for d in ("queue", "state", "logs", "out", "wt"):
+        os.makedirs(p(d), exist_ok=True)
+
+
+# ---------------------------------------------------------------- memory
+
+def _run(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout
+    except Exception:
+        return ""
+
+
+def mem():
+    """Return (available_bytes, swap_used_bytes)."""
+    if platform.system() == "Darwin":
+        out = _run(["vm_stat"])
+        m = re.search(r"page size of (\d+) bytes", out)
+        page = int(m.group(1)) if m else 16384
+        pages = {}
+        for line in out.splitlines():
+            k, _, v = line.partition(":")
+            v = v.strip().rstrip(".")
+            if v.isdigit():
+                pages[k.strip()] = int(v)
+        avail = sum(pages.get(k, 0) for k in (
+            "Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"))
+        avail *= page
+        sw = _run(["sysctl", "-n", "vm.swapusage"])
+        m = re.search(r"used = ([\d.]+)([KMG])", sw)
+        mult = {"K": 1024, "M": 1024 ** 2, "G": GIB}
+        swap = int(float(m.group(1)) * mult[m.group(2)]) if m else 0
+        return avail, swap
+    info = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            k, _, v = line.partition(":")
+            info[k] = int(v.split()[0]) * 1024
+    fake = os.environ.get("MACQ_FAKE_AVAIL_GIB")  # tests only
+    avail = float(fake) * GIB if fake else info.get("MemAvailable", 0)
+    fake_swap = os.environ.get("MACQ_FAKE_SWAP_FILE")  # tests only
+    if fake_swap and os.path.exists(fake_swap):
+        swap = int(float(open(fake_swap).read().strip() or 0) * GIB)
+    else:
+        swap = info.get("SwapTotal", 0) - info.get("SwapFree", 0)
+    return avail, swap
+
+
+def group_rss(pgid):
+    total = 0
+    for line in _run(["ps", "-axo", "pgid=,rss="]).splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] == str(pgid):
+            total += int(parts[1]) * 1024
+    return total
+
+
+def gib(n):
+    return "%.2f GiB" % (n / GIB)
+
+
+# ---------------------------------------------------------------- jobs
+
+def parse_job(path):
+    meta = dict(DEFAULTS)
+    with open(path) as f:
+        for line in f:
+            m = re.match(r"\s*#\s*macq:\s*([a-z_]+)\s*=\s*(.*?)\s*$", line)
+            if m:
+                meta[m.group(1)] = m.group(2)
+    if not meta["name"]:
+        meta["name"] = re.sub(r"\.sh$", "", os.path.basename(path))
+    if not re.match(r"^[A-Za-z0-9._-]+$", meta["name"]):
+        raise SystemExit("bad job name %r (letters, digits, . _ - only)" % meta["name"])
+    if meta["repo"]:
+        meta["repo"] = os.path.expanduser(meta["repo"])
+    if not meta["results"]:
+        meta["results"] = "docs/macq/" + meta["name"]
+    if meta["results"].startswith("/") or ".." in meta["results"].split("/"):
+        raise SystemExit("results must be a relative folder inside the repo")
+    if meta["branch"] and not meta["repo"]:
+        raise SystemExit("a job with a branch needs a repo")
+    return meta
+
+
+def load_state(jid):
+    try:
+        with open(p("state", jid + ".json")) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return None
+
+
+def save_state(jid, st):
+    tmp = p("state", jid + ".json.tmp")
+    with open(tmp, "w") as f:
+        json.dump(st, f, indent=1, sort_keys=True)
+    os.replace(tmp, p("state", jid + ".json"))
+
+
+def jobs():
+    if not os.path.isdir(p("queue")):
+        return []
+    return sorted(f[:-3] for f in os.listdir(p("queue")) if f.endswith(".sh"))
+
+
+def cmd_add(a):
+    ensure_dirs()
+    meta = parse_job(a.file)
+    if meta["repo"] and not os.path.isdir(meta["repo"]):
+        raise SystemExit("repo %s does not exist" % meta["repo"])
+    for jid in jobs():
+        st = load_state(jid)
+        if st and st["name"] == meta["name"] and st["status"] in ("pending", "running", "pushing"):
+            raise SystemExit("job %s is already queued as %s" % (meta["name"], jid))
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    jid = ("0-" if a.front else "") + stamp + "-" + meta["name"]
+    shutil.copyfile(a.file, p("queue", jid + ".sh"))
+    save_state(jid, {"id": jid, "name": meta["name"], "status": "pending",
+                     "attempts": 0, "added": now(), "branch": meta["branch"] or "",
+                     "thread": meta["thread"]})
+    print(jid)
+
+
+def cmd_status(a):
+    ensure_dirs()
+    avail, swap = mem()
+    paused = os.path.exists(p("paused"))
+    print("free %s, swap used %s%s" % (gib(avail), gib(swap), ", PAUSED" if paused else ""))
+    w = worker_pid()
+    print("worker: %s" % ("running (pid %d)" % w if w else "not running"))
+    for jid in jobs():
+        st = load_state(jid) or {}
+        extra = st.get("reason") or st.get("pushed") or ""
+        print("%-9s %-45s %s" % (st.get("status", "?"), jid, extra))
+
+
+def cmd_log(a):
+    path = p("logs", find(a.id) + ".log")
+    with open(path) as f:
+        sys.stdout.write(f.read()[-20000:])
+
+
+def find(prefix):
+    hits = [j for j in jobs() if prefix in j]
+    if len(hits) != 1:
+        raise SystemExit("no single job matches %r: %s" % (prefix, hits))
+    return hits[0]
+
+
+def cmd_cancel(a):
+    jid = find(a.id)
+    st = load_state(jid)
+    if st["status"] == "running" and st.get("pgid"):
+        kill_group(st["pgid"])
+    st["status"] = "cancelled"
+    save_state(jid, st)
+    print("cancelled", jid)
+
+
+def cmd_retry(a):
+    jid = find(a.id)
+    st = load_state(jid)
+    st.update(status="pending", attempts=0, reason="")
+    save_state(jid, st)
+    print("requeued", jid)
+
+
+def cmd_pause(a):
+    ensure_dirs()
+    if a.off:
+        if os.path.exists(p("paused")):
+            os.remove(p("paused"))
+        print("queue resumed")
+    else:
+        open(p("paused"), "w").write(now())
+        print("queue paused (the running job finishes; nothing new starts)")
+
+
+# ---------------------------------------------------------------- lock + gate
+
+class Lock:
+    """Machine-wide lock. flock is released by the kernel if we die or reboot."""
+
+    def __init__(self, who):
+        self.who = who
+        self.f = None
+
+    def __enter__(self):
+        ensure_dirs()
+        self.f = open(p("lock"), "a+")
+        said = False
+        while True:
+            try:
+                fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if not said:
+                    self.f.seek(0)
+                    log("waiting for the lock, held by: %s" % self.f.read().strip())
+                    said = True
+                time.sleep(POLL)
+        self.f.seek(0)
+        self.f.truncate()
+        self.f.write("%s pid %d since %s\n" % (self.who, os.getpid(), now()))
+        self.f.flush()
+        return self
+
+    def __exit__(self, *exc):
+        fcntl.flock(self.f, fcntl.LOCK_UN)
+        self.f.close()
+
+
+def wait_for_memory(min_free, on_wait=None):
+    said = 0.0
+    while True:
+        avail, _ = mem()
+        if avail >= min_free * GIB:
+            return avail
+        if time.time() - said > 300:
+            log("waiting for %.1f GiB free (now %s)" % (min_free, gib(avail)))
+            said = time.time()
+            if on_wait:
+                on_wait(avail)
+        time.sleep(POLL)
+
+
+def kill_group(pgid, proc=None):
+    for sig, wait in ((signal.SIGTERM, 20), (signal.SIGKILL, 5)):
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            return
+        for _ in range(int(wait / 0.5)):
+            if proc is not None:
+                proc.poll()  # reap the leader so a zombie doesn't keep the group alive
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                return
+            time.sleep(0.5)
+
+
+def supervise(argv, cwd, env, logpath, timeout_s, storm_bytes, on_start=None):
+    """Run argv in its own process group with memory watch. Returns a stats dict."""
+    if shutil.which("caffeinate"):
+        argv = ["caffeinate", "-i"] + argv
+    avail0, swap0 = mem()
+    t0 = time.time()
+    stats = {"free_at_start": avail0, "min_free": avail0, "swap_at_start": swap0,
+             "peak_swap_growth": 0, "peak_rss": 0, "killed": ""}
+    with open(logpath, "ab") as lf:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdout=lf, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+        if on_start:
+            on_start(proc.pid)
+        while True:
+            try:
+                rc = proc.wait(timeout=POLL)
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            avail, swap = mem()
+            stats["min_free"] = min(stats["min_free"], avail)
+            stats["peak_swap_growth"] = max(stats["peak_swap_growth"], swap - swap0)
+            stats["peak_rss"] = max(stats["peak_rss"], group_rss(proc.pid))
+            if swap - swap0 > storm_bytes:
+                stats["killed"] = "swap storm: swap grew %s during the job" % gib(swap - swap0)
+            elif time.time() - t0 > timeout_s:
+                stats["killed"] = "timeout after %d min" % (timeout_s // 60)
+            if stats["killed"]:
+                kill_group(proc.pid, proc)
+                rc = proc.wait()
+                break
+    stats["rc"] = rc
+    stats["seconds"] = round(time.time() - t0, 1)
+    return stats
+
+
+def cmd_lock(a):
+    """Run an ad hoc command under the queue's lock and memory gate."""
+    argv = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
+    if not argv:
+        raise SystemExit("usage: macq lock [--min-free GIB] -- COMMAND ...")
+    with Lock("macq lock: " + " ".join(argv)[:120]):
+        wait_for_memory(a.min_free)
+        rc = subprocess.call(argv)
+    sys.exit(rc)
+
+
+# ---------------------------------------------------------------- worker
+
+def worker_pid():
+    try:
+        pid = int(open(p("worker.pid")).read())
+        os.kill(pid, 0)
+        return pid
+    except Exception:
+        return None
+
+
+def git(repo, *args, check=True):
+    r = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError("git %s: %s" % (" ".join(args), (r.stderr or r.stdout).strip()))
+    return r.stdout.strip()
+
+
+def push_results(jid, meta, st):
+    out = p("out", jid)
+    if not meta["branch"]:
+        return "kept locally in " + out
+    repo, br, remote = meta["repo"], meta["branch"], meta["remote"]
+    wt = p("wt", jid)
+    last = ""
+    for attempt in range(5):
+        if os.path.exists(wt):
+            git(repo, "worktree", "remove", "--force", wt, check=False)
+            shutil.rmtree(wt, ignore_errors=True)
+        git(repo, "worktree", "prune", check=False)
+        try:
+            git(repo, "fetch", "-q", remote, br)
+            git(repo, "worktree", "add", "-q", "--detach", wt, "FETCH_HEAD")
+            dest = os.path.join(wt, meta["results"])
+            os.makedirs(dest, exist_ok=True)
+            for name in os.listdir(out):
+                src = os.path.join(out, name)
+                tgt = os.path.join(dest, name)
+                if os.path.isdir(src):
+                    shutil.rmtree(tgt, ignore_errors=True)
+                    shutil.copytree(src, tgt)
+                else:
+                    shutil.copyfile(src, tgt)
+            git(wt, "add", "-A", "--", meta["results"])
+            if not git(wt, "status", "--porcelain", "--", meta["results"]):
+                return "nothing new to push"
+            word = "results" if st["status_hint"] == "ok" else "FAILED run"
+            git(wt, "-c", "user.name=macq", "-c", "user.email=macq@localhost",
+                "commit", "-q", "-m", "macq: %s for %s\n\nJob %s on %s." % (
+                    word, meta["name"], jid, platform.node()))
+            git(wt, "push", "-q", remote, "HEAD:refs/heads/" + br)
+            sha = git(wt, "rev-parse", "--short", "HEAD")
+            return "pushed %s to %s/%s" % (sha, br, meta["results"])
+        except RuntimeError as e:
+            last = str(e)
+            log("push attempt %d failed: %s" % (attempt + 1, last))
+            time.sleep(min(60, 2 ** (attempt + 2)))
+        finally:
+            if os.path.exists(wt):
+                git(repo, "worktree", "remove", "--force", wt, check=False)
+                shutil.rmtree(wt, ignore_errors=True)
+    raise RuntimeError(last)
+
+
+def write_summary(jid, meta, st, stats):
+    out = p("out", jid)
+    ok = stats["rc"] == 0 and not stats["killed"]
+    lines = [
+        "# macq run: %s" % meta["name"], "",
+        "- Result: **%s**" % ("ok" if ok else "FAILED (%s)" % (stats["killed"] or "exit %s" % stats["rc"])),
+        "- Job: `%s`, attempt %d" % (jid, st["attempts"]),
+        "- Machine: %s (%s, %s)" % (platform.node(), platform.system(), platform.machine()),
+        "- Started %s, took %.1f min" % (st["started"], stats["seconds"] / 60),
+        "- Free memory at start: %s; lowest during run: %s" % (gib(stats["free_at_start"]), gib(stats["min_free"])),
+        "- Peak RSS of the job's processes: %s" % gib(stats["peak_rss"]),
+        "- Swap growth during run (peak): %s (storm limit %s GiB)" % (
+            gib(max(0, stats["peak_swap_growth"])), meta["swap_storm_gib"]),
+    ]
+    if meta["thread"]:
+        lines.append("- For: %s" % meta["thread"])
+    with open(os.path.join(out, "MACQ_RUN.md"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    # tail of the log next to the results
+    data = open(p("logs", jid + ".log"), "rb").read()[-LOG_CAP:]
+    with open(os.path.join(out, "macq.log"), "wb") as f:
+        f.write(data)
+    return ok
+
+
+def run_job(jid):
+    st = load_state(jid)
+    meta = parse_job(p("queue", jid + ".sh"))
+    out = p("out", jid)
+    os.makedirs(out, exist_ok=True)
+    with Lock("macq job " + jid):
+        st["status"] = "waiting"
+        save_state(jid, st)
+        wait_for_memory(float(meta["min_free_gib"]))
+        st.update(status="running", attempts=st["attempts"] + 1, started=now(),
+                  worker=os.getpid(), reason="")
+        save_state(jid, st)
+        log("start %s (attempt %d)" % (jid, st["attempts"]))
+        env = dict(os.environ, MACQ_OUT=out, MACQ_JOB=jid, MACQ_NAME=meta["name"],
+                   HF_HUB_OFFLINE=os.environ.get("HF_HUB_OFFLINE", "1"),
+                   PATH=os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin:"
+                   + os.path.expanduser("~/.cargo/bin"))
+
+        def started(pid):
+            st["pgid"] = pid
+            save_state(jid, st)
+
+        stats = supervise(["/bin/bash", p("queue", jid + ".sh")],
+                          meta["repo"] or os.path.expanduser("~"), env,
+                          p("logs", jid + ".log"), float(meta["timeout_min"]) * 60,
+                          float(meta["swap_storm_gib"]) * GIB, started)
+    if (load_state(jid) or {}).get("status") == "cancelled":
+        log("%s was cancelled" % jid)
+        return
+    ok = write_summary(jid, meta, st, stats)
+    st.update(status="pushing", ended=now(), rc=stats["rc"], stats=stats,
+              status_hint="ok" if ok else "failed",
+              reason="" if ok else (stats["killed"] or "exit %s" % stats["rc"]))
+    save_state(jid, st)
+    log("end %s: %s" % (jid, "ok" if ok else st["reason"]))
+    finish_push(jid, meta, st)
+
+
+def finish_push(jid, meta, st):
+    try:
+        st["pushed"] = push_results(jid, meta, st)
+        st["status"] = "done" if st.get("status_hint") == "ok" else "failed"
+    except Exception as e:
+        st["status"] = "failed"
+        st["reason"] = (st.get("reason") or "") + "; push failed: %s" % e
+    save_state(jid, st)
+    log("%s: %s" % (jid, st.get("pushed") or st["reason"]))
+
+
+def recover():
+    """After a crash or reboot: requeue jobs that were cut off, finish pushes."""
+    for jid in jobs():
+        st = load_state(jid)
+        if not st:
+            continue
+        if st["status"] in ("waiting", "running"):
+            if st["status"] == "running" and st["attempts"] >= MAX_ATTEMPTS:
+                st.update(status="failed", reason="interrupted %d times" % st["attempts"])
+            else:
+                st.update(status="pending", reason="resumed after interruption")
+            log("%s: %s" % (jid, st["reason"]))
+            save_state(jid, st)
+        elif st["status"] == "pushing":
+            log("%s: finishing push after interruption" % jid)
+            finish_push(jid, parse_job(p("queue", jid + ".sh")), st)
+
+
+def cmd_run(a):
+    ensure_dirs()
+    other = worker_pid()
+    if other and other != os.getpid():
+        raise SystemExit("a worker is already running (pid %d)" % other)
+    open(p("worker.pid"), "w").write(str(os.getpid()))
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    recover()
+    while True:
+        nxt = None
+        if not os.path.exists(p("paused")):
+            for jid in jobs():
+                st = load_state(jid)
+                if st and st["status"] == "pending":
+                    nxt = jid
+                    break
+        if nxt:
+            try:
+                run_job(nxt)
+            except Exception as e:  # keep the queue alive
+                st = load_state(nxt)
+                st.update(status="failed", reason="macq error: %s" % e)
+                save_state(nxt, st)
+                log("%s failed inside macq: %s" % (nxt, e))
+        elif a.once:
+            return
+        else:
+            time.sleep(IDLE_POLL)
+
+
+# ---------------------------------------------------------------- launchd
+
+def plist_path():
+    return os.path.expanduser("~/Library/LaunchAgents/%s.plist" % LABEL)
+
+
+def cmd_install(a):
+    ensure_dirs()
+    me = os.path.abspath(__file__)
+    path = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + os.path.expanduser("~/.cargo/bin")
+    plist = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+ <key>Label</key><string>%s</string>
+ <key>ProgramArguments</key><array><string>/usr/bin/python3</string><string>%s</string><string>run</string></array>
+ <key>EnvironmentVariables</key><dict><key>PATH</key><string>%s</string><key>MACQ_HOME</key><string>%s</string></dict>
+ <key>RunAtLoad</key><true/>
+ <key>KeepAlive</key><true/>
+ <key>ProcessType</key><string>Background</string>
+ <key>StandardOutPath</key><string>%s</string>
+ <key>StandardErrorPath</key><string>%s</string>
+</dict></plist>
+""" % (LABEL, me, path, HOME, p("worker.log"), p("worker.log"))
+    os.makedirs(os.path.dirname(plist_path()), exist_ok=True)
+    with open(plist_path(), "w") as f:
+        f.write(plist)
+    uid = os.getuid()
+    subprocess.call(["launchctl", "bootout", "gui/%d/%s" % (uid, LABEL)], stderr=subprocess.DEVNULL)
+    rc = subprocess.call(["launchctl", "bootstrap", "gui/%d" % uid, plist_path()])
+    print("installed %s (launchctl rc %d); log: %s" % (plist_path(), rc, p("worker.log")))
+
+
+def cmd_uninstall(a):
+    subprocess.call(["launchctl", "bootout", "gui/%d/%s" % (os.getuid(), LABEL)])
+    if os.path.exists(plist_path()):
+        os.remove(plist_path())
+    print("uninstalled")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="macq", description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("add", help="queue a job file")
+    s.add_argument("file")
+    s.add_argument("--front", action="store_true", help="run before normal jobs")
+    s.set_defaults(fn=cmd_add)
+    sub.add_parser("status", help="show the queue").set_defaults(fn=cmd_status)
+    s = sub.add_parser("log", help="show a job's log")
+    s.add_argument("id")
+    s.set_defaults(fn=cmd_log)
+    for name, fn in (("cancel", cmd_cancel), ("retry", cmd_retry)):
+        s = sub.add_parser(name)
+        s.add_argument("id")
+        s.set_defaults(fn=fn)
+    s = sub.add_parser("pause", help="stop starting new jobs (--off to resume)")
+    s.add_argument("--off", action="store_true")
+    s.set_defaults(fn=cmd_pause)
+    s = sub.add_parser("run", help="the worker loop")
+    s.add_argument("--once", action="store_true", help="exit when the queue is empty")
+    s.set_defaults(fn=cmd_run)
+    s = sub.add_parser("lock", help="run one command under the queue lock and memory gate")
+    s.add_argument("--min-free", type=float, default=5.0)
+    s.add_argument("cmd", nargs=argparse.REMAINDER)
+    s.set_defaults(fn=cmd_lock)
+    sub.add_parser("mem", help="print free memory and swap").set_defaults(
+        fn=lambda a: print("free %s, swap used %s" % tuple(gib(x) for x in mem())))
+    sub.add_parser("install", help="start the worker at login (launchd)").set_defaults(fn=cmd_install)
+    sub.add_parser("uninstall").set_defaults(fn=cmd_uninstall)
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()
