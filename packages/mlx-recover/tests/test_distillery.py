@@ -36,7 +36,7 @@ def test_source_facts_need_a_real_quote_containing_the_value():
                 {"key": "hda.gctl.width_bytes", "value": 4, "quote": "GCTL offset 0x08, 4 bytes"},  # whitespace differs: fine
                 {"key": "hda.gcap.offset", "value": "0x02", "quote": "GCAP   offset 0x00, 2 bytes"},  # value not in quote
                 {"key": "hda.statests.offset", "value": "0x0E", "quote": "STATESTS offset 0x0E"},  # invented quote
-                {"key": "Bad Key", "value": 1, "quote": "x"},
+                {"key": "!!!", "value": 1, "quote": "x"},
             ]
         ]
     )
@@ -57,8 +57,33 @@ def test_teacher_proposed_facts_only_reach_consistent():
         Scripted([{"value": "0x4E"}, {"value": "0x4C"}, {"value": "0x40"}]), "hda.corbsize.offset", "?"
     )
     assert flaky.level == "unverified"
-    unsure = hb.propose_from_teacher(Scripted([{"value": None}, "I think it might be..."]), "k", "?")
+    unsure = hb.propose_from_teacher(Scripted([{"value": None}, "I think it might be\none of several things"]), "k", "?")
     assert unsure.level == "unverified" and unsure.value is None
+
+
+def test_small_teacher_habits_are_tolerated():
+    # Bare answers instead of JSON (what Llama-3.2-3B did with "%rdi").
+    bare = hb.propose_from_teacher(Scripted(["%rdi", "`%rdi`", '{"value": "%rdi"}']), "abi.arg0", "?", samples=3)
+    assert (bare.level, bare.value) == ("consistent", "%rdi")
+    # A reply cut off mid-array still yields its complete objects, and prose keys are slugged.
+    cut = '[{"key": "GCTL Offset", "value": "0x08", "quote": "GCTL   offset 0x08"}, {"key": "hda.gcap", "val'
+    entries = hb.extract_from_source(Scripted([cut]), "spec.md", SOURCE)
+    assert [(e.key, e.level) for e in entries] == [("gctl_offset", "verified")]
+
+
+def test_source_paths_with_dotdot_are_read(tmp_path, monkeypatch):
+    from mlx_recover.distillery.cli import _source_files
+
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "a.md").write_text("x")
+    (tmp_path / "docs" / ".hidden").mkdir()
+    (tmp_path / "docs" / ".hidden" / "b.md").write_text("x")
+    (tmp_path / "work").mkdir()
+    monkeypatch.chdir(tmp_path / "work")
+    assert [f.name for f in _source_files(["../docs/a.md"])] == ["a.md"]
+    assert [f.name for f in _source_files(["../docs"])] == ["a.md"]
+    with pytest.raises(SystemExit):
+        list(_source_files(["../nope.md"]))
 
 
 def test_command_check_promotes_a_proposed_fact():

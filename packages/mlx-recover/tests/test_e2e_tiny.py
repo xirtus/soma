@@ -26,6 +26,10 @@ def recipe(tiny, stages, **data):
     return Recipe.model_validate({"name": "tiny", "base": tiny["model"], "seed": 1, "data": data, "stages": stages})
 
 
+from mlx_recover.recipe import QuantizeMixed  # noqa: E402
+
+QuantizeMixedNoRequant = QuantizeMixed(stage="quantize_mixed", id="quantize_mixed", default_bits=3, group_size=32)
+
 QUANT = {
     "stage": "quantize_mixed",
     "default_bits": 4,
@@ -246,3 +250,30 @@ def test_reap_refuses_unknown_routers(tiny, tmp_path):
         pass
 
     assert reap_prune._style(Lfm2MoeSparseMoeBlock()) is None
+
+
+def test_requantize_an_already_quantized_base(tiny, tmp_path):
+    """Community MLX models often exist only as 4-bit. Only layers whose rule differs are touched."""
+    first = recipe(tiny, [dict(QUANT, rules=[])], num_samples=16, num_valid=8)  # everything to 4-bit
+    ctx = runner.run(first, workdir=tmp_path / "a", log=lambda s: None)
+    q4 = ctx.result("quantize_mixed")["model"]
+
+    stages = [
+        {"stage": "teacher_dump", "top_k": 32},
+        dict(QUANT, rules=[{"match": "*.switch_mlp.*", "bits": 2}], requantize=True),
+        {"stage": "validate_gate"},
+    ]
+    r = recipe(tiny, stages, num_samples=16, num_valid=8).model_copy(update={"base": q4})
+    ctx = runner.run(r, workdir=tmp_path / "b", log=lambda s: None)
+    res = ctx.result("quantize_mixed")
+    assert res["requantized_layers"] == 9 and res["layers_by_bits"]["2"] == 9
+
+    before = mx.load(str(Path(q4) / "model.safetensors"))
+    after = mx.load(str(Path(res["model"]) / "model.safetensors"))
+    key = "model.layers.0.self_attn.q_proj.weight"
+    assert mx.array_equal(before[key], after[key])  # untouched layer is identical
+    assert before["model.layers.0.mlp.switch_mlp.up_proj.weight"].shape != after["model.layers.0.mlp.switch_mlp.up_proj.weight"].shape
+    assert ctx.result("validate_gate")["metrics"]["kl"] > 0
+
+    with pytest.raises(ValueError, match="already quantized"):
+        runner.run(r.model_copy(update={"stages": [QuantizeMixedNoRequant]}), workdir=tmp_path / "c", log=lambda s: None)
