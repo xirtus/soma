@@ -1,0 +1,225 @@
+# EGM: Equilibrium Graph Machines (research side track)
+
+Isolated experiment. Nothing here is imported by, or imports, the Soma runtime.
+
+**Question.** Can a model built from *typed factors with ports*, run by *energy
+minimisation* and trained by *local Equilibrium Propagation* (no backprop
+through the graph), learn C struct layout from small structs and apply it
+zero-shot to much larger ones, and pick up a new layout rule without
+forgetting the old one?
+
+**Short answer (this prototype, 3 seeds).**
+
+1. *Size generalisation: partly, and it is not a win for EP.* Trained on
+   16-32 byte `#[repr(C)]` structs, the EGM gets 99.5% of in-distribution
+   structs fully right and 66% of 64-128 byte structs (98.2% of individual
+   fields). That crushes the transformer (3.5%) and MLP (0.1%) baselines, but
+   a plain GRU trained with backprop gets 79%, and **the identical EGM graph
+   trained with backprop gets 94%**. The typed, weight-shared graph is what
+   generalises; EP as the learning rule currently costs about 28 points and
+   4x the wall clock compared with backprop on the same graph.
+2. *New rule without forgetting: yes, but by construction.* Teaching
+   `#[repr(packed)]` and `#[repr(packed(2))]` with no replay leaves
+   `repr(C)` accuracy bit-for-bit unchanged, while every shared-weight model
+   (GRU, transformers, MLP, and the EGM with shared factors) drops to roughly
+   0-4%. This comes from hard routing to new factor types, not from EP: the
+   backprop ablation gets the same result, and so would routed LoRA adapters.
+   The EGM also learns the new rule *slower* than the GRU (about 300 steps
+   versus about 10).
+
+So the falsifiable test did not falsify the architecture idea, but it gives no
+evidence yet that EP is worth its cost. See "What this does and does not show".
+
+## What is in the box
+
+```
+egm/structs.py        layout rules (repr(C), packed, packed(2)), sampler, scoring
+egm/model.py          the EGM: typed factor graph, energy, settling, EP (numpy)
+egm/baselines.py      GRU, transformer, MLP, and the EGM graph trained by backprop (PyTorch)
+egm_struct_bench.py   the benchmark
+report.py             results/*.json -> the tables below
+tests/                layout vs a real C ABI (ctypes); EP vs backprop gradient; locality
+results/              raw numbers behind the tables
+```
+
+Run it (CPU only, about 12 minutes per seed on one core, well under 1 GB RAM):
+
+```
+pip install -r requirements.txt
+python -m pytest -q tests
+python egm_struct_bench.py --quick                      # 1 minute smoke test
+python egm_struct_bench.py --seeds 1 --out results/seed0.json
+python report.py
+```
+
+`egm/model.py` uses only matmul, gather and concatenate, and switches to
+`mlx.core` with `EGM_BACKEND=mlx`. **The MLX path has not been run** (no Apple
+GPU in the sandbox this was built in); at d=64 numpy on a laptop CPU is already
+fast enough, so MLX is not needed at this scale.
+
+## The task
+
+A struct is a list of fields drawn from `u8, u16, u32, u64, [u8;3], [u8;5],
+[u16;3], [u32;3]` plus a repr. The model must output, per field, the padding
+inserted before it (0-7), plus the struct's tail padding and alignment.
+Offsets and total size follow by a fixed prefix sum, so "whole-struct exact
+match" means every offset, the size and the alignment are right. The rules are
+checked against the platform C ABI through `ctypes` in `tests/test_structs.py`.
+
+Padding rather than absolute offset is the label for every model. An
+absolute-offset classifier cannot emit an offset it never saw, which would make
+size generalisation impossible for everyone by construction. The consequence
+is worth stating plainly: with this parametrisation the task is a small
+finite-state transduction (track offset mod 8 and the running max alignment),
+and the size test is a length-generalisation test (3-8 fields typical in
+training, 10-30 at 64-128 bytes).
+
+## The model
+
+- **Variable nodes:** a STATE node at every field boundary (R^64), a PAD node
+  per field, and TAIL and ALIGN nodes per struct.
+- **Typed factors:** one `FIELD<repr, type>` factor type per field type, with
+  ports `(prev state, next state, pad)`, and one `END<repr>` factor with ports
+  `(state, tail, align)`. All instances of a type share weights, so no
+  parameter depends on struct size.
+- **Energy:** the sum over factors of squared prediction errors on their
+  ports (a predictive-coding energy), e.g. for a field factor
+  `1/2 |h_i - W rho(h_{i-1}) - b|^2 + 1/2 |y_i - V rho(h_{i-1}) - c|^2`.
+- **Inference:** minimise the energy with the field types clamped. On a chain
+  the minimum is exactly zero and one sweep in port order reaches it. In other
+  words **inference here is an RNN forward pass**; the energy view only does
+  real work during learning.
+- **Learning:** centered Equilibrium Propagation. Settle the states under
+  `E + beta*C` and `E - beta*C`, then update each factor from the difference of
+  its own local energy gradient at the two equilibria. Each update is a product
+  of a prediction error and an activity on that factor's own ports.
+  `tests/test_ep.py` checks that this estimate converges to the true backprop
+  gradient (cosine > 0.999) as beta goes to 0 and settling completes, and that
+  a factor type absent from a graph gets exactly zero update.
+
+Training settings used for the tables: beta 0.05, 30 heavy-ball settling steps
+per nudged phase, step size 1/L from the current weight norms, Adam on the EP
+estimate, 3000 steps of batch 64 for `repr(C)`, then 1000 steps on the new
+rules. All models see the same batches in the same order.
+
+## Results
+
+Seeds: 3. Cells are mean [min-max] in %.
+
+### Experiment 1: size generalisation on #[repr(C)] (whole-struct exact match)
+
+| model | params | 16-32B (train dist) | 33-63B | 64-128B | per-field pad acc @64-128B |
+|---|---|---|---|---|---|
+| EGM (EP, routed factors) | 114,660 | 99.5 [99.4-99.6] | 95.3 [94.8-95.9] | 65.9 [62.5-69.2] | 98.2 [98.1-98.5] |
+| EGM (EP, shared factors + repr port) | 38,436 | 99.2 [98.8-99.6] | 95.5 [94.4-96.5] | 68.2 [62.8-72.6] | 98.3 [97.9-98.7] |
+| EGM graph, backprop (ablation) | 114,660 | 99.9 [99.8-100.0] | 99.1 [98.0-99.8] | 93.7 [90.9-96.9] | 99.8 [99.7-99.8] |
+| GRU (backprop) | 26,964 | 99.5 [99.4-99.8] | 96.5 [95.0-99.2] | 78.6 [70.4-90.5] | 99.1 [98.8-99.7] |
+| Transformer, learned pos (backprop) | 112,788 | 91.8 [90.5-92.7] | 53.9 [51.6-56.9] | 3.5 [2.4-4.4] | 83.1 [82.2-84.0] |
+| Transformer, no pos (backprop) | 102,548 | 84.2 [82.0-87.1] | 36.2 [35.4-36.8] | 1.9 [1.7-2.2] | 81.4 [80.5-81.9] |
+| MLP (backprop) | 627,980 | 65.7 [65.2-66.5] | 10.3 [10.3-10.4] | 0.1 [0.1-0.1] | 61.5 [58.9-64.0] |
+
+### Experiment 2: learn packed + packed(2) with no repr(C) replay (whole-struct exact match)
+
+| model | repr(C) 16-32B before | repr(C) 16-32B after | repr(C) 64-128B before | repr(C) 64-128B after | packed 64-128B | packed(2) 16-32B | packed(2) 64-128B |
+|---|---|---|---|---|---|---|---|
+| EGM (EP, routed factors) | 99.5 [99.4-99.6] | 99.5 [99.4-99.6] | 65.9 [62.5-69.2] | 65.9 [62.5-69.2] | 99.9 [99.8-100.0] | 99.9 [99.8-100.0] | 100.0 [99.9-100.0] |
+| EGM (EP, shared factors + repr port) | 99.2 [98.8-99.6] | 1.0 [0.6-1.6] | 68.2 [62.8-72.6] | 0.0 [0.0-0.0] | 99.9 [99.8-100.0] | 99.9 [99.9-100.0] | 99.8 [99.5-100.0] |
+| EGM graph, backprop (ablation) | 99.9 [99.8-100.0] | 99.9 [99.8-100.0] | 93.7 [90.9-96.9] | 93.7 [90.9-96.9] | 100.0 [100.0-100.0] | 100.0 [100.0-100.0] | 100.0 [100.0-100.0] |
+| GRU (backprop) | 99.5 [99.4-99.8] | 4.4 [3.8-5.0] | 78.6 [70.4-90.5] | 0.0 [0.0-0.0] | 100.0 [100.0-100.0] | 100.0 [100.0-100.0] | 100.0 [100.0-100.0] |
+| Transformer, learned pos (backprop) | 91.8 [90.5-92.7] | 2.7 [1.3-4.9] | 3.5 [2.4-4.4] | 0.0 [0.0-0.1] | 100.0 [100.0-100.0] | 99.9 [99.8-99.9] | 16.1 [12.7-18.8] |
+| Transformer, no pos (backprop) | 84.2 [82.0-87.1] | 3.6 [2.1-5.3] | 1.9 [1.7-2.2] | 0.0 [0.0-0.0] | 100.0 [100.0-100.0] | 94.5 [93.2-95.8] | 13.8 [10.5-15.9] |
+| MLP (backprop) | 65.7 [65.2-66.5] | 1.1 [0.9-1.2] | 0.1 [0.1-0.1] | 0.0 [0.0-0.0] | 12.5 [10.1-16.1] | 93.7 [92.8-94.6] | 3.2 [2.7-3.6] |
+
+### packed(2) exact match on 16-32B after k new-rule training steps (batch 64)
+
+| model | k=0 | k=10 | k=30 | k=100 | k=300 |
+|---|---|---|---|---|---|
+| EGM (EP, routed factors) | 5.8 [5.5-6.0] | 9.2 [8.5-9.6] | 35.5 [34.0-37.9] | 83.9 [82.0-86.9] | 99.5 [99.2-99.8] |
+| EGM (EP, shared factors + repr port) | 4.0 [3.5-4.7] | 19.0 [17.1-22.4] | 21.8 [19.1-24.6] | 80.0 [76.2-82.2] | 99.8 [99.7-99.8] |
+| EGM graph, backprop (ablation) | 6.0 [5.7-6.1] | 7.9 [7.0-9.3] | 24.3 [21.9-26.9] | 78.2 [75.6-81.8] | 99.9 [99.8-100.0] |
+| GRU (backprop) | 2.1 [1.8-2.2] | 98.7 [97.6-99.8] | 99.9 [99.8-100.0] | 99.9 [99.9-100.0] | 99.9 [99.9-100.0] |
+| Transformer, learned pos (backprop) | 3.8 [2.5-4.9] | 66.7 [59.6-80.2] | 97.6 [96.2-99.6] | 99.7 [99.5-99.9] | 99.8 [99.6-99.9] |
+| Transformer, no pos (backprop) | 2.3 [0.3-4.3] | 46.4 [30.5-55.0] | 70.0 [60.2-78.2] | 86.4 [82.0-91.2] | 91.1 [88.9-93.3] |
+| MLP (backprop) | 3.9 [3.6-4.0] | 12.1 [8.4-17.1] | 43.8 [37.6-48.5] | 81.0 [78.6-83.2] | 86.5 [81.9-90.1] |
+
+### Wall clock (single CPU thread, seconds for the whole run)
+
+| model | seconds |
+|---|---|
+| EGM (EP, routed factors) | 289 |
+| EGM (EP, shared factors + repr port) | 263 |
+| EGM graph, backprop (ablation) | 72 |
+| GRU (backprop) | 31 |
+| Transformer, learned pos (backprop) | 72 |
+| Transformer, no pos (backprop) | 71 |
+| MLP (backprop) | 48 |
+
+For Experiment 2 the routed EGM adds new `FIELD<packed,*>` and
+`FIELD<packed(2),*>` factor types initialised as copies of the `repr(C)` ones.
+The "shared factors + repr port" EGM instead keeps one factor per field type
+and feeds the repr in through an extra additive port; it forgets like the
+baselines do. Baselines receive the repr as an input embedding.
+
+## What this does and does not show
+
+- **The graph structure matters, the learning rule does not help (yet).** The
+  cleanest comparison is row 1 against row 3: same graph, same parameters, same
+  data. Backprop: 94% at 64-128 bytes. EP: 66%. EP is a correct but truncated
+  and noisier gradient here; as weights grow during training the stable
+  settling step shrinks, so 30 steps reach less far along the chain.
+  Settling 4x longer (120 steps, seed 0, `results/ep_steps120.json`) lifts
+  64-128 byte accuracy from 66% to 73% at 3.3x the compute: truncation is
+  part of the gap, not all of it.
+- **A GRU is the honest baseline, not the transformer.** Transformers are known
+  to be poor at length generalisation on counting-style tasks; beating them
+  says little. The GRU has the same recurrent inductive bias with a quarter of
+  the parameters and beats the EP-trained EGM at 64-128 bytes (79% vs 66%,
+  with wide seed spread: 70-91%).
+- **Nobody solves the size test.** Even the best row misses 6% of large
+  structs. Tail padding is the weakest single output (86-92% for the EP
+  model at 64-128 bytes); it depends on state carried across the whole struct.
+- **"No forgetting" is modularity, not magic.** It follows from giving the new
+  rule its own factor types. That is the same mechanism as hard-routed LoRA
+  adapters, and it needs the rule to be identified at inference time (here
+  the repr is given). The cost showed up too: the routed EGM needed ~300 steps
+  to learn `packed(2)` where the GRU needed ~10, because every new factor has
+  to be relearned rather than sharing one small change.
+- **The MLP baseline is undertrained** (66% in distribution after 3000 steps);
+  it would lose the size test regardless because its slots past the training
+  length never receive data.
+- **This is a chain.** Flat struct layout gives a factor graph with no loops and
+  no branching, the case where a factor graph has the least to offer over a
+  sequence model. Nothing here tests settling on loopy graphs or clamping
+  outputs to infer inputs.
+
+## Papers Gemini cited: what checks out
+
+All fetched and read on 2026-12-05.
+
+- **Tiny Recursive Message Passing** (arXiv 2610.18649, Salvatori et al.). Real.
+  Typed vertices with shared per-type modules on factor graphs, trained on
+  small instances and run on larger ones (N-Queens, SAT). It is trained with
+  **truncated backprop and deep supervision, not Equilibrium Propagation**.
+  "TRMP" is "Tiny Recursive", not "typed relational".
+- **Energy-Based Reasoners** (arXiv 2611.08977, Chen et al.). Real. Energy
+  descent at inference, but training is **backprop through unrolled descent
+  with second-order gradients**, not EP.
+- **Circular Predictive Coding Unlocks Effective Depth** (arXiv 2611.27610,
+  Salvatori and Forasassi). Real, and the only one that actually trains with
+  centered EP on a predictive-coding energy, which is the recipe used here.
+- **"CRAM"**: could not find a paper by that name. Treat as unverified.
+
+So "factor graphs + energy settling + EP" as one system is this project's own
+synthesis; no cited paper demonstrates that combination, and the two papers
+with the headline reasoning results both use backprop.
+
+## Suggested next steps
+
+1. Make the graph non-trivial: nested structs (trees), unions, and a two-way
+   task (clamp offsets, infer a missing field type). That is where energy
+   settling could beat a forward pass, and where a GRU has no natural answer.
+2. Close or explain the EP gap on the chain first (better settling: sweeps in
+   port order, or more steps). If EP cannot match backprop on a chain, it will
+   not on a harder graph.
+3. Only if 1 and 2 succeed, package the solver as a craft with
+   `kind="egm_solver"` under the Soma contract.
