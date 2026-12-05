@@ -1,0 +1,49 @@
+schema = "soma.eval.task/v0.1"
+id = "moan-core-a6858ee5"
+kind = "implement"
+title = "Step positions in frames for the musical step editor"
+domains = ["rust"]
+editable = ["src/midi.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "bypass_and_flat_eq_are_bit_exact",
+  "chunks_equal_one_render_across_edit_and_fade_boundaries",
+  "compressor_attack_and_release_are_stateful",
+  "compressor_curve_stereo_link_and_unity_ratio",
+  "concert_a_pitch_and_silence_have_real_pcm",
+  "distinct_presets_and_sample_pitch_playback",
+  "empty_clip_and_one_frame_fade",
+  "eq_separates_low_and_high_frequencies",
+  "final_clipping_preserves_cancellation",
+  "invalid_configuration_is_refused",
+  "invalid_edits_are_atomic_and_timeline_overflow_is_silent",
+  "linear_fades_and_overlapping_envelopes",
+  "malformed_notes_and_resource_budgets_reject_before_bake",
+  "midi_cache_preserves_split_trim_mix_and_edit_invalidation",
+  "mixer_seek_resets_effects_and_empty_calls_preserve_state",
+  "musical_steps_use_one_rational_clock_without_accumulated_rounding",
+  "mute_and_solo",
+  "muted_effects_advance_and_tail_is_audible_after_clip_end",
+  "observed_meter_samples_are_post_pan_fader_and_match_the_only_dsp_pass",
+  "pan_volume_and_clip_gain",
+  "placement_and_silence",
+  "processed_bypass_equals_dry_mix_including_overload_cancellation",
+  "rack_chunk_boundaries_are_invisible_and_reset_clears_tail",
+  "reverb_has_a_decaying_tail_and_no_pre_echo",
+  "split_is_lossless_and_shares_source",
+  "trim_leaves_gap_and_keeps_gain",
+  "zero_wet_reverb_is_exact_bypass",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "a6858ee561cac4f06fb1727d139bb2ddbb4204ef"
+parent = "0bc322239f048cfd9173eb40176c61dec521af6b"
+crate = "crates/moan-core"
+license = "GPL-3.0-only"
+fails_before = "compile_error"

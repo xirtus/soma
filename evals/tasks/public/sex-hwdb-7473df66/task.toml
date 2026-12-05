@@ -1,0 +1,33 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-hwdb-7473df66"
+kind = "implement"
+title = "Driver manifests: opt-in NVIDIA GPU service and claims among started services"
+domains = ["rust"]
+editable = ["src/lib.rs", "src/manifest.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "alienware_x17_r1_parts_are_named_and_owned",
+  "any_nvme_ssd_is_driven_and_samsung_is_named",
+  "census_counts_the_qemu_gate_machine",
+  "every_service_has_one_manifest",
+  "first_slots_are_the_ones_drivers_read",
+  "the_nvidia_service_takes_only_nvidia_display_controllers",
+  "unclaimed_devices_stay_unleased",
+  "unknown_devices_fall_back_to_class_and_are_not_claimed",
+  "virtio_sound_is_claimed_by_id_not_class",
+  "vmd_raid_mode_is_a_warning_not_a_disk",
+  "x17_r1_parts_find_their_services",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "7473df6618779448a27f61198af9719bad468652"
+parent = "1748d86a43e24248f9f904bdab6f922fde133ec1"
+crate = "crates/sex-hwdb"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"
