@@ -96,7 +96,7 @@ class Soma:
         system, used_skills = self.build_system_prompt(prompt)
         messages = ([{"role": "system", "content": system}] if system else []) + list(history) + [{"role": "user", "content": prompt}]
         adapter = str(lora.adapter_dir) if lora and self.models.candidates(role, needs_adapter=True) else None
-        endpoint, resp = self.models.chat(messages, role=role, adapter_path=adapter, **params)
+        endpoint, resp = self.models.chat(messages, role=role, adapter_path=adapter, craft_hash=lora.hash if adapter else None, **params)
         text = text_of(resp)
         mounted = [lora.hash] if adapter else []
         turn_id = self.log.append(

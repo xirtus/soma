@@ -1,0 +1,37 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-html-028a6675"
+kind = "bugfix"
+title = "Layout: block-level images vanish, inline anchors lost, cell centring moves neighbours"
+domains = ["rust"]
+editable = ["src/layout.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "block_images_inline_anchors_and_cell_alignment",
+  "blocks_stack_with_collapsed_margins_and_lines_wrap",
+  "cascade_orders_by_specificity_and_importance",
+  "flex_rows_and_centering",
+  "hidden_things_take_no_space",
+  "images_scale_and_alt_text_stands_in",
+  "inline_styles_links_and_alignment",
+  "lists_get_markers",
+  "parses_implied_structure_and_entities",
+  "pre_keeps_whitespace",
+  "raw_text_and_tables",
+  "resolves_links",
+  "selectors_and_specificity",
+  "survives_garbage",
+  "tables_lay_cells_side_by_side",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "028a6675cf92c8be119b099369014b5680f3de4b"
+parent = "d40897145f94ccbb3dd4b9a755634cb2706b4926"
+crate = "crates/sex-html"
+license = "GPL-3.0-only"
+fails_before = "test_failed"
