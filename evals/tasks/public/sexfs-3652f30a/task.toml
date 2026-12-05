@@ -1,0 +1,32 @@
+schema = "soma.eval.task/v0.1"
+id = "sexfs-3652f30a"
+kind = "bugfix"
+title = "A directory name whose object is gone can neither be removed nor created again"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "checked_move_preserves_identity_bytes_and_durable_location",
+  "journal_rolls_after_thirty_two_moves_and_preserves_recent_undo",
+  "moved_object_replacement_and_collision_block_undo",
+  "opt_in_move_and_undo_survive_remount",
+  "pins_and_rules_are_durable_and_bounded",
+  "soma_hidden_tests::a_name_without_its_object_can_be_removed_or_created_again",
+  "stale_plan_and_collision_never_displace_a_file",
+]
+
+[verify.append]
+"src/lib.rs" = "append/src__lib.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "3652f30a75e20b1daef9513fff7934677d29fa36"
+parent = "d73aab193b5903f78c9cd75d805902c28dc15421"
+crate = "crates/sexfs"
+license = "GPL-3.0-only"
+fails_before = "test_failed"

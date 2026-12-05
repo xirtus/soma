@@ -1,0 +1,81 @@
+#[cfg(test)]
+mod soma_hidden_tests {
+    use super::*;
+    fn round(page: &[u8; PAGE]) -> Packed {
+        let mut out = [0u8; MAX_PACKED];
+        let p = pack(page, &mut out);
+        let mut back = [0xAAu8; PAGE];
+        unpack(p, &out, &mut back).expect("unpack");
+        assert!(back[..] == page[..]);
+        p
+    }
+    /// Every match starts at least 12 bytes before the end and the block ends
+    /// in at least LAST_LITERALS literals, as LZ4 decoders require.
+    fn lz4_rules(block: &[u8]) {
+        let (mut i, mut o) = (0usize, 0usize);
+        let len = |i: &mut usize, mut n: usize| { loop { let b = block[*i]; *i += 1; n += b as usize; if b != 255 { return n; } } };
+        loop {
+            let token = block[i]; i += 1;
+            let mut lits = (token >> 4) as usize;
+            if lits == 15 { lits = len(&mut i, 15); }
+            i += lits; o += lits;
+            if i == block.len() { assert!(lits >= LAST_LITERALS && o == PAGE); return; }
+            assert!(o + 12 <= PAGE, "match starts {} bytes before the end", PAGE - o);
+            i += 2;
+            let mut ml = (token & 15) as usize;
+            if ml == 15 { ml = len(&mut i, 15); }
+            o += ml + MIN_MATCH;
+        }
+    }
+    #[test] fn last_match_keeps_lz4_end_rules() {
+        // A short repeat right at the tail, after a long zero run (the review's case).
+        let mut seed = 7u64;
+        for at in 4070..PAGE - 4 {
+            let mut page = [0u8; PAGE];
+            for b in &mut page[4000..] { *b = rng(&mut seed) as u8; }
+            let r = [1u8, 2, 3, 4];
+            page[at - 40..at - 36].copy_from_slice(&r);
+            page[at..at + 4].copy_from_slice(&r);
+            let mut out = [0u8; MAX_PACKED];
+            if let Packed::Lz(n) = pack(&page, &mut out) { lz4_rules(&out[..n]); }
+            round(&page);
+        }
+    }
+    fn rng(seed: &mut u64) -> u64 { *seed ^= *seed << 13; *seed ^= *seed >> 7; *seed ^= *seed << 17; *seed }
+    #[test] fn zero_and_fill() {
+        assert_eq!(round(&[0; PAGE]), Packed::Zero);
+        let mut p = [0u8; PAGE]; for c in p.chunks_exact_mut(8) { c.copy_from_slice(&0x1122334455667788u64.to_le_bytes()); }
+        assert_eq!(round(&p), Packed::Fill(0x1122334455667788));
+    }
+    #[test] fn text_shrinks() {
+        let text = b"The quick brown fox jumps over the lazy dog. SexOS packs cold pages like denim. ";
+        let mut p = [0u8; PAGE]; for (i, b) in p.iter_mut().enumerate() { *b = text[i % text.len()]; }
+        match round(&p) { Packed::Lz(n) => assert!(n < 400, "{n}"), other => panic!("{other:?}") }
+    }
+    #[test] fn random_does_not_break() {
+        let mut s = 0x9E3779B97F4A7C15u64;
+        for _ in 0..200 {
+            let mut p = [0u8; PAGE];
+            for c in p.chunks_exact_mut(8) { c.copy_from_slice(&rng(&mut s).to_le_bytes()); }
+            match round(&p) { Packed::Lz(n) => assert!(n <= MAX_PACKED), other => panic!("{other:?}") }
+        }
+    }
+    #[test] fn mixed_pages_round_trip() {
+        let mut s = 7u64;
+        for k in 0..2000 {
+            let mut p = [0u8; PAGE];
+            // Sparse heap-like pages: runs of zeros, small integers, repeated structs.
+            for i in 0..PAGE { let r = rng(&mut s); p[i] = match (r >> 60) as u8 { 0..=8 => 0, 9..=12 => (r & 7) as u8, _ => (i as u8).wrapping_mul(k as u8) }; }
+            round(&p);
+        }
+    }
+    #[test] fn damaged_blocks_are_refused() {
+        let mut p = [0u8; PAGE]; for (i, b) in p.iter_mut().enumerate() { *b = (i % 61) as u8; }
+        let mut out = [0u8; MAX_PACKED];
+        let Packed::Lz(n) = pack(&p, &mut out) else { panic!() };
+        let mut back = [0u8; PAGE];
+        for cut in 0..n { let _ = unpack(Packed::Lz(cut), &out, &mut back); }
+        let mut s = 3u64;
+        for _ in 0..5000 { let mut bad = out; let at = (rng(&mut s) as usize) % n; bad[at] ^= 1 << (rng(&mut s) % 8); let _ = unpack(Packed::Lz(n), &bad, &mut back); }
+    }
+}
