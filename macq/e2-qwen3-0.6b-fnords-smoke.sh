@@ -9,9 +9,9 @@
 #
 # Soma coding evals, --smoke, through Zebra (Metal), thinking off:
 #   1. Qwen3-0.6B bf16 (the Fnords teacher), from the HF cache
-#   2. the Fnords smoke-qwen3-0.6b output already on this Mac (5.1 bpw + DWQ + LoRA),
-#      dequantized and LoRA-fused by mlx_lm (same function, float weights), because
-#      Zebra cannot load MLX mixed-bit folders yet.
+#   2. the Fnords smoke-qwen3-0.6b output already on this Mac, as it ships: the 5.1 bpw
+#      mixed-bit DWQ folder imported by `zebra import` (bits kept), with its recovery LoRA
+#      mounted for every request (`--craft fnords=ADAPTER --mount fnords`).
 #   3. teacher-forced loss of the reference fixes under both (evals/reports/solution_nll.py),
 #      a finer signal than pass rate for models this small.
 # Uses only weights already on disk.
@@ -32,7 +32,7 @@ S="$WORK/soma"
 
 # Zebra with --no-think (xirtus/zebra branch claude/project-thread-c7630k).
 git -C "$ZREPO" fetch -q origin claude/project-thread-c7630k
-git -C "$ZREPO" worktree add -f --detach "$WORK/zebra" c2b6ea1
+git -C "$ZREPO" worktree add -f --detach "$WORK/zebra" fa2785c
 (cd "$WORK/zebra" && cargo build --release --locked -p zebra-cli 2>&1 | tail -3)
 Z="$WORK/zebra/target/release/zebra"
 
@@ -58,25 +58,24 @@ cp "$WD/state.json" "$MACQ_OUT/fnords-state.json"
 M="$WD/stages/recover_dwq/model"; A="$WD/stages/recover_lora/adapter"
 [ -d "$M" ] || { echo "missing $M"; ls "$WD/stages"; exit 1; }
 du -sh "$M" "$A" 2>/dev/null | tee -a "$MACQ_OUT/fnords-source.txt"
-if [ -f "$A/adapters.safetensors" ]; then
-  "$PY" -m mlx_lm fuse --model "$M" --adapter-path "$A" --save-path "$WORK/fnords-float" --dequantize
-else
-  echo "no LoRA adapter (discarded by its gate): DWQ model only" | tee -a "$MACQ_OUT/fnords-source.txt"
-  "$PY" -m mlx_lm convert --hf-path "$M" --mlx-path "$WORK/fnords-float" -d
-fi
-"$PY" "$S/macq/hf_qwen3_to_gguf.py" "$WORK/fnords-float" "$WORK/qwen3-0.6b-fnords-5.1bpw.gguf"
+"$Z" import "$M" "$WORK/qwen3-0.6b-fnords-5.1bpw.gguf" 2>&1 | tee -a "$MACQ_OUT/fnords-source.txt"
+ls -l "$WORK/qwen3-0.6b-fnords-5.1bpw.gguf" "$WORK/qwen3-0.6b-bf16.gguf" | tee -a "$MACQ_OUT/fnords-source.txt"
+CRAFT=()
+if [ -f "$A/adapters.safetensors" ]; then CRAFT=(--craft "fnords=$A" --mount fnords)
+else echo "no LoRA adapter (discarded by its gate): DWQ model only" | tee -a "$MACQ_OUT/fnords-source.txt"; fi
 
-run() {  # name gguf
-  "$Z" serve "$2" --port 8094 -c 8192 --timeout 1800 --no-think --no-cache > "$MACQ_OUT/zebra-$1.log" 2>&1 &
+run() {  # name gguf [serve args...]
+  local name="$1" gguf="$2"; shift 2
+  "$Z" serve "$gguf" "$@" --port 8094 -c 8192 --timeout 1800 --no-think --no-cache > "$MACQ_OUT/zebra-$name.log" 2>&1 &
   ZPID=$!
   for i in $(seq 60); do curl -sf localhost:8094/v1/models >/dev/null && break; sleep 2; done
   (cd "$S" && "$PY" evals/soma-eval run --smoke --jobs 1 --max-tokens 2048 --temperature 0 --request-timeout 1800 \
-    --endpoint http://127.0.0.1:8094/v1 --model "$1" --out "$MACQ_OUT/$1.smoke.json" \
-    --transcripts "$MACQ_OUT/transcripts-$1" 2>&1 | tee "$MACQ_OUT/run-$1.log") || true
+    --endpoint http://127.0.0.1:8094/v1 --model "$name" --out "$MACQ_OUT/$name.smoke.json" \
+    --transcripts "$MACQ_OUT/transcripts-$name" 2>&1 | tee "$MACQ_OUT/run-$name.log") || true
   kill $ZPID; wait $ZPID 2>/dev/null || true; ZPID=0
 }
 run qwen3-0.6b-bf16 "$WORK/qwen3-0.6b-bf16.gguf"
-run qwen3-0.6b-fnords-5.1bpw "$WORK/qwen3-0.6b-fnords-5.1bpw.gguf"
+run qwen3-0.6b-fnords-5.1bpw "$WORK/qwen3-0.6b-fnords-5.1bpw.gguf" ${CRAFT[@]+"${CRAFT[@]}"}
 
 # Loss on the reference fixes (MLX, Metal), teacher vs Fnords output as it ships (quantized + adapter).
 ADAPTER_ARG=(); [ -f "$A/adapters.safetensors" ] && ADAPTER_ARG=(--adapter "$A")
