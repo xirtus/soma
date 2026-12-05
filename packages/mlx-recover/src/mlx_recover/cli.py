@@ -64,6 +64,9 @@ def main(argv=None) -> int:
             p.add_argument("--until", help="stop after this stage id")
         if name == "status":
             p.add_argument("-v", "--verbose", action="store_true")
+    from .distillery.cli import add_parser
+
+    add_parser(sub)
     args = ap.parse_args(argv)
     return args.fn(args)
 
