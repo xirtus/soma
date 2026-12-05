@@ -43,6 +43,9 @@ pub struct Model {
     /// Which safetensors file each tensor came from, so a save keeps the shard layout.
     pub files: HashMap<String, String>,
     pub metadata: HashMap<String, String>,
+    /// LoRA scale: `y += scale * (x @ lora_a) @ lora_b` wherever `<path>.lora_a/b` exist
+    /// (in the weights, from `load_adapter`, or in the per-call overrides while training).
+    pub lora_scale: f32,
 }
 
 fn f(v: &Value, k: &str) -> Option<f64> {
@@ -160,7 +163,7 @@ impl Model {
             }
             metadata.extend(meta);
         }
-        Ok(Model { dir: dir.to_path_buf(), cfg, weights, files, metadata })
+        Ok(Model { dir: dir.to_path_buf(), cfg, weights, files, metadata, lora_scale: 0.0 })
     }
 
     pub fn is_quantized(&self) -> bool {
@@ -228,11 +231,14 @@ impl Model {
             x.matmul(w.t())?
         };
         let bk = format!("{path}.bias");
-        if self.has(&bk) {
-            Ok(y.add(self.get(o, &bk)?)?)
-        } else {
-            Ok(y)
+        let y = if self.has(&bk) { y.add(self.get(o, &bk)?)? } else { y };
+        let (ak, bk) = (format!("{path}.lora_a"), format!("{path}.lora_b"));
+        if let (Ok(a), Ok(b)) = (self.get(o, &ak), self.get(o, &bk)) {
+            // mlx_lm LoRALinear: y + (scale * (x @ a) @ b).astype(x.dtype)
+            let z = x.matmul(a)?.matmul(b)?.multiply(Array::from_f32(self.lora_scale))?;
+            return Ok(y.add(z.as_dtype(x.dtype())?)?);
         }
+        Ok(y)
     }
 
     fn embed(&self, o: &Overrides, ids: &Array) -> Result<Array> {
@@ -299,6 +305,25 @@ impl Model {
         self.linear(o, head, &h)
     }
 
+    /// Load an mlx-lm adapter folder (`adapters.safetensors` + `adapter_config.json`, LoRA only).
+    pub fn load_adapter(&mut self, dir: &Path) -> Result<()> {
+        let cfg: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("adapter_config.json"))?)?;
+        let ft = cfg["fine_tune_type"].as_str().unwrap_or("lora");
+        if ft != "lora" {
+            bail!("adapter type {ft:?} is not supported (lora only)");
+        }
+        let lp = &cfg["lora_parameters"];
+        self.lora_scale = lp["scale"].as_f64().unwrap_or(20.0) as f32;
+        let w = Array::load_safetensors(dir.join("adapters.safetensors")).map_err(|e| anyhow!("adapter: {e}"))?;
+        for (k, v) in w {
+            if !(k.ends_with(".lora_a") || k.ends_with(".lora_b")) {
+                bail!("adapter tensor {k} is not a LoRA matrix");
+            }
+            self.weights.insert(k, v);
+        }
+        Ok(())
+    }
+
     /// Bits per weight as mlx-lm's `compute_bits_per_weight` counts it (all tensors' bytes over weight count).
     pub fn bits_per_weight(&self) -> f64 {
         let mut bytes = 0f64;
@@ -325,7 +350,7 @@ impl Model {
             }
         }
         let mut by_file: HashMap<&str, Vec<(&str, Array)>> = HashMap::new();
-        for (k, a) in &self.weights {
+        for (k, a) in self.weights.iter().filter(|(k, _)| self.files.contains_key(*k)) {
             let a = match updated.get(k) {
                 Some(u) => u.as_dtype(dtype)?,
                 None => a.clone(),

@@ -13,6 +13,8 @@ pub mod quantize_mixed;
 #[cfg(feature = "mlx")]
 pub mod recover_dwq;
 #[cfg(feature = "mlx")]
+pub mod recover_lora;
+#[cfg(feature = "mlx")]
 pub mod teacher_dump;
 
 pub fn registry() -> Registry {
@@ -27,6 +29,7 @@ pub fn registry() -> Registry {
     {
         r.insert("teacher_dump", teacher_dump::TeacherDump);
         r.insert("recover_dwq", recover_dwq::RecoverDwq);
+        r.insert("recover_lora", recover_lora::RecoverLora);
         r.insert("validate_gate", gate::Gate { measure: Some(Box::new(crate::mlx::measure::MlxMeasure)) });
     }
     r
