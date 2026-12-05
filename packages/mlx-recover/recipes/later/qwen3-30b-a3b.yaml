@@ -1,9 +1,9 @@
 # Qwen3-30B-A3B: mixed 3/4/8-bit quantization, then DWQ and selective LoRA recovery.
-# NEEDS THE M5: ~60 GB teacher in bf16, hours of wall time. Never run in CI.
+# LATER: needs the 256 GB M5 (~60 GB teacher in bf16, hours of wall time). Does not fit a 16 GB Mac.
 # Thresholds are first guesses. Run once with the gates on `warn`, read state.json, then tighten.
 #
-#   fnords plan recipes/qwen3-30b-a3b.yaml
-#   fnords run  recipes/qwen3-30b-a3b.yaml
+#   fnords plan recipes/later/qwen3-30b-a3b.yaml
+#   fnords run  recipes/later/qwen3-30b-a3b.yaml
 name: qwen3-30b-a3b-mixed
 base: Qwen/Qwen3-30B-A3B
 workdir: runs/qwen3-30b-a3b-mixed

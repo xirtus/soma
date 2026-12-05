@@ -5,9 +5,9 @@ that shrink an MLX model, win back the quality that was lost, prove it with gate
 unfused adapter as a `.craft` bundle (see [`CONTRACT.md`](../../CONTRACT.md)).
 
 ```
-fnords plan   recipes/qwen3-30b-a3b.yaml     # validate, show what each stage reads (no MLX needed)
-fnords run    recipes/qwen3-30b-a3b.yaml     # run; finished stages are skipped on re-run
-fnords status recipes/qwen3-30b-a3b.yaml -v  # per-stage status and metrics
+fnords plan   recipes/granite-1b-a400m-reap.yaml   # validate, show what each stage reads (no MLX needed)
+fnords run    recipes/granite-1b-a400m-reap.yaml   # run; finished stages are skipped on re-run
+fnords status recipes/granite-1b-a400m-reap.yaml -v  # per-stage status and metrics
 ```
 
 ## Scope
@@ -39,8 +39,8 @@ teacher dump is fingerprinted to the exact calibration batches and refuses to be
 
 They compound, so a single final number hides which one hurt. Put a `validate_gate` after
 `reap_prune` (still float) and another after `quantize_mixed`, both with `baseline:` pointing at a
-gate on the untouched model. `recipes/qwen3-30b-a3b-reap.yaml` does this; run it next to
-`recipes/qwen3-30b-a3b.yaml` (no pruning) for the full prune-only / quant-only / both comparison.
+gate on the untouched model. `recipes/granite-1b-a400m-reap.yaml` does this; delete its `reap_prune` stage and re-run in a second
+workdir for the quant-only number.
 
 ## Install
 
@@ -58,13 +58,21 @@ Tested here (Linux, MLX CPU backend, mlx-lm 0.32.2): the whole pipeline end to e
 Qwen3-MoE, including pruning, mixed bits, both recovery stages lowering KL, gate failure, resume,
 and a `.craft` that passes `soma_contract.verify_craft_dir`. Those tests prove the mechanics only.
 
-Not yet run, needs the M5: anything on real weights. Do these in order.
+Not yet run: anything on real weights (the cloud sandbox cannot reach Hugging Face). The recipes
+are sized for a 16 GB Apple Silicon Mac. Do these in order.
 
-1. `fnords run recipes/smoke-qwen3-0.6b.yaml` (about ten minutes, dense model).
-2. `fnords run recipes/qwen3-30b-a3b.yaml` (hours; ~60 GB float teacher).
-3. `fnords run recipes/qwen3-30b-a3b-reap.yaml`.
+| Recipe | Model | Float teacher | Notes |
+|---|---|---|---|
+| `recipes/smoke-qwen3-0.6b.yaml` | Qwen3-0.6B | ~1.2 GB | ten-minute smoke test |
+| `recipes/granite-1b-a400m-reap.yaml` | Granite 3.1 1B-A400M (MoE, 32 experts) | ~2.7 GB | primary MoE target, every stage including REAP |
+| `recipes/qwen3-1.7b.yaml` | Qwen3-1.7B | ~3.4 GB | primary dense target |
+| `recipes/qwen3-4b.yaml` | Qwen3-4B | ~8 GB | stretch: close other apps |
+| `recipes/later/qwen3-30b-a3b*.yaml` | Qwen3-30B-A3B | ~60 GB | waits for the 256 GB machine |
 
-The bit rules, learning rates and gate thresholds in the Qwen3-30B recipes are first guesses, not
-tuned values. Known limits: `reap_prune` supports Qwen3-MoE-shaped blocks (`gate` + `switch_mlp`)
+Only `teacher_dump` and a gate on `base` ever load the float model. A workdir is plain files, so a
+teacher dump made on a bigger machine can be copied in and the rest run locally.
+
+The bit rules, learning rates and gate thresholds in every recipe are first guesses, not
+tuned values. Known limits: `reap_prune` supports Qwen3-MoE and Granite-MoE blocks
 and removes the same number of experts per layer; quantization is affine mode only; `eval_cmd` is
 not yet wired to the shared eval suite; crafts are unsigned.
