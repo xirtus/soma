@@ -1,30 +1,65 @@
 # MLX backend (`--features mlx`)
 
-Rust ports of the Fnords `teacher_dump` and `recover_dwq` stages on [mlx-rs] 0.34
+Rust ports of the Fnords `teacher_dump`, `recover_dwq` and `recover_lora` stages on [mlx-rs] 0.34
 (MLX 0.32). No Python at run time.
 
 | file | what |
 |---|---|
 | `rng.rs` | numpy's legacy MT19937 `permutation`, bit-exact, so splits and batch order match Python |
 | `data.rs` | `load_calibration`, `iterate_batches`, dump `fingerprint` (HF `tokenizers` for `{"text"}` rows) |
-| `model.rs` | dense decoder (qwen3, qwen2, llama incl. llama3 rope) over the mlx-lm weight layout, affine-quantized or float, per-layer bits from `config["quantization"]`; tensors overridable per call |
+| `model.rs` | dense decoder (qwen3, qwen2, llama; default, linear and llama3 rope scaling) over the mlx-lm weight layout, affine-quantized or float, per-layer bits from `config["quantization"]`; tensors overridable per call |
 | `teacher.rs` | top-k teacher dump + reader, same files and `index.json` as Python / `mlx_lm.dwq --target-dir` |
 | `grads.rs` | `plan_bits` gradient pass (`DistillGrads`): distill-loss gradients at the low-bit weights, summed over `num_batches` |
-| `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init and Adam, unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
+| `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init, Adam and dropout, optional CE term, shared start (`FNORDS_LORA_INIT`), unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
 | `measure.rs` | `backend::Measure` for `validate_gate` (ppl, KL, top-1, bits/weight on the test split, else valid); with or without a LoRA adapter |
 | `dwq.rs` | `dwq_quantize` port (KL over teacher top-k, mlx Adam with bias correction), `evaluate` (ppl, KL, top-1) |
 
 plan_bits parity (tiny random Qwen3 bf16, CPU, Python teacher dump): same bit plan and planned bpw as the Python stage; per-layer sensitivities within 1e-5 to 8e-3 relative (bf16 gradients).
 
 Parity (tiny random Qwen3, CPU): `scripts/dwq_parity.sh`. Same fingerprint and top-k ids,
-teacher logits within 3e-6, DWQ KL 0.0867 → 0.0717 vs Python 0.0712, gate metrics equal to 1e-5; LoRA KL 0.0717 → 0.0617 vs Python 0.0712 → 0.0621 (random init differs, so not bit-exact).
+teacher logits within 3e-6, DWQ KL 0.0867 → 0.0717 vs Python 0.0712, gate metrics equal to 1e-5.
+
+LoRA parity (tiny random Llama with llama3 and linear rope, tiny Qwen3, CPU): `scripts/lora_parity.sh`.
+Rust redoes Python's `recover_lora` on the same model, teacher dump and LoRA start. KL before and
+after agree to 1e-6, every step's loss to under 3e-5 (relative; the script fails above 1e-4), also
+with `ce_weight` and several `match` globs; the Rust adapter scores the same when stock mlx-lm
+loads it.
+
+## The one LoRA implementation
+
+This is the only Rust `recover_lora`. The earlier standalone spike (`packages/fnords-rs`,
+`fnords-lora`, PR 8) was folded in here: its shared-start trick, per-step log, dropout, linear
+rope scaling and unit tests live in `lora.rs`, `model.rs` and `dwq.rs`. What was dropped and why:
+`export_batches.py` (batching is ported bit-exactly in `data.rs`), `bench_python.py` (the Python
+stage itself is the baseline now, see below) and `eval_adapter.py` (`validate_gate` loads adapters
+on both sides).
+
+Both stages, Python and Rust, write next to the adapter in `stages/<id>/`:
+- `adapter_init.safetensors`: the LoRA matrices training started from;
+- `train_log.json`: `losses` and `step_seconds` per step, `train_tokens` (real, unpadded),
+  `train_seconds`, `tokens_per_sec`, `peak_memory_train_bytes`, `backend`, `init_from`.
+
+Set `FNORDS_LORA_INIT=<adapter_init.safetensors>` and either side starts from those matrices
+instead of a fresh draw (keys and shapes are checked). To compare speed or quality on a real
+model, run the recipe in Python, copy the workdir, then redo the stage in Rust from Python's start:
+
+```sh
+fnords run recipe.yaml                       # Python (mlx_recover)
+cp -r runs/x runs/x-rs
+FNORDS_LORA_INIT=runs/x/stages/<id>/adapter_init.safetensors \
+  cargo run --release --features mlx --example mlx_dwq -- run recipe.yaml --workdir runs/x-rs --redo <id>
+```
 
 Notes
 - Like mlx-lm, DWQ also trains every float tensor outside quantized modules (norm weights,
   unquantized layers), because mlx-lm loads models unfrozen. Kept for parity.
 - The student's top-k log-softmax is computed in float32 (mlx-lm's Metal kernel does too;
   its CPU fallback uses bfloat16), so CPU step losses differ from Python by a few percent.
-- LoRA: no dropout, no LoRA on embeddings yet (both error out clearly).
+- LoRA: no LoRA on embeddings yet (errors out clearly; exclude the embedding with `match`). A fresh
+  init draws from a different random stream than Python's, hence `FNORDS_LORA_INIT`. Dropout masks
+  differ from Python's for the same reason.
+- Rope types other than default, linear and llama3 (yarn, longrope) are refused instead of
+  silently running unscaled.
 - `grad_checkpoint` is not implemented yet (warns and ignores). Chat rows (`messages`) and
   `data.hf` are not supported yet.
 - Linux (CPU) builds need `scripts/patch-mlx-sys-linux.sh` once; macOS builds use Metal.
