@@ -21,6 +21,7 @@ pub struct Quant {
     pub group_size: i32,
 }
 
+#[derive(Clone)]
 pub struct Config {
     pub model_type: String,
     pub raw: Value,
@@ -292,17 +293,64 @@ impl Model {
 
     /// Logits `[B, T, V]` for int token ids `[B, T]`.
     pub fn forward(&self, o: &Overrides, ids: &Array) -> Result<Array> {
+        let h = self.hidden(o, ids)?;
+        self.head(o, &h)
+    }
+
+    /// Final-norm hidden states `[B, T, H]`: everything but the output head.
+    pub fn hidden(&self, o: &Overrides, ids: &Array) -> Result<Array> {
         let mut h = self.embed(o, ids)?;
         for l in 0..self.cfg.layers {
-            let p = format!("model.layers.{l}");
-            let a = self.attention(o, &format!("{p}.self_attn"), &self.norm(o, &format!("{p}.input_layernorm"), &h)?)?;
-            h = h.add(a)?;
-            let m = self.mlp(o, &format!("{p}.mlp"), &self.norm(o, &format!("{p}.post_attention_layernorm"), &h)?)?;
-            h = h.add(m)?;
+            h = self.block(o, l, &h)?;
         }
-        let h = self.norm(o, "model.norm", &h)?;
-        let head = if self.cfg.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" };
-        self.linear(o, head, &h)
+        self.final_norm(o, &h)
+    }
+
+    /// Token embeddings `[B, T, H]` (the input of block 0).
+    pub fn embed_tokens(&self, o: &Overrides, ids: &Array) -> Result<Array> {
+        self.embed(o, ids)
+    }
+
+    /// Transformer block `l` (pre-norm attention and MLP, both residual).
+    pub fn block(&self, o: &Overrides, l: usize, h: &Array) -> Result<Array> {
+        let p = format!("model.layers.{l}");
+        let a = self.attention(o, &format!("{p}.self_attn"), &self.norm(o, &format!("{p}.input_layernorm"), h)?)?;
+        let h = h.add(a)?;
+        let m = self.mlp(o, &format!("{p}.mlp"), &self.norm(o, &format!("{p}.post_attention_layernorm"), &h)?)?;
+        Ok(h.add(m)?)
+    }
+
+    pub fn final_norm(&self, o: &Overrides, h: &Array) -> Result<Array> {
+        self.norm(o, "model.norm", h)
+    }
+
+    /// Module path of the output head (`lm_head`, or the tied embedding).
+    pub fn head_path(&self) -> &'static str {
+        if self.cfg.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" }
+    }
+
+    /// Logits for final-norm hidden states (any leading shape).
+    pub fn head(&self, o: &Overrides, h: &Array) -> Result<Array> {
+        self.linear(o, self.head_path(), h)
+    }
+
+    /// The same model sharing every tensor (MLX arrays are reference counted; nothing is copied).
+    /// Lets `'static` closures, such as checkpointed blocks, hold the model.
+    pub fn shallow(&self) -> Model {
+        Model {
+            dir: self.dir.clone(),
+            cfg: self.cfg.clone(),
+            weights: self.weights.clone(),
+            files: self.files.clone(),
+            metadata: self.metadata.clone(),
+            lora_scale: self.lora_scale,
+        }
+    }
+
+    /// Drop every tensor under `prefix.` (layerwise passes free each block once it is used).
+    pub fn drop_under(&mut self, prefix: &str) {
+        let pre = format!("{prefix}.");
+        self.weights.retain(|k, _| !k.starts_with(&pre));
     }
 
     /// Load an mlx-lm adapter folder (`adapters.safetensors` + `adapter_config.json`, LoRA only).

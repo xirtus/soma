@@ -3,6 +3,7 @@
 //! Python `teacher_dump` stage: `<dir>/{valid,test,train}/<i:010>.safetensors` holding
 //! `logits` (top-k values) and `indices` (their token ids), plus `index.json`.
 
+use super::chunk;
 use super::data::{batches, Row};
 use super::model::{Model, Overrides};
 use anyhow::{anyhow, bail, Result};
@@ -57,18 +58,121 @@ pub fn dump(
         let bs = batches(data, batch_size, max_seq_length, seed)?;
         let t0 = std::time::Instant::now();
         for (i, b) in bs.iter().enumerate() {
-            let logits = mlx_rs::stop_gradient(model.forward(&none, &b.inputs())?)?;
-            let (top, idx) = top_k(&logits, k)?;
-            k_used = *top.shape().last().unwrap();
-            let top = top.as_dtype(dt)?;
-            mlx_rs::transforms::eval([&top, &idx])?;
-            Array::save_safetensors([("logits", &top), ("indices", &idx)], None, dir.join(format!("{i:010}.safetensors")))
-                .map_err(|e| anyhow!("save teacher batch: {e}"))?;
+            let x = b.inputs();
+            let h = mlx_rs::stop_gradient(&model.hidden(&none, &x)?)?;
+            k_used = head_top_k(model, &h, k, dt, &dir.join(format!("{i:010}.safetensors")))?;
         }
         log(&format!("teacher_dump: {split}: {} batches in {:.1}s", bs.len(), t0.elapsed().as_secs_f64()));
         counts.insert(split.to_string(), json!(bs.len()));
     }
     Ok(json!({"top_k": k_used, "dtype": dtype, "batches": counts}))
+}
+
+/// Top-k of `model.head(h)` for hidden states `h` `[B, T, H]`, a chunk of tokens at a time
+/// (`chunk::logit_chunk`), saved as one `[B, T, k]` dump file. Returns k.
+fn head_top_k(model: &Model, h: &Array, k: i32, dt: Dtype, path: &Path) -> Result<i32> {
+    let none = Overrides::new();
+    let (b, t) = (h.shape()[0], h.shape()[1]);
+    let hf = chunk::flat(h)?;
+    hf.eval()?;
+    let (mut tops, mut idxs) = (Vec::new(), Vec::new());
+    for (a, e) in chunk::spans(hf.shape()[0]) {
+        let logits = model.head(&none, &chunk::rows(&hf, a, e))?;
+        let (top, idx) = top_k(&logits, k)?;
+        let top = top.as_dtype(dt)?;
+        mlx_rs::transforms::eval([&top, &idx])?;
+        tops.push(top);
+        idxs.push(idx);
+    }
+    let kk = *tops[0].shape().last().unwrap();
+    let top = mlx_rs::ops::concatenate(&tops, 0)?.reshape(&[b, t, kk])?;
+    let idx = mlx_rs::ops::concatenate(&idxs, 0)?.reshape(&[b, t, kk])?;
+    mlx_rs::transforms::eval([&top, &idx])?;
+    Array::save_safetensors([("logits", &top), ("indices", &idx)], None, path).map_err(|e| anyhow!("save teacher batch: {e}"))?;
+    Ok(kk)
+}
+
+/// Whether to dump layerwise: `FNORDS_LAYERWISE` = 1 / 0 / auto (default; on when the weights
+/// in `dir` exceed `FNORDS_LAYERWISE_GB`, default 4).
+pub fn use_layerwise(dir: &Path) -> bool {
+    match std::env::var("FNORDS_LAYERWISE").unwrap_or_default().to_lowercase().as_str() {
+        "1" | "true" | "yes" | "on" => true,
+        "0" | "false" | "no" | "off" => false,
+        _ => {
+            let gb: f64 = std::env::var("FNORDS_LAYERWISE_GB").ok().and_then(|s| s.parse().ok()).unwrap_or(4.0);
+            let bytes: u64 = std::fs::read_dir(dir)
+                .map(|rd| {
+                    rd.filter_map(|e| e.ok())
+                        .filter(|e| e.path().extension().is_some_and(|x| x == "safetensors"))
+                        .filter_map(|e| e.metadata().ok().map(|m| m.len()))
+                        .sum()
+                })
+                .unwrap_or(0);
+            bytes as f64 > gb * (1u64 << 30) as f64
+        }
+    }
+}
+
+/// `dump`, with one transformer block resident at a time: every batch's hidden state goes
+/// through block 0 and is written to `scratch`, then block 1, and so on; each block's weights
+/// are dropped once used. Writes the same files as `dump`.
+#[allow(clippy::too_many_arguments)]
+pub fn dump_layerwise(
+    mut model: Model,
+    splits: &[(&str, &[Row])],
+    batch_size: usize,
+    max_seq_length: usize,
+    seed: i64,
+    k: i32,
+    dtype: &str,
+    out: &Path,
+    scratch: &Path,
+    log: &dyn Fn(&str),
+) -> Result<Value> {
+    let dt = parse_dtype(dtype)?;
+    let none = Overrides::new();
+    std::fs::create_dir_all(scratch)?;
+    let mut files: Vec<(String, usize, PathBuf)> = Vec::new();
+    for (split, data) in splits {
+        if data.is_empty() {
+            continue;
+        }
+        for (i, b) in batches(data, batch_size, max_seq_length, seed)?.iter().enumerate() {
+            let h = model.embed_tokens(&none, &b.inputs())?;
+            let f = scratch.join(format!("{split}-{i:010}.safetensors"));
+            Array::save_safetensors([("h", &h)], None, &f).map_err(|e| anyhow!("save scratch: {e}"))?;
+            files.push((split.to_string(), i, f));
+        }
+    }
+    let t0 = std::time::Instant::now();
+    for l in 0..model.cfg.layers {
+        for (_, _, f) in &files {
+            let h = load_h(f)?;
+            let h = model.block(&none, l, &h)?;
+            h.eval()?;
+            Array::save_safetensors([("h", &h)], None, f).map_err(|e| anyhow!("save scratch: {e}"))?;
+        }
+        model.drop_under(&format!("model.layers.{l}"));
+        let _ = mlx_rs::memory::clear_cache();
+    }
+    log(&format!("teacher_dump: layerwise: {} blocks over {} batches in {:.1}s", model.cfg.layers, files.len(), t0.elapsed().as_secs_f64()));
+    let mut counts = serde_json::Map::new();
+    let mut k_used = k;
+    for (split, i, f) in &files {
+        let dir = out.join(split);
+        std::fs::create_dir_all(&dir)?;
+        let h = model.final_norm(&none, &load_h(f)?)?;
+        k_used = head_top_k(&model, &h, k, dt, &dir.join(format!("{i:010}.safetensors")))?;
+        let c = counts.entry(split.clone()).or_insert(json!(0));
+        *c = json!(c.as_u64().unwrap_or(0) + 1);
+    }
+    std::fs::remove_dir_all(scratch).ok();
+    Ok(json!({"top_k": k_used, "dtype": dtype, "batches": counts}))
+}
+
+fn load_h(f: &Path) -> Result<Array> {
+    let mut t = Array::load_safetensors(f).map_err(|e| anyhow!("{}: {e}", f.display()))?;
+    t.remove("h").ok_or_else(|| anyhow!("{}: no h", f.display()))
 }
 
 /// Reader for a dump written by either implementation.

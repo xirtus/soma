@@ -2,6 +2,7 @@
 //! MLX backend (via mlx-rs), behind the `mlx` cargo feature: calibration data and
 //! batching, a dense decoder forward, the teacher top-k dump, and DWQ.
 
+pub mod chunk;
 pub mod data;
 pub mod dwq;
 pub mod grads;
