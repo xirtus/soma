@@ -69,7 +69,10 @@ def plan(recipe: Recipe) -> list[Plan]:
         if s.stage == "package":
             p.adapter = cur_adapter if cur_adapter and model_of[cur_adapter] == model else None
 
-        deps = [digests[d] for d in (p.model, p.teacher, p.adapter, p.baseline) if d]
+        bit_plan = getattr(s, "bit_plan", None)
+        if bit_plan and kinds[bit_plan] != "plan_bits":
+            raise ValueError(f"stage {s.id!r}: bit_plan {bit_plan!r} is not a plan_bits stage")
+        deps = [digests[d] for d in (p.model, p.teacher, p.adapter, p.baseline, bit_plan) if d]
         if s.stage == "package":  # a bundle depends on every gate before it
             deps += [digests[q.id] for q in plans if q.stage.stage == "validate_gate"]
         p.digest = _digest([s.model_dump(mode="json"), deps])
@@ -113,7 +116,12 @@ class Context:
             from .data import load_calibration
 
             self._data = load_calibration(self.recipe.data, tokenizer, self.recipe.seed)
-        return self._data
+        return self._data[0], self._data[1]
+
+    def test_data(self, tokenizer):
+        """The held-out split gates report on. Empty if the calibration set was too small to spare one."""
+        self.data(tokenizer)
+        return self._data[2]
 
 
 def _load_state(workdir: Path) -> dict:
@@ -128,6 +136,19 @@ def _save_state(ctx: Context) -> None:
     tmp = ctx.workdir / "state.json.tmp"
     tmp.write_text(json.dumps(ctx.state, indent=2))
     tmp.replace(ctx.workdir / "state.json")
+
+
+def _peak(reset: bool = False):
+    """Peak MLX memory of the current stage in GB, if MLX is loaded (the runner itself never imports it)."""
+    import sys
+
+    mx = sys.modules.get("mlx.core")
+    if mx is None:
+        return None
+    if reset:
+        mx.reset_peak_memory()
+        return None
+    return round(mx.get_peak_memory() / 2**30, 2)
 
 
 def _get_impl(kind: str) -> Callable:
@@ -163,6 +184,7 @@ def run(
             entry = {"stage": p.stage.stage, "digest": p.digest, "model": p.model, "status": "running"}
             ctx.state["stages"][p.id] = entry
             tic = time.time()
+            _peak(reset=True)
             try:
                 entry["result"] = impl(ctx, p) or {}
                 entry["status"] = "done"
@@ -174,6 +196,8 @@ def run(
                 raise
             finally:
                 entry["seconds"] = round(time.time() - tic, 2)
+                if (gb := _peak()) is not None:
+                    entry["peak_memory_gb"] = gb
                 _save_state(ctx)
         if until == p.id:
             break

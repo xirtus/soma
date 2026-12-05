@@ -101,3 +101,38 @@ def test_ppl_ratio_is_reported_whenever_a_baseline_is_given():
     m = {"ppl": 12.0}
     assert check(ValidateGate(stage="validate_gate", baseline="b"), m, {"ppl": 10.0}) == []
     assert m["ppl_ratio"] == 1.2
+
+
+def test_suite_rule_matches_the_contract():
+    from mlx_recover.recipe import ValidateGate
+    from mlx_recover.stages.validate_gate import check_suite
+
+    g = ValidateGate(stage="validate_gate", suite={"cmd": ["x"], "min_delta": 0.0, "max_regression": 0.05})
+    base = {"suite/pass_rate": 0.5, "suite/pass_rate/compile": 0.9}
+    assert check_suite(g, {"suite/pass_rate": 0.5, "suite/pass_rate/compile": 0.86}, base) == []
+    assert check_suite(g, {"suite/pass_rate": 0.45, "suite/pass_rate/compile": 0.9}, base)  # primary fell
+    assert check_suite(g, {"suite/pass_rate": 0.6, "suite/pass_rate/compile": 0.8}, base)  # other metric regressed
+    assert check_suite(g, {"suite/pass_rate": 0.6}, base)  # metric missing from candidate
+    assert check_suite(g, {"suite/pass_rate": 0.6}, None)  # no baseline and no floor: cannot decide
+    assert check_suite(g, {}, base) == ["suite did not report 'pass_rate'"]
+
+
+def test_calib_builds_balanced_local_text(tmp_path):
+    from mlx_recover.calib import build
+
+    big, small = tmp_path / "big", tmp_path / "small"
+    (big / "src").mkdir(parents=True)
+    (big / "target").mkdir()
+    small.mkdir()
+    for i in range(6):
+        (big / "src" / f"m{i}.rs").write_text("".join(f"fn f{i}_{j}() -> u32 {{ {j} }}\n" for j in range(120)))
+    (big / "target" / "gen.rs").write_text("fn generated() {}\n" * 200)
+    (big / "Cargo.lock").write_text("x = 1\n" * 500)
+    (big / "min.js").write_text("a" * 5000)
+    (small / "notes.md").write_text("A line of notes about the driver.\n" * 100)
+    s = build([str(big), str(small)], str(tmp_path / "c.jsonl"), max_rows=8, chunk_chars=400)
+    rows = [json.loads(l)["text"] for l in (tmp_path / "c.jsonl").read_text().splitlines()]
+    assert s["rows"] == 8 and s["files"] == 7
+    assert not any("generated" in r or r.startswith("x = 1") or r.startswith("aaaa") for r in rows)
+    assert sum("notes about the driver" in r for r in rows) >= 1  # the small source is not crowded out
+    assert len(set(rows)) == len(rows)

@@ -1,5 +1,5 @@
 # Smoke test from a float base (dense model, so no reap_prune). Downloads Qwen3-0.6B (~1.2 GB).
-#   python examples/make_calib.py "$(git rev-parse --show-toplevel)" runs/calib.jsonl
+#   fnords calib ~/Projects --out runs/calib.jsonl
 #   fnords run recipes/smoke-qwen3-0.6b.yaml
 name: smoke-qwen3-0.6b
 base: Qwen/Qwen3-0.6B

@@ -22,7 +22,10 @@ def run(ctx, plan) -> dict:
     dtype = getattr(mx, cfg.dtype)
     k = None
     counts = {}
-    for split, data in (("valid", valid), ("train", train)):
+    test = ctx.test_data(tokenizer)
+    for split, data in (("valid", valid), ("test", test), ("train", train)):
+        if not data:
+            continue
         (out / split).mkdir(parents=True, exist_ok=True)
         n = 0
         for i, (batch, _) in ops.batches(data, data_cfg, seed):
@@ -33,6 +36,7 @@ def run(ctx, plan) -> dict:
             mx.eval(top, idx)
             mx.save_safetensors(str(out / split / f"{i:010d}.safetensors"), {"logits": top, "indices": idx})
             n += 1
+            del logits, top, idx
         counts[split] = n
     meta = {
         "fingerprint": fingerprint(train, valid, data_cfg, seed),

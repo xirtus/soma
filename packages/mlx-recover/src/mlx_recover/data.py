@@ -29,8 +29,11 @@ def _encode(row: dict, tokenizer) -> list[int]:
 
 
 def load_calibration(cfg: DataConfig, tokenizer, seed: int):
-    """Returns (train, valid): lists of (token_ids, offset) in the shape mlx-lm's batcher expects."""
-    want = cfg.num_samples + cfg.num_valid
+    """Returns (train, valid, test): lists of (token_ids, offset) in the shape mlx-lm's batcher expects.
+
+    `test` is empty when there are too few rows to spare; gates then fall back to `valid` and say so.
+    """
+    want = cfg.num_samples + cfg.num_valid + cfg.num_test
     rows = []
     for row in _texts(cfg):
         toks = _encode(row, tokenizer)[: cfg.max_seq_length]
@@ -38,20 +41,27 @@ def load_calibration(cfg: DataConfig, tokenizer, seed: int):
             rows.append((toks, 0))
         if len(rows) >= want * 2:  # small over-read so the shuffle has something to pick from
             break
-    if len(rows) < 2 * cfg.batch_size:
-        raise ValueError(f"calibration data has {len(rows)} usable rows; need at least {2 * cfg.batch_size}")
+    bs = cfg.batch_size
+    if len(rows) < 2 * bs:
+        raise ValueError(f"calibration data has {len(rows)} usable rows; need at least {2 * bs}")
     perm = np.random.RandomState(seed).permutation(len(rows))
-    n_valid = min(cfg.num_valid, len(rows) // 2)
-    n_valid = max(cfg.batch_size, n_valid - n_valid % cfg.batch_size)
+
+    def whole_batches(n):
+        return n - n % bs
+
+    n_valid = max(bs, whole_batches(min(cfg.num_valid, len(rows) // 2)))
+    spare = len(rows) - n_valid - bs  # always leave at least one training batch
+    n_test = max(0, whole_batches(min(cfg.num_test, spare // 2)))
     valid = [rows[i] for i in perm[:n_valid]]
-    train = [rows[i] for i in perm[n_valid : n_valid + cfg.num_samples]]
-    return train, valid
+    test = [rows[i] for i in perm[n_valid : n_valid + n_test]]
+    train = [rows[i] for i in perm[n_valid + n_test : n_valid + n_test + cfg.num_samples]]
+    return train, valid, test
 
 
 def fingerprint(train, valid, cfg: DataConfig, seed: int) -> str:
-    """Identifies the exact batches a teacher dump was computed on."""
+    """Identifies the exact batches a teacher dump was computed on (the test split follows from these)."""
     h = hashlib.sha256()
-    h.update(json.dumps([cfg.batch_size, cfg.max_seq_length, seed]).encode())
+    h.update(json.dumps([cfg.batch_size, cfg.max_seq_length, seed, cfg.num_test]).encode())
     for split in (train, valid):
         for toks, _ in split:
             h.update(np.asarray(toks, dtype=np.int32).tobytes())
