@@ -35,6 +35,11 @@ Safety rules built in: a recovery stage that makes KL worse passes its input thr
 (DWQ) or discards its adapter (LoRA); a threshold on a metric that was not measured fails; a
 teacher dump is fingerprinted to the exact calibration batches and refuses to be used with others.
 
+## Distillery
+
+`fnords distillery handbook|craft` splits an open-weight teacher into checked facts (a `.handbook`)
+and distillation data for a `.craft` adapter. Spec, status and caveats: [docs/distillery.md](docs/distillery.md).
+
 ## Pruning and quantization are measured separately
 
 They compound, so a single final number hides which one hurt. Put a `validate_gate` after
