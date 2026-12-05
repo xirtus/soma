@@ -1,0 +1,76 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-html-623bdd03"
+kind = "bugfix"
+title = "Stylesheet parser panics on an unclosed block ending in a multi-byte character"
+domains = ["rust"]
+editable = ["src/css.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "absolute_frame_percentage_tracks_its_real_viewport",
+  "animations_start_when_they_first_apply",
+  "block_images_inline_anchors_and_cell_alignment",
+  "block_replaced_percentages_use_definite_container_dimensions",
+  "blocks_stack_with_collapsed_margins_and_lines_wrap",
+  "box_shadow_paints_under_the_box",
+  "calc_mixes_units",
+  "cascade_orders_by_specificity_and_importance",
+  "css_variables_inherit_and_substitute",
+  "css_variables_resolve_in_any_order_and_drop_cycles",
+  "every_laid_out_element_has_its_box",
+  "fixed_and_unspecified_replaced_sizes_keep_their_existing_defaults",
+  "fixed_controls_inside_absolute_body_use_viewport",
+  "flex_rows_and_centering",
+  "font_shorthand_weight_is_not_a_size",
+  "grid_places_items_in_tracks",
+  "hidden_things_take_no_space",
+  "hover_focus_and_checked_match",
+  "images_scale_and_alt_text_stands_in",
+  "indefinite_percentage_height_uses_intrinsic_image_or_frame_default",
+  "inline_block_percentage_uses_definite_container_width",
+  "inline_elements_have_boxes_on_every_line",
+  "inline_image_percentage_uses_its_container_and_intrinsic_aspect",
+  "inline_styles_links_and_alignment",
+  "intrinsic_shrink_to_fit_does_not_turn_percentage_height_into_zero_width",
+  "keyframe_animations_interpolate_over_time",
+  "keyframes_fill_in_from_the_element_ease_per_interval_and_yield_to_important",
+  "lists_get_markers",
+  "matrix_and_mixed_translations_move_the_box",
+  "nested_fixed_and_absolute_descendants_keep_distinct_containing_blocks",
+  "nested_percentage_inline_blocks_use_their_own_containers",
+  "newly_discovered_fixed_descendants_preserve_tree_paint_order",
+  "opacity_fades_everything_a_box_paints",
+  "overflow_hidden_clips_its_absolute_boxes",
+  "overflow_hidden_clips_its_content",
+  "parses_implied_structure_and_entities",
+  "percentage_button_keeps_clickable_border_box_width",
+  "percentage_heights_resolve_against_definite_heights",
+  "positioned_boxes_place_and_layer",
+  "pre_keeps_whitespace",
+  "raw_text_and_tables",
+  "resolves_links",
+  "selectors_and_specificity",
+  "sticky_header_follows_the_scroll_within_its_parent",
+  "survives_garbage",
+  "tables_lay_cells_side_by_side",
+  "text_wraps_around_floats_and_clear_goes_below",
+  "transitions_animate_changed_values",
+  "transitions_follow_computed_values_lists_and_new_state",
+  "translate_moves_a_box_by_its_own_size",
+  "unclosed_block_ending_in_multibyte_char",
+  "unclosed_blocks_with_any_tail",
+  "zero_percentage_width_stays_zero_instead_of_an_intrinsic_fallback",
+  "zoom_scales_absolute_lengths_and_reflows",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "623bdd034c10ec090a58acb76a11d3b44f3210bf"
+parent = "d2030a5ee9fd27cad13e64861ceffbb568d093a9"
+crate = "crates/sex-html"
+license = "GPL-3.0-only"
+fails_before = "test_failed"
