@@ -149,14 +149,23 @@ fn server_argv(model: &str, adapter: Option<&str>, port: u32) -> Vec<String> {
     v
 }
 
+/// True once `GET /v1/models` answers with a 2xx status.
 fn ready(port: u32) -> bool {
     let Ok(mut s) = TcpStream::connect_timeout(&([127, 0, 0, 1], port as u16).into(), Duration::from_secs(2)) else { return false };
-    let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
-    if s.write_all(b"GET /v1/models HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n").is_err() {
+    let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
+    if s.write_all(b"GET /v1/models HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n").is_err() {
         return false;
     }
-    let mut buf = [0u8; 16];
-    matches!(s.read(&mut buf), Ok(n) if n >= 12 && buf[9] == b'2')
+    // The status line can arrive in pieces: read until it is complete or the server closes.
+    let (mut head, mut buf) = (Vec::new(), [0u8; 256]);
+    while !head.contains(&b'\n') {
+        match s.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => head.extend_from_slice(&buf[..n]),
+        }
+    }
+    let line = String::from_utf8_lossy(&head);
+    line.lines().next().and_then(|l| l.split_whitespace().nth(1)).is_some_and(|code| code.starts_with('2'))
 }
 
 struct Server(Child);
@@ -168,29 +177,34 @@ impl Drop for Server {
     }
 }
 
-fn serve(model: &str, adapter: Option<&str>, port: u32, startup: u32) -> Result<(Server, String)> {
+fn serve(model: &str, adapter: Option<&str>, port: u32, startup: u32, log: &Path) -> Result<(Server, String)> {
     let argv = server_argv(model, adapter, port);
-    let child = Command::new(&argv[0]).args(&argv[1..]).stdout(Stdio::null()).stderr(Stdio::null()).spawn()?;
+    let err = std::fs::File::create(log)?;
+    let child = Command::new(&argv[0]).args(&argv[1..]).stdout(Stdio::null()).stderr(err).spawn()?;
     let mut srv = Server(child);
+    let tail = || {
+        let t = std::fs::read_to_string(log).unwrap_or_default();
+        t[t.len().saturating_sub(400)..].to_string()
+    };
     let deadline = Instant::now() + Duration::from_secs(startup as u64);
     loop {
         if let Some(st) = srv.0.try_wait()? {
-            bail!("model server exited with {st} before it was ready");
+            bail!("model server {:?} exited with {st} before it was ready: {}", argv, tail());
         }
         if ready(port) {
             return Ok((srv, format!("http://127.0.0.1:{port}/v1")));
         }
         if Instant::now() > deadline {
-            bail!("model server was not ready after {startup}s");
+            bail!("model server {:?} was not ready after {startup}s: {}", argv, tail());
         }
-        std::thread::sleep(Duration::from_secs(1));
+        std::thread::sleep(Duration::from_millis(500));
     }
 }
 
 /// Run the suite against the served model. A non-zero exit or a missing report is an error, never a score.
 pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &Path, seed: i64) -> Result<Metrics> {
     let _ = std::fs::remove_file(out);
-    let (srv, endpoint) = serve(model, adapter, suite.port, suite.startup_seconds)?;
+    let (srv, endpoint) = serve(model, adapter, suite.port, suite.startup_seconds, &out.with_extension("server.log"))?;
     let outs = out.to_string_lossy();
     let argv: Vec<String> = suite
         .cmd
