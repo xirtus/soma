@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Resolve the crafts of an epoch to verified directories, and pick which to mount for a prompt."""
 from __future__ import annotations
 

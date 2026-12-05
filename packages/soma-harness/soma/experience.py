@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Append-only experience log: what was asked, what was mounted, what happened, what the verifier said.
 
 One JSON object per line in experience/YYYY-MM-DD.jsonl. This is the raw material for the nightly

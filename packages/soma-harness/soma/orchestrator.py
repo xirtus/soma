@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The thin control loop: route a prompt to crafts, memory and a model; log it; gate upgrades."""
 from __future__ import annotations
 

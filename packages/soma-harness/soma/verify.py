@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Verifier interface and the gate that turns two eval reports into a receipt."""
 from __future__ import annotations
 

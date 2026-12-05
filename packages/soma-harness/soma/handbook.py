@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Handbooks: exact reference data read from disk at use time, never trained into weights.
 
 v0.1 has no handbook schema. A handbook is a directory of .json, .toml and .md/.txt files whose

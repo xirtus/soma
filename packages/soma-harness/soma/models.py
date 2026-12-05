@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Route chat requests to local OpenAI-compatible endpoints (mlx_lm.server, LM Studio, Ollama, llama.cpp, vLLM)."""
 from __future__ import annotations
 

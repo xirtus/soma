@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Skills store: procedural memory as plain files the model and the human can both edit.
 
 skills/<name>/SKILL.md with a small front-matter block (name, description, tags). Usage counts and
