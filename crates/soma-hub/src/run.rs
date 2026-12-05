@@ -393,17 +393,16 @@ fn loopback_up() -> Result<(), String> {
     Ok(())
 }
 
-fn ready(port: &str, path: &str) -> bool {
+fn ready(port: &str, path: &str) -> Result<(), String> {
     use std::io::{Read, Write};
-    let Ok(mut c) = std::net::TcpStream::connect_timeout(&format!("127.0.0.1:{port}").parse().unwrap(), Duration::from_secs(2)) else { return false };
+    let addr = format!("127.0.0.1:{port}").parse().map_err(|e| format!("{e}"))?;
+    let mut c = std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(2)).map_err(|e| format!("connect: {e}"))?;
     let _ = c.set_read_timeout(Some(Duration::from_secs(5)));
-    if c.write_all(format!("GET {path} HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n").as_bytes()).is_err() {
-        return false;
-    }
+    c.write_all(format!("GET {path} HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n").as_bytes()).map_err(|e| format!("write: {e}"))?;
     let mut buf = [0u8; 32];
-    let n = c.read(&mut buf).unwrap_or(0);
+    let n = c.read(&mut buf).map_err(|e| format!("read: {e}"))?;
     let head = String::from_utf8_lossy(&buf[..n]);
-    head.starts_with("HTTP/1.") && head.get(9..12) == Some("200")
+    if head.starts_with("HTTP/1.") && head.get(9..12) == Some("200") { Ok(()) } else { Err(format!("answered {head:?}")) }
 }
 
 fn cmd(argv: &[String], cwd: &str, log: &std::fs::File) -> Result<Command, String> {
@@ -432,17 +431,24 @@ pub fn sandbox_job(job_path: &Path, lo_up: bool) -> i32 {
         let start_by = Instant::now() + Duration::from_secs(job.get("startup_timeout_s").and_then(|v| v.int()).unwrap_or(600) as u64);
         let path = str_at(&job, &["ready_path"]).to_string();
         let mut up = false;
+        let mut last = String::from("not tried");
         while Instant::now() < start_by {
-            if let Ok(Some(_)) = server.try_wait() {
+            if let Ok(Some(st)) = server.try_wait() {
+                last = format!("server exited: {st}");
                 break;
             }
-            if ready(&port, &path) {
-                up = true;
-                break;
+            match ready(&port, &path) {
+                Ok(()) => {
+                    up = true;
+                    break;
+                }
+                Err(e) => last = e,
             }
             std::thread::sleep(Duration::from_millis(200));
         }
         if !up {
+            use std::io::Write;
+            let _ = writeln!(&log, "soma-hub sandbox-job: server on port {port} not ready: {last}");
             let _ = server.kill();
             let _ = server.wait();
             return Ok(EXIT_SERVER);
