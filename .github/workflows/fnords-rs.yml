@@ -1,0 +1,22 @@
+name: fnords-rs
+on:
+  pull_request:
+    paths: ['crates/**', 'Cargo.toml', 'packages/mlx-recover/recipes/**', 'packages/soma-contract/**', '.github/workflows/fnords-rs.yml']
+  push:
+    branches: [main]
+    paths: ['crates/**', 'Cargo.toml', 'packages/mlx-recover/recipes/**', 'packages/soma-contract/**', '.github/workflows/fnords-rs.yml']
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Python contract verifier (the e2e test checks the Rust .craft with it)
+        run: pip install ./packages/soma-contract
+      - name: Tests
+        run: cargo test -p fnords-rs

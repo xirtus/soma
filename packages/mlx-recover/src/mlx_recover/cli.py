@@ -1,0 +1,128 @@
+"""`fnords` command line."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import runner
+from .recipe import load_recipe
+
+
+def _plan(args) -> int:
+    recipe = load_recipe(args.recipe)
+    print(f"{recipe.name}: base={recipe.base}")
+    for p in runner.plan(recipe):
+        reads = [f"model={p.model}"]
+        reads += [f"{k}={v}" for k in ("teacher", "adapter", "baseline") if (v := getattr(p, k))]
+        print(f"  {p.id:<24} {p.stage.stage:<16} {' '.join(reads)}")
+    return 0
+
+
+def _run(args) -> int:
+    recipe = load_recipe(args.recipe)
+    try:
+        runner.run(recipe, workdir=args.workdir, force=args.force, until=args.until)
+    except runner.GateFailed as e:
+        print(f"[gate failed] {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # state.json already records which stage failed
+        if args.traceback:
+            raise
+        print(f"[failed] {type(e).__name__}: {e}  (re-run with --traceback for details)", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _status(args) -> int:
+    recipe = load_recipe(args.recipe)
+    workdir = Path(args.workdir or recipe.workdir or f"runs/{recipe.name}")
+    state = runner._load_state(workdir)
+    for p in runner.plan(recipe):
+        e = state["stages"].get(p.id)
+        status = "pending" if e is None else e["status"]
+        if e and e["digest"] != p.digest:
+            status = "stale"
+        print(f"  {p.id:<24} {status}")
+        if args.verbose and e and "result" in e:
+            print("    " + json.dumps(e["result"]))
+    return 0
+
+
+def _calib(args) -> int:
+    from .calib import build
+
+    print(json.dumps(build(args.sources, args.out, args.max_rows, args.chunk_chars, args.seed,
+                           chat=args.chat, chat_share=args.chat_share), indent=1))
+    return 0
+
+
+def _compare(args) -> int:
+    """One row per gate: what each branch of a recipe costs and what it keeps."""
+    recipe = load_recipe(args.recipe)
+    workdir = Path(args.workdir or recipe.workdir or f"runs/{recipe.name}")
+    state = runner._load_state(workdir)["stages"]
+    cols = ("gate", "model", "adapter", "bpw", "MB", "ppl_ratio", "kl", "top1", "peak_GB")
+    rows = []
+    for p in runner.plan(recipe):
+        e = state.get(p.id)
+        if p.stage.stage != "validate_gate" or not e or "result" not in e:
+            continue
+        m = e["result"]["metrics"]
+        peak = max((state[q.id].get("peak_memory_gb", 0) for q in runner.plan(recipe) if q.id in state and (q.id == p.model or q.model == p.model)), default=0)
+        fmt = lambda v, f: "-" if v is None else format(v, f)  # noqa: E731
+        rows.append((
+            p.id, p.model, "yes" if e["result"].get("adapter") else "-",
+            fmt(m.get("bits_per_weight"), ".2f"), fmt(m.get("weights_mb"), ".0f"),
+            fmt(m.get("ppl_ratio", 1.0 if p.baseline is None and p.model == "base" else None), ".3f"),
+            fmt(m.get("kl"), ".4f"), fmt(m.get("top1_agreement"), ".3f"), fmt(peak or None, ".1f"),
+        ))
+    if not rows:
+        print("no finished gates in", workdir)
+        return 1
+    widths = [max(len(str(r[i])) for r in rows + [cols]) for i in range(len(cols))]
+    for r in [cols] + rows:
+        print("  ".join(str(v).ljust(w) for v, w in zip(r, widths)))
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="fnords", description="Declarative MLX model refinery.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name, fn, help_ in (
+        ("plan", _plan, "validate a recipe and show what each stage reads (no MLX needed)"),
+        ("run", _run, "run a recipe, resuming finished stages"),
+        ("status", _status, "show per-stage status for a workdir"),
+        ("compare", _compare, "table of every gate: size against quality, one row per branch"),
+    ):
+        p = sub.add_parser(name, help=help_)
+        p.add_argument("recipe")
+        p.set_defaults(fn=fn)
+        if name != "plan":
+            p.add_argument("--workdir")
+        if name == "run":
+            p.add_argument("--force", action="store_true", help="re-run every stage")
+            p.add_argument("--until", help="stop after this stage id")
+            p.add_argument("--traceback", action="store_true", help="show the full traceback when a stage fails")
+        if name == "status":
+            p.add_argument("-v", "--verbose", action="store_true")
+    from .distillery.cli import add_parser
+
+    add_parser(sub)
+    c = sub.add_parser("calib", help="build calibration text from local repositories")
+    c.add_argument("sources", nargs="+", help="directories to read")
+    c.add_argument("--out", required=True)
+    c.add_argument("--max-rows", type=int, default=2000)
+    c.add_argument("--chunk-chars", type=int, default=1500)
+    c.add_argument("--chat", help=".jsonl of {messages: [...]} rows to mix in")
+    c.add_argument("--chat-share", type=float, default=0.25)
+    c.add_argument("--seed", type=int, default=0)
+    c.set_defaults(fn=_calib)
+    args = ap.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

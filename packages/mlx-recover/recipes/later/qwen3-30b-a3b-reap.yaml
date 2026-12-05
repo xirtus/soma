@@ -1,0 +1,67 @@
+# Same as qwen3-30b-a3b.yaml with REAP expert pruning in front (128 -> 96 experts per layer).
+# Pruning and quantization compound, so each gets its own gate: compare gate_pruned against
+# gate_base for the cost of pruning alone, and against the plain recipe's gate_quant for the
+# cost of quantization alone. LATER: needs the 256 GB M5.
+name: qwen3-30b-a3b-reap25-mixed
+base: Qwen/Qwen3-30B-A3B
+workdir: runs/qwen3-30b-a3b-reap25-mixed
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture
+  num_samples: 1024
+  num_valid: 32
+  max_seq_length: 1025
+  batch_size: 4
+
+stages:
+  - stage: teacher_dump            # teacher is always the unpruned, unquantized base
+    top_k: 1024
+
+  - stage: validate_gate
+    id: gate_base
+
+  - stage: reap_prune
+    prune_ratio: 0.25
+    num_batches: 128               # REAP saliency converges quickly; no need for all 256 batches
+
+  - stage: validate_gate
+    id: gate_pruned                # pruning alone, still in float
+    baseline: gate_base
+    on_fail: warn
+
+  - stage: quantize_mixed
+    default_bits: 4
+    group_size: 64
+    rules:
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "lm_head", bits: 8}
+      - {match: "*.mlp.gate", bits: 8}
+      - {match: "*.switch_mlp.*", bits: 3}
+
+  - stage: validate_gate
+    id: gate_pruned_quant          # both together
+    baseline: gate_base
+    on_fail: warn
+
+  - stage: recover_dwq
+    learning_rate: 1.0e-6
+    grad_checkpoint: true
+
+  - stage: recover_lora
+    max_bits: 3
+    rank: 16
+    epochs: 1
+    learning_rate: 1.0e-4
+
+  - stage: validate_gate
+    id: gate_final
+    baseline: gate_base
+    max_ppl_ratio: 1.15
+    min_top1_agreement: 0.80
+
+  - stage: package
+    name: qwen3-30b-a3b-reap25-recover
+    version: 0.1.0
+    license: Apache-2.0
+    domains: [general]
