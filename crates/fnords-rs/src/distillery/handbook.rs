@@ -527,3 +527,25 @@ pub fn seal(s: Seal) -> Result<Py> {
         ("rejected_file", Py::str(py::path_str(&side))),
     ]))
 }
+
+/// Look a fact up the way the Soma harness does: `"facts.hda.gctl.offset"` is
+/// `facts.json` -> `hda` -> `gctl` -> `offset`. A bare file stem returns the whole file.
+pub fn read_fact(handbook: &Path, dotted: &str) -> Result<Py> {
+    let mut parts = dotted.split('.');
+    let stem = parts.next().unwrap_or_default();
+    let file = handbook.join(format!("{stem}.json"));
+    let mut cur = py::loads(&std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?)?;
+    let mut rest: Vec<&str> = parts.collect();
+    // Keys of evidence.json are themselves dotted, so try the longest joined key first.
+    while !rest.is_empty() {
+        let hit = (1..=rest.len()).rev().find_map(|n| cur.get(&rest[..n].join(".")).map(|v| (n, v.clone())));
+        match hit {
+            Some((n, v)) => {
+                cur = v;
+                rest.drain(..n);
+            }
+            None => bail!("{dotted}: no such key in {}", file.display()),
+        }
+    }
+    Ok(cur)
+}
