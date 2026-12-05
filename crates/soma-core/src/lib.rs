@@ -9,15 +9,22 @@
 //! - [`value`] has the value documents parse to, a JSON reader, RFC 8785 canonical JSON.
 //! - [`toml`] is the TOML reader for contract documents.
 //! - [`bundle`] has hashes, the live epoch, its crafts, handbooks and receipts.
+//! - [`epoch`] lists every epoch, reads the journal, and rolls back or forward.
+//! - [`route`] picks the crafts to mount for a prompt, as the Python harness does.
+//! - [`experience`] appends to and reads the experience log.
 //!
 //! What it does not do yet: check Ed25519 signatures, validate every field of
-//! the JSON Schemas (it checks the fields it reads), write bundles, or route.
+//! the JSON Schemas (it checks the fields it reads), promote a new epoch
+//! through the receipt gate, or read handbooks.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 extern crate alloc;
 
 pub mod blake3;
 pub mod bundle;
+pub mod epoch;
+pub mod experience;
+pub mod route;
 pub mod toml;
 pub mod value;
 
