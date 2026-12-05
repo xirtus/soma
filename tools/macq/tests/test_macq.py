@@ -1,0 +1,137 @@
+"""End-to-end tests for macq on Linux: python3 -m pytest tools/macq/tests -q"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+import pytest
+
+MACQ = os.path.join(os.path.dirname(__file__), "..", "macq")
+
+
+def sh(*args, cwd=None):
+    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def env(tmp_path):
+    remote = tmp_path / "remote.git"
+    sh("git", "init", "-q", "--bare", str(remote))
+    seed = tmp_path / "seed"
+    sh("git", "init", "-q", str(seed))
+    (seed / "README").write_text("x\n")
+    sh("git", "-C", str(seed), "add", ".")
+    sh("git", "-C", str(seed), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init")
+    sh("git", "-C", str(seed), "push", "-q", str(remote), "HEAD:refs/heads/pr-branch")
+    repo = tmp_path / "repo"
+    sh("git", "clone", "-q", str(remote), str(repo))
+    e = dict(os.environ, MACQ_HOME=str(tmp_path / "home"), MACQ_POLL="0.2", MACQ_IDLE_POLL="0.2",
+             MACQ_FAKE_AVAIL_GIB="8")
+    return {"tmp": tmp_path, "remote": remote, "repo": repo, "env": e}
+
+
+def macq(env, *args, check=True, timeout=60):
+    r = subprocess.run([sys.executable, MACQ] + list(args), env=env["env"], capture_output=True,
+                       text=True, timeout=timeout)
+    if check and r.returncode:
+        raise AssertionError(r.stdout + r.stderr)
+    return r
+
+
+def job(env, name, body, **meta):
+    meta.setdefault("repo", str(env["repo"]))
+    meta.setdefault("branch", "pr-branch")
+    head = "".join("# macq: %s=%s\n" % kv for kv in dict(name=name, **meta).items())
+    path = env["tmp"] / (name + ".sh")
+    path.write_text(head + body)
+    return str(path)
+
+
+def state(env, jid):
+    return json.load(open(os.path.join(env["env"]["MACQ_HOME"], "state", jid + ".json")))
+
+
+def remote_file(env, path):
+    return sh("git", "--git-dir", str(env["remote"]), "show", "pr-branch:" + path)
+
+
+def test_job_runs_and_pushes_results(env):
+    jid = macq(env, "add", job(env, "bench", 'echo "tok/s 42" > "$MACQ_OUT/RESULTS.md"\n')).stdout.strip()
+    macq(env, "run", "--once")
+    st = state(env, jid)
+    assert st["status"] == "done", st
+    assert remote_file(env, "docs/macq/bench/RESULTS.md") == "tok/s 42"
+    assert "Result: **ok**" in remote_file(env, "docs/macq/bench/MACQ_RUN.md")
+
+
+def test_jobs_run_one_at_a_time_in_order(env):
+    stamp = env["tmp"] / "stamps"
+    body = 'echo "start $MACQ_NAME $(date +%%s.%%N)" >> %s; sleep 0.5; echo "end $MACQ_NAME" >> %s\n' % (stamp, stamp)
+    for n in ("a", "b", "c"):
+        macq(env, "add", job(env, n, body, results="docs/" + n))
+        time.sleep(1.1)  # distinct timestamps
+    macq(env, "run", "--once")
+    lines = [l.split()[0] + l.split()[1] for l in stamp.read_text().splitlines()]
+    assert lines == ["starta", "enda", "startb", "endb", "startc", "endc"]
+
+
+def test_failed_job_still_reports(env):
+    jid = macq(env, "add", job(env, "boom", "echo nope; exit 3\n")).stdout.strip()
+    macq(env, "run", "--once")
+    st = state(env, jid)
+    assert st["status"] == "failed" and "exit 3" in st["reason"]
+    assert "FAILED (exit 3)" in remote_file(env, "docs/macq/boom/MACQ_RUN.md")
+
+
+def test_swap_storm_kills_job(env):
+    swap = env["tmp"] / "swap"
+    swap.write_text("0")
+    env["env"]["MACQ_FAKE_SWAP_FILE"] = str(swap)
+    body = "sleep 0.5; echo 6 > %s; sleep 30\n" % swap
+    jid = macq(env, "add", job(env, "hog", body, swap_storm_gib="4")).stdout.strip()
+    t = time.time()
+    macq(env, "run", "--once")
+    assert time.time() - t < 25
+    st = state(env, jid)
+    assert st["status"] == "failed" and "swap storm" in st["reason"], st
+
+
+def test_waits_for_free_memory(env):
+    env["env"]["MACQ_FAKE_AVAIL_GIB"] = "1"
+    jid = macq(env, "add", job(env, "big", "echo hi\n")).stdout.strip()
+    w = subprocess.Popen([sys.executable, MACQ, "run", "--once"], env=env["env"])
+    time.sleep(2)
+    assert state(env, jid)["status"] == "waiting"
+    w.terminate()
+    w.wait()
+
+
+def test_resumes_after_reboot(env):
+    jid = macq(env, "add", job(env, "cut", 'echo done > "$MACQ_OUT/r.txt"\n')).stdout.strip()
+    st = state(env, jid)
+    st.update(status="running", attempts=1)  # as if the Mac rebooted mid-run
+    path = os.path.join(env["env"]["MACQ_HOME"], "state", jid + ".json")
+    json.dump(st, open(path, "w"))
+    macq(env, "run", "--once")
+    st = state(env, jid)
+    assert st["status"] == "done" and st["attempts"] == 2
+    assert remote_file(env, "docs/macq/cut/r.txt") == "done"
+
+
+def test_lock_serialises_with_queue(env):
+    out = macq(env, "lock", "--", "sh", "-c", "echo locked-ok").stdout
+    assert "locked-ok" in out
+
+
+def test_push_survives_concurrent_commit(env):
+    # another thread pushes to the PR branch while the job runs
+    other = env["tmp"] / "other"
+    sh("git", "clone", "-q", "-b", "pr-branch", str(env["remote"]), str(other))
+    body = ('cd %s && echo y > code.rs && git add code.rs && git -c user.name=o -c user.email=o@o '
+            'commit -qm other && git push -q origin pr-branch\necho r > "$MACQ_OUT/r.txt"\n') % other
+    jid = macq(env, "add", job(env, "race", body)).stdout.strip()
+    macq(env, "run", "--once")
+    assert state(env, jid)["status"] == "done"
+    assert remote_file(env, "code.rs") == "y"
+    assert remote_file(env, "docs/macq/race/r.txt") == "r"
