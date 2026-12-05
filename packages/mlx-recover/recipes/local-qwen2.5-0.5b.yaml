@@ -1,0 +1,29 @@
+# First run on real weights, using a model already in the Mac's Hugging Face cache (no model
+# download). Qwen2.5-0.5B is ~1 GB in float. Calibration text is local: see examples/make_calib.py.
+name: local-qwen2.5-0.5b
+base: Qwen/Qwen2.5-0.5B
+workdir: runs/local-qwen2.5-0.5b
+seed: 123
+
+data:
+  path: runs/calib.jsonl
+  num_samples: 128
+  num_valid: 16
+  max_seq_length: 257
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base}
+  - stage: quantize_mixed
+    default_bits: 4
+    group_size: 64
+    rules:
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "*.mlp.*", bits: 3}
+  - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
+  - {stage: recover_dwq, learning_rate: 1.0e-6}
+  - {stage: validate_gate, id: gate_dwq, baseline: gate_base, on_fail: warn}
+  - {stage: recover_lora, max_bits: 3, rank: 8, learning_rate: 1.0e-4}
+  - {stage: validate_gate, id: gate_final, baseline: gate_base, on_fail: warn}
+  - {stage: package, name: local-qwen2.5-0.5b-recover, license: Apache-2.0, allow_failed_gates: true}
