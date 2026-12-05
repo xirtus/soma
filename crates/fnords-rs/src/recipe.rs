@@ -30,6 +30,7 @@ fn d_pass_rate() -> String { "pass_rate".into() }
 fn d_star() -> Vec<String> { vec!["*".into()] }
 fn d_port() -> u32 { 8089 }
 fn d_180() -> u32 { 180 }
+fn d_2048() -> u32 { 2048 }
 fn f(x: f64) -> f64 { x }
 fn d_4_5() -> f64 { f(4.5) }
 fn d_0_25() -> f64 { 0.25 }
@@ -274,12 +275,25 @@ pub struct RecoverLora {
     pub keep_if_worse: bool,
 }
 
-/// The shared verifier command contract: the model is served locally and `cmd` writes a report.
-/// Placeholders: {endpoint} {model} {out} {seed}.
+/// The shared verifier command contract: the model is served locally and a command writes a report.
+///
+/// Either `evals: smoke|full` (the soma coding eval suite in `evals/`, found through `SOMA_EVALS`
+/// or by walking up from the working directory) or your own `cmd`, with placeholders
+/// {endpoint} {model} {out} {seed}. `server` is `mlx_lm` (default), `zebra`, or an argv with
+/// {model} {port} {adapter}; the `FNORDS_SERVER` environment variable overrides it.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SuiteConfig {
-    pub cmd: Vec<String>,
+    #[serde(default)]
+    pub cmd: Option<Vec<String>>,
+    #[serde(default)]
+    pub evals: Option<String>,
+    #[serde(default = "d_2048")]
+    pub max_tokens: u32,
+    #[serde(default = "d_1")]
+    pub jobs: u32,
+    #[serde(default)]
+    pub server: Server,
     #[serde(default = "d_pass_rate")]
     pub primary_metric: String,
     #[serde(default)]
@@ -292,6 +306,41 @@ pub struct SuiteConfig {
     pub port: u32,
     #[serde(default = "d_180")]
     pub startup_seconds: u32,
+}
+
+/// What serves the model for a suite: a preset name (`mlx_lm`, `zebra`) or an argv.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Server {
+    Name(String),
+    Argv(Vec<String>),
+}
+
+impl Default for Server {
+    fn default() -> Self {
+        Server::Name("mlx_lm".into())
+    }
+}
+
+impl SuiteConfig {
+    fn check(&self, id: &str) -> Result<()> {
+        if self.cmd.is_some() == self.evals.is_some() {
+            bail!("stage {id:?}: suite: set exactly one of `cmd` or `evals`");
+        }
+        if self.cmd.as_ref().is_some_and(|c| c.is_empty()) {
+            bail!("stage {id:?}: suite: `cmd` is empty");
+        }
+        if let Some(e) = &self.evals {
+            if !["smoke", "full"].contains(&e.as_str()) {
+                bail!("stage {id:?}: suite: evals must be smoke or full");
+            }
+        }
+        match &self.server {
+            Server::Name(n) if !["mlx_lm", "zebra"].contains(&n.as_str()) => bail!("stage {id:?}: suite: server must be mlx_lm, zebra or an argv"),
+            Server::Argv(a) if a.is_empty() => bail!("stage {id:?}: suite: `server` argv is empty"),
+            _ => Ok(()),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -482,6 +531,9 @@ impl Recipe {
                     }
                     if !["stop", "warn"].contains(&g.on_fail.as_str()) {
                         bail!("stage {id:?}: on_fail must be stop or warn");
+                    }
+                    if let Some(suite) = &g.suite {
+                        suite.check(&id)?;
                     }
                 }
                 StageConfig::QuantizeMixed(q) => q.rules.iter().try_for_each(|r| r.check())?,
