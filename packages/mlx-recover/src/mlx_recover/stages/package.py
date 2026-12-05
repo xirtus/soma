@@ -2,7 +2,8 @@
 
 A craft is the unfused adapter pinned to the exact quantized base it was trained on. The quantized
 base itself is not a craft: this stage reports its tree hash in `base.json` so it can be published
-and referenced. Receipts are composed by the Soma harness from eval reports, not written here.
+and referenced. When the covering gate ran the eval suite against a baseline gate that also ran it,
+a self-attested receipt naming both reports' hashes goes into the craft's `receipts/`.
 
 No MLX needed, only `soma-contract` and `tomli-w`.
 """
@@ -17,10 +18,11 @@ from pathlib import Path
 from .. import __version__
 
 
-def _gate_check(ctx, plan, adapter_path) -> list[dict]:
-    """Every gate must have passed, and one of them must have measured exactly what we ship."""
+def _gate_check(ctx, plan, adapter_path) -> tuple[list[dict], str | None]:
+    """Every gate must have passed, and one of them must have measured exactly what we ship.
+    Returns the gates' summaries and the id of the covering gate."""
     gates = []
-    covered = False
+    covered = None
     for p in ctx.plans:
         if p.stage.stage != "validate_gate":
             continue
@@ -28,9 +30,9 @@ def _gate_check(ctx, plan, adapter_path) -> list[dict]:
         res = entry.get("result", {})
         gates.append({"id": p.id, "model": p.model, "passed": res.get("passed", False), **res.get("metrics", {})})
         if res.get("passed") and p.model == plan.model and res.get("adapter") == adapter_path:
-            covered = True
+            covered = p.id
     if plan.stage.allow_failed_gates:
-        return gates
+        return gates, covered
     failed = [g["id"] for g in gates if not g["passed"]]
     if failed:
         raise ValueError(f"package: gates did not pass: {failed}")
@@ -39,7 +41,38 @@ def _gate_check(ctx, plan, adapter_path) -> list[dict]:
             "package: no validate_gate ran on the final model + adapter; "
             "add a validate_gate as the last stage before package"
         )
-    return gates
+    return gates, covered
+
+
+def _self_receipt(ctx, gate_id: str, doc: dict, craft_hash: str) -> dict | None:
+    """A self-attested receipt from the covering gate's suite report and its baseline gate's report."""
+    import soma_contract as sc
+
+    gp = next((p for p in ctx.plans if p.id == gate_id), None)
+    if gp is None or gp.stage.suite is None or not gp.baseline:
+        return None
+
+    def read(gid):
+        f = ctx.workdir / "stages" / gid / "eval_report.json"
+        return json.loads(f.read_text()) if f.exists() else None
+
+    cand, base_rep = read(gate_id), read(gp.baseline)
+    if cand is None or base_rep is None:
+        return None
+    suite = gp.stage.suite
+    return sc.build_receipt(
+        subject={"kind": "craft", "name": doc["name"], "version": doc["version"], "hash": craft_hash},
+        base=doc["base"],
+        baseline_report=base_rep,
+        candidate_report=cand,
+        primary_metric=suite.primary_metric,
+        min_delta=suite.min_delta,
+        max_regression=suite.max_regression,
+        verifier_id=f"mlx-recover {__version__}",
+        level="self",
+        issued_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        reproduce={"command": f"mlx-recover run recipe.json  # from this craft; recipe_hash {doc['provenance']['recipe_hash']}"},
+    )
 
 
 def run(ctx, plan) -> dict:
@@ -51,7 +84,7 @@ def run(ctx, plan) -> dict:
     if plan.model == "base" or not model_dir.is_dir():
         raise ValueError("package: needs a model produced by this recipe (quantize_mixed or later)")
     adapter_path = ctx.result(plan.adapter).get("adapter") if plan.adapter else None
-    gates = _gate_check(ctx, plan, adapter_path)
+    gates, covering = _gate_check(ctx, plan, adapter_path)
 
     config = json.loads((model_dir / "config.json").read_text())
     stages = ctx.state["stages"]
@@ -128,4 +161,12 @@ def run(ctx, plan) -> dict:
     sc.validate(doc, "craft")
     (out / "craft.toml").write_text(tomli_w.dumps(doc))
     sc.verify_craft_dir(out, base_hash=base["hash"])
-    return {"craft": str(out), "craft_hash": sc.craft_hash(out), "base": base}
+    craft_hash = sc.craft_hash(out)
+    receipts = []
+    if covering and (r := _self_receipt(ctx, covering, doc, craft_hash)):
+        # receipts/ sits outside the craft hash (CONTRACT.md), so adding one does not change the craft.
+        (out / "receipts").mkdir(exist_ok=True)
+        f = out / "receipts" / f"{r['suite']['id']}.self.json"
+        f.write_text(json.dumps(r, indent=2))
+        receipts.append(str(f))
+    return {"craft": str(out), "craft_hash": craft_hash, "base": base, "receipts": receipts}

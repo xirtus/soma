@@ -1,13 +1,17 @@
 """Quality gate: measure the current model (plus adapter) and stop the run if it misses a threshold.
 
 Built-in metrics come from the calibration valid split: perplexity, and KL / top-1 agreement
-against the teacher dump. `eval_cmd` plugs in an external verifier such as the shared eval suite.
+against the teacher dump. `suite` serves the model (mlx_lm or Zebra) and runs the shared coding eval
+suite (`evals: smoke`) or any command that writes a soma.eval_report; the report's content hash goes
+into the gate's metrics and from there into the craft and its receipt. `eval_cmd` is a bare exit-code
+verifier.
 """
 
 from __future__ import annotations
 
 import contextlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -78,26 +82,73 @@ def check_suite(cfg, metrics: dict, baseline: dict | None) -> list[str]:
     return fails
 
 
-@contextlib.contextmanager
-def serve(model_path: str, adapter: str | None, port: int, startup_seconds: int):
-    """Serve the model with `mlx_lm.server` and yield its OpenAI-compatible base URL."""
+def server_argv(server, model_path: str, adapter: str | None, port: int) -> list[str]:
+    """The command that serves the model over an OpenAI-compatible API (see SuiteConfig.server)."""
+    subs = {"model": model_path, "port": str(port), "adapter": adapter or ""}
+    if os.environ.get("FNORDS_SERVER"):
+        return [a.format(**subs) for a in os.environ["FNORDS_SERVER"].split()]
+    if isinstance(server, list):
+        return [a.format(**subs) for a in server]
+    if server == "zebra":
+        if adapter:
+            # Zebra mounts crafts per request (`crafts: [...]`), and the eval runner sends none.
+            raise RuntimeError("server: zebra cannot serve a LoRA adapter for the eval suite yet; use mlx_lm")
+        return [os.environ.get("ZEBRA_BIN", "zebra"), "serve", model_path, "--port", str(port)]
     argv = [sys.executable, "-m", "mlx_lm", "server", "--model", model_path, "--port", str(port)]
     if adapter:
         argv += ["--adapter-path", adapter]
-    proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return argv
+
+
+def find_soma_eval() -> Path:
+    """The eval runner: `SOMA_EVALS` (the evals/ dir or its soma-eval script), else evals/soma-eval
+    in the working directory or a parent, else next to this source checkout."""
+    env = os.environ.get("SOMA_EVALS")
+    if env:
+        p = Path(env)
+        p = p / "soma-eval" if p.is_dir() else p
+        if not p.is_file():
+            raise RuntimeError(f"SOMA_EVALS={env} does not point at evals/ or evals/soma-eval")
+        return p
+    for d in [Path.cwd(), *Path.cwd().parents, *Path(__file__).resolve().parents]:
+        if (d / "evals" / "soma-eval").is_file():
+            return d / "evals" / "soma-eval"
+    raise RuntimeError("suite: evals/soma-eval not found; set SOMA_EVALS to the evals/ directory of xirtus/soma")
+
+
+def suite_cmd(suite) -> list[str]:
+    """`suite.cmd`, or the soma eval runner's command for `evals: smoke|full`."""
+    if suite.cmd:
+        return list(suite.cmd)
+    argv = [sys.executable, str(find_soma_eval()), "run"]
+    if suite.evals == "smoke":
+        argv.append("--smoke")
+    return argv + ["--jobs", str(suite.jobs), "--max-tokens", str(suite.max_tokens), "--endpoint", "{endpoint}",
+                   "--model", "{model}", "--out", "{out}", "--seed", "{seed}"]
+
+
+@contextlib.contextmanager
+def serve(argv: list[str], port: int, startup_seconds: int, log: Path):
+    """Start the model server and yield its OpenAI-compatible base URL once `/v1/models` answers."""
+    with open(log, "wb") as err:
+        proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=err, stdin=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}/v1"
+
+    def tail():
+        return log.read_text(errors="replace")[-400:] if log.exists() else ""
+
     try:
         deadline = time.time() + startup_seconds
         while True:
             if proc.poll() is not None:
-                raise RuntimeError(f"mlx_lm.server exited with code {proc.returncode} before it was ready")
+                raise RuntimeError(f"model server {argv} exited with code {proc.returncode} before it was ready: {tail()}")
             try:
                 urllib.request.urlopen(url + "/models", timeout=2).close()
                 break
             except OSError:
                 if time.time() > deadline:
-                    raise RuntimeError(f"mlx_lm.server was not ready after {startup_seconds}s") from None
-                time.sleep(1)
+                    raise RuntimeError(f"model server {argv} was not ready after {startup_seconds}s: {tail()}") from None
+                time.sleep(0.5)
         yield url
     finally:
         proc.terminate()
@@ -108,20 +159,29 @@ def serve(model_path: str, adapter: str | None, port: int, startup_seconds: int)
 
 
 def run_suite(suite, model_path: str, adapter: str | None, out: Path, seed: int) -> dict:
-    """Run the suite command against the served model. Returns {'suite/<metric>': value, ...}.
+    """Run the suite against the served model. Returns {'suite/<metric>': value, ...}, the suite's id
+    and hash, and `eval_report_hash`: the report's content hash, the one a receipt names.
 
     A non-zero exit or a missing report is an infrastructure error, never a score of zero.
     """
+    import soma_contract as sc
+
     out.unlink(missing_ok=True)
-    with serve(model_path, adapter, suite.port, suite.startup_seconds) as endpoint:
+    argv = server_argv(suite.server, model_path, adapter, suite.port)
+    with serve(argv, suite.port, suite.startup_seconds, out.with_suffix(".server.log")) as endpoint:
         subs = {"endpoint": endpoint, "model": model_path, "out": str(out), "seed": str(seed)}
-        argv = [a.format(**subs) for a in suite.cmd]
-        proc = subprocess.run(argv, capture_output=True, text=True)
+        cmd = [a.format(**subs) for a in suite_cmd(suite)]
+        proc = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if proc.returncode != 0 or not out.exists():
         raise RuntimeError(f"suite command failed ({proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
     report = json.loads(out.read_text())
     metrics = {f"suite/{k}": v for k, v in report["metrics"].items()}
-    return metrics | {"suite_id": report.get("suite", {}).get("id", ""), "suite_hash": report.get("suite", {}).get("hash", "")}
+    suite_meta = report.get("suite", {})
+    return metrics | {
+        "suite_id": suite_meta.get("id", ""),
+        "suite_hash": suite_meta.get("hash", ""),
+        "eval_report_hash": sc.content_hash(report),
+    }
 
 
 def run_eval_cmd(cmd: list[str], model: str, adapter: str | None) -> dict:
@@ -169,6 +229,8 @@ def run(ctx, plan) -> dict:
             fails.append("baseline gate ran a different suite")
         fails += check_suite(cfg, metrics, baseline)
     result = {"metrics": metrics, "passed": not fails, "failures": fails, "adapter": adapter}
+    if cfg.suite:
+        result["eval_report"] = str(ctx.stage_dir(plan.id) / "eval_report.json")
     ctx.log(f"[gate] {plan.id}: {'PASS' if not fails else 'FAIL'} {json.dumps(metrics)}")
     if fails and cfg.on_fail == "stop":
         # Keep the measurements in state.json even though the run stops here.
