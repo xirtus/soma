@@ -38,7 +38,7 @@ pub struct Eval {
 }
 
 /// `ops.evaluate` on `data` (perplexity, and KL / top-1 agreement against `split` of the dump).
-pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: usize, seed: i64, teacher: &Teacher, split: &str) -> Result<Eval> {
+pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: usize, seed: i64, teacher: Option<&Teacher>, split: &str) -> Result<Eval> {
     let (mut nll, mut ntok, mut kl, mut agree) = (0f64, 0f64, 0f64, 0f64);
     for (i, b) in batches(data, bs, max_len, seed)?.iter().enumerate() {
         let mask = b.mask();
@@ -48,6 +48,12 @@ pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: 
         let y = b.targets().expand_dims(-1)?;
         let ce = lf.logsumexp_axis(-1, false)?.subtract(take_along_axis(&lf, &y, -1)?.squeeze_axes(&[-1])?)?;
         let ce = ce.multiply(&mask)?.sum(false)?;
+        let Some(teacher) = teacher else {
+            mlx_rs::transforms::eval([&ce, &n])?;
+            nll += ce.try_item_cast::<f32>()? as f64;
+            ntok += n.try_item_cast::<f32>()? as f64;
+            continue;
+        };
         let (tl, ids) = teacher.get(split, i)?;
         let d = distill_loss(&logits, &tl, &ids, &mask, 1.0)?.multiply(&n)?;
         let t_top = take_along_axis(&ids, &argmax_axis(&tl, -1, true)?, -1)?;
