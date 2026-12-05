@@ -23,6 +23,25 @@ weight after DWQ and LoRA, while plain 4-bit plus DWQ reached 1.06 at 4.5 bits. 
 bit placement by guesswork (8-bit embeddings, every MLP at 3 bits). `recipes/compare-qwen3-0.6b.yaml`
 runs the baselines and the sensitivity-planned variants off one teacher dump; copy its shape.
 
+Measured with that recipe (Qwen3-0.6B, 16 GB MacBook, held-out test split, 1500 calibration rows;
+24 stages in 15 minutes, peak RSS 2.3 GiB; raw output in `docs/macq/fnords-compare-qwen3-0.6b/`):
+
+| Variant | bits/weight | MB | ppl ratio | KL | top-1 |
+|---|---|---|---|---|---|
+| uniform 4-bit | 4.50 | 336 | 1.132 | 0.202 | 0.797 |
+| uniform 4-bit + DWQ | 4.50 | 336 | **1.052** | 0.126 | 0.839 |
+| planned 3/5-bit | 4.50 | 335 | 1.197 | 0.289 | 0.750 |
+| planned 3/5-bit + DWQ | 4.50 | 335 | 1.085 | 0.172 | 0.812 |
+| planned 3/4-bit + DWQ | 4.00 | 298 | **1.152** | 0.252 | 0.773 |
+| planned 3/4-bit + DWQ + LoRA | 4.15 | 309 | 1.107 | 0.210 | 0.793 |
+| uniform 3-bit (group 32) + DWQ | 4.00 | 298 | 1.332 | 0.426 | 0.707 |
+| uniform 3-bit + DWQ | 3.50 | 261 | 1.597 | 0.613 | 0.655 |
+
+At 4.5 bits the measured plan still loses to plain 4-bit. Below 4.5 bits it wins clearly: at the
+same 298 MB the planned mix reaches 1.15 where uniform 3-bit reaches 1.33. Both plans put the tied
+embedding table (about a quarter of this model) at 3 bits; the "round 2" stages in the recipe pin
+it at 4 bits to test whether that is what costs the 4.5-bit plan.
+
 ## Scope
 
 Fnords does the model surgery that general fine-tuning tools do not: per-layer mixed-bit MLX
