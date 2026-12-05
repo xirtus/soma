@@ -1,5 +1,5 @@
 # First run on real weights, using a model already in the Mac's Hugging Face cache (no model
-# download). Qwen2.5-0.5B is ~1 GB in float. Calibration text is local: see examples/make_calib.py.
+# download). Qwen2.5-0.5B is ~1 GB in float. Calibration text is local: build it with `fnords calib`.
 name: local-qwen2.5-0.5b
 base: Qwen/Qwen2.5-0.5B
 workdir: runs/local-qwen2.5-0.5b

@@ -10,6 +10,19 @@ fnords run    recipes/granite-1b-a400m-reap.yaml   # run; finished stages are sk
 fnords status recipes/granite-1b-a400m-reap.yaml -v  # per-stage status and metrics
 ```
 
+Other commands: `fnords calib <dirs> --out calib.jsonl` builds calibration text from your own
+repositories (nothing leaves the machine), and `fnords compare <recipe>` prints one row per gate
+(size, perplexity ratio, KL, agreement, peak memory) so branches of a recipe can be judged
+against each other.
+
+## Always compare against plain 4-bit
+
+A recipe is only a win if it beats uniform 4-bit (with DWQ) at equal or smaller size. The first
+hand-written recipe here did not: on Qwen3-0.6B it reached perplexity ratio 1.15 at 5.25 bits per
+weight after DWQ and LoRA, while plain 4-bit plus DWQ reached 1.06 at 4.5 bits. The cause was
+bit placement by guesswork (8-bit embeddings, every MLP at 3 bits). `recipes/compare-qwen3-0.6b.yaml`
+runs the baselines and the sensitivity-planned variants off one teacher dump; copy its shape.
+
 ## Scope
 
 Fnords does the model surgery that general fine-tuning tools do not: per-layer mixed-bit MLX
@@ -24,11 +37,12 @@ adapter they produce can be gated and packaged here. Every stage is a thin layer
 | Stage | What it does |
 |---|---|
 | `quantize_mixed` | Quantizes with ordered per-layer rules (`match` glob or `re:` regex on the module path, `bits`, `group_size`, `skip`). First match wins. Writes `layer_bits.json`. |
+| `plan_bits` | Measures each layer's sensitivity against the teacher dump and spends a size budget (`target_bpw`) on the layers that gain most. `quantize_mixed: {bit_plan: <id>}` then uses it. |
 | `reap_prune` | REAP expert pruning for MoE models: saliency = mean of router probability times expert output norm over calibration tokens; the weakest experts and their router rows are removed. Works before or after quantization. |
 | `teacher_dump` | Runs the float teacher once and stores top-k logits per batch on disk (same layout as `mlx_lm.dwq --target-dir`), so teacher and student never share memory. |
 | `recover_dwq` | `mlx-lm` DWQ: tunes quantization scales and biases against the teacher dump. |
 | `recover_lora` | Trains LoRA only on layers at or below `max_bits`, against the teacher dump. Never fused: the base stays byte-identical and the adapter loads with stock `mlx_lm.load(model, adapter_path=...)`. |
-| `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher, and optionally runs an external verifier (`eval_cmd`). Missing a threshold stops the run. |
+| `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model with `mlx_lm.server` and runs a task suite under the shared verifier contract (for example `evals/soma-eval run --smoke`). Missing a threshold stops the run. |
 | `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. |
 
 Safety rules built in: a recovery stage that makes KL worse passes its input through unchanged
@@ -108,8 +122,7 @@ teacher dump made on a bigger machine can be copied in and the rest run locally.
 
 The bit rules, learning rates and gate thresholds in every recipe are first guesses, not
 tuned values. Known limits: `reap_prune` supports Qwen3-MoE and Granite-MoE blocks
-and removes the same number of experts per layer; quantization is affine mode only; `eval_cmd` is
-not yet wired to the shared eval suite; crafts are unsigned.
+and removes the same number of experts per layer; quantization is affine mode only; `crafts are unsigned.
 
 ## License
 

@@ -77,7 +77,7 @@ def build_tiny_model(path, config=None):
     return path
 
 
-def write_corpus(path, n=48, seed=0):
+def write_corpus(path, n=240, seed=0):
     rng = random.Random(seed)
     with open(path, "w") as f:
         for _ in range(n):

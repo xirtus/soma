@@ -24,7 +24,8 @@ class DataConfig(_Strict):
     hf: Optional[str] = None
     hf_split: str = "train"
     num_samples: int = 1024
-    num_valid: int = 32
+    num_valid: int = 32  # used by the recovery stages to keep or discard their own result
+    num_test: int = 32  # held out: gates report on this, so they never score what recovery tuned on
     max_seq_length: int = 1025
     batch_size: int = 4
 
@@ -72,6 +73,8 @@ class QuantizeMixed(_Stage):
     # layers whose rule asks for a different precision are dequantized and quantized again.
     # Layers whose rule matches their current precision are left byte-identical.
     requantize: bool = False
+    # Take per-layer bits from a plan_bits stage. Rules above still win where they match.
+    bit_plan: Optional[str] = None
 
     def resolve(self, path: str) -> Optional[dict]:
         """Quantization params for a module path, or None to leave it in float."""
@@ -85,6 +88,22 @@ class QuantizeMixed(_Stage):
                     "mode": "affine",
                 }
         return {"bits": self.default_bits, "group_size": self.group_size, "mode": "affine"}
+
+
+class PlanBits(_Stage):
+    """Measure how much each layer gains from more bits, then spend a size budget where it pays most."""
+
+    stage: Literal["plan_bits"]
+    teacher: Optional[str] = None
+    low_bits: int = 3
+    high_bits: int = 5
+    low_group_size: int = 64
+    high_group_size: int = 64
+    # Average bits per weight to aim for over the layers being planned (storage overhead included).
+    target_bpw: float = 4.5
+    num_batches: int = 8
+    # Layers given a fixed precision here are left out of the plan (and of the budget).
+    pinned: list[BitRule] = []
 
 
 class ReapPrune(_Stage):
@@ -125,6 +144,23 @@ class RecoverLora(_Stage):
     keep_if_worse: bool = False
 
 
+class SuiteConfig(_Strict):
+    """The shared verifier command contract: the model is served locally and `cmd` writes a report.
+
+    Placeholders: {endpoint} {model} {out} {seed}. Report metrics are numbers where higher is better.
+    With a `baseline` gate that also ran the suite, the contract's gate rule applies; otherwise
+    `min_score` is the floor for the primary metric.
+    """
+
+    cmd: list[str]
+    primary_metric: str = "pass_rate"
+    min_score: Optional[float] = None
+    min_delta: float = 0.0  # candidate - baseline on the primary metric must be at least this
+    max_regression: float = 0.05  # no other baseline metric may drop by more than this
+    port: int = 8089
+    startup_seconds: int = 180
+
+
 class ValidateGate(_Stage):
     stage: Literal["validate_gate"]
     teacher: Optional[str] = None
@@ -137,6 +173,8 @@ class ValidateGate(_Stage):
     # External verifier (the shared eval suite). {model} and {adapter} are substituted.
     # Exit code 0 passes. If the last stdout line is JSON it is stored in the receipt.
     eval_cmd: Optional[list[str]] = None
+    # Run a task suite against the model served over an OpenAI-compatible endpoint (see SuiteConfig).
+    suite: Optional["SuiteConfig"] = None
     on_fail: Literal["stop", "warn"] = "stop"
 
 
@@ -155,7 +193,7 @@ class Package(_Stage):
 
 
 Stage = Annotated[
-    Union[QuantizeMixed, ReapPrune, TeacherDump, RecoverDwq, RecoverLora, ValidateGate, Package],
+    Union[QuantizeMixed, PlanBits, ReapPrune, TeacherDump, RecoverDwq, RecoverLora, ValidateGate, Package],
     Field(discriminator="stage"),
 ]
 
@@ -176,7 +214,7 @@ class Recipe(_Strict):
                 s.id = s.stage
             if s.id in seen or s.id == "base":
                 raise ValueError(f"duplicate or reserved stage id {s.id!r}; set a unique `id`")
-            for ref_name in ("input", "teacher", "baseline"):
+            for ref_name in ("input", "teacher", "baseline", "bit_plan"):
                 ref = getattr(s, ref_name, None)
                 if ref and ref != "base" and ref not in seen:
                     raise ValueError(f"stage {s.id!r}: {ref_name}={ref!r} is not an earlier stage")

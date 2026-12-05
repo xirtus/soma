@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from collections import Counter
 
 import mlx.core as mx
@@ -17,12 +18,12 @@ from .. import ops
 FLOAT_OF = ((nn.QuantizedLinear, nn.Linear), (nn.QuantizedEmbedding, nn.Embedding), (QuantizedSwitchLinear, SwitchLinear))
 
 
-def dequantize_where_rules_differ(model, cfg) -> list[str]:
+def dequantize_where_rules_differ(model, resolve) -> list[str]:
     """Turn quantized layers back into float where the recipe wants a different precision for them."""
     swaps = []
     for path, m in model.named_modules():
         cls = next((f for q, f in FLOAT_OF if isinstance(m, q)), None)
-        want = cfg.resolve(path)
+        want = resolve(path)
         if cls is None or want is None:
             continue
         if (want["bits"], want["group_size"]) == (m.bits, m.group_size) and m.mode == "affine":
@@ -39,9 +40,26 @@ def dequantize_where_rules_differ(model, cfg) -> list[str]:
     return [p for p, _ in swaps]
 
 
+def with_bit_plan(cfg, bits: dict[str, dict]):
+    """A resolver where explicit rules win, then the measured plan, then the default."""
+
+    def resolve(path):
+        for rule in cfg.rules:
+            if rule.matches(path):
+                return cfg.resolve(path)
+        if path in bits:
+            return {"bits": bits[path]["bits"], "group_size": bits[path]["group_size"], "mode": "affine"}
+        return cfg.resolve(path)
+
+    return resolve
+
+
 def run(ctx, plan) -> dict:
     cfg = plan.stage
     model, tokenizer, config = ops.load_model(ctx.model_path(plan.model))
+    resolve = cfg.resolve
+    if cfg.bit_plan:
+        resolve = with_bit_plan(cfg, json.loads(Path(ctx.result(cfg.bit_plan)["plan"]).read_text())["layers"])
     requantized = []
     if "quantization" in config:
         if not cfg.requantize:
@@ -49,12 +67,12 @@ def run(ctx, plan) -> dict:
                 f"quantize_mixed: {plan.model!r} is already quantized. Use a float model, or set "
                 "`requantize: true` to re-quantize the layers whose rules ask for a different precision."
             )
-        requantized = dequantize_where_rules_differ(model, cfg)
+        requantized = dequantize_where_rules_differ(model, resolve)
         if not requantized:
             raise ValueError("quantize_mixed: requantize is set but no rule differs from the current precision")
 
     def predicate(path, module):
-        params = cfg.resolve(path)
+        params = resolve(path)
         if params is None or module.weight.shape[-1] % params["group_size"] != 0:
             return False
         return params

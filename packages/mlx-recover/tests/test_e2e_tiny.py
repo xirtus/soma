@@ -107,7 +107,10 @@ def test_recovery_reduces_kl(full_run):
     assert dwq["improved"] and dwq["kl_after"] < dwq["kl_before"]
     assert lora["improved"] and lora["kl_after"] < lora["kl_before"]
     assert lora["kl_before"] == pytest.approx(dwq["kl_after"], rel=1e-4)
-    assert res["gate_final"]["metrics"]["kl"] == pytest.approx(lora["kl_after"], rel=1e-4)
+    # Gates score a held-out split, so they are close to, but not the same as, what recovery saw.
+    final, quant = res["gate_final"]["metrics"], res["gate_quant"]["metrics"]
+    assert final["eval_split"] == "test" and final["kl"] != pytest.approx(lora["kl_after"], rel=1e-6)
+    assert final["kl"] < quant["kl"]  # and the improvement holds on data recovery never saw
 
 
 def test_lora_is_selective_and_never_fused(full_run):
@@ -199,7 +202,7 @@ def test_harmful_recovery_is_discarded(tiny, tmp_path):
     )
     assert not res["recover_lora"]["improved"] and res["recover_lora"]["adapter"] is None
     assert res["validate_gate"]["adapter"] is None
-    assert res["validate_gate"]["metrics"]["kl"] == pytest.approx(res["recover_dwq"]["kl_before"], rel=1e-4)
+    assert res["validate_gate"]["metrics"]["eval_split"] == "test"
 
 
 def test_teacher_dump_mismatch_is_caught(tiny, tmp_path):
@@ -277,3 +280,110 @@ def test_requantize_an_already_quantized_base(tiny, tmp_path):
 
     with pytest.raises(ValueError, match="already quantized"):
         runner.run(r.model_copy(update={"stages": [QuantizeMixedNoRequant]}), workdir=tmp_path / "c", log=lambda s: None)
+
+
+def test_plan_bits_spends_the_budget_on_sensitive_layers(tiny, tmp_path, capsys):
+    from mlx_recover import cli
+    from mlx_recover.stages.plan_bits import _cost
+
+    stages = [
+        {"stage": "teacher_dump", "top_k": 32},
+        {"stage": "validate_gate", "id": "gate_base"},
+        {"stage": "plan_bits", "low_bits": 2, "high_bits": 4, "low_group_size": 32, "high_group_size": 32,
+         "target_bpw": 4.0, "num_batches": 2, "pinned": [{"match": "*embed_tokens", "skip": True}]},
+        dict(QUANT, id="q_planned", bit_plan="plan_bits", rules=[{"match": "*embed_tokens", "skip": True}]),
+        {"stage": "validate_gate", "id": "gate_planned", "baseline": "gate_base"},
+        # Same model, everything at the low setting: the planned one must be closer to the teacher.
+        dict(QUANT, id="q_low", input="base", default_bits=2, rules=[{"match": "*embed_tokens", "skip": True}]),
+        {"stage": "validate_gate", "id": "gate_low", "baseline": "gate_base"},
+    ]
+    r = recipe(tiny, stages, num_samples=32, num_valid=8)
+    ctx = runner.run(r, workdir=tmp_path, log=lambda s: None)
+    res = ctx.result("plan_bits")
+    doc = json.loads(Path(res["plan"]).read_text())
+    assert "model.embed_tokens" not in doc["layers"]
+    assert res["high_bit_layers"] > 0 and res["low_bit_layers"] > 0
+    assert res["planned_bpw"] <= 4.0 + 1e-6
+
+    # Upgrades went to the most sensitive layers that fit, never to a less sensitive one first.
+    sens = {row["path"]: row for row in doc["sensitivity"]}
+    high = [p for p, v in doc["layers"].items() if v["bits"] == 4]
+    low = [p for p, v in doc["layers"].items() if v["bits"] == 2]
+    assert all(sens[h]["sensitivity"] > 0 for h in high)
+    budget_left = (4.0 - res["planned_bpw"]) * sum(s["size"] for s in sens.values())
+    step = _cost(4, 32) - _cost(2, 32)
+    # Whatever stayed low either would not help or no longer fits.
+    assert all(sens[p]["sensitivity"] <= 0 or step * sens[p]["size"] > budget_left + 1e-6 for p in low)
+
+    bits = json.loads((tmp_path / "stages/q_planned/layer_bits.json").read_text())
+    assert all(bits[p]["bits"] == v["bits"] for p, v in doc["layers"].items())
+    planned, low_run = ctx.result("gate_planned")["metrics"], ctx.result("gate_low")["metrics"]
+    assert planned["kl"] < low_run["kl"]
+    assert planned["ppl_ratio"] > 0 and planned["weights_mb"] > 0
+
+    # Branches in one recipe, one table.
+    f = tmp_path / "r.yaml"
+    f.write_text(json.dumps(r.model_dump(mode="json")))  # JSON is YAML
+    capsys.readouterr()
+    assert cli.main(["compare", str(f), "--workdir", str(tmp_path)]) == 0
+    table = capsys.readouterr().out.splitlines()
+    assert table[0].split()[:4] == ["gate", "model", "adapter", "bpw"]
+    assert [row.split()[0] for row in table[1:]] == ["gate_base", "gate_planned", "gate_low"]
+    assert ctx.state["stages"]["plan_bits"]["peak_memory_gb"] > 0
+
+
+def test_suite_gate_runs_the_verifier_contract(tiny, tmp_path, monkeypatch):
+    import contextlib
+    import sys
+
+    from mlx_recover.stages import validate_gate
+
+    served = []
+
+    @contextlib.contextmanager
+    def fake_serve(model_path, adapter, port, startup_seconds):
+        served.append((model_path, adapter))
+        yield f"http://127.0.0.1:{port}/v1"
+
+    monkeypatch.setattr(validate_gate, "serve", fake_serve)
+    # A stand-in for `soma-eval run`: the float base scores 0.6, anything quantized 0.4.
+    script = tmp_path / "suite.py"
+    script.write_text(
+        "import json,sys\n"
+        "endpoint, model, out, seed = sys.argv[1:5]\n"
+        "assert endpoint.startswith('http://127.0.0.1:')\n"
+        "score = 0.4 if '/stages/' in model else 0.6\n"
+        "json.dump({'suite': {'id': 's', 'hash': 'blake3:x'}, 'metrics': {'pass_rate': score, 'pass_rate/compile': 0.9}}, open(out, 'w'))\n"
+    )
+    suite = {"cmd": [sys.executable, str(script), "{endpoint}", "{model}", "{out}", "{seed}"], "min_score": 0.5}
+    stages = [
+        {"stage": "teacher_dump", "top_k": 32},
+        {"stage": "validate_gate", "id": "gate_base", "suite": suite},
+        QUANT,
+        {"stage": "validate_gate", "id": "gate_q", "baseline": "gate_base",
+         "suite": dict(suite, min_score=None, min_delta=-0.1)},
+    ]
+    r = recipe(tiny, stages, num_samples=16, num_valid=8)
+    with pytest.raises(runner.GateFailed, match=r"pass_rate changed by -0.200"):
+        runner.run(r, workdir=tmp_path / "w", log=lambda s: None)
+    state = json.loads((tmp_path / "w" / "state.json").read_text())["stages"]
+    assert state["gate_base"]["result"]["metrics"]["suite/pass_rate"] == 0.6
+    assert state["gate_q"]["result"]["metrics"]["suite/pass_rate"] == 0.4
+    assert len(served) == 2 and served[1][0].endswith("stages/quantize_mixed/model")
+
+    # An infrastructure failure is an error, not a score of zero and not a gate verdict.
+    bad = dict(suite, cmd=[sys.executable, "-c", "raise SystemExit(3)"])
+    r2 = recipe(tiny, [{"stage": "teacher_dump", "top_k": 32}, {"stage": "validate_gate", "suite": bad}], num_samples=16, num_valid=8)
+    with pytest.raises(RuntimeError, match="suite command failed"):
+        runner.run(r2, workdir=tmp_path / "w2", log=lambda s: None)
+
+
+def test_gates_fall_back_to_valid_and_say_so_when_data_is_scarce(tiny, tmp_path):
+    lines = Path(tiny["data"]).read_text().splitlines()[:14]
+    small = tmp_path / "small.jsonl"
+    small.write_text("\n".join(lines) + "\n")
+    r = recipe(tiny, [{"stage": "teacher_dump", "top_k": 32}, {"stage": "validate_gate"}],
+               path=str(small), num_samples=8, num_valid=8, num_test=8)
+    ctx = runner.run(r, workdir=tmp_path / "w", log=lambda s: None)
+    assert ctx.result("validate_gate")["metrics"]["eval_split"] == "valid"
+    assert "test" not in ctx.result("teacher_dump")["batches"]

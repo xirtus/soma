@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import mlx.core as mx
@@ -24,8 +25,19 @@ def save(dst, src, model, tokenizer, config):
     _save(dst, src, model, tokenizer, config)
 
 
+def limit_cache() -> None:
+    """Cap MLX's buffer cache. Left alone it keeps every freed buffer, which on a 16 GB machine
+    turns a 1 GB model into a 12 GB footprint. Override with FNORDS_CACHE_GB."""
+    mx.set_cache_limit(int(float(os.environ.get("FNORDS_CACHE_GB", "1")) * 2**30))
+
+
+def dir_bytes(path: str | Path, pattern: str = "*.safetensors") -> int:
+    return sum(f.stat().st_size for f in Path(path).glob(pattern))
+
+
 def load_model(path: str, adapter_path: str | None = None):
     """(model, tokenizer, config), weights loaded lazily."""
+    limit_cache()
     return load(path, adapter_path=adapter_path, lazy=True, return_config=True)
 
 
@@ -82,8 +94,8 @@ def quant_map(model: nn.Module) -> dict[str, dict]:
     }
 
 
-def evaluate(model, data, cfg, seed: int, teacher: Teacher | None = None) -> dict:
-    """Perplexity on the valid split, plus KL and top-1 agreement against the teacher if given."""
+def evaluate(model, data, cfg, seed: int, teacher: Teacher | None = None, split: str = "valid") -> dict:
+    """Perplexity on `data`, plus KL and top-1 agreement against the teacher's dump of that split."""
     model.eval()
     nll = ntok = kl = agree = 0.0
     for i, (batch, lengths) in batches(data, cfg, seed):
@@ -94,11 +106,12 @@ def evaluate(model, data, cfg, seed: int, teacher: Teacher | None = None) -> dic
         ce = (nn.losses.cross_entropy(logits.astype(mx.float32), y) * mask).sum()
         vals = [ce, n]
         if teacher is not None:
-            t_logits, ids = teacher.get("valid", i)
+            t_logits, ids = teacher.get(split, i)
             vals.append(distill_loss(logits, t_logits, ids, mask) * n)
             t_top = mx.take_along_axis(ids, mx.argmax(t_logits, axis=-1, keepdims=True), axis=-1)
             vals.append(((mx.argmax(logits, axis=-1, keepdims=True) == t_top).squeeze(-1) * mask).sum())
         mx.eval(*vals)
+        del logits
         nll += vals[0].item()
         ntok += vals[1].item()
         if teacher is not None:
