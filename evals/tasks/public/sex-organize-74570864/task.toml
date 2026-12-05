@@ -1,0 +1,36 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-organize-74570864"
+kind = "bugfix"
+title = "Organizer rules do not understand per-person homes"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "soma_hidden_tests::conflicting_tied_rules_never_move",
+  "soma_hidden_tests::destinations_stay_in_the_persons_tree",
+  "soma_hidden_tests::explicit_choice_and_pin_outrank_rules",
+  "soma_hidden_tests::ingress_folders_and_unsettled_names",
+  "soma_hidden_tests::plans_builtins_rules_pins_and_conflicts",
+  "soma_hidden_tests::project_and_specificity_win_without_rule_order_dependence",
+  "soma_hidden_tests::rejects_escaping_destinations_and_bad_names",
+  "soma_hidden_tests::routes_matching_file_and_preserves_unmatched",
+  "soma_hidden_tests::rule_lines_parse_strictly",
+  "soma_hidden_tests::scoped_and_repeatable",
+  "soma_hidden_tests::size_and_name_predicates_narrow_a_rule",
+]
+
+[verify.append]
+"src/lib.rs" = "append/src__lib.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "74570864ad9f4c580ee97d493639b048e6696304"
+parent = "b5e73f944af2ffa38ea414d6c513b901abc58a39"
+crate = "crates/sex-organize"
+license = "GPL-3.0-only"
+fails_before = "test_failed"

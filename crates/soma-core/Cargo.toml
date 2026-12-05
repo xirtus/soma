@@ -2,6 +2,7 @@
 name = "soma-core"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.89"
 license = "Apache-2.0"
 description = "Soma's runtime half in Rust: read and verify a .soma bundle (contract v0.1), no_std, no dependencies"
 
@@ -14,4 +15,12 @@ std = []
 
 [[test]]
 name = "bundle"
+required-features = ["std"]
+
+[[test]]
+name = "epochs"
+required-features = ["std"]
+
+[[example]]
+name = "soma-core-cli"
 required-features = ["std"]
