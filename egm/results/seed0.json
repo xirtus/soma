@@ -1,0 +1,744 @@
+{
+ "config": {
+  "seeds": 1,
+  "seed_start": 0,
+  "steps_a": 3000,
+  "steps_b": 1000,
+  "batch": 64,
+  "d": 64,
+  "n_eval": 2000,
+  "quick": false,
+  "only": null,
+  "out": "results/seed0.json"
+ },
+ "ep": {
+  "beta": 0.05,
+  "steps": 30,
+  "mom": 0.7
+ },
+ "seeds": {
+  "0": {
+   "EGM (EP, routed factors)": {
+    "params": 114660,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.9998886910062332,
+      "tail_acc": 0.997,
+      "align_acc": 0.996,
+      "struct_exact": 0.995
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9972333579246646,
+      "tail_acc": 0.9815,
+      "align_acc": 1.0,
+      "struct_exact": 0.959
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9817371397928913,
+      "tail_acc": 0.9115,
+      "align_acc": 0.979,
+      "struct_exact": 0.6615
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.9998886910062332,
+      "tail_acc": 0.997,
+      "align_acc": 0.996,
+      "struct_exact": 0.995
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9972333579246646,
+      "tail_acc": 0.9815,
+      "align_acc": 1.0,
+      "struct_exact": 0.959
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9817371397928913,
+      "tail_acc": 0.9115,
+      "align_acc": 0.979,
+      "struct_exact": 0.6615
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 0.999,
+      "struct_exact": 0.9984999999999999
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 0.999947851481018,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 0.9995
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9995
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 0.9999453969582105,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 0.999
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.055
+     ],
+     [
+      10,
+      0.095
+     ],
+     [
+      30,
+      0.34049999999999997
+     ],
+     [
+      100,
+      0.8285
+     ],
+     [
+      300,
+      0.996
+     ]
+    ],
+    "sec_a": 215.88742637634277,
+    "sec_total": 297.929212808609
+   },
+   "EGM (EP, shared factors + repr port)": {
+    "params": 38436,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9924999999999999,
+      "align_acc": 0.9884999999999999,
+      "struct_exact": 0.9875
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9974124126272965,
+      "tail_acc": 0.9875,
+      "align_acc": 0.9964999999999999,
+      "struct_exact": 0.9655
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9866635895181782,
+      "tail_acc": 0.935,
+      "align_acc": 0.9884999999999999,
+      "struct_exact": 0.7264999999999999
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.7873116412241372,
+      "tail_acc": 0.538,
+      "align_acc": 0.04,
+      "struct_exact": 0.016
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.7793420476340622,
+      "tail_acc": 0.40900000000000003,
+      "align_acc": 0.002,
+      "struct_exact": 0.0
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.7811648258199125,
+      "tail_acc": 0.30300000000000005,
+      "align_acc": 0.0,
+      "struct_exact": 0.0
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 1.0,
+      "struct_exact": 0.9995
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9984999999999999,
+      "align_acc": 1.0,
+      "struct_exact": 0.9984999999999999
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9995
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.038
+     ],
+     [
+      10,
+      0.22399999999999998
+     ],
+     [
+      30,
+      0.2195
+     ],
+     [
+      100,
+      0.8150000000000001
+     ],
+     [
+      300,
+      0.9984999999999999
+     ]
+    ],
+    "sec_a": 194.77227330207825,
+    "sec_total": 271.70657181739807
+   },
+   "EGM graph, backprop (ablation)": {
+    "params": 114660,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9993823729090414,
+      "tail_acc": 0.9984999999999999,
+      "align_acc": 0.999,
+      "struct_exact": 0.9935
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9970949739523302,
+      "tail_acc": 0.9855,
+      "align_acc": 0.996,
+      "struct_exact": 0.9344999999999999
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9993823729090414,
+      "tail_acc": 0.9984999999999999,
+      "align_acc": 0.999,
+      "struct_exact": 0.9935
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9970949739523302,
+      "tail_acc": 0.9855,
+      "align_acc": 0.996,
+      "struct_exact": 0.9344999999999999
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9995
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.056999999999999995
+     ],
+     [
+      10,
+      0.093
+     ],
+     [
+      30,
+      0.269
+     ],
+     [
+      100,
+      0.7735000000000001
+     ],
+     [
+      300,
+      0.9995
+     ]
+    ],
+    "sec_a": 55.47175049781799,
+    "sec_total": 75.89951467514038
+   },
+   "GRU (backprop)": {
+    "params": 26964,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.9988831500781439,
+      "tail_acc": 0.999,
+      "align_acc": 0.999,
+      "struct_exact": 0.9935
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.995822430419818,
+      "tail_acc": 0.9855,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9510000000000001
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9880657946702591,
+      "tail_acc": 0.906,
+      "align_acc": 0.9455,
+      "struct_exact": 0.7044999999999999
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.8608711637232861,
+      "tail_acc": 0.562,
+      "align_acc": 0.0505,
+      "struct_exact": 0.0495
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.843785542882751,
+      "tail_acc": 0.41750000000000004,
+      "align_acc": 0.003,
+      "struct_exact": 0.003
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.8349723059578895,
+      "tail_acc": 0.30400000000000005,
+      "align_acc": 0.0,
+      "struct_exact": 0.0
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9995
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.0225
+     ],
+     [
+      10,
+      0.9984999999999999
+     ],
+     [
+      30,
+      0.9995
+     ],
+     [
+      100,
+      0.9995
+     ],
+     [
+      300,
+      0.9995
+     ]
+    ],
+    "sec_a": 22.801575183868408,
+    "sec_total": 32.555710554122925
+   },
+   "Transformer, learned pos (backprop)": {
+    "params": 112788,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.9846097378268933,
+      "tail_acc": 0.989,
+      "align_acc": 1.0,
+      "struct_exact": 0.9215
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9551223563694393,
+      "tail_acc": 0.8540000000000001,
+      "align_acc": 0.9915,
+      "struct_exact": 0.569
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.8403748892146025,
+      "tail_acc": 0.6435,
+      "align_acc": 0.9475,
+      "struct_exact": 0.044
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.8573972381022535,
+      "tail_acc": 0.5555000000000001,
+      "align_acc": 0.0685,
+      "struct_exact": 0.018500000000000003
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.8362230191038773,
+      "tail_acc": 0.41500000000000004,
+      "align_acc": 0.1,
+      "struct_exact": 0.006
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.78148391741966,
+      "tail_acc": 0.30400000000000005,
+      "align_acc": 0.1245,
+      "struct_exact": 0.0
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 0.999692322316603,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 0.9984999999999999
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 0.9832333369660456,
+      "tail_acc": 0.979,
+      "align_acc": 1.0,
+      "struct_exact": 0.841
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 0.9131945817091396,
+      "tail_acc": 0.9555,
+      "align_acc": 1.0,
+      "struct_exact": 0.188
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.025
+     ],
+     [
+      10,
+      0.8015000000000001
+     ],
+     [
+      30,
+      0.9955
+     ],
+     [
+      100,
+      0.999
+     ],
+     [
+      300,
+      0.999
+     ]
+    ],
+    "sec_a": 50.546857833862305,
+    "sec_total": 69.85712218284607
+   },
+   "Transformer, no pos (backprop)": {
+    "params": 102548,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.9677223477383341,
+      "tail_acc": 0.953,
+      "align_acc": 1.0,
+      "struct_exact": 0.8200000000000001
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9074732990958179,
+      "tail_acc": 0.8160000000000001,
+      "align_acc": 0.9984999999999999,
+      "struct_exact": 0.354
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.8050616403699322,
+      "tail_acc": 0.65,
+      "align_acc": 0.992,
+      "struct_exact": 0.018000000000000002
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.8405059419663637,
+      "tail_acc": 0.5905,
+      "align_acc": 0.22599999999999998,
+      "struct_exact": 0.053000000000000005
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.8116294857224897,
+      "tail_acc": 0.42600000000000005,
+      "align_acc": 0.1885,
+      "struct_exact": 0.012
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.7594410094933474,
+      "tail_acc": 0.30400000000000005,
+      "align_acc": 0.20350000000000001,
+      "struct_exact": 0.0
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 0.989997968866615,
+      "tail_acc": 0.978,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9319999999999999
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 0.9577229861736856,
+      "tail_acc": 0.9575,
+      "align_acc": 1.0,
+      "struct_exact": 0.6739999999999999
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 0.8890476650423284,
+      "tail_acc": 0.9484999999999999,
+      "align_acc": 1.0,
+      "struct_exact": 0.15899999999999997
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.003
+     ],
+     [
+      10,
+      0.305
+     ],
+     [
+      30,
+      0.602
+     ],
+     [
+      100,
+      0.8585
+     ],
+     [
+      300,
+      0.911
+     ]
+    ],
+    "sec_a": 52.01311254501343,
+    "sec_total": 71.74932503700256
+   },
+   "MLP (backprop)": {
+    "params": 627980,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.9486393692533172,
+      "tail_acc": 0.849,
+      "align_acc": 1.0,
+      "struct_exact": 0.6645
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.8399785901677854,
+      "tail_acc": 0.45699999999999996,
+      "align_acc": 0.866,
+      "struct_exact": 0.103
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.639846633397275,
+      "tail_acc": 0.267,
+      "align_acc": 0.535,
+      "struct_exact": 0.001
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 0.8102093739679352,
+      "tail_acc": 0.5095000000000001,
+      "align_acc": 0.023,
+      "struct_exact": 0.011000000000000001
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.7592367492007297,
+      "tail_acc": 0.396,
+      "align_acc": 0.0015,
+      "struct_exact": 0.0
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.6178670073358419,
+      "tail_acc": 0.29100000000000004,
+      "align_acc": 0.005,
+      "struct_exact": 0.0
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 1.0
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 0.9936281532590576,
+      "tail_acc": 1.0,
+      "align_acc": 1.0,
+      "struct_exact": 0.965
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 0.7447055569977129,
+      "tail_acc": 1.0,
+      "align_acc": 0.999,
+      "struct_exact": 0.1605
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 0.9963155268877768,
+      "tail_acc": 0.9475,
+      "align_acc": 0.9995,
+      "struct_exact": 0.9364999999999999
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 0.9413395546522569,
+      "tail_acc": 0.7965,
+      "align_acc": 0.992,
+      "struct_exact": 0.4845
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 0.6981550695674557,
+      "tail_acc": 0.745,
+      "align_acc": 0.9804999999999999,
+      "struct_exact": 0.036000000000000004
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.040499999999999994
+     ],
+     [
+      10,
+      0.17099999999999999
+     ],
+     [
+      30,
+      0.376
+     ],
+     [
+      100,
+      0.8315
+     ],
+     [
+      300,
+      0.9015
+     ]
+    ],
+    "sec_a": 35.96701216697693,
+    "sec_total": 48.72939419746399
+   }
+  }
+ }
+}
