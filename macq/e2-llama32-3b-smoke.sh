@@ -38,7 +38,7 @@ for c in "$ROOT/.venv-fnords/bin/python" python3.13 python3.12 python3.11; do
   if command -v "$c" >/dev/null && "$c" -c 'import sys; sys.exit(sys.version_info < (3,11))'; then PY="$c"; break; fi
 done
 [ -n "$PY" ] || { echo "no python 3.11+"; exit 1; }
-"$PY" -m venv "$WORK/venv"; "$WORK/venv/bin/pip" -q install blake3
+"$PY" -m venv "$WORK/venv"; "$WORK/venv/bin/pip" -q install blake3 jsonschema -e "$WORK/soma/packages/soma-contract"
 PY="$WORK/venv/bin/python"
 
 # 5. Serve and run.
