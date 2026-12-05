@@ -2,11 +2,15 @@
 //!
 //! Built-in metrics (ppl, kl, top1_agreement) come from a [`Measure`] backend. Without one,
 //! the gate still runs `eval_cmd` and `suite`, and any threshold that needs a missing metric fails.
+//! `suite` serves the model (mlx_lm or Zebra) and runs the shared coding eval suite (`evals: smoke`)
+//! or any command that writes a soma.eval_report; the report's content hash goes into the metrics as
+//! `eval_report_hash`, and from there into the craft and its receipt.
 
 use crate::backend::Measure;
-use crate::recipe::{SuiteConfig, ValidateGate};
+use crate::contract::content_hash;
+use crate::recipe::{Server, SuiteConfig, ValidateGate};
 use crate::stage::{Context, GateFailed, Plan, Stage};
-use anyhow::{anyhow, bail, Result};
+use anyhow::{anyhow, bail, Context as _, Result};
 use serde_json::{json, Map, Value};
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -132,21 +136,68 @@ pub fn run_eval_cmd(cmd: &[String], model: &str, adapter: Option<&str>) -> Resul
     Ok(m)
 }
 
-/// The command that serves a model over an OpenAI-compatible API.
+/// The command that serves a model over an OpenAI-compatible API (see [`SuiteConfig::server`]).
 /// `FNORDS_SERVER` overrides it (whitespace-split, with `{model}`, `{port}`, `{adapter}`).
-fn server_argv(model: &str, adapter: Option<&str>, port: u32) -> Vec<String> {
+pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u32) -> Result<Vec<String>> {
+    let sub = |a: &str| a.replace("{model}", model).replace("{port}", &port.to_string()).replace("{adapter}", adapter.unwrap_or(""));
     if let Ok(t) = std::env::var("FNORDS_SERVER") {
-        return t
-            .split_whitespace()
-            .map(|a| a.replace("{model}", model).replace("{port}", &port.to_string()).replace("{adapter}", adapter.unwrap_or("")))
-            .collect();
+        return Ok(t.split_whitespace().map(sub).collect());
+    }
+    match server {
+        Server::Argv(a) => Ok(a.iter().map(|x| sub(x)).collect()),
+        Server::Name(n) if n == "zebra" => {
+            if adapter.is_some() {
+                // Zebra mounts crafts per request (`crafts: [...]`), and the eval runner sends none.
+                bail!("server: zebra cannot serve a LoRA adapter for the eval suite yet; use mlx_lm");
+            }
+            let bin = std::env::var("ZEBRA_BIN").unwrap_or_else(|_| "zebra".into());
+            Ok(vec![bin, "serve".into(), model.into(), "--port".into(), port.to_string()])
+        }
+        Server::Name(_) => {
+            let py = std::env::var("FNORDS_PYTHON").unwrap_or_else(|_| "python3".into());
+            let mut v: Vec<String> = [py.as_str(), "-m", "mlx_lm", "server", "--model", model, "--port", &port.to_string()].map(String::from).to_vec();
+            if let Some(a) = adapter {
+                v.extend(["--adapter-path".to_string(), a.to_string()]);
+            }
+            Ok(v)
+        }
+    }
+}
+
+/// The eval runner: `SOMA_EVALS` (the evals/ dir or its soma-eval script), else evals/soma-eval in
+/// the working directory or a parent, else in the source tree this binary was built from.
+pub fn find_soma_eval() -> Result<PathBuf> {
+    if let Ok(e) = std::env::var("SOMA_EVALS") {
+        let p = PathBuf::from(&e);
+        let p = if p.is_dir() { p.join("soma-eval") } else { p };
+        if !p.is_file() {
+            bail!("SOMA_EVALS={e} does not point at evals/ or evals/soma-eval");
+        }
+        return Ok(p);
+    }
+    let cwd = std::env::current_dir()?;
+    let built = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    cwd.ancestors()
+        .chain(built.ancestors().take(1))
+        .map(|d| d.join("evals/soma-eval"))
+        .find(|p| p.is_file())
+        .ok_or_else(|| anyhow!("suite: evals/soma-eval not found; set SOMA_EVALS to the evals/ directory of xirtus/soma"))
+}
+
+/// `suite.cmd`, or the soma eval runner's command for `evals: smoke|full`.
+pub fn suite_cmd(suite: &SuiteConfig) -> Result<Vec<String>> {
+    if let Some(c) = &suite.cmd {
+        return Ok(c.clone());
     }
     let py = std::env::var("FNORDS_PYTHON").unwrap_or_else(|_| "python3".into());
-    let mut v: Vec<String> = [py.as_str(), "-m", "mlx_lm", "server", "--model", model, "--port", &port.to_string()].map(String::from).to_vec();
-    if let Some(a) = adapter {
-        v.extend(["--adapter-path".to_string(), a.to_string()]);
+    let mut v = vec![py, find_soma_eval()?.to_string_lossy().into_owned(), "run".into()];
+    if suite.evals.as_deref() == Some("smoke") {
+        v.push("--smoke".into());
     }
-    v
+    let (j, t) = (suite.jobs.to_string(), suite.max_tokens.to_string());
+    let rest = ["--jobs", &j, "--max-tokens", &t, "--endpoint", "{endpoint}", "--model", "{model}", "--out", "{out}", "--seed", "{seed}"];
+    v.extend(rest.map(String::from));
+    Ok(v)
 }
 
 /// True once `GET /v1/models` answers with a 2xx status.
@@ -168,20 +219,20 @@ fn ready(port: u32) -> bool {
     line.lines().next().and_then(|l| l.split_whitespace().nth(1)).is_some_and(|code| code.starts_with('2'))
 }
 
-struct Server(Child);
+struct Running(Child);
 
-impl Drop for Server {
+impl Drop for Running {
     fn drop(&mut self) {
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
 }
 
-fn serve(model: &str, adapter: Option<&str>, port: u32, startup: u32, log: &Path) -> Result<(Server, String)> {
-    let argv = server_argv(model, adapter, port);
+fn serve(argv: &[String], port: u32, startup: u32, log: &Path) -> Result<(Running, String)> {
     let err = std::fs::File::create(log)?;
-    let child = Command::new(&argv[0]).args(&argv[1..]).stdout(Stdio::null()).stderr(err).spawn()?;
-    let mut srv = Server(child);
+    let child = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(err).spawn()
+        .with_context(|| format!("starting model server {argv:?}"))?;
+    let mut srv = Running(child);
     let tail = || {
         let t = std::fs::read_to_string(log).unwrap_or_default();
         t[t.len().saturating_sub(400)..].to_string()
@@ -201,13 +252,16 @@ fn serve(model: &str, adapter: Option<&str>, port: u32, startup: u32, log: &Path
     }
 }
 
-/// Run the suite against the served model. A non-zero exit or a missing report is an error, never a score.
+/// Run the suite against the served model. Returns `suite/<metric>` values, the suite's id and
+/// hash, and `eval_report_hash`: the report's content hash, the one a receipt names.
+/// A non-zero exit or a missing report is an error, never a score.
 pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &Path, seed: i64) -> Result<Metrics> {
     let _ = std::fs::remove_file(out);
-    let (srv, endpoint) = serve(model, adapter, suite.port, suite.startup_seconds, &out.with_extension("server.log"))?;
+    let cmd = suite_cmd(suite)?;
+    let server = server_argv(&suite.server, model, adapter, suite.port)?;
+    let (srv, endpoint) = serve(&server, suite.port, suite.startup_seconds, &out.with_extension("server.log"))?;
     let outs = out.to_string_lossy();
-    let argv: Vec<String> = suite
-        .cmd
+    let argv: Vec<String> = cmd
         .iter()
         .map(|a| a.replace("{endpoint}", &endpoint).replace("{model}", model).replace("{out}", &outs).replace("{seed}", &seed.to_string()))
         .collect();
@@ -225,6 +279,7 @@ pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &
     }
     m.insert("suite_id".into(), report.pointer("/suite/id").cloned().unwrap_or(json!("")));
     m.insert("suite_hash".into(), report.pointer("/suite/hash").cloned().unwrap_or(json!("")));
+    m.insert("eval_report_hash".into(), json!(content_hash(&report)?));
     Ok(m)
 }
 
@@ -281,12 +336,50 @@ impl Stage for Gate {
             }
             fails.extend(check_suite(suite, &metrics, baseline.as_ref()));
         }
-        let result = json!({"metrics": metrics, "passed": fails.is_empty(), "failures": fails, "adapter": adapter_s});
+        let mut result = json!({"metrics": metrics, "passed": fails.is_empty(), "failures": fails, "adapter": adapter_s});
+        if cfg.suite.is_some() {
+            result["eval_report"] = json!(ctx.stage_dir(&plan.id)?.join("eval_report.json").to_string_lossy());
+        }
         ctx.log(&format!("[gate] {}: {} {}", plan.id, if fails.is_empty() { "PASS" } else { "FAIL" }, serde_json::to_string(&metrics)?));
         if !fails.is_empty() && cfg.on_fail == "stop" {
             ctx.set_result(&plan.id, result);
             return Err(GateFailed(format!("{}: {}", plan.id, fails.join("; "))).into());
         }
         Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn suite(y: &str) -> Result<()> {
+        let yaml = format!("name: t\nbase: b\ndata: {{path: c.jsonl}}\nstages:\n  - {{stage: validate_gate, suite: {y}}}\n");
+        crate::Recipe::from_yaml(&yaml).map(|_| ())
+    }
+
+    #[test]
+    fn suite_config_and_commands() {
+        assert!(suite("{}").is_err());
+        assert!(suite("{cmd: [x], evals: smoke}").is_err());
+        assert!(suite("{evals: tiny}").is_err());
+        assert!(suite("{evals: smoke, server: ollama}").is_err());
+        suite("{evals: smoke, server: zebra}").unwrap();
+        suite("{cmd: [x], server: [srv, '{port}']}").unwrap();
+
+        let s: SuiteConfig = serde_yaml::from_str("{evals: smoke, max_tokens: 1024}").unwrap();
+        let cmd = suite_cmd(&s).unwrap();
+        assert!(cmd[1].ends_with("evals/soma-eval"), "{cmd:?}");
+        assert_eq!(&cmd[2..4], ["run", "--smoke"]);
+        assert_eq!(cmd[cmd.iter().position(|a| a == "--max-tokens").unwrap() + 1], "1024");
+
+        std::env::remove_var("FNORDS_SERVER");
+        let z = Server::Name("zebra".into());
+        assert_eq!(server_argv(&z, "m.gguf", None, 9).unwrap()[1..], ["serve", "m.gguf", "--port", "9"]);
+        assert!(server_argv(&z, "m.gguf", Some("a"), 9).is_err());
+        let a = Server::Argv(vec!["srv".into(), "{model}".into(), "{port}".into()]);
+        assert_eq!(server_argv(&a, "m", None, 9).unwrap(), ["srv", "m", "9"]);
+        let m = server_argv(&Server::default(), "m", Some("ad"), 9).unwrap();
+        assert_eq!(m[m.len() - 2..], ["--adapter-path", "ad"]);
     }
 }
