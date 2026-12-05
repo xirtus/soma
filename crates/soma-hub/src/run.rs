@@ -32,16 +32,15 @@ pub struct Sandbox {
     lo_up: bool,
 }
 
-/// Checked on GitHub's macOS 26 runner: loopback works, the internet is
-/// refused. (`deny network*` plus `allow network* (local ip "localhost:*")`
-/// let the internet through there, so outbound and inbound are filtered apart.)
+/// Outbound connections only to localhost: the internet is refused (probed on
+/// GitHub's macOS 26 runner). Inbound is not filtered: filtering it made the
+/// job's own loopback connections time out, and `deny network*` with
+/// localhost exceptions let the internet through. Unlike a Linux network
+/// namespace this does not hide the host's own loopback services.
 pub const MACOS_PROFILE: &str = r#"(version 1)
 (allow default)
-(deny network*)
-(allow network-bind (local ip "*:*"))
-(allow network-inbound (local ip "localhost:*"))
-(allow network-outbound (remote ip "localhost:*"))
-(allow network-outbound (remote unix-socket))"#;
+(deny network-outbound (remote ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))"#;
 
 fn works(argv: &[&str]) -> bool {
     Command::new(argv[0]).args(&argv[1..]).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false)
