@@ -1,0 +1,113 @@
+{
+ "config": {
+  "seeds": 1,
+  "seed_start": 0,
+  "steps_a": 3000,
+  "steps_b": 1,
+  "batch": 64,
+  "d": 64,
+  "n_eval": 2000,
+  "ep_steps": 30,
+  "rule": "ep",
+  "wcap": 2.5,
+  "quick": false,
+  "only": "ablation",
+  "out": "results/round2/backprop_wcap2.5_seed0.json"
+ },
+ "ep": {
+  "beta": 0.05,
+  "steps": 30,
+  "mom": 0.7
+ },
+ "seeds": {
+  "0": {
+   "EGM graph, backprop (ablation)": {
+    "params": 114660,
+    "after_a": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 1.0,
+      "struct_exact": 0.9995
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9998163942545658,
+      "tail_acc": 1.0,
+      "align_acc": 0.9995,
+      "struct_exact": 0.998
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9989336062476458,
+      "tail_acc": 0.989,
+      "align_acc": 0.9875,
+      "struct_exact": 0.967
+     }
+    },
+    "after_b": {
+     "C | 16-32B (train dist)": {
+      "field_pad_acc": 1.0,
+      "tail_acc": 0.9995,
+      "align_acc": 1.0,
+      "struct_exact": 0.9995
+     },
+     "C | 33-63B": {
+      "field_pad_acc": 0.9998163942545658,
+      "tail_acc": 1.0,
+      "align_acc": 0.9995,
+      "struct_exact": 0.998
+     },
+     "C | 64-128B": {
+      "field_pad_acc": 0.9989336062476458,
+      "tail_acc": 0.989,
+      "align_acc": 0.9875,
+      "struct_exact": 0.967
+     },
+     "packed | 16-32B (train dist)": {
+      "field_pad_acc": 0.7598767529892617,
+      "tail_acc": 0.563,
+      "align_acc": 0.0015,
+      "struct_exact": 0.0015
+     },
+     "packed | 33-63B": {
+      "field_pad_acc": 0.7376654193650927,
+      "tail_acc": 0.484,
+      "align_acc": 0.0,
+      "struct_exact": 0.0
+     },
+     "packed | 64-128B": {
+      "field_pad_acc": 0.7327020196926628,
+      "tail_acc": 0.4335,
+      "align_acc": 0.0,
+      "struct_exact": 0.0
+     },
+     "packed(2) | 16-32B (train dist)": {
+      "field_pad_acc": 0.8537939443306213,
+      "tail_acc": 0.6275,
+      "align_acc": 0.056999999999999995,
+      "struct_exact": 0.056999999999999995
+     },
+     "packed(2) | 33-63B": {
+      "field_pad_acc": 0.8374729865011844,
+      "tail_acc": 0.5465,
+      "align_acc": 0.0045000000000000005,
+      "struct_exact": 0.004
+     },
+     "packed(2) | 64-128B": {
+      "field_pad_acc": 0.8357349480976961,
+      "tail_acc": 0.45099999999999996,
+      "align_acc": 0.0025,
+      "struct_exact": 0.0
+     }
+    },
+    "packed2_curve": [
+     [
+      0,
+      0.056999999999999995
+     ]
+    ],
+    "sec_a": 68.09266638755798,
+    "sec_total": 69.92385387420654
+   }
+  }
+ }
+}
