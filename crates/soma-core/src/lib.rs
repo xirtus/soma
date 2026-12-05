@@ -2,7 +2,7 @@
 //! Soma's runtime half: read a `.soma` bundle and check it is exactly what its
 //! documents say, as the shared contract (CONTRACT.md, v0.1) defines.
 //!
-//! `no_std` over `alloc`, no dependencies, so an app can link it anywhere
+//! `no_std` over `alloc`, no dependencies by default, so an app can link it anywhere
 //! (Vegavis on SexOS included). Files come through the [`bundle::Fs`] trait.
 //!
 //! - [`blake3`] is BLAKE3-256.
@@ -12,7 +12,8 @@
 //! - [`epoch`] lists every epoch, reads the journal, and rolls back or forward.
 //! - [`route`] picks the crafts to mount for a prompt, as the Python harness does.
 //! - [`experience`] appends to and reads the experience log.
-//! - [`sig`] signs documents and checks their Ed25519 signatures.
+//! - [`sig`] checks Ed25519 signatures on documents; with the `sign` feature
+//!   (on with `std`) it signs them, using ed25519-dalek.
 //! - [`gate`] is the receipt gate: the rule, the receipt, the run.
 //! - [`verifier`] runs the eval suite as an external command.
 //! - [`handbook`] looks up and searches handbooks.
