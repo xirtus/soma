@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soma-contract"
+version = "0.1.0"
+description = "Schemas, hashing and signing rules shared by Soma, Fnords, the eval suite and EGM"
+requires-python = ">=3.11"
+dependencies = ["blake3>=0.4", "jsonschema>=4.18"]
+
+[project.optional-dependencies]
+sign = ["cryptography>=42"]
+dev = ["pytest", "cryptography>=42", "tomli-w"]
+
+[project.scripts]
+soma-contract = "soma_contract.cli:main"
+
+[tool.setuptools.package-data]
+soma_contract = ["schemas/*.json"]

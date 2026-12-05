@@ -1,0 +1,27 @@
+schema = "soma.epoch/0.1"
+epoch = 1
+parent = 0
+parent_hash = "blake3:2b93554c05377dd8c96d9950998f8245a6dfd8517cde225f7ee5fe858e0604c9"
+created_at = "2026-12-05T17:06:00Z"
+reason = "mount rust-nostd 0.1.0"
+
+[spine]
+model_id = "example/base-model-mlx-4bit"
+hash = "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2"
+quantization = "mlx-4bit"
+
+[[crafts]]
+name = "rust-nostd"
+version = "0.1.0"
+hash = "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+mount = "on_demand"
+
+[[receipts]]
+hash = "blake3:a6212688c684ebc0efc82c30e0b080a17fcd66176c6b7cdf198e62742d919625"
+path = "crafts/rust-nostd.craft/receipts/self.json"
+suite = "soma-coding@0.1.0"
+level = "self"
+
+[scores]
+pass_rate = 0.625
+general_pass_rate = 0.81
