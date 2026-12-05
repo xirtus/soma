@@ -134,9 +134,11 @@ def main() -> None:
         run([py, str(HERE / "export_batches.py"), "--recipe", str(root / "recipe.yaml"),
              "--model", qmodel, "--out", str(batches), "--teacher", targets])
         common = ["--model", qmodel, "--batches", str(batches), "--teacher", targets]
-        run([py, str(HERE / "bench_python.py"), *common, "--out", str(root / "py"), *flags,
-             "--report", str(root / "py/report.json")])
+        # Rust first: it writes its LoRA init, which Python then starts from, so the two loss
+        # curves are comparable step by step.
         run([args.bin, *common, "--out", str(root / "rs"), *flags, "--report", str(root / "rs/report.json")])
+        run([py, str(HERE / "bench_python.py"), *common, "--out", str(root / "py"), *flags,
+             "--init-adapter", str(root / "rs/adapter_init.safetensors"), "--report", str(root / "py/report.json")])
         p = json.loads((root / "py/report.json").read_text())
         r = json.loads((root / "rs/report.json").read_text())
         print(f"\n== {name}: python vs rust")
@@ -151,7 +153,11 @@ def main() -> None:
                 failures.append(f"{name}: before.{k} {a} != {b}")
         for k in ("kl", "ppl", "top1_agreement"):
             print(f"  after.{k:12s} {p['after'][k]:14.6f} {r['after'][k]:14.6f}")
-        print(f"  first/last loss    {p['losses'][0]:.5f}/{p['losses'][-1]:.5f}  {r['losses'][0]:.5f}/{r['losses'][-1]:.5f}")
+        print(f"  first/last loss    {p['losses'][0]:.6f}/{p['losses'][-1]:.6f}  {r['losses'][0]:.6f}/{r['losses'][-1]:.6f}")
+        drift = max(abs(a - b) / max(abs(a), 1e-12) for a, b in zip(p["losses"], r["losses"]))
+        print(f"  max relative loss-curve difference: {drift:.2e}")
+        if drift > 1e-2:
+            failures.append(f"{name}: loss curves diverge (max rel diff {drift:.2e})")
         # The Rust adapter must load in stock mlx-lm and score with ops.evaluate.
         run([py, str(HERE / "eval_adapter.py"), "--recipe", str(root / "recipe.yaml"), "--model", qmodel,
              "--teacher", targets, "--adapter", str(root / "rs/adapter"), "--out", str(root / "rs/eval.json")])
