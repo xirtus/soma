@@ -1,0 +1,33 @@
+schema = "soma.eval.task/v0.1"
+id = "frame-000000ca"
+kind = "implement"
+title = "Decode a length-prefixed, checksummed wire frame"
+domains = ["rust", "protocols", "parsing"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 180
+expect_tests = [
+  "valid_0",
+  "valid_1",
+  "valid_2",
+  "valid_3",
+  "empty_payload",
+  "trailing_bytes_ignored",
+  "short_header",
+  "empty_buffer",
+  "truncated_payload",
+  "truncated_checksum",
+  "bad_magic",
+  "corrupt_payload",
+  "corrupt_checksum",
+  "bad_magic_beats_short",
+]
+
+[source]
+origin = "generator"
+family = "frame"
+seed = "202"
+license = "CC0-1.0"

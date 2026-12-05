@@ -145,20 +145,40 @@ class RecoverLora(_Stage):
 
 
 class SuiteConfig(_Strict):
-    """The shared verifier command contract: the model is served locally and `cmd` writes a report.
+    """The shared verifier command contract: the model is served locally and a command writes a report.
 
-    Placeholders: {endpoint} {model} {out} {seed}. Report metrics are numbers where higher is better.
+    Either `evals: smoke|full` (the soma coding eval suite in `evals/`, found through `SOMA_EVALS`
+    or by walking up from the working directory) or your own `cmd`, with placeholders
+    {endpoint} {model} {out} {seed}. Report metrics are numbers where higher is better.
     With a `baseline` gate that also ran the suite, the contract's gate rule applies; otherwise
     `min_score` is the floor for the primary metric.
+
+    `server` says what serves the model: `mlx_lm` (default), `zebra` (`zebra serve`, binary from
+    `ZEBRA_BIN`; the model must be a file Zebra loads), or an argv with {model} {port} {adapter}.
+    The `FNORDS_SERVER` environment variable overrides it (whitespace-split, same placeholders).
     """
 
-    cmd: list[str]
+    cmd: Optional[list[str]] = None
+    evals: Optional[Literal["smoke", "full"]] = None
+    max_tokens: int = 2048  # evals only: answer budget per task
+    jobs: int = 1  # evals only: tasks in flight at once (a single local server answers one at a time)
+    server: Union[Literal["mlx_lm", "zebra"], list[str]] = "mlx_lm"
     primary_metric: str = "pass_rate"
     min_score: Optional[float] = None
     min_delta: float = 0.0  # candidate - baseline on the primary metric must be at least this
     max_regression: float = 0.05  # no other baseline metric may drop by more than this
     port: int = 8089
     startup_seconds: int = 180
+
+    @model_validator(mode="after")
+    def _cmd_or_evals(self):
+        if (self.cmd is None) == (self.evals is None):
+            raise ValueError("suite: set exactly one of `cmd` or `evals`")
+        if self.cmd is not None and not self.cmd:
+            raise ValueError("suite: `cmd` is empty")
+        if isinstance(self.server, list) and not self.server:
+            raise ValueError("suite: `server` argv is empty")
+        return self
 
 
 class ValidateGate(_Stage):
