@@ -229,13 +229,13 @@ class _Replay:
 # ---------------------------------------------------------------- the cycle
 
 class Sleep:
-    def __init__(self, bundle: Bundle | str | Path, cfg: SleepConfig | None = None, *, say=print):
+    def __init__(self, bundle: Bundle | str | Path, cfg: SleepConfig | None = None, *, say=None):
         self.bundle = bundle if isinstance(bundle, Bundle) else Bundle(bundle)
         self.root = self.bundle.root / "sleep"
         self.root.mkdir(exist_ok=True)
         self.cfg = cfg or SleepConfig.load(self.bundle.root / "sleep.toml")
         self.ev = load_evals(self.cfg.evals_dir)
-        self.say = say
+        self.say = say or (lambda *a: print(*a, flush=True))  # flushed, so a piped log shows progress
 
     # ---- state
 
