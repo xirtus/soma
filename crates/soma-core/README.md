@@ -2,7 +2,7 @@
 
 Soma's runtime half in Rust: open a `.soma` bundle and verify it is exactly what its
 documents say, as [CONTRACT.md](../../CONTRACT.md) v0.1 defines. `no_std` over `alloc`,
-no dependencies, so an app can link it anywhere, Vegavis on SexOS included. The Python
+no dependencies by default, so an app can link it anywhere, Vegavis on SexOS included. The Python
 packages stay the reference and the workshop (training, evals); this crate is what a
 running app needs, promotion through the receipt gate included.
 
@@ -38,12 +38,13 @@ It also covers what a running app does with a bundle:
 - `experience` appends to and reads `experience/YYYY-MM-DD.jsonl`, the same records the
   Python harness writes.
 
-- `sig` signs contract documents and checks their Ed25519 signatures (`sign_doc`,
-  `verify_doc` with an optional list of trusted keys). SHA-512 and the curve are written
-  from RFC 6234 and RFC 8032, like BLAKE3, so there is still nothing to link. A signed
-  craft.toml is checked wherever a craft is verified. Checking handles public data only;
-  signing avoids key-dependent branches and lookups but is not audited, so sign on a
-  machine you trust (the hub signs with ed25519-dalek).
+- `sig` checks Ed25519 signatures on contract documents (`verify_doc`, with an optional
+  list of trusted keys) and signs them (`sign_doc`). Checking handles public data only,
+  so SHA-512 and the curve are written here from RFC 6234 and RFC 8032, like BLAKE3,
+  and the dependency-free build can do it; a signed craft.toml is checked wherever a
+  craft is verified. Signing handles the private key, so it uses the audited
+  `ed25519-dalek` crate behind the `sign` feature, which `std` turns on. A build
+  without `sign` links nothing and cannot sign.
 - `gate` is the receipt gate: `evaluate_gate` (the v0.1 rule, with the same reasons the
   harness gives), `build_receipt`, `check_receipt_matches`, and `run_gate`, which takes
   any `Verifier` and always writes a `self` receipt.

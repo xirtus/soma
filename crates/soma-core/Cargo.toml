@@ -4,14 +4,18 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
 license = "Apache-2.0"
-description = "Soma's runtime half in Rust: verify a .soma bundle, sign, gate and promote (contract v0.1), no_std, no dependencies"
+description = "Soma's runtime half in Rust: verify a .soma bundle, sign, gate and promote (contract v0.1), no_std, no dependencies by default"
 
 [features]
 default = []
-# Host conveniences: bundles on a std filesystem.
-std = []
+# Host conveniences: bundles on a std filesystem, the verifier command, and signing.
+std = ["sign"]
+# Signing documents, with the audited ed25519-dalek. Checking signatures needs
+# no feature and no dependency.
+sign = ["dep:ed25519-dalek"]
 
 [dependencies]
+ed25519-dalek = { version = "2", default-features = false, optional = true }
 
 [[test]]
 name = "bundle"

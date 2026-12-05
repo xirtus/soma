@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Ed25519 signatures on contract documents (CONTRACT.md, "Hashing and
-//! signing"), with SHA-512 and the curve written from RFC 6234 and RFC 8032 so
-//! the crate keeps no dependencies.
+//! signing").
 //!
 //! A signature is over `"soma-sig-v0.1:" + <schema string> + ":" + <the 32 raw
 //! bytes of the document's content hash>` and sits in the document's top-level
 //! `signature` table, which the content hash leaves out.
 //!
-//! Checking a signature handles public data only. Signing handles the private
-//! key: the scalar arithmetic here has no branches or table lookups that depend
-//! on it, but the code has not been audited, so sign on a machine you trust.
-//! Tested against the RFC 8032 vectors and against what the Python
+//! Checking a signature handles public data only, so it is written here from
+//! RFC 6234 and RFC 8032 and the dependency-free `no_std` build can do it.
+//! Signing handles the private key, so it is left to the audited
+//! `ed25519-dalek` crate behind the `sign` feature (which `std` turns on); a
+//! build without it cannot sign. Both are tested against what the Python
 //! `soma-contract` package (OpenSSL underneath) signs, accepts and refuses
 //! (tests/data/sig_cases.json).
 
 use crate::bundle::content_hash;
 use crate::value::Value;
 use alloc::format;
-use alloc::string::{String, ToString};
+use alloc::string::String;
+#[cfg(feature = "sign")]
+use alloc::string::ToString;
 use alloc::vec::Vec;
 
 // ------------------------------------------------------------------ SHA-512
@@ -216,15 +218,6 @@ fn fe_eq(a: &Fe, b: &Fe) -> bool {
     fe_bytes(a) == fe_bytes(b)
 }
 
-/// `b` where `mask` is all ones, `a` where it is zero.
-fn fe_select(a: &Fe, b: &Fe, mask: u64) -> Fe {
-    let mut r = *a;
-    for i in 0..5 {
-        r[i] ^= mask & (a[i] ^ b[i]);
-    }
-    r
-}
-
 // ------------------------------------------------------------------ the curve
 
 /// A point in extended coordinates: x = X/Z, y = Y/Z, T = XY/Z.
@@ -269,14 +262,14 @@ impl Curve {
         Point { x: mul(&e, &f), y: mul(&g, &h), z: mul(&f, &g), t: mul(&e, &h) }
     }
 
-    /// `k` times `p`, `k` as 32 bytes little end first. The same work whatever `k` is.
+    /// `k` times `p`, `k` as 32 bytes little end first. Only ever given public values.
     fn mul(&self, k: &[u8; 32], p: &Point) -> Point {
         let mut q = IDENTITY;
         for i in (0..256).rev() {
             q = self.add(&q, &q);
-            let with = self.add(&q, p);
-            let mask = 0u64.wrapping_sub(((k[i / 8] >> (i % 8)) & 1) as u64);
-            q = Point { x: fe_select(&q.x, &with.x, mask), y: fe_select(&q.y, &with.y, mask), z: fe_select(&q.z, &with.z, mask), t: fe_select(&q.t, &with.t, mask) };
+            if (k[i / 8] >> (i % 8)) & 1 == 1 {
+                q = self.add(&q, p);
+            }
         }
         q
     }
@@ -327,8 +320,7 @@ fn sub_l(a: &[u64; 4]) -> ([u64; 4], u64) {
     (out, borrow)
 }
 
-/// A number of up to 512 bits (limbs little end first) modulo L, one bit at a
-/// time, with no branch on the number.
+/// A number of up to 512 bits (limbs little end first) modulo L, one bit at a time.
 fn reduce(n: &[u64; 8]) -> [u64; 4] {
     let mut r = [0u64; 4];
     for i in (0..512).rev() {
@@ -366,61 +358,20 @@ fn scalar_from_hash(h: &[u8; 64]) -> [u64; 4] {
     reduce(&limbs::<8>(h))
 }
 
-/// `(a * b + c) mod L`.
-fn mul_add(a: &[u64; 4], b: &[u64; 4], c: &[u64; 4]) -> [u64; 4] {
-    let mut wide = [0u64; 8];
-    for i in 0..4 {
-        let mut carry = 0u128;
-        for j in 0..4 {
-            let t = a[i] as u128 * b[j] as u128 + wide[i + j] as u128 + carry;
-            wide[i + j] = t as u64;
-            carry = t >> 64;
-        }
-        wide[i + 4] = carry as u64;
-    }
-    let mut carry = 0u128;
-    for (i, w) in wide.iter_mut().enumerate() {
-        let t = *w as u128 + if i < 4 { c[i] as u128 } else { 0 } + carry;
-        *w = t as u64;
-        carry = t >> 64;
-    }
-    reduce(&wide)
-}
-
 // ---------------------------------------------------------------- signatures
 
-/// The private scalar and the nonce prefix a 32-byte private key expands to.
-fn expand(private_key: &[u8; 32]) -> ([u8; 32], [u8; 32]) {
-    let h = sha512(&[private_key]);
-    let (mut a, mut prefix) = ([0u8; 32], [0u8; 32]);
-    a.copy_from_slice(&h[..32]);
-    prefix.copy_from_slice(&h[32..]);
-    a[0] &= 248;
-    a[31] &= 127;
-    a[31] |= 64;
-    (a, prefix)
-}
-
 /// The public key of a 32-byte private key.
+#[cfg(feature = "sign")]
 pub fn public_key(private_key: &[u8; 32]) -> [u8; 32] {
-    let c = Curve::new();
-    compress_point(&c.mul(&expand(private_key).0, &c.base))
+    ed25519_dalek::SigningKey::from_bytes(private_key).verifying_key().to_bytes()
 }
 
-/// Signs `message` (RFC 8032, pure Ed25519). The same key and message always
-/// give the same 64 bytes.
+/// Signs `message` (RFC 8032, pure Ed25519) with ed25519-dalek. The same key
+/// and message always give the same 64 bytes.
+#[cfg(feature = "sign")]
 pub fn sign(private_key: &[u8; 32], message: &[u8]) -> [u8; 64] {
-    let c = Curve::new();
-    let (a, prefix) = expand(private_key);
-    let public = compress_point(&c.mul(&a, &c.base));
-    let r = scalar_from_hash(&sha512(&[&prefix, message]));
-    let big_r = compress_point(&c.mul(&scalar_bytes(&r), &c.base));
-    let k = scalar_from_hash(&sha512(&[&big_r, &public, message]));
-    let s = mul_add(&k, &limbs::<4>(&a), &r);
-    let mut out = [0u8; 64];
-    out[..32].copy_from_slice(&big_r);
-    out[32..].copy_from_slice(&scalar_bytes(&s));
-    out
+    use ed25519_dalek::Signer;
+    ed25519_dalek::SigningKey::from_bytes(private_key).sign(message).to_bytes()
 }
 
 /// Whether `signature` is `public_key`'s signature of `message`: S must be
@@ -477,6 +428,7 @@ pub fn message(doc: &Value) -> Result<Vec<u8>, String> {
 
 /// A copy of `doc` signed with a private key given as 64 hex digits; any
 /// signature it had is replaced.
+#[cfg(feature = "sign")]
 pub fn sign_doc(doc: &Value, private_key_hex: &str) -> Result<Value, String> {
     let key: [u8; 32] = unhex(private_key_hex).ok_or("a private key is 64 hex digits")?;
     let Value::Obj(o) = doc else { return Err("a document is a table".into()) };
