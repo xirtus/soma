@@ -460,6 +460,7 @@ impl Recipe {
             bail!("data: set exactly one of `path` or `hf`");
         }
         let mut seen: Vec<String> = Vec::new();
+        let name_re = Regex::new(r"^[a-z0-9][a-z0-9._-]{0,63}$").unwrap();
         for s in &mut self.stages {
             let id = s.id().to_string();
             s.set_id(id.clone());
@@ -492,8 +493,7 @@ impl Recipe {
                     bail!("stage {id:?}: dtype must be float16 or float32")
                 }
                 StageConfig::Package(p) => {
-                    let ok = Regex::new(r"^[a-z0-9][a-z0-9._-]{0,63}$").unwrap().is_match(&p.name);
-                    if !ok {
+                    if !name_re.is_match(&p.name) {
                         bail!("stage {id:?}: package name {:?} must match ^[a-z0-9][a-z0-9._-]{{0,63}}$", p.name);
                     }
                 }
