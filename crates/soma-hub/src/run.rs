@@ -32,12 +32,16 @@ pub struct Sandbox {
     lo_up: bool,
 }
 
+/// Checked on GitHub's macOS 26 runner: loopback works, the internet is
+/// refused. (`deny network*` plus `allow network* (local ip "localhost:*")`
+/// let the internet through there, so outbound and inbound are filtered apart.)
 pub const MACOS_PROFILE: &str = r#"(version 1)
 (allow default)
 (deny network*)
-(allow network* (local ip "localhost:*"))
-(allow network* (remote ip "localhost:*"))
-(allow network* (remote unix-socket))"#;
+(allow network-bind (local ip "*:*"))
+(allow network-inbound (local ip "localhost:*"))
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))"#;
 
 fn works(argv: &[&str]) -> bool {
     Command::new(argv[0]).args(&argv[1..]).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false)
