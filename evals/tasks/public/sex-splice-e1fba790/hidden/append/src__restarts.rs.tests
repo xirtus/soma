@@ -1,0 +1,102 @@
+#[cfg(test)]
+mod soma_hidden_tests {
+    use super::*;
+    use crate::transcript::Word;
+    use crate::Range;
+    use std::vec;
+
+    fn said(text: &str) -> Transcript {
+        let words = text
+            .split_whitespace()
+            .enumerate()
+            .map(|(i, w)| {
+                let t = i as Micros * 300_000;
+                Word { text: w.into(), source: Range::new(t, t + 250_000) }
+            })
+            .collect();
+        Transcript { media: 1, words }
+    }
+
+    fn quote(t: &Transcript, a: usize, len: usize) -> String {
+        t.words[a..a + len].iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")
+    }
+
+    #[test]
+    fn a_restart_with_words_between_is_found_and_its_cut_ends_at_the_second_saying() {
+        let t = said("there's this like white, I don't know what that is, there's this like white stuff");
+        let r = t.restarts();
+        assert_eq!(r.len(), 1, "{r:?}");
+        assert_eq!(quote(&t, r[0].at, r[0].length), "there's this like white,");
+        assert_eq!(r[0].next, 10);
+        let cut = t.restart_cut(&r[0]).unwrap();
+        assert_eq!(cut.range, Range::new(0, t.words[10].source.start));
+    }
+
+    #[test]
+    fn two_words_count_only_with_at_most_one_between() {
+        assert_eq!(said("you can you can see it").restarts().len(), 1);
+        assert_eq!(said("you can do it and you can").restarts(), vec![]);
+        // Two of the same word is not a phrase.
+        assert_eq!(said("no no no no").restarts(), vec![]);
+    }
+
+    #[test]
+    fn a_contraction_matches_the_word_it_starts_with() {
+        let t = said("and then I will, and then I'll copy it");
+        let r = t.restarts();
+        assert_eq!(r.len(), 1, "{r:?}");
+        assert_eq!((r[0].at, r[0].length, r[0].next), (0, 3, 4));
+    }
+
+    #[test]
+    fn a_first_attempt_with_a_word_added_or_dropped_is_one_restart() {
+        let t = said("how mechanical watch, how a mechanical watch works");
+        let r = t.restarts();
+        assert_eq!(r, vec![Restart { at: 0, length: 3, next: 3, again: Some(4) }]);
+        let t = said("how a mechanical watch, how mechanical watch works");
+        let r = t.restarts();
+        assert_eq!(r, vec![Restart { at: 0, length: 4, next: 4, again: Some(3) }]);
+    }
+
+    #[test]
+    fn too_far_apart_in_words_or_seconds_is_ordinary_speech() {
+        let filler = "a b c d e f g h i j k l m";
+        assert_eq!(said(&std::format!("we went there {filler} we went there")).restarts(), vec![]);
+        let mut t = said("we went there and we went there");
+        for w in &mut t.words[4..] {
+            w.source.start += 20 * SECOND;
+            w.source.end += 20 * SECOND;
+        }
+        assert_eq!(t.restarts(), vec![]);
+    }
+
+    #[test]
+    fn a_first_try_cut_off_on_a_word_the_retake_says_longer() {
+        let t = said("Okay. So perfect. So perfectly realistic.");
+        assert_eq!(t.restarts(), vec![Restart { at: 1, length: 2, next: 3, again: None }]);
+        let keys: Vec<String> = t.words.iter().map(|w| restart_key(&w.text)).collect();
+        let times: Vec<Micros> = t.words.iter().map(|w| w.source.start).collect();
+        assert_eq!(find_restarts(&keys, &times, &times), vec![], "only with cut-off words");
+        // Two letters is too short to say it was cut off.
+        assert_eq!(said("so we go so we gone").restarts().len(), 1, "\"so we\" matches on its own");
+        assert_eq!(said("we want, we wanted it").restarts(), vec![Restart { at: 0, length: 2, next: 2, again: None }]);
+    }
+
+    #[test]
+    fn a_doubled_word_takes_out_the_first() {
+        assert_eq!(said("I went to the the shop").doubled_words(), vec![3]);
+        assert_eq!(said("what he had had was gone").doubled_words(), vec![]);
+        assert_eq!(said("no no no").doubled_words(), vec![]);
+        assert_eq!(said("you can't can you").doubled_words(), vec![], "a contraction is its own word here");
+        let mut t = said("to the the shop");
+        t.words[2].source.start += SECOND;
+        assert_eq!(t.doubled_words(), vec![], "a pause between is a choice");
+    }
+
+    #[test]
+    fn a_third_saying_pairs_with_the_second() {
+        let t = said("I think that I think that I think that is right");
+        let r = t.restarts();
+        assert_eq!(r.iter().map(|r| (r.at, r.next)).collect::<Vec<_>>(), vec![(0, 3), (3, 6)]);
+    }
+}
