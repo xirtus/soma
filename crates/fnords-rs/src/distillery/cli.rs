@@ -236,7 +236,7 @@ fn cmd_craft(a: CraftArgs) -> Result<u8> {
     let mut summary = craft::build_offpolicy_dataset(&prompts, teacher.as_mut(), &a.out.join("train.jsonl"), opts)?;
     summary.set("teacher", spec.record());
     std::fs::write(a.out.join("distill.json"), py::dumps_indent(&summary))?;
-    let out = py::path_str(&a.out);
+    let out = a.out.to_string_lossy(); // as typed, like Python's args.out
     summary.set("next", Py::str(format!("mlx_lm.lora --model <student> --train --data {out} ; then gate and package with a fnords recipe")));
     println!("{}", py::dumps_indent(&summary));
     Ok(0)
