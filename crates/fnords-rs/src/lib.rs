@@ -14,6 +14,7 @@ pub mod stage;
 pub use recipe::{Recipe, StageConfig};
 pub use stage::{Context, GateFailed, Plan, Registry, Stage};
 pub mod backend;
+pub mod mlxq;
 pub mod stages;
 pub mod contract;
 pub mod receipt;
