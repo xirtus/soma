@@ -59,7 +59,10 @@ Notes
   silently running unscaled.
 - `grad_checkpoint` is not implemented yet (warns and ignores). Chat rows (`messages`) and
   `data.hf` are not supported yet.
-- Linux (CPU) builds need `scripts/patch-mlx-sys-linux.sh` once; macOS builds use Metal.
+- mlx-sys is vendored and patched (`crates/third_party/mlx-sys`, see FNORDS-PATCHES.md): MLX 0.32.5
+  instead of 0.32.2 (2x faster backward, now on par with Python), and Linux CPU builds work
+  with just `libopenblas-dev liblapack-dev liblapacke-dev cmake`. macOS builds use Metal.
+- Speed check: `mlx_dwq bench <model>` and its Python twin `scripts/bench_step.py <model>`.
 
 Drive it until the CLI lands: `cargo run --release --features mlx --example mlx_dwq -- run recipe.yaml`.
 

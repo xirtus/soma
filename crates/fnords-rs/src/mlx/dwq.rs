@@ -13,7 +13,7 @@ use mlx_rs::ops::indexing::{argmax_axis, take_along_axis};
 use mlx_rs::{Array, Dtype};
 use std::collections::HashMap;
 
-pub(crate) fn log_softmax(x: &Array) -> std::result::Result<Array, Exception> {
+pub fn log_softmax(x: &Array) -> std::result::Result<Array, Exception> {
     x.subtract(x.logsumexp_axis(-1, true)?)
 }
 
@@ -88,7 +88,7 @@ pub struct DwqResult {
 }
 
 /// mlx `optimizers.Adam`, betas (0.9, 0.999), eps 1e-8.
-pub(crate) struct Adam {
+pub struct Adam {
     pub lr: f32,
     pub bias_correction: bool,
     pub m: Vec<Array>,
