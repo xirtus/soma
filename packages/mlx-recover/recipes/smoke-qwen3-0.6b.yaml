@@ -1,0 +1,26 @@
+# Ten-minute smoke test on real weights (dense model, so no reap_prune). Run this on the Mac first.
+name: smoke-qwen3-0.6b
+base: Qwen/Qwen3-0.6B
+workdir: runs/smoke-qwen3-0.6b
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture
+  num_samples: 128
+  num_valid: 16
+  max_seq_length: 513
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 1024}
+  - {stage: validate_gate, id: gate_base}
+  - stage: quantize_mixed
+    default_bits: 4
+    rules:
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "*.mlp.*", bits: 3}
+  - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
+  - {stage: recover_dwq, learning_rate: 1.0e-6}
+  - {stage: recover_lora, max_bits: 3, rank: 8, learning_rate: 1.0e-4}
+  - {stage: validate_gate, id: gate_final, baseline: gate_base, max_ppl_ratio: 1.25}
+  - {stage: package, name: smoke-qwen3-0.6b-recover, license: Apache-2.0}

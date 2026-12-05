@@ -1,0 +1,200 @@
+"""Recipe schema. Pure Python: importing this never touches MLX."""
+
+from __future__ import annotations
+
+import fnmatch
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Annotated, Literal, Optional, Union
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class DataConfig(_Strict):
+    """Calibration text. Either a local .jsonl (``text`` or ``messages`` per line) or a HF dataset."""
+
+    path: Optional[str] = None
+    hf: Optional[str] = None
+    hf_split: str = "train"
+    num_samples: int = 1024
+    num_valid: int = 32
+    max_seq_length: int = 1025
+    batch_size: int = 4
+
+    @model_validator(mode="after")
+    def _one_source(self):
+        if bool(self.path) == bool(self.hf):
+            raise ValueError("data: set exactly one of `path` or `hf`")
+        return self
+
+
+class BitRule(_Strict):
+    """First matching rule wins. ``match`` is a glob on the module path, or ``re:<regex>``."""
+
+    match: str
+    bits: Optional[int] = None
+    group_size: Optional[int] = None
+    skip: bool = False
+
+    @model_validator(mode="after")
+    def _bits_or_skip(self):
+        if not self.skip and self.bits is None:
+            raise ValueError(f"rule {self.match!r}: set `bits` or `skip: true`")
+        if self.bits is not None and self.bits not in (2, 3, 4, 5, 6, 8):
+            raise ValueError(f"rule {self.match!r}: unsupported bits {self.bits}")
+        return self
+
+    def matches(self, path: str) -> bool:
+        if self.match.startswith("re:"):
+            return re.search(self.match[3:], path) is not None
+        return fnmatch.fnmatchcase(path, self.match)
+
+
+class _Stage(_Strict):
+    id: Optional[str] = None
+    # Which model the stage reads: "base", or the id of an earlier stage. Default: latest model.
+    input: Optional[str] = None
+
+
+class QuantizeMixed(_Stage):
+    stage: Literal["quantize_mixed"]
+    default_bits: int = 4
+    group_size: int = 64
+    rules: list[BitRule] = []
+
+    def resolve(self, path: str) -> Optional[dict]:
+        """Quantization params for a module path, or None to leave it in float."""
+        for rule in self.rules:
+            if rule.matches(path):
+                if rule.skip:
+                    return None
+                return {
+                    "bits": rule.bits,
+                    "group_size": rule.group_size or self.group_size,
+                    "mode": "affine",
+                }
+        return {"bits": self.default_bits, "group_size": self.group_size, "mode": "affine"}
+
+
+class ReapPrune(_Stage):
+    stage: Literal["reap_prune"]
+    # Fraction of experts removed from every MoE layer (same count per layer).
+    prune_ratio: float = Field(0.25, gt=0, lt=1)
+    num_batches: Optional[int] = None  # calibration batches; default: all of them
+
+
+class TeacherDump(_Stage):
+    stage: Literal["teacher_dump"]
+    input: Optional[str] = "base"
+    top_k: int = 1024
+    dtype: Literal["float16", "float32"] = "float16"
+
+
+class RecoverDwq(_Stage):
+    stage: Literal["recover_dwq"]
+    teacher: Optional[str] = None  # id of a teacher_dump stage; default: the latest
+    learning_rate: float = 1e-6
+    temperature: float = 2.0
+    grad_checkpoint: bool = False
+
+
+class RecoverLora(_Stage):
+    stage: Literal["recover_lora"]
+    teacher: Optional[str] = None
+    # LoRA goes only on quantized layers at or below this precision.
+    max_bits: int = 3
+    match: list[str] = ["*"]  # extra glob filter on module paths
+    rank: int = 16
+    scale: float = 10.0
+    dropout: float = 0.0
+    epochs: int = 1
+    learning_rate: float = 1e-4
+    temperature: float = 2.0
+    ce_weight: float = 0.0  # mix in next-token cross-entropy on the calibration text
+    keep_if_worse: bool = False
+
+
+class ValidateGate(_Stage):
+    stage: Literal["validate_gate"]
+    teacher: Optional[str] = None
+    adapter: str = "auto"  # "auto" | "none" | id of a recover_lora stage
+    baseline: Optional[str] = None  # id of an earlier gate, for the ratio thresholds
+    max_kl: Optional[float] = None
+    min_top1_agreement: Optional[float] = None
+    max_ppl: Optional[float] = None
+    max_ppl_ratio: Optional[float] = None
+    # External verifier (the shared eval suite). {model} and {adapter} are substituted.
+    # Exit code 0 passes. If the last stdout line is JSON it is stored in the receipt.
+    eval_cmd: Optional[list[str]] = None
+    on_fail: Literal["stop", "warn"] = "stop"
+
+
+class Package(_Stage):
+    stage: Literal["package"]
+    name: str = Field(pattern=r"^[a-z0-9][a-z0-9._-]{0,63}$")
+    version: str = "0.1.0"
+    license: str  # SPDX id; the adapter derives from the base model, so check the base's terms
+    description: Optional[str] = None
+    author: Optional[str] = None
+    # Where the quantized base this adapter is pinned to can be fetched (hub repo id).
+    base_id: Optional[str] = None
+    domains: list[str] = []
+    out: Optional[str] = None  # default: <workdir>/<name>.craft
+    allow_failed_gates: bool = False
+
+
+Stage = Annotated[
+    Union[QuantizeMixed, ReapPrune, TeacherDump, RecoverDwq, RecoverLora, ValidateGate, Package],
+    Field(discriminator="stage"),
+]
+
+
+class Recipe(_Strict):
+    name: str
+    base: str
+    workdir: Optional[str] = None
+    seed: int = 123
+    data: DataConfig
+    stages: list[Stage]
+
+    @model_validator(mode="after")
+    def _ids(self):
+        seen: dict[str, _Stage] = {}
+        for s in self.stages:
+            if s.id is None:
+                s.id = s.stage
+            if s.id in seen or s.id == "base":
+                raise ValueError(f"duplicate or reserved stage id {s.id!r}; set a unique `id`")
+            for ref_name in ("input", "teacher", "baseline"):
+                ref = getattr(s, ref_name, None)
+                if ref and ref != "base" and ref not in seen:
+                    raise ValueError(f"stage {s.id!r}: {ref_name}={ref!r} is not an earlier stage")
+            adapter = getattr(s, "adapter", None)
+            if adapter and adapter not in ("auto", "none") and adapter not in seen:
+                raise ValueError(f"stage {s.id!r}: adapter={adapter!r} is not an earlier stage")
+            seen[s.id] = s
+        return self
+
+    def digest(self) -> str:
+        return _digest(self.model_dump(mode="json"))
+
+
+def _digest(obj) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def stage_digest(stage: _Stage, upstream: str) -> str:
+    """Hash of a stage's config chained with everything before it, for resume."""
+    return _digest([upstream, stage.model_dump(mode="json")])
+
+
+def load_recipe(path: str | Path) -> Recipe:
+    with open(path) as f:
+        return Recipe.model_validate(yaml.safe_load(f))

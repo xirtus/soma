@@ -1,0 +1,59 @@
+"""Calibration data: tokenize once, split deterministically."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+import numpy as np
+
+from .recipe import DataConfig
+
+
+def _texts(cfg: DataConfig):
+    if cfg.path:
+        with open(cfg.path) as f:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
+    else:
+        from datasets import load_dataset  # optional dependency: pip install "mlx-recover[hf]"
+
+        yield from load_dataset(cfg.hf, split=cfg.hf_split, streaming=True)
+
+
+def _encode(row: dict, tokenizer) -> list[int]:
+    if "messages" in row:
+        return list(tokenizer.apply_chat_template(row["messages"], tokenize=True))
+    return list(tokenizer.encode(row["text"]))
+
+
+def load_calibration(cfg: DataConfig, tokenizer, seed: int):
+    """Returns (train, valid): lists of (token_ids, offset) in the shape mlx-lm's batcher expects."""
+    want = cfg.num_samples + cfg.num_valid
+    rows = []
+    for row in _texts(cfg):
+        toks = _encode(row, tokenizer)[: cfg.max_seq_length]
+        if len(toks) >= 2:
+            rows.append((toks, 0))
+        if len(rows) >= want * 2:  # small over-read so the shuffle has something to pick from
+            break
+    if len(rows) < 2 * cfg.batch_size:
+        raise ValueError(f"calibration data has {len(rows)} usable rows; need at least {2 * cfg.batch_size}")
+    perm = np.random.RandomState(seed).permutation(len(rows))
+    n_valid = min(cfg.num_valid, len(rows) // 2)
+    n_valid = max(cfg.batch_size, n_valid - n_valid % cfg.batch_size)
+    valid = [rows[i] for i in perm[:n_valid]]
+    train = [rows[i] for i in perm[n_valid : n_valid + cfg.num_samples]]
+    return train, valid
+
+
+def fingerprint(train, valid, cfg: DataConfig, seed: int) -> str:
+    """Identifies the exact batches a teacher dump was computed on."""
+    h = hashlib.sha256()
+    h.update(json.dumps([cfg.batch_size, cfg.max_seq_length, seed]).encode())
+    for split in (train, valid):
+        for toks, _ in split:
+            h.update(np.asarray(toks, dtype=np.int32).tobytes())
+        h.update(b"|")
+    return h.hexdigest()[:16]
