@@ -5,6 +5,8 @@
 pub mod data;
 pub mod dwq;
 pub mod grads;
+pub mod lora;
+pub mod measure;
 pub mod model;
 pub mod rng;
 pub mod teacher;
