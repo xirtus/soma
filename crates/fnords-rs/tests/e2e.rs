@@ -38,6 +38,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(200); self.end_headers(); self.wfile.write(b'{"data": []}')
     def log_message(self, *a): pass
 # TCPServer, not HTTPServer: HTTPServer calls getfqdn() on bind, which can stall for 30 s on macOS.
+socketserver.TCPServer.allow_reuse_address = True
 socketserver.TCPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 "#;
 
