@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """BLAKE3 hashes in the shared contract's `blake3:<hex>` form."""
 import json
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Write a task directory from a spec dict. Used by the generators and by `promote`."""
 import json
 import shutil

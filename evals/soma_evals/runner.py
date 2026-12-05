@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run a suite against an OpenAI-compatible endpoint and score it with the verifiers."""
 import concurrent.futures as cf
 import datetime

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """soma evals: deterministic coding/RE eval suite."""
 RUNNER_VERSION = "0.1.0"
 SUITE_ID = "soma-coding"

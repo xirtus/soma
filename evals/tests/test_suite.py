@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Self-tests. Run from evals/:  python3 -m unittest discover -s tests -v"""
 import json
 import sys

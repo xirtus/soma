@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The one prompt format every model sees. Changing it changes PROMPT_FORMAT."""
 
 SYSTEM = (

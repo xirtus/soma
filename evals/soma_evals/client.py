@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Minimal OpenAI-compatible /v1/chat/completions client (mlx_lm.server, llama.cpp, LM Studio, vLLM, Ollama)."""
 import json
 import urllib.error

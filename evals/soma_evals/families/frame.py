@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Protocol family: decode a length-prefixed, checksummed wire frame from a written spec and samples."""
 import random
 
