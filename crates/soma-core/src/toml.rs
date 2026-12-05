@@ -398,3 +398,40 @@ impl P<'_> {
         String::from_utf8(out).map_err(|_| self.err("not UTF-8"))
     }
 }
+
+/// Writes a flat document (a table of strings, whole numbers, floats and
+/// booleans), as manifest.toml is. Nested tables and arrays are refused.
+pub fn write(doc: &Value) -> Result<String, String> {
+    let Value::Obj(o) = doc else { return Err("a document is a table".into()) };
+    let mut out = String::new();
+    for (k, v) in o {
+        if k.is_empty() || !k.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') {
+            return Err(format!("{k:?}: only bare keys are written"));
+        }
+        out.push_str(k);
+        out.push_str(" = ");
+        match v {
+            Value::Str(s) => {
+                out.push('"');
+                for c in s.chars() {
+                    match c {
+                        '"' => out.push_str("\\\""),
+                        '\\' => out.push_str("\\\\"),
+                        '\n' => out.push_str("\\n"),
+                        '\t' => out.push_str("\\t"),
+                        '\r' => out.push_str("\\r"),
+                        c if (c as u32) < 0x20 || c as u32 == 0x7f => out.push_str(&format!("\\u{:04X}", c as u32)),
+                        c => out.push(c),
+                    }
+                }
+                out.push('"');
+            }
+            Value::Int(i) => out.push_str(&format!("{i}")),
+            Value::Float(f) if f.is_finite() => out.push_str(&format!("{f:?}")),
+            Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+            _ => return Err(format!("{k}: only strings, numbers and booleans are written")),
+        }
+        out.push('\n');
+    }
+    Ok(out)
+}

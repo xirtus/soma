@@ -141,8 +141,32 @@ pub struct Craft {
     pub domains: Vec<String>,
     pub keywords: Vec<String>,
     pub exclusive_group: String,
+    /// The receipts in its `receipts/` folder, each checked on its own.
+    pub receipts: Vec<Receipt>,
     /// The whole craft.toml.
     pub doc: Value,
+}
+
+/// A receipt kept beside a craft: what it says, and whether it holds up.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Receipt {
+    /// Relative to the bundle's root.
+    pub path: String,
+    /// Its content hash (empty when it could not be read).
+    pub hash: String,
+    pub subject_hash: String,
+    /// `id@version`.
+    pub suite: String,
+    /// `self`, `peer` or `hub`.
+    pub level: String,
+    pub gate_passed: bool,
+    pub primary_metric: String,
+    pub baseline: Vec<(String, f64)>,
+    pub candidate: Vec<(String, f64)>,
+    /// `Ok` when it is a receipt for this craft on this base and a gate it says
+    /// passed does pass on its own numbers. A receipt is a claim: `self` and
+    /// `peer` receipts are not proof that the numbers are true.
+    pub verified: Result<(), String>,
 }
 
 /// A bundle's live epoch, every part of it checked.
@@ -151,6 +175,8 @@ pub struct Bundle {
     pub name: String,
     pub epoch: u64,
     pub epoch_hash: String,
+    /// The epoch that was live before the last flip, as the manifest says.
+    pub previous_epoch: Option<u64>,
     pub spine: Spine,
     pub crafts: Vec<Craft>,
     /// Name and folder of each handbook.
@@ -159,11 +185,11 @@ pub struct Bundle {
     pub doc: Value,
 }
 
-fn epoch_path(n: u64) -> String {
+pub fn epoch_path(n: u64) -> String {
     format!("epochs/epoch_{n:04}.toml")
 }
 
-fn epoch(fs: &dyn Fs, n: u64) -> Result<Value, String> {
+pub(crate) fn epoch(fs: &dyn Fs, n: u64) -> Result<Value, String> {
     let path = epoch_path(n);
     let doc = load(fs, &path, "epoch")?;
     if whole(&doc, &path, "epoch")? != n {
@@ -228,31 +254,67 @@ fn gate_holds(results: &Value, policy: &Value) -> bool {
     base.iter().filter(|(k, _)| k != primary).all(|(k, b)| matches!((b.num(), num(cand.get(k))), (Some(b), Some(c)) if b - c <= max_reg + eps))
 }
 
-/// Checks a receipt file the epoch lists: its content hash, that it is about a
-/// craft of this epoch (or the base) on this epoch's base, and that a gate it
-/// says passed does pass on its own numbers.
-fn verify_receipt(fs: &dyn Fs, path: &str, expect: &str, spine: &str, crafts: &[Craft]) -> Result<(), String> {
-    let doc = load(fs, path, "receipt")?;
-    let got = content_hash(&doc)?;
-    if got != expect {
-        return Err(format!("{path}: receipt hash is {got}, the epoch says {expect}"));
-    }
-    if hash_of(&doc, path, &["base", "hash"])? != spine {
-        return Err(format!("{path}: measured on another base"));
-    }
-    let subject = hash_of(&doc, path, &["subject", "hash"])?;
-    if subject != spine && !crafts.iter().any(|c| c.hash == subject) {
-        return Err(format!("{path}: is about something this epoch does not hold"));
-    }
-    let passed = doc.get("gate").and_then(|g| g.get("passed")).and_then(|p| p.bool()).ok_or_else(|| format!("{path}: gate.passed is missing"))?;
-    let holds = match (doc.get("results"), doc.get("gate").and_then(|g| g.get("policy"))) {
-        (Some(r), Some(p)) => gate_holds(r, p),
-        _ => false,
+fn numbers(v: Option<&Value>) -> Vec<(String, f64)> {
+    v.and_then(|v| v.obj()).map(|o| o.iter().filter_map(|(k, v)| v.num().map(|n| (k.clone(), n))).collect()).unwrap_or_default()
+}
+
+/// Reads a receipt and checks it is about one of `subjects` (craft hashes, or
+/// the base's) measured on `spine`, and that a gate it says passed does pass.
+fn read_receipt(fs: &dyn Fs, path: &str, spine: &str, subjects: &[&str]) -> Receipt {
+    let mut r = Receipt { path: path.into(), hash: String::new(), subject_hash: String::new(), suite: String::new(), level: String::new(), gate_passed: false, primary_metric: String::new(), baseline: Vec::new(), candidate: Vec::new(), verified: Ok(()) };
+    let doc = match load(fs, path, "receipt") {
+        Ok(d) => d,
+        Err(e) => {
+            r.verified = Err(e);
+            return r;
+        }
     };
-    if passed && !holds {
-        return Err(format!("{path}: says the gate passed, but its own numbers do not satisfy its policy"));
-    }
-    Ok(())
+    let s = |keys: &[&str]| -> String {
+        let mut v = Some(&doc);
+        for k in keys {
+            v = v.and_then(|v| v.get(k));
+        }
+        v.and_then(|v| v.str()).unwrap_or("").into()
+    };
+    r.hash = content_hash(&doc).unwrap_or_default();
+    r.subject_hash = s(&["subject", "hash"]);
+    r.suite = format!("{}@{}", s(&["suite", "id"]), s(&["suite", "version"]));
+    r.level = s(&["attestation", "level"]);
+    r.primary_metric = s(&["results", "primary_metric"]);
+    let results = doc.get("results");
+    r.baseline = numbers(results.and_then(|x| x.get("baseline")));
+    r.candidate = numbers(results.and_then(|x| x.get("candidate")));
+    let gate = doc.get("gate");
+    r.verified = (|| {
+        if hash_of(&doc, path, &["base", "hash"])? != spine {
+            return Err(format!("{path}: measured on another base"));
+        }
+        let subject = hash_of(&doc, path, &["subject", "hash"])?;
+        if !subjects.contains(&subject) {
+            return Err(format!("{path}: is about something this epoch does not hold"));
+        }
+        r.gate_passed = gate.and_then(|g| g.get("passed")).and_then(|p| p.bool()).ok_or_else(|| format!("{path}: gate.passed is missing"))?;
+        let holds = match (results, gate.and_then(|g| g.get("policy"))) {
+            (Some(res), Some(p)) => gate_holds(res, p),
+            _ => false,
+        };
+        if r.gate_passed && !holds {
+            return Err(format!("{path}: says the gate passed, but its own numbers do not satisfy its policy"));
+        }
+        Ok(())
+    })();
+    r
+}
+
+/// The receipt files in a craft's `receipts/` folder (top level, `.json`).
+fn craft_receipts(fs: &dyn Fs, dir: &str, hash: &str, spine: &str) -> Vec<Receipt> {
+    let folder = format!("{dir}/receipts");
+    let mut names: Vec<String> = match fs.files(&folder) {
+        Ok(f) => f.into_iter().filter(|p| !p.contains('/') && !p.starts_with('.') && p.ends_with(".json")).collect(),
+        Err(_) => return Vec::new(),
+    };
+    names.sort();
+    names.into_iter().map(|n| read_receipt(fs, &format!("{folder}/{n}"), spine, &[hash])).collect()
 }
 
 /// Opens the bundle at the root of `fs` and verifies its live epoch.
@@ -260,12 +322,20 @@ pub fn open(fs: &dyn Fs) -> Result<Bundle, String> {
     let m = load(fs, "manifest.toml", "manifest")?;
     let n = whole(&m, "manifest.toml", "active_epoch")?;
     let want = hash_of(&m, "manifest.toml", &["active_epoch_hash"])?;
+    let b = verify_epoch(fs, n)?;
+    if b.epoch_hash != want {
+        return Err(format!("{}: hash is {}, manifest.toml says {want}", epoch_path(n), b.epoch_hash));
+    }
+    Ok(b)
+}
+
+/// Verifies epoch `n` whether it is live or not (before rolling back to it, say):
+/// its link to its parent, every craft, handbook and listed receipt.
+pub fn verify_epoch(fs: &dyn Fs, n: u64) -> Result<Bundle, String> {
+    let m = load(fs, "manifest.toml", "manifest")?;
     let path = epoch_path(n);
     let doc = epoch(fs, n)?;
     let got = content_hash(&doc)?;
-    if got != want {
-        return Err(format!("{path}: hash is {got}, manifest.toml says {want}"));
-    }
     if doc.get("parent").is_some() {
         let parent = whole(&doc, &path, "parent")?;
         if parent >= n {
@@ -295,6 +365,7 @@ pub fn open(fs: &dyn Fs) -> Result<Bundle, String> {
         }
         let hash = hash_of(r, &path, &["hash"])?;
         let craft = verify_craft(fs, &dir, hash, &spine.hash)?;
+        let receipts = craft_receipts(fs, &dir, hash, &spine.hash);
         let cpath = format!("{dir}/craft.toml");
         if text(&craft, &cpath, &["name"])? != name {
             return Err(format!("{cpath}: is not the craft {name}"));
@@ -310,6 +381,7 @@ pub fn open(fs: &dyn Fs) -> Result<Bundle, String> {
             domains: strings(router.and_then(|r| r.get("domains"))),
             keywords: strings(router.and_then(|r| r.get("keywords"))),
             exclusive_group: router.and_then(|r| r.get("exclusive_group")).and_then(|g| g.str()).unwrap_or("").into(),
+            receipts,
             dir,
             doc: craft,
         });
@@ -335,8 +407,16 @@ pub fn open(fs: &dyn Fs) -> Result<Bundle, String> {
             if !safe(p) {
                 return Err(format!("{path}: receipt {p} is not a path inside the bundle"));
             }
-            verify_receipt(fs, p, hash_of(r, &path, &["hash"])?, &spine.hash, &crafts)?;
+            let want = hash_of(r, &path, &["hash"])?;
+            let mut subjects: Vec<&str> = crafts.iter().map(|c| c.hash.as_str()).collect();
+            subjects.push(&spine.hash);
+            let got = read_receipt(fs, p, &spine.hash, &subjects);
+            got.verified?;
+            if got.hash != want {
+                return Err(format!("{p}: receipt hash is {}, the epoch says {want}", got.hash));
+            }
         }
     }
-    Ok(Bundle { name: text(&m, "manifest.toml", &["bundle"])?.into(), epoch: n, epoch_hash: got, spine, crafts, handbooks, doc })
+    let previous_epoch = m.get("previous_epoch").and_then(|v| v.int()).filter(|n| *n >= 0).map(|n| n as u64);
+    Ok(Bundle { name: text(&m, "manifest.toml", &["bundle"])?.into(), epoch: n, epoch_hash: got, previous_epoch, spine, crafts, handbooks, doc })
 }
