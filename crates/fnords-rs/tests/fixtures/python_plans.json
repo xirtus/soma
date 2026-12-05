@@ -1,6 +1,6 @@
 {
  "packages/mlx-recover/recipes/compare-qwen3-0.6b.yaml": {
-  "recipe_digest": "da0064eb1dcedd13",
+  "recipe_digest": "caa10594eeb6212d",
   "plans": [
    [
     "teacher_dump",
@@ -185,6 +185,102 @@
     null,
     "gate_base",
     "70e323427a38200b"
+   ],
+   [
+    "plan_45e",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "b7ca63219285c776"
+   ],
+   [
+    "p45e",
+    "base",
+    null,
+    null,
+    null,
+    "f19b803a03b27bbb"
+   ],
+   [
+    "p45e_dwq",
+    "p45e",
+    "teacher_dump",
+    null,
+    null,
+    "21cbb93f9a31b4bf"
+   ],
+   [
+    "gate_p45e_dwq",
+    "p45e_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "719790a0a3070916"
+   ],
+   [
+    "plan_40e",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "e396fe46fcc2129f"
+   ],
+   [
+    "p40e",
+    "base",
+    null,
+    null,
+    null,
+    "834c425ac40eb190"
+   ],
+   [
+    "p40e_dwq",
+    "p40e",
+    "teacher_dump",
+    null,
+    null,
+    "1c089b472897438c"
+   ],
+   [
+    "gate_p40e_dwq",
+    "p40e_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "330420a810bbd098"
+   ],
+   [
+    "p40e_lora",
+    "p40e_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "77f411872a9f0d11"
+   ],
+   [
+    "gate_p40e_lora",
+    "p40e_dwq",
+    "teacher_dump",
+    "p40e_lora",
+    "gate_base",
+    "1fe73667fc03ff26"
+   ],
+   [
+    "u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "cca76ed9ab902c76"
+   ],
+   [
+    "gate_u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    "u4_lora",
+    "gate_base",
+    "634f2107bd5bcf9c"
    ]
   ]
  },
