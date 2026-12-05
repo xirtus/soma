@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.1/receipt.schema.json",
+  "title": "receipt.json (soma.receipt/0.1): a gate decision comparing a candidate with its baseline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "subject",
+    "base",
+    "suite",
+    "attestation",
+    "results",
+    "gate",
+    "issued_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.receipt/0.1"
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "craft",
+            "epoch",
+            "base"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "BLAKE3-256 digest, lowercase hex"
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "model_id",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "description": "The exact frozen base model. A craft is never mounted on a base with a different hash.",
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "description": "Human-readable id, e.g. a Hugging Face repo id"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Tree hash of the weight directory exactly as loaded (after quantization)"
+        },
+        "quantization": {
+          "type": "string",
+          "description": "e.g. 'mlx-4bit', 'mlx-mixed-2-4', 'none'"
+        },
+        "revision": {
+          "type": "string",
+          "description": "Upstream revision/commit, informational"
+        }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "hash",
+        "visibility"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Hash of the exact task set and verifier code that ran"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "hidden"
+          ],
+          "description": "hidden = held-out tasks only the verifier has seen"
+        },
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rotation": {
+          "type": "string",
+          "description": "Rotation id of a hidden split, e.g. '2026-W49'"
+        }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "required": [
+        "level",
+        "verifier_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "self",
+            "hub",
+            "third_party"
+          ],
+          "description": "self = the author's own claim. Only hub and third_party count as verification."
+        },
+        "verifier_id": {
+          "type": "string"
+        },
+        "sandbox": {
+          "type": "object",
+          "required": [
+            "kind",
+            "network"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "'none', 'sandbox-exec', 'container', 'vm', ..."
+            },
+            "network": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "required": [
+        "primary_metric",
+        "baseline",
+        "candidate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "primary_metric": {
+          "type": "string"
+        },
+        "baseline": {
+          "type": "object",
+          "description": "Same suite, same base, without the subject",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "candidate": {
+          "type": "object",
+          "description": "Flat map: metric name -> number, higher is better",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "baseline_report": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Content hash of the baseline eval report"
+        },
+        "candidate_report": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Content hash of the candidate eval report"
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": [
+        "passed",
+        "policy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "policy": {
+          "type": "object",
+          "required": [
+            "min_delta",
+            "max_regression"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "min_delta": {
+              "type": "number",
+              "description": "Required gain on primary_metric"
+            },
+            "max_regression": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Largest tolerated drop on any other shared metric"
+            }
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reproduce": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "eval_repo": {
+          "type": "string"
+        },
+        "eval_commit": {
+          "type": "string"
+        }
+      }
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)"
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash (CONTRACT.md, Hashing and signing)",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

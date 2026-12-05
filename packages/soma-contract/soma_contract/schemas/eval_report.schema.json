@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.1/eval_report.schema.json",
+  "title": "eval report (soma.eval_report/0.1): one suite run against one model endpoint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "suite",
+    "target",
+    "environment",
+    "metrics",
+    "started_at",
+    "finished_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.eval_report/0.1"
+    },
+    "suite": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "hash",
+        "visibility"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Hash of the exact task set and verifier code that ran"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "hidden"
+          ],
+          "description": "hidden = held-out tasks only the verifier has seen"
+        },
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rotation": {
+          "type": "string",
+          "description": "Rotation id of a hidden split, e.g. '2026-W49'"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Model name as reported by the endpoint"
+        },
+        "base_hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Filled in by the harness that served the model"
+        },
+        "crafts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "description": "Hashes of mounted crafts; filled in by the harness. Empty or absent = bare base."
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "temperature": {
+              "type": "number"
+            },
+            "seed": {
+              "type": "integer"
+            },
+            "max_tokens": {
+              "type": "integer"
+            },
+            "samples": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "runner",
+        "sandbox"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runner": {
+          "type": "string",
+          "description": "Runner name and version"
+        },
+        "prompt_format": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        },
+        "hardware": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "object",
+          "description": "Toolchain versions, e.g. rustc, cargo, qemu",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "sandbox": {
+          "type": "object",
+          "required": [
+            "kind",
+            "network"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "'none', 'sandbox-exec', 'container', 'vm', ..."
+            },
+            "network": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Flat map, higher is better. Nested breakdowns use '/' in the name, e.g. 'pass_rate/compile'.",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "description": "Per-task outcomes. Omit when publishing a hidden-split report.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "score"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "1 = pass, 0 = fail"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)"
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash (CONTRACT.md, Hashing and signing)",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}
