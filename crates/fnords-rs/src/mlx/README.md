@@ -11,6 +11,7 @@ Rust ports of the Fnords `teacher_dump` and `recover_dwq` stages on [mlx-rs] 0.3
 | `teacher.rs` | top-k teacher dump + reader, same files and `index.json` as Python / `mlx_lm.dwq --target-dir` |
 | `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init and Adam, unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
 | `measure.rs` | `backend::Measure` for `validate_gate` (ppl, KL, top-1, bits/weight on the test split, else valid); with or without a LoRA adapter |
+| `generate.rs` | the distillery's local teacher: chat template (minijinja), KV-cached generation, `mlx_lm` sampling (`argmax`, or seeded `categorical`); identical text to `mlx_lm.generate` on the tiny model (`scripts/distillery_teacher_parity.sh`) |
 | `dwq.rs` | `dwq_quantize` port (KL over teacher top-k, mlx Adam with bias correction), `evaluate` (ppl, KL, top-1) |
 
 Parity (tiny random Qwen3, CPU): `scripts/dwq_parity.sh`. Same fingerprint and top-k ids,

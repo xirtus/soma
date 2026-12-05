@@ -365,3 +365,71 @@ impl Model {
         Ok(())
     }
 }
+
+/// Attention keys and values of the tokens seen so far, one pair per layer
+/// (`[B, kv_heads, T, head_dim]`), so generation runs each new token once.
+#[derive(Default)]
+pub struct KvCache {
+    layers: Vec<(Array, Array)>,
+    /// Tokens seen so far.
+    pub len: i32,
+}
+
+impl Model {
+    fn attention_cached(&self, l: usize, x: &Array, cache: &mut KvCache) -> Result<Array> {
+        let (c, o) = (&self.cfg, Overrides::new());
+        let p = format!("model.layers.{l}.self_attn");
+        let (b, t) = (x.shape()[0], x.shape()[1]);
+        let heads = |y: Array, n: i32, norm: &str| -> Result<Array> {
+            let y = y.reshape(&[b, t, n, c.head_dim])?;
+            let y = if c.qk_norm { self.norm(&o, &format!("{p}.{norm}"), &y)? } else { y };
+            let y = y.transpose_axes(&[0, 2, 1, 3])?;
+            Ok(match &c.rope_freqs {
+                Some(fr) => fast::rope(&y, c.head_dim, false, None, 1.0, cache.len, Some(fr))?,
+                None => fast::rope(&y, c.head_dim, false, c.rope_theta, 1.0, cache.len, None)?,
+            })
+        };
+        let q = heads(self.linear(&o, &format!("{p}.q_proj"), x)?, c.heads, "q_norm")?;
+        let mut k = heads(self.linear(&o, &format!("{p}.k_proj"), x)?, c.kv_heads, "k_norm")?;
+        let mut v = self.linear(&o, &format!("{p}.v_proj"), x)?.reshape(&[b, t, c.kv_heads, c.head_dim])?.transpose_axes(&[0, 2, 1, 3])?;
+        if let Some((pk, pv)) = cache.layers.get(l) {
+            k = ops::concatenate(&[pk, &k], 2)?;
+            v = ops::concatenate(&[pv, &v], 2)?;
+        }
+        let scale = (c.head_dim as f32).powf(-0.5);
+        // New tokens may not see each other's future: a first call masks causally, later calls feed one token.
+        let y = if t > 1 {
+            if cache.len > 0 {
+                bail!("forward_cached takes one token at a time once the cache holds tokens");
+            }
+            fast::scaled_dot_product_attention(q, &k, &v, scale, ScaledDotProductAttentionMask::Causal, None)?
+        } else {
+            fast::scaled_dot_product_attention(q, &k, &v, scale, None::<ScaledDotProductAttentionMask>, None)?
+        };
+        if l < cache.layers.len() {
+            cache.layers[l] = (k, v);
+        } else {
+            cache.layers.push((k, v));
+        }
+        let y = y.transpose_axes(&[0, 2, 1, 3])?.reshape(&[b, t, c.heads * c.head_dim])?;
+        self.linear(&o, &format!("{p}.o_proj"), &y)
+    }
+
+    /// [`Model::forward`] for the tokens after those already in `cache`: logits `[B, T_new, V]`.
+    /// Start with the whole prompt and an empty cache, then feed one token per call.
+    pub fn forward_cached(&self, ids: &Array, cache: &mut KvCache) -> Result<Array> {
+        let o = Overrides::new();
+        let mut h = self.embed(&o, ids)?;
+        for l in 0..self.cfg.layers {
+            let p = format!("model.layers.{l}");
+            let a = self.attention_cached(l, &self.norm(&o, &format!("{p}.input_layernorm"), &h)?, cache)?;
+            h = h.add(a)?;
+            let m = self.mlp(&o, &format!("{p}.mlp"), &self.norm(&o, &format!("{p}.post_attention_layernorm"), &h)?)?;
+            h = h.add(m)?;
+        }
+        cache.len += ids.shape()[1];
+        let h = self.norm(&o, "model.norm", &h)?;
+        let head = if self.cfg.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" };
+        self.linear(&o, head, &h)
+    }
+}

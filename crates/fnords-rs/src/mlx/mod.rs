@@ -4,6 +4,7 @@
 
 pub mod data;
 pub mod dwq;
+pub mod generate;
 pub mod lora;
 pub mod measure;
 pub mod model;
