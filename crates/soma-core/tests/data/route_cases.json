@@ -1,0 +1,253 @@
+{
+ "_note": "Shared routing cases: the Python CraftRouter wrote `want`; soma-core's route must agree (tests/route.rs and packages/soma-harness/tests/test_parity.py).",
+ "crafts": [
+  {
+   "name": "rust-nostd",
+   "mount": "on_demand",
+   "keywords": [
+    "no_std",
+    "panic_handler",
+    "alloc"
+   ],
+   "domains": [
+    "rust"
+   ],
+   "group": "lang",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+   "name": "rust-async",
+   "mount": "on_demand",
+   "keywords": [
+    "tokio",
+    "async",
+    "await",
+    "future"
+   ],
+   "domains": [
+    "rust"
+   ],
+   "group": "lang",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000002"
+  },
+  {
+   "name": "python-typing",
+   "mount": "on_demand",
+   "keywords": [
+    "mypy",
+    "typing",
+    "protocol"
+   ],
+   "domains": [
+    "python"
+   ],
+   "group": "lang",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000003"
+  },
+  {
+   "name": "sexos-kernel",
+   "mount": "on_demand",
+   "keywords": [
+    "sexos",
+    "syscall",
+    "scheduler",
+    "x86_64"
+   ],
+   "domains": [
+    "kernel",
+    "osdev"
+   ],
+   "group": "",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000004"
+  },
+  {
+   "name": "house-style",
+   "mount": "always",
+   "keywords": [],
+   "domains": [],
+   "group": "",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000005"
+  },
+  {
+   "name": "metal-kernels",
+   "mount": "on_demand",
+   "keywords": [
+    "metal",
+    "simdgroup",
+    "threadgroup"
+   ],
+   "domains": [
+    "gpu"
+   ],
+   "group": "",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000006"
+  },
+  {
+   "name": "sql",
+   "mount": "on_demand",
+   "keywords": [
+    "select",
+    "join",
+    "postgres"
+   ],
+   "domains": [
+    "db"
+   ],
+   "group": "",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000007"
+  },
+  {
+   "name": "c-plus",
+   "mount": "on_demand",
+   "keywords": [
+    "c++",
+    "std::vector",
+    "#include"
+   ],
+   "domains": [
+    "cpp"
+   ],
+   "group": "lang",
+   "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000008"
+  }
+ ],
+ "cases": [
+  {
+   "prompt": "Write a no_std allocator for my Rust kernel",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "rust-nostd",
+    "sexos-kernel"
+   ]
+  },
+  {
+   "prompt": "How do I await a tokio future in rust?",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "rust-async"
+   ]
+  },
+  {
+   "prompt": "hello there",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style"
+   ]
+  },
+  {
+   "prompt": "Fix this SexOS syscall: the scheduler deadlocks on x86_64",
+   "domains": [
+    "kernel"
+   ],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "sexos-kernel"
+   ]
+  },
+  {
+   "prompt": "A Metal threadgroup reduction with simdgroup ops",
+   "domains": [
+    "gpu"
+   ],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "metal-kernels"
+   ]
+  },
+  {
+   "prompt": "select * from t join u on postgres",
+   "domains": [
+    "db"
+   ],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "sql"
+   ]
+  },
+  {
+   "prompt": "rust no_std on sexos with metal and postgres select",
+   "domains": [
+    "gpu",
+    "db"
+   ],
+   "max_on_demand": 2,
+   "want": [
+    "house-style",
+    "sql",
+    "metal-kernels"
+   ]
+  },
+  {
+   "prompt": "#include <vector> and std::vector in C++",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "c-plus"
+   ]
+  },
+  {
+   "prompt": "NO_STD in RUST, Panic_Handler",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "rust-nostd"
+   ]
+  },
+  {
+   "prompt": "allocation of memory",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "rust-nostd"
+   ]
+  },
+  {
+   "prompt": "python typing.Protocol with mypy",
+   "domains": [
+    "Python"
+   ],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "python-typing"
+   ]
+  },
+  {
+   "prompt": "tokio and no_std together in rust",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "rust-async"
+   ]
+  },
+  {
+   "prompt": "Asynchronous stuff",
+   "domains": [],
+   "max_on_demand": 4,
+   "want": [
+    "house-style",
+    "rust-async"
+   ]
+  },
+  {
+   "prompt": "kernel osdev",
+   "domains": [],
+   "max_on_demand": 0,
+   "want": [
+    "house-style"
+   ]
+  }
+ ]
+}
