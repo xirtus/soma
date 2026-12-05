@@ -50,7 +50,7 @@ SNAP=$(ls -d "$HOME"/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/*
 "$PY" "$S/macq/hf_qwen3_to_gguf.py" "$SNAP" "$WORK/qwen3-0.6b-bf16.gguf"
 
 # Fnords output: newest smoke-qwen3-0.6b workdir on this Mac.
-WD=$(find "$ROOT" "$HOME/Projects/soma" -maxdepth 6 -type f -path '*smoke-qwen3-0.6b/state.json' -print0 2>/dev/null \
+WD=$(find "$ROOT" "$HOME/Projects/soma" -maxdepth 8 -type f -path '*smoke-qwen3-0.6b/state.json' -print0 2>/dev/null \
      | xargs -0 ls -t 2>/dev/null | head -1 | xargs -I{} dirname {})
 [ -n "$WD" ] || { echo "no smoke-qwen3-0.6b workdir found"; exit 1; }
 echo "fnords workdir: $WD" | tee "$MACQ_OUT/fnords-source.txt"
