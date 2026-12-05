@@ -71,6 +71,12 @@ def test_small_teacher_habits_are_tolerated():
     assert [(e.key, e.level) for e in entries] == [("gctl_offset", "verified")]
 
 
+def test_quotes_survive_dropped_backticks_and_trailing_ellipsis():
+    src = "Merging produces a new craft with `provenance.method = \"merge\"` and parents listed."
+    e = hb.Entry("provenance.method", "merge", "source", 'new craft with provenance.method = "merge"...')
+    assert hb.check_source_match(e, src)
+
+
 def test_source_paths_with_dotdot_are_read(tmp_path, monkeypatch):
     from mlx_recover.distillery.cli import _source_files
 

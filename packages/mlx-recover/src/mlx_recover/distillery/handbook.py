@@ -55,7 +55,12 @@ class Entry:
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip().lower()
+    """Case, whitespace and markdown emphasis marks do not count as differences."""
+    return re.sub(r"\s+", " ", re.sub(r"[`*]", "", s)).strip().lower()
+
+
+def _norm_quote(s: str) -> str:
+    return _norm(s).rstrip(". …").strip()
 
 
 def parse_json(text: str):
@@ -101,9 +106,11 @@ def parse_value(text: str):
 def check_source_match(entry: Entry, source_text: str) -> bool:
     """The quote must be in the source verbatim (whitespace and case aside) and must contain the value.
 
-    This is what stops a teacher from citing a real file for a number it made up.
+    This is what stops a teacher from citing a real file for a number it made up. It proves where
+    the value came from, not that the key describes it: a careless teacher can still attach a real
+    quote to a misleading key. Use `--check-entry` where a wrong label would matter.
     """
-    quote, value = _norm(entry.quote), _norm(str(entry.value))
+    quote, value = _norm_quote(entry.quote), _norm(str(entry.value))
     ok = bool(quote) and quote in _norm(source_text) and value in quote
     entry.add_check("source_match", ok, "" if ok else "quote not found in source, or value not in quote")
     return ok

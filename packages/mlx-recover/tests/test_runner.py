@@ -93,3 +93,11 @@ def test_gate_check_thresholds():
     # A threshold on a metric that was not measured is a failure, never a silent pass.
     assert check(ValidateGate(stage="validate_gate", max_kl=0.1), {"ppl": 3.0}, None)
     assert check(ValidateGate(stage="validate_gate"), {"ppl": 3.0, "eval_cmd_exit": 1}, None)
+
+
+def test_ppl_ratio_is_reported_whenever_a_baseline_is_given():
+    from mlx_recover.recipe import ValidateGate
+
+    m = {"ppl": 12.0}
+    assert check(ValidateGate(stage="validate_gate", baseline="b"), m, {"ppl": 10.0}) == []
+    assert m["ppl_ratio"] == 1.2

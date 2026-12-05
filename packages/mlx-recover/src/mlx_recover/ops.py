@@ -10,7 +10,18 @@ import mlx.nn as nn
 from mlx.utils import tree_flatten
 from mlx_lm.tuner.losses import kl_div_loss
 from mlx_lm.tuner.trainer import iterate_batches
-from mlx_lm.utils import compute_bits_per_weight, load, save  # noqa: F401  (re-exported)
+from mlx_lm.utils import compute_bits_per_weight, hf_repo_to_path, load
+from mlx_lm.utils import save as _save
+
+
+def save(dst, src, model, tokenizer, config):
+    """mlx_lm save, with a Hub repo id resolved to its cached snapshot first.
+
+    Given a repo id, mlx_lm fetches the repo's README for the model card, which fails offline.
+    """
+    if not Path(src).exists():
+        src = hf_repo_to_path(src)
+    _save(dst, src, model, tokenizer, config)
 
 
 def load_model(path: str, adapter_path: str | None = None):
