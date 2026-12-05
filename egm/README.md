@@ -33,7 +33,10 @@ PC-ALM and capping factor weight norms lifts local learning from 66% to 93.6%
 at 64-128 bytes, level with round-1 backprop and about 4 points behind
 backprop given the same cap. **Round 3 update:** on nested structs a tree EGM
 generalises to unseen nesting depth far better than a bidirectional GRU (85%
-vs 42%) and ties it elsewhere. See "Round 2" and "Round 3" below.
+vs 42%) and ties it elsewhere. **Round 4 update:** a forward-only EGM run
+backwards by energy settling recovers hidden field types that pass the layout
+verifier 96-100% of the time, against 28-96% for a GRU trained directly on
+that inverse task. See Rounds 2-4 below.
 
 ## What is in the box
 
@@ -44,6 +47,7 @@ egm/baselines.py      GRU, transformer, MLP, and the EGM graph trained by backpr
 egm/nested.py         nested-struct layout rules and sampler (round 3)
 egm/tree.py           tree EGM and BiGRU baseline for nested structs (round 3)
 nested_bench.py       nested-struct benchmark (round 3)
+inverse_bench.py      two-way inference by settling (round 4)
 egm_struct_bench.py   the benchmark (--rule ep|alm|sweep, --wcap)
 rule_delta_bench.py   new-rule adaptation: cloned factors vs low-rank deltas
 report.py             results/*.json -> the tables below
@@ -277,6 +281,49 @@ recipe is: one forward sweep to answer, a verifier to check, one backward
 sweep to update only the factors that took part. Round 2 showed a routed new
 rule lands in about 30 such updates (about 2,000 verified examples) with old
 rules bit-identical. Settling is only needed where the graph has loops.
+
+## Round 4: running the model backwards by settling (2026-12-05)
+
+`inverse_bench.py`. Hide k field types of a `#[repr(C)]` struct, show only the
+observed layout (padding before each field, tail padding, alignment), and ask
+for types that explain it. Several answers can be right, so the score is the
+share of structs where the answer **reproduces the observed layout exactly
+under the real rules** (a verifier check, not agreement with one label).
+
+- **EGM + settling:** the chain EGM trained only on the forward task (types to
+  layout; sweep learning, spectral cap). Clamp the observed outputs and settle
+  the hidden types by coordinate descent on the energy, 3 random restarts. It
+  never sees an inverse example.
+- **GRU + settling:** the same search driven by a forward-trained causal GRU.
+- **BiGRU (inverse-trained):** a bidirectional GRU trained directly on the
+  inverse task with 1-3 hidden fields, answering in one shot.
+
+Mean over 3 seeds, 1000 structs each, all models trained on 16-32B only:
+
+| method | 16-32B, k=1 | 16-32B, k=2 | 16-32B, k=3 | 64-128B, k=1 | 64-128B, k=2 | 64-128B, k=3 |
+|---|---|---|---|---|---|---|
+| EGM + settling | 100.0 | 98.0 | 95.9 | 98.7 | 97.9 | 96.7 |
+| GRU + settling | 99.7 | 98.2 | 97.1 | 93.6 | 91.4 | 88.6 |
+| BiGRU (inverse-trained) | 96.0 | 82.9 | 66.3 | 63.0 | 43.5 | 28.5 |
+| random | 19.1 | 5.5 | 2.2 | 16.1 | 3.8 | 1.1 |
+
+- **Settling a forward model beats training a model for the inverse task**,
+  by a wide margin and increasingly so with more unknowns and larger structs
+  (96.7% vs 28.5% at 64-128B with three hidden fields). The one-shot model
+  predicts each hidden field separately and cannot make them jointly
+  consistent; the search can.
+- **The search is not EGM-specific.** A forward GRU under the same search is
+  equal on training-size structs and 5-10 points behind at 64-128B, which is
+  the EGM's better size generalisation showing through, not a different
+  inference idea.
+- **This is settling over discrete unknowns** (8 candidates per hidden field,
+  one forward sweep each), not continuous relaxation on a loopy graph. It
+  costs up to about 100 forward sweeps per struct against one for the BiGRU.
+  Unions and genuinely cyclic graphs are still untested.
+- **Why it matters for the bigger design:** one forward model, trained once,
+  answers questions it was never trained on when a verifier-style energy is
+  clamped on its outputs. That is the "world model + constraint settling"
+  role proposed for EGM inside Soma, shown here at toy scale.
 
 ## What this does and does not show
 
