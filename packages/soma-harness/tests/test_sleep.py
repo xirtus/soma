@@ -42,7 +42,7 @@ def home(tmp_path):
                   "ready_timeout_s": 30},
         "train": {"command": f"{py} {HERE / 'stubs/fake_trainer.py'} --model {{base}} --data {{data}} --adapter-path {{out}} "
                              "--iters {iters} {resume}", "min_iters": 5},
-        "practice": {"per_failure": 2, "max_tasks": 8, "attempts": 1},
+        "practice": {"per_failure": 3, "max_tasks": 12, "attempts": 1},
         "gate": {"families": {"struct-layout": 6}, "min_delta": 0.1, "jobs": 2},
     }
     (b.root / "sleep.toml").write_text(tomli_w.dumps(cfg))
@@ -64,7 +64,11 @@ def test_a_night_that_learns_is_promoted_and_a_wasted_night_is_discarded(home, c
     rep = sl.run()
     assert rep["outcome"] == "promoted", rep
     assert rep["mined"]["failures"] == {"struct-layout": len(failed)}
-    assert rep["dataset"]["sources"].get("reference", 0) >= 3 and rep["dataset"]["replay_rows"] == 0
+    # Practice seeds differ per night, so only the total is fixed: the stub solves packed structs itself ("self")
+    # and gets the reference for the rest.
+    src = rep["dataset"]["sources"]
+    assert src.get("reference", 0) >= 1 and src.get("reference", 0) + src.get("self", 0) == 12
+    assert rep["dataset"]["replay_rows"] == 0
     g = rep["gate"]
     assert g["candidate"]["pass_rate"] == 1.0 and g["baseline"]["pass_rate"] < 1.0
     assert g["by_category"]["candidate"]["struct-layout"] == {"passed": 6, "total": 6}

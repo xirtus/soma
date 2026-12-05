@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A stand-in trainer for the sleep tests: it "learns" alignment padding only if the data shows it.
 
-The adapter gets skill "padding" when the training set holds at least three correct answers for structs that
-are not packed, and skill "none" otherwise (a wasted night that the gate must reject).
+The adapter gets skill "padding" when the training set holds a correct answer for a struct that is
+not packed, and skill "none" otherwise (a wasted night that the gate must reject).
 """
 import argparse
 import json
@@ -20,7 +20,7 @@ assert (Path(a.data) / "valid.jsonl").read_text().strip()
 shown = sum(1 for r in rows if "NOT packed" in r["messages"][-2]["content"] and "pub const SIZE" in r["messages"][-1]["content"])
 out = Path(a.adapter_path)
 out.mkdir(parents=True, exist_ok=True)
-(out / "adapters.safetensors").write_text(json.dumps({"skill": "padding" if shown >= 3 else "none", "rows": len(rows)}))
+(out / "adapters.safetensors").write_text(json.dumps({"skill": "padding" if shown >= 1 else "none", "rows": len(rows)}))
 (out / "adapter_config.json").write_text(json.dumps({"fine_tune_type": "lora", "num_layers": 8,
                                                      "lora_parameters": {"rank": 8, "scale": 20.0, "dropout": 0.0}}))
 print(f"trained on {len(rows)} rows for {a.iters} iters")

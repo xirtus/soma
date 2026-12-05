@@ -68,6 +68,25 @@ new data) or stopped on request; 3 means the candidate was discarded.
 The cycle starts and stops the model server itself, one model at a time: practice, then training with no server
 up, then the baseline, then the candidate. On a 16 GB machine with a 3B 4-bit base, close other large apps first.
 
+`--base-path` must be a real directory: a Hugging Face cache snapshot is made of symlinks, which the tree hash
+refuses. Hard-link or copy the snapshot's files into a plain folder and point `soma init`, the server and the
+trainer at that.
+
+### First real run
+
+16 GB M5 MacBook, `mlx-community/Llama-3.2-3B-Instruct-4bit`, mlx-lm 0.32.2, default `sleep.toml` except
+`max_tasks = 48`. Gate: 24 held-out tasks (12 struct-layout, 12 frame), one run at temperature 0.
+
+| | Day tasks passed | Training rows | Gate: all | frame | struct-layout | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bare base | 0/20 | | 0/24 | 0/12 | 0/12 | epoch 0 |
+| Night 1 | | 48 reference | 10/24 | 10/12 | 0/12 | promoted, epoch 1 |
+| Day 2, night 2 | 10/20 | 38 reference, 10 wins, 2 self, 48 replayed | 14/24 | 11/12 | 3/12 | promoted, epoch 2 |
+
+Read it for what it is. The model solved none of night 1's practice tasks, so that craft learned one generator
+family's solution shape from 24 worked examples: real on unseen seeds, but not yet learning from its own work.
+One task is 4.2 points, and each number is a single run. A night took 13 to 21 minutes on a busy machine.
+
 What it does not do yet: practice for failures that have no generator (they are counted in the report and
 otherwise ignored), more than one nightly craft, and mounting through Zebra (the eval runner cannot send a
 per-request craft id, so the server must be started with the adapter).

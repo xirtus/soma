@@ -180,7 +180,7 @@ def _work(b: Bundle, a) -> int:
             models = srv.router()
         runner = TaskRunner(Soma(b, models), sl.ev, max_tokens=int(sl.cfg.practice["max_tokens"]),
                             sandbox=sl.cfg.practice["sandbox"], session=f"work-{now()}")
-        res = runner.work(tasks, progress=lambda r: print(f"{'PASS' if r.passed else 'FAIL'} {r.task_id} {r.failure or ''}"))
+        res = runner.work(tasks, progress=lambda r: print(f"{'PASS' if r.passed else 'FAIL'} {r.task_id} {r.failure or ''}", flush=True))
     print(f"{sum(r.passed for r in res)}/{len(res)} passed; outcomes are in the experience log")
     return 0
 
