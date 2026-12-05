@@ -36,11 +36,14 @@ jobs:
         run: python -c "import mlx.core as mx; print('mlx', mx.__version__, mx.default_device()); assert mx.metal.is_available() and mx.default_device() == mx.Device(mx.gpu)"
       - uses: actions/cache@v4
         with:
+          # ~/.mlx/lib is where mlx-sys installs mlx.metallib: a cached target without it
+          # builds fine and then fails at run time ("Failed to load the default metallib").
           path: |
             ~/.cargo/registry
             ~/.cargo/git
+            ~/.mlx/lib
             target
-          key: fnords-mlx-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+          key: fnords-mlx2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
       - name: Tests (--features mlx)
         run: cargo test -p fnords-rs --features mlx --release
       - name: Python vs Rust parity on Metal
