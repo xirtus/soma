@@ -101,8 +101,10 @@ embeddings at 8), measured against the float model on 3,916 held-out tokens:
 | after selective LoRA (unfused, 11 MB) | 5.25 | 1.15 | 0.318 | 0.754 |
 
 Weights went from 1.50 GB to 380 MB. The emitted `.craft` passes `soma-contract verify-craft`.
-About 4.5 minutes including the download; peak memory 12.7 GB, which is more than a model this
-size should need and is not yet explained.
+About 4.5 minutes including the download. The 12.7 GB "peak" of both early runs was the
+whole-process footprint (max RSS was only 2.6 GB): MLX's buffer cache was then uncapped and grows
+toward the GPU working-set limit whatever the model size, which is why a 0.6B and a 3B model
+showed the same figure. See "Memory" below.
 
 The calibration set for both runs was 277 chunks of this repo's own files, so these are working
 demonstrations, not benchmarks. LoRA helped with scale 2 and learning rate 2e-5, and hurt with
@@ -123,6 +125,29 @@ teacher dump made on a bigger machine can be copied in and the rest run locally.
 The bit rules, learning rates and gate thresholds in every recipe are first guesses, not
 tuned values. Known limits: `reap_prune` supports Qwen3-MoE and Granite-MoE blocks
 and removes the same number of experts per layer; quantization is affine mode only; `crafts are unsigned.
+
+## Memory
+
+Built to run on a 16 GB machine. What keeps the footprint down:
+
+- **Buffer cache cap**: MLX keeps freed buffers for reuse; capped at 1 GB (`FNORDS_CACHE_GB`), and
+  cleared between stages.
+- **Chunked logits**: with a 150k vocabulary, 4 x 256 tokens of float32 logits are 0.6 GB per copy.
+  Logits are made 256 tokens at a time (`FNORDS_LOGIT_CHUNK`, 0 = off) in gates, teacher dumps and
+  training; in training the output head is checkpointed per chunk, so the backward pass recomputes
+  one chunk instead of keeping all of them.
+- **Checkpointed blocks**: training stages (DWQ, LoRA, plan_bits) recompute each transformer block in
+  the backward pass instead of storing its activations (`FNORDS_GRAD_CHECKPOINT=0` turns it off;
+  about a third slower, same results).
+- **Layerwise teacher dump**: for a teacher that does not fit, `teacher_dump` keeps one block resident
+  at a time and passes every batch's hidden state through scratch files
+  (`FNORDS_LAYERWISE=1|0|auto`; auto when the weights exceed `FNORDS_LAYERWISE_GB`, default 4).
+  Writes the same files as the whole-model dump.
+
+These knobs change memory and speed, never the recipe digest. `state.json` records per stage the
+MLX peak (`peak_memory_gb`, live arrays only) and the process maximum RSS; on macOS also the
+current and lifetime-maximum process footprint (`footprint_gb`, `max_footprint_gb`), which is
+what Activity Monitor and `/usr/bin/time -l` show.
 
 ## License
 
