@@ -31,7 +31,9 @@ So the falsifiable test did not falsify the architecture idea, but round 1 gave
 no evidence that EP is worth its cost. **Round 2 update:** swapping EP for
 PC-ALM and capping factor weight norms lifts local learning from 66% to 93.6%
 at 64-128 bytes, level with round-1 backprop and about 4 points behind
-backprop given the same cap. See "Round 2" below.
+backprop given the same cap. **Round 3 update:** on nested structs a tree EGM
+generalises to unseen nesting depth far better than a bidirectional GRU (85%
+vs 42%) and ties it elsewhere. See "Round 2" and "Round 3" below.
 
 ## What is in the box
 
@@ -39,6 +41,9 @@ backprop given the same cap. See "Round 2" below.
 egm/structs.py        layout rules (repr(C), packed, packed(2)), sampler, scoring
 egm/model.py          the EGM: typed factor graph, energy, settling, EP (numpy)
 egm/baselines.py      GRU, transformer, MLP, and the EGM graph trained by backprop (PyTorch)
+egm/nested.py         nested-struct layout rules and sampler (round 3)
+egm/tree.py           tree EGM and BiGRU baseline for nested structs (round 3)
+nested_bench.py       nested-struct benchmark (round 3)
 egm_struct_bench.py   the benchmark (--rule ep|alm|sweep, --wcap)
 rule_delta_bench.py   new-rule adaptation: cloned factors vs low-rank deltas
 report.py             results/*.json -> the tables below
@@ -227,6 +232,51 @@ pass. The next experiment is the non-chain one: nested structs and unions and
 two-way inference (clamp offsets and size, infer a missing field type), with
 noise-and-denoise training for the backprop ablation so energy settling gets
 its best shot against the GRU.
+
+## Round 3: off the chain, nested structs (2026-12-05)
+
+The useful part of "inference is an RNN forward pass" is more general than a
+chain: on any graph without loops, one sweep in dependency order answers and
+one sweep back learns, each step local to a factor. Round 3 tests that on a
+tree. Structs may now contain structs (`egm/nested.py`, checked against
+`ctypes`), so the padding before a nested struct depends on what is inside it.
+
+In the tree EGM (`egm/tree.py`) every struct is a chain; a nested struct's END
+factor emits a summary over m learned "soft field types", and the parent's
+NEST factor acts as that mixture of field factors. A leaf field is the
+one-hot special case, so nesting to any depth reuses the same weights.
+Baseline: a 2-layer bidirectional GRU over the bracketed token sequence
+(bidirectional because the padding before `{` depends on tokens after it).
+Trained on 16-48 byte structs with nesting depth at most 1. Whole-struct exact
+match (every nested struct's paddings, tail and alignment), 3 seeds,
+`python nested_bench.py --m 32 --steps 6000`:
+
+| model | params | 16-48B depth<=1 (train dist) | 64-128B depth<=1 | 64-128B depth=2 (unseen) | first 99% in distribution |
+|---|---|---|---|---|---|
+| Tree EGM (sweep), 3000 steps, m=16 | 114,140 | 93.8 [91.8-94.9] | 69.2 [62.8-72.5] | 54.5 [49.8-58.1] | not reached |
+| BiGRU (backprop), 3000 steps, m=16 | 127,764 | 96.8 [96.2-97.4] | 77.5 [72.4-80.7] | 39.3 [38.3-40.9] | not reached |
+| Tree EGM (sweep), 6000 steps, m=32 | 190,060 | 98.8 [98.4-99.1] | 92.2 [89.6-95.2] | 85.0 [78.1-90.3] | 4667 steps, 200s |
+| BiGRU (backprop), 6000 steps, m=32 | 127,764 | 99.1 [98.6-99.6] | 91.4 [90.5-93.0] | 42.3 [38.7-49.4] | 5000 steps, 159s |
+
+- **Unseen nesting depth is the first clear win for the graph over a strong
+  recurrent baseline:** 85% vs 42% on structs nested inside nested structs,
+  after training only on depth 1.
+- **Size generalisation at seen depth is a tie**, and so is learning speed in
+  steps; the tree EGM costs about 30% more wall clock per step here.
+- **Tuning caveat:** the first configuration (m=16, 3000 steps) had the EGM
+  behind in distribution and at seen depth; m=32 and 6000 steps were chosen
+  after seeing that. The BiGRU got the same extra steps but no tuning.
+- **What was not done:** learning here is autograd, i.e. the port-order sweep
+  (backprop-equivalent on a loop-free graph). EP and PC-ALM are not ported to
+  the tree. Unions, two-way inference (clamp offsets, infer a field type) and
+  anything with real loops are still untested, so energy settling has still
+  not been exercised.
+
+**What this means for a fast RSI loop.** On loop-free structure the cheap
+recipe is: one forward sweep to answer, a verifier to check, one backward
+sweep to update only the factors that took part. Round 2 showed a routed new
+rule lands in about 30 such updates (about 2,000 verified examples) with old
+rules bit-identical. Settling is only needed where the graph has loops.
 
 ## What this does and does not show
 
