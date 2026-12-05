@@ -32,12 +32,13 @@ fn write_model(dir: &Path, fill: u8) {
 }
 
 const SERVER: &str = r#"
-import http.server, sys
+import http.server, socketserver, sys
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.end_headers(); self.wfile.write(b'{"data": []}')
     def log_message(self, *a): pass
-http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+# TCPServer, not HTTPServer: HTTPServer calls getfqdn() on bind, which can stall for 30 s on macOS.
+socketserver.TCPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 "#;
 
 /// Writes an eval report; the pass rate depends on whether an adapter is served (argv[2]).
