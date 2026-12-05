@@ -97,3 +97,22 @@ def test_cli_round_trip(tmp_path, capsys):
     assert main(["rollback", "-C", str(root)]) == 1
     out = capsys.readouterr()
     assert "epoch    0" in out.out and "nothing to roll back" in out.err
+
+
+def test_cli_promote_with_saved_baseline(bundle, craft, tmp_path, capsys):
+    import sys
+
+    from conftest import report
+
+    script = tmp_path / "suite.py"
+    script.write_text(f"import json, sys\njson.dump({report(0.7)!r}, open(sys.argv[2], 'w'))\n")
+    base = tmp_path / "baseline.json"
+    b = report(0.5)
+    b["target"]["base_hash"] = bundle.active()["spine"]["hash"]
+    base.write_text(json.dumps(b))
+    tmpl = f"{sys.executable} {script} {{endpoint}} {{out}}"
+    assert main(["promote", str(craft), "-C", str(bundle.root), "--verifier", tmpl, "--candidate", "http://c/v1"]) == 2
+    assert main(["promote", str(craft), "-C", str(bundle.root), "--verifier", tmpl, "--candidate", "http://c/v1",
+                 "--baseline-report", str(base)]) == 0
+    assert "promoted: now at epoch 1" in capsys.readouterr().out
+    assert (bundle.root / "staging" / "reports" / "rust-nostd@0.1.0.baseline.json").is_file()

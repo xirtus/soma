@@ -31,6 +31,28 @@ roles = ["chat", "code"]
 adapter_param = "adapters"   # only if your server can take a LoRA path per request; otherwise omit
 ```
 
+## Running on a small machine plus cloud
+
+The harness never loads weights itself, so it runs anywhere. What needs memory is the model server you point it at.
+
+- **Pick a small base as the spine.** Crafts are pinned to one base hash and only mount on a local server that holds that base, so choose a model that fits your RAM at 4-bit with room to spare. The bundle and every craft carry over unchanged to a bigger machine only if the base stays the same; a new base means new crafts.
+- **Use cloud endpoints for heavy roles.** Any OpenAI-compatible API works. Give it its own role (for example `plan` or `teacher`) and keep the key in an environment variable. Crafts are never sent to an endpoint without `adapter_param`.
+- **Gate with one server at a time.** Serve the bare base, run a promotion once, and keep the baseline report it saves under `staging/reports/`. Later promotions reuse it with `--baseline-report`, so only the candidate server needs to be up. A baseline is valid for one base hash and one suite hash.
+
+```toml
+[[models]]
+name = "local-small"
+base_url = "http://127.0.0.1:8080/v1"
+roles = ["chat", "code"]
+
+[[models]]
+name = "cloud"
+base_url = "https://api.example.com/v1"
+model = "some-large-model"
+roles = ["plan", "teacher"]
+api_key_env = "CLOUD_API_KEY"
+```
+
 ## Limits in v0.1
 
 - You start the model servers. For a gate you need two endpoints: the bare base, and the base with the candidate craft loaded.
