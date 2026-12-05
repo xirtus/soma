@@ -1,0 +1,342 @@
+// SPDX-License-Identifier: Apache-2.0
+//! A bundle's live state, verified: the manifest's epoch and its hash, the link
+//! to the parent epoch, every craft (its hash, its base, exactly its declared
+//! files and no unsafe ones), every handbook, and the receipts the epoch lists.
+
+use crate::blake3;
+use crate::value::{parse_json, Value};
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+
+/// The version of the contract this reader speaks.
+pub const CONTRACT_VERSION: &str = "0.1";
+
+/// Where a bundle's files come from. Paths use `/` and are relative to the
+/// bundle's root.
+pub trait Fs {
+    /// A file's bytes.
+    fn read(&self, path: &str) -> Result<Vec<u8>, String>;
+    /// Every regular file under `dir`, at any depth, as paths relative to
+    /// `dir`; a missing folder and a symbolic link are errors.
+    fn files(&self, dir: &str) -> Result<Vec<String>, String>;
+    /// A file's size and BLAKE3 digest. Hosts with large files hash in pieces.
+    fn digest(&self, path: &str) -> Result<(u64, [u8; 32]), String> {
+        let b = self.read(path)?;
+        Ok((b.len() as u64, blake3::hash(&b)))
+    }
+}
+
+/// `blake3:` and 64 hex digits.
+pub fn hash_string(digest: &[u8; 32]) -> String {
+    let mut s = String::from("blake3:");
+    for b in digest {
+        s.push_str(&format!("{b:02x}"));
+    }
+    s
+}
+
+pub fn hash_bytes(bytes: &[u8]) -> String {
+    hash_string(&blake3::hash(bytes))
+}
+
+fn is_hash(s: &str) -> bool {
+    s.strip_prefix("blake3:").is_some_and(|h| h.len() == 64 && h.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')))
+}
+
+/// The content hash of a document: its canonical JSON without the top-level
+/// `signature`.
+pub fn content_hash(doc: &Value) -> Result<String, String> {
+    let Value::Obj(o) = doc else { return Err("a document is a table".into()) };
+    let unsigned = Value::Obj(o.iter().filter(|(k, _)| k != "signature").cloned().collect());
+    Ok(hash_bytes(unsigned.canonical()?.as_bytes()))
+}
+
+/// Reads a `.toml` or `.json` document and checks it is of `kind` at the
+/// version this reader speaks.
+pub fn load(fs: &dyn Fs, path: &str, kind: &str) -> Result<Value, String> {
+    let bytes = fs.read(path)?;
+    let text = core::str::from_utf8(&bytes).map_err(|_| format!("{path}: not UTF-8"))?;
+    let doc = if path.ends_with(".toml") { crate::toml::parse(text) } else { parse_json(text) }.map_err(|e| format!("{path}: {e}"))?;
+    let want = format!("soma.{kind}/{CONTRACT_VERSION}");
+    match doc.get("schema").and_then(|s| s.str()) {
+        Some(s) if s == want => Ok(doc),
+        Some(s) => Err(format!("{path}: schema is {s}, this reader wants {want}")),
+        None => Err(format!("{path}: no schema field")),
+    }
+}
+
+fn text<'v>(doc: &'v Value, path: &str, keys: &[&str]) -> Result<&'v str, String> {
+    let mut v = doc;
+    for k in keys {
+        v = v.get(k).ok_or_else(|| format!("{path}: {} is missing", keys.join(".")))?;
+    }
+    v.str().ok_or_else(|| format!("{path}: {} is not a string", keys.join(".")))
+}
+
+fn hash_of<'v>(doc: &'v Value, path: &str, keys: &[&str]) -> Result<&'v str, String> {
+    let h = text(doc, path, keys)?;
+    if is_hash(h) { Ok(h) } else { Err(format!("{path}: {} is not a blake3 hash", keys.join("."))) }
+}
+
+fn whole(doc: &Value, path: &str, key: &str) -> Result<u64, String> {
+    doc.get(key).and_then(|v| v.int()).filter(|n| *n >= 0).map(|n| n as u64).ok_or_else(|| format!("{path}: {key} is missing or not a whole number"))
+}
+
+/// A path inside the bundle taken from a document: relative, with no `..`.
+fn safe(path: &str) -> bool {
+    !path.is_empty() && !path.starts_with('/') && !path.contains("..") && !path.contains('\\') && path.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'/' | b'-' | b'@'))
+}
+
+fn strings(v: Option<&Value>) -> Vec<String> {
+    v.and_then(|v| v.arr()).map(|a| a.iter().filter_map(|s| s.str()).map(String::from).collect()).unwrap_or_default()
+}
+
+const UNSAFE: [&str; 12] = [".pkl", ".pickle", ".pt", ".pth", ".bin", ".ckpt", ".py", ".pyc", ".so", ".dylib", ".sh", ".joblib"];
+
+fn hidden(path: &str) -> bool {
+    path.split('/').any(|part| part.starts_with('.'))
+}
+
+/// `{path, size, hash}` for every file under `dir`, dotfiles left out, sorted
+/// by path bytes; `exclude` names top-level entries to leave out.
+fn entries(fs: &dyn Fs, dir: &str, exclude: &[&str]) -> Result<Vec<(String, u64, String)>, String> {
+    let mut paths: Vec<String> = fs.files(dir)?.into_iter().filter(|p| !hidden(p) && !exclude.contains(&p.split('/').next().unwrap_or(""))).collect();
+    paths.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+    paths.into_iter().map(|p| fs.digest(&format!("{dir}/{p}")).map(|(size, d)| (p, size, hash_string(&d)))).collect()
+}
+
+/// The tree hash of a folder (base models, handbooks).
+pub fn tree_hash(fs: &dyn Fs, dir: &str) -> Result<String, String> {
+    let list = entries(fs, dir, &[])?;
+    if list.is_empty() {
+        return Err(format!("{dir}: no files"));
+    }
+    let doc = Value::Arr(list.into_iter().map(|(p, size, h)| Value::Obj(alloc::vec![("path".into(), Value::Str(p)), ("size".into(), Value::Int(size as i64)), ("hash".into(), Value::Str(h))])).collect());
+    Ok(hash_bytes(doc.canonical()?.as_bytes()))
+}
+
+/// The base model a bundle's crafts are pinned to.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Spine {
+    pub model_id: String,
+    pub hash: String,
+    pub quantization: String,
+}
+
+/// A verified craft of the live epoch.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Craft {
+    pub name: String,
+    pub version: String,
+    pub kind: String,
+    /// Its identity: the content hash of craft.toml.
+    pub hash: String,
+    /// Its folder, relative to the bundle's root.
+    pub dir: String,
+    /// How the epoch mounts it (`always`, `on_demand`, ...).
+    pub mount: String,
+    /// Its payload files of role `weights`, relative to `dir`.
+    pub weights: Vec<String>,
+    pub domains: Vec<String>,
+    pub keywords: Vec<String>,
+    pub exclusive_group: String,
+    /// The whole craft.toml.
+    pub doc: Value,
+}
+
+/// A bundle's live epoch, every part of it checked.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Bundle {
+    pub name: String,
+    pub epoch: u64,
+    pub epoch_hash: String,
+    pub spine: Spine,
+    pub crafts: Vec<Craft>,
+    /// Name and folder of each handbook.
+    pub handbooks: Vec<(String, String)>,
+    /// The whole epoch document.
+    pub doc: Value,
+}
+
+fn epoch_path(n: u64) -> String {
+    format!("epochs/epoch_{n:04}.toml")
+}
+
+fn epoch(fs: &dyn Fs, n: u64) -> Result<Value, String> {
+    let path = epoch_path(n);
+    let doc = load(fs, &path, "epoch")?;
+    if whole(&doc, &path, "epoch")? != n {
+        return Err(format!("{path}: claims to be another epoch"));
+    }
+    Ok(doc)
+}
+
+/// Checks a craft folder is exactly what its craft.toml says: its hash is
+/// `expect`, it was built for `base`, every declared file is there with its
+/// size and hash, nothing else is, and no file is of a kind that can carry code.
+pub fn verify_craft(fs: &dyn Fs, dir: &str, expect: &str, base: &str) -> Result<Value, String> {
+    let path = format!("{dir}/craft.toml");
+    let doc = load(fs, &path, "craft")?;
+    let got = content_hash(&doc)?;
+    if got != expect {
+        return Err(format!("{dir}: craft hash is {got}, the epoch says {expect}"));
+    }
+    let built_for = hash_of(&doc, &path, &["base", "hash"])?;
+    if built_for != base {
+        return Err(format!("{dir}: built for base {built_for}, not {base}"));
+    }
+    let mut declared: Vec<(&str, u64, &str)> = Vec::new();
+    for f in doc.get("files").and_then(|f| f.arr()).ok_or_else(|| format!("{path}: files is missing"))? {
+        let p = text(f, &path, &["path"])?;
+        if !safe(p) {
+            return Err(format!("{dir}: {p}: not a path inside the craft"));
+        }
+        let lower = p.to_ascii_lowercase();
+        if UNSAFE.iter().any(|s| lower.ends_with(s)) {
+            return Err(format!("{dir}: {p}: executable or pickle-capable formats are not allowed in a craft"));
+        }
+        if declared.iter().any(|d| d.0 == p) {
+            return Err(format!("{dir}: {p}: listed twice"));
+        }
+        declared.push((p, whole(f, &path, "size")?, hash_of(f, &path, &["hash"])?));
+    }
+    let actual = entries(fs, dir, &["craft.toml", "receipts"])?;
+    for (p, size, hash) in &declared {
+        match actual.iter().find(|a| a.0 == *p) {
+            None => return Err(format!("{dir}: {p}: missing")),
+            Some(a) if a.1 != *size || a.2 != *hash => return Err(format!("{dir}: {p}: content does not match craft.toml")),
+            Some(_) => {}
+        }
+    }
+    if let Some(extra) = actual.iter().find(|a| !declared.iter().any(|d| d.0 == a.0)) {
+        return Err(format!("{dir}: {}: not declared in craft.toml", extra.0));
+    }
+    Ok(doc)
+}
+
+/// The v0.1 gate rule on a receipt's own numbers.
+fn gate_holds(results: &Value, policy: &Value) -> bool {
+    let (Some(base), Some(cand)) = (results.get("baseline").and_then(|v| v.obj()), results.get("candidate")) else { return false };
+    let (Some(primary), Some(min_delta), Some(max_reg)) = (results.get("primary_metric").and_then(|v| v.str()), policy.get("min_delta").and_then(|v| v.num()), policy.get("max_regression").and_then(|v| v.num())) else { return false };
+    let eps = 1e-12;
+    let num = |v: Option<&Value>| v.and_then(|v| v.num());
+    let (Some(b), Some(c)) = (num(base.iter().find(|(k, _)| k == primary).map(|(_, v)| v)), num(cand.get(primary))) else { return false };
+    if c - b + eps < min_delta {
+        return false;
+    }
+    base.iter().filter(|(k, _)| k != primary).all(|(k, b)| matches!((b.num(), num(cand.get(k))), (Some(b), Some(c)) if b - c <= max_reg + eps))
+}
+
+/// Checks a receipt file the epoch lists: its content hash, that it is about a
+/// craft of this epoch (or the base) on this epoch's base, and that a gate it
+/// says passed does pass on its own numbers.
+fn verify_receipt(fs: &dyn Fs, path: &str, expect: &str, spine: &str, crafts: &[Craft]) -> Result<(), String> {
+    let doc = load(fs, path, "receipt")?;
+    let got = content_hash(&doc)?;
+    if got != expect {
+        return Err(format!("{path}: receipt hash is {got}, the epoch says {expect}"));
+    }
+    if hash_of(&doc, path, &["base", "hash"])? != spine {
+        return Err(format!("{path}: measured on another base"));
+    }
+    let subject = hash_of(&doc, path, &["subject", "hash"])?;
+    if subject != spine && !crafts.iter().any(|c| c.hash == subject) {
+        return Err(format!("{path}: is about something this epoch does not hold"));
+    }
+    let passed = doc.get("gate").and_then(|g| g.get("passed")).and_then(|p| p.bool()).ok_or_else(|| format!("{path}: gate.passed is missing"))?;
+    let holds = match (doc.get("results"), doc.get("gate").and_then(|g| g.get("policy"))) {
+        (Some(r), Some(p)) => gate_holds(r, p),
+        _ => false,
+    };
+    if passed && !holds {
+        return Err(format!("{path}: says the gate passed, but its own numbers do not satisfy its policy"));
+    }
+    Ok(())
+}
+
+/// Opens the bundle at the root of `fs` and verifies its live epoch.
+pub fn open(fs: &dyn Fs) -> Result<Bundle, String> {
+    let m = load(fs, "manifest.toml", "manifest")?;
+    let n = whole(&m, "manifest.toml", "active_epoch")?;
+    let want = hash_of(&m, "manifest.toml", &["active_epoch_hash"])?;
+    let path = epoch_path(n);
+    let doc = epoch(fs, n)?;
+    let got = content_hash(&doc)?;
+    if got != want {
+        return Err(format!("{path}: hash is {got}, manifest.toml says {want}"));
+    }
+    if doc.get("parent").is_some() {
+        let parent = whole(&doc, &path, "parent")?;
+        if parent >= n {
+            return Err(format!("{path}: parent is not an earlier epoch"));
+        }
+        if content_hash(&epoch(fs, parent)?)? != hash_of(&doc, &path, &["parent_hash"])? {
+            return Err(format!("{path}: parent hash does not match epoch {parent}"));
+        }
+    }
+    let spine = Spine {
+        model_id: text(&doc, &path, &["spine", "model_id"])?.into(),
+        hash: hash_of(&doc, &path, &["spine", "hash"])?.into(),
+        quantization: doc.get("spine").and_then(|s| s.get("quantization")).and_then(|q| q.str()).unwrap_or("").into(),
+    };
+    let mut crafts: Vec<Craft> = Vec::new();
+    for r in doc.get("crafts").and_then(|c| c.arr()).unwrap_or(&[]) {
+        let name = text(r, &path, &["name"])?;
+        let dir = match r.get("path").and_then(|p| p.str()) {
+            Some(p) => p.to_string(),
+            None => format!("crafts/{name}.craft"),
+        };
+        if !safe(&dir) {
+            return Err(format!("{path}: craft {name}: {dir} is not a path inside the bundle"));
+        }
+        if crafts.iter().any(|c| c.name == name) {
+            return Err(format!("{path}: craft {name} is listed twice"));
+        }
+        let hash = hash_of(r, &path, &["hash"])?;
+        let craft = verify_craft(fs, &dir, hash, &spine.hash)?;
+        let cpath = format!("{dir}/craft.toml");
+        if text(&craft, &cpath, &["name"])? != name {
+            return Err(format!("{cpath}: is not the craft {name}"));
+        }
+        let router = craft.get("router");
+        crafts.push(Craft {
+            name: name.into(),
+            version: text(&craft, &cpath, &["version"])?.into(),
+            kind: text(&craft, &cpath, &["kind"])?.into(),
+            hash: hash.into(),
+            mount: r.get("mount").and_then(|m| m.str()).unwrap_or("").into(),
+            weights: craft.get("files").and_then(|f| f.arr()).unwrap_or(&[]).iter().filter(|f| f.get("role").and_then(|r| r.str()) == Some("weights")).filter_map(|f| f.get("path").and_then(|p| p.str())).map(String::from).collect(),
+            domains: strings(router.and_then(|r| r.get("domains"))),
+            keywords: strings(router.and_then(|r| r.get("keywords"))),
+            exclusive_group: router.and_then(|r| r.get("exclusive_group")).and_then(|g| g.str()).unwrap_or("").into(),
+            dir,
+            doc: craft,
+        });
+    }
+    let mut handbooks = Vec::new();
+    for r in doc.get("handbooks").and_then(|c| c.arr()).unwrap_or(&[]) {
+        let name = text(r, &path, &["name"])?;
+        let dir = match r.get("path").and_then(|p| p.str()) {
+            Some(p) => p.to_string(),
+            None => format!("handbooks/{name}.handbook"),
+        };
+        if !safe(&dir) {
+            return Err(format!("{path}: handbook {name}: {dir} is not a path inside the bundle"));
+        }
+        if tree_hash(fs, &dir)? != hash_of(r, &path, &["hash"])? {
+            return Err(format!("{dir}: does not match the hash in {path}"));
+        }
+        handbooks.push((name.to_string(), dir));
+    }
+    for r in doc.get("receipts").and_then(|c| c.arr()).unwrap_or(&[]) {
+        // A receipt the epoch names without a path is kept elsewhere (a hub).
+        if let Some(p) = r.get("path").and_then(|p| p.str()) {
+            if !safe(p) {
+                return Err(format!("{path}: receipt {p} is not a path inside the bundle"));
+            }
+            verify_receipt(fs, p, hash_of(r, &path, &["hash"])?, &spine.hash, &crafts)?;
+        }
+    }
+    Ok(Bundle { name: text(&m, "manifest.toml", &["bundle"])?.into(), epoch: n, epoch_hash: got, spine, crafts, handbooks, doc })
+}
