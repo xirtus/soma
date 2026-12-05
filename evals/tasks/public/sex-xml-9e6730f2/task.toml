@@ -1,0 +1,32 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-xml-9e6730f2"
+kind = "bugfix"
+title = "XML reader panics on a stray attribute character before multi-byte text"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "html::tests::paragraphs_headings_lists",
+  "html::tests::soup_to_text",
+  "soma_hidden_tests::empty_attribute_key_before_multibyte_text",
+  "soma_hidden_tests::encodings",
+  "soma_hidden_tests::forgiving",
+  "soma_hidden_tests::prefixed_attrs_and_escape",
+  "soma_hidden_tests::tree_entities_and_cdata",
+]
+
+[verify.append]
+"src/lib.rs" = "append/src__lib.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "9e6730f251c9f8a8ecdca6c8619c8eca1fb5edcb"
+parent = "a60569f4132b9333b65e2f4ae5c7d16ca425a867"
+crate = "crates/sex-xml"
+license = "GPL-3.0-only"
+fails_before = "test_failed"
