@@ -1,0 +1,180 @@
+"""Stage runner: resolves which model each stage reads, resumes finished work, writes state.json.
+
+Pure Python. Stage implementations (which import MLX) are looked up lazily.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Optional
+
+from .recipe import Recipe, _digest
+
+MODEL_STAGES = {"quantize_mixed", "reap_prune", "recover_dwq"}
+
+
+class GateFailed(RuntimeError):
+    pass
+
+
+@dataclass
+class Plan:
+    """One resolved stage: what it reads and the digest that decides whether it can be skipped."""
+
+    stage: object
+    model: str  # "base" or a stage id
+    teacher: Optional[str] = None
+    adapter: Optional[str] = None
+    baseline: Optional[str] = None
+    digest: str = ""
+
+    @property
+    def id(self) -> str:
+        return self.stage.id
+
+
+def plan(recipe: Recipe) -> list[Plan]:
+    plans: list[Plan] = []
+    digests = {"base": _digest([recipe.base, recipe.seed, recipe.data.model_dump(mode="json")])}
+    kinds: dict[str, str] = {}
+    model_of: dict[str, str] = {}  # stage id -> model it ran against
+    cur_model, cur_teacher, cur_adapter = "base", None, None
+
+    for s in recipe.stages:
+        model = s.input or cur_model
+        if model != "base" and kinds[model] not in MODEL_STAGES:
+            raise ValueError(f"stage {s.id!r}: input {model!r} does not produce a model")
+        p = Plan(stage=s, model=model)
+        if hasattr(s, "teacher"):
+            p.teacher = s.teacher or cur_teacher
+            if p.teacher is None and s.stage != "validate_gate":
+                raise ValueError(f"stage {s.id!r} needs a teacher_dump stage before it")
+            if p.teacher and kinds[p.teacher] != "teacher_dump":
+                raise ValueError(f"stage {s.id!r}: teacher {p.teacher!r} is not a teacher_dump")
+        if s.stage == "validate_gate":
+            if s.adapter == "auto":
+                p.adapter = cur_adapter if cur_adapter and model_of[cur_adapter] == model else None
+            elif s.adapter != "none":
+                if model_of[s.adapter] != model:
+                    raise ValueError(
+                        f"stage {s.id!r}: adapter {s.adapter!r} was trained on "
+                        f"{model_of[s.adapter]!r}, not {model!r}"
+                    )
+                p.adapter = s.adapter
+            p.baseline = s.baseline
+        if s.stage == "package":
+            p.adapter = cur_adapter if cur_adapter and model_of[cur_adapter] == model else None
+
+        deps = [digests[d] for d in (p.model, p.teacher, p.adapter, p.baseline) if d]
+        if s.stage == "package":  # a bundle depends on every gate before it
+            deps += [digests[q.id] for q in plans if q.stage.stage == "validate_gate"]
+        p.digest = _digest([s.model_dump(mode="json"), deps])
+        digests[s.id], kinds[s.id], model_of[s.id] = p.digest, s.stage, model
+        plans.append(p)
+
+        if s.stage in MODEL_STAGES:
+            cur_model, cur_adapter = s.id, None
+        elif s.stage == "teacher_dump":
+            cur_teacher = s.id
+        elif s.stage == "recover_lora":
+            cur_adapter = s.id
+    return plans
+
+
+@dataclass
+class Context:
+    recipe: Recipe
+    workdir: Path
+    plans: list[Plan]
+    state: dict = field(default_factory=dict)
+    log: Callable[[str], None] = print
+    _data: object = None
+
+    def model_path(self, ref: str) -> str:
+        if ref == "base":
+            return self.recipe.base
+        return str(self.workdir / "stages" / ref / "model")
+
+    def stage_dir(self, ref: str) -> Path:
+        d = self.workdir / "stages" / ref
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def result(self, ref: str) -> dict:
+        return self.state["stages"][ref]["result"]
+
+    def data(self, tokenizer):
+        """Tokenized (train, valid) calibration split, cached for the run."""
+        if self._data is None:
+            from .data import load_calibration
+
+            self._data = load_calibration(self.recipe.data, tokenizer, self.recipe.seed)
+        return self._data
+
+
+def _load_state(workdir: Path) -> dict:
+    f = workdir / "state.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    return {"stages": {}}
+
+
+def _save_state(ctx: Context) -> None:
+    ctx.workdir.mkdir(parents=True, exist_ok=True)
+    tmp = ctx.workdir / "state.json.tmp"
+    tmp.write_text(json.dumps(ctx.state, indent=2))
+    tmp.replace(ctx.workdir / "state.json")
+
+
+def _get_impl(kind: str) -> Callable:
+    return importlib.import_module(f"mlx_recover.stages.{kind}").run
+
+
+def run(
+    recipe: Recipe,
+    workdir: Optional[str | Path] = None,
+    force: bool = False,
+    until: Optional[str] = None,
+    impls: Optional[dict[str, Callable]] = None,
+    log: Callable[[str], None] = print,
+) -> Context:
+    """Run the recipe. Finished stages whose digest is unchanged are skipped.
+
+    ``impls`` overrides stage implementations by stage type (used by tests).
+    """
+    workdir = Path(workdir or recipe.workdir or f"runs/{recipe.name}")
+    plans = plan(recipe)
+    if until and until not in {p.id for p in plans}:
+        raise ValueError(f"--until {until!r} is not a stage id")
+    ctx = Context(recipe=recipe, workdir=workdir, plans=plans, state=_load_state(workdir), log=log)
+    ctx.state.update(recipe=recipe.name, recipe_digest=recipe.digest())
+
+    for p in plans:
+        prev = ctx.state["stages"].get(p.id)
+        if not force and prev and prev["digest"] == p.digest and prev["status"] == "done":
+            log(f"[skip] {p.id} (unchanged)")
+        else:
+            log(f"[run ] {p.id} ({p.stage.stage}) on model={p.model}")
+            impl = (impls or {}).get(p.stage.stage) or _get_impl(p.stage.stage)
+            entry = {"stage": p.stage.stage, "digest": p.digest, "model": p.model, "status": "running"}
+            ctx.state["stages"][p.id] = entry
+            tic = time.time()
+            try:
+                entry["result"] = impl(ctx, p) or {}
+                entry["status"] = "done"
+            except GateFailed as e:
+                entry.update(status="gate_failed", error=str(e))
+                raise
+            except BaseException as e:
+                entry.update(status="error", error=repr(e))
+                raise
+            finally:
+                entry["seconds"] = round(time.time() - tic, 2)
+                _save_state(ctx)
+        if until == p.id:
+            break
+    return ctx

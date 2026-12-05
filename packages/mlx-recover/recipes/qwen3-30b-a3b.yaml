@@ -1,0 +1,69 @@
+# Qwen3-30B-A3B: mixed 3/4/8-bit quantization, then DWQ and selective LoRA recovery.
+# NEEDS THE M5: ~60 GB teacher in bf16, hours of wall time. Never run in CI.
+# Thresholds are first guesses. Run once with the gates on `warn`, read state.json, then tighten.
+#
+#   fnords plan recipes/qwen3-30b-a3b.yaml
+#   fnords run  recipes/qwen3-30b-a3b.yaml
+name: qwen3-30b-a3b-mixed
+base: Qwen/Qwen3-30B-A3B
+workdir: runs/qwen3-30b-a3b-mixed
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture   # needs `pip install "mlx-recover[hf]"`; or `path: calib.jsonl`
+  num_samples: 1024
+  num_valid: 32
+  max_seq_length: 1025
+  batch_size: 4
+
+stages:
+  - stage: teacher_dump            # float teacher -> top-1024 logits on disk, then it is unloaded
+    top_k: 1024
+
+  - stage: validate_gate
+    id: gate_base                  # baseline perplexity of the untouched model
+
+  - stage: quantize_mixed
+    default_bits: 4
+    group_size: 64
+    rules:                         # first match wins
+      - {match: "*embed_tokens", bits: 8}
+      - {match: "lm_head", bits: 8}
+      - {match: "*.mlp.gate", bits: 8}          # the routers: tiny, and errors here misroute tokens
+      - {match: "*.switch_mlp.*", bits: 3}      # the experts: ~90% of the weights
+      # everything else (attention) falls through to 4 bits
+
+  - stage: validate_gate
+    id: gate_quant
+    baseline: gate_base
+    on_fail: warn
+
+  - stage: recover_dwq
+    learning_rate: 1.0e-6
+    grad_checkpoint: true
+
+  - stage: validate_gate
+    id: gate_dwq
+    baseline: gate_base
+    on_fail: warn
+
+  - stage: recover_lora            # adapters on the 3-bit expert layers only; never fused
+    max_bits: 3
+    rank: 16
+    scale: 10.0
+    epochs: 1
+    learning_rate: 1.0e-4
+
+  - stage: validate_gate
+    id: gate_final
+    baseline: gate_base
+    max_ppl_ratio: 1.10
+    min_top1_agreement: 0.85
+    # Plug in the shared eval suite here once it lands (exit 0 = pass):
+    # eval_cmd: ["python", "-m", "evals.run", "--model", "{model}", "--adapter", "{adapter}"]
+
+  - stage: package
+    name: qwen3-30b-a3b-recover
+    version: 0.1.0
+    license: Apache-2.0            # Qwen3-30B-A3B is Apache-2.0
+    domains: [general]
