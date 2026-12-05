@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """soma-contract validate <file>... | hash <file-or-dir> | craft-files <dir> | verify-craft <dir>"""
 from __future__ import annotations
 

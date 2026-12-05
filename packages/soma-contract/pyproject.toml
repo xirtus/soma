@@ -1,11 +1,13 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "soma-contract"
 version = "0.1.0"
 description = "Schemas, hashing and signing rules shared by Soma, Fnords, the eval suite and EGM"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["blake3>=0.4", "jsonschema>=4.18"]
 

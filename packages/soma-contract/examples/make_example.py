@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Regenerates examples/demo.soma. Run: python examples/make_example.py"""
 import json
 import shutil
