@@ -1,0 +1,223 @@
+#[cfg(test)]
+mod soma_hidden_tests {
+    use super::*;
+
+    fn frame(cs: &[(u8, i32, i32)], button: bool) -> Frame {
+        let mut f = Frame { button, ..Default::default() };
+        for (i, &(id, x, y)) in cs.iter().enumerate() { f.contacts[i] = Contact { id, x, y, down: true }; }
+        f.count = cs.len();
+        f
+    }
+    fn run(r: &mut Recognizer, frames: &[(u64, Frame)]) -> Vec<Event> {
+        let mut out = Vec::new();
+        for (t, f) in frames { r.feed(f, *t, |e| out.push(e)); }
+        out
+    }
+    fn rec() -> Recognizer { Recognizer::new(Config::for_extent(3000)) }
+
+    #[test]
+    fn one_finger_moves_the_pointer() {
+        let mut r = Recognizer::new(Config { accel_units: 0, ..Config::for_extent(3000) });
+        let ev = run(&mut r, &[(0, frame(&[(1, 1000, 1000)], false)), (10, frame(&[(1, 1100, 1050)], false)), (20, frame(&[(1, 1200, 1100)], false)), (300, frame(&[], false))]);
+        let (sx, sy) = ev.iter().fold((0, 0), |a, e| if let Event::Move(x, y) = e { (a.0 + x, a.1 + y) } else { a });
+        // 200 units at 2800 px per 3000 units: about 187 px, half that down.
+        assert!((184..=188).contains(&sx) && (91..=94).contains(&sy), "{} {}", sx, sy);
+        assert!(!ev.iter().any(|e| matches!(e, Event::Button(..))), "a drag is not a tap: {:?}", ev);
+    }
+
+    #[test]
+    fn taps_click_by_finger_count() {
+        let mut r = rec();
+        let ev = run(&mut r, &[(0, frame(&[(1, 1000, 1000)], false)), (60, frame(&[(1, 1003, 1001)], false)), (100, frame(&[], false))]);
+        assert_eq!(ev.iter().filter(|e| matches!(e, Event::Button(..))).collect::<Vec<_>>(), vec![&Event::Button(1, true), &Event::Button(1, false)]);
+        let ev = run(&mut r, &[(1000, frame(&[(1, 1000, 1000), (2, 1400, 1000)], false)), (1080, frame(&[], false))]);
+        assert_eq!(ev, vec![Event::Button(2, true), Event::Button(2, false)]);
+        let ev = run(&mut r, &[(2000, frame(&[(1, 900, 1000), (2, 1300, 1000), (3, 1700, 1000)], false)), (2050, frame(&[], false))]);
+        assert_eq!(ev, vec![Event::Button(3, true), Event::Button(3, false)]);
+        // Held too long: no tap.
+        let ev = run(&mut r, &[(3000, frame(&[(1, 1000, 1000)], false)), (3600, frame(&[], false))]);
+        assert!(ev.is_empty());
+    }
+
+    #[test]
+    fn clickpad_press_is_left_or_right() {
+        let mut r = rec();
+        let ev = run(&mut r, &[(0, frame(&[(1, 1000, 1800)], true)), (300, frame(&[(1, 1000, 1800)], false)), (320, frame(&[], false))]);
+        assert_eq!(ev, vec![Event::Button(1, true), Event::Button(1, false)]);
+        let ev = run(&mut r, &[(1000, frame(&[(1, 1000, 1800), (2, 1400, 1800)], true)), (1300, frame(&[(1, 1000, 1800), (2, 1400, 1800)], false)), (1320, frame(&[], false))]);
+        assert_eq!(ev, vec![Event::Button(2, true), Event::Button(2, false)]);
+    }
+
+    #[test]
+    fn two_fingers_scroll_with_the_content() {
+        let mut r = rec();
+        let mut frames = vec![];
+        for k in 0..10 { frames.push((k * 10, frame(&[(1, 1000, 500 + k as i32 * 40), (2, 1400, 500 + k as i32 * 40)], false))); }
+        frames.push((200, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        let steps: i32 = ev.iter().map(|e| if let Event::Scroll(s) = e { *s as i32 } else { 0 }).sum();
+        // 360 units down at 75 units per step: 4 steps up.
+        assert_eq!(steps, 4, "{:?}", ev);
+        assert!(!ev.iter().any(|e| matches!(e, Event::Move(..) | Event::Button(..))));
+    }
+
+    #[test]
+    fn tatami_tuning_changes_speed_scroll_tap_and_gestures() {
+        let base = Config::for_extent(3000);
+        assert_eq!(Config::tuned(3000, Tuning::DEFAULT).pointer_q8, base.pointer_q8);
+        assert_eq!(Config::tuned(3000, Tuning::DEFAULT).accel_units, base.accel_units);
+        let fast = Config::tuned(3000, Tuning { speed: 20, scroll: 20, accel: 0, ..Tuning::DEFAULT });
+        assert_eq!(fast.pointer_q8, base.pointer_q8 * 2);
+        assert_eq!(fast.scroll_step, base.scroll_step / 2);
+        assert_eq!(fast.accel_units, 0);
+        // Traditional scrolling: the same two-finger drag down scrolls the other way.
+        let mut r = Recognizer::new(Config::tuned(3000, Tuning { natural_scroll: false, ..Tuning::DEFAULT }));
+        let mut frames = vec![];
+        for k in 0..10 { frames.push((k * 10, frame(&[(1, 1000, 500 + k as i32 * 40), (2, 1400, 500 + k as i32 * 40)], false))); }
+        frames.push((200, frame(&[], false)));
+        let steps: i32 = run(&mut r, &frames).iter().map(|e| if let Event::Scroll(s) = e { *s as i32 } else { 0 }).sum();
+        assert_eq!(steps, -4);
+        // Tap to click off: a tap does nothing; a press of the clickpad still clicks.
+        let mut r = Recognizer::new(Config::tuned(3000, Tuning { tap: false, ..Tuning::DEFAULT }));
+        assert!(run(&mut r, &[(0, frame(&[(1, 1000, 1000)], false)), (50, frame(&[], false))]).is_empty());
+        let ev = run(&mut r, &[(1000, frame(&[(1, 1000, 1800)], true)), (1300, frame(&[(1, 1000, 1800)], false)), (1320, frame(&[], false))]);
+        assert_eq!(ev, vec![Event::Button(1, true), Event::Button(1, false)]);
+        // Gestures off: three fingers swiping and two pinching do nothing.
+        let mut r = Recognizer::new(Config::tuned(3000, Tuning { gestures: false, ..Tuning::DEFAULT }));
+        let mut frames = vec![];
+        for k in 0..12 { let x = 2000 - k * 100; frames.push((k as u64 * 10, frame(&[(1, x, 1000), (2, x + 300, 1000), (3, x + 600, 1000)], false))); }
+        frames.push((500, frame(&[], false)));
+        for k in 0..12 { let d = 300 + k * 40; frames.push((1000 + k as u64 * 10, frame(&[(4, 1500 - d / 2, 1000), (5, 1500 + d / 2, 1000)], false))); }
+        let ev = run(&mut r, &frames);
+        assert!(!ev.iter().any(|e| matches!(e, Event::SwipeLeft | Event::SwipeRight | Event::SwipeDelta(..) | Event::ZoomIn | Event::ZoomOut)), "{ev:?}");
+    }
+
+    #[test]
+    fn pinch_zooms() {
+        let mut r = rec();
+        let mut frames = vec![];
+        for k in 0..12 { let d = 300 + k * 40; frames.push((k as u64 * 10, frame(&[(1, 1500 - d / 2, 1000), (2, 1500 + d / 2, 1000)], false))); }
+        let ev = run(&mut r, &frames);
+        assert!(ev.iter().filter(|e| **e == Event::ZoomIn).count() >= 2, "{:?}", ev);
+        assert!(!ev.iter().any(|e| matches!(e, Event::Scroll(_) | Event::ZoomOut)));
+        let mut frames = vec![];
+        for k in 0..12 { let d = 800 - k * 40; frames.push((1000 + k as u64 * 10, frame(&[(3, 1500 - d / 2, 1000), (4, 1500 + d / 2, 1000)], false))); }
+        frames.push((2000, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        assert!(ev.iter().any(|e| *e == Event::ZoomOut), "{:?}", ev);
+    }
+
+    #[test]
+    fn three_finger_swipes_once_per_gesture() {
+        let mut r = rec();
+        let mut frames = vec![];
+        for k in 0..20 { let x = -(k as i32) * 60; frames.push((k as u64 * 10, frame(&[(1, 2000 + x, 1000), (2, 2300 + x, 1000), (3, 2600 + x, 1000)], false))); }
+        frames.push((400, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        let discrete: Vec<Event> = ev.iter().copied().filter(|e| !matches!(e, Event::SwipeDelta(..) | Event::SwipeEnd(_))).collect();
+        assert_eq!(discrete, vec![Event::SwipeLeft]);
+        assert!(ev.iter().any(|e| matches!(e, Event::SwipeDelta(dx, _) if *dx < 0)));
+        assert!(matches!(ev.last(), Some(Event::SwipeEnd(_))));
+
+        let mut frames = vec![];
+        for k in 0..20 { let y = -(k as i32) * 60; frames.push((1000 + k as u64 * 10, frame(&[(1, 1000, 1800 + y), (2, 1300, 1800 + y), (3, 1600, 1800 + y)], false))); }
+        frames.push((1400, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        assert_eq!(ev, vec![Event::SwipeUp]);
+
+        let mut frames = vec![];
+        for k in 0..20 { let y = k as i32 * 60; frames.push((2000 + k as u64 * 10, frame(&[(1, 1000, 500 + y), (2, 1300, 500 + y), (3, 1600, 500 + y)], false))); }
+        frames.push((2400, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        assert_eq!(ev, vec![Event::SwipeDown]);
+    }
+
+    #[test]
+    fn continuous_horizontal_swipe_emits_deltas_and_velocity_on_liftoff() {
+        let mut r = rec();
+        let mut frames = vec![];
+        // Rapid 3-finger flick right: total dx = +480 units in 80ms -> ~0.5 * Q12 with high +vel.
+        for k in 0..9 {
+            let x = k as i32 * 60;
+            frames.push((k as u64 * 10, frame(&[(1, 800 + x, 1000), (2, 1100 + x, 1000), (3, 1400 + x, 1000)], false)));
+        }
+        // Staggered liftoff: drops to 2 fingers at 90ms (SwipeEnd must fire immediately!).
+        frames.push((90, frame(&[(1, 1280, 1000), (2, 1580, 1000)], false)));
+        frames.push((100, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        let sum_q12: i32 = ev.iter().map(|e| if let Event::SwipeDelta(dx, _) = e { *dx } else { 0 }).sum();
+        // span = 600 * 8 / 5 = 960; 480 / 960 * 4096 == 2048.
+        assert!((2040..=2056).contains(&sum_q12), "sum_q12={sum_q12}, ev={ev:?}");
+        let end_vel = ev.iter().find_map(|e| if let Event::SwipeEnd(v) = e { Some(*v) } else { None });
+        assert!(end_vel.is_some_and(|v| v > 2400), "end_vel={end_vel:?}");
+        assert!(!ev.iter().any(|e| matches!(e, Event::Scroll(_) | Event::Move(..))));
+    }
+
+    #[test]
+    fn staggered_two_finger_tap_emits_right_click_without_pointer_drift() {
+        let mut r = rec();
+        let ev = run(&mut r, &[
+            (0, frame(&[(1, 1000, 1000)], false)),
+            (8, frame(&[(1, 1015, 1005)], false)),
+            (16, frame(&[(1, 1015, 1005), (2, 1400, 1005)], false)),
+            (40, frame(&[(1, 1020, 1008), (2, 1408, 1012)], false)),
+            // Finger 2 lifts early; remaining finger wobbles slightly before lifting completely.
+            (50, frame(&[(1, 1025, 1012)], false)),
+            (60, frame(&[(1, 1045, 1020)], false)),
+            (70, frame(&[], false)),
+        ]);
+        let buttons: Vec<Event> = ev.iter().copied().filter(|e| matches!(e, Event::Button(..))).collect();
+        assert_eq!(buttons, vec![Event::Button(2, true), Event::Button(2, false)], "{ev:?}");
+    }
+
+    #[test]
+    fn two_finger_scroll_resists_false_pinch_and_reverses_cleanly() {
+        let mut r = rec();
+        let mut frames = vec![];
+        // Fingers move vertically down while spreading by ~13% (typical finger roll) -> must still scroll!
+        for k in 0..8 {
+            frames.push((k * 10, frame(&[(1, 1000, 400 + k as i32 * 50), (2, 1400 + k as i32 * 6, 400 + k as i32 * 50)], false)));
+        }
+        // Sudden reversal back up should emit negative Scroll immediately.
+        frames.push((90, frame(&[(1, 1000, 700), (2, 1442, 700)], false)));
+        frames.push((100, frame(&[(1, 1000, 620), (2, 1442, 620)], false)));
+        frames.push((120, frame(&[], false)));
+        let ev = run(&mut r, &frames);
+        assert!(ev.iter().any(|e| matches!(e, Event::Scroll(s) if *s > 0)), "{ev:?}");
+        assert!(ev.iter().any(|e| matches!(e, Event::Scroll(s) if *s < 0)), "{ev:?}");
+        assert!(!ev.iter().any(|e| matches!(e, Event::ZoomIn | Event::ZoomOut)), "{ev:?}");
+    }
+
+    #[test]
+    fn a_landing_finger_does_not_jump_the_pointer() {
+        let mut r = rec();
+        let ev = run(&mut r, &[(0, frame(&[(1, 100, 100)], false)), (10, frame(&[(1, 200, 100)], false)), (20, frame(&[], false)),
+                               (500, frame(&[(2, 2900, 1900)], false)), (510, frame(&[(2, 2900, 1900)], false))]);
+        assert!(ev.iter().all(|e| match e { Event::Move(x, y) => x.abs() < 400 && y.abs() < 400, _ => true }), "{:?}", ev);
+    }
+
+    #[test]
+    fn quick_motion_goes_further_than_slow() {
+        let total = |step: i32| {
+            let mut r = rec();
+            let mut frames = vec![];
+            for k in 0..=(600 / step) { frames.push((k as u64 * 10, frame(&[(1, 1000 + k * step, 1000)], false))); }
+            frames.push((10_000, frame(&[], false)));
+            run(&mut r, &frames).iter().fold(0, |a, e| if let Event::Move(x, _) = e { a + x } else { a })
+        };
+        // The same 600 units: slowly (10 a frame) near the base speed, quickly (150) at least twice as far.
+        let (slow, fast) = (total(10), total(150));
+        assert!((540..=720).contains(&slow), "{slow}");
+        assert!(fast >= slow * 2 && fast <= slow * 4 + 10, "{slow} {fast}");
+    }
+
+    #[test]
+    fn extreme_coordinates_do_not_overflow() {
+        let mut r = rec();
+        let (lo, hi) = (i32::MIN, i32::MAX);
+        let _ = run(&mut r, &[(0, frame(&[(1, lo, lo)], false)), (5, frame(&[(1, hi, hi)], false)), (10, frame(&[(1, lo, hi)], false)),
+            (15, frame(&[(1, lo, lo), (2, hi, hi)], false)), (20, frame(&[(1, hi, lo), (2, lo, hi)], false)),
+            (25, frame(&[(1, hi, hi), (2, hi, hi), (3, hi, hi), (4, hi, hi), (5, hi, hi)], false)),
+            (30, frame(&[(1, lo, lo), (2, lo, lo), (3, lo, lo), (4, lo, lo), (5, lo, lo)], false)), (300, frame(&[], false))]);
+    }
+}
