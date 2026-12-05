@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.1/manifest.schema.json",
+  "title": "manifest.toml (soma.manifest/0.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bundle",
+    "active_epoch",
+    "active_epoch_hash",
+    "updated_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.manifest/0.1"
+    },
+    "bundle": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "active_epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "N of the active epochs/epoch_NNNN.toml"
+    },
+    "active_epoch_hash": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "Content hash of that epoch file. Readers must verify it."
+    },
+    "previous_epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Epoch that was active before the last flip"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)"
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash (CONTRACT.md, Hashing and signing)",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

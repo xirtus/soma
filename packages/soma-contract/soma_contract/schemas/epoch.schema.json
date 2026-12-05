@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.1/epoch.schema.json",
+  "title": "epochs/epoch_NNNN.toml (soma.epoch/0.1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "epoch",
+    "created_at",
+    "spine"
+  ],
+  "dependentRequired": {
+    "parent": [
+      "parent_hash"
+    ]
+  },
+  "properties": {
+    "schema": {
+      "const": "soma.epoch/0.1"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "parent": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The epoch this one was derived from. Absent only for a genesis epoch."
+    },
+    "parent_hash": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "BLAKE3-256 digest, lowercase hex"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)"
+    },
+    "reason": {
+      "type": "string",
+      "description": "e.g. 'nightly lora: rust-nostd 0.3.1'"
+    },
+    "spine": {
+      "type": "object",
+      "required": [
+        "model_id",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "description": "The exact frozen base model. A craft is never mounted on a base with a different hash.",
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "description": "Human-readable id, e.g. a Hugging Face repo id"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Tree hash of the weight directory exactly as loaded (after quantization)"
+        },
+        "quantization": {
+          "type": "string",
+          "description": "e.g. 'mlx-4bit', 'mlx-mixed-2-4', 'none'"
+        },
+        "revision": {
+          "type": "string",
+          "description": "Upstream revision/commit, informational"
+        }
+      }
+    },
+    "world_model": {
+      "type": "object",
+      "required": [
+        "name",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "BLAKE3-256 digest, lowercase hex"
+        }
+      }
+    },
+    "crafts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "path": {
+            "type": "string",
+            "description": "Relative to the bundle root. Default crafts/<name>.craft or handbooks/<name>.handbook"
+          },
+          "mount": {
+            "enum": [
+              "always",
+              "on_demand"
+            ],
+            "default": "on_demand"
+          }
+        }
+      }
+    },
+    "handbooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "path": {
+            "type": "string",
+            "description": "Relative to the bundle root. Default crafts/<name>.craft or handbooks/<name>.handbook"
+          },
+          "mount": {
+            "enum": [
+              "always",
+              "on_demand"
+            ],
+            "default": "on_demand"
+          }
+        }
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "description": "Receipts that justified promoting this epoch",
+      "items": {
+        "type": "object",
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "path": {
+            "type": "string"
+          },
+          "suite": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "self",
+              "hub",
+              "third_party"
+            ]
+          }
+        }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "description": "Flat map: metric name -> number, higher is better",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash (CONTRACT.md, Hashing and signing)",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}
