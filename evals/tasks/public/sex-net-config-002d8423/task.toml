@@ -1,0 +1,37 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-net-config-002d8423"
+kind = "bugfix"
+title = "Let DNS and HTTP endpoints be off-link, reached through the gateway"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "soma_hidden_tests::alternate_onlink_private_configuration_and_protocol_port_overlap",
+  "soma_hidden_tests::canonical_baseline_words_and_exact_roundtrip",
+  "soma_hidden_tests::each_reserved_bit_and_unknown_version_is_rejected",
+  "soma_hidden_tests::gateway_requires_onlink_host_and_endpoints_reject_local_reserved_and_broadcast",
+  "soma_hidden_tests::known_profile_has_exact_bounded_protocol_name",
+  "soma_hidden_tests::offlink_configured_endpoints_keep_one_onlink_gateway_and_canonical_words",
+  "soma_hidden_tests::prefixes_are_bounded_and_contains_never_shifts_invalid_values",
+  "soma_hidden_tests::source_port_ticket_namespace_is_finite_and_never_wraps",
+  "soma_hidden_tests::subnet_edges_use_configured_prefix_not_a_fixed_slash24",
+  "soma_hidden_tests::unusable_local_ipv4_ranges_and_subnet_hosts_are_rejected",
+  "soma_hidden_tests::zero_ports_and_listener_overlap_are_rejected",
+  "soma_hidden_tests_1::canonical_name_question_and_http_host_share_one_profile",
+]
+
+[verify.append]
+"src/lib.rs" = "append/src__lib.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "002d8423f6ea33107a6bf12a312a8998f6a89bb6"
+parent = "e14f8cbb2ff1ae9914eb79d26573ee1eea21d662"
+crate = "crates/sex-net-config"
+license = "GPL-3.0-only"
+fails_before = "test_failed"

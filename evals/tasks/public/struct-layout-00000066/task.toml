@@ -1,0 +1,26 @@
+schema = "soma.eval.task/v0.1"
+id = "struct-layout-00000066"
+kind = "re"
+title = "Parse a binary record from its C struct and a hexdump"
+domains = ["rust", "reverse-engineering", "binary-layout"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 180
+expect_tests = [
+  "size_is_right",
+  "sample_from_prompt",
+  "record_0",
+  "record_1",
+  "record_2",
+  "record_3",
+  "short_buffer_is_none",
+]
+
+[source]
+origin = "generator"
+family = "struct-layout"
+seed = "102"
+license = "CC0-1.0"
