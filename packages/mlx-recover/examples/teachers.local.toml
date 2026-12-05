@@ -1,0 +1,24 @@
+# Teachers already on the Mac. Licences are copied from the model cards: check them before relying
+# on this file. Handbook extraction works with any of these. `distillery craft` (building training
+# data) additionally needs a plainly permissive licence or `outputs_trainable = "yes"` set by you.
+
+[teacher.llama32-mlx]                    # local, through mlx-lm, from the Hugging Face cache
+hf_repo = "mlx-community/Llama-3.2-3B-Instruct-4bit"
+license = "llama3.2"                     # Llama 3.2 Community License: read it before training on outputs
+
+[teacher.llama32-ollama]                 # same model family, served by Ollama (`ollama serve`)
+hf_repo  = "meta-llama/Llama-3.2-3B-Instruct"
+license  = "llama3.2"
+base_url = "http://localhost:11434/v1"
+model    = "llama3.2"
+
+[teacher.qwen25-05b]                     # tiny; useful only for plumbing tests
+hf_repo = "Qwen/Qwen2.5-0.5B"
+license = "Apache-2.0"
+
+# LM Studio's local server (start it in the app). Fill in the licence from the model card first.
+# [teacher.qwen38-27b-lmstudio]
+# hf_repo  = "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF"
+# license  = ""
+# base_url = "http://localhost:1234/v1"
+# model    = "huihui-qwen3.8-27b-abliterated"
