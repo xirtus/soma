@@ -18,3 +18,5 @@ pub mod mlxq;
 pub mod stages;
 pub mod contract;
 pub mod receipt;
+#[cfg(feature = "mlx")]
+pub mod mlx;
