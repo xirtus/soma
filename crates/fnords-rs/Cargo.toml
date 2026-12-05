@@ -1,0 +1,28 @@
+[package]
+name = "fnords-rs"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Fnords in Rust: recipe runner, gates, .craft packaging, receipts, REAP pruning"
+
+[lib]
+name = "fnords"
+
+[[bin]]
+name = "fnords"
+path = "src/main.rs"
+
+[dependencies]
+soma-core = { path = "../soma-core", features = ["std"] }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_yaml = "0.9"
+sha2 = "0.10"
+safetensors = "0.4"
+toml = "0.8"
+regex = "1"
+
+[dev-dependencies]
+tempfile = "3"
