@@ -61,3 +61,29 @@ def test_unused_factor_types_get_zero_update():
         a = np.array(egm.p[k])
         assert np.array_equal(a[egm.fid[0]], before[k][egm.fid[0]])
         assert not np.array_equal(a[egm.fid[1]], before[k][egm.fid[1]])
+
+
+def _bp_grads(egm, batch):
+    bp = EGMBackprop(egm)
+    loss_fn(bp, to_torch(batch)).backward()
+    return {k: p.grad.numpy() for k, p in bp.named_parameters()}
+
+
+def test_port_order_sweep_is_backprop():
+    rng = np.random.default_rng(0)
+    for route, reprs in [(True, (0,)), (False, (0, 1, 2))]:
+        batch = make_batch(rng, 16, 16, 32, reprs=reprs)
+        egm = EGM(d=16, seed=1, route=route, dtype=np.float64)
+        g = egm.sweep_gradient(batch)
+        for k, gb in _bp_grads(egm, batch).items():
+            assert np.allclose(g[k], gb, atol=1e-10), k
+
+
+def test_alm_approaches_backprop():
+    rng = np.random.default_rng(0)
+    batch = make_batch(rng, 16, 16, 32)
+    egm = EGM(d=16, seed=1, dtype=np.float64)
+    g = egm.alm_gradient(batch, steps=4000, rho=3.0, alpha=3.0, eta=0.3 * egm.step_size())
+    for k, gb in _bp_grads(egm, batch).items():
+        if np.abs(gb).max() > 0:
+            assert _cos(g[k], gb) > 0.99, (k, _cos(g[k], gb))

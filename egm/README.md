@@ -27,8 +27,11 @@ forgetting the old one?
    The EGM also learns the new rule *slower* than the GRU (about 300 steps
    versus about 10).
 
-So the falsifiable test did not falsify the architecture idea, but it gives no
-evidence yet that EP is worth its cost. See "What this does and does not show".
+So the falsifiable test did not falsify the architecture idea, but round 1 gave
+no evidence that EP is worth its cost. **Round 2 update:** swapping EP for
+PC-ALM and capping factor weight norms lifts local learning from 66% to 93.6%
+at 64-128 bytes, level with round-1 backprop and about 4 points behind
+backprop given the same cap. See "Round 2" below.
 
 ## What is in the box
 
@@ -36,7 +39,8 @@ evidence yet that EP is worth its cost. See "What this does and does not show".
 egm/structs.py        layout rules (repr(C), packed, packed(2)), sampler, scoring
 egm/model.py          the EGM: typed factor graph, energy, settling, EP (numpy)
 egm/baselines.py      GRU, transformer, MLP, and the EGM graph trained by backprop (PyTorch)
-egm_struct_bench.py   the benchmark
+egm_struct_bench.py   the benchmark (--rule ep|alm|sweep, --wcap)
+rule_delta_bench.py   new-rule adaptation: cloned factors vs low-rank deltas
 report.py             results/*.json -> the tables below
 tests/                layout vs a real C ABI (ctypes); EP vs backprop gradient; locality
 results/              raw numbers behind the tables
@@ -159,6 +163,70 @@ For Experiment 2 the routed EGM adds new `FIELD<packed,*>` and
 The "shared factors + repr port" EGM instead keeps one factor per field type
 and feeds the repr in through an extra additive port; it forgets like the
 baselines do. Baselines receive the repr as an input embedding.
+
+## Round 2: closing the gap on the chain (2026-12-05)
+
+Three fixes were suggested after the first results. All numbers are
+`repr(C)`, trained on 16-32B, whole-struct exact match at 64-128B, 3 seeds,
+raw files in `results/round2/`.
+
+**Why local learning was losing.** Not slow diffusion as such: as training
+grows the factor weights (spectral norm about 1 at init, 5-6 at the end), the
+settling problem becomes badly conditioned. With weights at 3x their initial
+scale, 30 settling steps give a gradient with cosine 0.25-0.33 to the true one
+for plain EP *and* for PC-ALM; even 480 steps reach only 0.37 and 0.62.
+
+| learning rule on the EGM graph | 64-128B, mean [min-max] | phase-A seconds |
+|---|---|---|
+| EP, 30 steps (round 1) | 65.9 [62.5-69.2] | ~215 |
+| PC-ALM, 30 steps | 73.7 [68.2-80.8] | ~135 |
+| EP + spectral cap 2.5 on W | 82.7 [80.3-86.1] | ~240 |
+| **PC-ALM + spectral cap 2.5** | **93.6 [92.7-94.6]** | ~140 |
+| backprop (round 1 ablation) | 93.7 [90.9-96.9] | ~55 |
+| backprop + spectral cap 2.5 | 97.4 [96.7-97.9] | ~70 |
+| port-order error sweep | identical to backprop by construction | |
+
+- **PC-ALM** (Sakana, arXiv 2605.31022; real, read, implemented as
+  `EGM.alm_gradient`) adds one local Lagrange-multiplier update per settling
+  step and needs one phase instead of EP's two. Alone it helps a little. It
+  also limit-cycles at step size 1/L on some inputs in this nonlinear setting
+  (the paper's convergence proof is linear-only); the test uses a smaller step.
+- **A per-factor spectral-norm cap** (`--wcap 2.5`) is what actually fixes the
+  conditioning. It stands in for the weight normalisation in Meta-PCN (ICLR
+  2026); Meta-PCN itself was not implemented. One cap value was tried besides
+  2.5: 1.5 did not help EP (64%, one seed), so this is sensitive.
+- **PC-ALM + cap matches round-1 backprop (93.6 vs 93.7) with purely local
+  updates and no global ordering.** The cap helps backprop too, so the fair
+  remaining gap is about 4 points (93.6 vs 97.4) at about 2.5x the compute.
+- **Port-order (Gauss-Seidel) sweeps** (`EGM.sweep_gradient`): one sweep from
+  the END factor back to the start is exactly backprop on a chain
+  (`test_port_order_sweep_is_backprop`, agreement to 1e-10). Each step is
+  local but the visiting order is global, and it exists only because the graph
+  is a DAG. It says nothing about loopy graphs.
+
+**New-rule adaptation speed** (`rule_delta_bench.py`; phase A trained with the
+sweep so gradient quality is not a confound; `packed(2)` exact match on 16-32B
+after k steps of batch 64):
+
+| new factors for packed / packed(2) | new matrix params | k=10 | k=30 | k=100 | 64-128B at end |
+|---|---|---|---|---|---|
+| full clone, lr 2e-3 (round 1 setting) | 73,728 | 6.3 | 17.5 | 78.5 | 100.0 |
+| full clone, lr 1e-2 | 73,728 | 52.3 | 98.3 | 99.8 | 100.0 |
+| frozen core + rank-8 delta, lr 1e-2 | 25,600 | 21.3 | 98.4 | 99.8 | 99.9 |
+| frozen core + rank-2 delta, lr 1e-2 | 6,400 | 7.7 | 83.4 | 99.8 | 99.9 |
+
+The 300-step slowness in round 1 was mostly a learning rate that was too low
+for freshly cloned factors, not a need to relearn shared mechanics. A rank-8
+delta on a frozen core reaches the same accuracy by 30 steps with about 3x fewer
+new parameters, and rank-2 by 100 steps with about 12x fewer. `repr(C)` stays
+bit-identical in every variant. The GRU's ~10 steps is still faster, but the
+GRU forgets `repr(C)`.
+
+**Still open.** Everything above is on a chain, where inference is a forward
+pass. The next experiment is the non-chain one: nested structs and unions and
+two-way inference (clamp offsets and size, infer a missing field type), with
+noise-and-denoise training for the backprop ablation so energy settling gets
+its best shot against the GRU.
 
 ## What this does and does not show
 
