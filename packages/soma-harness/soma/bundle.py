@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """A .soma bundle: an atomic manifest pointer over append-only, immutable epochs."""
 from __future__ import annotations
 

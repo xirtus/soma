@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Writes soma_contract/schemas/*.schema.json. The JSON files are the frozen contract; this script only keeps
 their shared pieces (hash, timestamp, base, signature) identical. Run from packages/soma-contract."""
 import json

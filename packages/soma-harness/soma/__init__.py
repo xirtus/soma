@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Soma: a thin, verifier-gated agent harness for local open-weight models."""
 from .bundle import Bundle, BundleError
 from .crafts import MountedCraft, CraftRouter

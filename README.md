@@ -9,3 +9,5 @@ improvements are small verified weight deltas (`.craft`) that can be shared and 
 - `packages/mlx-recover`: Fnords, MLX model compression and recovery.
 - `evals/`, `data/`: the eval suite and data harvesters.
 - `egm/`: Equilibrium Graph Machines research.
+
+Licensing is split by part: the formats and Fnords are Apache-2.0, the harness and eval tasks are GPL-3.0. See [`LICENSE.md`](LICENSE.md).

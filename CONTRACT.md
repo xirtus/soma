@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Soma shared contract v0.1
 
 This is the boundary every part of the project builds against: the Soma harness, Fnords
