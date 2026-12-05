@@ -21,7 +21,10 @@ use serde_json::json;
 use model::{Lora, Model};
 
 #[derive(Parser, Debug, Clone)]
-#[command(version, about = "Selective LoRA recovery against a teacher dump (Rust port of Fnords recover_lora)")]
+#[command(
+    version,
+    about = "Selective LoRA recovery against a teacher dump (Rust port of Fnords recover_lora)"
+)]
 struct Args {
     /// MLX quantized model dir (config.json + model*.safetensors)
     #[arg(long)]
@@ -91,7 +94,12 @@ fn batch_files(dir: &Path, split: &str) -> anyhow::Result<Vec<(usize, PathBuf)>>
     for e in std::fs::read_dir(&d).with_context(|| format!("reading {}", d.display()))? {
         let p = e?.path();
         if p.extension().is_some_and(|x| x == "safetensors") {
-            let i: usize = p.file_stem().unwrap().to_string_lossy().parse().context("batch file name")?;
+            let i: usize = p
+                .file_stem()
+                .unwrap()
+                .to_string_lossy()
+                .parse()
+                .context("batch file name")?;
             v.push((i, p));
         }
     }
@@ -173,11 +181,15 @@ impl Adam {
     fn update(&mut self, params: &mut [Array], grads: &[Array]) -> Result<(), Exception> {
         let (b1, b2, eps) = (0.9f32, 0.999f32, 1e-8f32);
         for (k, g) in grads.iter().enumerate() {
-            let m = self.m[k].multiply(Array::from_f32(b1))?.add(g.multiply(Array::from_f32(1.0 - b1))?)?;
+            let m = self.m[k]
+                .multiply(Array::from_f32(b1))?
+                .add(g.multiply(Array::from_f32(1.0 - b1))?)?;
             let v = self.v[k]
                 .multiply(Array::from_f32(b2))?
                 .add(g.square()?.multiply(Array::from_f32(1.0 - b2))?)?;
-            let step = m.multiply(Array::from_f32(self.lr))?.divide(v.sqrt()?.add(Array::from_f32(eps))?)?;
+            let step = m
+                .multiply(Array::from_f32(self.lr))?
+                .divide(v.sqrt()?.add(Array::from_f32(eps))?)?;
             params[k] = params[k].subtract(&step)?;
             self.m[k] = m;
             self.v[k] = v;
@@ -191,7 +203,10 @@ fn main() -> anyhow::Result<()> {
     let t_start = Instant::now();
 
     // ops.limit_cache: cap MLX's buffer cache (FNORDS_CACHE_GB, default 1).
-    let cache_gb: f64 = std::env::var("FNORDS_CACHE_GB").ok().and_then(|s| s.parse().ok()).unwrap_or(1.0);
+    let cache_gb: f64 = std::env::var("FNORDS_CACHE_GB")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1.0);
     memory::set_cache_limit((cache_gb * (1u64 << 30) as f64) as usize)?;
     random::seed(args.seed)?;
 
@@ -202,13 +217,21 @@ fn main() -> anyhow::Result<()> {
         let a: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&meta)?)?;
         let b: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&index)?)?;
         if a["fingerprint"] != b["fingerprint"] {
-            bail!("batches ({}) and teacher dump ({}) were computed on different calibration batches", a["fingerprint"], b["fingerprint"]);
+            bail!(
+                "batches ({}) and teacher dump ({}) were computed on different calibration batches",
+                a["fingerprint"],
+                b["fingerprint"]
+            );
         }
     }
 
     let targets = select_targets(&model, args.max_bits, &args.matches);
     if targets.is_empty() {
-        bail!("no quantized layers at or below {} bits match {:?}", args.max_bits, args.matches);
+        bail!(
+            "no quantized layers at or below {} bits match {:?}",
+            args.max_bits,
+            args.matches
+        );
     }
     if targets.contains(&model.embed_tokens.path) {
         bail!(
@@ -217,7 +240,11 @@ fn main() -> anyhow::Result<()> {
             args.max_bits
         );
     }
-    eprintln!("[fnords-lora] {} model, {} LoRA targets", model.model_type, targets.len());
+    eprintln!(
+        "[fnords-lora] {} model, {} LoRA targets",
+        model.model_type,
+        targets.len()
+    );
 
     let t0 = Instant::now();
     let before = evaluate(&model, &Lora::NONE, &args, "valid")?;
@@ -230,19 +257,31 @@ fn main() -> anyhow::Result<()> {
         for (i, t) in targets.iter().enumerate() {
             for (j, suffix) in ["lora_a", "lora_b"].iter().enumerate() {
                 let key = format!("{t}.{suffix}");
-                let a = w.remove(&key).with_context(|| format!("{} has no {key}", init.display()))?;
+                let a = w
+                    .remove(&key)
+                    .with_context(|| format!("{} has no {key}", init.display()))?;
                 if a.shape() != params[2 * i + j].shape() {
-                    bail!("{key}: shape {:?} != expected {:?}", a.shape(), params[2 * i + j].shape());
+                    bail!(
+                        "{key}: shape {:?} != expected {:?}",
+                        a.shape(),
+                        params[2 * i + j].shape()
+                    );
                 }
                 params[2 * i + j] = a.as_dtype(mlx_rs::Dtype::Float32)?;
             }
         }
     }
     eval(params.iter())?;
-    let lora_names: Vec<String> =
-        targets.iter().flat_map(|t| [format!("{t}.lora_a"), format!("{t}.lora_b")]).collect();
+    let lora_names: Vec<String> = targets
+        .iter()
+        .flat_map(|t| [format!("{t}.lora_a"), format!("{t}.lora_b")])
+        .collect();
     std::fs::create_dir_all(&args.out)?;
-    Array::save_safetensors(lora_names.iter().zip(params.iter()), None, args.out.join("adapter_init.safetensors"))?;
+    Array::save_safetensors(
+        lora_names.iter().zip(params.iter()),
+        None,
+        args.out.join("adapter_init.safetensors"),
+    )?;
     let n_train: usize = params.iter().map(Array::size).sum();
     let n = params.len();
 
@@ -251,7 +290,12 @@ fn main() -> anyhow::Result<()> {
     let loss_fn = move |a: &[Array]| -> Result<Vec<Array>, Exception> {
         let (p, rest) = a.split_at(n);
         let (x, y, t_logits, ids, mask) = (&rest[0], &rest[1], &rest[2], &rest[3], &rest[4]);
-        let lora = Lora { params: p, scale, dropout, train: true };
+        let lora = Lora {
+            params: p,
+            scale,
+            dropout,
+            train: true,
+        };
         let logits = model_ref.forward(x, &lora)?;
         let mut l = loss::distill_loss(&logits, t_logits, ids, mask, temperature)?;
         if ce_weight != 0.0 {
@@ -274,7 +318,13 @@ fn main() -> anyhow::Result<()> {
             let ts = Instant::now();
             let b = load_batch(&path, &args.teacher, "train", i)?;
             let mut inputs = params.clone();
-            inputs.extend([b.x.clone(), b.y.clone(), b.t_logits.clone(), b.ids.clone(), b.mask.clone()]);
+            inputs.extend([
+                b.x.clone(),
+                b.y.clone(),
+                b.t_logits.clone(),
+                b.ids.clone(),
+                b.mask.clone(),
+            ]);
             let (vals, grads) = grad_fn(&inputs)?;
             drop(inputs);
             opt.update(&mut params, &grads)?;
@@ -296,7 +346,12 @@ fn main() -> anyhow::Result<()> {
     let peak_train = memory::peak_memory()?;
 
     let t0 = Instant::now();
-    let lora = Lora { params: &params, scale: args.scale, dropout: args.dropout, train: false };
+    let lora = Lora {
+        params: &params,
+        scale: args.scale,
+        dropout: args.dropout,
+        train: false,
+    };
     let after = evaluate(&model, &lora, &args, "valid")?;
     let eval_after_s = t0.elapsed().as_secs_f64();
     eprintln!("[fnords-lora] after: {after}");
@@ -308,10 +363,16 @@ fn main() -> anyhow::Result<()> {
     if improved || args.keep_if_worse {
         let dir = args.out.join("adapter");
         std::fs::create_dir_all(&dir)?;
-        Array::save_safetensors(lora_names.iter().zip(params.iter()), None, dir.join("adapters.safetensors"))?;
+        Array::save_safetensors(
+            lora_names.iter().zip(params.iter()),
+            None,
+            dir.join("adapters.safetensors"),
+        )?;
         std::fs::write(
             dir.join("adapter_config.json"),
-            serde_json::to_string_pretty(&json!({"fine_tune_type": "lora", "num_layers": 0, "lora_parameters": lora_cfg}))?,
+            serde_json::to_string_pretty(
+                &json!({"fine_tune_type": "lora", "num_layers": 0, "lora_parameters": lora_cfg}),
+            )?,
         )?;
         adapter = json!(dir.to_string_lossy());
     } else {
@@ -372,7 +433,10 @@ mod tests {
         assert!(fnmatch("model.layers.0.mlp.down_proj", "*"));
         assert!(fnmatch("model.layers.0.mlp.down_proj", "*.mlp.*"));
         assert!(!fnmatch("model.layers.0.self_attn.q_proj", "*.mlp.*"));
-        assert!(fnmatch("model.layers.12.self_attn.q_proj", "model.layers.1?.self_attn.*"));
+        assert!(fnmatch(
+            "model.layers.12.self_attn.q_proj",
+            "model.layers.1?.self_attn.*"
+        ));
     }
 }
 

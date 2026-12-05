@@ -28,7 +28,10 @@ pub fn kl_div(student: &Array, teacher: &Array) -> Result<Array> {
 pub fn distill_loss(logits: &Array, t_logits: &Array, ids: &Array, mask: &Array, temperature: f32) -> Result<Array> {
     let g = logits.take_along_axis(ids, -1)?;
     let s = Array::from_f32(1.0 / temperature);
-    let kl = kl_div(&g.as_dtype(Dtype::Float32)?.multiply(&s)?, &t_logits.as_dtype(Dtype::Float32)?.multiply(&s)?)?;
+    let kl = kl_div(
+        &g.as_dtype(Dtype::Float32)?.multiply(&s)?,
+        &t_logits.as_dtype(Dtype::Float32)?.multiply(&s)?,
+    )?;
     kl.multiply(mask)?.sum(None)?.divide(mask.sum(None)?)
 }
 
@@ -44,7 +47,10 @@ pub fn ce_sum(logits: &Array, y: &Array, mask: &Array) -> Result<Array> {
 pub fn top1_agree(logits: &Array, t_logits: &Array, ids: &Array, mask: &Array) -> Result<Array> {
     let t_top = ids.take_along_axis(mlx_rs::ops::indexing::argmax_axis(t_logits, -1, true)?, -1)?;
     let s_top = mlx_rs::ops::indexing::argmax_axis(logits, -1, true)?;
-    let eq = s_top.as_dtype(Dtype::Int64)?.eq(t_top.as_dtype(Dtype::Int64)?)?.squeeze_axes(&[-1])?;
+    let eq = s_top
+        .as_dtype(Dtype::Int64)?
+        .eq(t_top.as_dtype(Dtype::Int64)?)?
+        .squeeze_axes(&[-1])?;
     eq.as_dtype(Dtype::Float32)?.multiply(mask)?.sum(None)
 }
 
@@ -66,7 +72,11 @@ mod tests {
         let lq = ln_softmax(&s.map(|x| x as f64));
         let lp = ln_softmax(&t.map(|x| x as f64));
         let want: f64 = lp.iter().zip(&lq).map(|(p, q)| p.exp() * (p - q)).sum();
-        assert!((got.item_cast::<f32>() as f64 - want).abs() < 1e-5, "{} vs {want}", got.item_cast::<f32>());
+        assert!(
+            (got.item_cast::<f32>() as f64 - want).abs() < 1e-5,
+            "{} vs {want}",
+            got.item_cast::<f32>()
+        );
         let zero = kl_div(&Array::from_slice(&s, &[1, 4]), &Array::from_slice(&s, &[1, 4])).unwrap();
         assert!(zero.item_cast::<f32>().abs() < 1e-6);
     }
