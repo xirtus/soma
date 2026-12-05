@@ -188,6 +188,67 @@
    ]
   ]
  },
+ "packages/mlx-recover/recipes/eval-gate-qwen3-0.6b.yaml": {
+  "recipe_digest": "b7f52db5cff34560",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "61541fedd5b77782"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "f039002e759aa1b7"
+   ],
+   [
+    "quantize_mixed",
+    "base",
+    null,
+    null,
+    null,
+    "2b1220ba14b79c1f"
+   ],
+   [
+    "recover_dwq",
+    "quantize_mixed",
+    "teacher_dump",
+    null,
+    null,
+    "34e62b5021c09171"
+   ],
+   [
+    "recover_lora",
+    "recover_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "831e8252416981c9"
+   ],
+   [
+    "gate_final",
+    "recover_dwq",
+    "teacher_dump",
+    "recover_lora",
+    "gate_base",
+    "f1f66a8d0f2f7345"
+   ],
+   [
+    "package",
+    "recover_dwq",
+    null,
+    "recover_lora",
+    null,
+    "da95c504a751e03c"
+   ]
+  ]
+ },
  "packages/mlx-recover/recipes/granite-1b-a400m-reap.yaml": {
   "recipe_digest": "359081555cea8298",
   "plans": [
