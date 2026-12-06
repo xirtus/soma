@@ -10,6 +10,11 @@ fnords run    recipes/granite-1b-a400m-reap.yaml   # run; finished stages are sk
 fnords status recipes/granite-1b-a400m-reap.yaml -v  # per-stage status and metrics
 ```
 
+`recipes/release-qwen3-0.6b.yaml` and `release-qwen3-1.7b.yaml` are the default recipe on public inputs
+only; start from those ([quickstart](../../docs/QUICKSTART.md)). `fnords export <recipe> --repo-id YOU/NAME --out DIR`
+writes a finished run as two publishable folders: the quantized base with a model card, and the craft
+re-pinned to the base as published (the card is part of the base's tree hash).
+
 Other commands: `fnords calib <dirs> --out calib.jsonl` builds calibration text from your own
 repositories (nothing leaves the machine), and `fnords compare <recipe>` prints one row per gate
 (size, perplexity ratio, KL, agreement, peak memory) so branches of a recipe can be judged
