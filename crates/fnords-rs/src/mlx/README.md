@@ -13,6 +13,7 @@ Rust ports of the Fnords `teacher_dump`, `recover_dwq` and `recover_lora` stages
 | `grads.rs` | `plan_bits` gradient pass (`DistillGrads`): distill-loss gradients at the low-bit weights, summed over `num_batches` |
 | `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init, Adam and dropout, optional CE term, shared start (`FNORDS_LORA_INIT`), unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
 | `measure.rs` | `backend::Measure` for `validate_gate` (ppl, KL, top-1, bits/weight on the test split, else valid); with or without a LoRA adapter |
+| `../mlxq/mlxk.rs` | with this feature, `quantize_mixed` and `plan_bits` quantize through MLX's own kernels (device-exact vs Python, Metal included); `FNORDS_QUANT_BACKEND=rust` forces the pure-Rust kernels (bit-exact with MLX's CPU kernels) |
 | `dwq.rs` | `dwq_quantize` port (KL over teacher top-k, mlx Adam with bias correction), `evaluate` (ppl, KL, top-1) |
 
 plan_bits parity (tiny random Qwen3 bf16, CPU, Python teacher dump): same bit plan and planned bpw as the Python stage; per-layer sensitivities within 1e-5 to 8e-3 relative (bf16 gradients).
