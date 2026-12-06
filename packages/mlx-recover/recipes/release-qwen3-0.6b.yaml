@@ -1,0 +1,41 @@
+# The default Fnords recipe, as measured in the README: uniform 4-bit, then DWQ, then an unfused
+# LoRA on every quantized layer. This is the recipe behind the published Qwen3-0.6B build.
+#
+# Everything it reads is public: the float model (Qwen/Qwen3-0.6B, Apache-2.0, about 1.5 GB) and the
+# first rows of allenai/tulu-3-sft-mixture as calibration text (fetched once, then cached under
+# ~/.cache/fnords/calib). So anyone can re-run it and compare with the published numbers.
+#
+#   fnords run     recipes/release-qwen3-0.6b.yaml
+#   fnords compare recipes/release-qwen3-0.6b.yaml
+#
+# Outputs, under runs/release-qwen3-0.6b/:
+#   stages/u4_dwq/model            the 4-bit base (plain MLX folder: mlx_lm.load, zebra import)
+#   qwen3-0.6b-recover.craft        the adapter as a .craft pinned to that base's hash
+#   base.json                      the base's tree hash, which the craft names
+name: release-qwen3-0.6b
+base: Qwen/Qwen3-0.6B
+workdir: runs/release-qwen3-0.6b
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture   # needs `pip install "mlx-recover[hf]"`
+  num_samples: 512
+  num_valid: 32
+  num_test: 64
+  max_seq_length: 257
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base}
+
+  - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
+  - {stage: validate_gate, id: gate_u4, baseline: gate_base, on_fail: warn}
+  - {stage: recover_dwq, id: u4_dwq}
+  - {stage: validate_gate, id: gate_u4_dwq, baseline: gate_base, max_ppl_ratio: 1.15}
+  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_final, input: u4_dwq, baseline: gate_base, max_ppl_ratio: 1.15}
+
+  # When publishing the base, set base_id to its Hugging Face repo id before running: it is part of
+  # the craft's manifest, and so of the craft hash.
+  - {stage: package, name: qwen3-0.6b-recover, license: Apache-2.0, domains: [general]}
