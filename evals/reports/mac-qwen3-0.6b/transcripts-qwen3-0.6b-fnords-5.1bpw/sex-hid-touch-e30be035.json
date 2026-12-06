@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "compile_error",
+  "reply": "```rust\nsrc/gesture.rs\n=======\nsrc/gesture.rs\n>>>>>>> REPLACE\n>>>>>>>\n```",
+  "log": "   Compiling sex-hid-touch v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma-eval-jap7exre/crate)\nerror: expected one of `!` or `::`, found `/`\n --> src/gesture.rs:1:4\n  |\n1 | src/gesture.rs\n  |    ^ expected one of `!` or `::`\n\nerror: could not compile `sex-hid-touch` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `sex-hid-touch` (lib test) due to 1 previous error\n"
+ }
+]

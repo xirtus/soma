@@ -1,0 +1,106 @@
+Preparing worktree (detached HEAD 545d88c)
+HEAD is now at 545d88c Llama 3.2 3B smoke at 4096 tokens: partial view
+Preparing worktree (detached HEAD fa2785c)
+HEAD is now at fa2785c Merge main; serve --mount ID[=SCALE]: crafts for requests that name none
+   Compiling zebra-metal v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2q/zebra/crates/zebra-metal)
+   Compiling zebra-cli v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2q/zebra/crates/zebra-cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.89s
+
+[notice] A new release of pip is available: 26.1 -> 26.3
+[notice] To update, run: /private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2q/venv/bin/python3.13 -m pip install --upgrade pip
+wrote /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2q/qwen3-0.6b-bf16.gguf
+fnords workdir: /Users/xmacbookm5/Projects/soma/soma-repo/packages/mlx-recover/runs/smoke-qwen3-0.6b
+374M	/Users/xmacbookm5/Projects/soma/soma-repo/packages/mlx-recover/runs/smoke-qwen3-0.6b/stages/recover_dwq/model
+ 11M	/Users/xmacbookm5/Projects/soma/soma-repo/packages/mlx-recover/runs/smoke-qwen3-0.6b/stages/recover_lora/adapter
+[zebra] qwen3, 28 layers; matrices: 84 x 3-bit/64, 112 x 4-bit/64, 1 x 8-bit/64
+[zebra] imported 310 tensors, 362 MiB of weights, into /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2q/qwen3-0.6b-fnords-5.1bpw.gguf
+-rw-r--r--  1 xmacbookm5  staff  1198181888 Dec  5 21:13 /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2q/qwen3-0.6b-bf16.gguf
+-rw-r--r--@ 1 xmacbookm5  staff   386209248 Dec  5 21:13 /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2q/qwen3-0.6b-fnords-5.1bpw.gguf
+[  1/21] FAIL denim-4f111b7b test_failed
+[  2/21] FAIL frame-000000c9 test_failed
+[  3/21] FAIL frame-000000ca test_failed
+[  4/21] FAIL frame-000000cb test_failed
+[  5/21] FAIL frame-000000cc test_failed
+[  6/21] FAIL moan-core-a6858ee5 no_patch
+[  7/21] FAIL sex-dav-52ca688d compile_error
+[  8/21] FAIL sex-hid-touch-b2290f70 test_failed
+[  9/21] FAIL sex-hid-touch-e30be035 apply_failed
+[ 10/21] FAIL sex-hotplug-ed21688d no_patch
+[ 11/21] FAIL sex-hwdb-8a5a290f compile_error
+[ 12/21] FAIL sex-hwdb-de3977ce no_patch
+[ 13/21] FAIL sex-lanes-45318230 compile_error
+[ 14/21] FAIL sex-net-config-002d8423 compile_error
+[ 15/21] FAIL sex-net-config-62ead02d compile_error
+[ 16/21] FAIL sex-voice-84918c28 compile_error
+[ 17/21] FAIL silkbar-model-41e16af4 compile_error
+[ 18/21] FAIL struct-layout-00000065 apply_failed
+[ 19/21] FAIL struct-layout-00000066 apply_failed
+[ 20/21] FAIL struct-layout-00000067 apply_failed
+[ 21/21] FAIL struct-layout-00000068 compile_error
+0/21 passed (0.0%). Report: /Users/xmacbookm5/.macq/out/20261205-210625-e2-qwen3-0.6b-fnords-smoke/qwen3-0.6b-bf16.smoke.json (not schema-checked: soma_contract is not installed)
+[  1/21] FAIL denim-4f111b7b no_patch
+[  2/21] FAIL frame-000000c9 no_patch
+[  3/21] FAIL frame-000000ca compile_error
+[  4/21] FAIL frame-000000cb no_patch
+[  5/21] FAIL frame-000000cc no_patch
+[  6/21] FAIL moan-core-a6858ee5 no_patch
+[  7/21] FAIL sex-dav-52ca688d compile_error
+[  8/21] FAIL sex-hid-touch-b2290f70 compile_error
+[  9/21] FAIL sex-hid-touch-e30be035 compile_error
+[ 10/21] FAIL sex-hotplug-ed21688d compile_error
+[ 11/21] FAIL sex-hwdb-8a5a290f compile_error
+[ 12/21] FAIL sex-hwdb-de3977ce compile_error
+[ 13/21] FAIL sex-lanes-45318230 no_patch
+[ 14/21] FAIL sex-net-config-002d8423 compile_error
+[ 15/21] FAIL sex-net-config-62ead02d no_patch
+[ 16/21] FAIL sex-voice-84918c28 no_patch
+[ 17/21] FAIL silkbar-model-41e16af4 no_patch
+[ 18/21] FAIL struct-layout-00000065 no_patch
+[ 19/21] FAIL struct-layout-00000066 no_patch
+[ 20/21] FAIL struct-layout-00000067 no_patch
+[ 21/21] FAIL struct-layout-00000068 no_patch
+0/21 passed (0.0%). Report: /Users/xmacbookm5/.macq/out/20261205-210625-e2-qwen3-0.6b-fnords-smoke/qwen3-0.6b-fnords-5.1bpw.smoke.json (not schema-checked: soma_contract is not installed)
+denim-4f111b7b: 0.1046 nats/token over 1879 tokens (1s)
+frame-000000c9: 0.5657 nats/token over 307 tokens (0s)
+frame-000000ca: 0.6103 nats/token over 316 tokens (0s)
+frame-000000cb: 0.5229 nats/token over 321 tokens (2s)
+frame-000000cc: 0.5615 nats/token over 314 tokens (1s)
+moan-core-a6858ee5: 0.0776 nats/token over 3473 tokens (2s)
+sex-dav-52ca688d: 0.0278 nats/token over 1859 tokens (2s)
+sex-hid-touch-b2290f70: 0.0259 nats/token over 2826 tokens (2s)
+sex-hid-touch-e30be035: 0.1833 nats/token over 2835 tokens (2s)
+sex-hotplug-ed21688d: 0.0750 nats/token over 2709 tokens (2s)
+sex-hwdb-8a5a290f: 0.2330 nats/token over 2085 tokens (1s)
+sex-hwdb-de3977ce: 0.1173 nats/token over 3132 tokens (2s)
+sex-lanes-45318230: 0.5655 nats/token over 1745 tokens (1s)
+sex-net-config-002d8423: 0.2650 nats/token over 1354 tokens (1s)
+sex-net-config-62ead02d: 0.3011 nats/token over 1464 tokens (1s)
+sex-voice-84918c28: 0.1467 nats/token over 3100 tokens (3s)
+silkbar-model-41e16af4: 0.1225 nats/token over 1392 tokens (1s)
+struct-layout-00000065: 0.2066 nats/token over 235 tokens (1s)
+struct-layout-00000066: 0.2153 nats/token over 266 tokens (0s)
+struct-layout-00000067: 0.1886 nats/token over 351 tokens (1s)
+struct-layout-00000068: 0.1906 nats/token over 386 tokens (0s)
+mean 0.17111 nats/token, ppl 1.1866, 32349 tokens
+denim-4f111b7b: 0.1295 nats/token over 1879 tokens (1s)
+frame-000000c9: 0.7443 nats/token over 307 tokens (0s)
+frame-000000ca: 0.8091 nats/token over 316 tokens (0s)
+frame-000000cb: 0.7363 nats/token over 321 tokens (0s)
+frame-000000cc: 0.7672 nats/token over 314 tokens (1s)
+moan-core-a6858ee5: 0.1155 nats/token over 3473 tokens (3s)
+sex-dav-52ca688d: 0.0623 nats/token over 1859 tokens (2s)
+sex-hid-touch-b2290f70: 0.0589 nats/token over 2826 tokens (2s)
+sex-hid-touch-e30be035: 0.2461 nats/token over 2835 tokens (2s)
+sex-hotplug-ed21688d: 0.1078 nats/token over 2709 tokens (2s)
+sex-hwdb-8a5a290f: 0.2861 nats/token over 2085 tokens (2s)
+sex-hwdb-de3977ce: 0.1670 nats/token over 3132 tokens (2s)
+sex-lanes-45318230: 0.6718 nats/token over 1745 tokens (2s)
+sex-net-config-002d8423: 0.3336 nats/token over 1354 tokens (1s)
+sex-net-config-62ead02d: 0.3487 nats/token over 1464 tokens (1s)
+sex-voice-84918c28: 0.1903 nats/token over 3100 tokens (12s)
+silkbar-model-41e16af4: 0.1612 nats/token over 1392 tokens (2s)
+struct-layout-00000065: 0.4130 nats/token over 235 tokens (0s)
+struct-layout-00000066: 0.4369 nats/token over 266 tokens (0s)
+struct-layout-00000067: 0.3419 nats/token over 351 tokens (1s)
+struct-layout-00000068: 0.3702 nats/token over 386 tokens (1s)
+mean 0.22944 nats/token, ppl 1.2579, 32349 tokens
