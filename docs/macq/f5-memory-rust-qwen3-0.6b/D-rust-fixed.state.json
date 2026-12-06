@@ -1,0 +1,186 @@
+{
+  "recipe": "smoke-qwen3-0.6b",
+  "recipe_digest": "f20fe22bf7a7edb4",
+  "stages": {
+    "gate_base": {
+      "digest": "7c8e387719769165",
+      "model": "base",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "kl": 0.0,
+          "ppl": 19.880981461078804,
+          "tokens": 7854,
+          "top1_agreement": 1.0,
+          "weights_mb": 0.0
+        },
+        "passed": true
+      },
+      "seconds": 2.15,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "gate_dwq": {
+      "digest": "a2262caebb1de612",
+      "model": "recover_dwq",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 5.102,
+          "eval_split": "test",
+          "kl": 0.433899278400325,
+          "ppl": 26.760329022264614,
+          "ppl_ratio": 1.346026556820325,
+          "tokens": 7854,
+          "top1_agreement": 0.7072829131652661,
+          "weights_mb": 380.2
+        },
+        "passed": true
+      },
+      "seconds": 2.11,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "gate_final": {
+      "digest": "01e22682edb13fb9",
+      "model": "recover_dwq",
+      "result": {
+        "adapter": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/stages/recover_lora/adapter",
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 5.2498,
+          "eval_split": "test",
+          "kl": 0.3293872560773577,
+          "ppl": 23.987666516127018,
+          "ppl_ratio": 1.2065634970329766,
+          "tokens": 7854,
+          "top1_agreement": 0.7503183091418385,
+          "weights_mb": 391.2
+        },
+        "passed": true
+      },
+      "seconds": 2.54,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "gate_quant": {
+      "digest": "f0ab466826b1bfd3",
+      "model": "quantize_mixed",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 5.102,
+          "eval_split": "test",
+          "kl": 0.5115042021780303,
+          "ppl": 28.207467175509667,
+          "ppl_ratio": 1.418816632907772,
+          "tokens": 7854,
+          "top1_agreement": 0.6764705882352942,
+          "weights_mb": 380.2
+        },
+        "passed": true
+      },
+      "seconds": 3.4,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "package": {
+      "digest": "8bb3c6505e6bc35e",
+      "model": "recover_dwq",
+      "result": {
+        "base": {
+          "hash": "blake3:e8f453838062983b9a63292f35333886bad83fb69da9c6717df49dcbb917dfbd",
+          "model_id": "local/smoke-qwen3-0.6b-recover_dwq",
+          "quantization": "mlx-mixed-5.10bpw"
+        },
+        "craft": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/smoke-qwen3-0.6b-recover.craft",
+        "craft_hash": "blake3:735e52bee52caa528df399e2d998f929065abae43543f2a9e81960ed3dd446b2",
+        "receipts": []
+      },
+      "seconds": 1.7,
+      "stage": "package",
+      "status": "done"
+    },
+    "quantize_mixed": {
+      "digest": "2b1220ba14b79c1f",
+      "model": "base",
+      "result": {
+        "bits_per_weight": 5.102,
+        "layers_by_bits": {
+          "3": 84,
+          "4": 112,
+          "8": 1
+        },
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/stages/quantize_mixed/model",
+        "requantized_layers": 0
+      },
+      "seconds": 6.7,
+      "stage": "quantize_mixed",
+      "status": "done"
+    },
+    "recover_dwq": {
+      "digest": "34e62b5021c09171",
+      "model": "quantize_mixed",
+      "result": {
+        "backend": "rust-mlx",
+        "improved": true,
+        "kl_after": 0.44243727101601,
+        "kl_before": 0.5254410834280516,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/stages/recover_dwq/model",
+        "peak_memory_gb": 1.458860996,
+        "ppl_after": 31.757501565454493,
+        "ppl_before": 33.72942309656611,
+        "top1_after": 0.6960079345400446,
+        "top1_before": 0.6645177287379123,
+        "train_seconds": 22.641016334,
+        "train_tokens": 31553
+      },
+      "seconds": 25.54,
+      "stage": "recover_dwq",
+      "status": "done"
+    },
+    "recover_lora": {
+      "digest": "831e8252416981c9",
+      "model": "recover_dwq",
+      "result": {
+        "adapter": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/stages/recover_lora/adapter",
+        "backend": "rust-mlx",
+        "improved": true,
+        "kl_after": 0.33906334409517475,
+        "kl_before": 0.44243727101601,
+        "peak_memory_gb": 1.550582192,
+        "targets": 84,
+        "train_seconds": 20.914747875,
+        "trainable_params": 2752512
+      },
+      "seconds": 23.55,
+      "stage": "recover_lora",
+      "status": "done"
+    },
+    "teacher_dump": {
+      "digest": "61541fedd5b77782",
+      "model": "base",
+      "result": {
+        "batches": {
+          "test": 8,
+          "train": 32,
+          "valid": 4
+        },
+        "dtype": "float16",
+        "fingerprint": "efdd524a9f5117c5",
+        "mode": "whole",
+        "targets": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/stages/teacher_dump/targets",
+        "teacher": "Qwen/Qwen3-0.6B",
+        "top_k": 1024
+      },
+      "seconds": 15.41,
+      "stage": "teacher_dump",
+      "status": "done"
+    }
+  }
+}
