@@ -28,7 +28,9 @@ stages:
     suite: {evals: smoke, max_tokens: 4096, code_nll: true, min_score: 0.0}  # a 0.6B teacher scores 0: still the reference
   - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
   - {stage: recover_dwq, id: u4_dwq}
-  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  # Layer projections only: a uniform 4-bit model quantizes the embedding too, and a craft may not
+  # adapt it (contract v0.2; Zebra refuses such an adapter). The measured run of 2026-12-06 predates this.
+  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5, match: ["model.layers.*"]}
   - stage: validate_gate
     id: gate_final
     input: u4_dwq
