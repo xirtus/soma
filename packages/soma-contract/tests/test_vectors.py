@@ -11,6 +11,8 @@ import soma_contract as sc
 
 VEC = Path(__file__).parent.parent / "vectors"
 CASES = sorted(VEC.glob("*/*.json"))
+# sha256 (first 16 hex) of the v0.2 schema files as frozen on 2026-12-06
+V02_SHA256 = {"base.schema.json": "0141a7d42cfb4645", "craft.schema.json": "1a4f3e2fa79cda15", "epoch.schema.json": "970ad5ac4ebea0ae", "eval_report.schema.json": "2bce14ffb2a2f1f1", "manifest.schema.json": "2ba16d8a42f06330", "receipt.schema.json": "4b7fc1f734dfa2f8"}
 
 
 @pytest.mark.parametrize("path", CASES, ids=lambda p: p.stem)
@@ -42,9 +44,10 @@ def test_enough_vectors():
     named = {e for e in exp if e not in ("valid", "version", "schema")}
     ids = {"lora-targets", "organ-kind", "organ-weights", "compatible-distinct", "trigger-in-files", "rebase-source", "merge-parents", "base-parent",
            "absorbed-unique", "epoch-receipt-listed", "no-speed-metric", "shard-range", "gate-consistent", "paired-pvalue",
-           "paired-gate", "paired-count", "hub-level", "hub-hidden", "reproduce-tolerance", "reproduce-gate"}
+           "paired-gate", "paired-count", "hub-level", "hub-hidden", "reproduce-tolerance", "reproduce-gate",
+           "spine-path", "egm-ports", "weights-unique", "weights-ranges"}  # the last four are the 0.3 draft's
     assert named == ids, "every rule has a vector"
-    assert rules.RULES.keys() == set(sc.VERSIONS["0.2"])
+    assert rules.RULES.keys() == set(sc.VERSIONS["0.3"])
 
 
 def test_toml_vectors():
@@ -58,7 +61,18 @@ def test_organ_example_verifies():
 
 
 def test_frozen():
-    assert not sc.DRAFT_VERSIONS and sc.CONTRACT_VERSION == "0.2"
+    """0.1 and 0.2 are frozen and what writers emit; 0.3 is a draft, read only on request."""
+    assert sc.DRAFT_VERSIONS == {"0.3"} and sc.CONTRACT_VERSION == "0.2"
+    assert sc.core.KINDS == sc.VERSIONS["0.2"]
+
+
+def test_v02_schemas_unchanged_by_the_v03_draft():
+    """The 0.3 draft only adds a folder: the frozen 0.2 schemas keep these exact bytes."""
+    import hashlib
+
+    schemas = Path(__file__).parent.parent / "soma_contract" / "schemas" / "v0.2"
+    got = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:16] for p in sorted(schemas.glob("*.json"))}
+    assert got == V02_SHA256, got
 
 
 def test_hub_vectors_are_really_signed():

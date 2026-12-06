@@ -105,3 +105,23 @@ def test_a_new_rule_is_learned_in_the_file_without_touching_old_ones(tmp_path):
     _, g = load_struct_egm(p)
     assert g["train"]["history"][-1]["data"].startswith("repr(packed)")
     assert "forward_exact_64_128/packed" in g["receipt"] and "forward_exact_16_32" in g["receipt"]
+
+
+def test_graph_is_a_valid_contract_document(tmp_path):
+    """The graph in the file validates as soma.egm/0.3 (a draft) with the contract package, when it is installed."""
+    sc = pytest.importorskip("soma_contract")
+    p = tmp_path / "s.egm.safetensors"
+    graph = save_struct_egm(EGM(d=8, seed=0), p, train={"history": []}, receipt={"forward_exact_16_32": 0.5})
+    assert sc.validate(graph, allow_draft=True) == "egm"
+    with pytest.raises(sc.ContractError):
+        sc.validate(graph)  # drafts are opt-in
+
+
+def test_files_written_before_the_schema_still_load(tmp_path):
+    p = tmp_path / "s.egm.safetensors"
+    save_struct_egm(EGM(d=8, seed=0), p)
+    tensors, meta = read_safetensors(p)
+    graph = json.loads(meta["egm"])
+    graph["schema"] = "soma.egm/0.3-draft"
+    write_safetensors(p, tensors, {"egm": json.dumps(graph)})
+    load_struct_egm(p)
