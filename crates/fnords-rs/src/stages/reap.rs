@@ -18,6 +18,7 @@ use regex::Regex;
 use safetensors::tensor::TensorView;
 use safetensors::SafeTensors;
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
@@ -125,7 +126,8 @@ pub fn prune_model(src: &Path, dst: &Path, blocks: &[(String, Vec<String>)], kee
     for sh in shards(src)? {
         let st = SafeTensors::deserialize(&sh.map)?;
         let (_, meta) = SafeTensors::read_metadata(&sh.map)?;
-        let mut owned: Vec<(String, safetensors::Dtype, Vec<usize>, Vec<u8>)> = Vec::new();
+        // Only sliced tensors are copied; the rest are written straight from the mapped file.
+        let mut owned: Vec<(String, safetensors::Dtype, Vec<usize>, Cow<[u8]>)> = Vec::new();
         let mut names: Vec<String> = st.names().into_iter().cloned().collect();
         names.sort();
         for name in names {
@@ -141,9 +143,9 @@ pub fn prune_model(src: &Path, dst: &Path, blocks: &[(String, Vec<String>)], kee
                     let mut s = t.shape().to_vec();
                     s[0] = k.len();
                     sliced += 1;
-                    (s, d)
+                    (s, Cow::Owned(d))
                 }
-                _ => (t.shape().to_vec(), t.data().to_vec()),
+                _ => (t.shape().to_vec(), Cow::Borrowed(t.data())),
             };
             total += data.len() as u64;
             owned.push((name, t.dtype(), shape, data));
@@ -219,7 +221,9 @@ impl Stage for Reap {
         let saliency = align(&blocks, layers)?;
         let kept: Vec<Vec<usize>> = saliency.iter().map(|s| choose(s, n_keep)).collect();
         let out = ctx.stage_dir(&plan.id)?;
+        let t0 = std::time::Instant::now();
         prune_model(&src, &out.join("model"), &blocks, &kept, n)?;
+        ctx.log(&format!("reap_prune: pruned model written in {:.1}s", t0.elapsed().as_secs_f64()));
         std::fs::write(out.join("reap.json"), serde_json::to_string(&json!({"kept": kept, "saliency": saliency}))?)?;
         Ok(json!({
             "experts_before": n,
