@@ -51,7 +51,7 @@ evalrun() {  # name port [model-field]
 "$PY" -m mlx_lm server --model "$M" --adapter-path "$A" --port 8096 --temp 0 \
   --chat-template-args '{"enable_thinking": false}' > "$MACQ_OUT/mlx-server.log" 2>&1 &
 ZPID=$!
-evalrun fnords-5.1bpw-lora-mlxlm 8096 "$M"  # mlx_lm.server loads whatever the request names
+evalrun fnords-5.1bpw-lora-mlxlm 8096 default_model  # mlx_lm.server: only default_model gets the --adapter-path
 
 # B (Zebra, no adapter) already ran: evals/reports/mac-qwen3-0.6b-crosscheck.
 
