@@ -1,10 +1,10 @@
 name: fnords-rs
 on:
   pull_request:
-    paths: ['crates/**', 'Cargo.toml', 'packages/mlx-recover/recipes/**', 'packages/soma-contract/**', '.github/workflows/fnords-rs.yml']
+    paths: ['crates/**', 'Cargo.toml', 'packages/mlx-recover/recipes/**', 'packages/soma-contract/**', 'evals/**', 'packages/mlx-recover/tests/oracle_server.py', 'packages/mlx-recover/src/**', 'packages/mlx-recover/tests/conftest.py', '.github/workflows/fnords-rs.yml']
   push:
     branches: [main]
-    paths: ['crates/**', 'Cargo.toml', 'packages/mlx-recover/recipes/**', 'packages/soma-contract/**', '.github/workflows/fnords-rs.yml']
+    paths: ['crates/**', 'Cargo.toml', 'packages/mlx-recover/recipes/**', 'packages/soma-contract/**', 'evals/**', 'packages/mlx-recover/tests/oracle_server.py', 'packages/mlx-recover/src/**', 'packages/mlx-recover/tests/conftest.py', '.github/workflows/fnords-rs.yml']
 jobs:
   test:
     strategy:
@@ -16,7 +16,41 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: Python contract verifier (the e2e test checks the Rust .craft with it)
-        run: pip install ./packages/soma-contract
+      - name: Python contract verifier (the e2e test checks the Rust .craft with it); blake3 for the eval runner
+        run: pip install ./packages/soma-contract blake3
       - name: Tests
         run: cargo test -p fnords-rs
+
+  mlx-macos:
+    # The `mlx` feature on Apple Silicon with Metal (the hosted macOS runners have a Metal
+    # device), and Python vs Rust parity for teacher_dump, DWQ, LoRA and the gates.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Python reference (mlx-recover on MLX) and contract verifier
+        run: pip install ./packages/soma-contract blake3 -e "packages/mlx-recover[mlx,soma,dev]"
+      - name: Metal device
+        run: python -c "import mlx.core as mx; print('mlx', mx.__version__, mx.default_device()); assert mx.metal.is_available() and mx.default_device() == mx.Device(mx.gpu)"
+      - uses: actions/cache@v4
+        with:
+          # ~/.mlx/lib is where mlx-sys installs mlx.metallib: a cached target without it
+          # builds fine and then fails at run time ("Failed to load the default metallib").
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.mlx/lib
+            target
+          key: fnords-mlx2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+      - name: Tests (--features mlx)
+        run: cargo test -p fnords-rs --features mlx --release
+      - name: Python vs Rust parity on Metal
+        run: crates/fnords-rs/scripts/dwq_parity.sh "$RUNNER_TEMP/dwq-parity"
+      - name: "Canary: the parity check fails when its tolerance is broken"
+        run: |
+          if FNORDS_PARITY_TOL_SCALE=0 crates/fnords-rs/scripts/dwq_parity.sh --compare-only "$RUNNER_TEMP/dwq-parity"; then
+            echo "::error::parity passed with tolerance 0: the check compares nothing"; exit 1
+          fi
+          echo "parity failed with tolerance 0, as it must"

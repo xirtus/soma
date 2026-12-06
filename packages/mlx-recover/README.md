@@ -23,6 +23,25 @@ weight after DWQ and LoRA, while plain 4-bit plus DWQ reached 1.06 at 4.5 bits. 
 bit placement by guesswork (8-bit embeddings, every MLP at 3 bits). `recipes/compare-qwen3-0.6b.yaml`
 runs the baselines and the sensitivity-planned variants off one teacher dump; copy its shape.
 
+Measured with that recipe (Qwen3-0.6B, 16 GB MacBook, held-out test split, 1500 calibration rows;
+24 stages in 15 minutes, peak RSS 2.3 GiB; raw output in `docs/macq/fnords-compare-qwen3-0.6b/`):
+
+| Variant | bits/weight | MB | ppl ratio | KL | top-1 |
+|---|---|---|---|---|---|
+| uniform 4-bit | 4.50 | 336 | 1.132 | 0.202 | 0.797 |
+| uniform 4-bit + DWQ | 4.50 | 336 | **1.052** | 0.126 | 0.839 |
+| planned 3/5-bit | 4.50 | 335 | 1.197 | 0.289 | 0.750 |
+| planned 3/5-bit + DWQ | 4.50 | 335 | 1.085 | 0.172 | 0.812 |
+| planned 3/4-bit + DWQ | 4.00 | 298 | **1.152** | 0.252 | 0.773 |
+| planned 3/4-bit + DWQ + LoRA | 4.15 | 309 | 1.107 | 0.210 | 0.793 |
+| uniform 3-bit (group 32) + DWQ | 4.00 | 298 | 1.332 | 0.426 | 0.707 |
+| uniform 3-bit + DWQ | 3.50 | 261 | 1.597 | 0.613 | 0.655 |
+
+At 4.5 bits the measured plan still loses to plain 4-bit. Below 4.5 bits it wins clearly: at the
+same 298 MB the planned mix reaches 1.15 where uniform 3-bit reaches 1.33. Both plans put the tied
+embedding table (about a quarter of this model) at 3 bits; the "round 2" stages in the recipe pin
+it at 4 bits to test whether that is what costs the 4.5-bit plan.
+
 ## Scope
 
 Fnords does the model surgery that general fine-tuning tools do not: per-layer mixed-bit MLX
@@ -42,8 +61,34 @@ adapter they produce can be gated and packaged here. Every stage is a thin layer
 | `teacher_dump` | Runs the float teacher once and stores top-k logits per batch on disk (same layout as `mlx_lm.dwq --target-dir`), so teacher and student never share memory. |
 | `recover_dwq` | `mlx-lm` DWQ: tunes quantization scales and biases against the teacher dump. |
 | `recover_lora` | Trains LoRA only on layers at or below `max_bits`, against the teacher dump. Never fused: the base stays byte-identical and the adapter loads with stock `mlx_lm.load(model, adapter_path=...)`. |
-| `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model with `mlx_lm.server` and runs a task suite under the shared verifier contract (for example `evals/soma-eval run --smoke`). Missing a threshold stops the run. |
-| `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. |
+| `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model and runs a task suite under the shared verifier contract (see below). Missing a threshold stops the run. |
+| `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. When that gate ran the eval suite against a baseline gate that also ran it, writes a self-attested `receipts/<suite>.self.json` naming both reports' hashes. |
+
+### Gating on the coding eval suite
+
+```yaml
+- {stage: validate_gate, id: gate_base, suite: {evals: smoke}}
+# ... quantize, recover ...
+- {stage: validate_gate, id: gate_final, baseline: gate_base, suite: {evals: smoke, min_delta: 0.0, max_regression: 0.05}}
+```
+
+`evals: smoke` (or `full`) runs `evals/soma-eval run --smoke --jobs 1 --max-tokens 2048` from this
+repo (found by walking up from the working directory, or set `SOMA_EVALS=<repo>/evals`) against the
+served model; needs cargo and `pip install blake3`. `cmd:` runs any other command that writes a
+`soma.eval_report` instead. `server:` is `mlx_lm` (default, serves the adapter too), `zebra`
+(`zebra serve <model>`, binary from `ZEBRA_BIN`; the model must be a file Zebra loads, and adapters
+are not served yet) or an argv with `{model}` `{port}` `{adapter}`; `FNORDS_SERVER` overrides it.
+The gate records `suite/<metric>`, `suite_hash` and `eval_report_hash` (the report's content hash,
+the same value a receipt's `results.candidate_report` holds), so the craft's `ext.fnords.gates`
+and its receipt both point at the exact report. A failed suite command or dead server is an error,
+never a score of zero. Example: `recipes/eval-gate-qwen3-0.6b.yaml`.
+
+`tests/test_eval_gate.py` checks this on the tiny model in CI: a candidate whose weights were wiped
+is rejected and stops the run, a 4-bit candidate passes and is packaged with a receipt. The server
+there is `tests/oracle_server.py`, which answers with each task's reference solution only when the
+served weights match the base model's logits; everything after the answer (patch parsing,
+`cargo test` of the hidden tests, the report) is the real runner. No model small enough for CI can
+write these fixes, so the test proves the wiring, not a model's skill.
 
 Safety rules built in: a recovery stage that makes KL worse passes its input through unchanged
 (DWQ) or discards its adapter (LoRA); a threshold on a metric that was not measured fails; a

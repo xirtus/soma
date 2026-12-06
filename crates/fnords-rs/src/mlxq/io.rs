@@ -105,6 +105,18 @@ pub fn read_config(dir: &Path) -> Result<Map<String, Value>> {
     v.as_object().cloned().context("config.json is not an object")
 }
 
+/// A model's tensors as `mlx_lm.load` sees them, plus its config. Like mlx-lm's `sanitize`, a
+/// checkpoint with tied embeddings loses its (unused) `lm_head` tensors: HF Qwen3-0.6B ships
+/// one, and quantizing it would leave tensors mlx-lm refuses to load.
+pub fn load_model(dir: &Path) -> Result<(Weights, Map<String, Value>)> {
+    let mut w = load_dir(dir)?;
+    let config = read_config(dir)?;
+    if config.get("tie_word_embeddings").and_then(|v| v.as_bool()) == Some(true) {
+        w.retain(|k, _| !k.starts_with("lm_head."));
+    }
+    Ok((w, config))
+}
+
 const MAX_SHARD: usize = 5 << 30;
 
 /// Write weights + config like `mlx_lm.utils.save_model` / `save_config`.

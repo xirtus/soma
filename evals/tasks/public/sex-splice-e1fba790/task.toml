@@ -1,0 +1,111 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-splice-e1fba790"
+kind = "bugfix"
+title = "Contractions flagged as doubled words; copied sound loses its volume"
+domains = ["rust"]
+editable = ["src/restarts.rs", "src/split_edit.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "align::tests::adaptive_noise_floor_quiet_vs_noisy_rooms_and_extremes",
+  "align::tests::detects_voiced_acoustic_hesitations_while_rejecting_clicks_sibilants_and_modulated_speech",
+  "align::tests::finds_skipped_speech_holes_in_leading_interword_and_trailing_gaps",
+  "align::tests::snap_cut_places_edges_on_exact_quiet_frames_and_never_leaks_cut_word",
+  "align::tests::snap_cut_refuses_audible_edge_in_continuous_speech",
+  "align::tests::sync_offset_recovers_exact_positive_and_negative_micros_lag_across_mono_and_stereo",
+  "align::tests::viterbi_ctc_tightens_drifted_whisper_words_and_trims_stretched_silent_tails",
+  "align::tests::word_ctc_labels_handles_apostrophes_punctuation_and_tags",
+  "crossfade::tests::clip_too_short_no_audio_and_already_faded_refusals",
+  "crossfade::tests::happy_path_centered_crossfade_preserves_runtime_and_uses_real_handles",
+  "crossfade::tests::insufficient_handles_at_head_and_tail_are_refused",
+  "crossfade::tests::non_unit_speed_scales_required_source_handles",
+  "crossfade::tests::sample_exact_mono_and_stereo_crossfade_mixers",
+  "crossfade::tests::seamless_split_is_ignored_not_faded_or_refused",
+  "crossfade::tests::video_only_timeline_fades_embedded_audio_and_respects_dialogue_occupation",
+  "edges::tests::a_cut_between_run_together_words_moves_onto_the_dip",
+  "edges::tests::a_deep_trough_counts_and_a_shallow_one_only_near_the_boundary",
+  "edges::tests::a_noisy_room_raises_the_room_tone_bar",
+  "edges::tests::a_pause_keeps_the_transcript_edge_and_no_dip_is_reported_in_sound",
+  "edges::tests::a_stop_inside_the_kept_word_is_not_where_it_ends",
+  "edges::tests::across_a_pause_the_cut_goes_tight_against_the_kept_words",
+  "edges::tests::decibels_of_full_scale_half_scale_and_silence",
+  "edges::tests::room_tone_between_run_together_words_takes_its_middle",
+  "edges::tests::the_cut_goes_before_a_breath_after_the_last_word",
+  "edges::tests::the_lowest_level_at_the_search_end_is_a_wall_not_a_trough",
+  "handoff::tests::test_build_handoff_bundle",
+  "handoff::tests::test_export_edl",
+  "handoff::tests::test_export_fcpxml",
+  "handoff::tests::test_export_fcpxml_xml_escaping_and_gaps",
+  "handoff::tests::test_export_srt",
+  "handoff::tests::test_export_srt_max_chars_and_long_gap",
+  "ipc::tests::test_batch_execute_atomic_commit_and_rollback",
+  "ipc::tests::test_drain_events_push_notifications",
+  "ipc::tests::test_edit_flag_and_needs_review_count",
+  "ipc::tests::test_foreplay_cutscene_edl_split_detection",
+  "ipc::tests::test_json_depth_limit",
+  "ipc::tests::test_json_parsing_and_escaping",
+  "ipc::tests::test_jsonrpc_error_framing",
+  "ipc::tests::test_query_analyze_pacing",
+  "ipc::tests::test_query_find_gaps",
+  "ipc::tests::test_query_search_transcript",
+  "ipc::tests::test_timeline_individual_operations",
+  "ipc::tests::test_undo_redo_and_history",
+  "rebase::tests::apply_cut_subset_keeps_five_of_six_cuts",
+  "rebase::tests::left_out_ranges_tracks_removed_spans_and_empty_original_fallback",
+  "rebase::tests::rebase_cuts_at_non_unit_speed_and_audio_only_left_out_ranges",
+  "rebase::tests::rebase_cuts_refuses_overlapping_trim_removal_split_and_speed_change",
+  "rebase::tests::rebase_cuts_succeeds_across_concurrent_earlier_and_boundary_edits",
+  "rebase::tests::removed_at_join_auditions_exact_cut_span_and_ignores_splits_or_different_media",
+  "rebase::tests::source_to_timeline_spans_merges_contiguous_and_handles_speed_and_gaps",
+  "restarts::soma_hidden_tests::a_contraction_matches_the_word_it_starts_with",
+  "restarts::soma_hidden_tests::a_doubled_word_takes_out_the_first",
+  "restarts::soma_hidden_tests::a_first_attempt_with_a_word_added_or_dropped_is_one_restart",
+  "restarts::soma_hidden_tests::a_first_try_cut_off_on_a_word_the_retake_says_longer",
+  "restarts::soma_hidden_tests::a_restart_with_words_between_is_found_and_its_cut_ends_at_the_second_saying",
+  "restarts::soma_hidden_tests::a_third_saying_pairs_with_the_second",
+  "restarts::soma_hidden_tests::too_far_apart_in_words_or_seconds_is_ordinary_speech",
+  "restarts::soma_hidden_tests::two_words_count_only_with_at_most_one_between",
+  "skills::tests::test_all_stock_skills_resolvable",
+  "skills::tests::test_apply_approved_learning",
+  "skills::tests::test_cycle_detection",
+  "skills::tests::test_parse_skill_md",
+  "skills::tests::test_stock_library_and_inheritance",
+  "skills::tests::test_three_level_inheritance",
+  "split_edit::soma_hidden_tests_1::a_copied_sound_keeps_the_pictures_volume",
+  "split_edit::soma_hidden_tests_1::a_j_cut_brings_the_next_shots_sound_in_early",
+  "split_edit::soma_hidden_tests_1::an_l_cut_carries_the_outgoing_sound_on",
+  "split_edit::soma_hidden_tests_1::it_refuses_what_is_not_safe",
+  "split_edit::soma_hidden_tests_1::synced_sound_already_on_a_track_moves_without_copies",
+  "tests::cuts_found_before_other_edits_still_land_on_their_words",
+  "tests::deleting_a_sentence_removes_its_picture_and_sound",
+  "tests::export_tests::exported_frames_follow_the_cut",
+  "tests::export_tests::range_export_gaps_and_overlays",
+  "tests::export_tests::sound_pieces_meet_sample_exactly",
+  "tests::history_undo_redo_and_revert",
+  "tests::otio_export_names_each_clip_and_gap_in_frames",
+  "tests::otio_export_turns_off_muted_tracks_and_warps_retimed_clips",
+  "tests::overlap_is_refused_and_leaves_the_timeline_unchanged",
+  "tests::preview_renders_only_around_the_change",
+  "tests::render_plan_has_gaps_and_skips_disabled_clips",
+  "tests::retakes_fillers_and_pauses_are_found",
+  "tests::ripple_delete_cuts_every_track_and_closes_the_gap",
+  "tests::speed_changes_duration_and_source_mapping",
+  "tests::split_keeps_both_halves_playing_the_same_source",
+  "tests::suggestions_wait_and_apply_against_the_current_timeline",
+]
+
+[verify.append]
+"src/restarts.rs" = "append/src__restarts.rs.tests"
+"src/split_edit.rs" = "append/src__split_edit.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "e1fba79006fa206745a2f06345abc674710b7d63"
+parent = "d478f0f50bb67c005d6504befc9bb8e4bf8ef59e"
+crate = "crates/sex-splice"
+license = "GPL-3.0-only"
+fails_before = "test_failed"
