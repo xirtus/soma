@@ -43,7 +43,9 @@ of training lifts that to 72% (97% with energy-picked best-of-16), but transfer
 to 16x16 stays at 4% against about 63% published. **Round 7 update:** a line
 factor whose input does not grow with board size makes accuracy flat from 10x10
 to 16x16 (27% single pass, 92% best-of-16 with a verifier at 16x16), though its
-training is unstable. See Rounds 2-7 below.
+training is unstable. **Round 8 update:** a lower learning rate removes the
+instability; 16x16 is 35-43% single pass and 97% best-of-16 with a verifier,
+against about 63% single pass published. See Rounds 2-8 below.
 
 ## What is in the box
 
@@ -456,6 +458,33 @@ Two changes to the round-6 model, one seed each. Fresh test puzzles;
   this checkpoint (25% vs 92% at 16x16): the energy is not yet a reliable
   self-check for this model, unlike round 6 on 10x10.
 - Still backprop through descent; local learning untested here.
+
+## Round 8: stabilising the size-independent N-Queens model (2026-12-06)
+
+Same top-2 model and mixed 8-10 training as round 7, with the learning rate cut
+from 1e-3 to 3e-4, 60 CPU minutes, one seed per setting (`results/round8/`).
+
+| board | single, 96 steps | single, 192 | single, 384 | single, 768 | best of 16 by energy (96) | best of 16 with verifier (96) |
+|---|---|---|---|---|---|---|
+| 10x10 | 40 | 47 | 50 | 50 | 59 | 97 |
+| 12x12 | 21 | 30 |  |  | 25 | 97 |
+| 14x14 | 30 | 39 |  |  | 27 | 99 |
+| 16x16 | 22 | 35 | 40 | 43 | 27 | 97 |
+
+- **The collapse is gone.** Held-out 12x12 accuracy rose to about 21% and stayed
+  there for the full hour instead of falling to 1-2% (`top2_lr3e-4_train.log`).
+  Freezing the settling step size as well made training less steady, not more.
+- **16x16, never trained on, is now 35% single pass at 192 settling steps and 43%
+  at 768**, and 97% for best-of-16 with a verifier. Round 6 had 4% and 30%. The
+  TRMP paper reports about 63% single pass at 16x16.
+- **Accuracy is still flat across board size** (10x10 is not better than 16x16),
+  and still rises with settling length far beyond the 24 steps used in training.
+- **It plateaued.** An hour at the lower learning rate ends where ten minutes at
+  the higher one peaked, so stability was not what limits single-pass accuracy.
+  Candidates not yet tried: unrolling more settling steps during training,
+  restarts or noise schedules inside one pass, a larger model.
+- The lowest-energy sample is still a poor pick for this model (27% vs 97% with
+  a verifier at 16x16), so its energy is not a usable self-check yet.
 
 ## What this does and does not show
 
