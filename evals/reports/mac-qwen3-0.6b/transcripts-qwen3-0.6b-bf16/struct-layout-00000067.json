@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "apply_failed",
+  "reply": "```rust\npath=src/lib.rs\n```rust\n<<<<<<< SEARCH\n    pub const SIZE: usize = 0; // TODO\n=======\n    pub const SIZE: usize = 0; // TODO\n>>>>>>> REPLACE\n```rust\n```",
+  "log": "src/lib.rs: SEARCH block not found"
+ }
+]
