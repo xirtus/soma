@@ -58,7 +58,7 @@ git clone https://github.com/xirtus/Zebra ~/src/Zebra && (cd ~/src/Zebra && carg
 ZEBRA=~/src/Zebra/target/release/zebra
 
 $ZEBRA import $RUN/stages/u4_dwq/model qwen3-0.6b.gguf
-$ZEBRA serve qwen3-0.6b.gguf --port 8080 --craft recover=$RUN/qwen3-0.6b-recover.craft
+$ZEBRA serve qwen3-0.6b.gguf --port 8080 --no-think --craft recover=$RUN/qwen3-0.6b-recover.craft
 
 curl -s http://127.0.0.1:8080/v1/chat/completions -H 'content-type: application/json' -d '{
   "messages": [{"role": "user", "content": "Explain what a mutex is in two sentences."}],
@@ -129,5 +129,11 @@ of the run folder would not match the model once a README is added to it.
 - `zebra import` and a chat with the result, and `soma init` / `soma status`: on Linux, CPU only,
   with `mlx-community/Qwen3-0.6B-4bit`.
 - `fnords export`: in the test suite, on the tiny model.
-- Not yet: Zebra serving a craft made by this exact recipe, a hub measuring a craft with a real
-  model behind it, and a craft from this recipe passing `soma promote`.
+- `zebra serve --craft` with an adapter trained by this recipe's stages on a short run (Linux, CPU):
+  the server lists the craft and answers with and without it. An adapter that also covers the
+  embedding table is refused by Zebra, which is why the release recipes train the layer projections only.
+- The hub's `keygen` and `sign-craft`: on the example craft in `packages/soma-contract/examples`, and
+  the signed craft still verifies. The hub signs and takes in `soma.craft/0.1` documents (what
+  Fnords writes) and does not yet accept the 0.2 crafts the nightly loop writes.
+- Not yet: a hub measuring a craft with a real model behind it, and a craft from this recipe
+  passing `soma promote`.
