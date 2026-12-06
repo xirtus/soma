@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "compile_error",
+  "reply": "```rust\nsrc/manifest.rs\n=======\nsrc/manifest.rs\n>>>>>>> REPLACE\n>>>>>>>\n```",
+  "log": "   Compiling sex-hwdb v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma-eval-dtj6uhk8/crate)\nerror: expected one of `!` or `::`, found `/`\n --> src/manifest.rs:1:4\n  |\n1 | src/manifest.rs\n  |    ^ expected one of `!` or `::`\n\nerror: could not compile `sex-hwdb` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `sex-hwdb` (lib test) due to 1 previous error\n"
+ }
+]

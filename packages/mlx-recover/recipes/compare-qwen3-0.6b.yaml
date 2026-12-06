@@ -51,3 +51,33 @@ stages:
   - {stage: quantize_mixed, id: u3g32, input: base, default_bits: 3, group_size: 32}
   - {stage: recover_dwq, id: u3g32_dwq}
   - {stage: validate_gate, id: gate_u3g32_dwq, baseline: gate_base}
+
+  # Round 2. The first plans put the embedding table (a quarter of this model, tied to the output
+  # head) at 3 bits and lost to uniform 4-bit. Same plans with the embeddings pinned at 4 bits.
+  - stage: plan_bits
+    id: plan_45e
+    input: base
+    low_bits: 3
+    high_bits: 5
+    target_bpw: 4.5
+    pinned: [{match: "*embed_tokens", bits: 4}]
+  - {stage: quantize_mixed, id: p45e, input: base, bit_plan: plan_45e, rules: [{match: "*embed_tokens", bits: 4}]}
+  - {stage: recover_dwq, id: p45e_dwq}
+  - {stage: validate_gate, id: gate_p45e_dwq, baseline: gate_base}
+
+  - stage: plan_bits
+    id: plan_40e
+    input: base
+    low_bits: 3
+    high_bits: 4
+    target_bpw: 4.0
+    pinned: [{match: "*embed_tokens", bits: 4}]
+  - {stage: quantize_mixed, id: p40e, input: base, bit_plan: plan_40e, rules: [{match: "*embed_tokens", bits: 4}]}
+  - {stage: recover_dwq, id: p40e_dwq}
+  - {stage: validate_gate, id: gate_p40e_dwq, baseline: gate_base}
+  - {stage: recover_lora, id: p40e_lora, max_bits: 3, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_p40e_lora, baseline: gate_base}
+
+  # Does an unfused adapter on top of the best baseline earn its extra 0.15 bits per weight?
+  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_u4_lora, input: u4_dwq, baseline: gate_base}

@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "compile_error",
+  "reply": "```rust\nsrc/lib.rs\n<<<<<<<\n0000  f0 fb 00 04 08 d8 cd be 5a\n=======\n0000  f0 fb 00 04 08 d8 cd be 5a\n>>>>>>> REPLACE\n?>\n```",
+  "log": "   Compiling framedec v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma-eval-4zxe6zcn/crate)\nerror: expected one of `!` or `::`, found `/`\n --> src/lib.rs:1:4\n  |\n1 | src/lib.rs\n  |    ^ expected one of `!` or `::`\n\nerror: could not compile `framedec` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `framedec` (lib test) due to 1 previous error\n"
+ }
+]
