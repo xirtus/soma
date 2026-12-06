@@ -78,6 +78,12 @@ target is below 4.5 bits per weight. Perplexity ratio is not task quality (KL an
 a gap); gate on a task suite before trusting a build. Scoring the float model itself peaked at
 12.7 GB here, the quantized stages at 6.5 to 7.2 GB.
 
+Caveat on both tables: calibration came from every repository on the machine, including the
+sources the coding eval tasks are drawn from. The perplexity comparison is against the teacher on
+a held-out split, so the ranking stands, but a code-loss gate on those builds is not meaningful.
+Keep eval sources out of calibration with `fnords calib <dirs> --skip '<glob>'`; the 1.7B run is
+being repeated that way (`macq/fnords-compare-qwen3-1.7b-clean.sh`, which also audits the result).
+
 ## Scope
 
 Fnords does the model surgery that general fine-tuning tools do not: per-layer mixed-bit MLX
