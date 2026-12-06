@@ -1,0 +1,48 @@
+# The Qwen3-0.6B comparison (compare-qwen3-0.6b.yaml) on a model three times larger. There, plain
+# 4-bit + DWQ + LoRA won and measured bit plans only paid off below 4.5 bits per weight. Does that
+# hold at 1.7B? Needs Qwen/Qwen3-1.7B (about 3.4 GB) in the Hugging Face cache.
+#
+#   fnords calib ~/Projects --out runs/calib.jsonl --max-rows 1500
+#   fnords run     recipes/compare-qwen3-1.7b.yaml
+#   fnords compare recipes/compare-qwen3-1.7b.yaml
+name: compare-qwen3-1.7b
+base: Qwen/Qwen3-1.7B
+workdir: runs/compare-qwen3-1.7b
+seed: 123
+
+data:
+  path: runs/calib.jsonl
+  num_samples: 512
+  num_valid: 32
+  num_test: 64
+  max_seq_length: 257
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base}
+
+  # Baseline: uniform 4-bit, then DWQ, then an unfused adapter on every quantized layer.
+  - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
+  - {stage: validate_gate, id: gate_u4, baseline: gate_base}
+  - {stage: recover_dwq, id: u4_dwq}
+  - {stage: validate_gate, id: gate_u4_dwq, baseline: gate_base}
+  - {stage: recover_lora, id: u4_lora, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_u4_lora, baseline: gate_base}
+
+  # Same size as uniform 4-bit, bits placed by measured sensitivity (3 or 5 per layer).
+  - {stage: plan_bits, id: plan_45, input: base, low_bits: 3, high_bits: 5, target_bpw: 4.5}
+  - {stage: quantize_mixed, id: p45, input: base, bit_plan: plan_45}
+  - {stage: recover_dwq, id: p45_dwq}
+  - {stage: validate_gate, id: gate_p45_dwq, baseline: gate_base}
+
+  # Smaller: 4.0 bits per weight, planned 3/4 mix against uniform 3-bit at group size 32.
+  - {stage: plan_bits, id: plan_40, input: base, low_bits: 3, high_bits: 4, target_bpw: 4.0}
+  - {stage: quantize_mixed, id: p40, input: base, bit_plan: plan_40}
+  - {stage: recover_dwq, id: p40_dwq}
+  - {stage: validate_gate, id: gate_p40_dwq, baseline: gate_base}
+  - {stage: recover_lora, id: p40_lora, max_bits: 3, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_p40_lora, baseline: gate_base}
+  - {stage: quantize_mixed, id: u3g32, input: base, default_bits: 3, group_size: 32}
+  - {stage: recover_dwq, id: u3g32_dwq}
+  - {stage: validate_gate, id: gate_u3g32_dwq, baseline: gate_base}
