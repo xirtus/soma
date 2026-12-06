@@ -49,6 +49,9 @@ Two finer, non-gating views:
 
 Fnords vs its teacher: loss on the reference fixes is 1.34x per token (1.06x in perplexity; worst
 on struct-layout, about 2x), but its answers fall apart: 13 of 21 are broken search/replace blocks
-or loops with no usable patch, against 3 for the teacher. Whether that is the model or Zebra's
-mixed-bit + LoRA path is checked by `macq/e2-fnords-crosscheck.sh` (same model under mlx_lm.server,
-and Zebra without the adapter).
+or loops with no usable patch, against 3 for the teacher. It is the model, not Zebra: the same
+model + adapter under mlx_lm.server also builds nothing (11 compile_error, 10 no_patch;
+`mac-qwen3-0.6b-crosscheck-mlxlm/`), and Zebra without the adapter is no better (18 no_patch;
+`mac-qwen3-0.6b-crosscheck/`). Verdict for the gate: the smoke-qwen3-0.6b recipe (3-bit MLPs) fails
+on code; pass rate can't measure 0.6B models, so gate them on the reference-fix loss ratio and the
+build count until bigger models are in reach.
