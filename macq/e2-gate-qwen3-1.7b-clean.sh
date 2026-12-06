@@ -32,6 +32,17 @@ if os.path.getmtime(p) < 1796559600:
 bad = [k for k, v in json.load(open(p))["stages"].items() if v.get("status") != "done"]
 if bad:
     sys.exit(f"compare run not finished, stages not done: {bad}")
+# state.json can be rewritten by a failed rerun that keeps old stages marked done, so every
+# weight file the gate reads must itself come from the clean rebuild.
+stages = os.path.join(os.path.dirname(p), "stages")
+stale = []
+for d in ("u4_dwq", "u4_lora", "p40_dwq", "p40_lora"):
+    files = [os.path.join(r, f) for r, _, fs in os.walk(os.path.join(stages, d)) for f in fs
+             if f.endswith(".safetensors")]
+    if not files or min(os.path.getmtime(f) for f in files) < 1796559600:
+        stale.append(d)
+if stale:
+    sys.exit(f"stages not rebuilt by the clean run (missing or older weights): {stale}")
 print("clean compare run found:", p)
 PY
 WORK="${TMPDIR:-/tmp}/macq-e2c"; rm -rf "$WORK"; mkdir -p "$WORK"
