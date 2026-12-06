@@ -1,0 +1,189 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "c138d7898228c81c",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-3/py/stages/teacher_dump/targets",
+        "mode": "whole",
+        "fingerprint": "5e779de876a7d5f0",
+        "top_k": 64,
+        "dtype": "float16",
+        "batches": {
+          "valid": 4,
+          "test": 8,
+          "train": 64
+        },
+        "teacher": "/Users/xmacbookm5/Projects/soma/fnords-runs/granite-3.1-1b-a400m-mlx"
+      },
+      "seconds": 27.95,
+      "peak_memory_gb": 3.23,
+      "max_rss_gb": 2.66,
+      "footprint_gb": 0.77,
+      "max_footprint_gb": 4.25
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "7aafa105ba95ca54",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 8.93315601348877,
+          "tokens": 13589,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "weights_mb": 2669.3
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.84,
+      "peak_memory_gb": 3.18,
+      "max_rss_gb": 2.69,
+      "footprint_gb": 2.83,
+      "max_footprint_gb": 4.25
+    },
+    "reap": {
+      "stage": "reap_prune",
+      "digest": "ab28bc3801502015",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "experts_before": 32,
+        "experts_after": 24,
+        "moe_layers": 24,
+        "experts_never_routed": 0,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-3/py/stages/reap/model"
+      },
+      "seconds": 13.84,
+      "peak_memory_gb": 3.0,
+      "max_rss_gb": 2.98,
+      "footprint_gb": 1.2,
+      "max_footprint_gb": 4.25
+    },
+    "gate_reap": {
+      "stage": "validate_gate",
+      "digest": "b234140d7f75e87b",
+      "model": "reap",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 12.60014820098877,
+          "tokens": 13589,
+          "kl": 0.35730562491504303,
+          "top1_agreement": 0.7481786739274413,
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "weights_mb": 2064.9,
+          "ppl_ratio": 1.4104923480529126
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.73,
+      "peak_memory_gb": 2.66,
+      "max_rss_gb": 2.98,
+      "footprint_gb": 2.31,
+      "max_footprint_gb": 4.25
+    },
+    "q4": {
+      "stage": "quantize_mixed",
+      "digest": "2f720639eee9988c",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 4.6536,
+        "layers_by_bits": {
+          "4": 168,
+          "8": 25
+        },
+        "requantized_layers": 0,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-3/py/stages/q4/model"
+      },
+      "seconds": 1.59,
+      "peak_memory_gb": 1.43,
+      "max_rss_gb": 2.98,
+      "footprint_gb": 1.26,
+      "max_footprint_gb": 4.25
+    },
+    "gate_q4": {
+      "stage": "validate_gate",
+      "digest": "08e7dd8961150218",
+      "model": "q4",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 9.984160423278809,
+          "tokens": 13589,
+          "kl": 0.14102362168792312,
+          "top1_agreement": 0.8317021120023549,
+          "bits_per_weight": 4.6536,
+          "eval_split": "test",
+          "weights_mb": 776.4,
+          "ppl_ratio": 1.1176520826685503
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.69,
+      "peak_memory_gb": 1.62,
+      "max_rss_gb": 2.98,
+      "footprint_gb": 1.43,
+      "max_footprint_gb": 4.25
+    },
+    "reap_q4": {
+      "stage": "reap_prune",
+      "digest": "b2a2519595a964e5",
+      "model": "q4",
+      "status": "done",
+      "result": {
+        "experts_before": 32,
+        "experts_after": 24,
+        "moe_layers": 24,
+        "experts_never_routed": 0,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-3/py/stages/reap_q4/model"
+      },
+      "seconds": 12.43,
+      "peak_memory_gb": 1.11,
+      "max_rss_gb": 2.98,
+      "footprint_gb": 1.32,
+      "max_footprint_gb": 4.25
+    },
+    "gate_reap_q4": {
+      "stage": "validate_gate",
+      "digest": "7c7aedac3ce273c8",
+      "model": "reap_q4",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 15.38866138458252,
+          "tokens": 13589,
+          "kl": 0.5330449401240132,
+          "top1_agreement": 0.6875413937743763,
+          "bits_per_weight": 4.6979,
+          "eval_split": "test",
+          "weights_mb": 606.4,
+          "ppl_ratio": 1.7226455422189146
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.8,
+      "peak_memory_gb": 1.54,
+      "max_rss_gb": 2.98,
+      "footprint_gb": 1.47,
+      "max_footprint_gb": 4.25
+    }
+  },
+  "recipe": "reap-granite-1b-a400m-quality",
+  "recipe_digest": "7a702e098ff167b9"
+}

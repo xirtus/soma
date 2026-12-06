@@ -15,9 +15,9 @@ use crate::stage::{Context, Plan, Stage};
 use crate::StageConfig;
 use anyhow::{anyhow, bail, Context as _, Result};
 use regex::Regex;
-use safetensors::tensor::TensorView;
-use safetensors::SafeTensors;
+use safetensors::{SafeTensors, View};
 use serde_json::{json, Value};
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
@@ -104,6 +104,45 @@ pub fn tensor_names(dir: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
+/// One tensor of the output, read from the source file only when it is written. The map is
+/// used for the header alone: plain reads are much faster than page faults on macOS, where
+/// writing a 2 GB pruned model through the map took 6 s against 1.7 s for mlx-lm.
+struct Lazy<'a> {
+    file: &'a std::fs::File,
+    dtype: safetensors::Dtype,
+    shape: Vec<usize>,
+    offset: u64,
+    len: usize,
+    /// (experts to keep, bytes per expert) when the tensor is sliced on the expert axis.
+    rows: Option<(&'a [usize], usize)>,
+}
+
+impl safetensors::View for Lazy<'_> {
+    fn dtype(&self) -> safetensors::Dtype {
+        self.dtype
+    }
+    fn shape(&self) -> &[usize] {
+        &self.shape
+    }
+    fn data(&self) -> Cow<'_, [u8]> {
+        use std::os::unix::fs::FileExt;
+        let mut d = vec![0u8; self.data_len()];
+        let read = match self.rows {
+            Some((keep, row)) => keep.iter().zip(d.chunks_exact_mut(row.max(1))).try_for_each(|(&i, out)| self.file.read_exact_at(out, self.offset + (i * row) as u64)),
+            None => self.file.read_exact_at(&mut d, self.offset),
+        };
+        // `View::data` cannot return an error; a short read here means the source changed under us.
+        read.expect("reap_prune: reading the source model failed");
+        Cow::Owned(d)
+    }
+    fn data_len(&self) -> usize {
+        match self.rows {
+            Some((keep, row)) => keep.len() * row,
+            None => self.len,
+        }
+    }
+}
+
 /// Writes a copy of the model in `src` to `dst` keeping only `keep[i]` experts of block `i`.
 /// Returns the new expert count.
 pub fn prune_model(src: &Path, dst: &Path, blocks: &[(String, Vec<String>)], keep: &[Vec<usize>], n: usize) -> Result<usize> {
@@ -125,33 +164,25 @@ pub fn prune_model(src: &Path, dst: &Path, blocks: &[(String, Vec<String>)], kee
     for sh in shards(src)? {
         let st = SafeTensors::deserialize(&sh.map)?;
         let (_, meta) = SafeTensors::read_metadata(&sh.map)?;
-        let mut owned: Vec<(String, safetensors::Dtype, Vec<usize>, Vec<u8>)> = Vec::new();
-        let mut names: Vec<String> = st.names().into_iter().cloned().collect();
-        names.sort();
-        for name in names {
-            let t = st.tensor(&name)?;
+        let file = std::fs::File::open(src.join(&sh.file))?;
+        let base = sh.map.as_ptr() as usize;
+        let mut views: Vec<(String, Lazy)> = Vec::new();
+        for name in st.names() {
+            let t = st.tensor(name)?;
             let prefix = name.rsplit_once('.').map(|x| x.0).unwrap_or("");
-            let (shape, data) = match plan.get(prefix) {
-                Some(k) if t.shape().first() == Some(&n) => {
-                    let row = t.data().len() / n;
-                    let mut d = Vec::with_capacity(row * k.len());
-                    for &i in k.iter() {
-                        d.extend_from_slice(&t.data()[i * row..(i + 1) * row]);
-                    }
-                    let mut s = t.shape().to_vec();
-                    s[0] = k.len();
+            let mut shape = t.shape().to_vec();
+            let rows = match plan.get(prefix) {
+                Some(k) if shape.first() == Some(&n) => {
+                    shape[0] = k.len();
                     sliced += 1;
-                    (s, d)
+                    Some((k.as_slice(), t.data().len() / n))
                 }
-                _ => (t.shape().to_vec(), t.data().to_vec()),
+                _ => None,
             };
-            total += data.len() as u64;
-            owned.push((name, t.dtype(), shape, data));
+            let v = Lazy { file: &file, dtype: t.dtype(), shape, offset: (t.data().as_ptr() as usize - base) as u64, len: t.data().len(), rows };
+            total += v.data_len() as u64;
+            views.push((name.clone(), v));
         }
-        let views: Vec<(String, TensorView)> = owned
-            .iter()
-            .map(|(n, dt, s, d)| Ok((n.clone(), TensorView::new(*dt, s.clone(), d)?)))
-            .collect::<Result<_>>()?;
         safetensors::serialize_to_file(views, &meta.metadata().clone(), &dst.join(&sh.file))?;
     }
     if sliced == 0 {
@@ -219,7 +250,9 @@ impl Stage for Reap {
         let saliency = align(&blocks, layers)?;
         let kept: Vec<Vec<usize>> = saliency.iter().map(|s| choose(s, n_keep)).collect();
         let out = ctx.stage_dir(&plan.id)?;
+        let t0 = std::time::Instant::now();
         prune_model(&src, &out.join("model"), &blocks, &kept, n)?;
+        ctx.log(&format!("reap_prune: pruned model written in {:.1}s", t0.elapsed().as_secs_f64()));
         std::fs::write(out.join("reap.json"), serde_json::to_string(&json!({"kept": kept, "saliency": saliency}))?)?;
         Ok(json!({
             "experts_before": n,

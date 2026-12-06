@@ -13,6 +13,7 @@ count. Works on float or already-quantized weights: every tensor is sliced along
 from __future__ import annotations
 
 import json
+import time
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -142,6 +143,7 @@ def prune_block(block, keep: list[int]) -> None:
 def run(ctx, plan) -> dict:
     cfg, data_cfg, seed = plan.stage, ctx.recipe.data, ctx.recipe.seed
     src = ctx.model_path(plan.model)
+    t0 = time.perf_counter()
     model, tokenizer, config = ops.load_model(src)
     model.eval()
     blocks = moe_blocks(model)
@@ -154,8 +156,11 @@ def run(ctx, plan) -> dict:
     if n_keep < top_k:
         raise ValueError(f"reap_prune: keeping {n_keep} experts but the router picks top-{top_k}")
 
+    t1 = time.perf_counter()
     train, _ = ctx.data(tokenizer)
+    t2 = time.perf_counter()
     saliency = measure(model, train, data_cfg, seed, cfg.num_batches)
+    t3 = time.perf_counter()
     kept = []
     for (_, _, block), sal in zip(blocks, saliency):
         keep = sorted(np.argsort(-sal, kind="stable")[:n_keep].tolist())
@@ -165,6 +170,11 @@ def run(ctx, plan) -> dict:
     config = {**config, key: n_keep}
     out = ctx.stage_dir(plan.id)
     ops.save(out / "model", src, model, tokenizer, config)
+    # Same wording as the Rust stage, so the two logs can be compared phase by phase.
+    ctx.log(
+        f"reap_prune: model load {t1 - t0:.1f}s, calibration data {t2 - t1:.1f}s, "
+        f"forward passes {t3 - t2:.1f}s, pruned model written in {time.perf_counter() - t3:.1f}s"
+    )
     (out / "reap.json").write_text(
         json.dumps({"kept": kept, "saliency": [s.tolist() for s in saliency]})
     )

@@ -457,6 +457,59 @@
    ]
   ]
  },
+ "packages/mlx-recover/recipes/eval-gate-llama3.2-3b-requant.yaml": {
+  "recipe_digest": "a286083b6cd27043",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "ab9e9da67a942fe9"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "eec13e144cddb3cd"
+   ],
+   [
+    "quantize_mixed",
+    "base",
+    null,
+    null,
+    null,
+    "68c46e6314df43a6"
+   ],
+   [
+    "recover_dwq",
+    "quantize_mixed",
+    "teacher_dump",
+    null,
+    null,
+    "800c8aad671b9a71"
+   ],
+   [
+    "recover_lora",
+    "recover_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "4212389511e17e26"
+   ],
+   [
+    "gate_final",
+    "recover_dwq",
+    "teacher_dump",
+    "recover_lora",
+    "gate_base",
+    "fa4e539c1ff90cfc"
+   ]
+  ]
+ },
  "packages/mlx-recover/recipes/eval-gate-qwen3-0.6b-u4.yaml": {
   "recipe_digest": "f0571d17905260d6",
   "plans": [

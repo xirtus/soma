@@ -1,0 +1,33 @@
+{
+  "description": "a base that is its own parent",
+  "expect": "base-parent",
+  "allow_draft": true,
+  "doc": {
+    "schema": "soma.base/0.2",
+    "model_id": "community/base-model-2027.01",
+    "hash": "blake3:609d77f00686e958a412d6014bd64e99c4c8bd475ac053c5926fa0f089945390",
+    "family": "blake3:609d77f00686e958a412d6014bd64e99c4c8bd475ac053c5926fa0f089945390",
+    "method": "merge",
+    "recipe_hash": "blake3:065aa3ba5539a33f850fa4354cf9feb8c2f949a3220528d4e83793da8aa18924",
+    "created_at": "2027-01-01T00:00:00Z",
+    "license": "Apache-2.0",
+    "parent": {
+      "model_id": "example/base-model",
+      "hash": "blake3:609d77f00686e958a412d6014bd64e99c4c8bd475ac053c5926fa0f089945390",
+      "family": "blake3:60622a96125424534da0799606e0b6e16d091909137350d9fbc41e20b8ae6396"
+    },
+    "absorbed": [
+      {
+        "name": "rust-nostd",
+        "version": "0.1.0",
+        "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+        "receipts": [
+          "blake3:80a37fd2929be9560ad491bd71f5476997703e904f78f2d71a87f05784a020c9"
+        ]
+      }
+    ]
+  },
+  "rules": [
+    "base-parent"
+  ]
+}

@@ -153,8 +153,12 @@ fn hub_end_to_end() {
     assert_eq!(soma_hub::sign::verify(&r).unwrap(), hub_pk);
     assert_eq!(soma_hub::str_at(&r, &["attestation", "level"]), "hub");
     soma_hub::pull::check_receipt(&r, &good, &base, std::slice::from_ref(&hub_pk)).unwrap();
-    let rep = r.get("ext").unwrap().get("hub").unwrap().get("reproduced").unwrap().arr().unwrap();
+    // Contract v0.2: a signed hub attestation that passes every rule.
+    assert_eq!(soma_hub::str_at(&r, &["schema"]), "soma.receipt/0.2");
+    soma_core::contract::validate(&r, false).unwrap();
+    let rep = r.at(&["attestation", "hub", "reproduced"]).unwrap().arr().unwrap();
     assert_eq!(rep[0].get("agrees").unwrap().bool(), Some(true));
+    assert_eq!(soma_hub::str_at(&r, &["attestation", "hub", "role"]), "public");
     let cand = parse_json(&std::fs::read_to_string(t.join(format!("hub/public/crafts/{hex}/reports/toy-candidate.json"))).unwrap()).unwrap();
     if sandboxed {
         assert_eq!(cand.get("ext").unwrap().get("reached_host").unwrap().bool(), Some(false), "sandbox let the eval reach the host");

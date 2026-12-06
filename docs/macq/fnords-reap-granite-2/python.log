@@ -1,0 +1,33 @@
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 8.93315601348877, "tokens": 13589, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 2669.3}
+[run ] reap (reap_prune) on model=base
+reap_prune: model load 0.5s, calibration data 0.0s, forward passes 11.2s, pruned model written in 1.7s
+[run ] gate_reap (validate_gate) on model=reap
+[gate] gate_reap: PASS {"ppl": 12.60014820098877, "tokens": 13589, "kl": 0.35730562491504303, "top1_agreement": 0.7481786739274413, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 2064.9, "ppl_ratio": 1.4104923480529126}
+[run ] q4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.654 bits per weight.
+[run ] gate_q4 (validate_gate) on model=q4
+[gate] gate_q4: PASS {"ppl": 9.984160423278809, "tokens": 13589, "kl": 0.14102362168792312, "top1_agreement": 0.8317021120023549, "bits_per_weight": 4.6536, "eval_split": "test", "weights_mb": 776.4, "ppl_ratio": 1.1176520826685503}
+[run ] reap_q4 (reap_prune) on model=q4
+reap_prune: model load 0.5s, calibration data 0.0s, forward passes 10.9s, pruned model written in 0.6s
+[run ] gate_reap_q4 (validate_gate) on model=reap_q4
+[gate] gate_reap_q4: PASS {"ppl": 15.38866138458252, "tokens": 13589, "kl": 0.5330449401240132, "top1_agreement": 0.6875413937743763, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.7226455422189146}
+       72.67 real        17.99 user        22.33 sys
+          3092889600  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1062153  page reclaims
+                3521  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4982  voluntary context switches
+               92084  involuntary context switches
+        106284875706  instructions retired
+         46207298218  cycles elapsed
+          4564225096  peak memory footprint
