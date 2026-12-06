@@ -6,6 +6,7 @@
 //! Recipes, digests and `state.json` match the Python `mlx_recover` package,
 //! so either implementation can resume or inspect the other's runs.
 
+pub mod calib;
 pub mod pyjson;
 pub mod recipe;
 pub mod runner;

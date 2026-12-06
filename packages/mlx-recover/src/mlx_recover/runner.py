@@ -96,6 +96,7 @@ class Context:
     state: dict = field(default_factory=dict)
     log: Callable[[str], None] = print
     _data: object = None
+    _heldout: object = None
 
     def model_path(self, ref: str) -> str:
         if ref == "base":
@@ -122,6 +123,14 @@ class Context:
         """The held-out split gates report on. Empty if the calibration set was too small to spare one."""
         self.data(tokenizer)
         return self._data[2]
+
+    def heldout_data(self, tokenizer):
+        """Rows of `data.heldout` (text the calibration never sees), or [] when it is not set."""
+        if self._heldout is None:
+            from .data import load_heldout
+
+            self._heldout = load_heldout(self.recipe.data, tokenizer) if self.recipe.data.heldout else []
+        return self._heldout
 
 
 def _load_state(workdir: Path) -> dict:
@@ -208,6 +217,23 @@ def _footprint() -> dict:
     return out
 
 
+def ensure_calibration(recipe: Recipe, state: dict, log: Callable[[str], None] = print) -> None:
+    """Build `data.path` from `data.calib` when it does not exist yet; record what was used."""
+    d = recipe.data
+    if not d.path:
+        return
+    f = Path(d.path)
+    if d.calib and not f.exists():
+        from .calib import build_from_config
+
+        log(f"[calib] building {f} ({d.calib.kind})")
+        state["calib"] = build_from_config(d.calib, str(f))
+    if f.exists():
+        import hashlib
+
+        state.setdefault("calib", {})["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
+
+
 def _get_impl(kind: str) -> Callable:
     return importlib.import_module(f"mlx_recover.stages.{kind}").run
 
@@ -230,6 +256,7 @@ def run(
         raise ValueError(f"--until {until!r} is not a stage id")
     ctx = Context(recipe=recipe, workdir=workdir, plans=plans, state=_load_state(workdir), log=log)
     ctx.state.update(recipe=recipe.name, recipe_digest=recipe.digest())
+    ensure_calibration(recipe, ctx.state, log)
 
     for p in plans:
         prev = ctx.state["stages"].get(p.id)
