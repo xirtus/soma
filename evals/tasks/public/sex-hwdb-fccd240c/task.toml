@@ -1,0 +1,32 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-hwdb-fccd240c"
+kind = "implement"
+title = "Lease Intel Wi-Fi chips to the network service; mark them in progress"
+domains = ["rust"]
+editable = ["src/lib.rs", "src/manifest.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "alienware_x17_r1_parts_are_named_and_owned",
+  "any_nvme_ssd_is_driven_and_samsung_is_named",
+  "census_counts_the_qemu_gate_machine",
+  "every_service_has_one_manifest",
+  "first_slots_are_the_ones_drivers_read",
+  "unclaimed_devices_stay_unleased",
+  "unknown_devices_fall_back_to_class_and_are_not_claimed",
+  "virtio_sound_is_claimed_by_id_not_class",
+  "vmd_raid_mode_is_a_warning_not_a_disk",
+  "x17_r1_parts_find_their_services",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "fccd240c92ac2434507360ef14a9e5e79a7c4044"
+parent = "44af3ce23c619a8c74e59a7ed539656c5f8498cf"
+crate = "crates/sex-hwdb"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"

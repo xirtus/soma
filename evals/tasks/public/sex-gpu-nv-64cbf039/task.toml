@@ -1,0 +1,51 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-gpu-nv-64cbf039"
+kind = "implement"
+title = "GSP boot: tear down a stale WPR2 with booter_unload on warm boot"
+domains = ["rust"]
+editable = ["src/boot.rs"]
+context = ["src/falcon.rs"]
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "booter_container",
+  "booter_failure_names_the_step",
+  "bootloader_and_elf",
+  "boots_to_init_done",
+  "carves_the_pool_in_page_steps",
+  "chip_decode_ga104",
+  "fails_when_booter_unload_leaves_wpr2_busy",
+  "fb_layout_8gib_ga104",
+  "finds_files_and_checks_pins",
+  "fuse_picks_second_fwsec_signature",
+  "hex_compare",
+  "libos_args_and_rmargs",
+  "prom_read_plain_and_ifr",
+  "queue_roundtrip_with_wrap",
+  "radix3_tables",
+  "real_535_firmware",
+  "real_pack_holds_the_pinned_firmware",
+  "refuses_broken_packs",
+  "refuses_when_wpr2_is_already_set",
+  "request_layouts_match_nvidia",
+  "rm_rpc_layouts",
+  "rpc_payloads",
+  "signature_rules",
+  "silent_gsp_times_out",
+  "talks_to_gsp_rm_after_init_done",
+  "unloads_stale_wpr2_and_boots",
+  "vbios_rejects_garbage",
+  "vbios_walk_bit_and_fwsec",
+  "wpr_meta_offsets_match_c",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "64cbf039d415684657426eb81325f16ce32603e1"
+parent = "4a486266e4ece6afaf0e33d13bdeb97470e1777b"
+crate = "crates/sex-gpu-nv"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"

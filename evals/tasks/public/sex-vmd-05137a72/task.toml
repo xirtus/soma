@@ -1,0 +1,27 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-vmd-05137a72"
+kind = "bugfix"
+title = "VMD: bridge bus numbers must be absolute when the domain starts past bus 0"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "bridges_hold_absolute_bus_numbers_when_the_domain_starts_at_224",
+  "finds_both_drives_and_places_their_registers_in_membar1",
+  "knows_the_controllers_and_the_bus_start",
+  "membar1_above_4g_puts_64bit_registers_in_membar2_past_the_msix_table",
+  "runs_out_cleanly",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "05137a72e258c97e519b1354183be1d39b3763d9"
+parent = "be7012a52b0fe2b51cb99022939976e8dd4196d9"
+crate = "crates/sex-vmd"
+license = "GPL-3.0-only"
+fails_before = "compile_error"

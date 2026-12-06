@@ -46,9 +46,15 @@ missing metric fails rather than passing silently.
 ## Gates and receipts
 
 `validate_gate` ports the Python checks exactly (thresholds, `eval_cmd`, the suite served
-over an OpenAI-compatible endpoint, the contract's gate rule on suite metrics). The server
-defaults to `python3 -m mlx_lm server`; set `FNORDS_SERVER` (e.g. a Zebra or mistral.rs
-command with `{model}`, `{port}`, `{adapter}`) to use another.
+over an OpenAI-compatible endpoint, the contract's gate rule on suite metrics). `suite:
+{evals: smoke}` runs the repo's coding eval suite (`evals/soma-eval run --smoke`, found by
+walking up from the working directory or the source tree, or `SOMA_EVALS`); `cmd:` runs any
+other report-writing command. `server:` is `mlx_lm` (default, `python3 -m mlx_lm server`),
+`zebra` (`zebra serve <model>`, `ZEBRA_BIN`) or an argv with `{model}`, `{port}`, `{adapter}`;
+`FNORDS_SERVER` overrides it. Each suite gate records `eval_report_hash`, the report's content
+hash, which is also what the receipt names as `results.candidate_report`. `tests/eval_gate.rs`
+runs the real `soma-eval --smoke` (and `cargo test` of every task) through a gate: a candidate
+with wiped weights is rejected, a good one passes and is packaged with a matching receipt.
 
 `package` writes `<name>.craft/` (`craft.toml`, `adapters/`, `recipe.json`) and `base.json`,
 hashes with soma-core, and verifies the craft before returning. New in the Rust port: when

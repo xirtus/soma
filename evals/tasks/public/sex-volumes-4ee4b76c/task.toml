@@ -1,0 +1,30 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-volumes-4ee4b76c"
+kind = "implement"
+title = "Volumes: find BitLocker-encrypted partitions on a disk"
+domains = ["rust"]
+editable = ["src/lib.rs"]
+context = ["src/partition.rs"]
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "ext4::write::tests::crc32c_matches_the_standard",
+  "ext4::write::tests::extents_join_and_split",
+  "test_bitlocker_partitions_are_found",
+  "test_days_from_civil_calendar_math",
+  "test_filesystem_probing",
+  "test_gpt_partition_parsing",
+  "test_mbr_partition_parsing",
+  "test_path_parts_and_split_last",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "4ee4b76c2a9e8e6cebccd5f2e8bbc17f0b34f556"
+parent = "8d0e09fcaa690e3098a77c35db7e22897807e145"
+crate = "crates/sex-volumes"
+license = "GPL-3.0-only"
+fails_before = "compile_error"

@@ -32,6 +32,9 @@ pub struct Config {
     pub layers: usize,
     pub eps: f32,
     pub rope_theta: f32,
+    /// Position scale of `nn.RoPE` (`1 / factor` for `linear` rope scaling, else 1).
+    pub rope_scale: f32,
+    pub rope_traditional: bool,
     pub rope_freqs: Option<Array>,
     pub tie: bool,
     pub qk_norm: bool,
@@ -55,25 +58,19 @@ pub struct Model {
     /// LoRA scale: `y += scale * (x @ lora_a) @ lora_b` wherever `<path>.lora_a/b` exist
     /// (in the weights, from `load_adapter`, or in the per-call overrides while training).
     pub lora_scale: f32,
+    /// LoRA input dropout (`LoRALinear.dropout`). Only the training loop sets it; 0 everywhere else.
+    pub lora_dropout: f32,
 }
 
 fn f(v: &Value, k: &str) -> Option<f64> {
     v.get(k).and_then(|x| x.as_f64())
 }
 
-fn llama3_freqs(raw: &Value, dims: i32, base: f32) -> Option<Array> {
-    let rs = raw.get("rope_scaling")?;
-    let kind = rs.get("rope_type").or_else(|| rs.get("type"))?.as_str()?;
-    if kind != "llama3" {
-        return None;
-    }
-    let factor = f(rs, "factor")? as f32;
-    let low = f(rs, "low_freq_factor").unwrap_or(1.0) as f32;
-    let high = f(rs, "high_freq_factor").unwrap_or(4.0) as f32;
-    let old = f(rs, "original_max_position_embeddings").unwrap_or(8192.0) as f32;
+/// `Llama3RoPE._freqs` for a head of `dims`.
+pub fn llama3_freqs(dims: i32, base: f32, factor: f32, low: f32, high: f32, old: f32) -> Vec<f32> {
     let low_wl = old / low;
     let high_wl = old / high;
-    let v: Vec<f32> = (0..dims / 2)
+    (0..dims / 2)
         .map(|i| {
             let fr = base.powf(2.0 * i as f32 / dims as f32);
             let wl = 2.0 * std::f32::consts::PI * fr;
@@ -85,8 +82,27 @@ fn llama3_freqs(raw: &Value, dims: i32, base: f32) -> Option<Array> {
                 fr
             }
         })
-        .collect();
-    Some(Array::from_slice(&v, &[dims / 2]))
+        .collect()
+}
+
+/// Rotary scaling as `mlx_lm.models.rope_utils.initialize_rope` reads it: `(scale, custom freqs)`
+/// for the `default`, `linear` and `llama3` types. Anything else (yarn, longrope) is refused.
+fn rope_scaling(rs: Option<&Value>, dims: i32, base: f32) -> Result<(f32, Option<Array>)> {
+    let Some(rs) = rs else { return Ok((1.0, None)) };
+    let kind = rs.get("type").and_then(|x| x.as_str()).or_else(|| rs.get("rope_type").and_then(|x| x.as_str())).unwrap_or("default");
+    match kind {
+        "default" => Ok((1.0, None)),
+        "linear" => Ok(((1.0 / f(rs, "factor").ok_or_else(|| anyhow!("rope_scaling.factor missing"))?) as f32, None)),
+        "llama3" => {
+            let factor = f(rs, "factor").ok_or_else(|| anyhow!("rope_scaling.factor missing"))? as f32;
+            let low = f(rs, "low_freq_factor").unwrap_or(1.0) as f32;
+            let high = f(rs, "high_freq_factor").unwrap_or(4.0) as f32;
+            let old = f(rs, "original_max_position_embeddings").unwrap_or(8192.0) as f32;
+            let v = llama3_freqs(dims, base, factor, low, high, old);
+            Ok((1.0, Some(Array::from_slice(&v, &[dims / 2]))))
+        }
+        other => bail!("rope type {other:?} is not supported by the Rust backend yet (default, linear, llama3)"),
+    }
 }
 
 impl Config {
@@ -101,7 +117,10 @@ impl Config {
         let heads = i("num_attention_heads")? as i32;
         let kv_heads = raw.get("num_key_value_heads").and_then(|x| x.as_i64()).unwrap_or(heads as i64) as i32;
         let head_dim = raw.get("head_dim").and_then(|x| x.as_i64()).map(|x| x as i32).unwrap_or(hidden / heads);
-        let rope_theta = f(&raw, "rope_theta").unwrap_or(10000.0) as f32;
+        // transformers >= 5 nests these under rope_parameters (mlx-lm's qwen3 reads that too).
+        let rope_params = raw.get("rope_parameters").filter(|v| v.is_object());
+        let rope_theta = f(&raw, "rope_theta").or_else(|| rope_params.and_then(|p| f(p, "rope_theta"))).unwrap_or(10000.0) as f32;
+        let (rope_scale, rope_freqs) = rope_scaling(raw.get("rope_scaling").filter(|v| v.is_object()).or(rope_params), head_dim, rope_theta)?;
         let granite = model_type == "granitemoe";
         let mult = |k: &str| if granite { f(&raw, k).unwrap_or(1.0) as f32 } else { 1.0 };
         // mlx-lm's GraniteMoe ties the embeddings unless told otherwise.
@@ -114,7 +133,9 @@ impl Config {
             layers: i("num_hidden_layers")? as usize,
             eps: f(&raw, "rms_norm_eps").unwrap_or(1e-6) as f32,
             rope_theta,
-            rope_freqs: llama3_freqs(&raw, head_dim, rope_theta),
+            rope_scale,
+            rope_traditional: raw.get("rope_traditional").and_then(|x| x.as_bool()).unwrap_or(false),
+            rope_freqs,
             tie,
             qk_norm: matches!(model_type.as_str(), "qwen3" | "qwen3_moe"),
             attn_scale: if granite { mult("attention_multiplier") } else { (head_dim as f32).powf(-0.5) },
@@ -181,7 +202,7 @@ impl Model {
             }
             metadata.extend(meta);
         }
-        Ok(Model { dir: dir.to_path_buf(), cfg, weights, files, metadata, lora_scale: 0.0 })
+        Ok(Model { dir: dir.to_path_buf(), cfg, weights, files, metadata, lora_scale: 0.0, lora_dropout: 0.0 })
     }
 
     pub fn is_quantized(&self) -> bool {
@@ -252,8 +273,15 @@ impl Model {
         let y = if self.has(&bk) { y.add(self.get(o, &bk)?)? } else { y };
         let (ak, bk) = (format!("{path}.lora_a"), format!("{path}.lora_b"));
         if let (Ok(a), Ok(b)) = (self.get(o, &ak), self.get(o, &bk)) {
-            // mlx_lm LoRALinear: y + (scale * (x @ a) @ b).astype(x.dtype)
-            let z = x.matmul(a)?.matmul(b)?.multiply(Array::from_f32(self.lora_scale))?;
+            // mlx_lm LoRALinear: y + (scale * (dropout(x) @ a) @ b).astype(x.dtype)
+            let z = if self.lora_dropout > 0.0 {
+                let keep = 1.0 - self.lora_dropout;
+                let m = mlx_rs::random::bernoulli(&Array::from_f32(keep), x.shape(), None)?;
+                x.multiply(m)?.multiply(Array::from_f32(1.0 / keep))?.matmul(a)?
+            } else {
+                x.matmul(a)?
+            };
+            let z = z.matmul(b)?.multiply(Array::from_f32(self.lora_scale))?;
             return Ok(y.add(z.as_dtype(x.dtype())?)?);
         }
         Ok(y)
@@ -280,8 +308,8 @@ impl Model {
     fn rope(&self, x: &Array) -> Result<Array> {
         let c = &self.cfg;
         Ok(match &c.rope_freqs {
-            Some(fr) => fast::rope(x, c.head_dim, false, None, 1.0, 0, Some(fr))?,
-            None => fast::rope(x, c.head_dim, false, c.rope_theta, 1.0, 0, None)?,
+            Some(fr) => fast::rope(x, c.head_dim, c.rope_traditional, None, c.rope_scale, 0, Some(fr))?,
+            None => fast::rope(x, c.head_dim, c.rope_traditional, c.rope_theta, c.rope_scale, 0, None)?,
         })
     }
 
@@ -393,5 +421,29 @@ impl Model {
             Array::save_safetensors(arrays, &meta, dst.join(file)).map_err(|e| anyhow!("save {file}: {e}"))?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn llama3_freqs_match_reference() {
+        // Llama 3.2: theta 500000, factor 32, low 1, high 4, original 8192, head_dim 64.
+        let v = llama3_freqs(64, 500000.0, 32.0, 1.0, 4.0, 8192.0);
+        assert_eq!(v.len(), 32);
+        assert!((v[0] - 1.0).abs() < 1e-6, "the highest frequency is untouched");
+        let raw_last = 500000f64.powf(62.0 / 64.0);
+        assert!(((v[31] as f64) / (raw_last * 32.0) - 1.0).abs() < 1e-5, "the lowest is scaled by `factor`");
+    }
+
+    #[test]
+    fn rope_scaling_types() {
+        let lin: Value = serde_json::json!({"type": "linear", "factor": 4.0});
+        assert_eq!(rope_scaling(Some(&lin), 16, 1e4).unwrap().0, 0.25);
+        assert!(rope_scaling(None, 16, 1e4).unwrap().1.is_none());
+        assert!(rope_scaling(Some(&serde_json::json!({"rope_type": "llama3", "factor": 32.0})), 16, 1e4).unwrap().1.is_some());
+        assert!(rope_scaling(Some(&serde_json::json!({"type": "yarn"})), 16, 1e4).is_err());
     }
 }
