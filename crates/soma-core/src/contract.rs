@@ -14,10 +14,10 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-/// Versions this reader speaks. Freezing 0.2 = emptying [`DRAFT_VERSIONS`].
+/// Versions this reader speaks. 0.2 was frozen on 2026-12-06.
 pub const VERSIONS: [&str; 2] = ["0.1", "0.2"];
-/// Versions read only when the caller asks (`allow_draft`): field names may still change.
-pub const DRAFT_VERSIONS: [&str; 1] = ["0.2"];
+/// Versions read only when the caller asks (`allow_draft`): field names may still change. None now.
+pub const DRAFT_VERSIONS: [&str; 0] = [];
 
 const KINDS_01: [&str; 5] = ["manifest", "epoch", "craft", "receipt", "eval_report"];
 const KINDS_02: [&str; 6] = ["manifest", "epoch", "craft", "receipt", "eval_report", "base"];
