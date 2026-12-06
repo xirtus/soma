@@ -16,7 +16,7 @@ WORK="${TMPDIR:-/tmp}/macq-e2"; rm -rf "$WORK"; mkdir -p "$WORK"
 # 1. The eval runner, from this thread's branch, in its own worktree.
 git fetch -q origin claude/project-thread-c7630k
 git worktree add -f --detach "$WORK/soma" FETCH_HEAD
-trap 'kill ${ZPID:-0} 2>/dev/null || true; git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true; git -C "${ZREPO:-/nonexistent}" worktree remove --force "$WORK/zebra" 2>/dev/null || true' EXIT
+trap '[ "${ZPID:-0}" -gt 0 ] && kill "$ZPID" 2>/dev/null || true; git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true; git -C "${ZREPO:-/nonexistent}" worktree remove --force "$WORK/zebra" 2>/dev/null || true' EXIT
 
 # 2. Zebra main at the commit the cloud runs used.
 ZREPO="$HOME/Projects/Sex/sexwork/zebra-serve"

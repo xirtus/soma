@@ -20,7 +20,7 @@ ROOT="$PWD"
 WORK="${TMPDIR:-/tmp}/macq-e2q"; rm -rf "$WORK"; mkdir -p "$WORK"
 ZREPO="$HOME/Projects/Sex/sexwork/zebra-serve"
 cleanup() {
-  kill ${ZPID:-0} 2>/dev/null || true
+  [ "${ZPID:-0}" -gt 0 ] && kill "$ZPID" 2>/dev/null || true
   git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true
   git -C "$ZREPO" worktree remove --force "$WORK/zebra" 2>/dev/null || true
 }

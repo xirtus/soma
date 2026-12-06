@@ -36,3 +36,19 @@ Two finer, non-gating views:
   PR 30). Size and speed carry over; `zebra-*.log` has per-request tok/s.
 - Llama 3.2 3B: `zebra import` of mlx-community/Llama-3.2-3B-Instruct-4bit (4-bit kept as is).
   It runs at 0.7 tok/s on the cloud's x86 CPU (no fast A4_64 path there), so it runs on the Mac.
+
+## Results so far (2026-12-05)
+
+| model | where | smoke tasks | pass | build | hidden tests passed | loss on reference fixes |
+|---|---|---|---|---|---|---|
+| Qwen3-0.6B bf16 | cloud CPU | 13 | 0 | 5 | 5/63 | |
+| Qwen3-0.6B bf16 | Mac Metal | 21 | 0 | 6 | 33/93 | 0.171 nats/token (ppl 1.187) |
+| Qwen3-0.6B Fnords 5.1 bpw + DWQ + LoRA (362 MiB) | Mac Metal | 21 | 0 | 0 | 0/0 | 0.229 (ppl 1.258) |
+| Llama 3.2 3B Instruct 4-bit, 2048 tokens | Mac Metal | 21 | 0 | 3 | 22/26 | |
+| Llama 3.2 3B Instruct 4-bit, 4096 tokens | Mac Metal | 21 | 1 | 5 | 68/73 | |
+
+Fnords vs its teacher: loss on the reference fixes is 1.34x per token (1.06x in perplexity; worst
+on struct-layout, about 2x), but its answers fall apart: 13 of 21 are broken search/replace blocks
+or loops with no usable patch, against 3 for the teacher. Whether that is the model or Zebra's
+mixed-bit + LoRA path is checked by `macq/e2-fnords-crosscheck.sh` (same model under mlx_lm.server,
+and Zebra without the adapter).
