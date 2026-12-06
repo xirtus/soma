@@ -3,7 +3,7 @@
 # both supported layouts (Qwen3-MoE, Granite-MoE), on float and on 4-bit quantized weights.
 # Passes when Rust keeps exactly the experts Python keeps in every layer.
 # Needs: pip install -e packages/mlx-recover (with mlx, mlx-lm), and the `mlx` feature built
-# (on Linux run patch-mlx-sys-linux.sh first). Usage: scripts/reap_parity.sh [workdir]
+# (on Linux: apt install libopenblas-dev liblapack-dev liblapacke-dev cmake). Usage: scripts/reap_parity.sh [workdir]
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 W=${1:-/tmp/fnords-reap-parity}; rm -rf "$W"; mkdir -p "$W"

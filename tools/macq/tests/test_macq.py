@@ -177,3 +177,24 @@ def test_worker_stop_takes_job_down(env):
         os.kill(pid, 0)
     # a fresh worker requeues and reruns it rather than doubling up
     assert state(env, jid)["status"] == "running"
+
+
+def test_big_job_steps_aside_for_smaller_ones(env):
+    env["env"].update(MACQ_FAKE_AVAIL_GIB="4", MACQ_DEFER_AFTER_MIN="0.02", MACQ_DEFER_FOR_MIN="60")
+    big = macq(env, "add", job(env, "big", "echo big\n", min_free_gib="8", branch="")).stdout.strip()
+    time.sleep(1.1)
+    small = macq(env, "add", job(env, "small", "echo small\n", min_free_gib="2", branch="")).stdout.strip()
+    macq(env, "run", "--once")
+    assert state(env, small)["status"] == "done"
+    st = state(env, big)
+    assert st["status"] == "pending" and "deferred" in st["reason"]
+
+
+def test_lone_big_job_keeps_waiting(env):
+    env["env"].update(MACQ_FAKE_AVAIL_GIB="4", MACQ_DEFER_AFTER_MIN="0.01")
+    big = macq(env, "add", job(env, "big", "echo big\n", min_free_gib="8", branch="")).stdout.strip()
+    w = subprocess.Popen([sys.executable, MACQ, "run", "--once"], env=env["env"])
+    time.sleep(2.5)
+    assert state(env, big)["status"] == "waiting"
+    w.terminate()
+    w.wait()
