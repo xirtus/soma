@@ -128,7 +128,11 @@ slices 90-95%, frame slices about 20%). Weight 0.33 went to the reported tasks u
 
 ### Pass rates (cargo, greedy, 12 tasks per slice)
 
-PASS_RATES
+Stopped early (partial, `study/results/round2/pass.json`). Merged craft (weight 0.33): 0/12, 0/12,
+1/12, 0/12 on struct-aligned, struct-packed, frame-ck8, frame-ck16. Single crafts on their own slice:
+struct-aligned 0/12, struct-packed 0/12 (frame crafts and bare base not run). At 0.6B the struct
+tasks fail on offset arithmetic even with the craft, so pass rate cannot tell merges apart here;
+the loss tables above are the result. A real pass-rate comparison needs a bigger base (Mac, macq).
 
 ### Reproduce
 
