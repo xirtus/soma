@@ -18,19 +18,23 @@
 //! - [`verifier`] runs the eval suite as an external command.
 //! - [`handbook`] looks up and searches handbooks.
 //! - [`promote`] stages a craft, proposes an epoch and flips to it behind the gate.
+//! - [`contract`] validates a document in full against the contract's JSON Schemas
+//!   (v0.1, and the v0.2 draft with its rules), as the Python `soma_contract.check` does;
+//!   [`pattern`] is the regular-expression matcher its schemas need.
 //!
-//! What it does not do: validate every field of the JSON Schemas (it checks
-//! the fields it reads).
+//! The bundle reader checks the fields it reads; [`contract::validate`] checks all of them.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 extern crate alloc;
 
 pub mod blake3;
 pub mod bundle;
+pub mod contract;
 pub mod epoch;
 pub mod experience;
 pub mod gate;
 pub mod handbook;
+pub mod pattern;
 pub mod promote;
 pub mod route;
 pub mod sig;
