@@ -1,0 +1,213 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "61541fedd5b77782",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/A-python-unfixed/stages/teacher_dump/targets",
+        "mode": "whole",
+        "fingerprint": "efdd524a9f5117c5",
+        "top_k": 1024,
+        "dtype": "float16",
+        "batches": {
+          "valid": 4,
+          "test": 8,
+          "train": 32
+        },
+        "teacher": "Qwen/Qwen3-0.6B"
+      },
+      "seconds": 32.35,
+      "peak_memory_gb": 4.17,
+      "max_rss_gb": 1.43,
+      "footprint_gb": 0.14,
+      "max_footprint_gb": 11.56
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "7c8e387719769165",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 19.8809814453125,
+          "tokens": 7854,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "weights_mb": 0.0
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.56,
+      "peak_memory_gb": 2.36,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 3.86,
+      "max_footprint_gb": 11.56
+    },
+    "quantize_mixed": {
+      "stage": "quantize_mixed",
+      "digest": "2b1220ba14b79c1f",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 5.102,
+        "layers_by_bits": {
+          "3": 84,
+          "4": 112,
+          "8": 1
+        },
+        "requantized_layers": 0,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/A-python-unfixed/stages/quantize_mixed/model"
+      },
+      "seconds": 2.29,
+      "peak_memory_gb": 0.93,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 1.41,
+      "max_footprint_gb": 11.56
+    },
+    "gate_quant": {
+      "stage": "validate_gate",
+      "digest": "f0ab466826b1bfd3",
+      "model": "quantize_mixed",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 28.20746612548828,
+          "tokens": 7854,
+          "kl": 0.5115042099492496,
+          "top1_agreement": 0.6764705882352942,
+          "bits_per_weight": 5.102,
+          "eval_split": "test",
+          "weights_mb": 380.2,
+          "ppl_ratio": 1.4188165812175728
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.72,
+      "peak_memory_gb": 1.74,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 3.75,
+      "max_footprint_gb": 11.56
+    },
+    "recover_dwq": {
+      "stage": "recover_dwq",
+      "digest": "34e62b5021c09171",
+      "model": "quantize_mixed",
+      "status": "done",
+      "result": {
+        "kl_before": 0.525441096670244,
+        "kl_after": 0.4419465919833251,
+        "improved": true,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/A-python-unfixed/stages/recover_dwq/model",
+        "train_loss_first": 0.2541147470474243,
+        "train_loss_last": 0.22504524886608124
+      },
+      "seconds": 21.37,
+      "peak_memory_gb": 2.98,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 0.22,
+      "max_footprint_gb": 11.56
+    },
+    "gate_dwq": {
+      "stage": "validate_gate",
+      "digest": "a2262caebb1de612",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 26.757661819458008,
+          "tokens": 7854,
+          "kl": 0.43386504715078505,
+          "top1_agreement": 0.7074102368220015,
+          "bits_per_weight": 5.102,
+          "eval_split": "test",
+          "weights_mb": 380.2,
+          "ppl_ratio": 1.3458923993798544
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.81,
+      "peak_memory_gb": 1.74,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 3.55,
+      "max_footprint_gb": 11.56
+    },
+    "recover_lora": {
+      "stage": "recover_lora",
+      "digest": "831e8252416981c9",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "targets": 84,
+        "trainable_params": 2752512,
+        "kl_before": 0.4419465919833251,
+        "kl_after": 0.3396833757002774,
+        "improved": true,
+        "adapter": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/A-python-unfixed/stages/recover_lora/adapter"
+      },
+      "seconds": 18.83,
+      "peak_memory_gb": 3.26,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 11.53,
+      "max_footprint_gb": 11.72
+    },
+    "gate_final": {
+      "stage": "validate_gate",
+      "digest": "01e22682edb13fb9",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 24.049177169799805,
+          "tokens": 7854,
+          "kl": 0.32985263141566995,
+          "top1_agreement": 0.749554367201426,
+          "bits_per_weight": 5.2498,
+          "eval_split": "test",
+          "weights_mb": 391.2,
+          "ppl_ratio": 1.2096574425137383
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/A-python-unfixed/stages/recover_lora/adapter"
+      },
+      "seconds": 3.38,
+      "peak_memory_gb": 2.01,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 4.21,
+      "max_footprint_gb": 11.72
+    },
+    "package": {
+      "stage": "package",
+      "digest": "8bb3c6505e6bc35e",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "craft": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/A-python-unfixed/smoke-qwen3-0.6b-recover.craft",
+        "craft_hash": "blake3:f9726f92f1df98a5deaece73b7cb1601da932000027bc2eb11ee662b0e5666e3",
+        "base": {
+          "model_id": "local/smoke-qwen3-0.6b-recover_dwq",
+          "hash": "blake3:47a1b579645b6c2c689672bf9ed105798d93cd4e84cab8924fc8bc5a2302680b",
+          "quantization": "mlx-mixed-5.10bpw"
+        },
+        "receipts": []
+      },
+      "seconds": 0.34,
+      "peak_memory_gb": 0.0,
+      "max_rss_gb": 1.46,
+      "footprint_gb": 0.34,
+      "max_footprint_gb": 11.72
+    }
+  },
+  "recipe": "smoke-qwen3-0.6b",
+  "recipe_digest": "f20fe22bf7a7edb4"
+}
