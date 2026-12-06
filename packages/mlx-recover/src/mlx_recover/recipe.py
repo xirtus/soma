@@ -17,10 +17,48 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class CalibConfig(_Strict):
+    """How `data.path` is built when it does not exist yet (`fnords calib` does the same by hand).
+
+    `repos`: text chunks of the files under `repos` (the original source).
+    `code`: Rust documents shaped like the eval runner's prompts, from the data/ harvester
+    (data/calib_docs.py): `synth` = generated tasks with their reference answers (training seeds only),
+    `task` = starting files of the public tasks the gate does not score (`exclude_suite`), and
+    optionally `repo` = text from `repos`. `mix` gives each group's share of `max_rows`.
+    """
+
+    kind: Literal["repos", "code"]
+    repos: list[str] = []
+    skip: list[str] = []  # fnmatch globs on paths relative to each repo root, e.g. "evals/tasks/*"
+    exclude_suite: Literal["smoke", "full"] = "smoke"
+    synth_per_family: int = 100
+    mix: dict[str, float] = {"synth": 0.5, "task": 0.5, "repo": 0.0}
+    docs: Optional[str] = None  # a calib_docs.py output to use instead of running it
+    data_dir: Optional[str] = None  # the soma data/ dir; default: SOMA_DATA or found by walking up
+    max_rows: int = 1500
+    chunk_chars: int = 1500
+    seed: int = 0
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.kind == "repos" and not self.repos:
+            raise ValueError("data.calib: kind repos needs `repos`")
+        if set(self.mix) - {"synth", "task", "repo"} or any(v < 0 for v in self.mix.values()) or not sum(self.mix.values()):
+            raise ValueError("data.calib: mix takes non-negative shares for synth, task, repo")
+        if self.kind == "code" and self.mix.get("repo") and not self.repos:
+            raise ValueError("data.calib: a repo share needs `repos`")
+        return self
+
+
 class DataConfig(_Strict):
     """Calibration text. Either a local .jsonl (``text`` or ``messages`` per line) or a HF dataset."""
 
     path: Optional[str] = None
+    # Build `path` before the first stage if it is missing.
+    calib: Optional[CalibConfig] = None
+    # A .jsonl the calibration never sees (e.g. code from another repository). The teacher dump also
+    # covers its first `num_test` rows and gates report heldout_kl, heldout_ppl, heldout_top1_agreement.
+    heldout: Optional[str] = None
     hf: Optional[str] = None
     hf_split: str = "train"
     num_samples: int = 1024
@@ -33,6 +71,8 @@ class DataConfig(_Strict):
     def _one_source(self):
         if bool(self.path) == bool(self.hf):
             raise ValueError("data: set exactly one of `path` or `hf`")
+        if self.calib and not self.path:
+            raise ValueError("data: `calib` builds `path`; set `path`")
         return self
 
 
@@ -176,6 +216,8 @@ class SuiteConfig(_Strict):
     # reported as `code_nll` (nats per answer token). For models too small to pass tasks.
     code_nll: bool = False
     max_code_nll_ratio: Optional[float] = None  # candidate code_nll / baseline code_nll must not exceed
+    # false: serve nothing and run no tasks; only measure code_nll (needs `code_nll: true`).
+    run: bool = True
 
     @model_validator(mode="after")
     def _cmd_or_evals(self):
@@ -189,6 +231,8 @@ class SuiteConfig(_Strict):
             raise ValueError("suite: max_code_nll_ratio needs `code_nll: true`")
         if self.code_nll and self.evals is None:
             raise ValueError("suite: code_nll needs `evals: smoke|full`")
+        if not self.run and not self.code_nll:
+            raise ValueError("suite: `run: false` measures only code_nll; set `code_nll: true`")
         return self
 
 
