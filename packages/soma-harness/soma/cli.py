@@ -10,6 +10,9 @@
   soma log [-n 20] [-C dir]
   soma work (--suite-dir DIR | --gen FAMILY:N ...) [--serve] [-C dir]   answer verified tasks and log the outcomes
   soma sleep [--init --evals-dir DIR --base-path DIR] [--stop-after PHASE] [-C dir]   the nightly cycle
+  soma learn [FILE|DIR ...] [--text TEXT | --stdin] [--name NAME] [--json] [-C dir]   content in, gated craft out
+  soma learn --init --base-path DIR [-C dir]
+  soma learn --serve [--port 8093] [-C dir]   local job service for a chat window (POST /v1/learn)
   soma tune init --base-path DIR | run DATA.jsonl [--set k=v ...] | estimate DATA.jsonl | serve | list | show JOB | craft JOB --step N
                                   local fine-tuning jobs: checkpoints, validation loss, early stopping, a craft at the end
 """
@@ -74,6 +77,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--evals-dir")
     p.add_argument("--base-path")
     p.add_argument("--stop-after", choices=["mine", "practice", "dataset", "train", "gate"])
+    p = common(sub.add_parser("learn", help="learn dropped content: questions from a local teacher, a quick craft, a gate, a flip"))
+    p.add_argument("sources", nargs="*", help="text files or folders")
+    p.add_argument("--text", default="", help="pasted text to learn")
+    p.add_argument("--stdin", action="store_true", help="read text to learn from standard input")
+    p.add_argument("--name", default="", help="craft name (default: from the first file or the content)")
+    p.add_argument("--json", action="store_true", help="print progress as JSON lines, for a GUI")
+    p.add_argument("--init", action="store_true", help="write a default learn.toml and stop")
+    p.add_argument("--base-path")
+    p.add_argument("--serve", action="store_true", help="run the local job service instead of one run")
+    p.add_argument("--port", type=int, default=8093)
 
     p = common(sub.add_parser("tune", help="fine-tune on a chat dataset; the best checkpoint becomes a craft"))
     p.add_argument("action", choices=["init", "run", "estimate", "serve", "list", "show", "craft"])
@@ -91,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
 
     a = ap.parse_args(argv)
     from .practice import PracticeError
+    from .learn import LearnError
     from .sleep import SleepError
     from .tune import TuneError
     try:
@@ -158,9 +172,34 @@ def main(argv: list[str] | None = None) -> int:
             rep = Sleep(b).run(stop_after=a.stop_after)
             print(f"report: {rep['dir']}/report.json")
             return 0 if rep["outcome"] in ("promoted", "stopped", "skipped") else 3
+        elif a.cmd == "learn":
+            from .learn import Learn, write_default_config as write_learn_config
+            if a.init:
+                if not a.base_path:
+                    print("error: --init needs --base-path", file=sys.stderr)
+                    return 2
+                print(f"wrote {write_learn_config(b.root, base_path=a.base_path)}")
+                return 0
+            if a.serve:
+                from .learn_api import LearnService, make_server
+                srv = make_server(LearnService(b), a.port)
+                print(f"soma learn: listening on http://127.0.0.1:{srv.server_address[1]}/v1/learn", flush=True)
+                try:
+                    srv.serve_forever()
+                except KeyboardInterrupt:
+                    pass
+                return 0
+            text = a.text + ("\n\n" + sys.stdin.read() if a.stdin else "")
+            kw = {}
+            if a.json:
+                kw = {"say": lambda *x: None, "event": lambda **ev: print(json.dumps(ev), flush=True)}
+            rep = Learn(b, **kw).run(a.sources, text=text, name=a.name)
+            if not a.json:
+                print(f"report: {rep['dir']}/report.json")
+            return 0 if rep["outcome"] == "promoted" else 3
         elif a.cmd == "tune":
             return _tune(b, a)
-    except (TuneError, BundleError, sc.ContractError, ModelError, VerifierError, SleepError, PracticeError, OSError) as e:
+    except (TuneError, BundleError, sc.ContractError, ModelError, VerifierError, SleepError, LearnError, PracticeError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
