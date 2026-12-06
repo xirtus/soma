@@ -1,0 +1,5856 @@
+{
+ "_note": "Receipt gate cases answered by soma_contract (evaluate_gate, build_receipt, check_receipt_matches) and the harness's run_gate with a stub verifier. Rust: tests/parity.rs.",
+ "issued_at": "2026-12-06T09:00:00Z",
+ "gates": [
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.625
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.5
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.51
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.5099999
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +0.0100, needs +0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.4
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.1000, needs +0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.4
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": -0.2,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5,
+    "general": 0.81
+   },
+   "candidate": {
+    "pass_rate": 0.6,
+    "general": 0.8
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5,
+    "general": 0.81
+   },
+   "candidate": {
+    "pass_rate": 0.6,
+    "general": 0.79
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "general: dropped 0.0200, limit 0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5,
+    "general": 0.81,
+    "a/b": 1,
+    "Z": 3
+   },
+   "candidate": {
+    "pass_rate": 0.6,
+    "Z": 1
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.5,
+   "passed": false,
+   "reasons": [
+    "Z: dropped 2.0000, limit 0.5000",
+    "a/b: missing from candidate",
+    "general: missing from candidate"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5
+   },
+   "candidate": {
+    "other": 1.0
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "primary metric 'pass_rate' missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "other": 0.5
+   },
+   "candidate": {
+    "pass_rate": 1.0
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "primary metric 'pass_rate' missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "it's": 0.5
+   },
+   "candidate": {},
+   "primary_metric": "it's",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "primary metric \"it's\" missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "x": 1
+   },
+   "candidate": {
+    "x": 1
+   },
+   "primary_metric": "say \"hi\"",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "primary metric 'say \"hi\"' missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "x": 1
+   },
+   "candidate": {
+    "x": 1
+   },
+   "primary_metric": "both ' and \"",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "primary metric 'both \\' and \"' missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 1,
+    "n": 10
+   },
+   "candidate": {
+    "pass_rate": 2,
+    "n": 7
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 1,
+   "max_regression": 3,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 1,
+    "n": 10
+   },
+   "candidate": {
+    "pass_rate": 2,
+    "n": 7
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 1,
+   "max_regression": 2,
+   "passed": false,
+   "reasons": [
+    "n: dropped 3.0000, limit 2.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.1,
+    "é": 0.3,
+    "b": 0.2,
+    "B": 0.9,
+    "a": 1e-09
+   },
+   "candidate": {
+    "pass_rate": 0.1,
+    "é": 0.1,
+    "b": 0.0,
+    "B": 0.5,
+    "a": 0.0
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 1e-13,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "B: dropped 0.4000, limit 0.0000",
+    "a: dropped 0.0000, limit 0.0000",
+    "b: dropped 0.2000, limit 0.0000",
+    "é: dropped 0.2000, limit 0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 1e+21,
+    "big": 1e+300
+   },
+   "candidate": {
+    "pass_rate": 1.5e+21,
+    "big": 1e+299
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 1e+22,
+   "max_regression": 1.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +500000000000000000000.0000, needs +10000000000000000000000.0000",
+    "big: dropped 900000000000000047254284229683978223834021722997343239424268703960622212190017376207734237572403077639333999449595490359248270911824387518080312966308036284563548480833918223364047210415309281053432057911473719950573007135070876792067187468502128245121332909938051158554304102524976748178913460486144.0000, limit 1.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.415,
+    "y": 0.68,
+    "general": 0.4,
+    "latency_score": 0.5672
+   },
+   "candidate": {
+    "pass_rate": 0.48,
+    "y": 0.750662,
+    "general": 0.5,
+    "latency_score": 0.54
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "latency_score: dropped 0.0272, limit 0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.8118
+   },
+   "candidate": {
+    "pass_rate": 0.884953
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.02,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.931,
+    "pass_rate/rust": 0.25,
+    "y": 0.58509
+   },
+   "candidate": {
+    "pass_rate": 0.9858,
+    "pass_rate/rust": 0.2258,
+    "y": 0.5783
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate/rust: dropped 0.0242, limit 0.0000",
+    "y: dropped 0.0068, limit 0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.946,
+    "y": 0.09703
+   },
+   "candidate": {
+    "pass_rate": 0.9
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0460, needs +0.0200",
+    "y: missing from candidate"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.3,
+    "general": 0.0686,
+    "x": 0.905155
+   },
+   "candidate": {
+    "pass_rate": 0.32817,
+    "general": 0.0359,
+    "x": 0.8877
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "general: dropped 0.0327, limit 0.0100",
+    "x: dropped 0.0175, limit 0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.60698
+   },
+   "candidate": {
+    "pass_rate": 0.6443
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +0.0373, needs +0.0500"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.0,
+    "x": 0.42,
+    "pass_rate/rust": 0.47033
+   },
+   "candidate": {
+    "pass_rate": 0.033,
+    "x": 0.436,
+    "pass_rate/rust": 0.54
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.519589
+   },
+   "candidate": {},
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "primary metric 'pass_rate' missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.734348,
+    "latency_score": 0.5079
+   },
+   "candidate": {
+    "pass_rate": 0.701,
+    "latency_score": 0.565041
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0333, needs +0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.964,
+    "y": 0.011,
+    "pass_rate/rust": 0.6,
+    "general": 0.0
+   },
+   "candidate": {
+    "pass_rate": 1.0,
+    "y": 0.0,
+    "pass_rate/rust": 0.64,
+    "general": 0.0
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +0.0360, needs +0.0500"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5387
+   },
+   "candidate": {
+    "pass_rate": 0.61
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.825166,
+    "compile": 0.81065,
+    "y": 0.2
+   },
+   "candidate": {
+    "pass_rate": 0.86,
+    "compile": 0.9,
+    "y": 0.2235
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.91
+   },
+   "candidate": {
+    "pass_rate": 0.9882
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.24206,
+    "general": 0.5557,
+    "compile": 0.94
+   },
+   "candidate": {
+    "pass_rate": 0.2601,
+    "compile": 0.9177
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +0.0180, needs +0.0500",
+    "compile: dropped 0.0223, limit 0.0100",
+    "general: missing from candidate"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.493918,
+    "latency_score": 0.6,
+    "general": 0.1329,
+    "x": 0.8495
+   },
+   "candidate": {
+    "pass_rate": 0.53795,
+    "general": 0.1083,
+    "x": 0.852777
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "general: dropped 0.0246, limit 0.0200",
+    "latency_score: missing from candidate"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.104713,
+    "pass_rate/rust": 0.67,
+    "x": 0.2,
+    "general": 0.89227,
+    "compile": 0.6326
+   },
+   "candidate": {
+    "pass_rate": 0.1751,
+    "pass_rate/rust": 0.7313,
+    "x": 0.274,
+    "general": 0.8752,
+    "compile": 0.637
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.02,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.97095,
+    "latency_score": 0.709,
+    "compile": 0.516,
+    "general": 0.4511,
+    "x": 0.26
+   },
+   "candidate": {
+    "pass_rate": 0.92,
+    "latency_score": 0.8,
+    "compile": 0.4946,
+    "general": 0.48757,
+    "x": 0.32
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0509, needs +0.0100",
+    "compile: dropped 0.0214, limit 0.0200"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.0951,
+    "y": 0.83
+   },
+   "candidate": {
+    "pass_rate": 0.112
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +0.0169, needs +0.0200",
+    "y: missing from candidate"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.2
+   },
+   "candidate": {
+    "pass_rate": 0.219487
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.02,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.9,
+    "pass_rate/rust": 0.6737,
+    "x": 0.5663,
+    "latency_score": 0.173151,
+    "general": 0.98266
+   },
+   "candidate": {
+    "pass_rate": 0.869172,
+    "pass_rate/rust": 0.7,
+    "x": 0.6123,
+    "latency_score": 0.15688,
+    "general": 1.0
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0308, needs +0.0000",
+    "latency_score: dropped 0.0163, limit 0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.53835,
+    "latency_score": 0.27,
+    "general": 0.696501,
+    "x": 0.1416
+   },
+   "candidate": {
+    "pass_rate": 0.6,
+    "latency_score": 0.3,
+    "general": 0.702,
+    "x": 0.1195
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "x: dropped 0.0221, limit 0.0200"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.1,
+    "pass_rate/rust": 0.61268,
+    "x": 0.57,
+    "y": 0.9186,
+    "general": 0.43
+   },
+   "candidate": {
+    "pass_rate": 0.0716,
+    "pass_rate/rust": 0.566,
+    "x": 0.5265,
+    "y": 0.951,
+    "general": 0.405383
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0284, needs +0.0000",
+    "general: dropped 0.0246, limit 0.0000",
+    "pass_rate/rust: dropped 0.0467, limit 0.0000",
+    "x: dropped 0.0435, limit 0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.778,
+    "x": 0.812865
+   },
+   "candidate": {
+    "pass_rate": 0.9,
+    "x": 0.867604
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.02,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.4851,
+    "pass_rate/rust": 0.297895
+   },
+   "candidate": {
+    "pass_rate": 0.5227,
+    "pass_rate/rust": 0.25586
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "pass_rate/rust: dropped 0.0420, limit 0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.775,
+    "latency_score": 0.34221,
+    "general": 0.316667,
+    "pass_rate/rust": 0.6223
+   },
+   "candidate": {
+    "pass_rate": 0.81043,
+    "latency_score": 0.409424,
+    "general": 0.3
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "general: dropped 0.0167, limit 0.0100",
+    "pass_rate/rust: missing from candidate"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.308199,
+    "general": 0.1,
+    "latency_score": 0.8,
+    "x": 0.73
+   },
+   "candidate": {
+    "pass_rate": 0.3678,
+    "general": 0.137388,
+    "latency_score": 0.9,
+    "x": 0.7901
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.01,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.78,
+    "general": 0.96
+   },
+   "candidate": {
+    "pass_rate": 0.776,
+    "general": 0.97
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0040, needs +0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.8896,
+    "compile": 0.898506,
+    "y": 0.9,
+    "pass_rate/rust": 0.694979
+   },
+   "candidate": {
+    "pass_rate": 0.8421,
+    "compile": 0.893966,
+    "y": 0.9431,
+    "pass_rate/rust": 0.7
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0475, needs +0.0200"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.12
+   },
+   "candidate": {
+    "pass_rate": 0.16
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.35548,
+    "latency_score": 0.00802,
+    "y": 0.65
+   },
+   "candidate": {
+    "pass_rate": 0.41,
+    "latency_score": 0.0649,
+    "y": 0.7
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.02,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.66247,
+    "pass_rate/rust": 0.57421,
+    "y": 0.38725,
+    "latency_score": 0.9
+   },
+   "candidate": {
+    "pass_rate": 0.6374,
+    "pass_rate/rust": 0.5366,
+    "y": 0.4397,
+    "latency_score": 0.9082
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0251, needs +0.0200",
+    "pass_rate/rust: dropped 0.0376, limit 0.0200"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.088915,
+    "compile": 0.054357
+   },
+   "candidate": {
+    "compile": 0.045
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "primary metric 'pass_rate' missing from results"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.86494,
+    "x": 0.8182,
+    "latency_score": 0.43
+   },
+   "candidate": {
+    "pass_rate": 0.85031,
+    "x": 0.787994,
+    "latency_score": 0.392498
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0146, needs +0.0000",
+    "latency_score: dropped 0.0375, limit 0.0200",
+    "x: dropped 0.0302, limit 0.0200"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.5,
+    "compile": 0.9496,
+    "y": 0.650659,
+    "pass_rate/rust": 0.203,
+    "x": 0.6609
+   },
+   "candidate": {
+    "pass_rate": 0.6,
+    "compile": 0.9321,
+    "y": 0.71,
+    "pass_rate/rust": 0.2699,
+    "x": 0.642
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.02,
+   "passed": true,
+   "reasons": []
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.937
+   },
+   "candidate": {
+    "pass_rate": 0.968903
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained +0.0319, needs +0.0500"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.41728
+   },
+   "candidate": {
+    "pass_rate": 0.4
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "pass_rate: gained -0.0173, needs +0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.7,
+    "compile": 0.98153,
+    "general": 0.5
+   },
+   "candidate": {
+    "pass_rate": 0.7699,
+    "compile": 1.0,
+    "general": 0.4535
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.05,
+   "max_regression": 0.0,
+   "passed": false,
+   "reasons": [
+    "general: dropped 0.0465, limit 0.0000"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.182149,
+    "general": 0.78,
+    "compile": 0.407,
+    "y": 0.491869,
+    "pass_rate/rust": 0.097
+   },
+   "candidate": {
+    "pass_rate": 0.256771,
+    "general": 0.742926,
+    "compile": 0.4,
+    "y": 0.451,
+    "pass_rate/rust": 0.108
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.02,
+   "passed": false,
+   "reasons": [
+    "general: dropped 0.0371, limit 0.0200",
+    "y: dropped 0.0409, limit 0.0200"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.822,
+    "latency_score": 0.041,
+    "compile": 0.5231,
+    "y": 0.11664,
+    "x": 0.67997
+   },
+   "candidate": {
+    "pass_rate": 0.866,
+    "latency_score": 0.007716,
+    "compile": 0.55289,
+    "y": 0.07117,
+    "x": 0.718941
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.01,
+   "max_regression": 0.01,
+   "passed": false,
+   "reasons": [
+    "latency_score: dropped 0.0333, limit 0.0100",
+    "y: dropped 0.0455, limit 0.0100"
+   ]
+  },
+  {
+   "baseline": {
+    "pass_rate": 0.8751,
+    "compile": 0.0735
+   },
+   "candidate": {
+    "pass_rate": 0.88694,
+    "compile": 0.1
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.0,
+   "passed": true,
+   "reasons": []
+  }
+ ],
+ "receipts": [
+  {
+   "note": "the example's reports",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:31eda0a647529be29ef621b90a21daa60184710ad60025e238c88608faed9a2b"
+  },
+  {
+   "note": "with a reproduce table",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "hub.example",
+   "level": "hub",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "reproduce": {
+    "command": "python -m evals.run --endpoint {endpoint} --out {out}"
+   },
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "hub",
+     "verifier_id": "hub.example",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z",
+    "reproduce": {
+     "command": "python -m evals.run --endpoint {endpoint} --out {out}"
+    }
+   },
+   "receipt_hash": "blake3:d63547ac5afd115a25891f88e751aa8a901cc8379e8daa7668a54b694df63c5f"
+  },
+  {
+   "note": "a gate that fails",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d",
+     "candidate_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76"
+    },
+    "gate": {
+     "passed": false,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     },
+     "reasons": [
+      "pass_rate: gained -0.1250, needs +0.0200"
+     ]
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:9edd1e9f9e4167cf4b95fd49dff2d0b664a049fff60861483b7f0afc39113187"
+  },
+  {
+   "note": "whole-number policy",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0,
+   "max_regression": 1,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0,
+      "max_regression": 1
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:021517b962197cb2f68e37aebec9b55ac183bba1f69cbce588c192740df8cb89"
+  },
+  {
+   "note": "another primary metric",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "general_pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "general_pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.0,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:59a32964e190a79495e520347ab11509e8bf3bc6010b17e061f5ee33cfdde35d"
+  },
+  {
+   "note": "a metric the reports lack",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "nope",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "nope",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": false,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     },
+     "reasons": [
+      "primary metric 'nope' missing from results"
+     ]
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:67e2251532147205559f9b80aef26e6d1c68343d17b14361f4b73bd97af1bb3c"
+  },
+  {
+   "note": "different suites",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000009",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "error": "baseline and candidate reports are from different suites"
+  },
+  {
+   "note": "a suite that differs in tasks only",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 9
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "error": "baseline and candidate reports are from different suites"
+  },
+  {
+   "note": "candidate is not a report",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "error": "invalid eval_report: <root>: 'suite' is a required property; <root>: 'target' is a required property; <root>: 'environment' is a required property; <root>: 'metrics' is a required property; <root>: 'started_at' is a required property; <root>: 'finished_at' is a required property"
+  },
+  {
+   "note": "baseline metrics are not numbers",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": "high"
+    },
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "error": "invalid eval_report: metrics/pass_rate: 'high' is not of type 'number'"
+  },
+  {
+   "note": "no sandbox",
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "candidate_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [
+      "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+     ],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0"
+    },
+    "metrics": {
+     "pass_rate": 0.625,
+     "general_pass_rate": 0.81
+    },
+    "tasks": [
+     {
+      "id": "task-000",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-001",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-002",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-003",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-004",
+      "score": 1.0,
+      "kind": "compile",
+      "failure": null
+     },
+     {
+      "id": "task-005",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-006",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     },
+     {
+      "id": "task-007",
+      "score": 0.0,
+      "kind": "compile",
+      "failure": "test_failed"
+     }
+    ],
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "level": "self",
+   "issued_at": "2026-12-06T09:00:00Z",
+   "error": "invalid eval_report: environment: 'sandbox' is a required property"
+  }
+ ],
+ "matches": [
+  {
+   "note": "matches",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2"
+  },
+  {
+   "note": "a failed gate still matches",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d",
+     "candidate_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76"
+    },
+    "gate": {
+     "passed": false,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     },
+     "reasons": [
+      "pass_rate: gained -0.1250, needs +0.0200"
+     ]
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2"
+  },
+  {
+   "note": "another subject",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:0000000000000000000000000000000000000000000000000000000000000001",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+   "error": "receipt is for a different subject"
+  },
+  {
+   "note": "another base",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:0000000000000000000000000000000000000000000000000000000000000002",
+   "error": "receipt was measured on a different base"
+  },
+  {
+   "note": "says passed, numbers say no",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d",
+     "candidate_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     },
+     "reasons": [
+      "pass_rate: gained -0.1250, needs +0.0200"
+     ]
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+   "error": "receipt says the gate passed but its own numbers do not satisfy its policy"
+  },
+  {
+   "note": "policy its numbers do not meet",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.5,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+   "error": "receipt says the gate passed but its own numbers do not satisfy its policy"
+  },
+  {
+   "note": "says failed although the numbers pass",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": false,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2"
+  },
+  {
+   "note": "not a receipt",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+     "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "subject_hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+   "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+   "error": "invalid receipt: <root>: 'attestation' is a required property"
+  }
+ ],
+ "runs": [
+  {
+   "note": "passes",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:dba0c0467ee8c19a1aee6a5d90d0b597f38b6629cf138aa094a8ed3886694979",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "fails the gate, still a receipt",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:78e5b661fbeb9cd56ff38107803d607d636ac15199028cccb29b27e3e73ce31e",
+     "candidate_report": "blake3:5580c95b574d1050ef4947397baa3100dfed33a7af89046092b9b87274a3b248"
+    },
+    "gate": {
+     "passed": false,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     },
+     "reasons": [
+      "pass_rate: gained -0.1250, needs +0.0200"
+     ]
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:eb968d010e6dad5d522661785066451df4f1b1ee9d32eead66b527e62fa580f3",
+   "baseline_hash": "blake3:78e5b661fbeb9cd56ff38107803d607d636ac15199028cccb29b27e3e73ce31e",
+   "candidate_hash": "blake3:5580c95b574d1050ef4947397baa3100dfed33a7af89046092b9b87274a3b248",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "reports without a base hash are filled in",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:dba0c0467ee8c19a1aee6a5d90d0b597f38b6629cf138aa094a8ed3886694979",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3",
+   "candidate_target": {
+    "model": "default",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    },
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2"
+   },
+   "baseline_target": {
+    "model": "default",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    },
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2"
+   }
+  },
+  {
+   "note": "a saved baseline",
+   "reports": {
+    "base": "must not be called",
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": {
+    "schema": "soma.eval_report/0.1",
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "target": {
+     "model": "default",
+     "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "crafts": [],
+     "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+     }
+    },
+    "environment": {
+     "runner": "evals 0.1.0",
+     "os": "macos",
+     "arch": "arm64",
+     "tools": {
+      "rustc": "1.91.0"
+     },
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "metrics": {
+     "pass_rate": 0.5,
+     "general_pass_rate": 0.81
+    },
+    "started_at": "2026-12-05T17:01:00Z",
+    "finished_at": "2026-12-05T17:04:00Z"
+   },
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:dba0c0467ee8c19a1aee6a5d90d0b597f38b6629cf138aa094a8ed3886694979",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "mounted crafts are recorded",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [
+    "blake3:0000000000000000000000000000000000000000000000000000000000000005",
+    "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   ],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:00e9ff800a94969bdcd3c75235393d2c0ae1559b19e05745f8495cd7defccca5"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:a0147f887e7103aa1711aaeb9097c36160f276ae5e7ec460b0cd43e6444cbc98",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:00e9ff800a94969bdcd3c75235393d2c0ae1559b19e05745f8495cd7defccca5",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:0000000000000000000000000000000000000000000000000000000000000005",
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "an epoch subject mounts nothing",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "epoch",
+    "name": "epoch-2",
+    "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000006"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "epoch",
+     "name": "epoch-2",
+     "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000006"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:78e5b661fbeb9cd56ff38107803d607d636ac15199028cccb29b27e3e73ce31e"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:88f962e424ef1a8bd1564db5ac845a0c28abfa627272410a456ff222da3f8ba1",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:78e5b661fbeb9cd56ff38107803d607d636ac15199028cccb29b27e3e73ce31e",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "candidate report claims another base",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:0000000000000000000000000000000000000000000000000000000000000007",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:dba0c0467ee8c19a1aee6a5d90d0b597f38b6629cf138aa094a8ed3886694979",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "baseline on another base",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:0000000000000000000000000000000000000000000000000000000000000007",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "error": "baseline report was measured on a different base",
+   "error_kind": "VerifierError"
+  },
+  {
+   "note": "baseline had crafts",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [
+       "blake3:0000000000000000000000000000000000000000000000000000000000000005"
+      ],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "error": "baseline report had crafts mounted",
+   "error_kind": "VerifierError"
+  },
+  {
+   "note": "baseline with an empty craft list",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "candidate": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "baseline_report": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+     "candidate_report": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.02,
+      "max_regression": 0.01
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:dba0c0467ee8c19a1aee6a5d90d0b597f38b6629cf138aa094a8ed3886694979",
+   "baseline_hash": "blake3:424171d2d43f73687e8e01eb6d804b8e1782824aee12761ef46d215b5fa501c0",
+   "candidate_hash": "blake3:e45102555a96b6af8a81adffa84fe430b0b4220604b534647a592e2b4e25fab3",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  },
+  {
+   "note": "different suites",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:0000000000000000000000000000000000000000000000000000000000000009",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "error": "baseline and candidate ran different suites",
+   "error_kind": "VerifierError"
+  },
+  {
+   "note": "the verifier fails on the baseline",
+   "reports": {
+    "base": "verifier exited 2: boom",
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "error": "verifier exited 2: boom",
+   "error_kind": "VerifierError"
+  },
+  {
+   "note": "the verifier fails on the candidate",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "general_pass_rate": 0.81
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": "verifier exited 0 but wrote no report"
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.02,
+   "max_regression": 0.01,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "error": "verifier exited 0 but wrote no report",
+   "error_kind": "VerifierError"
+  },
+  {
+   "note": "another metric and a loose policy",
+   "reports": {
+    "base": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "q": 0.9
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    },
+    "cand": {
+     "schema": "soma.eval_report/0.1",
+     "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+     },
+     "target": {
+      "model": "default",
+      "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "crafts": [],
+      "sampling": {
+       "temperature": 0.0,
+       "seed": 0,
+       "max_tokens": 2048,
+       "samples": 1
+      }
+     },
+     "environment": {
+      "runner": "evals 0.1.0",
+      "os": "macos",
+      "arch": "arm64",
+      "tools": {
+       "rustc": "1.91.0"
+      },
+      "sandbox": {
+       "kind": "none",
+       "network": false
+      }
+     },
+     "metrics": {
+      "pass_rate": 0.5,
+      "q": 0.7
+     },
+     "started_at": "2026-12-05T17:01:00Z",
+     "finished_at": "2026-12-05T17:04:00Z"
+    }
+   },
+   "baseline_report": null,
+   "mounted": [],
+   "subject": {
+    "kind": "craft",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+   },
+   "base": {
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "quantization": "mlx-4bit"
+   },
+   "primary_metric": "pass_rate",
+   "min_delta": 0.0,
+   "max_regression": 0.25,
+   "verifier_id": "rig",
+   "seed": 3,
+   "model": "m",
+   "receipt": {
+    "schema": "soma.receipt/0.1",
+    "subject": {
+     "kind": "craft",
+     "name": "rust-nostd",
+     "version": "0.1.0",
+     "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+     "model_id": "example/base-model-mlx-4bit",
+     "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+     "quantization": "mlx-4bit"
+    },
+    "suite": {
+     "id": "soma-coding",
+     "version": "0.1.0",
+     "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+     "visibility": "public",
+     "tasks": 8
+    },
+    "attestation": {
+     "level": "self",
+     "verifier_id": "rig",
+     "sandbox": {
+      "kind": "none",
+      "network": false
+     }
+    },
+    "results": {
+     "primary_metric": "pass_rate",
+     "baseline": {
+      "pass_rate": 0.5,
+      "q": 0.9
+     },
+     "candidate": {
+      "pass_rate": 0.5,
+      "q": 0.7
+     },
+     "baseline_report": "blake3:593421493f148fc39841078c729277643629b952aeb327c46ba9f35c907a08bc",
+     "candidate_report": "blake3:6966006b3dcfc461114489083ff8c7b2180c2572c7fdf217830f35b02032ed76"
+    },
+    "gate": {
+     "passed": true,
+     "policy": {
+      "min_delta": 0.0,
+      "max_regression": 0.25
+     }
+    },
+    "issued_at": "2026-12-06T09:00:00Z"
+   },
+   "receipt_hash": "blake3:628b2859c2af949d074bcab4cdf5ecbf06f28d887a7cc873599f56636829269f",
+   "baseline_hash": "blake3:593421493f148fc39841078c729277643629b952aeb327c46ba9f35c907a08bc",
+   "candidate_hash": "blake3:6966006b3dcfc461114489083ff8c7b2180c2572c7fdf217830f35b02032ed76",
+   "candidate_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [
+     "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    ],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   },
+   "baseline_target": {
+    "model": "default",
+    "base_hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "crafts": [],
+    "sampling": {
+     "temperature": 0.0,
+     "seed": 0,
+     "max_tokens": 2048,
+     "samples": 1
+    }
+   }
+  }
+ ]
+}

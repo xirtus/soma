@@ -346,8 +346,8 @@ def test_suite_gate_runs_the_verifier_contract(tiny, tmp_path, monkeypatch):
     served = []
 
     @contextlib.contextmanager
-    def fake_serve(model_path, adapter, port, startup_seconds):
-        served.append((model_path, adapter))
+    def fake_serve(argv, port, startup_seconds, log):
+        served.append(argv)
         yield f"http://127.0.0.1:{port}/v1"
 
     monkeypatch.setattr(validate_gate, "serve", fake_serve)
@@ -374,7 +374,8 @@ def test_suite_gate_runs_the_verifier_contract(tiny, tmp_path, monkeypatch):
     state = json.loads((tmp_path / "w" / "state.json").read_text())["stages"]
     assert state["gate_base"]["result"]["metrics"]["suite/pass_rate"] == 0.6
     assert state["gate_q"]["result"]["metrics"]["suite/pass_rate"] == 0.4
-    assert len(served) == 2 and served[1][0].endswith("stages/quantize_mixed/model")
+    assert len(served) == 2 and served[1][served[1].index("--model") + 1].endswith("stages/quantize_mixed/model")
+    assert state["gate_q"]["result"]["metrics"]["eval_report_hash"].startswith("blake3:")
 
     # An infrastructure failure is an error, not a score of zero and not a gate verdict.
     bad = dict(suite, cmd=[sys.executable, "-c", "raise SystemExit(3)"])
