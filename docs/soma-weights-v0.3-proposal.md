@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # `.soma` weights: a trainable alternative to GGUF (proposal for contract v0.3)
 
-Status: **proposal, 2026-12-06. Nothing here is frozen and no v0.2 document, schema, hash or
-receipt changes.** The format changes in section 9 need Andreas's sign-off before any schema is
-written. The prototype in section 8 is built and tested.
+Status: **draft. Andreas approved the format changes of section 9 on 2026-12-06; they are now the v0.3
+draft in `CONTRACT.md` (schemas `soma_contract/schemas/v0.3/`, read only on request). Not frozen. No v0.2
+document, schema, hash or receipt changes.** The prototype in section 8 is built and tested.
 
 ## 1. What this is for
 
@@ -54,7 +54,7 @@ The EGM part is one JSON document stored in the safetensors `__metadata__` table
 
 ```json
 {
-  "schema": "soma.egm/0.3-draft",
+  "schema": "soma.egm/0.3",
   "task": "struct_layout",
   "topology": "chain",
   "nodes": [
