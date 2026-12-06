@@ -3,14 +3,15 @@
 //! low-bit layers, trained against the teacher dump, saved unfused in mlx-lm adapter format.
 
 use super::data::{batches, Row};
-use super::dwq::{distill_loss, Adam};
+use super::chunk;
+use super::dwq::Adam;
 use super::model::{Model, Overrides};
 use super::teacher::Teacher;
 use anyhow::{anyhow, bail, Result};
 use mlx_rs::error::Exception;
-use mlx_rs::ops::indexing::take_along_axis;
 use mlx_rs::{Array, Dtype};
 use std::path::Path;
+use std::rc::Rc;
 
 /// `select_targets`: quantized modules at or below `max_bits` whose path matches a glob.
 pub fn select_targets(model: &Model, max_bits: i32, globs: &[String]) -> Result<Vec<String>> {
@@ -105,19 +106,11 @@ pub fn train(model: &Model, init: Vec<(String, Array)>, train: &[Row], teacher: 
     let n = keys.len();
     let (temp, ce_w) = (cfg.temperature, cfg.ce_weight);
     // args = params ++ [x, y, teacher logits, teacher ids, mask]
+    let shared = Rc::new(model.shallow());
     let loss_fn = |args: &[Array]| -> std::result::Result<Vec<Array>, Exception> {
         let o: Overrides = keys.iter().map(|k| k.as_str()).zip(args[..n].iter()).collect();
-        let logits = model.forward(&o, &args[n]).map_err(|e| Exception::custom(e.to_string()))?;
-        let mask = &args[n + 4];
-        let mut l = distill_loss(&logits, &args[n + 2], &args[n + 3], mask, temp)?;
-        if ce_w != 0.0 {
-            let lf = logits.as_dtype(Dtype::Float32)?;
-            let y = args[n + 1].expand_dims(-1)?;
-            let ce = lf.logsumexp_axis(-1, false)?.subtract(take_along_axis(&lf, &y, -1)?.squeeze_axes(&[-1])?)?;
-            let ce = ce.multiply(mask)?.sum(false)?.divide(mask.sum(false)?)?;
-            l = l.add(ce.multiply(Array::from_f32(ce_w))?)?;
-        }
-        Ok(vec![l])
+        // Head chunked and checkpointed, blocks recomputed in the backward pass (chunk.rs).
+        Ok(vec![chunk::loss(&shared, &o, &args[n], &args[n + 2], &args[n + 3], &args[n + 4], temp, Some(&args[n + 1]), ce_w)?])
     };
     let argnums: Vec<i32> = (0..n as i32).collect();
     let mut vg = mlx_rs::transforms::value_and_grad_with_argnums(loss_fn, &argnums[..]);
@@ -179,6 +172,11 @@ mod tests {
             rope_freqs: None,
             tie: false,
             qk_norm: false,
+            attn_scale: 128f32.powf(-0.5),
+            embed_mult: 1.0,
+            residual_mult: 1.0,
+            logits_scaling: 1.0,
+            moe: None,
         };
         let w = mlx_rs::random::normal::<f32>(&[32, 128], None, None, None).unwrap();
         let (wq, s, b) = ops::quantize(&w, ops::QuantizeOptions { group_size: Some(64), bits: Some(bits), ..Default::default() }).unwrap();

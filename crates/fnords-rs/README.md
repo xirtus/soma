@@ -72,4 +72,46 @@ expert axis (float or MLX-quantized `weight`/`scales`/`biases`), and fix `config
 Supports the MLX layouts of Qwen3-MoE and Granite-MoE. `fnords reap-apply` applies a
 `reap.json` measured by the Python port.
 
+With `--features mlx` the probe is `mlx::moe::MlxExpertProbe`, so `reap_prune` runs end to
+end in Rust: the shared model (`mlx/model.rs`) runs both MoE layouts (`mlx/moe.rs`), float
+or affine-quantized, and a recorder collects the statistics over the same calibration
+batches as Python. `scripts/reap_parity.sh` checks it against the Python stage on tiny
+random models of both layouts (float, a 7-batch subset, and 4-bit quantized): the same
+experts kept in every layer, saliencies within 1e-7 relative, pruned weights byte-identical.
+`reap.json` lists layers first to last (the Python stage used to write them last to first).
+
 Licence: Apache-2.0, like Fnords.
+
+## Distillery
+
+`fnords distillery handbook|craft` is the Rust port of `mlx_recover.distillery` (spec:
+`packages/mlx-recover/docs/distillery.md`), in `src/distillery/`. Same flags, same exit codes,
+same files.
+
+- **Teachers** (`teacher.rs`): `teachers.toml` entries must name an open-weight Hugging Face
+  repo and record its licence, or they do not load. A teacher with a `base_url` is asked over
+  any OpenAI-compatible endpoint; one without runs locally on MLX (`--features mlx`,
+  `src/mlx/generate.rs`: chat template, KV cache, `mlx_lm`'s sampling). Building training data
+  needs a plainly permissive licence, or `outputs_trainable = "yes"`.
+- **Handbooks** (`handbook.rs`): candidates extracted from sources or proposed by the teacher,
+  each sealed only at the level its checks earned (`verified`, `consistent`; the rest go to
+  `<name>.handbook.rejected.json`). Writes `facts.json`, `evidence.json`, `handbook.toml`.
+- **Craft data** (`craft.rs`): mode selection and the off-policy dataset with replay
+  (`train.jsonl` in chat format, `distill.json`).
+
+Parity with Python is tested, not assumed. `scripts/distillery_fixtures.py` runs the Python
+package on scripted teachers and on a mock endpoint and writes `tests/fixtures/distillery.json`;
+`tests/distillery.rs` replays every case and compares values, file bytes, exit codes, stdout,
+stderr and the requests sent to the teacher. `src/distillery/py.rs` holds the Python behaviour
+this depends on (`json.dumps`, `str()`, `shlex.split`, `tomli_w`, `random.Random`).
+`scripts/distillery_teacher_parity.sh` compares the local MLX teacher with `mlx_lm` on a tiny
+model: greedy datasets and seeded samples at temperature 0.8 come out identical.
+
+Known differences from Python:
+
+- A `--verify` command that cannot be started seals nothing and exits 2 (Python raises and
+  leaves the directory behind).
+- Teacher replies containing `NaN`/`Infinity`, integers beyond 64 bits, or lone surrogate
+  escapes are not parsed as JSON objects.
+- Unknown keys or wrong types in `teachers.toml` are errors.
+- Some error texts for failures Python reports as tracebacks (missing files, bad TSV rows).

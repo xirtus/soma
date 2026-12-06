@@ -36,8 +36,7 @@ pub fn quantize_dir(cfg: &QuantizeMixed, src: &Path, dst: &Path, bit_plan: Optio
         requantize: cfg.requantize,
         resolve: &resolve,
     };
-    let mut w = io::load_dir(src)?;
-    let mut config = io::read_config(src)?;
+    let (mut w, mut config) = io::load_model(src)?;
     let rep = mixed::run(&mut w, &mut config, &settings).map_err(|e| anyhow::anyhow!("quantize_mixed: {e}"))?;
     let model = dst.join("model");
     io::save_dir(&model, &w, &config, rep.total_parameters)?;
