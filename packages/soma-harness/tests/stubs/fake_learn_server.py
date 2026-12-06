@@ -9,11 +9,12 @@ import argparse
 import json
 import re
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from soma.learn import GENERAL, norm  # noqa: E402
+from soma.learn_api import QuickServer  # noqa: E402
 
 # (question, answer as it appears in the text, the same question in other words)
 FACTS = [
@@ -86,7 +87,7 @@ def main():
             user = body["messages"][-1]["content"]
             self._send({"choices": [{"message": {"role": "assistant", "content": reply(user, adapter)}}]})
 
-    HTTPServer(("127.0.0.1", a.port), H).serve_forever()
+    QuickServer(("127.0.0.1", a.port), H).serve_forever()
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ model fits in a small machine's memory at a time.
 from __future__ import annotations
 
 import json
+import socketserver
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -92,6 +93,14 @@ class LearnService:
         return {"epoch": e["epoch"], "crafts": e.get("crafts", [])}
 
 
+class QuickServer(ThreadingHTTPServer):
+    """HTTPServer looks up the host's full name when it binds, which can take many seconds on macOS. Skip it."""
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def make_server(service: LearnService, port: int = 8093, host: str = "127.0.0.1") -> ThreadingHTTPServer:
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -136,7 +145,7 @@ def make_server(service: LearnService, port: int = 8093, host: str = "127.0.0.1"
                 return self._send(400, {"error": {"message": str(e)}})
             self._send(404, {"error": {"message": "no such endpoint"}})
 
-    return ThreadingHTTPServer((host, port), H)
+    return QuickServer((host, port), H)
 
 
-__all__ = ["LearnService", "make_server"]
+__all__ = ["LearnService", "QuickServer", "make_server"]
