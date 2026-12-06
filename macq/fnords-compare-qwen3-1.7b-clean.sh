@@ -2,9 +2,9 @@
 # macq: repo=~/Projects/soma/soma-repo
 # macq: branch=claude/project-thread-95a2lm
 # macq: results=docs/macq/fnords-compare-qwen3-1.7b-clean
-# macq: min_free_gib=6
+# macq: min_free_gib=5
 # macq: timeout_min=240
-# macq: swap_storm_gib=6
+# macq: swap_storm_gib=8
 # macq: thread=Build Fnords compression pipeline v0
 # macq: scratch=~/Projects/soma/fnords-runs/calib.jsonl
 # macq: scratch=~/Projects/soma/fnords-runs/calib-clean.jsonl
@@ -45,13 +45,14 @@ fnords() { python -m mlx_recover.cli "$@"; }
   echo
 } > "$MACQ_OUT/RESULTS.md"
 
-# Model: fetch once if missing, then stay offline.
-if ! HF_HUB_OFFLINE=1 python -c 'from huggingface_hub import snapshot_download as d; d("Qwen/Qwen3-1.7B")' 2>/dev/null; then
-  free_gb=$(df -g "$HOME" | awk 'NR==2 {print $4}')
-  if [ "$free_gb" -lt 15 ]; then echo "Only ${free_gb} GB disk free, not downloading." >> "$MACQ_OUT/RESULTS.md"; exit 3; fi
-  HF_HUB_OFFLINE=0 python -c 'from huggingface_hub import snapshot_download as d; d("Qwen/Qwen3-1.7B", allow_patterns=["*.json","*.safetensors","*.txt","*.jinja"])' || exit 1
+# Model: must already be in the Hugging Face cache (config plus weights); this job never downloads.
+SNAP=$(ls -d "$HOME"/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/*/ 2>/dev/null | head -1)
+if [ -z "$SNAP" ] || [ ! -s "$SNAP/config.json" ] || ! ls "$SNAP"/*.safetensors >/dev/null 2>&1; then
+  echo "Qwen/Qwen3-1.7B is not in the Hugging Face cache." >> "$MACQ_OUT/RESULTS.md"; exit 3
 fi
 export HF_HUB_OFFLINE=1
+# Memory: layer-by-layer teacher dump and a small MLX buffer cache. Neither changes results.
+export FNORDS_LAYERWISE=1 FNORDS_CACHE_GB=0.5
 
 # Calibration without the eval sources. The teacher dump depends on the calibration rows, so every
 # stage reruns.
@@ -80,23 +81,39 @@ mkdir -p runs && ln -sf "$CALIB" runs/calib.jsonl
 
 RECIPE=recipes/compare-qwen3-1.7b.yaml
 OUT="$WORK/compare-qwen3-1.7b"
-fnords run "$RECIPE" --workdir "$OUT" --traceback
-code=$?
+# Leftovers of the first (leaked calibration) run and of the killed rerun must not be mistaken for
+# results of this one.
+rm -rf "$OUT"
 
-{
-  echo "Run exit code: $code"
-  echo
-  echo '```'
-  fnords compare "$RECIPE" --workdir "$OUT"
-  echo '```'
-  echo
-  echo "## Per-stage results"
-  echo
-  echo '```'
-  fnords status "$RECIPE" --workdir "$OUT" -v
-  echo '```'
-} >> "$MACQ_OUT/RESULTS.md"
-cp "$OUT/state.json" "$MACQ_OUT/state.json" 2>/dev/null
+report() {
+  cp "$OUT/state.json" "$MACQ_OUT/state.json" 2>/dev/null  # first: the queue allows 20 s after TERM
+  {
+    echo "Run exit code: $1"
+    echo
+    echo '```'
+    fnords compare "$RECIPE" --workdir "$OUT"
+    echo '```'
+    echo
+    echo "## Per-stage results"
+    echo
+    echo '```'
+    fnords status "$RECIPE" --workdir "$OUT" -v
+    echo '```'
+  } >> "$MACQ_OUT/RESULTS.md" 2>&1
+}
+# If the queue stops the job (time or swap limit), still write what finished.
+trap 'kill $pid 2>/dev/null; report "stopped by the queue"; exit 143' TERM
+
+# One process per stage, so each stage starts from an empty heap. Finished stages are skipped.
+code=0
+for id in $(python -c 'import sys; from mlx_recover.recipe import load_recipe; from mlx_recover import runner; print(" ".join(p.id for p in runner.plan(load_recipe(sys.argv[1]))))' "$RECIPE"); do
+  fnords run "$RECIPE" --workdir "$OUT" --until "$id" --traceback &
+  pid=$!
+  wait $pid
+  code=$?
+  [ $code -ne 0 ] && break
+done
+report "$code"
 for p in plan_45 plan_40; do
   cp "$OUT/stages/$p/bit_plan.json" "$MACQ_OUT/$p.bit_plan.json" 2>/dev/null
 done
