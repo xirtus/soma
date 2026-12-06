@@ -1,0 +1,1287 @@
+{
+ "_note": "Verifier command templates: `split` is Python's shlex.split, `fill` is the harness's CommandVerifier argument list (str.format on each argument). Rust: tests/parity.rs.",
+ "split": [
+  {
+   "line": "python -m evals.run --endpoint {endpoint} --model {model} --seed {seed} --out {out}",
+   "argv": [
+    "python",
+    "-m",
+    "evals.run",
+    "--endpoint",
+    "{endpoint}",
+    "--model",
+    "{model}",
+    "--seed",
+    "{seed}",
+    "--out",
+    "{out}"
+   ]
+  },
+  {
+   "line": "  spaced   out\t tabs\nnewlines  ",
+   "argv": [
+    "spaced",
+    "out",
+    "tabs",
+    "newlines"
+   ]
+  },
+  {
+   "line": "",
+   "argv": []
+  },
+  {
+   "line": "   ",
+   "argv": []
+  },
+  {
+   "line": "a 'single quoted {out}' b",
+   "argv": [
+    "a",
+    "single quoted {out}",
+    "b"
+   ]
+  },
+  {
+   "line": "a \"double quoted {out}\" b",
+   "argv": [
+    "a",
+    "double quoted {out}",
+    "b"
+   ]
+  },
+  {
+   "line": "a '' b \"\" c",
+   "argv": [
+    "a",
+    "",
+    "b",
+    "",
+    "c"
+   ]
+  },
+  {
+   "line": "''",
+   "argv": [
+    ""
+   ]
+  },
+  {
+   "line": "pre'mid'post \"x\"y'z'",
+   "argv": [
+    "premidpost",
+    "xyz"
+   ]
+  },
+  {
+   "line": "back\\ slash a\\\\b c\\\"d e\\'f",
+   "argv": [
+    "back slash",
+    "a\\b",
+    "c\"d",
+    "e'f"
+   ]
+  },
+  {
+   "line": "\"in double: \\\" \\\\ \\n \\$ \\a\" tail",
+   "argv": [
+    "in double: \" \\ \\n \\$ \\a",
+    "tail"
+   ]
+  },
+  {
+   "line": "'in single: \\\" \\\\ \\n' tail",
+   "argv": [
+    "in single: \\\" \\\\ \\n",
+    "tail"
+   ]
+  },
+  {
+   "line": "sh -c 'echo \"$1\" > {out}' _ {endpoint}",
+   "argv": [
+    "sh",
+    "-c",
+    "echo \"$1\" > {out}",
+    "_",
+    "{endpoint}"
+   ]
+  },
+  {
+   "line": "unclosed 'single",
+   "error": "No closing quotation"
+  },
+  {
+   "line": "unclosed \"double",
+   "error": "No closing quotation"
+  },
+  {
+   "line": "trailing backslash \\",
+   "error": "No escaped character"
+  },
+  {
+   "line": "\"escape at the end \\",
+   "error": "No escaped character"
+  },
+  {
+   "line": "# not a comment {out}",
+   "argv": [
+    "#",
+    "not",
+    "a",
+    "comment",
+    "{out}"
+   ]
+  },
+  {
+   "line": "a#b 'c # d'",
+   "argv": [
+    "a#b",
+    "c # d"
+   ]
+  },
+  {
+   "line": "semi;colon pipe|bar amp&and (paren) <lt >gt",
+   "argv": [
+    "semi;colon",
+    "pipe|bar",
+    "amp&and",
+    "(paren)",
+    "<lt",
+    ">gt"
+   ]
+  },
+  {
+   "line": "unicode naïve 'ünï cödé' 日本語",
+   "argv": [
+    "unicode",
+    "naïve",
+    "ünï cödé",
+    "日本語"
+   ]
+  },
+  {
+   "line": "{{literal}} {endpoint}{out} x{seed}y {model}-{model}",
+   "argv": [
+    "{{literal}}",
+    "{endpoint}{out}",
+    "x{seed}y",
+    "{model}-{model}"
+   ]
+  },
+  {
+   "line": "'{endpoint} {out}'",
+   "argv": [
+    "{endpoint} {out}"
+   ]
+  },
+  {
+   "line": "{out",
+   "argv": [
+    "{out"
+   ]
+  },
+  {
+   "line": "out}",
+   "argv": [
+    "out}"
+   ]
+  },
+  {
+   "line": "{nope} {endpoint} {out}",
+   "argv": [
+    "{nope}",
+    "{endpoint}",
+    "{out}"
+   ]
+  },
+  {
+   "line": "{} {endpoint} {out}",
+   "argv": [
+    "{}",
+    "{endpoint}",
+    "{out}"
+   ]
+  },
+  {
+   "line": "{0} {endpoint} {out}",
+   "argv": [
+    "{0}",
+    "{endpoint}",
+    "{out}"
+   ]
+  },
+  {
+   "line": "}}{{ {endpoint} {out}",
+   "argv": [
+    "}}{{",
+    "{endpoint}",
+    "{out}"
+   ]
+  },
+  {
+   "line": "a\\\nb line continuation",
+   "argv": [
+    "a\nb",
+    "line",
+    "continuation"
+   ]
+  },
+  {
+   "line": "'multi\nline' x",
+   "argv": [
+    "multi\nline",
+    "x"
+   ]
+  },
+  {
+   "line": "\\",
+   "error": "No escaped character"
+  }
+ ],
+ "fill": [
+  {
+   "template": "python -m evals.run --endpoint {endpoint} --model {model} --seed {seed} --out {out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "python",
+    "-m",
+    "evals.run",
+    "--endpoint",
+    "http://127.0.0.1:8080/v1",
+    "--model",
+    "default",
+    "--seed",
+    "0",
+    "--out",
+    "/tmp/soma verify/report.json"
+   ]
+  },
+  {
+   "template": "python -m evals.run --endpoint {endpoint} --model {model} --seed {seed} --out {out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "python",
+    "-m",
+    "evals.run",
+    "--endpoint",
+    "http://h/{model}",
+    "--model",
+    "a b",
+    "--seed",
+    "-7",
+    "--out",
+    "o'ut"
+   ]
+  },
+  {
+   "template": "python -m evals.run --endpoint {endpoint} --model {model} --seed {seed} --out {out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "python",
+    "-m",
+    "evals.run",
+    "--endpoint",
+    "e",
+    "--model",
+    "m{out}",
+    "--seed",
+    "12345678901",
+    "--out",
+    ""
+   ]
+  },
+  {
+   "template": "  spaced   out\t tabs\nnewlines  ",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "spaced",
+    "out",
+    "tabs",
+    "newlines"
+   ]
+  },
+  {
+   "template": "  spaced   out\t tabs\nnewlines  ",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "spaced",
+    "out",
+    "tabs",
+    "newlines"
+   ]
+  },
+  {
+   "template": "  spaced   out\t tabs\nnewlines  ",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "spaced",
+    "out",
+    "tabs",
+    "newlines"
+   ]
+  },
+  {
+   "template": "",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": []
+  },
+  {
+   "template": "",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": []
+  },
+  {
+   "template": "",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": []
+  },
+  {
+   "template": "   ",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": []
+  },
+  {
+   "template": "   ",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": []
+  },
+  {
+   "template": "   ",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": []
+  },
+  {
+   "template": "a 'single quoted {out}' b",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "a",
+    "single quoted /tmp/soma verify/report.json",
+    "b"
+   ]
+  },
+  {
+   "template": "a 'single quoted {out}' b",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "a",
+    "single quoted o'ut",
+    "b"
+   ]
+  },
+  {
+   "template": "a 'single quoted {out}' b",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "a",
+    "single quoted ",
+    "b"
+   ]
+  },
+  {
+   "template": "a \"double quoted {out}\" b",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "a",
+    "double quoted /tmp/soma verify/report.json",
+    "b"
+   ]
+  },
+  {
+   "template": "a \"double quoted {out}\" b",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "a",
+    "double quoted o'ut",
+    "b"
+   ]
+  },
+  {
+   "template": "a \"double quoted {out}\" b",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "a",
+    "double quoted ",
+    "b"
+   ]
+  },
+  {
+   "template": "a '' b \"\" c",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "a",
+    "",
+    "b",
+    "",
+    "c"
+   ]
+  },
+  {
+   "template": "a '' b \"\" c",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "a",
+    "",
+    "b",
+    "",
+    "c"
+   ]
+  },
+  {
+   "template": "a '' b \"\" c",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "a",
+    "",
+    "b",
+    "",
+    "c"
+   ]
+  },
+  {
+   "template": "''",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    ""
+   ]
+  },
+  {
+   "template": "''",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    ""
+   ]
+  },
+  {
+   "template": "''",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    ""
+   ]
+  },
+  {
+   "template": "pre'mid'post \"x\"y'z'",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "premidpost",
+    "xyz"
+   ]
+  },
+  {
+   "template": "pre'mid'post \"x\"y'z'",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "premidpost",
+    "xyz"
+   ]
+  },
+  {
+   "template": "pre'mid'post \"x\"y'z'",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "premidpost",
+    "xyz"
+   ]
+  },
+  {
+   "template": "back\\ slash a\\\\b c\\\"d e\\'f",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "back slash",
+    "a\\b",
+    "c\"d",
+    "e'f"
+   ]
+  },
+  {
+   "template": "back\\ slash a\\\\b c\\\"d e\\'f",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "back slash",
+    "a\\b",
+    "c\"d",
+    "e'f"
+   ]
+  },
+  {
+   "template": "back\\ slash a\\\\b c\\\"d e\\'f",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "back slash",
+    "a\\b",
+    "c\"d",
+    "e'f"
+   ]
+  },
+  {
+   "template": "\"in double: \\\" \\\\ \\n \\$ \\a\" tail",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "in double: \" \\ \\n \\$ \\a",
+    "tail"
+   ]
+  },
+  {
+   "template": "\"in double: \\\" \\\\ \\n \\$ \\a\" tail",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "in double: \" \\ \\n \\$ \\a",
+    "tail"
+   ]
+  },
+  {
+   "template": "\"in double: \\\" \\\\ \\n \\$ \\a\" tail",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "in double: \" \\ \\n \\$ \\a",
+    "tail"
+   ]
+  },
+  {
+   "template": "'in single: \\\" \\\\ \\n' tail",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "in single: \\\" \\\\ \\n",
+    "tail"
+   ]
+  },
+  {
+   "template": "'in single: \\\" \\\\ \\n' tail",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "in single: \\\" \\\\ \\n",
+    "tail"
+   ]
+  },
+  {
+   "template": "'in single: \\\" \\\\ \\n' tail",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "in single: \\\" \\\\ \\n",
+    "tail"
+   ]
+  },
+  {
+   "template": "sh -c 'echo \"$1\" > {out}' _ {endpoint}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "sh",
+    "-c",
+    "echo \"$1\" > /tmp/soma verify/report.json",
+    "_",
+    "http://127.0.0.1:8080/v1"
+   ]
+  },
+  {
+   "template": "sh -c 'echo \"$1\" > {out}' _ {endpoint}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "sh",
+    "-c",
+    "echo \"$1\" > o'ut",
+    "_",
+    "http://h/{model}"
+   ]
+  },
+  {
+   "template": "sh -c 'echo \"$1\" > {out}' _ {endpoint}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "sh",
+    "-c",
+    "echo \"$1\" > ",
+    "_",
+    "e"
+   ]
+  },
+  {
+   "template": "unclosed 'single",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "unclosed 'single",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "unclosed 'single",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  },
+  {
+   "template": "unclosed \"double",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "unclosed \"double",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "unclosed \"double",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  },
+  {
+   "template": "trailing backslash \\",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "trailing backslash \\",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "trailing backslash \\",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  },
+  {
+   "template": "\"escape at the end \\",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "\"escape at the end \\",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "\"escape at the end \\",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  },
+  {
+   "template": "# not a comment {out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "#",
+    "not",
+    "a",
+    "comment",
+    "/tmp/soma verify/report.json"
+   ]
+  },
+  {
+   "template": "# not a comment {out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "#",
+    "not",
+    "a",
+    "comment",
+    "o'ut"
+   ]
+  },
+  {
+   "template": "# not a comment {out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "#",
+    "not",
+    "a",
+    "comment",
+    ""
+   ]
+  },
+  {
+   "template": "a#b 'c # d'",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "a#b",
+    "c # d"
+   ]
+  },
+  {
+   "template": "a#b 'c # d'",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "a#b",
+    "c # d"
+   ]
+  },
+  {
+   "template": "a#b 'c # d'",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "a#b",
+    "c # d"
+   ]
+  },
+  {
+   "template": "semi;colon pipe|bar amp&and (paren) <lt >gt",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "semi;colon",
+    "pipe|bar",
+    "amp&and",
+    "(paren)",
+    "<lt",
+    ">gt"
+   ]
+  },
+  {
+   "template": "semi;colon pipe|bar amp&and (paren) <lt >gt",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "semi;colon",
+    "pipe|bar",
+    "amp&and",
+    "(paren)",
+    "<lt",
+    ">gt"
+   ]
+  },
+  {
+   "template": "semi;colon pipe|bar amp&and (paren) <lt >gt",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "semi;colon",
+    "pipe|bar",
+    "amp&and",
+    "(paren)",
+    "<lt",
+    ">gt"
+   ]
+  },
+  {
+   "template": "unicode naïve 'ünï cödé' 日本語",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "unicode",
+    "naïve",
+    "ünï cödé",
+    "日本語"
+   ]
+  },
+  {
+   "template": "unicode naïve 'ünï cödé' 日本語",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "unicode",
+    "naïve",
+    "ünï cödé",
+    "日本語"
+   ]
+  },
+  {
+   "template": "unicode naïve 'ünï cödé' 日本語",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "unicode",
+    "naïve",
+    "ünï cödé",
+    "日本語"
+   ]
+  },
+  {
+   "template": "{{literal}} {endpoint}{out} x{seed}y {model}-{model}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "{literal}",
+    "http://127.0.0.1:8080/v1/tmp/soma verify/report.json",
+    "x0y",
+    "default-default"
+   ]
+  },
+  {
+   "template": "{{literal}} {endpoint}{out} x{seed}y {model}-{model}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "{literal}",
+    "http://h/{model}o'ut",
+    "x-7y",
+    "a b-a b"
+   ]
+  },
+  {
+   "template": "{{literal}} {endpoint}{out} x{seed}y {model}-{model}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "{literal}",
+    "e",
+    "x12345678901y",
+    "m{out}-m{out}"
+   ]
+  },
+  {
+   "template": "'{endpoint} {out}'",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "http://127.0.0.1:8080/v1 /tmp/soma verify/report.json"
+   ]
+  },
+  {
+   "template": "'{endpoint} {out}'",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "http://h/{model} o'ut"
+   ]
+  },
+  {
+   "template": "'{endpoint} {out}'",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "e "
+   ]
+  },
+  {
+   "template": "{out",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "{out",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "{out",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  },
+  {
+   "template": "out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  },
+  {
+   "template": "{nope} {endpoint} {out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "KeyError"
+  },
+  {
+   "template": "{nope} {endpoint} {out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "KeyError"
+  },
+  {
+   "template": "{nope} {endpoint} {out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "KeyError"
+  },
+  {
+   "template": "{} {endpoint} {out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "IndexError"
+  },
+  {
+   "template": "{} {endpoint} {out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "IndexError"
+  },
+  {
+   "template": "{} {endpoint} {out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "IndexError"
+  },
+  {
+   "template": "{0} {endpoint} {out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "IndexError"
+  },
+  {
+   "template": "{0} {endpoint} {out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "IndexError"
+  },
+  {
+   "template": "{0} {endpoint} {out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "IndexError"
+  },
+  {
+   "template": "}}{{ {endpoint} {out}",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "}{",
+    "http://127.0.0.1:8080/v1",
+    "/tmp/soma verify/report.json"
+   ]
+  },
+  {
+   "template": "}}{{ {endpoint} {out}",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "}{",
+    "http://h/{model}",
+    "o'ut"
+   ]
+  },
+  {
+   "template": "}}{{ {endpoint} {out}",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "}{",
+    "e",
+    ""
+   ]
+  },
+  {
+   "template": "a\\\nb line continuation",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "a\nb",
+    "line",
+    "continuation"
+   ]
+  },
+  {
+   "template": "a\\\nb line continuation",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "a\nb",
+    "line",
+    "continuation"
+   ]
+  },
+  {
+   "template": "a\\\nb line continuation",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "a\nb",
+    "line",
+    "continuation"
+   ]
+  },
+  {
+   "template": "'multi\nline' x",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "argv": [
+    "multi\nline",
+    "x"
+   ]
+  },
+  {
+   "template": "'multi\nline' x",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "argv": [
+    "multi\nline",
+    "x"
+   ]
+  },
+  {
+   "template": "'multi\nline' x",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "argv": [
+    "multi\nline",
+    "x"
+   ]
+  },
+  {
+   "template": "\\",
+   "endpoint": "http://127.0.0.1:8080/v1",
+   "model": "default",
+   "out": "/tmp/soma verify/report.json",
+   "seed": 0,
+   "error": "ValueError"
+  },
+  {
+   "template": "\\",
+   "endpoint": "http://h/{model}",
+   "model": "a b",
+   "out": "o'ut",
+   "seed": -7,
+   "error": "ValueError"
+  },
+  {
+   "template": "\\",
+   "endpoint": "e",
+   "model": "m{out}",
+   "out": "",
+   "seed": 12345678901,
+   "error": "ValueError"
+  }
+ ]
+}

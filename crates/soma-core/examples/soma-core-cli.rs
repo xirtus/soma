@@ -2,15 +2,22 @@
 //! A small command line over soma-core, used by the Python parity tests.
 //!
 //! soma-core-cli history BUNDLE | rollback BUNDLE | route BUNDLE PROMPT | verified BUNDLE
+//! soma-core-cli promote BUNDLE CRAFT_DIR VERIFIER_TEMPLATE BASELINE_ENDPOINT CANDIDATE_ENDPOINT
+//! soma-core-cli sign DOC.json PRIVATE_KEY_HEX | signer DOC.json
 
 use soma_core::host::{now, Dir};
+use soma_core::value::parse_json;
+
+fn read_json(path: &str) -> Result<soma_core::value::Value, String> {
+    parse_json(&std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?).map_err(|e| format!("{path}: {e}"))
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (cmd, root) = match (args.first(), args.get(1)) {
         (Some(c), Some(r)) => (c.as_str(), r.as_str()),
         _ => {
-            eprintln!("usage: soma-core-cli history|rollback|route|verified BUNDLE [PROMPT]");
+            eprintln!("usage: soma-core-cli history|rollback|route|verified|promote BUNDLE ..., or sign|signer DOC.json ...");
             std::process::exit(2);
         }
     };
@@ -36,6 +43,20 @@ fn main() {
                 println!("{}", t.id);
             }
         }),
+        "promote" => (|| {
+            let arg = |i: usize| args.get(i).map(|s| s.as_str()).ok_or("promote BUNDLE CRAFT_DIR VERIFIER_TEMPLATE BASELINE_ENDPOINT CANDIDATE_ENDPOINT");
+            let verifier = soma_core::verifier::CommandVerifier::new(arg(3)?)?;
+            let candidate = arg(5)?.to_string();
+            let trial = soma_core::promote::Trial { baseline_endpoint: arg(4)?, ..Default::default() };
+            let out = soma_core::promote::try_promote(&fs, &Dir::new(arg(2)?), ".", &verifier, &mut |_staged| Ok(candidate.clone()), &trial, &now())?;
+            match out.epoch.as_ref().and_then(|e| e.get("epoch")).and_then(|n| n.int()) {
+                Some(n) => println!("promoted {n}"),
+                None => println!("rejected {}", out.reasons.join("; ")),
+            }
+            Ok(())
+        })(),
+        "sign" => read_json(root).and_then(|d| soma_core::sig::sign_doc(&d, args.get(2).map(|s| s.as_str()).unwrap_or(""))).and_then(|d| d.pretty()).map(|t| print!("{t}")),
+        "signer" => read_json(root).and_then(|d| soma_core::sig::verify_doc(&d, None)).map(|k| println!("{k}")),
         _ => Err(format!("unknown command {cmd}")),
     };
     if let Err(e) = res {

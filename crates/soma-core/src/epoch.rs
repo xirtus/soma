@@ -4,8 +4,7 @@
 //! deleted; a flip rewrites manifest.toml only, after the target epoch has been
 //! verified in full, and adds a line to `epochs/journal.jsonl`.
 //!
-//! Making a new epoch (promotion through the receipt gate) stays in the Python
-//! harness for now.
+//! Making a new epoch (promotion through the receipt gate) is in [`crate::promote`].
 
 use crate::bundle::{content_hash, load, verify_epoch, Bundle, Fs};
 use crate::value::{parse_json, Value};
@@ -24,6 +23,24 @@ pub trait FsMut: Fs {
     /// one the Python harness takes). Readers never take it.
     fn locked(&self, f: &mut dyn FnMut() -> Result<(), String>) -> Result<(), String> {
         f()
+    }
+    /// Writes a file that must not exist yet, making its folders. Promotion
+    /// needs this and the three below; a store that only flips between
+    /// existing epochs can leave them out.
+    fn create(&self, path: &str, _bytes: &[u8]) -> Result<(), String> {
+        Err(format!("{path}: this store cannot create files"))
+    }
+    /// Moves a folder to a place that does not exist yet.
+    fn rename(&self, from: &str, _to: &str) -> Result<(), String> {
+        Err(format!("{from}: this store cannot move folders"))
+    }
+    /// Deletes a folder and everything in it; a missing folder is not an error.
+    fn remove_dir(&self, dir: &str) -> Result<(), String> {
+        Err(format!("{dir}: this store cannot delete folders"))
+    }
+    /// Whether a file or folder is there.
+    fn exists(&self, path: &str) -> bool {
+        self.files(path).is_ok() || self.digest(path).is_ok()
     }
 }
 
@@ -70,7 +87,7 @@ fn refs(v: Option<&Value>) -> Vec<CraftRef> {
 }
 
 /// `epoch_NNNN.toml` -> N.
-fn number(file: &str) -> Option<u64> {
+pub(crate) fn number(file: &str) -> Option<u64> {
     let d = file.strip_prefix("epoch_")?.strip_suffix(".toml")?;
     if d.len() >= 4 && d.bytes().all(|c| c.is_ascii_digit()) { d.parse().ok() } else { None }
 }
@@ -161,26 +178,35 @@ pub fn activate(fs: &dyn FsMut, n: u64, now: &str, reason: &str) -> Result<Bundl
             return Err(format!("epoch {n} is already live"));
         }
         let b = verify_epoch(fs, n)?;
-        let manifest = Value::Obj(alloc::vec![
-            ("schema".into(), Value::Str("soma.manifest/0.1".into())),
-            ("bundle".into(), Value::Str(b.name.clone())),
-            ("active_epoch".into(), Value::Int(n as i64)),
-            ("active_epoch_hash".into(), Value::Str(b.epoch_hash.clone())),
-            ("previous_epoch".into(), Value::Int(cur as i64)),
-            ("updated_at".into(), Value::Str(now.into())),
-        ]);
-        fs.replace("manifest.toml", crate::toml::write(&manifest)?.as_bytes())?;
-        let mut rec = alloc::vec![("ts".to_string(), Value::Str(now.into())), ("action".into(), Value::Str("rollback".into())), ("to".into(), Value::Int(n as i64)), ("from".into(), Value::Int(cur as i64))];
-        if !reason.is_empty() {
-            rec.push(("reason".into(), Value::Str(reason.into())));
-        }
-        let mut line = Value::Obj(rec).canonical()?;
-        line.push('\n');
-        fs.append("epochs/journal.jsonl", line.as_bytes())?;
+        // As the harness does: with no reason given, the journal carries the target epoch's own.
+        let why = if reason.is_empty() { b.doc.get("reason").and_then(|r| r.str()).unwrap_or("") } else { reason };
+        flip(fs, &b.name, n, &b.epoch_hash, cur, now, "rollback", why)?;
         out = Some(Bundle { previous_epoch: Some(cur), ..b });
         Ok(())
     })?;
     out.ok_or_else(|| "nothing was written".into())
+}
+
+/// Points manifest.toml at epoch `n` and adds a journal line. The caller holds
+/// the writer lock and has verified the epoch.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn flip(fs: &dyn FsMut, bundle: &str, n: u64, hash: &str, previous: u64, now: &str, action: &str, reason: &str) -> Result<(), String> {
+    let manifest = Value::Obj(alloc::vec![
+        ("schema".into(), Value::Str("soma.manifest/0.1".into())),
+        ("bundle".into(), Value::Str(bundle.into())),
+        ("active_epoch".into(), Value::Int(n as i64)),
+        ("active_epoch_hash".into(), Value::Str(hash.into())),
+        ("previous_epoch".into(), Value::Int(previous as i64)),
+        ("updated_at".into(), Value::Str(now.into())),
+    ]);
+    fs.replace("manifest.toml", crate::toml::write(&manifest)?.as_bytes())?;
+    let mut rec = alloc::vec![("ts".to_string(), Value::Str(now.into())), ("action".into(), Value::Str(action.into())), ("to".into(), Value::Int(n as i64)), ("from".into(), Value::Int(previous as i64))];
+    if !reason.is_empty() {
+        rec.push(("reason".into(), Value::Str(reason.into())));
+    }
+    let mut line = Value::Obj(rec).canonical()?;
+    line.push('\n');
+    fs.append("epochs/journal.jsonl", line.as_bytes())
 }
 
 /// Goes back to the epoch that was live before the last flip (or, when the
@@ -192,7 +218,7 @@ pub fn rollback(fs: &dyn FsMut, now: &str, reason: &str) -> Result<Bundle, Strin
 }
 
 /// `YYYY-MM-DDTHH:MM:SSZ`, optionally with fractional seconds.
-fn is_time(s: &str) -> bool {
+pub(crate) fn is_time(s: &str) -> bool {
     let b = s.as_bytes();
     let d = |r: core::ops::Range<usize>| b.get(r).is_some_and(|x| x.iter().all(|c| c.is_ascii_digit()));
     b.len() >= 20
