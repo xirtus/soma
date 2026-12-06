@@ -28,6 +28,39 @@ Two finer, non-gating views:
   runner's answer format, after the runner's own prompt. A compressed model's ratio to its teacher
   says how much worse it predicts a correct fix, even when neither writes one.
 
+## Does a compressed model still write what its teacher writes? (`divergence.py`)
+
+Perplexity and loss average over text the model did not write. The Qwen3-0.6B gate showed the cost: a
+compressed model within 1.05x of its teacher on both, while none of its patches built. `divergence.py`
+looks at the model's own output instead: both models answer 60 held-out prompts (`divergence_prompts.jsonl`:
+code, tool calls, arithmetic, summaries, eight languages; written for this, used for no calibration or
+training) greedily for 32 tokens, and it reports how often and how long they agree.
+
+```
+python evals/reports/divergence.py record  --endpoint http://127.0.0.1:8080/v1 --model NAME --label bf16 --out ref.json
+python evals/reports/divergence.py compare --endpoint http://127.0.0.1:8080/v1 --model NAME --label 4bit --ref ref.json --out div.json --min-prefix 0.5
+```
+
+`match` is the share of prompts whose 32 tokens are all identical, `prefix` the mean share of tokens that
+agree before the first difference, `first_token` the share whose first token agrees. Two phases, one server
+at a time. It needs no model that can solve a task. Exit code 3 when below `--min-match` / `--min-prefix`.
+
+First numbers (`cloud-smollm2-135m-divergence/`, 2026-12-06): `HuggingFaceTB/SmolLM2-135M-Instruct` under
+`mlx_lm.server` on cloud CPU, against its own bf16 weights, plain `mlx_lm convert -q` with no recovery.
+mlx_lm.server returned no token list, so agreement is counted in words and punctuation marks.
+
+| model | size | match | prefix | first token | median first difference |
+|---|---|---|---|---|---|
+| bf16 again (same server) | 260 MB | 1.000 | 1.000 | 1.000 | |
+| 8-bit | 140 MB | 0.617 | 0.797 | 0.967 | piece 14 |
+| 4-bit | 76 MB | 0.033 | 0.219 | 0.617 | piece 4 |
+
+Read it for what it is: one tiny model, one backend. The same weights twice agree fully on one server, but
+8-bit, which nobody would call broken, already parts ways on 38% of prompts, usually late. So `match` is
+strict and the number to watch is `prefix` against a measured floor (the same model on the other backend,
+or 8-bit), not against 1.0. A 3-bit run was cut off and is not measured. Not yet run on the Fnords
+outputs or wired into the Fnords gate; whether `prefix` tracks build rate is the open question.
+
 ## How the GGUFs were made
 
 - Qwen3-0.6B: `macq/hf_qwen3_to_gguf.py` on the Hugging Face folder (bf16 kept as BF16, norms F32).
