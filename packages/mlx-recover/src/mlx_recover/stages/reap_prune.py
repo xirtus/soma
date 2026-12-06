@@ -115,7 +115,8 @@ def measure(model, data, data_cfg, seed, max_batches=None) -> list[np.ndarray]:
             mask = mx.arange(x.shape[1]) < lengths[:, 1:]  # ignore padding tokens
             for rec in recorders:
                 rec._mask = mask
-            mx.eval(model(x))
+            split = ops.split_head(model)  # the router statistics need the blocks, not the logits
+            mx.eval(split[0](x) if split else model(x))
     finally:
         for (parent, name, block) in blocks:
             setattr(parent, name, block)

@@ -26,20 +26,28 @@ regex = "1"
 half = "2"
 memmap2 = "0.9"
 rayon = "1"
+tempfile = "3"
+# The distillery's client for OpenAI-compatible teacher endpoints.
+ureq = { version = "2", default-features = false, features = ["tls"] }
 
 # MLX backend (teacher_dump, recover_dwq). On Linux it builds for CPU only; see src/mlx/README.md.
 mlx-rs = { version = "0.34", optional = true, default-features = false }
 tokenizers = { version = "0.21", optional = true, default-features = false, features = ["onig"] }
+# Chat templates for the distillery's local teacher.
+minijinja = { version = "2", optional = true, features = ["json"] }
+minijinja-contrib = { version = "2", optional = true, features = ["pycompat"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 mlx-rs = { version = "0.34", optional = true, features = ["metal", "accelerate"] }
 
 [features]
-mlx = ["dep:mlx-rs", "dep:tokenizers"]
+mlx = ["dep:mlx-rs", "dep:tokenizers", "dep:minijinja", "dep:minijinja-contrib"]
 
-[dev-dependencies]
-tempfile = "3"
 
 [[example]]
 name = "mlx_dwq"
+required-features = ["mlx"]
+
+[[example]]
+name = "mlx_teacher"
 required-features = ["mlx"]
