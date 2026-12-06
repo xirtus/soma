@@ -306,6 +306,14 @@ pub struct SuiteConfig {
     pub port: u32,
     #[serde(default = "d_180")]
     pub startup_seconds: u32,
+    /// Let Qwen3-style models think before answering (off: mlx_lm enable_thinking=false, zebra --no-think).
+    #[serde(default)]
+    pub think: bool,
+    /// Also score the loss on the suite's reference fixes (`code_nll`). Python runner only for now.
+    #[serde(default)]
+    pub code_nll: bool,
+    #[serde(default)]
+    pub max_code_nll_ratio: Option<f64>,
 }
 
 /// What serves the model for a suite: a preset name (`mlx_lm`, `zebra`) or an argv.
@@ -334,6 +342,12 @@ impl SuiteConfig {
             if !["smoke", "full"].contains(&e.as_str()) {
                 bail!("stage {id:?}: suite: evals must be smoke or full");
             }
+        }
+        if self.max_code_nll_ratio.is_some() && !self.code_nll {
+            bail!("stage {id:?}: suite: max_code_nll_ratio needs `code_nll: true`");
+        }
+        if self.code_nll && self.evals.is_none() {
+            bail!("stage {id:?}: suite: code_nll needs `evals: smoke|full`");
         }
         match &self.server {
             Server::Name(n) if !["mlx_lm", "zebra"].contains(&n.as_str()) => bail!("stage {id:?}: suite: server must be mlx_lm, zebra or an argv"),

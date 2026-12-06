@@ -32,11 +32,15 @@ def answer_text(task):
     return "\n\n".join(parts)
 
 
-def nll(model, tok, messages, answer, chunk=512):
-    try:
-        head = tok.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=False, tokenize=False)
-    except TypeError:
-        head = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+def nll(model, tok, messages, answer, chunk=512, think=False):
+    if getattr(tok, "chat_template", None) is None:
+        # No chat template (test models): plain role-prefixed text.
+        head = "".join(f"{m['role']}: {m['content']}\n" for m in messages) + "assistant: "
+    else:
+        try:
+            head = tok.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=think, tokenize=False)
+        except TypeError:
+            head = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
     p = tok.encode(head, add_special_tokens=False)
     a = tok.encode(answer, add_special_tokens=False)
     seq = p + a
@@ -60,6 +64,26 @@ def nll(model, tok, messages, answer, chunk=512):
     return total, n, len(p)
 
 
+def select_tasks(smoke=False, only=None):
+    tasks = load_suite(HERE / "tasks" / "public", only)
+    if smoke:
+        tasks = [t for t in tasks if _prompt_chars(t) <= SMOKE_CHARS]
+    return tasks
+
+
+def score(model, tok, tasks, think=False, log=None):
+    """Mean loss per answer token over `tasks`, and per-task rows."""
+    rows, T, N = [], 0.0, 0
+    for t in tasks:
+        s = time.time()
+        tot, n, plen = nll(model, tok, prompt.build_messages(t), answer_text(t), think=think)
+        rows.append({"id": t.id, "answer_tokens": n, "prompt_tokens": plen, "nll": round(tot / max(n, 1), 5)})
+        T += tot; N += n
+        if log:
+            log(f"{t.id}: {tot / max(n, 1):.4f} nats/token over {n} tokens ({time.time() - s:.0f}s)")
+    return {"tasks": rows, "mean_nll": round(T / max(N, 1), 5), "ppl": round(math.exp(T / max(N, 1)), 4), "tokens": N}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -69,21 +93,12 @@ def main(argv=None):
     ap.add_argument("--name")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    tasks = load_suite(HERE / "tasks" / "public", a.task)
-    if a.smoke:
-        tasks = [t for t in tasks if _prompt_chars(t) <= SMOKE_CHARS]
+    tasks = select_tasks(a.smoke, a.task)
     model, tok = load(a.model, adapter_path=a.adapter)
-    rows, T, N = [], 0.0, 0
-    for t in tasks:
-        s = time.time()
-        tot, n, plen = nll(model, tok, prompt.build_messages(t), answer_text(t))
-        rows.append({"id": t.id, "answer_tokens": n, "prompt_tokens": plen, "nll": round(tot / max(n, 1), 5)})
-        T += tot; N += n
-        print(f"{t.id}: {tot / max(n, 1):.4f} nats/token over {n} tokens ({time.time() - s:.0f}s)", file=sys.stderr)
-    doc = {"name": a.name or a.model, "model": a.model, "adapter": a.adapter, "smoke": a.smoke,
-           "tasks": rows, "mean_nll": round(T / max(N, 1), 5), "ppl": round(math.exp(T / max(N, 1)), 4), "tokens": N}
+    res = score(model, tok, tasks, log=lambda m: print(m, file=sys.stderr))
+    doc = {"name": a.name or a.model, "model": a.model, "adapter": a.adapter, "smoke": a.smoke, **res}
     Path(a.out).write_text(json.dumps(doc, indent=1))
-    print(f"mean {doc['mean_nll']} nats/token, ppl {doc['ppl']}, {N} tokens", file=sys.stderr)
+    print(f"mean {doc['mean_nll']} nats/token, ppl {doc['ppl']}, {doc['tokens']} tokens", file=sys.stderr)
 
 
 if __name__ == "__main__":

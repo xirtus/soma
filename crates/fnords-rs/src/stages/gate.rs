@@ -117,6 +117,15 @@ pub fn check_suite(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Met
     } else if suite.min_score.is_none() {
         fails.push("suite needs `min_score`, or a `baseline` gate that also ran the suite".into());
     }
+    if let Some(max) = suite.max_code_nll_ratio {
+        let nll = |m: &Metrics| m.get("code_nll").and_then(Value::as_f64);
+        match (nll(metrics), baseline.and_then(nll)) {
+            (None, _) => fails.push("code_nll was not measured".into()),
+            (_, None) => fails.push("max_code_nll_ratio needs a `baseline` gate that also measured code_nll".into()),
+            (Some(c), Some(b)) if c / b > max => fails.push(format!("code_nll_ratio {:.4} > max {max}", c / b)),
+            _ => {}
+        }
+    }
     fails
 }
 
@@ -138,7 +147,7 @@ pub fn run_eval_cmd(cmd: &[String], model: &str, adapter: Option<&str>) -> Resul
 
 /// The command that serves a model over an OpenAI-compatible API (see [`SuiteConfig::server`]).
 /// `FNORDS_SERVER` overrides it (whitespace-split, with `{model}`, `{port}`, `{adapter}`).
-pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u32) -> Result<Vec<String>> {
+pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u32, think: Option<bool>) -> Result<Vec<String>> {
     let sub = |a: &str| a.replace("{model}", model).replace("{port}", &port.to_string()).replace("{adapter}", adapter.unwrap_or(""));
     if let Ok(t) = std::env::var("FNORDS_SERVER") {
         return Ok(t.split_whitespace().map(sub).collect());
@@ -146,16 +155,25 @@ pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u3
     match server {
         Server::Argv(a) => Ok(a.iter().map(|x| sub(x)).collect()),
         Server::Name(n) if n == "zebra" => {
-            if adapter.is_some() {
-                // Zebra mounts crafts per request (`crafts: [...]`), and the eval runner sends none.
-                bail!("server: zebra cannot serve a LoRA adapter for the eval suite yet; use mlx_lm");
-            }
             let bin = std::env::var("ZEBRA_BIN").unwrap_or_else(|_| "zebra".into());
-            Ok(vec![bin, "serve".into(), model.into(), "--port".into(), port.to_string()])
+            let mut v = vec![bin, "serve".into(), model.into()];
+            if think == Some(false) {
+                v.push("--no-think".into());
+            }
+            if let Some(a) = adapter {
+                // The eval runner names no crafts, so mount the adapter for every request.
+                v.extend(["--craft".into(), format!("recovery={a}"), "--mount".into(), "recovery".into()]);
+            }
+            v.extend(["--port".into(), port.to_string()]);
+            Ok(v)
         }
         Server::Name(_) => {
             let py = std::env::var("FNORDS_PYTHON").unwrap_or_else(|_| "python3".into());
-            let mut v: Vec<String> = [py.as_str(), "-m", "mlx_lm", "server", "--model", model, "--port", &port.to_string()].map(String::from).to_vec();
+            let mut v: Vec<String> = [py.as_str(), "-m", "mlx_lm", "server", "--model", model].map(String::from).to_vec();
+            if let Some(t) = think {
+                v.extend(["--chat-template-args".into(), format!("{{\"enable_thinking\": {t}}}")]);
+            }
+            v.extend(["--port".into(), port.to_string()]);
             if let Some(a) = adapter {
                 v.extend(["--adapter-path".to_string(), a.to_string()]);
             }
@@ -258,12 +276,20 @@ fn serve(argv: &[String], port: u32, startup: u32, log: &Path) -> Result<(Runnin
 pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &Path, seed: i64) -> Result<Metrics> {
     let _ = std::fs::remove_file(out);
     let cmd = suite_cmd(suite)?;
-    let server = server_argv(&suite.server, model, adapter, suite.port)?;
+    if suite.code_nll {
+        bail!("suite: code_nll is measured by the Python runner only for now (`fnords run`)");
+    }
+    let server = server_argv(&suite.server, model, adapter, suite.port, Some(suite.think))?;
+    // mlx_lm.server loads whatever model a request names, and applies --adapter-path only to the
+    // name "default_model": the model path would be scored without its adapter.
+    // (A custom `cmd` still gets the path in {model}.)
+    let preset = suite.server == Server::default() && suite.evals.is_some() && std::env::var("FNORDS_SERVER").is_err();
+    let name = if preset { "default_model" } else { model };
     let (srv, endpoint) = serve(&server, suite.port, suite.startup_seconds, &out.with_extension("server.log"))?;
     let outs = out.to_string_lossy();
     let argv: Vec<String> = cmd
         .iter()
-        .map(|a| a.replace("{endpoint}", &endpoint).replace("{model}", model).replace("{out}", &outs).replace("{seed}", &seed.to_string()))
+        .map(|a| a.replace("{endpoint}", &endpoint).replace("{model}", name).replace("{out}", &outs).replace("{seed}", &seed.to_string()))
         .collect();
     let res = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).output();
     drop(srv);
@@ -280,7 +306,23 @@ pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &
     m.insert("suite_id".into(), report.pointer("/suite/id").cloned().unwrap_or(json!("")));
     m.insert("suite_hash".into(), report.pointer("/suite/hash").cloned().unwrap_or(json!("")));
     m.insert("eval_report_hash".into(), json!(content_hash(&report)?));
+    if let Some(b) = build_rate(&report) {
+        m.insert("suite/build_rate".into(), json!(b));
+    }
     Ok(m)
+}
+
+/// Share of tasks whose patch compiled (passed, or failed only on tests), from the soma eval
+/// runner's report: a finer signal than pass_rate for models that pass nothing.
+pub fn build_rate(report: &Value) -> Option<f64> {
+    let ext = report.pointer("/ext/soma_evals")?;
+    let total = ext.get("total").and_then(Value::as_f64).or_else(|| report.pointer("/suite/tasks").and_then(Value::as_f64))?;
+    let f = ext.get("failures")?;
+    if total <= 0.0 {
+        return None;
+    }
+    let built = ext.get("passed").and_then(Value::as_f64).unwrap_or(0.0) + f.get("test_failed").and_then(Value::as_f64).unwrap_or(0.0);
+    Some(built / total)
 }
 
 /// Bytes of `*.safetensors` directly in `dir`.
@@ -375,11 +417,15 @@ mod tests {
 
         std::env::remove_var("FNORDS_SERVER");
         let z = Server::Name("zebra".into());
-        assert_eq!(server_argv(&z, "m.gguf", None, 9).unwrap()[1..], ["serve", "m.gguf", "--port", "9"]);
-        assert!(server_argv(&z, "m.gguf", Some("a"), 9).is_err());
+        assert_eq!(server_argv(&z, "m.gguf", None, 9, None).unwrap()[1..], ["serve", "m.gguf", "--port", "9"]);
+        assert_eq!(
+            server_argv(&z, "m.gguf", Some("a"), 9, Some(false)).unwrap()[1..],
+            ["serve", "m.gguf", "--no-think", "--craft", "recovery=a", "--mount", "recovery", "--port", "9"]
+        );
         let a = Server::Argv(vec!["srv".into(), "{model}".into(), "{port}".into()]);
-        assert_eq!(server_argv(&a, "m", None, 9).unwrap(), ["srv", "m", "9"]);
-        let m = server_argv(&Server::default(), "m", Some("ad"), 9).unwrap();
+        assert_eq!(server_argv(&a, "m", None, 9, None).unwrap(), ["srv", "m", "9"]);
+        let m = server_argv(&Server::default(), "m", Some("ad"), 9, Some(false)).unwrap();
         assert_eq!(m[m.len() - 2..], ["--adapter-path", "ad"]);
+        assert!(m.windows(2).any(|w| w == ["--chat-template-args", r#"{"enable_thinking": false}"#]));
     }
 }
