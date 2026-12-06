@@ -56,10 +56,20 @@ Failures are classified: `no_patch`, `bad_path`, `apply_failed`, `compile_error`
 If the endpoint does not answer, the run exits non-zero and writes no report. A dead server is not a
 0% model.
 
-Model-written code is executed by `cargo test`. By default (`--sandbox auto`) it runs with no network:
-`sandbox-exec` on macOS, `unshare -rn` on Linux. The report records which sandbox was used. This
-stops exfiltration, not a determined attacker: a hub that scores strangers' weights should run the
-whole runner inside a throwaway VM or container.
+Model-written code is executed by `cargo test`. By default (`--sandbox auto`) it runs with no network
+and can write only inside its own verification directory (the copied crate, the cargo target
+directory and a private `TMPDIR`):
+
+- macOS: `sandbox-exec` with `soma_evals/confine.sb`.
+- Linux: `unshare -rn` for the network and Landlock (`soma_evals/confine_linux.py`) for writes. On a
+  kernel without Landlock only the network is cut, and the sandbox kind says so (`unshare-net`).
+
+The report records the sandbox kind and `ext.soma_evals.sandbox_writes` (`workdir` or `anywhere`).
+Reads are not confined: the toolchain needs them, so do not keep secrets readable by the user that
+runs the suite. `tests/test_sandbox.py` checks all of this on both systems in CI with an answer that
+tries to write outside, tamper with existing files and connect out. This stops exfiltration and
+damage by a careless or hostile answer, not a determined attacker: a hub that scores strangers'
+weights should run the whole runner inside a throwaway VM or container.
 
 ## Small machines and small models
 

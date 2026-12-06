@@ -1,0 +1,35 @@
+name: contract
+# The shared contract in Python (packages/soma-contract): v0.1 tests, the v0.2 draft's test vectors, the
+# generator check that v0.1 schemas stay byte-identical. The Rust side of the same vectors runs in
+# soma-core.yml (crates/soma-core/tests/contract.rs); both must agree on every vector.
+on:
+  pull_request:
+    paths: ['packages/soma-contract/**', 'crates/soma-core/src/contract.rs', 'crates/soma-core/src/pattern.rs', 'CONTRACT.md', '.github/workflows/contract.yml']
+  push:
+    branches: [main]
+    paths: ['packages/soma-contract/**', 'crates/soma-core/src/contract.rs', 'crates/soma-core/src/pattern.rs', 'CONTRACT.md', '.github/workflows/contract.yml']
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install
+        run: pip install './packages/soma-contract[dev]'
+      - name: Tests (installed package, so the v0.2 schemas must ship in it)
+        run: cd packages/soma-contract && python -m pytest -q -p no:cacheprovider tests --import-mode=importlib
+      - name: Schemas and vectors are up to date with their generators
+        run: |
+          python packages/soma-contract/tools/gen_schemas.py
+          python packages/soma-contract/tools/gen_vectors.py
+          git status --porcelain packages/soma-contract
+          test -z "$(git status --porcelain packages/soma-contract)"
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contract vectors in Rust
+        run: cargo test -p soma-core --features std --test contract
+      - name: no_std build
+        run: cargo build -p soma-core

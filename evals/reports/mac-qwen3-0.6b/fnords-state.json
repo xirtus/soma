@@ -1,0 +1,164 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "6f908ec5e73d3daf",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "runs/smoke-qwen3-0.6b/stages/teacher_dump/targets",
+        "fingerprint": "90143b5dd552d266",
+        "top_k": 1024,
+        "dtype": "float16",
+        "batches": {
+          "valid": 4,
+          "train": 32
+        },
+        "teacher": "Qwen/Qwen3-0.6B"
+      },
+      "seconds": 200.18
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "a322ea7c69b7feee",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 20.66976547241211,
+          "tokens": 3916,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 16.0
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 2.1
+    },
+    "quantize_mixed": {
+      "stage": "quantize_mixed",
+      "digest": "4207e868553f2746",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 5.102,
+        "layers_by_bits": {
+          "3": 84,
+          "4": 112,
+          "8": 1
+        },
+        "requantized_layers": 0,
+        "model": "runs/smoke-qwen3-0.6b/stages/quantize_mixed/model"
+      },
+      "seconds": 1.43
+    },
+    "gate_quant": {
+      "stage": "validate_gate",
+      "digest": "5158de88b8cb6650",
+      "model": "quantize_mixed",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 30.38953399658203,
+          "tokens": 3916,
+          "kl": 0.5830245519682872,
+          "top1_agreement": 0.6746680286006129,
+          "bits_per_weight": 5.102,
+          "ppl_ratio": 1.4702408712446629
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 1.08
+    },
+    "recover_dwq": {
+      "stage": "recover_dwq",
+      "digest": "a90aea8ccd1bb0e1",
+      "model": "quantize_mixed",
+      "status": "done",
+      "result": {
+        "kl_before": 0.5830245519682872,
+        "kl_after": 0.4629246338638758,
+        "improved": true,
+        "model": "runs/smoke-qwen3-0.6b/stages/recover_dwq/model"
+      },
+      "seconds": 27.38
+    },
+    "gate_dwq": {
+      "stage": "validate_gate",
+      "digest": "977a43abdb183458",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 27.72281837463379,
+          "tokens": 3916,
+          "kl": 0.4629246338638758,
+          "top1_agreement": 0.7099080694586313,
+          "bits_per_weight": 5.102,
+          "ppl_ratio": 1.3412255892131613
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 1.82
+    },
+    "recover_lora": {
+      "stage": "recover_lora",
+      "digest": "7b5cb978f45c71e1",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "targets": 84,
+        "trainable_params": 2752512,
+        "kl_before": 0.4629246338638758,
+        "kl_after": 0.31834302518414037,
+        "improved": true,
+        "adapter": "runs/smoke-qwen3-0.6b/stages/recover_lora/adapter"
+      },
+      "seconds": 37.6
+    },
+    "gate_final": {
+      "stage": "validate_gate",
+      "digest": "f8b77d883d27adc7",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 23.72516632080078,
+          "tokens": 3916,
+          "kl": 0.31834302518414037,
+          "top1_agreement": 0.7540858018386108,
+          "bits_per_weight": 5.2498,
+          "ppl_ratio": 1.147819812105111
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": "runs/smoke-qwen3-0.6b/stages/recover_lora/adapter"
+      },
+      "seconds": 2.65
+    },
+    "package": {
+      "stage": "package",
+      "digest": "26b9c15574ed60ca",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "craft": "runs/smoke-qwen3-0.6b/smoke-qwen3-0.6b-recover.craft",
+        "craft_hash": "blake3:f5df0718c74a0603ea59c96a0b2237fd0a745292b8fe9b195deee83cd9a2e433",
+        "base": {
+          "model_id": "local/smoke-qwen3-0.6b-recover_dwq",
+          "hash": "blake3:64ab0782ad2dd4c1e8c910d22095880c5d63691b9cd532ae8097bd850609a283",
+          "quantization": "mlx-mixed-5.10bpw"
+        }
+      },
+      "seconds": 0.08
+    }
+  },
+  "recipe": "smoke-qwen3-0.6b",
+  "recipe_digest": "e68e3c5613c4e194"
+}

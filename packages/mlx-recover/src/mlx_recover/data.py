@@ -67,3 +67,28 @@ def fingerprint(train, valid, cfg: DataConfig, seed: int) -> str:
             h.update(np.asarray(toks, dtype=np.int32).tobytes())
         h.update(b"|")
     return h.hexdigest()[:16]
+
+
+def load_heldout(cfg: DataConfig, tokenizer):
+    """The first `num_test` usable rows of `cfg.heldout` (whole batches), in file order."""
+    rows = []
+    with open(cfg.heldout) as f:
+        for line in f:
+            if not line.strip():
+                continue
+            toks = _encode(json.loads(line), tokenizer)[: cfg.max_seq_length]
+            if len(toks) >= 2:
+                rows.append((toks, 0))
+            if len(rows) >= cfg.num_test:
+                break
+    rows = rows[: len(rows) - len(rows) % cfg.batch_size]
+    if not rows:
+        raise ValueError(f"data.heldout {cfg.heldout} has fewer than {cfg.batch_size} usable rows")
+    return rows
+
+
+def heldout_fingerprint(rows) -> str:
+    h = hashlib.sha256()
+    for toks, _ in rows:
+        h.update(np.asarray(toks, dtype=np.int32).tobytes())
+    return h.hexdigest()[:16]

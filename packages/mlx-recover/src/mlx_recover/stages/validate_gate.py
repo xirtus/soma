@@ -21,7 +21,7 @@ import urllib.request
 import mlx.core as mx
 
 from .. import ops
-from ..data import fingerprint
+from ..data import fingerprint, heldout_fingerprint
 from ..runner import GateFailed
 
 
@@ -30,6 +30,8 @@ def check(cfg, metrics: dict, baseline: dict | None) -> list[str]:
     fails = []
     if baseline is not None and "ppl" in metrics:
         metrics["ppl_ratio"] = metrics["ppl"] / baseline["ppl"]
+    if baseline is not None and "heldout_ppl" in metrics and "heldout_ppl" in baseline:
+        metrics["heldout_ppl_ratio"] = metrics["heldout_ppl"] / baseline["heldout_ppl"]
 
     def need(name):
         if name not in metrics:
@@ -59,6 +61,8 @@ def check(cfg, metrics: dict, baseline: dict | None) -> list[str]:
 def check_suite(cfg, metrics: dict, baseline: dict | None) -> list[str]:
     """The contract's gate rule on `suite/...` metrics (higher is better). Pure function."""
     suite = cfg.suite
+    if not suite.run:
+        return check_code_nll(suite, metrics, baseline)
     cand = {k[6:]: v for k, v in metrics.items() if k.startswith("suite/")}
     if suite.primary_metric not in cand:
         return [f"suite did not report {suite.primary_metric!r}"]
@@ -79,10 +83,25 @@ def check_suite(cfg, metrics: dict, baseline: dict | None) -> list[str]:
                 fails.append(f"suite {name} dropped by {b - cand[name]:.3f} (max {suite.max_regression})")
     elif suite.min_score is None:
         fails.append("suite needs `min_score`, or a `baseline` gate that also ran the suite")
+    return fails + check_code_nll(suite, metrics, baseline)
+
+
+def check_code_nll(suite, metrics: dict, baseline: dict | None) -> list[str]:
+    """`max_code_nll_ratio` (and the `code_nll_ratio` metric). Pure function."""
+    fails = []
+    if baseline and "code_nll" in metrics and "code_nll" in baseline:
+        metrics["code_nll_ratio"] = metrics["code_nll"] / baseline["code_nll"]
+    if suite.max_code_nll_ratio is not None:
+        if "code_nll" not in metrics:
+            fails.append("code_nll was not measured")
+        elif not baseline or "code_nll" not in baseline:
+            fails.append("max_code_nll_ratio needs a `baseline` gate that also measured code_nll")
+        elif (r := metrics["code_nll_ratio"]) > suite.max_code_nll_ratio:
+            fails.append(f"code_nll_ratio {r:.4f} > max {suite.max_code_nll_ratio}")
     return fails
 
 
-def server_argv(server, model_path: str, adapter: str | None, port: int) -> list[str]:
+def server_argv(server, model_path: str, adapter: str | None, port: int, think: bool | None = None) -> list[str]:
     """The command that serves the model over an OpenAI-compatible API (see SuiteConfig.server)."""
     subs = {"model": model_path, "port": str(port), "adapter": adapter or ""}
     if os.environ.get("FNORDS_SERVER"):
@@ -90,11 +109,17 @@ def server_argv(server, model_path: str, adapter: str | None, port: int) -> list
     if isinstance(server, list):
         return [a.format(**subs) for a in server]
     if server == "zebra":
+        argv = [os.environ.get("ZEBRA_BIN", "zebra"), "serve", model_path]
+        if think is False:
+            argv.append("--no-think")
         if adapter:
-            # Zebra mounts crafts per request (`crafts: [...]`), and the eval runner sends none.
-            raise RuntimeError("server: zebra cannot serve a LoRA adapter for the eval suite yet; use mlx_lm")
-        return [os.environ.get("ZEBRA_BIN", "zebra"), "serve", model_path, "--port", str(port)]
-    argv = [sys.executable, "-m", "mlx_lm", "server", "--model", model_path, "--port", str(port)]
+            # The eval runner names no crafts, so mount the adapter for every request.
+            argv += ["--craft", f"recovery={adapter}", "--mount", "recovery"]
+        return argv + ["--port", str(port)]
+    argv = [sys.executable, "-m", "mlx_lm", "server", "--model", model_path]
+    if think is not None:
+        argv += ["--chat-template-args", json.dumps({"enable_thinking": think})]
+    argv += ["--port", str(port)]
     if adapter:
         argv += ["--adapter-path", adapter]
     return argv
@@ -125,6 +150,13 @@ def suite_cmd(suite) -> list[str]:
         argv.append("--smoke")
     return argv + ["--jobs", str(suite.jobs), "--max-tokens", str(suite.max_tokens), "--endpoint", "{endpoint}",
                    "--model", "{model}", "--out", "{out}", "--seed", "{seed}"]
+
+
+def has_signal(metrics: dict, baseline: dict | None) -> bool:
+    """False when every suite metric is 0 for the candidate and the baseline: the suite cannot tell
+    them apart, so a pass on it means nothing (and no receipt is written from it)."""
+    vals = [v for m in (metrics, baseline or {}) for k, v in m.items() if k.startswith("suite/")]
+    return any(isinstance(v, (int, float)) and v > 0 for v in vals)
 
 
 @contextlib.contextmanager
@@ -167,21 +199,53 @@ def run_suite(suite, model_path: str, adapter: str | None, out: Path, seed: int)
     import soma_contract as sc
 
     out.unlink(missing_ok=True)
-    argv = server_argv(suite.server, model_path, adapter, suite.port)
+    argv = server_argv(suite.server, model_path, adapter, suite.port, suite.think)
+    # mlx_lm.server loads whatever model a request names, and applies --adapter-path only to the
+    # name "default_model": the model path would be scored without its adapter. (A custom `cmd`
+    # still gets the path in {model}.)
+    preset = suite.server == "mlx_lm" and suite.evals is not None and not os.environ.get("FNORDS_SERVER")
+    name = "default_model" if preset else model_path
     with serve(argv, suite.port, suite.startup_seconds, out.with_suffix(".server.log")) as endpoint:
-        subs = {"endpoint": endpoint, "model": model_path, "out": str(out), "seed": str(seed)}
+        subs = {"endpoint": endpoint, "model": name, "out": str(out), "seed": str(seed)}
         cmd = [a.format(**subs) for a in suite_cmd(suite)]
         proc = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if proc.returncode != 0 or not out.exists():
         raise RuntimeError(f"suite command failed ({proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
     report = json.loads(out.read_text())
     metrics = {f"suite/{k}": v for k, v in report["metrics"].items()}
+    metrics.update(build_rate(report))
     suite_meta = report.get("suite", {})
     return metrics | {
         "suite_id": suite_meta.get("id", ""),
         "suite_hash": suite_meta.get("hash", ""),
         "eval_report_hash": sc.content_hash(report),
     }
+
+
+def build_rate(report: dict) -> dict:
+    """`suite/build_rate`: share of tasks whose patch compiled (passed or failed only on tests),
+    from the soma eval runner's report. A finer signal than pass_rate for models that pass nothing."""
+    ext = report.get("ext", {}).get("soma_evals", {})
+    total = ext.get("total") or report.get("suite", {}).get("tasks")
+    if not total or "failures" not in ext:
+        return {}
+    built = ext.get("passed", 0) + ext["failures"].get("test_failed", 0)
+    return {"suite/build_rate": built / total}
+
+
+def code_nll(suite, model, tokenizer, out: Path | None = None) -> dict:
+    """Loss of the model (with its adapter) on the suite's reference fixes, prompted as the runner does.
+    Per-task rows go to `out` (code_nll.json in the gate's directory)."""
+    import importlib.util
+
+    path = find_soma_eval().parent / "reports" / "solution_nll.py"
+    spec = importlib.util.spec_from_file_location("soma_solution_nll", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    res = mod.score(model, tokenizer, mod.select_tasks(smoke=suite.evals == "smoke"), think=suite.think)
+    if out is not None:
+        out.write_text(json.dumps(res, indent=1))
+    return {"code_nll": res["mean_nll"], "code_nll_tokens": res["tokens"]}
 
 
 def run_eval_cmd(cmd: list[str], model: str, adapter: str | None) -> dict:
@@ -212,13 +276,21 @@ def run(ctx, plan) -> dict:
     split = "test" if test and (teacher is None or teacher.meta["batches"].get("test")) else "valid"
     metrics = ops.evaluate(model, test if split == "test" else valid, data_cfg, seed, teacher, split)
     metrics["eval_split"] = split  # "valid" means no held-out data: recovery was tuned on what is scored here
+    held = ctx.heldout_data(tokenizer)
+    if held:
+        if teacher is not None and teacher.meta.get("heldout_fingerprint") != heldout_fingerprint(held):
+            raise RuntimeError(f"{plan.id}: teacher {plan.teacher!r} was not dumped on these data.heldout rows; re-run it")
+        h = ops.evaluate(model, held, data_cfg, seed, teacher, "heldout")
+        metrics.update({f"heldout_{k}": v for k, v in h.items() if k in ("ppl", "kl", "top1_agreement", "tokens")})
     local = Path(model_path)
     metrics["weights_mb"] = round(
         ((ops.dir_bytes(local) if local.is_dir() else 0) + (ops.dir_bytes(adapter) if adapter else 0)) / 1e6, 1
     )
     if cfg.eval_cmd:
         metrics.update(run_eval_cmd(cfg.eval_cmd, model_path, adapter))
-    if cfg.suite:
+    if cfg.suite and cfg.suite.code_nll:
+        metrics.update(code_nll(cfg.suite, model, tokenizer, ctx.stage_dir(plan.id) / "code_nll.json"))
+    if cfg.suite and cfg.suite.run:
         del model  # free the memory before the server loads its own copy
         mx.clear_cache()
         metrics.update(run_suite(cfg.suite, model_path, adapter, ctx.stage_dir(plan.id) / "eval_report.json", seed))
@@ -228,8 +300,11 @@ def run(ctx, plan) -> dict:
         if baseline is not None and baseline.get("suite_hash") not in (None, metrics.get("suite_hash")):
             fails.append("baseline gate ran a different suite")
         fails += check_suite(cfg, metrics, baseline)
+        metrics["suite_signal"] = has_signal(metrics, baseline)
+        if not metrics["suite_signal"] and cfg.suite.run:
+            ctx.log(f"[warn] {plan.id}: every suite metric is 0 here and in the baseline; this gate says nothing about the suite")
     result = {"metrics": metrics, "passed": not fails, "failures": fails, "adapter": adapter}
-    if cfg.suite:
+    if cfg.suite and cfg.suite.run:
         result["eval_report"] = str(ctx.stage_dir(plan.id) / "eval_report.json")
     ctx.log(f"[gate] {plan.id}: {'PASS' if not fails else 'FAIL'} {json.dumps(metrics)}")
     if fails and cfg.on_fail == "stop":

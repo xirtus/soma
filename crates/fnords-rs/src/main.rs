@@ -71,6 +71,39 @@ enum Cmd {
         #[arg(long)]
         write: bool,
     },
+    /// Build calibration text from local repositories (`repos`) or eval-shaped Rust (`code`)
+    Calib {
+        /// Directories to read (kind code: only for a repo share)
+        sources: Vec<String>,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, default_value = "repos", value_parser = ["repos", "code"])]
+        kind: String,
+        /// Glob on paths relative to a source root (repeatable)
+        #[arg(long)]
+        skip: Vec<String>,
+        #[arg(long, default_value = "smoke", value_parser = ["smoke", "full"])]
+        exclude_suite: String,
+        #[arg(long, default_value_t = 100)]
+        synth_per_family: u32,
+        /// Shares for synth, task and repo rows
+        #[arg(long, num_args = 3, default_values_t = [0.5, 0.5, 0.0])]
+        mix: Vec<f64>,
+        /// kind code: a data/calib_docs.py output to use instead of running it
+        #[arg(long)]
+        docs: Option<String>,
+        /// .jsonl of {messages: [...]} rows to mix in (kind repos)
+        #[arg(long)]
+        chat: Option<PathBuf>,
+        #[arg(long, default_value_t = 0.25)]
+        chat_share: f64,
+        #[arg(long, default_value_t = 2000)]
+        max_rows: u32,
+        #[arg(long, default_value_t = 1500)]
+        chunk_chars: u32,
+        #[arg(long, default_value_t = 0)]
+        seed: u64,
+    },
     /// Split a teacher into a verified .handbook and .craft training data
     Distillery {
         #[command(subcommand)]
@@ -210,6 +243,32 @@ fn real_main() -> Result<u8> {
                 println!("{text}");
             }
             Ok(if r["gate"]["passed"] == json!(true) { 0 } else { 2 })
+        }
+        Cmd::Calib { sources, out, kind, skip, exclude_suite, synth_per_family, mix, docs, chat, chat_share, max_rows, chunk_chars, seed } => {
+            let res = if kind == "code" {
+                let cfg = fnords::recipe::CalibConfig {
+                    kind,
+                    repos: sources,
+                    skip,
+                    exclude_suite,
+                    synth_per_family,
+                    mix: ["synth", "task", "repo"].iter().map(|s| s.to_string()).zip(mix).collect(),
+                    docs,
+                    data_dir: None,
+                    max_rows,
+                    chunk_chars,
+                    seed: seed as i64,
+                };
+                cfg.check()?;
+                fnords::calib::build_from_config(&cfg, &out)?
+            } else {
+                if sources.is_empty() {
+                    bail!("calib: give the directories to read");
+                }
+                fnords::calib::build(&sources, &out, max_rows as usize, chunk_chars as usize, seed, chat.as_deref(), chat_share, &skip)?
+            };
+            println!("{}", serde_json::to_string_pretty(&res)?);
+            Ok(0)
         }
         Cmd::Distillery { cmd } => fnords::distillery::cli::run(cmd),
         Cmd::ReapApply { model, reap_json, out } => {

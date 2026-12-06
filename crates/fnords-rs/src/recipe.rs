@@ -59,6 +59,71 @@ pub struct DataConfig {
     pub max_seq_length: u32,
     #[serde(default = "d_4")]
     pub batch_size: u32,
+    /// Build `path` before the first stage if it is missing (see `crate::calib`).
+    #[serde(default)]
+    pub calib: Option<CalibConfig>,
+    /// A .jsonl the calibration never sees; the teacher dump covers its first `num_test` rows and
+    /// gates report `heldout_kl`, `heldout_ppl`, `heldout_top1_agreement`.
+    #[serde(default)]
+    pub heldout: Option<String>,
+}
+
+fn d_kind_mix() -> std::collections::BTreeMap<String, f64> {
+    [("synth".to_string(), 0.5), ("task".to_string(), 0.5), ("repo".to_string(), 0.0)].into_iter().collect()
+}
+fn d_smoke() -> String { "smoke".into() }
+fn d_100() -> u32 { 100 }
+fn d_1500() -> u32 { 1500 }
+
+/// How `data.path` is built when it does not exist yet; the same fields as Python's `CalibConfig`.
+/// `repos`: text chunks of the files under `repos`. `code`: Rust documents shaped like the eval
+/// runner's prompts from the data/ harvester (`synth`, `task`), optionally mixed with `repo` text.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CalibConfig {
+    pub kind: String,
+    #[serde(default)]
+    pub repos: Vec<String>,
+    #[serde(default)]
+    pub skip: Vec<String>,
+    #[serde(default = "d_smoke")]
+    pub exclude_suite: String,
+    #[serde(default = "d_100")]
+    pub synth_per_family: u32,
+    #[serde(default = "d_kind_mix")]
+    pub mix: std::collections::BTreeMap<String, f64>,
+    #[serde(default)]
+    pub docs: Option<String>,
+    #[serde(default)]
+    pub data_dir: Option<String>,
+    #[serde(default = "d_1500")]
+    pub max_rows: u32,
+    #[serde(default = "d_1500")]
+    pub chunk_chars: u32,
+    #[serde(default)]
+    pub seed: i64,
+}
+
+impl CalibConfig {
+    pub fn check(&self) -> Result<()> {
+        if !["repos", "code"].contains(&self.kind.as_str()) {
+            bail!("data.calib: kind must be repos or code");
+        }
+        if !["smoke", "full"].contains(&self.exclude_suite.as_str()) {
+            bail!("data.calib: exclude_suite must be smoke or full");
+        }
+        if self.kind == "repos" && self.repos.is_empty() {
+            bail!("data.calib: kind repos needs `repos`");
+        }
+        let known = ["synth", "task", "repo"];
+        if self.mix.keys().any(|k| !known.contains(&k.as_str())) || self.mix.values().any(|v| *v < 0.0) || self.mix.values().sum::<f64>() == 0.0 {
+            bail!("data.calib: mix takes non-negative shares for synth, task, repo");
+        }
+        if self.kind == "code" && self.mix.get("repo").is_some_and(|v| *v != 0.0) && self.repos.is_empty() {
+            bail!("data.calib: a repo share needs `repos`");
+        }
+        Ok(())
+    }
 }
 
 /// First matching rule wins. `match` is a glob on the module path, or `re:<regex>`.
@@ -306,7 +371,20 @@ pub struct SuiteConfig {
     pub port: u32,
     #[serde(default = "d_180")]
     pub startup_seconds: u32,
+    /// Let Qwen3-style models think before answering (off: mlx_lm enable_thinking=false, zebra --no-think).
+    #[serde(default)]
+    pub think: bool,
+    /// Also score the loss on the suite's reference fixes (`code_nll`). Python runner only for now.
+    #[serde(default)]
+    pub code_nll: bool,
+    #[serde(default)]
+    pub max_code_nll_ratio: Option<f64>,
+    /// false: serve nothing and run no tasks; only measure code_nll (needs `code_nll: true`).
+    #[serde(default = "d_true")]
+    pub run: bool,
 }
+
+fn d_true() -> bool { true }
 
 /// What serves the model for a suite: a preset name (`mlx_lm`, `zebra`) or an argv.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -334,6 +412,15 @@ impl SuiteConfig {
             if !["smoke", "full"].contains(&e.as_str()) {
                 bail!("stage {id:?}: suite: evals must be smoke or full");
             }
+        }
+        if self.max_code_nll_ratio.is_some() && !self.code_nll {
+            bail!("stage {id:?}: suite: max_code_nll_ratio needs `code_nll: true`");
+        }
+        if self.code_nll && self.evals.is_none() {
+            bail!("stage {id:?}: suite: code_nll needs `evals: smoke|full`");
+        }
+        if !self.run && !self.code_nll {
+            bail!("stage {id:?}: suite: `run: false` measures only code_nll; set `code_nll: true`");
         }
         match &self.server {
             Server::Name(n) if !["mlx_lm", "zebra"].contains(&n.as_str()) => bail!("stage {id:?}: suite: server must be mlx_lm, zebra or an argv"),
@@ -507,6 +594,12 @@ impl Recipe {
     pub fn validate(&mut self) -> Result<()> {
         if self.data.path.is_some() == self.data.hf.is_some() {
             bail!("data: set exactly one of `path` or `hf`");
+        }
+        if let Some(c) = &self.data.calib {
+            if self.data.path.is_none() {
+                bail!("data: `calib` builds `path`; set `path`");
+            }
+            c.check()?;
         }
         let mut seen: Vec<String> = Vec::new();
         let name_re = Regex::new(r"^[a-z0-9][a-z0-9._-]{0,63}$").unwrap();

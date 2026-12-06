@@ -1,0 +1,311 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "27a8c7e3d992d853",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "runs/calib-repos-qwen3-0.6b/stages/teacher_dump/targets",
+        "mode": "whole",
+        "fingerprint": "d2b1627785eede9f",
+        "top_k": 256,
+        "dtype": "float16",
+        "batches": {
+          "valid": 8,
+          "test": 16,
+          "train": 128,
+          "heldout": 16
+        },
+        "teacher": "Qwen/Qwen3-0.6B",
+        "heldout_fingerprint": "f25f39c6a2486170"
+      },
+      "seconds": 52.13,
+      "peak_memory_gb": 2.2,
+      "max_rss_gb": 1.43,
+      "footprint_gb": 0.27,
+      "max_footprint_gb": 3.09
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "76ddac81a4bd2b78",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 17.030513763427734,
+          "tokens": 15588,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "heldout_ppl": 13.555808067321777,
+          "heldout_tokens": 16086,
+          "heldout_kl": 0.0,
+          "heldout_top1_agreement": 1.0,
+          "weights_mb": 0.0,
+          "code_nll": 0.17111,
+          "code_nll_tokens": 32349,
+          "suite_signal": false
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 22.04,
+      "peak_memory_gb": 2.97,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.46,
+      "max_footprint_gb": 4.05
+    },
+    "u4": {
+      "stage": "quantize_mixed",
+      "digest": "1c57b1514686c446",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 4.5013,
+        "layers_by_bits": {
+          "4": 197
+        },
+        "requantized_layers": 0,
+        "model": "runs/calib-repos-qwen3-0.6b/stages/u4/model"
+      },
+      "seconds": 1.72,
+      "peak_memory_gb": 0.86,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.34,
+      "max_footprint_gb": 4.05
+    },
+    "gate_u4": {
+      "stage": "validate_gate",
+      "digest": "9f8f664559d1f030",
+      "model": "u4",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 19.427871704101562,
+          "tokens": 15588,
+          "kl": 0.21037507405916114,
+          "top1_agreement": 0.7841288170387477,
+          "bits_per_weight": 4.5013,
+          "eval_split": "test",
+          "heldout_ppl": 15.510124206542969,
+          "heldout_tokens": 16086,
+          "heldout_kl": 0.22924182611541577,
+          "heldout_top1_agreement": 0.7870197687430064,
+          "weights_mb": 335.5,
+          "code_nll": 0.18431,
+          "code_nll_tokens": 32349,
+          "ppl_ratio": 1.140768386319739,
+          "heldout_ppl_ratio": 1.1441681771765677,
+          "code_nll_ratio": 1.0771433580737537,
+          "suite_signal": false
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 22.09,
+      "peak_memory_gb": 2.25,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.48,
+      "max_footprint_gb": 4.05
+    },
+    "u4_dwq": {
+      "stage": "recover_dwq",
+      "digest": "60cdca1bbb607b10",
+      "model": "u4",
+      "status": "done",
+      "result": {
+        "kl_before": 0.215906319325063,
+        "kl_after": 0.12146788959670696,
+        "improved": true,
+        "model": "runs/calib-repos-qwen3-0.6b/stages/u4_dwq/model",
+        "train_loss_first": 0.11170893162488937,
+        "train_loss_last": 0.054302461445331573
+      },
+      "seconds": 118.03,
+      "peak_memory_gb": 3.23,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 0.59,
+      "max_footprint_gb": 4.84
+    },
+    "gate_u4_dwq": {
+      "stage": "validate_gate",
+      "digest": "a2ce1c55634b1779",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 17.517885208129883,
+          "tokens": 15588,
+          "kl": 0.11521836547078247,
+          "top1_agreement": 0.8423787528868361,
+          "bits_per_weight": 4.5013,
+          "eval_split": "test",
+          "heldout_ppl": 14.006715774536133,
+          "heldout_tokens": 16086,
+          "heldout_kl": 0.1314338596101633,
+          "heldout_top1_agreement": 0.8371876165609847,
+          "weights_mb": 335.5,
+          "code_nll": 0.18036,
+          "code_nll_tokens": 32349,
+          "ppl_ratio": 1.0286175421054389,
+          "heldout_ppl_ratio": 1.033263063697496,
+          "code_nll_ratio": 1.0540587925895621,
+          "suite_signal": false
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 23.52,
+      "peak_memory_gb": 2.25,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.37,
+      "max_footprint_gb": 4.84
+    },
+    "u4_lora": {
+      "stage": "recover_lora",
+      "digest": "bd69691e9e141ae6",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "targets": 197,
+        "trainable_params": 6269952,
+        "kl_before": 0.12146788959670696,
+        "kl_after": 0.09862909687956424,
+        "improved": true,
+        "adapter": "runs/calib-repos-qwen3-0.6b/stages/u4_lora/adapter"
+      },
+      "seconds": 117.65,
+      "peak_memory_gb": 1.78,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.53,
+      "max_footprint_gb": 4.84
+    },
+    "gate_u4_lora": {
+      "stage": "validate_gate",
+      "digest": "7502c9cd00ea4399",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 17.038970947265625,
+          "tokens": 15588,
+          "kl": 0.09146567409026919,
+          "top1_agreement": 0.8595714652296639,
+          "bits_per_weight": 4.8379,
+          "eval_split": "test",
+          "heldout_ppl": 13.664942741394043,
+          "heldout_tokens": 16086,
+          "heldout_kl": 0.10631973156803923,
+          "heldout_top1_agreement": 0.8537237349247793,
+          "weights_mb": 360.6,
+          "code_nll": 0.17803,
+          "code_nll_tokens": 32349,
+          "ppl_ratio": 1.0004965900591944,
+          "heldout_ppl_ratio": 1.0080507686100506,
+          "code_nll_ratio": 1.040441821050786,
+          "suite_signal": false
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": "runs/calib-repos-qwen3-0.6b/stages/u4_lora/adapter"
+      },
+      "seconds": 36.89,
+      "peak_memory_gb": 2.54,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.51,
+      "max_footprint_gb": 4.84
+    },
+    "u3": {
+      "stage": "quantize_mixed",
+      "digest": "a6751c80b030fa2e",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 4.0013,
+        "layers_by_bits": {
+          "3": 197
+        },
+        "requantized_layers": 0,
+        "model": "runs/calib-repos-qwen3-0.6b/stages/u3/model"
+      },
+      "seconds": 2.03,
+      "peak_memory_gb": 0.85,
+      "max_rss_gb": 1.57,
+      "footprint_gb": 1.53,
+      "max_footprint_gb": 4.84
+    },
+    "u3_dwq": {
+      "stage": "recover_dwq",
+      "digest": "47eae7430e416b57",
+      "model": "u3",
+      "status": "done",
+      "result": {
+        "kl_before": 0.7796152514525908,
+        "kl_after": 0.4329495744693234,
+        "improved": true,
+        "model": "runs/calib-repos-qwen3-0.6b/stages/u3_dwq/model",
+        "train_loss_first": 0.41462844610214233,
+        "train_loss_last": 0.18734252452850342
+      },
+      "seconds": 123.07,
+      "peak_memory_gb": 3.44,
+      "max_rss_gb": 1.57,
+      "footprint_gb": 1.04,
+      "max_footprint_gb": 5.1
+    },
+    "gate_u3_dwq": {
+      "stage": "validate_gate",
+      "digest": "7e375badfc11c057",
+      "model": "u3_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 21.697429656982422,
+          "tokens": 15588,
+          "kl": 0.4191363439640694,
+          "top1_agreement": 0.7053502694380293,
+          "bits_per_weight": 4.0013,
+          "eval_split": "test",
+          "heldout_ppl": 18.67022132873535,
+          "heldout_tokens": 16086,
+          "heldout_kl": 0.47864996798518994,
+          "heldout_top1_agreement": 0.7039040159144597,
+          "weights_mb": 298.2,
+          "code_nll": 0.25136,
+          "code_nll_tokens": 32349,
+          "ppl_ratio": 1.2740325957503806,
+          "heldout_ppl_ratio": 1.3772857535319198,
+          "code_nll_ratio": 1.4689965519256616,
+          "suite_signal": false
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 23.68,
+      "peak_memory_gb": 2.22,
+      "max_rss_gb": 1.57,
+      "footprint_gb": 1.69,
+      "max_footprint_gb": 5.1
+    }
+  },
+  "recipe": "calib-repos-qwen3-0.6b",
+  "recipe_digest": "c918fa91486f7232",
+  "calib": {
+    "out": "runs/calib-repos.jsonl",
+    "rows": 851,
+    "files": 221,
+    "chat_rows": 0,
+    "available_chunks": {
+      "prose": 128,
+      "config": 31,
+      "code": 692
+    },
+    "sha256": "8fce18a1863e942c3f4878672c23b14bebe28c86cf9e591da45ca20bc79d3897"
+  }
+}

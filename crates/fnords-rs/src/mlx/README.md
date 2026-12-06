@@ -13,6 +13,7 @@ Rust ports of the Fnords `teacher_dump`, `recover_dwq` and `recover_lora` stages
 | `grads.rs` | `plan_bits` gradient pass (`DistillGrads`): distill-loss gradients at the low-bit weights, summed over `num_batches` |
 | `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init, Adam and dropout, optional CE term, shared start (`FNORDS_LORA_INIT`), unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
 | `measure.rs` | `backend::Measure` for `validate_gate` (ppl, KL, top-1, bits/weight on the test split, else valid); with or without a LoRA adapter |
+| `../mlxq/mlxk.rs` | with this feature, `quantize_mixed` and `plan_bits` quantize through MLX's own kernels (device-exact vs Python, Metal included); `FNORDS_QUANT_BACKEND=rust` forces the pure-Rust kernels (bit-exact with MLX's CPU kernels) |
 | `chunk.rs` | chunked, checkpointed output head and checkpointed blocks for training; chunked evaluation |
 | `generate.rs` | the distillery's local teacher: chat template (minijinja), KV-cached generation, `mlx_lm` sampling (`argmax`, or seeded `categorical`); identical text to `mlx_lm.generate` on the tiny model (`scripts/distillery_teacher_parity.sh`) |
 | `dwq.rs` | `dwq_quantize` port (KL over teacher top-k, mlx Adam with bias correction), `evaluate` (ppl, KL, top-1) |

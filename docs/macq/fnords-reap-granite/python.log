@@ -1,0 +1,22 @@
+[run ] reap (reap_prune) on model=base
+[run ] q4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.654 bits per weight.
+[run ] reap_q4 (reap_prune) on model=q4
+       35.03 real        11.11 user         8.34 sys
+          3261808640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              488164  page reclaims
+                2270  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4143  voluntary context switches
+               31165  involuntary context switches
+         56633245432  instructions retired
+         22252412415  cycles elapsed
+          4154739520  peak memory footprint

@@ -1,0 +1,31 @@
+[calib] building runs/calib-code.jsonl (code)
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 8.947800636291504, "tokens": 16340, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "heldout_ppl": 13.555808067321777, "heldout_tokens": 16086, "heldout_kl": 0.0, "heldout_top1_agreement": 1.0, "weights_mb": 0.0, "code_nll": 0.17111, "code_nll_tokens": 32349, "suite_signal": false}
+[run ] u4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.501 bits per weight.
+[run ] gate_u4 (validate_gate) on model=u4
+[gate] gate_u4: PASS {"ppl": 10.031956672668457, "tokens": 16340, "kl": 0.19883161834287236, "top1_agreement": 0.8148714810281518, "bits_per_weight": 4.5013, "eval_split": "test", "heldout_ppl": 15.510124206542969, "heldout_tokens": 16086, "heldout_kl": 0.22924182611541577, "heldout_top1_agreement": 0.7870197687430064, "weights_mb": 335.5, "code_nll": 0.18431, "code_nll_tokens": 32349, "ppl_ratio": 1.1211645275130193, "heldout_ppl_ratio": 1.1441681771765677, "code_nll_ratio": 1.0771433580737537, "suite_signal": false}
+[run ] u4_dwq (recover_dwq) on model=u4
+dwq: it=20 loss=0.0897 peak_memory_gb=3.23
+dwq: it=40 loss=0.0652 peak_memory_gb=3.23
+dwq: it=60 loss=0.0493 peak_memory_gb=3.23
+dwq: it=80 loss=0.0466 peak_memory_gb=3.23
+dwq: it=100 loss=0.0335 peak_memory_gb=3.23
+dwq: it=120 loss=0.0341 peak_memory_gb=3.23
+[run ] gate_u4_dwq (validate_gate) on model=u4_dwq
+[gate] gate_u4_dwq: PASS {"ppl": 8.961103439331055, "tokens": 16340, "kl": 0.056736412042503404, "top1_agreement": 0.9079559363525092, "bits_per_weight": 4.5013, "eval_split": "test", "heldout_ppl": 14.516910552978516, "heldout_tokens": 16086, "heldout_kl": 0.15237815786501846, "heldout_top1_agreement": 0.8279249036429193, "weights_mb": 335.5, "code_nll": 0.17995, "code_nll_tokens": 32349, "ppl_ratio": 1.0014867120514057, "heldout_ppl_ratio": 1.0708996823268406, "code_nll_ratio": 1.051662673134241, "suite_signal": false}
+[run ] u4_lora (recover_lora) on model=u4_dwq
+[run ] gate_u4_lora (validate_gate) on model=u4_dwq
+[gate] gate_u4_lora: PASS {"ppl": 8.854191780090332, "tokens": 16340, "kl": 0.03846176039778617, "top1_agreement": 0.9256425948592412, "bits_per_weight": 4.8379, "eval_split": "test", "heldout_ppl": 14.237960815429688, "heldout_tokens": 16086, "heldout_kl": 0.12994313118515005, "heldout_top1_agreement": 0.8391147581748104, "weights_mb": 360.6, "code_nll": 0.17819, "code_nll_tokens": 32349, "ppl_ratio": 0.9895383390839642, "heldout_ppl_ratio": 1.050321806322438, "code_nll_ratio": 1.0413768920577404, "suite_signal": false}
+[run ] u3 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.001 bits per weight.
+[run ] u3_dwq (recover_dwq) on model=u3
+dwq: it=20 loss=0.3636 peak_memory_gb=3.44
+dwq: it=40 loss=0.3052 peak_memory_gb=3.44
+dwq: it=60 loss=0.1973 peak_memory_gb=3.44
+dwq: it=80 loss=0.1799 peak_memory_gb=3.44
+dwq: it=100 loss=0.1389 peak_memory_gb=3.44
+dwq: it=120 loss=0.1376 peak_memory_gb=3.44
+[run ] gate_u3_dwq (validate_gate) on model=u3_dwq
+[gate] gate_u3_dwq: PASS {"ppl": 10.149406433105469, "tokens": 16340, "kl": 0.23889145051542957, "top1_agreement": 0.8076499388004896, "bits_per_weight": 4.0013, "eval_split": "test", "heldout_ppl": 19.930864334106445, "heldout_tokens": 16086, "heldout_kl": 0.5355912203458535, "heldout_top1_agreement": 0.6884247171453438, "weights_mb": 298.2, "code_nll": 0.24265, "code_nll_tokens": 32349, "ppl_ratio": 1.1342906313692727, "heldout_ppl_ratio": 1.4702822756949958, "code_nll_ratio": 1.4180936239845712, "suite_signal": false}
