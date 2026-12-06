@@ -1,0 +1,67 @@
+{
+ "suite": {
+  "evals": "smoke",
+  "max_tokens": 4096,
+  "code_nll": true,
+  "max_code_nll_ratio": 1.1,
+  "min_delta": 0.0,
+  "max_regression": 0.05
+ },
+ "teacher": {
+  "model": "Qwen/Qwen3-1.7B",
+  "metrics": {
+   "code_nll": 0.2612,
+   "code_nll_tokens": 32349,
+   "suite/pass_rate": 0.0,
+   "suite/pass_rate/bugfix": 0.0,
+   "suite/pass_rate/implement": 0.0,
+   "suite/pass_rate/re": 0.0,
+   "suite/build_rate": 0.42857142857142855,
+   "suite_id": "soma-coding-smoke",
+   "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+   "eval_report_hash": "blake3:9f3a7a581cb193fbc0b6ec809e21172b11e8055d4f14d3ba2f74da5b6cc3de3e"
+  }
+ },
+ "u4_dwq_lora": {
+  "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/u4_dwq/model",
+  "adapter": "/Users/xmacbookm5/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/u4_lora/adapter",
+  "metrics": {
+   "code_nll": 0.2337,
+   "code_nll_tokens": 32349,
+   "suite/pass_rate": 0.047619,
+   "suite/pass_rate/bugfix": 0.166667,
+   "suite/pass_rate/implement": 0.0,
+   "suite/pass_rate/re": 0.0,
+   "suite/build_rate": 0.2857142857142857,
+   "suite_id": "soma-coding-smoke",
+   "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+   "eval_report_hash": "blake3:7a69aa539e601d8ea8bf23ab438f3a63561664ad7b316867a760109d1a62cf21",
+   "code_nll_ratio": 0.8947166921898928
+  },
+  "passed": false,
+  "failures": [
+   "suite build_rate dropped by 0.143 (max 0.05)"
+  ]
+ },
+ "p40_dwq_lora": {
+  "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/p40_dwq/model",
+  "adapter": "/Users/xmacbookm5/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/p40_lora/adapter",
+  "metrics": {
+   "code_nll": 0.26402,
+   "code_nll_tokens": 32349,
+   "suite/pass_rate": 0.0,
+   "suite/pass_rate/bugfix": 0.0,
+   "suite/pass_rate/implement": 0.0,
+   "suite/pass_rate/re": 0.0,
+   "suite/build_rate": 0.23809523809523808,
+   "suite_id": "soma-coding-smoke",
+   "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+   "eval_report_hash": "blake3:3c3afa91e980d7c8a1dac5081d0b8d3dd41c873a536575b049c6a4963e1402bb",
+   "code_nll_ratio": 1.0107963246554363
+  },
+  "passed": false,
+  "failures": [
+   "suite build_rate dropped by 0.190 (max 0.05)"
+  ]
+ }
+}

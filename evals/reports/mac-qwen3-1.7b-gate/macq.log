@@ -1,82 +1,10 @@
-Preparing worktree (detached HEAD dcd2dd7)
-HEAD is now at dcd2dd7 1.7B gate job: take model and adapter paths from the compare run's state.json
+Preparing worktree (detached HEAD 4f1d856)
+HEAD is now at 4f1d856 1.7B gate job: read the teacher from the HF cache directly
 
 [notice] A new release of pip is available: 26.1 -> 26.3
 [notice] To update, run: /private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/bin/python3.13 -m pip install --upgrade pip
-Traceback (most recent call last):
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 281, in snapshot_download
-    repo_info = api.repo_info(repo_id=repo_id, repo_type=repo_type, revision=revision)
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
-    return fn(*args, **kwargs)
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/hf_api.py", line 3706, in repo_info
-    return method(
-        repo_id,
-    ...<4 lines>...
-        files_metadata=files_metadata,
-    )
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
-    return fn(*args, **kwargs)
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/hf_api.py", line 3385, in model_info
-    r = get_session().get(path, headers=headers, timeout=timeout, params=params)
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/httpx2/_client.py", line 1113, in get
-    return self.request(
-           ~~~~~~~~~~~~^
-        "GET",
-        ^^^^^^
-    ...<7 lines>...
-        extensions=extensions,
-        ^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/httpx2/_client.py", line 794, in request
-    return self.send(request, auth=auth, follow_redirects=follow_redirects)
-           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/httpx2/_client.py", line 977, in send
-    response = self._send_handling_auth(
-        request,
-    ...<2 lines>...
-        history=[],
-    )
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/httpx2/_client.py", line 1005, in _send_handling_auth
-    response = self._send_handling_redirects(
-        request,
-        follow_redirects=follow_redirects,
-        history=history,
-    )
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/httpx2/_client.py", line 1038, in _send_handling_redirects
-    hook(request)
-    ~~~~^^^^^^^^^
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/utils/_http.py", line 295, in hf_request_event_hook
-    raise OfflineModeIsEnabled(
-        f"Cannot reach {request.url}: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable."
-    )
-huggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/models/Qwen/Qwen3-1.7B/revision/main: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2h/soma/macq/e2_gate_models.py", line 82, in <module>
-    main()
-    ~~~~^^
-  File "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2h/soma/macq/e2_gate_models.py", line 60, in main
-    teacher = a.teacher if Path(a.teacher).is_dir() else snapshot_download(a.teacher)
-                                                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
-    return fn(*args, **kwargs)
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/utils/_http.py", line 277, in _inner
-    return fn(*args, **kwargs)
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 355, in snapshot_download
-    _raise_if_incomplete_snapshot(
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
-        tree_cache_folder=tree_cache_folder,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    ...<6 lines>...
-        api_call_error=api_call_error,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2h/venv/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 601, in _raise_if_incomplete_snapshot
-    raise IncompleteSnapshotError(
-    ...<4 lines>...
-    ) from api_call_error
-huggingface_hub.errors.IncompleteSnapshotError: The cached snapshot for 'Qwen/Qwen3-1.7B' (revision 'main', commit 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e) is incomplete: 3 file(s) are missing (.gitattributes, LICENSE, README.md). The Hub could not be reached (OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/models/Qwen/Qwen3-1.7B/revision/main: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Re-run the download with network access to complete the snapshot.
+teacher {"code_nll": 0.2612, "code_nll_tokens": 32349, "suite/pass_rate": 0.0, "suite/pass_rate/bugfix": 0.0, "suite/pass_rate/implement": 0.0, "suite/pass_rate/re": 0.0, "suite/build_rate": 0.42857142857142855, "suite_id": "soma-coding-smoke", "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd", "eval_report_hash": "blake3:9f3a7a581cb193fbc0b6ec809e21172b11e8055d4f14d3ba2f74da5b6cc3de3e"}
+u4_dwq_lora {"code_nll": 0.2337, "code_nll_tokens": 32349, "suite/pass_rate": 0.047619, "suite/pass_rate/bugfix": 0.166667, "suite/pass_rate/implement": 0.0, "suite/pass_rate/re": 0.0, "suite/build_rate": 0.2857142857142857, "suite_id": "soma-coding-smoke", "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd", "eval_report_hash": "blake3:7a69aa539e601d8ea8bf23ab438f3a63561664ad7b316867a760109d1a62cf21"}
+p40_dwq_lora {"code_nll": 0.26402, "code_nll_tokens": 32349, "suite/pass_rate": 0.0, "suite/pass_rate/bugfix": 0.0, "suite/pass_rate/implement": 0.0, "suite/pass_rate/re": 0.0, "suite/build_rate": 0.23809523809523808, "suite_id": "soma-coding-smoke", "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd", "eval_report_hash": "blake3:3c3afa91e980d7c8a1dac5081d0b8d3dd41c873a536575b049c6a4963e1402bb"}
+u4_dwq_lora: FAIL ['suite build_rate dropped by 0.143 (max 0.05)']
+p40_dwq_lora: FAIL ['suite build_rate dropped by 0.190 (max 0.05)']

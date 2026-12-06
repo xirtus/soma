@@ -1,0 +1,227 @@
+{
+  "schema": "soma.eval_report/0.1",
+  "suite": {
+    "id": "soma-coding-smoke",
+    "version": "0.1.0",
+    "visibility": "public",
+    "hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+    "tasks": 21
+  },
+  "target": {
+    "model": "default_model",
+    "sampling": {
+      "temperature": 0.0,
+      "seed": 123,
+      "max_tokens": 4096,
+      "samples": 1
+    }
+  },
+  "environment": {
+    "runner": "soma-evals 0.1.0",
+    "prompt_format": "soma.eval.prompt/v1",
+    "os": "macos",
+    "arch": "arm64",
+    "tools": {
+      "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+      "cargo": "cargo 1.96.0 (30a34c682 2026-05-25)"
+    },
+    "sandbox": {
+      "kind": "sandbox-exec",
+      "network": false
+    }
+  },
+  "metrics": {
+    "pass_rate": 0.047619,
+    "pass_rate/bugfix": 0.166667,
+    "pass_rate/implement": 0.0,
+    "pass_rate/re": 0.0
+  },
+  "started_at": "2026-12-06T12:02:56Z",
+  "finished_at": "2026-12-06T12:07:16Z",
+  "ext": {
+    "soma_evals": {
+      "passed": 1,
+      "total": 21,
+      "failures": {
+        "test_failed": 5,
+        "compile_error": 10,
+        "apply_failed": 3,
+        "bad_path": 2
+      },
+      "sandbox_writes": "workdir",
+      "served_model": [
+        "default_model"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "denim-4f111b7b",
+      "score": 0.0,
+      "hash": "blake3:946f0b5dcd3b1150d63f099e7b2bd22fc14263e995d3486ee9d3c7bb63ddc3c9",
+      "kind": "bugfix",
+      "failure": "test_failed",
+      "duration_s": 1.705
+    },
+    {
+      "id": "frame-000000c9",
+      "score": 0.0,
+      "hash": "blake3:58db09317bfe3ff528b950b0c1b6ea8d60bd0ef25bc180e44f5b76181bca2200",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.398
+    },
+    {
+      "id": "frame-000000ca",
+      "score": 0.0,
+      "hash": "blake3:b5488207fe724d415416ee2d45cc5b7c4c145b3e609e5728b62e4440f62f15ea",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.386
+    },
+    {
+      "id": "frame-000000cb",
+      "score": 0.0,
+      "hash": "blake3:97870b77cb23906d9a84ff159e8ac3011510ea491afce8d584a52434ae295540",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.981
+    },
+    {
+      "id": "frame-000000cc",
+      "score": 0.0,
+      "hash": "blake3:5182654ed1d2900c4d9ae205c974499590190e3c0a56ecd51ab32f90a0f1da7a",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.35
+    },
+    {
+      "id": "moan-core-a6858ee5",
+      "score": 0.0,
+      "hash": "blake3:29b792402676a40369a7f2f36d701e9835b764ca39bb0f48c9af86c3978b4499",
+      "kind": "implement",
+      "failure": "apply_failed",
+      "duration_s": 0.0
+    },
+    {
+      "id": "sex-dav-52ca688d",
+      "score": 0.0,
+      "hash": "blake3:8f358e5913a020ead18f4eb621608000766cf7aac7ed70bdecce1615866d2c95",
+      "kind": "bugfix",
+      "failure": "bad_path",
+      "duration_s": 0.0
+    },
+    {
+      "id": "sex-hid-touch-b2290f70",
+      "score": 1.0,
+      "hash": "blake3:823c6b09113c7ee308ec4cc6dc37ed74627c2fb507833b6e3a9856ef162c39b7",
+      "kind": "bugfix",
+      "failure": null,
+      "duration_s": 1.604
+    },
+    {
+      "id": "sex-hid-touch-e30be035",
+      "score": 0.0,
+      "hash": "blake3:15fe056956d829be083ee30fb1c26df631b71d86b56edcf840e1a348cf2b7315",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 1.099
+    },
+    {
+      "id": "sex-hotplug-ed21688d",
+      "score": 0.0,
+      "hash": "blake3:1be8b95b840d24c166319b0ca1687bfc3c26e22d93ff0b70457078dcd245594f",
+      "kind": "bugfix",
+      "failure": "bad_path",
+      "duration_s": 0.0
+    },
+    {
+      "id": "sex-hwdb-8a5a290f",
+      "score": 0.0,
+      "hash": "blake3:30846e4f906e55034a13d922110ea1f004ad37109a445bf1d557f098f6096e8f",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.952
+    },
+    {
+      "id": "sex-hwdb-de3977ce",
+      "score": 0.0,
+      "hash": "blake3:6a39eede3ba0b4b819d458a3f33fd61914ad967d33e7104075554a66286d47ce",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.39
+    },
+    {
+      "id": "sex-lanes-45318230",
+      "score": 0.0,
+      "hash": "blake3:f066a381cc9330189f75c3240296ce8dcf8c10d76d69a78cfefafe62612f305d",
+      "kind": "implement",
+      "failure": "apply_failed",
+      "duration_s": 0.0
+    },
+    {
+      "id": "sex-net-config-002d8423",
+      "score": 0.0,
+      "hash": "blake3:7a595e902515b68fcd60aca9f9599b9b91d74ae7b7262ce0fa8d89f04b638cec",
+      "kind": "bugfix",
+      "failure": "apply_failed",
+      "duration_s": 0.0
+    },
+    {
+      "id": "sex-net-config-62ead02d",
+      "score": 0.0,
+      "hash": "blake3:1f39abdd2a199fa7054f3db8dee3ea17aec9718c57424bd1eebfa45a1eeff114",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.474
+    },
+    {
+      "id": "sex-voice-84918c28",
+      "score": 0.0,
+      "hash": "blake3:f353de201ac20571b122d04c7f175560ed65876e412322a7af17e3046593be92",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.507
+    },
+    {
+      "id": "silkbar-model-41e16af4",
+      "score": 0.0,
+      "hash": "blake3:ccb87f92dfc187d17dc8503317cc33ea368b66897cd0679e48cdc4d3840a05ae",
+      "kind": "bugfix",
+      "failure": "test_failed",
+      "duration_s": 1.196
+    },
+    {
+      "id": "struct-layout-00000065",
+      "score": 0.0,
+      "hash": "blake3:5c958fdd6f342f78bc3ec69dca0355f31d0e1b02df144ff8b4a7b0e3316d598b",
+      "kind": "re",
+      "failure": "test_failed",
+      "duration_s": 0.67
+    },
+    {
+      "id": "struct-layout-00000066",
+      "score": 0.0,
+      "hash": "blake3:42b89d42f748b0b692623f6b41d5cbe3498fe96f6dde153c38af4e2bb5bf73d2",
+      "kind": "re",
+      "failure": "compile_error",
+      "duration_s": 0.24
+    },
+    {
+      "id": "struct-layout-00000067",
+      "score": 0.0,
+      "hash": "blake3:d0e5d6bd0eefaa1247ed646efb651830e095cbd71450a05183fd23a3bba34116",
+      "kind": "re",
+      "failure": "compile_error",
+      "duration_s": 0.23
+    },
+    {
+      "id": "struct-layout-00000068",
+      "score": 0.0,
+      "hash": "blake3:8aa6d54117ea26c98c077d2046d10e1c1443155335b645feffb46647e475c111",
+      "kind": "re",
+      "failure": "test_failed",
+      "duration_s": 0.731
+    }
+  ]
+}
