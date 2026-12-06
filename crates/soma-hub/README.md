@@ -32,7 +32,7 @@ soma-hub submit ~/hub my.craft --verify
 soma-hub serve ~/hub                            # read-only, http://127.0.0.1:7878/v0/
 soma-hub list http://127.0.0.1:7878 --q rust --trust ed25519:<hub key>
 soma-hub pull http://127.0.0.1:7878 my-craft --trust ed25519:<hub key> --channel canary --bundle me.soma
-soma -C me.soma promote me.soma/staging/pulled/my-craft@0.1.0.craft --verifier '...' --candidate ...
+soma promote -C me.soma me.soma/staging/pulled/my-craft@0.1.0.craft --verifier '...' --candidate ...
 ```
 
 The template `hub.toml` serves with Zebra (`zebra serve {base_path} --port {port} {crafts}`, with
