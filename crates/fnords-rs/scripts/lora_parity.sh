@@ -11,7 +11,7 @@
 # A last case trains with LoRA dropout in Rust alone (random masks cannot match Python's).
 #
 # Needs: pip install -e packages/mlx-recover (with mlx, mlx-lm), and the `mlx` feature built
-# (on Linux run patch-mlx-sys-linux.sh first). Usage: scripts/lora_parity.sh [workdir]
+# (on Linux: apt install libopenblas-dev liblapack-dev liblapacke-dev cmake). Usage: scripts/lora_parity.sh [workdir]
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 W=${1:-/tmp/fnords-lora-parity}; rm -rf "$W"; mkdir -p "$W"
