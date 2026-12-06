@@ -136,3 +136,35 @@ def test_calib_builds_balanced_local_text(tmp_path):
     assert not any("generated" in r or r.startswith("x = 1") or r.startswith("aaaa") for r in rows)
     assert sum("notes about the driver" in r for r in rows) >= 1  # the small source is not crowded out
     assert len(set(rows)) == len(rows)
+
+
+def test_suite_needs_cmd_or_evals_and_builds_the_runner_command(monkeypatch, tmp_path):
+    import pytest
+    from pydantic import ValidationError
+
+    from mlx_recover.recipe import SuiteConfig
+    from mlx_recover.stages.validate_gate import server_argv, suite_cmd
+
+    with pytest.raises(ValidationError, match="exactly one"):
+        SuiteConfig()
+    with pytest.raises(ValidationError, match="exactly one"):
+        SuiteConfig(cmd=["x"], evals="smoke")
+    s = SuiteConfig(evals="smoke", max_tokens=1024)
+    cmd = suite_cmd(s)
+    assert cmd[1].endswith("evals/soma-eval") and cmd[2:4] == ["run", "--smoke"]
+    assert cmd[cmd.index("--max-tokens") + 1] == "1024" and "{endpoint}" in cmd and "{out}" in cmd
+    assert "--smoke" not in suite_cmd(SuiteConfig(evals="full"))
+
+    monkeypatch.delenv("FNORDS_SERVER", raising=False)
+    assert server_argv("mlx_lm", "m", "a", 9)[-4:] == ["--port", "9", "--adapter-path", "a"]
+    monkeypatch.setenv("ZEBRA_BIN", "/opt/zebra")
+    assert server_argv("zebra", "m.gguf", None, 9) == ["/opt/zebra", "serve", "m.gguf", "--port", "9"]
+    with pytest.raises(RuntimeError, match="zebra cannot serve a LoRA adapter"):
+        server_argv("zebra", "m.gguf", "adapter", 9)
+    assert server_argv(["srv", "{model}", "{port}"], "m", None, 9) == ["srv", "m", "9"]
+    monkeypatch.setenv("FNORDS_SERVER", "env-srv {port}")
+    assert server_argv("mlx_lm", "m", None, 9) == ["env-srv", "9"]
+
+    monkeypatch.setenv("SOMA_EVALS", str(tmp_path))
+    with pytest.raises(RuntimeError, match="SOMA_EVALS"):
+        suite_cmd(s)

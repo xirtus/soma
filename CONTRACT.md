@@ -125,7 +125,7 @@ picked the suite, ran it on their own machine and could have trained on the test
 as a reproducibility hint and as the local gate on your own box. It is never sufficient to merge
 someone else's craft.
 
-What a hub does with a submitted craft (the hub is not built yet; the formats above are what it needs):
+What a hub does with a submitted craft (`crates/soma-hub` is v0 of this, running locally; see its README for what it covers):
 
 1. **Intake.** Verify the signature, the craft hash, every file hash, data-only formats, and that
    `base.hash` is a base the hub hosts.
@@ -276,6 +276,21 @@ A score must mean the same thing whatever machine produced it. The rules:
    `tasks` and recomputing `metrics` from the merged rows. Metrics are never averaged across shards.
    So a run split across many machines produces the same report as a run on one. Hidden-split shards
    are merged by the verifier from detailed reports, and task rows are stripped only afterwards.
+
+## C. Hub documents (soma-hub v0, draft)
+
+A hub's `public/` folder is static and self-verifying. Besides crafts and their receipts it has two
+signed documents, using the contract signature scheme with these schema strings:
+
+- `index.json`, `schema = "soma.hub_index/0.2-draft"`: `hub`, `issued_at`, `crafts` (one entry per
+  published craft: hash, name, version, base, router domains and keywords, status, channel,
+  channel_since, receipt file names, events).
+- `revoked.json`, `schema = "soma.hub_revocations/0.2-draft"`: `hub`, `issued_at`, `revoked`
+  (`{hash, reason}` list).
+
+`hub.json` names the hub and its public key. A client pins hub keys itself; a signature from a key
+it did not pin proves nothing. Hub receipts carry `ext.hub.role` (`public`, `hidden`, `regression`)
+and `ext.hub.reproduced` (each author claim compared, with claimed, measured and tolerance).
 
 ## Still open for 0.2
 

@@ -38,7 +38,7 @@ node on its prev port) lives on that factor's own ports.  A factor type that
 is not instantiated in a graph receives exactly zero update.
 
 Backend: plain array ops only (matmul, gather, concatenate), so `xp` can be
-numpy or mlx.core.  Only numpy has been run; see README.
+numpy or mlx.core (EGM_BACKEND=mlx).  Both run in CI; see README.
 """
 from __future__ import annotations
 
@@ -48,10 +48,42 @@ import numpy as np
 
 from .structs import N_ALIGN, N_PAD, N_REPRS, N_TYPES
 
-if os.environ.get("EGM_BACKEND", "numpy") == "mlx":  # pragma: no cover
+BACKEND = os.environ.get("EGM_BACKEND", "numpy")
+if BACKEND == "mlx":
     import mlx.core as xp
+
+    # EGM_MLX_DEVICE=cpu|gpu picks the device; default is MLX's own (Metal on a Mac).
+    if os.environ.get("EGM_MLX_DEVICE"):
+        xp.set_default_device(xp.Device({"cpu": xp.cpu, "gpu": xp.gpu}[os.environ["EGM_MLX_DEVICE"]]))
+
+    def _dt(dtype):
+        return getattr(xp, np.dtype(dtype).name)
+
+    def _arr(a):
+        """numpy -> mlx keeping the dtype (mx.array alone turns float64 into float32)."""
+        a = np.asarray(a)
+        return xp.array(a, dtype=_dt(a.dtype))
+
+    def _eval(*a):
+        """MLX is lazy: force the settling state each step so the graph stays small."""
+        xp.eval(*a)
+
+    def float64_ok():
+        """Metal has no float64; MLX only runs it on the CPU device."""
+        return xp.default_device() == xp.Device(xp.cpu)
 else:
     xp = np
+
+    def _dt(dtype):
+        return dtype
+
+    _arr = np.array
+
+    def _eval(*a):
+        pass
+
+    def float64_ok():
+        return True
 
 
 def _softmax(z):
@@ -61,7 +93,7 @@ def _softmax(z):
 
 
 def _onehot(idx, n, dtype):
-    return xp.array(np.eye(n, dtype=dtype)[np.asarray(idx)])
+    return _arr(np.eye(n, dtype=dtype)[np.asarray(idx)])
 
 
 class EGM:
@@ -71,6 +103,8 @@ class EGM:
         route=False: FIELD factors keyed by field type only; the repr is a
                         clamped node feeding an additive port (U*) on every factor.
         """
+        if np.dtype(dtype) == np.float64 and not float64_ok():
+            raise ValueError("float64 needs the CPU: Metal has none (set EGM_MLX_DEVICE=cpu or use float32)")
         rng = np.random.default_rng(seed)
         self.d, self.route, self.dtype = d, route, dtype
         nr = N_REPRS if route else 1
@@ -98,7 +132,7 @@ class EGM:
             U=np.zeros((N_REPRS, d)),
             Uy=np.zeros((N_REPRS, N_PAD)),
         )
-        self.p = {k: xp.array(v.astype(dtype)) for k, v in p.items()}
+        self.p = {k: _arr(v.astype(dtype)) for k, v in p.items()}
         self._adam = {k: (xp.zeros_like(v), xp.zeros_like(v)) for k, v in self.p.items()}
         self._steps = {k: np.zeros(v.shape[0]) for k, v in self.p.items()}
 
@@ -112,11 +146,11 @@ class EGM:
         for k in ("W", "b", "V", "c"):
             a = np.array(self.p[k])
             a[self.fid[dst_repr]] = a[self.fid[src_repr]]
-            self.p[k] = xp.array(a)
+            self.p[k] = _arr(a)
         for k in ("Vt", "ct", "Va", "ca"):
             a = np.array(self.p[k])
             a[self.eid[dst_repr]] = a[self.eid[src_repr]]
-            self.p[k] = xp.array(a)
+            self.p[k] = _arr(a)
 
     # ------------------------------------------------------------------ free
     def free_phase(self, batch):
@@ -125,11 +159,11 @@ class EGM:
         x, rep = batch["x"], batch["rep"]
         B, T = x.shape
         f = self.fid[rep[:, None], x]  # [B,T] factor type of each FIELD instance
-        h = xp.zeros((B, self.d), dtype=dt)
+        h = xp.zeros((B, self.d), dtype=_dt(dt))
         H, Y = [h], []
-        U, Uy = p["U"][xp.array(rep)], p["Uy"][xp.array(rep)]
+        U, Uy = p["U"][_arr(rep)], p["Uy"][_arr(rep)]
         for t in range(T):
-            ft = xp.array(f[:, t])
+            ft = _arr(f[:, t])
             r = xp.tanh(h)[:, :, None]
             Y.append((p["V"][ft] @ r)[:, :, 0] + p["c"][ft] + Uy)
             h = (p["W"][ft] @ r)[:, :, 0] + p["b"][ft] + U
@@ -138,7 +172,7 @@ class EGM:
         Y = xp.stack(Y, 1)  # [B,T,8]
         sel = _onehot(batch["nf"], T + 1, dt)  # picks h_n for the END factor
         rn = xp.tanh((sel[:, :, None] * H).sum(1))[:, :, None]
-        e = xp.array(self.eid[rep])
+        e = _arr(self.eid[rep])
         tail = (p["Vt"][e] @ rn)[:, :, 0] + p["ct"][e]
         align = (p["Va"][e] @ rn)[:, :, 0] + p["ca"][e]
         return dict(H=H, Y=Y, tail=tail, align=align, sel=sel, f=f, e=e)
@@ -161,7 +195,7 @@ class EGM:
         inv[perm] = np.arange(len(perm))
         # masked instances point at a zero row appended after the real ones
         inv[~m] = len(perm)
-        return dict(perm=xp.array(perm), inv=xp.array(inv),
+        return dict(perm=_arr(perm), inv=_arr(inv),
                     segs=[(int(i), int(a), int(b)) for i, a, b in zip(ids, starts, ends)])
 
     def _errors(self, batch, st, seg):
@@ -174,7 +208,7 @@ class EGM:
         Rp = R[:, :-1].reshape(B * T, d)[seg["perm"]]  # prev-port activity
         Hn = H[:, 1:].reshape(B * T, d)[seg["perm"]]
         Yn = Y.reshape(B * T, N_PAD)[seg["perm"]]
-        repf = xp.array(np.repeat(batch["rep"], T))[seg["perm"]]
+        repf = _arr(np.repeat(batch["rep"], T))[seg["perm"]]
         eh, ey, back = [], [], []
         for k, a, b in seg["segs"]:
             r = Rp[a:b]
@@ -186,7 +220,7 @@ class EGM:
         eh, ey, back = xp.concatenate(eh), xp.concatenate(ey), xp.concatenate(back)
 
         def unsort(a):
-            a = xp.concatenate([a, xp.zeros((1, a.shape[1]), dtype=dt)])
+            a = xp.concatenate([a, xp.zeros((1, a.shape[1]), dtype=_dt(dt))])
             return a[seg["inv"]].reshape(B, T, a.shape[1])
 
         EH, EY, BK = unsort(eh), unsort(ey), unsort(back)
@@ -197,7 +231,7 @@ class EGM:
         et = st["tail"] - ((Vt @ rn[:, :, None])[:, :, 0] + p["ct"][st["e"]])
         ea = st["align"] - ((Va @ rn[:, :, None])[:, :, 0] + p["ca"][st["e"]])
         bk_end = (et[:, None, :] @ Vt)[:, 0] + (ea[:, None, :] @ Va)[:, 0]
-        z = xp.zeros((B, 1, d), dtype=dt)
+        z = xp.zeros((B, 1, d), dtype=_dt(dt))
         gH = (xp.concatenate([z, EH], 1)
               - (1 - R * R) * (xp.concatenate([BK, z], 1) + sel[:, :, None] * bk_end[:, None, :]))
         return dict(eh=eh, ey=ey, Rp=Rp, repf=repf, EY=EY, et=et, ea=ea, rn=rn, gH=gH)
@@ -205,7 +239,7 @@ class EGM:
     def _settle(self, batch, st0, seg, beta, steps, eta, mom=0.0):
         """Heavy-ball gradient descent on F = E + beta*C over the free nodes."""
         dt = self.dtype
-        m = xp.array(batch["mask"].astype(dt))[:, :, None]
+        m = _arr(batch["mask"].astype(dt))[:, :, None]
         ty = _onehot(batch["pads"], N_PAD, dt)
         tt = _onehot(batch["tail"], N_PAD, dt)
         ta = _onehot(batch["align"], N_ALIGN, dt)
@@ -223,6 +257,7 @@ class EGM:
             for k in vel:
                 vel[k] = mom * vel[k] - eta * grad[k]
                 st[k] = st[k] + vel[k]
+            _eval(*vel.values(), *(st[k] for k in vel))
         return st
 
     def _dE_dtheta(self, batch, st, seg):
@@ -243,7 +278,7 @@ class EGM:
             out["Uy"] = [Uy[i] for i in range(N_REPRS)]
         e = np.array(st["e"])
         for i in np.unique(e):
-            w = xp.array((e == i).astype(self.dtype))[:, None]
+            w = _arr((e == i).astype(self.dtype))[:, None]
             et, ea, rn = g["et"] * w, g["ea"] * w, g["rn"]
             out["Vt"][i] = -(et.T @ rn)
             out["ct"][i] = -et.sum(0)
@@ -292,16 +327,16 @@ class EGM:
         B, T1, d = H.shape
         T = T1 - 1
         perm, inv, sel, e = seg["perm"], seg["inv"], st["sel"], st["e"]
-        repf = xp.array(np.repeat(batch["rep"], T))[perm]
+        repf = _arr(np.repeat(batch["rep"], T))[perm]
         ty = _onehot(batch["pads"], N_PAD, dt).reshape(B * T, N_PAD)[perm]
         tt = _onehot(batch["tail"], N_PAD, dt)
         ta = _onehot(batch["align"], N_ALIGN, dt)
         Vt, Va = p["Vt"][e], p["Va"][e]
         lam = None
-        z = xp.zeros((B, 1, d), dtype=dt)
+        z = xp.zeros((B, 1, d), dtype=_dt(dt))
 
         def unsort(a):
-            a = xp.concatenate([a, xp.zeros((1, a.shape[1]), dtype=dt)])
+            a = xp.concatenate([a, xp.zeros((1, a.shape[1]), dtype=_dt(dt))])
             return a[inv].reshape(B, T, a.shape[1])
 
         for it in range(steps + 1):
@@ -326,6 +361,7 @@ class EGM:
             gH = (xp.concatenate([z, unsort(q)], 1)
                   - (1 - R * R) * (xp.concatenate([unsort(back), z], 1) + sel[:, :, None] * bk_end[:, None, :]))
             H = xp.concatenate([H[:, :1], H[:, 1:] - eta * gH[:, 1:]], 1)  # primal step, h_0 clamped
+            _eval(H, lam)
 
         out = {k: [xp.zeros_like(v[i]) for i in range(v.shape[0])] for k, v in p.items()}
         for k, a, b in seg["segs"]:
@@ -340,7 +376,7 @@ class EGM:
             out["Uy"] = [Uy[i] for i in range(N_REPRS)]
         en = np.array(e)
         for i in np.unique(en):
-            w = xp.array((en == i).astype(dt))[:, None]
+            w = _arr((en == i).astype(dt))[:, None]
             out["Vt"][i] = ((d_t * w).T @ rn) / B
             out["ct"][i] = (d_t * w).sum(0) / B
             out["Va"][i] = ((d_a * w).T @ rn) / B
@@ -360,18 +396,18 @@ class EGM:
         H, f, e, sel = st["H"], st["f"], st["e"], st["sel"]
         B, T1, d = H.shape
         T = T1 - 1
-        m = xp.array(batch["mask"].astype(dt))
+        m = _arr(batch["mask"].astype(dt))
         R = xp.tanh(H)
         ey = -(_softmax(st["Y"]) - _onehot(batch["pads"], N_PAD, dt)) * m[:, :, None]
         et = -(_softmax(st["tail"]) - _onehot(batch["tail"], N_PAD, dt))
         ea = -(_softmax(st["align"]) - _onehot(batch["align"], N_ALIGN, dt))
         end = (et[:, None, :] @ p["Vt"][e])[:, 0] + (ea[:, None, :] @ p["Va"][e])[:, 0]
         eh = [None] * T1
-        nxt = xp.zeros((B, d), dtype=dt)
+        nxt = xp.zeros((B, d), dtype=_dt(dt))
         for j in range(T, 0, -1):
             down = sel[:, j:j + 1] * end
             if j < T:
-                fj = xp.array(f[:, j])
+                fj = _arr(f[:, j])
                 down = down + m[:, j:j + 1] * ((nxt[:, None, :] @ p["W"][fj])[:, 0]
                                                + (ey[:, j][:, None, :] @ p["V"][fj])[:, 0])
             nxt = eh[j] = (1 - R[:, j] ** 2) * down
@@ -394,7 +430,7 @@ class EGM:
             w = en == i
             g["Vt"][i], g["ct"][i] = -(et_[w].T @ rn[w]) / B, -et_[w].sum(0) / B
             g["Va"][i], g["ca"][i] = -(ea_[w].T @ rn[w]) / B, -ea_[w].sum(0) / B
-        return {k: xp.array(v) for k, v in g.items()}
+        return {k: _arr(v) for k, v in g.items()}
 
     def train_step(self, batch, lr=2e-3, rule="ep", wcap=None, **ep):
         """Adam on the EP estimate.  Moments are kept per factor and only
@@ -410,8 +446,8 @@ class EGM:
             touched = np.abs(np.array(gk)).reshape(n, -1).sum(1) > 0
             self._steps[k] = self._steps[k] + touched
             shape = (n,) + (1,) * (gk.ndim - 1)
-            on = xp.array(touched.astype(self.dtype)).reshape(shape)
-            t = xp.array(np.maximum(self._steps[k], 1).astype(self.dtype)).reshape(shape)
+            on = _arr(touched.astype(self.dtype)).reshape(shape)
+            t = _arr(np.maximum(self._steps[k], 1).astype(self.dtype)).reshape(shape)
             m, v = self._adam[k]
             m = on * (b1 * m + (1 - b1) * gk) + (1 - on) * m
             v = on * (b2 * v + (1 - b2) * gk * gk) + (1 - on) * v
@@ -422,4 +458,4 @@ class EGM:
             # per-factor spectral cap: keeps the settling problem well conditioned
             W = np.array(self.p["W"])
             sn = np.linalg.norm(W, 2, axis=(1, 2))
-            self.p["W"] = xp.array((W * np.minimum(1.0, wcap / sn)[:, None, None]).astype(self.dtype))
+            self.p["W"] = _arr((W * np.minimum(1.0, wcap / sn)[:, None, None]).astype(self.dtype))
