@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Run the Fnords small-model suite gate on models that already exist (no re-compression).
+
+    python macq/e2_gate_models.py --teacher HF_ID_OR_DIR --cand NAME=MODEL_DIR[,ADAPTER_DIR] ... --out DIR
+
+Same checks as a `validate_gate` stage with
+  suite: {evals: smoke, max_tokens: 4096, code_nll: true, max_code_nll_ratio: 1.10, max_regression: 0.05}
+against the teacher as baseline: pass rate may not fall, build_rate may drop by at most 0.05,
+code_nll at most 1.10x the teacher's. Writes DIR/<name>.eval_report.json and DIR/gate.json.
+"""
+import argparse, gc, json, sys
+from pathlib import Path
+
+import mlx.core as mx
+from huggingface_hub import snapshot_download
+
+from mlx_recover import ops
+from mlx_recover.recipe import ValidateGate
+from mlx_recover.stages import validate_gate as vg
+
+SUITE = {"evals": "smoke", "max_tokens": 4096, "code_nll": True, "max_code_nll_ratio": 1.10,
+         "min_delta": 0.0, "max_regression": 0.05}
+
+
+def measure(gate, name, model, adapter, out):
+    m, tok, _ = ops.load_model(model, adapter_path=adapter)
+    metrics = vg.code_nll(gate.suite, m, tok)
+    del m
+    gc.collect(); mx.clear_cache()
+    metrics |= vg.run_suite(gate.suite, model, adapter, out / f"{name}.eval_report.json", seed=123)
+    print(name, json.dumps(metrics), file=sys.stderr, flush=True)
+    return metrics
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--teacher", required=True)
+    ap.add_argument("--cand", action="append", default=[])
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    teacher = a.teacher if Path(a.teacher).is_dir() else snapshot_download(a.teacher)
+    base_gate = ValidateGate(stage="validate_gate", suite=dict(SUITE, max_code_nll_ratio=None, min_score=0.0))
+    gate = ValidateGate(stage="validate_gate", suite=SUITE)
+    res = {"suite": SUITE, "teacher": {"model": a.teacher, "metrics": measure(base_gate, "teacher", teacher, None, out)}}
+    base = res["teacher"]["metrics"]
+    for c in a.cand:
+        name, paths = c.split("=", 1)
+        model, _, adapter = paths.partition(",")
+        if not Path(model).is_dir():
+            res[name] = {"error": f"{model} not found"}
+            continue
+        mets = measure(gate, name, model, adapter or None, out)
+        fails = vg.check_suite(gate, mets, base)
+        res[name] = {"model": model, "adapter": adapter or None, "metrics": mets, "passed": not fails, "failures": fails}
+        (out / "gate.json").write_text(json.dumps(res, indent=1))
+    (out / "gate.json").write_text(json.dumps(res, indent=1))
+    for k, v in res.items():
+        if isinstance(v, dict) and "passed" in v:
+            print(f"{k}: {'PASS' if v['passed'] else 'FAIL'} {v['failures']}")
+
+
+if __name__ == "__main__":
+    main()
