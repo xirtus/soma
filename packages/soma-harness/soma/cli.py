@@ -14,6 +14,8 @@
   soma learn --init --base-path DIR [-C dir]
   soma learn --serve [--port 8093] [-C dir]   local job service for a chat window (POST /v1/learn)
   soma tune init --base-path DIR | run DATA.jsonl [--set k=v ...] | estimate DATA.jsonl | serve | list | show JOB | craft JOB --step N
+  soma tune reward (TASKS.jsonl --reward-cmd "CMD {rollouts} {rewards}" | --gen FAMILY:N ...) [--set k=v ...]
+                                  learn from rewards: the model tries, a verifier scores, the better tries are reinforced
                                   local fine-tuning jobs: checkpoints, validation loss, early stopping, a craft at the end
 """
 from __future__ import annotations
@@ -89,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=8093)
 
     p = common(sub.add_parser("tune", help="fine-tune on a chat dataset; the best checkpoint becomes a craft"))
-    p.add_argument("action", choices=["init", "run", "estimate", "serve", "list", "show", "craft"])
+    p.add_argument("action", choices=["init", "run", "estimate", "reward", "serve", "list", "show", "craft"])
     p.add_argument("target", nargs="?", help="a .jsonl dataset (run, estimate) or a job id (show, craft)")
     p.add_argument("--base-path", help="init: directory of the base weights")
     p.add_argument("--python", help="init: the Python that has mlx-lm, if it is not this one")
@@ -98,6 +100,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--domain", action="append", default=[], help="run: router domain of the craft (repeatable)")
     p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", dest="settings",
                    help="a training setting, e.g. --set n_epochs=5 --set early_stopping_patience=3; unset ones are auto")
+    p.add_argument("--reward-cmd", help="reward: command that scores answers; {rollouts} and {rewards} are file paths")
+    p.add_argument("--gen", action="append", default=[], metavar="FAMILY:N",
+                   help="reward: N fresh eval-suite tasks of a generator family, scored by the compiler and hidden tests (needs sleep.toml)")
+    p.add_argument("--val-tasks", help="reward: JSONL of tasks used only to score checkpoints (default: a tenth is held out)")
+    p.add_argument("--label", default="", help="reward --gen: makes different tasks (default: today's date)")
     p.add_argument("--step", type=int, help="craft: package the checkpoint of this step instead of the best one")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8092)
@@ -209,7 +216,7 @@ def _tune(b: Bundle, a) -> int:
     """Local fine-tuning jobs (soma.tune). `run` is the whole thing in one command; `serve` is the HTTP API."""
     from pathlib import Path
 
-    from .tune import SETTINGS, Tune, TuneError, write_default_config
+    from .tune import REWARD_SETTINGS, SETTINGS, Tune, TuneError, write_default_config
 
     if a.action == "init":
         if not a.base_path:
@@ -239,17 +246,20 @@ def _tune(b: Bundle, a) -> int:
             loss = "-" if c["val_loss"] is None else f"{c['val_loss']:.4f}"
             print(f"  step {c['step']:>6}  val {loss}{'  <- best' if c.get('best') else ''}")
         return 0
-    if not a.target:
-        raise TuneError(f"{a.action} needs a .jsonl dataset")
+    known = REWARD_SETTINGS if a.action == "reward" else SETTINGS
     hp = {}
     for kv in a.settings:
         k, sep, v = kv.partition("=")
-        if not sep or k not in SETTINGS:
-            raise TuneError(f"--set {kv}: use KEY=VALUE with a key from {', '.join(SETTINGS)}")
+        if not sep or k not in known:
+            raise TuneError(f"--set {kv}: use KEY=VALUE with a key from {', '.join(known)}")
         try:
             hp[k] = json.loads(v)
         except json.JSONDecodeError:
             hp[k] = v
+    if a.action == "reward":
+        return _tune_reward(b, tune, a, hp)
+    if not a.target:
+        raise TuneError(f"{a.action} needs a .jsonl dataset")
     train = tune.add_file(Path(a.target))
     valid = tune.add_file(Path(a.valid))["id"] if a.valid else None
     if a.action == "estimate":
@@ -260,6 +270,50 @@ def _tune(b: Bundle, a) -> int:
         return 0
     job = tune.create_job(train["id"], validation_file=valid, hyperparameters=hp, suffix=a.name, domains=a.domain)
     print(f"{job['id']}: {job['train_rows']} training rows, {job['valid_rows']} validation rows, {job['settings']['steps']} steps", flush=True)
+    job = tune.run_job(job["id"])
+    for e in tune.events(job["id"]):
+        print(f"  {e['message']}")
+    if job["status"] != "succeeded":
+        return 3
+    print(f"craft: {job['craft']}")
+    return 0
+
+
+def _tune_reward(b: Bundle, tune, a, hp: dict) -> int:
+    """A reward job from a task file and any reward command, or from fresh eval-suite tasks and their verifier."""
+    import shlex
+    from pathlib import Path
+
+    from .tune import TuneError
+    from .util import now
+
+    if bool(a.gen) == bool(a.target):
+        raise TuneError("reward needs either TASKS.jsonl with --reward-cmd, or --gen FAMILY:N")
+    if a.gen:
+        from .sleep import Sleep
+        sl = Sleep(b)
+        hold = sl.holdout()
+        out = tune.root / "tasks" / f"{a.label or now()[:10]}-{now()[11:].replace(':', '')}"
+        out.mkdir(parents=True)
+        made = []
+        for spec in a.gen:
+            fam, _, n = spec.partition(":")
+            if fam not in sl.ev.families.FAMILIES:
+                raise TuneError(f"no generator family {fam!r}")
+            # Never a gate task, a public eval task, or a task an earlier night trained on.
+            made += sl.fresh_tasks(out, fam, int(n or 1), namespace=f"reward:{a.label or now()[:10]}", hold=hold,
+                                   skip_ids={r.get("task") for r in sl.pool()})
+        tasks = [{"id": t.id, "messages": sl.ev.prompt.build_messages(t)} for t in made]
+        cmd = [sys.executable, "-m", "soma.reward", "--evals-dir", str(sl.ev.dir), "--tasks-dir", str(out),
+               "--sandbox", str(sl.cfg.practice["sandbox"]), "{rollouts}", "{rewards}"]
+        val = None
+    else:
+        if not a.reward_cmd:
+            raise TuneError("reward with a task file needs --reward-cmd")
+        tasks, cmd = Path(a.target).read_text("utf-8"), shlex.split(a.reward_cmd)
+        val = Path(a.val_tasks).read_text("utf-8") if a.val_tasks else None
+    job = tune.create_reward_job(tasks, cmd, val_tasks=val, hyperparameters=hp, suffix=a.name, domains=a.domain)
+    print(f"{job['id']}: {job['train_rows']} tasks, {job['valid_rows']} held out, {job['settings']['steps']} steps", flush=True)
     job = tune.run_job(job["id"])
     for e in tune.events(job["id"]):
         print(f"  {e['message']}")
