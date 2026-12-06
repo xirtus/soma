@@ -1,0 +1,58 @@
+schema = "soma.craft/0.2"
+name = "nightly"
+version = "0.1.0"
+kind = "lora"
+description = "Nightly craft from 48 verified rows and 0 replayed"
+license = "Apache-2.0"
+created_at = "2026-12-06T16:35:04Z"
+
+[base]
+model_id = "mlx-community/Llama-3.2-3B-Instruct-4bit"
+hash = "blake3:e937f64893fce5afe40fceeb222d882f983c47105c13db29db93ece5d5df0244"
+quantization = "mlx-4bit"
+
+[adapter]
+format = "mlx-lora"
+rank = 8
+alpha = 160.0
+target_modules = [
+    "self_attn.q_proj",
+    "self_attn.k_proj",
+    "self_attn.v_proj",
+    "self_attn.o_proj",
+    "mlp.gate_proj",
+    "mlp.up_proj",
+    "mlp.down_proj",
+]
+layers = "last 8"
+fused = false
+
+[[files]]
+path = "adapters/adapter_config.json"
+size = 1519
+hash = "blake3:9abbb095f9bf85b1c4d44fcdf40c50a44c4559248be4d92293dbf900336a7174"
+role = "config"
+
+[[files]]
+path = "adapters/adapters.safetensors"
+size = 13905624
+hash = "blake3:cc182f88ba94dc56c7558d0a32befc1e70eaf9539cea2086edc8b79127b5a4be"
+role = "weights"
+
+[router]
+domains = [
+    "rust",
+]
+exclusive_group = "nightly"
+
+[provenance]
+method = "soma-sleep-sft"
+tool = "soma-harness 0.1.0"
+data = "this bundle's verified experience and generated practice tasks (not included)"
+
+[ext.soma_sleep]
+train_rows = 44
+iters = 132
+
+[ext.soma_sleep.sources]
+reference = 48

@@ -1,0 +1,40 @@
+   Compiling zebra-cli v0.1.0 (/Users/xmacbookm5/Projects/soma/fnords-runs/hub-real/zebra/crates/zebra-cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 24.10s
+   Compiling soma-hub v0.1.0 (/Users/xmacbookm5/Projects/soma/fnords-runs/hub-real/soma/crates/soma-hub)
+    Finished `release` profile [optimized] target(s) in 15.56s
+FAIL frame-5941aebe test_failed
+FAIL frame-9622d578 compile_error
+FAIL frame-d4b7b0c2 test_failed
+0/20 passed; outcomes are in the experience log
+  practice 39/48 struct-layout-5a1fe155: reference
+  practice 40/48 struct-layout-ccb7b53b: reference
+  practice 41/48 struct-layout-198e7b31: reference
+  practice 42/48 struct-layout-39448c22: reference
+  practice 43/48 struct-layout-12f910e5: reference
+  practice 44/48 struct-layout-86d2ecd8: reference
+  practice 45/48 struct-layout-918112a4: reference
+  practice 46/48 struct-layout-4ab73c58: reference
+  practice 47/48 struct-layout-3f9dd7a5: reference
+  practice 48/48 struct-layout-20f7a46d: reference
+dataset: 48 new rows {'reference': 48}, 0 replayed
+trained 132 iterations in 159.7 s
+gate pass_rate: base 0.000, candidate 0.208
+sleep: promoted (pass_rate 0.000 -> 0.208, now at epoch 1)
+report: /Users/xmacbookm5/Projects/soma/fnords-runs/hub-real/demo.soma/sleep/nights/20261206T162548Z/report.json
+== zebra import
+[zebra] llama, 28 layers; matrices: 197 x 4-bit/64
+[zebra] imported 255 tensors, 1724 MiB of weights, into /Users/xmacbookm5/Projects/soma/fnords-runs/hub-real/llama32-3b-mlx4.gguf
+== base mlx-community/Llama-3.2-3B-Instruct-4bit blake3:e937f64893fce5afe40fceeb222d882f983c47105c13db29db93ece5d5df0244
+blake3:f0e5b0dc25f22534958332d6542868b6998c766283f4b09d74e647f8edd2df9c  signed by ed25519:572290ad3543111cbbccb7da5a232bd95221a5b8c74a1c4570e7ce119b7f5b2b
+schema = "soma.craft/0.2"
+struct-layout-fc165241       re           2202 chars  Parse a binary record from its C struct and a hexdump
+
+24 tasks, suite hash blake3:ad8fb84ef0b682f43b19b6ca971c9b825c49d717f7a625f02595428fb8f0cc92
+== nested sandbox on this OS: works; hub sandbox = auto
+== submit --verify (base, then base + craft)
+submitted blake3:f0e5b0dc25f22534958332d6542868b6998c766283f4b09d74e647f8edd2df9c
+REJECTED blake3:f0e5b0dc25f22534958332d6542868b6998c766283f4b09d74e647f8edd2df9c (sandbox sandbox-exec)
+  soma-coding-hidden       fail  receipt blake3:0a586e422f5dfdcd3f310c3a26e406f24dc7e879f651e7492474c69a2e92e50b
+      pass_rate: 0.0000 vs baseline 0.0000, needs +0.05
+exit code 1, 244 s
+== verify=1 pull=skipped node=skipped
