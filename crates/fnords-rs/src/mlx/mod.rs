@@ -35,3 +35,11 @@ pub fn calibration(ctx: &Context, model: &std::path::Path) -> Result<data::Split
     let tok = data::load_tokenizer(model)?;
     data::load_calibration(&ctx.recipe.data, &tok, ctx.recipe.seed)
 }
+
+/// Rows of `data.heldout` (text the calibration never sees), or none when it is not set.
+pub fn heldout(ctx: &Context, model: &std::path::Path) -> Result<Vec<data::Row>> {
+    if ctx.recipe.data.heldout.is_none() {
+        return Ok(vec![]);
+    }
+    data::load_heldout(&ctx.recipe.data, &data::load_tokenizer(model)?)
+}

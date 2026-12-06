@@ -124,6 +124,28 @@ impl Default for RunOptions<'_> {
 }
 
 /// Run the recipe. Finished stages whose digest is unchanged are skipped.
+/// Build `data.path` from `data.calib` when it does not exist yet; record what was used.
+pub fn ensure_calibration(recipe: &Recipe, state: &mut Value, log: &dyn Fn(&str)) -> Result<()> {
+    let d = &recipe.data;
+    let Some(path) = &d.path else { return Ok(()) };
+    let f = std::path::Path::new(path);
+    if let Some(c) = &d.calib {
+        if !f.exists() {
+            log(&format!("[calib] building {path} ({})", c.kind));
+            state["calib"] = crate::calib::build_from_config(c, f)?;
+        }
+    }
+    if f.exists() {
+        use sha2::Digest;
+        let sha = format!("{:x}", sha2::Sha256::digest(std::fs::read(f)?));
+        if !state["calib"].is_object() {
+            state["calib"] = json!({});
+        }
+        state["calib"]["sha256"] = json!(sha);
+    }
+    Ok(())
+}
+
 pub fn run(recipe: &Recipe, registry: &Registry, opts: RunOptions) -> Result<Context> {
     let workdir = workdir_of(recipe, opts.workdir);
     let plans = plan(recipe)?;
@@ -132,7 +154,8 @@ pub fn run(recipe: &Recipe, registry: &Registry, opts: RunOptions) -> Result<Con
             bail!("--until {u:?} is not a stage id");
         }
     }
-    let state = load_state(&workdir)?;
+    let mut state = load_state(&workdir)?;
+    ensure_calibration(recipe, &mut state, &*opts.log)?;
     let mut ctx = Context { recipe: recipe.clone(), workdir, plans: plans.clone(), state, log: opts.log };
     ctx.state["recipe"] = json!(recipe.name);
     ctx.state["recipe_digest"] = json!(recipe.digest());
