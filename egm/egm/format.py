@@ -1,6 +1,7 @@
 """`.egm.safetensors`: one file that both trains and runs an EGM.
 
-Proposal for Soma contract v0.3 (docs/soma-weights-v0.3-proposal.md). The file is a
+Soma contract v0.3 draft (CONTRACT.md; design in docs/soma-weights-v0.3-proposal.md). The graph
+document validates as `soma.egm/0.3` with `soma-contract --draft`. The file is a
 plain safetensors file, so torch, MLX, numpy and the `safetensors` library open its
 tensors as they are. The EGM part is one JSON document in the safetensors
 `__metadata__` table under the key `egm`:
@@ -29,7 +30,9 @@ import struct
 
 import numpy as np
 
-SCHEMA = "soma.egm/0.3-draft"
+SCHEMA = "soma.egm/0.3"  # a draft version of the Soma contract (CONTRACT.md, "v0.3 draft")
+# Files written before the graph had a contract schema carry this string; they are read, not written.
+OLD_SCHEMAS = ("soma.egm/0.3-draft",)
 _DTYPES = {"F64": np.float64, "F32": np.float32, "F16": np.float16, "I64": np.int64, "I32": np.int32, "U8": np.uint8}
 _NAMES = {np.dtype(v).str: k for k, v in _DTYPES.items()}
 
@@ -146,7 +149,7 @@ def save_struct_egm(egm, path, train=None, receipt=None):
 
 def check_struct_graph(graph, tensors):
     """The graph document and the tensors must describe the same model."""
-    if graph.get("schema") != SCHEMA or graph.get("task") != "struct_layout":
+    if graph.get("schema") not in (SCHEMA, *OLD_SCHEMAS) or graph.get("task") != "struct_layout":
         raise ValueError("not a struct_layout EGM file")
     dims = {n["type"]: int(n["dim"]) for n in graph["nodes"]}
     for f in graph["factors"]:

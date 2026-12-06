@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Writes soma_contract/schemas/*.schema.json (v0.1, frozen) and soma_contract/schemas/v0.2/*.schema.json
-(v0.2, draft until CONTRACT.md says frozen). The JSON files are the contract; this script only keeps their shared
+(v0.2, frozen) and soma_contract/schemas/v0.3/*.schema.json (v0.3, a draft). The JSON files are the contract; this script only keeps their shared
 pieces (hash, timestamp, base, signature) identical. Rerunning it must leave the v0.1 files byte-for-byte unchanged.
 Run from anywhere."""
 import json
@@ -538,5 +538,160 @@ att["properties"]["hub"] = {
 }
 rc["allOf"] = [{"if": {"properties": {"attestation": {"properties": {"level": {"const": "hub"}}}}}, "then": {"required": ["signature"]}}]
 put("receipt", "receipt.json (soma.receipt/0.2): a gate decision comparing a candidate with its baseline", rc)
+
+# ================================================================ v0.3 (draft)
+# Weights inside .soma (docs/soma-weights-v0.3-proposal.md, CONTRACT.md "v0.3 draft"). Every schema that
+# exists in v0.2 is that schema plus the changes below; soma.egm and soma.weights are new documents.
+V2 = {k: json.loads((OUT / "v0.2" / f"{k}.schema.json").read_text()) for k in ("manifest", "epoch", "craft", "eval_report", "receipt", "base")}
+IDENT = {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"}
+TENSOR = {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}$"}
+
+
+def v3(kind):
+    d = copy.deepcopy(V2[kind])
+    d.pop("$schema"), d.pop("$id"), d.pop("title")
+    d["properties"]["schema"] = {"const": f"soma.{kind}/0.3"}
+    return d
+
+
+def put3(kind, title, d):
+    doc(kind, title, d, version="0.3")
+
+
+put3("manifest", "manifest.toml (soma.manifest/0.3)", v3("manifest"))
+put3("eval_report", "eval report (soma.eval_report/0.3): one suite run (or one shard) against one model endpoint", v3("eval_report"))
+put3("receipt", "receipt.json (soma.receipt/0.3): a gate decision comparing a candidate with its baseline", v3("receipt"))
+
+# epoch: the spine may be packed inside the bundle.
+e3 = v3("epoch")
+e3["properties"]["spine"]["properties"]["path"] = {
+    "type": "string",
+    "description": "Folder of the spine's weights inside the bundle, relative to its root (e.g. weights/qwen3-0.6b-fnords). Absent: the spine "
+                   "lives outside the bundle and is found by hash, as in 0.2. Rule spine-path: relative, no '..' or empty parts."}
+put3("epoch", "epochs/epoch_NNNN.toml (soma.epoch/0.3)", e3)
+
+# craft: organs may be .egm.safetensors; the predictor kind is reserved for a world model.
+c3 = v3("craft")
+c3["properties"]["kind"] = {"enum": ["lora", "organ", "predictor", "egm_solver", "ssm_memory", "other"],
+                            "description": "Loaders must support 'lora'. 'organ' is an energy model that runs beside the LLM and settles its answers. "
+                                           "'predictor' is reserved for a world model (it names a [runtime]; its own table is not specified yet)."}
+c3["allOf"].append({"if": {"properties": {"kind": {"const": "predictor"}}}, "then": {"required": ["runtime"]}})
+o3 = c3["properties"]["organ"]
+o3["description"] = ("Required when kind = 'organ'. Rules organ-weights (weights is listed in files with role weights and its name ends in "
+                     ".gguf for format gguf, .egm.safetensors for format egm-safetensors) and organ-kind (only organ crafts have this table).")
+o3["properties"]["format"] = {"enum": ["gguf", "egm-safetensors"],
+                              "description": "egm-safetensors: a safetensors file of full-precision tensors whose __metadata__.egm is a soma.egm document. "
+                                             "It is the file a trainer reads and writes, so the organ needs no export step. gguf: as in 0.2."}
+o3["properties"]["architecture"]["description"] = "general.architecture inside a GGUF organ; 'egm' for both formats"
+put3("craft", "<name>.craft/craft.toml (soma.craft/0.3)", c3)
+
+# base.toml: where the full-precision release named by family can be fetched.
+b3 = v3("base")
+b3["properties"]["masters"] = {
+    "type": "array",
+    "minItems": 1,
+    "description": "Where the full-precision weights named by family can be fetched. Hints only: what is fetched must tree-hash to family.",
+    "items": {"type": "object", "required": ["uri"], "additionalProperties": False,
+              "properties": {"uri": {"type": "string"}, "revision": {"type": "string"}}},
+}
+put3("base", "base.toml (soma.base/0.3): a base model's lineage, next to its weights and outside their tree hash", b3)
+
+# soma.egm: the graph document inside an .egm.safetensors file (its __metadata__.egm string).
+put3("egm", "soma.egm/0.3: the graph of an Equilibrium Graph Machine, stored in the metadata of its .egm.safetensors file", {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["schema", "task", "topology", "nodes", "factors", "settle", "verifier", "precision"],
+    "properties": {
+        "schema": {"const": "soma.egm/0.3"},
+        "task": {**NAME, "description": "What the graph models; a runtime uses it to pick its implementation, e.g. 'struct_layout'"},
+        "topology": {"type": "string", "description": "How instances are wired: 'chain', 'tree', 'grid', 'general'"},
+        "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Node types. Rule egm-ports: type names are unique.",
+            "items": {"type": "object", "required": ["type", "space", "dim"], "additionalProperties": False,
+                      "properties": {
+                          "type": IDENT,
+                          "space": {"enum": ["real", "categorical"]},
+                          "dim": {"type": "integer", "minimum": 1, "description": "Vector size (real) or number of classes (categorical)"},
+                          "activation": {"type": "string"},
+                          "unit": {"type": "string"},
+                      }},
+        },
+        "factors": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Factor types. A tensor's first axis runs over the 'count' instances of its factor type, so every place the type "
+                           "appears in a graph shares the same weights. Rule egm-ports: factor types are unique, every port's node is a declared "
+                           "node type, the first port (the source) reads no tensor and every later port names a weight, and no tensor is named twice.",
+            "items": {"type": "object", "required": ["type", "count", "energy", "ports"], "additionalProperties": False,
+                      "properties": {
+                          "type": IDENT,
+                          "index": {"type": "array", "items": {"type": "string"}, "description": "The vocabularies whose product numbers the instances"},
+                          "count": {"type": "integer", "minimum": 1},
+                          "energy": {**NAME, "description": "The energy function, by a name the runtime implements, e.g. 'pc_affine': "
+                                                             "1/2 |x_port - W act(x_source) - b|^2 summed over the ports after the first"},
+                          "ports": {"type": "array", "minItems": 2,
+                                    "items": {"type": "object", "required": ["name", "node"], "additionalProperties": False,
+                                              "properties": {"name": IDENT, "node": IDENT, "weight": TENSOR, "bias": TENSOR}}},
+                      }},
+        },
+        "settle": {"type": "object", "description": "How a runtime reaches the energy minimum and searches free variables, by method names it implements. "
+                                                     "Data, never code; readers ignore keys they do not know."},
+        "verifier": {"type": "object", "required": ["id"], "additionalProperties": False,
+                     "description": "The hard rule checker the runtime owns. A file never ships one.",
+                     "properties": {"id": {"type": "string"}}},
+        "vocab": {"type": "object", "description": "The names behind categorical values and factor indexes"},
+        "precision": {
+            "type": "object",
+            "required": ["role", "dtype"],
+            "additionalProperties": False,
+            "description": "master: the full-precision tensors training reads and writes. runtime: a smaller copy derived from a master, which it names.",
+            "allOf": [{"if": {"properties": {"role": {"const": "runtime"}}}, "then": {"required": ["master"]}}],
+            "properties": {"role": {"enum": ["master", "runtime"]}, "dtype": {"type": "string"},
+                           "master": {**H, "description": "File hash of the master this copy was derived from"}},
+        },
+        "train": {"type": "object", "description": "How the weights were learned, enough to continue: free-form, with 'history' as a list of training runs"},
+        "receipt": {**METRICS, "description": "What the writer measured. A claim, like a self receipt."},
+        "ext": EXT,
+    },
+})
+
+# soma.weights: weights.toml, a per-tensor index beside a base's shards.
+put3("weights", "weights.toml (soma.weights/0.3): a per-tensor index of a base model's shards, outside their tree hash", {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["schema", "base", "tensors"],
+    "properties": {
+        "schema": {"const": "soma.weights/0.3"},
+        "base": {**H, "description": "Tree hash of the weights this index describes ([base].hash)"},
+        "family": FAMILY,
+        "calibration": {"type": "object", "additionalProperties": False,
+                        "description": "The data the quantizer measured sensitivity on",
+                        "properties": {"data_hash": H, "tokens": {"type": "integer", "minimum": 1}, "note": {"type": "string"}}},
+        "tensors": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Rule weights-unique: no tensor name twice. Rule weights-ranges: byte ranges inside one shard do not overlap.",
+            "items": {"type": "object", "required": ["name", "shard", "offset", "size", "hash", "scheme"], "additionalProperties": False,
+                      "properties": {
+                          "name": TENSOR,
+                          "shard": {"type": "string", "description": "File name of the safetensors shard, relative to the weights folder"},
+                          "offset": {"type": "integer", "minimum": 0, "description": "Byte offset of the tensor's data in the shard file"},
+                          "size": {"type": "integer", "minimum": 1, "description": "Bytes"},
+                          "hash": {**H, "description": "BLAKE3 of those bytes, so a reader can verify each tensor as it arrives"},
+                          "scheme": {"type": "string", "description": "How the values are stored: 'f32', 'bf16', 'f16', 'fp8', 'affine' (MLX packed "
+                                                                       "integers with scales and biases), 'gguf:<type>', ..."},
+                          "bits": {"type": "integer", "minimum": 1, "maximum": 64},
+                          "group": {"type": "integer", "minimum": 1, "description": "Affine group size"},
+                          "part_of": {**TENSOR, "description": "For a companion tensor (scales, biases): the weight it belongs to"},
+                          "master": {**H, "description": "Hash of the same tensor's bytes in the full-precision release named by family"},
+                          "sensitivity": {"type": "number", "description": "What the quantizer measured for this tensor; higher means more damage when coarsened"},
+                          "kl": {"type": "number", "minimum": 0, "description": "Output KL divergence against the master attributed to this tensor, if measured"},
+                      }},
+        },
+        "ext": EXT,
+    },
+})
 
 print("wrote", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*.json")))
