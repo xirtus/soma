@@ -55,6 +55,12 @@ pub fn sensitivity(w: &Weights, grads: &Weights, n: usize, cfg: &PlanCfg) -> Res
             continue;
         }
         let g = grads.get(&format!("{p}.weight")).with_context(|| format!("no gradient for {p}"))?;
+        #[cfg(feature = "mlx")]
+        if super::mlxk::enabled() {
+            let s = super::mlxk::sensitivity(t, g, n, cfg.low, cfg.high)?;
+            rows.push(Row { path: p, size: t.numel() as u64, sensitivity: s });
+            continue;
+        }
         let mut g = g.to_f32()?;
         g.iter_mut().for_each(|x| *x /= n as f32);
         round_to(&mut g, grads[&format!("{p}.weight")].dtype);
