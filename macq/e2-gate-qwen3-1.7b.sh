@@ -15,7 +15,7 @@
 set -euo pipefail
 ROOT="$PWD"
 RUNS="$HOME/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages"
-[ -d "$RUNS/u4_dwq/model" ] || { echo "no fnords-compare-qwen3-1.7b output at $RUNS; run that job first"; ls "$RUNS" 2>&1; exit 1; }
+[ -f "$RUNS/../state.json" ] || { echo "no fnords-compare-qwen3-1.7b output at $RUNS; run that job first"; ls "$RUNS" 2>&1; exit 1; }
 WORK="${TMPDIR:-/tmp}/macq-e2h"; rm -rf "$WORK"; mkdir -p "$WORK"
 cleanup() { git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true; }
 trap cleanup EXIT
@@ -30,6 +30,6 @@ done
 "$WORK/venv/bin/pip" -q install blake3 jsonschema -e "$S/packages/soma-contract" -e "$S/packages/mlx-recover" mlx "mlx-lm>=0.32"
 export SOMA_EVALS="$S/evals"
 cat "$RUNS/../state.json" > "$MACQ_OUT/compare-state.json" 2>/dev/null || true
-cand=(--cand "u4_dwq_lora=$RUNS/u4_dwq/model,$RUNS/u4_lora/adapter")
-[ -d "$RUNS/p40_dwq/model" ] && [ -f "$RUNS/p40_lora/adapter/adapters.safetensors" ] && cand+=(--cand "p40_dwq_lora=$RUNS/p40_dwq/model,$RUNS/p40_lora/adapter")
-"$WORK/venv/bin/python" "$S/macq/e2_gate_models.py" --teacher Qwen/Qwen3-1.7B "${cand[@]}" --out "$MACQ_OUT" 2>&1 | tee "$MACQ_OUT/run.log"
+# Paths come from state.json: DWQ may pass its input through and LoRA may be discarded.
+"$WORK/venv/bin/python" "$S/macq/e2_gate_models.py" --teacher Qwen/Qwen3-1.7B --workdir "$RUNS/.." \
+  --stage u4_dwq_lora=u4_lora --stage p40_dwq_lora=p40_lora --out "$MACQ_OUT" 2>&1 | tee "$MACQ_OUT/run.log"

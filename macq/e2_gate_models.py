@@ -36,9 +36,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--teacher", required=True)
     ap.add_argument("--cand", action="append", default=[])
+    ap.add_argument("--workdir", help="a fnords workdir whose state.json resolves --stage candidates")
+    ap.add_argument("--stage", action="append", default=[],
+                    help="NAME=LORA_STAGE_ID: the model and adapter that stage's result names (a discarded adapter means model only)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    if a.stage:
+        wd = Path(a.workdir)
+        stages = json.loads((wd / "state.json").read_text())["stages"]
+
+        def local(p):  # state.json paths may be relative to wherever fnords ran
+            if not p:
+                return ""
+            q = Path(p)
+            return str(q) if q.is_absolute() and q.exists() else str(wd / "stages" / q.as_posix().split("/stages/", 1)[-1])
+
+        for spec in a.stage:
+            name, sid = spec.split("=", 1)
+            lora = stages[sid]
+            model = stages[lora["model"]]["result"]["model"]  # DWQ may have passed its input through
+            a.cand.append(f"{name}={local(model)}," + local((lora.get("result") or {}).get("adapter")))
     teacher = a.teacher if Path(a.teacher).is_dir() else snapshot_download(a.teacher)
     base_gate = ValidateGate(stage="validate_gate", suite=dict(SUITE, max_code_nll_ratio=None, min_score=0.0))
     gate = ValidateGate(stage="validate_gate", suite=SUITE)
