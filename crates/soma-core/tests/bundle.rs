@@ -3,7 +3,7 @@
 //! written by the Python package) opens and verifies; every kind of tampering
 //! is caught.
 
-use soma_core::bundle::{open, tree_hash};
+use soma_core::bundle::{base_hash, open, tree_hash};
 use soma_core::host::Dir;
 use std::path::{Path, PathBuf};
 
@@ -120,4 +120,28 @@ fn tree_hash_matches_python() {
     // soma-contract hash packages/soma-contract/examples/demo.soma/crafts/rust-nostd.craft/adapters
     let got = tree_hash(&Dir::new(demo()), "crafts/rust-nostd.craft/adapters").unwrap();
     assert_eq!(got, "blake3:f446bcbda16f6d5dcc45e5b4c72c27a27062e63758d618f26b77794e811a9858");
+}
+
+#[test]
+fn base_hash_leaves_out_the_documents_that_describe_the_folder() {
+    // Contract A2: base.toml states the folder's hash, so it is not part of it (weights.toml: 0.3 draft).
+    // A folder without them hashes as before. Same cases as the Python test of the same name.
+    let root = std::env::temp_dir().join(format!("soma-core-base-hash-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("base/sub")).unwrap();
+    std::fs::write(root.join("base/model.safetensors"), b"weights").unwrap();
+    std::fs::write(root.join("base/config.json"), "{}").unwrap();
+    std::fs::write(root.join("base/sub/base.toml"), "not at the top level: hashed like any file").unwrap();
+    let fs = Dir::new(&root);
+    let plain = tree_hash(&fs, "base").unwrap();
+    // The value Python computes for the same three files.
+    assert_eq!(plain, "blake3:d58952ec8c0bbaba1d83de72761d3facd216af6c4f2e3706c30562b03b590172");
+    assert_eq!(base_hash(&fs, "base").unwrap(), plain);
+    std::fs::write(root.join("base/base.toml"), "schema = \"soma.base/0.2\"").unwrap();
+    std::fs::write(root.join("base/weights.toml"), "schema = \"soma.weights/0.3\"").unwrap();
+    assert_eq!(base_hash(&fs, "base").unwrap(), plain);
+    assert_ne!(tree_hash(&fs, "base").unwrap(), plain);
+    std::fs::write(root.join("base/config.json"), "{ }").unwrap();
+    assert_ne!(base_hash(&fs, "base").unwrap(), plain);
+    let _ = std::fs::remove_dir_all(&root);
 }

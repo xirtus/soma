@@ -125,11 +125,29 @@ def list_files(root: str | Path, exclude: Iterable[str] = ()) -> list[dict]:
 
 
 def tree_hash(root: str | Path) -> str:
-    """Hash of a directory (used for base models): canonical JSON of its sorted file entries."""
+    """Hash of a directory (handbooks, any folder): canonical JSON of its sorted file entries.
+    For a base model folder use base_hash, which leaves out base.toml and weights.toml."""
     root = Path(root)
     if root.is_file():
         return hash_file(root)
     entries = list_files(root)
+    if not entries:
+        raise ContractError(f"no files under {root}")
+    return hash_bytes(canonical_json(entries))
+
+
+# Documents that sit beside a base model's weights and describe them (A2, and weights.toml in the 0.3 draft).
+# base.toml states the folder's hash, so it cannot be part of that hash.
+BASE_SIDE_DOCUMENTS = ("base.toml", "weights.toml")
+
+
+def base_hash(root: str | Path) -> str:
+    """`[base].hash` of a base model folder: its tree hash without the side documents at its top level
+    (base.toml, weights.toml). Equal to tree_hash for a folder that has neither."""
+    root = Path(root)
+    if root.is_file():
+        return hash_file(root)
+    entries = list_files(root, exclude=BASE_SIDE_DOCUMENTS)
     if not entries:
         raise ContractError(f"no files under {root}")
     return hash_bytes(canonical_json(entries))

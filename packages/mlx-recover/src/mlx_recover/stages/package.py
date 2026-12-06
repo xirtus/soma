@@ -99,7 +99,7 @@ def run(ctx, plan) -> dict:
     )
     base = {
         "model_id": cfg.base_id or f"local/{recipe.name}-{plan.model}",
-        "hash": sc.tree_hash(model_dir),
+        "hash": sc.base_hash(model_dir),
         "quantization": f"mlx-mixed-{bpw:.2f}bpw" if bpw else "mlx",
     }
     base_report = {**base, "path": str(model_dir), "upstream": recipe.base, "has_craft": bool(adapter_path)}
