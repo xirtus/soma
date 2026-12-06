@@ -198,3 +198,63 @@ def test_lone_big_job_keeps_waiting(env):
     assert state(env, big)["status"] == "waiting"
     w.terminate()
     w.wait()
+
+
+def test_scratch_is_deleted_after_push(env):
+    scratch = env["tmp"] / "runs" / "big-stage"
+    scratch.mkdir(parents=True)
+    (scratch / "weights.bin").write_bytes(b"x" * 100000)
+    path = job(env, "withscratch", 'echo ok > "$MACQ_OUT/R.md"\n')
+    with open(path) as f:
+        body = f.read()
+    with open(path, "w") as f:
+        f.write("# macq: scratch=%s\n" % scratch + body)
+    jid = macq(env, "add", path).stdout.strip()
+    macq(env, "run", "--once")
+    st = state(env, jid)
+    assert st["status"] == "done", st
+    assert remote_file(env, "docs/macq/withscratch/R.md") == "ok"
+    assert not scratch.exists()
+    assert st["freed_bytes"] >= 100000
+    # the pushed copy of the results is gone too
+    assert not os.path.exists(os.path.join(env["env"]["MACQ_HOME"], "out", jid))
+
+
+def test_clean_runs_while_paused_and_removes_worktree(env):
+    junk = env["tmp"] / "fnords-run"
+    (junk / "stages").mkdir(parents=True)
+    (junk / "stages" / "a.safetensors").write_bytes(b"y" * 5000)
+    wt = env["tmp"] / "linked-wt"
+    sh("git", "-C", str(env["repo"]), "worktree", "add", "-q", "--detach", str(wt), "origin/pr-branch")
+    normal = macq(env, "add", job(env, "heavy", "true\n")).stdout.strip()
+    macq(env, "pause")
+    e = dict(env["env"], HOME=str(env["tmp"]))  # worktree must sit under the home folder
+    r = subprocess.run([sys.executable, MACQ, "clean", "--front", str(junk), str(wt)], env=e,
+                       capture_output=True, text=True, check=True)
+    cid = r.stdout.strip()
+    subprocess.run([sys.executable, MACQ, "run", "--once"], env=e, capture_output=True,
+                   text=True, timeout=60, check=True)
+    assert state(env, cid)["status"] == "done"
+    assert not junk.exists() and not wt.exists()
+    assert str(wt) not in sh("git", "-C", str(env["repo"]), "worktree", "list")
+    assert state(env, normal)["status"] == "pending"  # paused queue still holds normal jobs
+
+
+def test_clean_refuses_unsafe_paths(env):
+    for bad in (str(env["repo"]), "/tmp", "/etc/hosts", os.path.expanduser("~")):
+        r = macq(env, "clean", bad, check=False)
+        assert r.returncode != 0 and "refusing" in r.stderr, (bad, r.stderr)
+
+
+def test_clean_keeps_dirty_worktree_without_force(env):
+    wt = env["tmp"] / "dirty-wt"
+    sh("git", "-C", str(env["repo"]), "worktree", "add", "-q", "--detach", str(wt), "origin/pr-branch")
+    (wt / "uncommitted.txt").write_text("work\n")
+    e = dict(env["env"], HOME=str(env["tmp"]))
+    r = subprocess.run([sys.executable, MACQ, "clean", str(wt)], env=e, capture_output=True, text=True)
+    assert r.returncode != 0 and "uncommitted" in r.stderr
+    r = subprocess.run([sys.executable, MACQ, "clean", "--force", str(wt)], env=e,
+                       capture_output=True, text=True, check=True)
+    subprocess.run([sys.executable, MACQ, "run", "--once"], env=e, capture_output=True,
+                   text=True, timeout=60, check=True)
+    assert not wt.exists()
