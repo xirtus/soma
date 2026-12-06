@@ -159,8 +159,10 @@ def test_suite_needs_cmd_or_evals_and_builds_the_runner_command(monkeypatch, tmp
     assert server_argv("mlx_lm", "m", "a", 9)[-4:] == ["--port", "9", "--adapter-path", "a"]
     monkeypatch.setenv("ZEBRA_BIN", "/opt/zebra")
     assert server_argv("zebra", "m.gguf", None, 9) == ["/opt/zebra", "serve", "m.gguf", "--port", "9"]
-    with pytest.raises(RuntimeError, match="zebra cannot serve a LoRA adapter"):
-        server_argv("zebra", "m.gguf", "adapter", 9)
+    assert server_argv("zebra", "m.gguf", "ad", 9, think=False) == [
+        "/opt/zebra", "serve", "m.gguf", "--no-think", "--craft", "recovery=ad", "--mount", "recovery", "--port", "9"]
+    m = server_argv("mlx_lm", "m", "a", 9, think=False)
+    assert m[m.index("--chat-template-args") + 1] == '{"enable_thinking": false}' and m[-2:] == ["--adapter-path", "a"]
     assert server_argv(["srv", "{model}", "{port}"], "m", None, 9) == ["srv", "m", "9"]
     monkeypatch.setenv("FNORDS_SERVER", "env-srv {port}")
     assert server_argv("mlx_lm", "m", None, 9) == ["env-srv", "9"]
@@ -178,3 +180,24 @@ def test_suite_signal_is_false_only_when_everything_scored_zero():
     assert not has_signal(zero, None)
     assert has_signal(zero, {"suite/pass_rate": 0.1})
     assert has_signal({"suite/pass_rate": 0.0, "suite/compile_rate": 0.4}, zero)
+
+
+def test_small_model_gate():
+    from mlx_recover.recipe import SuiteConfig, ValidateGate
+    from mlx_recover.stages.validate_gate import build_rate, check_suite
+
+    rep = {"suite": {"tasks": 21}, "ext": {"soma_evals": {"passed": 1, "total": 21,
+           "failures": {"test_failed": 5, "compile_error": 15}}}}
+    assert build_rate(rep) == {"suite/build_rate": 6 / 21}
+    assert build_rate({"metrics": {}}) == {}
+    with pytest.raises(ValueError, match="code_nll: true"):
+        SuiteConfig(evals="smoke", max_code_nll_ratio=1.2)
+    g = ValidateGate(stage="validate_gate", suite={"evals": "smoke", "code_nll": True, "max_code_nll_ratio": 1.2})
+    base = {"suite/pass_rate": 0.0, "suite/build_rate": 6 / 21, "code_nll": 0.171}
+    ok = {"suite/pass_rate": 0.0, "suite/build_rate": 6 / 21, "code_nll": 0.19}
+    assert check_suite(g, ok, base) == []
+    # The Fnords 0.6B smoke recipe as measured on the Mac: loss 1.34x and nothing builds.
+    bad = {"suite/pass_rate": 0.0, "suite/build_rate": 0.0, "code_nll": 0.229}
+    fails = check_suite(g, bad, base)
+    assert any("build_rate dropped" in f for f in fails) and any("code_nll_ratio" in f for f in fails)
+    assert check_suite(g, {"suite/pass_rate": 0.0, "suite/build_rate": 0.3}, base) == ["code_nll was not measured"]
