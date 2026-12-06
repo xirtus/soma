@@ -1,0 +1,195 @@
+[skip] teacher_dump (unchanged)
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"bits_per_weight":16.0,"eval_split":"test","kl":0.0,"ppl":8.933154942242293,"tokens":13589,"top1_agreement":1.0,"weights_mb":2669.3}
+[run ] reap (reap_prune) on model=base
+reap_prune: model load 0.0s, calibration data 0.8s, forward passes 10.0s
+reap_prune: pruned model written in 6.1s
+[run ] gate_reap (validate_gate) on model=reap
+[gate] gate_reap: PASS {"bits_per_weight":16.0,"eval_split":"test","kl":0.3573056106685285,"ppl":12.600149074971732,"ppl_ratio":1.4104926150322648,"tokens":13589,"top1_agreement":0.7481786739274413,"weights_mb":2064.9}
+[skip] q4 (unchanged)
+[run ] gate_q4 (validate_gate) on model=q4
+[gate] gate_q4: PASS {"bits_per_weight":4.6536,"eval_split":"test","kl":0.1410236187403684,"ppl":9.984161495370603,"ppl_ratio":1.1176523367078752,"tokens":13589,"top1_agreement":0.8317021120023549,"weights_mb":776.4}
+[run ] reap_q4 (reap_prune) on model=q4
+reap_prune: model load 0.0s, calibration data 0.9s, forward passes 9.8s
+reap_prune: pruned model written in 0.8s
+[run ] gate_reap_q4 (validate_gate) on model=reap_q4
+[gate] gate_reap_q4: PASS {"bits_per_weight":4.6979,"eval_split":"test","kl":0.53304492510552,"ppl":15.38866196730808,"ppl_ratio":1.722645814026976,"tokens":13589,"top1_agreement":0.6875413937743763,"weights_mb":606.4}
+{
+  "gate_base": {
+    "digest": "7aafa105ba95ca54",
+    "model": "base",
+    "result": {
+      "adapter": null,
+      "failures": [],
+      "metrics": {
+        "bits_per_weight": 16.0,
+        "eval_split": "test",
+        "kl": 0.0,
+        "ppl": 8.933154942242293,
+        "tokens": 13589,
+        "top1_agreement": 1.0,
+        "weights_mb": 2669.3
+      },
+      "passed": true
+    },
+    "seconds": 4.05,
+    "stage": "validate_gate",
+    "status": "done"
+  },
+  "gate_q4": {
+    "digest": "08e7dd8961150218",
+    "model": "q4",
+    "result": {
+      "adapter": null,
+      "failures": [],
+      "metrics": {
+        "bits_per_weight": 4.6536,
+        "eval_split": "test",
+        "kl": 0.1410236187403684,
+        "ppl": 9.984161495370603,
+        "ppl_ratio": 1.1176523367078752,
+        "tokens": 13589,
+        "top1_agreement": 0.8317021120023549,
+        "weights_mb": 776.4
+      },
+      "passed": true
+    },
+    "seconds": 2.89,
+    "stage": "validate_gate",
+    "status": "done"
+  },
+  "gate_reap": {
+    "digest": "b234140d7f75e87b",
+    "model": "reap",
+    "result": {
+      "adapter": null,
+      "failures": [],
+      "metrics": {
+        "bits_per_weight": 16.0,
+        "eval_split": "test",
+        "kl": 0.3573056106685285,
+        "ppl": 12.600149074971732,
+        "ppl_ratio": 1.4104926150322648,
+        "tokens": 13589,
+        "top1_agreement": 0.7481786739274413,
+        "weights_mb": 2064.9
+      },
+      "passed": true
+    },
+    "seconds": 4.15,
+    "stage": "validate_gate",
+    "status": "done"
+  },
+  "gate_reap_q4": {
+    "digest": "7c7aedac3ce273c8",
+    "model": "reap_q4",
+    "result": {
+      "adapter": null,
+      "failures": [],
+      "metrics": {
+        "bits_per_weight": 4.6979,
+        "eval_split": "test",
+        "kl": 0.53304492510552,
+        "ppl": 15.38866196730808,
+        "ppl_ratio": 1.722645814026976,
+        "tokens": 13589,
+        "top1_agreement": 0.6875413937743763,
+        "weights_mb": 606.4
+      },
+      "passed": true
+    },
+    "seconds": 3.1,
+    "stage": "validate_gate",
+    "status": "done"
+  },
+  "q4": {
+    "digest": "2f720639eee9988c",
+    "footprint_gb": 1.25,
+    "max_footprint_gb": 4.25,
+    "max_rss_gb": 2.88,
+    "model": "base",
+    "peak_memory_gb": 1.43,
+    "result": {
+      "bits_per_weight": 4.6536,
+      "layers_by_bits": {
+        "4": 168,
+        "8": 25
+      },
+      "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-2/rs/stages/q4/model",
+      "requantized_layers": 0
+    },
+    "seconds": 1.61,
+    "stage": "quantize_mixed",
+    "status": "done"
+  },
+  "reap": {
+    "digest": "ab28bc3801502015",
+    "model": "base",
+    "result": {
+      "experts_after": 24,
+      "experts_before": 32,
+      "experts_never_routed": 0,
+      "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-2/rs/stages/reap/model",
+      "moe_layers": 24
+    },
+    "seconds": 17.0,
+    "stage": "reap_prune",
+    "status": "done"
+  },
+  "reap_q4": {
+    "digest": "b2a2519595a964e5",
+    "model": "q4",
+    "result": {
+      "experts_after": 24,
+      "experts_before": 32,
+      "experts_never_routed": 0,
+      "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-2/rs/stages/reap_q4/model",
+      "moe_layers": 24
+    },
+    "seconds": 11.56,
+    "stage": "reap_prune",
+    "status": "done"
+  },
+  "teacher_dump": {
+    "digest": "c138d7898228c81c",
+    "footprint_gb": 0.93,
+    "max_footprint_gb": 4.25,
+    "max_rss_gb": 2.66,
+    "model": "base",
+    "peak_memory_gb": 3.23,
+    "result": {
+      "batches": {
+        "test": 8,
+        "train": 64,
+        "valid": 4
+      },
+      "dtype": "float16",
+      "fingerprint": "5e779de876a7d5f0",
+      "mode": "whole",
+      "targets": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite-2/rs/stages/teacher_dump/targets",
+      "teacher": "/Users/xmacbookm5/Projects/soma/fnords-runs/granite-3.1-1b-a400m-mlx",
+      "top_k": 64
+    },
+    "seconds": 28.55,
+    "stage": "teacher_dump",
+    "status": "done"
+  }
+}
+       43.22 real         8.91 user        15.49 sys
+          3734044672  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              898737  page reclaims
+              117305  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1840  voluntary context switches
+               85772  involuntary context switches
+         63507781701  instructions retired
+         29098146757  cycles elapsed
+          5444603720  peak memory footprint
