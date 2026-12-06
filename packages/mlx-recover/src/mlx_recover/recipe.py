@@ -113,6 +113,16 @@ class ReapPrune(_Stage):
     num_batches: Optional[int] = None  # calibration batches; default: all of them
 
 
+class Rotate(_Stage):
+    """Random Hadamard rotation folded into the weights (see stages/rotate.py). Run on a float model
+    before quantize_mixed; the rotated model computes the same function. Tied embeddings get untied."""
+
+    stage: Literal["rotate"]
+    kind: Literal["hadamard"] = "hadamard"
+    heads: bool = True  # also rotate each value head (v_proj rows, o_proj columns)
+    seed: Optional[int] = None  # default: the recipe seed
+
+
 class TeacherDump(_Stage):
     stage: Literal["teacher_dump"]
     input: Optional[str] = "base"
@@ -224,7 +234,7 @@ class Package(_Stage):
 
 
 Stage = Annotated[
-    Union[QuantizeMixed, PlanBits, ReapPrune, TeacherDump, RecoverDwq, RecoverLora, ValidateGate, Package],
+    Union[QuantizeMixed, PlanBits, ReapPrune, Rotate, TeacherDump, RecoverDwq, RecoverLora, ValidateGate, Package],
     Field(discriminator="stage"),
 ]
 

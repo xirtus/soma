@@ -10,6 +10,8 @@ use serde_json::Value;
 use std::path::Path;
 
 fn d_hf_split() -> String { "train".into() }
+fn d_true() -> bool { true }
+fn d_hadamard() -> String { "hadamard".into() }
 fn d_1024() -> u32 { 1024 }
 fn d_32() -> u32 { 32 }
 fn d_1025() -> u32 { 1025 }
@@ -212,6 +214,24 @@ pub struct ReapPrune {
     pub prune_ratio: f64,
     #[serde(default)]
     pub num_batches: Option<u32>,
+}
+
+/// Random Hadamard rotation folded into the weights (`stages/rotate.rs`).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rotate {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub input: Option<String>,
+    #[serde(default = "d_hadamard")]
+    pub kind: String,
+    /// Also rotate each value head (v_proj rows, o_proj columns).
+    #[serde(default = "d_true")]
+    pub heads: bool,
+    /// Default: the recipe seed.
+    #[serde(default)]
+    pub seed: Option<i64>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -418,6 +438,7 @@ pub enum StageConfig {
     QuantizeMixed(QuantizeMixed),
     PlanBits(PlanBits),
     ReapPrune(ReapPrune),
+    Rotate(Rotate),
     TeacherDump(TeacherDump),
     RecoverDwq(RecoverDwq),
     RecoverLora(RecoverLora),
@@ -431,6 +452,7 @@ macro_rules! each {
             StageConfig::QuantizeMixed($s) => $e,
             StageConfig::PlanBits($s) => $e,
             StageConfig::ReapPrune($s) => $e,
+            StageConfig::Rotate($s) => $e,
             StageConfig::TeacherDump($s) => $e,
             StageConfig::RecoverDwq($s) => $e,
             StageConfig::RecoverLora($s) => $e,
@@ -447,6 +469,7 @@ impl StageConfig {
             StageConfig::QuantizeMixed(_) => "quantize_mixed",
             StageConfig::PlanBits(_) => "plan_bits",
             StageConfig::ReapPrune(_) => "reap_prune",
+            StageConfig::Rotate(_) => "rotate",
             StageConfig::TeacherDump(_) => "teacher_dump",
             StageConfig::RecoverDwq(_) => "recover_dwq",
             StageConfig::RecoverLora(_) => "recover_lora",
@@ -555,6 +578,7 @@ impl Recipe {
                 StageConfig::ReapPrune(r) if !(r.prune_ratio > 0.0 && r.prune_ratio < 1.0) => {
                     bail!("stage {id:?}: prune_ratio must be in (0, 1)")
                 }
+                StageConfig::Rotate(r) if r.kind != "hadamard" => bail!("stage {id:?}: kind must be hadamard"),
                 StageConfig::TeacherDump(t) if !["float16", "float32"].contains(&t.dtype.as_str()) => {
                     bail!("stage {id:?}: dtype must be float16 or float32")
                 }

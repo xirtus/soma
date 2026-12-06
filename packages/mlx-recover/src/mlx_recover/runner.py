@@ -14,7 +14,7 @@ from typing import Callable, Optional
 
 from .recipe import Recipe, _digest
 
-MODEL_STAGES = {"quantize_mixed", "reap_prune", "recover_dwq"}
+MODEL_STAGES = {"quantize_mixed", "reap_prune", "recover_dwq", "rotate"}
 
 
 class GateFailed(RuntimeError):

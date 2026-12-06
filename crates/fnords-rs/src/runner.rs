@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 /// Stage types that produce a model.
-pub const MODEL_STAGES: [&str; 3] = ["quantize_mixed", "reap_prune", "recover_dwq"];
+pub const MODEL_STAGES: [&str; 4] = ["quantize_mixed", "reap_prune", "recover_dwq", "rotate"];
 
 pub fn plan(recipe: &Recipe) -> Result<Vec<Plan>> {
     let mut plans: Vec<Plan> = Vec::new();
