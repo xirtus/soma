@@ -84,6 +84,12 @@ fn suite_metrics(m: &Metrics) -> Vec<(String, f64)> {
     m.iter().filter_map(|(k, v)| Some((k.strip_prefix("suite/")?.to_string(), v.as_f64()?))).collect()
 }
 
+/// False when every suite metric is 0 for the candidate and the baseline: the suite cannot tell
+/// them apart, so a pass on it means nothing (and no receipt is written from it).
+pub fn has_signal(metrics: &Metrics, baseline: Option<&Metrics>) -> bool {
+    suite_metrics(metrics).iter().chain(baseline.map(suite_metrics).unwrap_or_default().iter()).any(|(_, v)| *v > 0.0)
+}
+
 /// The contract's gate rule on `suite/...` metrics (higher is better).
 pub fn check_suite(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Metrics>) -> Vec<String> {
     let cand = suite_metrics(metrics);
@@ -335,6 +341,11 @@ impl Stage for Gate {
                 }
             }
             fails.extend(check_suite(suite, &metrics, baseline.as_ref()));
+            let signal = has_signal(&metrics, baseline.as_ref());
+            metrics.insert("suite_signal".into(), json!(signal));
+            if !signal {
+                ctx.log(&format!("[warn] {}: every suite metric is 0 here and in the baseline; this gate says nothing about the suite", plan.id));
+            }
         }
         let mut result = json!({"metrics": metrics, "passed": fails.is_empty(), "failures": fails, "adapter": adapter_s});
         if cfg.suite.is_some() {
@@ -379,6 +390,10 @@ mod tests {
         assert!(server_argv(&z, "m.gguf", Some("a"), 9).is_err());
         let a = Server::Argv(vec!["srv".into(), "{model}".into(), "{port}".into()]);
         assert_eq!(server_argv(&a, "m", None, 9).unwrap(), ["srv", "m", "9"]);
+        let zero: Metrics = serde_json::from_value(json!({"suite/pass_rate": 0.0, "ppl": 10.0})).unwrap();
+        let some: Metrics = serde_json::from_value(json!({"suite/pass_rate": 0.0, "suite/compile_rate": 0.4})).unwrap();
+        assert!(!has_signal(&zero, Some(&zero)) && !has_signal(&zero, None));
+        assert!(has_signal(&zero, Some(&some)) && has_signal(&some, None));
         let m = server_argv(&Server::default(), "m", Some("ad"), 9).unwrap();
         assert_eq!(m[m.len() - 2..], ["--adapter-path", "ad"]);
     }

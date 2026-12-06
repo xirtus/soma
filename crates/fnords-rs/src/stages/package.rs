@@ -193,6 +193,9 @@ fn self_receipt(ctx: &Context, gate_id: &str, craft: &Value, craft_hash: &str) -
     let Some(gp) = ctx.plans.iter().find(|p| p.id == gate_id) else { return Ok(None) };
     let StageConfig::ValidateGate(g) = &gp.stage else { return Ok(None) };
     let (Some(suite), Some(bid)) = (&g.suite, &gp.baseline) else { return Ok(None) };
+    if ctx.result(gate_id)["metrics"]["suite_signal"] == json!(false) {
+        return Ok(None); // candidate and baseline both scored 0 everywhere: nothing to attest
+    }
     let read = |id: &str| -> Option<Value> {
         let f = ctx.workdir.join("stages").join(id).join("eval_report.json");
         serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
