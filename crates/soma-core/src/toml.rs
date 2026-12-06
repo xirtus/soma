@@ -399,39 +399,107 @@ impl P<'_> {
     }
 }
 
-/// Writes a flat document (a table of strings, whole numbers, floats and
-/// booleans), as manifest.toml is. Nested tables and arrays are refused.
+fn key(k: &str, out: &mut String) {
+    if !k.is_empty() && k.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') {
+        out.push_str(k);
+    } else {
+        string(k, out);
+    }
+}
+
+fn string(s: &str, out: &mut String) {
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            c if (c as u32) < 0x20 || c as u32 == 0x7f => out.push_str(&format!("\\u{:04X}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+/// A value on one line: what follows `key = `, or sits inside an array.
+fn inline(v: &Value, out: &mut String) -> Result<(), String> {
+    match v {
+        Value::Str(s) => string(s, out),
+        Value::Int(i) => out.push_str(&format!("{i}")),
+        Value::Float(f) if f.is_finite() => out.push_str(&format!("{f:?}")),
+        Value::Float(_) => return Err("NaN and Infinity are not written".into()),
+        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        Value::Null => return Err("TOML has no null".into()),
+        Value::Arr(a) => {
+            out.push('[');
+            for (i, x) in a.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(", ");
+                }
+                inline(x, out)?;
+            }
+            out.push(']');
+        }
+        Value::Obj(o) => {
+            out.push('{');
+            for (i, (k, x)) in o.iter().enumerate() {
+                out.push_str(if i > 0 { ", " } else { " " });
+                key(k, out);
+                out.push_str(" = ");
+                inline(x, out)?;
+            }
+            out.push_str(if o.is_empty() { "}" } else { " }" });
+        }
+    }
+    Ok(())
+}
+
+/// An array whose items are all tables is written as `[[name]]` blocks.
+fn tables(v: &Value) -> bool {
+    matches!(v, Value::Arr(a) if !a.is_empty() && a.iter().all(|x| matches!(x, Value::Obj(_))))
+}
+
+fn table(o: &[(String, Value)], path: &str, out: &mut String) -> Result<(), String> {
+    for (k, v) in o.iter().filter(|(_, v)| !matches!(v, Value::Obj(_)) && !tables(v)) {
+        key(k, out);
+        out.push_str(" = ");
+        inline(v, out).map_err(|e| format!("{k}: {e}"))?;
+        out.push('\n');
+    }
+    for (k, v) in o {
+        let mut name = String::from(path);
+        if !name.is_empty() {
+            name.push('.');
+        }
+        key(k, &mut name);
+        match v {
+            Value::Obj(inner) => {
+                out.push_str(&format!("\n[{name}]\n"));
+                table(inner, &name, out)?;
+            }
+            Value::Arr(items) if tables(v) => {
+                for item in items {
+                    out.push_str(&format!("\n[[{name}]]\n"));
+                    if let Value::Obj(inner) = item {
+                        table(inner, &name, out)?;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// Writes a document as TOML: plain keys first, then `[tables]` and
+/// `[[arrays of tables]]`, as every contract document is laid out. What it
+/// writes parses back (here and in Python's tomllib) to the same values, so to
+/// the same content hash. Null, NaN and infinities are refused.
 pub fn write(doc: &Value) -> Result<String, String> {
     let Value::Obj(o) = doc else { return Err("a document is a table".into()) };
     let mut out = String::new();
-    for (k, v) in o {
-        if k.is_empty() || !k.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') {
-            return Err(format!("{k:?}: only bare keys are written"));
-        }
-        out.push_str(k);
-        out.push_str(" = ");
-        match v {
-            Value::Str(s) => {
-                out.push('"');
-                for c in s.chars() {
-                    match c {
-                        '"' => out.push_str("\\\""),
-                        '\\' => out.push_str("\\\\"),
-                        '\n' => out.push_str("\\n"),
-                        '\t' => out.push_str("\\t"),
-                        '\r' => out.push_str("\\r"),
-                        c if (c as u32) < 0x20 || c as u32 == 0x7f => out.push_str(&format!("\\u{:04X}", c as u32)),
-                        c => out.push(c),
-                    }
-                }
-                out.push('"');
-            }
-            Value::Int(i) => out.push_str(&format!("{i}")),
-            Value::Float(f) if f.is_finite() => out.push_str(&format!("{f:?}")),
-            Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-            _ => return Err(format!("{k}: only strings, numbers and booleans are written")),
-        }
-        out.push('\n');
-    }
+    table(o, "", &mut out)?;
     Ok(out)
 }

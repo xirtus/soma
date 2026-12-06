@@ -46,9 +46,15 @@ missing metric fails rather than passing silently.
 ## Gates and receipts
 
 `validate_gate` ports the Python checks exactly (thresholds, `eval_cmd`, the suite served
-over an OpenAI-compatible endpoint, the contract's gate rule on suite metrics). The server
-defaults to `python3 -m mlx_lm server`; set `FNORDS_SERVER` (e.g. a Zebra or mistral.rs
-command with `{model}`, `{port}`, `{adapter}`) to use another.
+over an OpenAI-compatible endpoint, the contract's gate rule on suite metrics). `suite:
+{evals: smoke}` runs the repo's coding eval suite (`evals/soma-eval run --smoke`, found by
+walking up from the working directory or the source tree, or `SOMA_EVALS`); `cmd:` runs any
+other report-writing command. `server:` is `mlx_lm` (default, `python3 -m mlx_lm server`),
+`zebra` (`zebra serve <model>`, `ZEBRA_BIN`) or an argv with `{model}`, `{port}`, `{adapter}`;
+`FNORDS_SERVER` overrides it. Each suite gate records `eval_report_hash`, the report's content
+hash, which is also what the receipt names as `results.candidate_report`. `tests/eval_gate.rs`
+runs the real `soma-eval --smoke` (and `cargo test` of every task) through a gate: a candidate
+with wiped weights is rejected, a good one passes and is packaged with a matching receipt.
 
 `package` writes `<name>.craft/` (`craft.toml`, `adapters/`, `recipe.json`) and `base.json`,
 hashes with soma-core, and verifies the craft before returning. New in the Rust port: when
@@ -65,6 +71,14 @@ keep the top experts per layer, slice every expert tensor and the router's rows 
 expert axis (float or MLX-quantized `weight`/`scales`/`biases`), and fix `config.json`.
 Supports the MLX layouts of Qwen3-MoE and Granite-MoE. `fnords reap-apply` applies a
 `reap.json` measured by the Python port.
+
+With `--features mlx` the probe is `mlx::moe::MlxExpertProbe`, so `reap_prune` runs end to
+end in Rust: the shared model (`mlx/model.rs`) runs both MoE layouts (`mlx/moe.rs`), float
+or affine-quantized, and a recorder collects the statistics over the same calibration
+batches as Python. `scripts/reap_parity.sh` checks it against the Python stage on tiny
+random models of both layouts (float, a 7-batch subset, and 4-bit quantized): the same
+experts kept in every layer, saliencies within 1e-7 relative, pruned weights byte-identical.
+`reap.json` lists layers first to last (the Python stage used to write them last to first).
 
 Licence: Apache-2.0, like Fnords.
 
