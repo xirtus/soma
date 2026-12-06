@@ -21,20 +21,7 @@ pub struct Splits {
 
 /// A Hub repo id (`Qwen/Qwen3-0.6B`) resolves to its cached snapshot; a path stays a path.
 pub fn resolve_model_path(p: &str) -> Result<PathBuf> {
-    let path = PathBuf::from(p);
-    if path.exists() {
-        return Ok(path);
-    }
-    let hub = std::env::var("HF_HUB_CACHE").map(PathBuf::from).unwrap_or_else(|_| {
-        let home = std::env::var("HF_HOME").map(PathBuf::from).unwrap_or_else(|_| {
-            PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache/huggingface")
-        });
-        home.join("hub")
-    });
-    let repo = hub.join(format!("models--{}", p.replace('/', "--")));
-    let rev = std::fs::read_to_string(repo.join("refs/main"))
-        .with_context(|| format!("{p} is neither a folder nor in the Hugging Face cache ({})", repo.display()))?;
-    Ok(repo.join("snapshots").join(rev.trim()))
+    crate::stage::resolve_model_path(p)
 }
 
 pub fn load_tokenizer(model: &Path) -> Result<tokenizers::Tokenizer> {
