@@ -30,6 +30,12 @@ impl Stage for RecoverLora {
             ctx.log(&format!("[warn] {}: no quantized layers at or below {} bits; nothing to train", plan.id, cfg.max_bits));
             return Ok(json!({"adapter": null, "targets": 0}));
         }
+        // Fail before training, not at the package stage: a craft may only adapt the seven
+        // projections (contract v0.2).
+        let bad = crate::stages::package::non_projection(&targets);
+        if !bad.is_empty() && ctx.plans.iter().any(|p| p.kind() == "package") {
+            bail!("{}: LoRA would go on {:?}, which a craft may not adapt (CONTRACT.md v0.2 F). Add `match: [\"*_proj\"]` to this stage, or drop the package stage", plan.id, &bad[..bad.len().min(4)]);
+        }
         if targets.iter().any(|t| t.ends_with("embed_tokens")) {
             bail!("recover_lora: the embedding is selected (<= {} bits) but LoRA on embeddings is not ported; exclude it with `match`", cfg.max_bits);
         }

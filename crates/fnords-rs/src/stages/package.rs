@@ -1,4 +1,4 @@
-//! `package`: emit a `<name>.craft/` bundle (soma.craft/0.1, see CONTRACT.md).
+//! `package`: emit a `<name>.craft/` bundle (soma.craft/0.2, see CONTRACT.md).
 //!
 //! A craft is the unfused adapter pinned to the exact quantized base it was trained on. The
 //! quantized base is not a craft: its tree hash goes to `base.json` so it can be published and
@@ -70,6 +70,12 @@ fn copy_dir(src: &Path, dst: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Module paths a craft may not adapt: contract v0.2 rule `lora-targets` allows only the
+/// seven projections, so every runtime can serve the craft (Zebra refuses anything else).
+pub fn non_projection(paths: &[String]) -> Vec<String> {
+    paths.iter().filter(|p| !soma_core::contract::LORA_TARGETS.contains(&p.rsplit('.').next().unwrap_or(""))).cloned().collect()
+}
+
 pub struct PackageStage;
 
 impl Stage for PackageStage {
@@ -110,6 +116,16 @@ impl Stage for PackageStage {
         let lora = &acfg["lora_parameters"];
         let rank = lora["rank"].as_i64().context("adapter_config.json: lora_parameters.rank")?;
         let scale = lora["scale"].as_f64().context("adapter_config.json: lora_parameters.scale")?;
+        let keys: Vec<String> = lora["keys"].as_array().context("adapter_config.json: lora_parameters.keys")?.iter().filter_map(|k| k.as_str().map(String::from)).collect();
+        let bad = non_projection(&keys);
+        if !bad.is_empty() {
+            let more = if bad.len() > 4 { format!(" and {} more", bad.len() - 4) } else { String::new() };
+            bail!(
+                "package: the adapter targets {:?}{more}; a soma.craft/0.2 may only adapt {} (CONTRACT.md v0.2 F). Keep recover_lora on the transformer blocks, e.g. `match: [\"*_proj\"]`, and run it again",
+                &bad[..bad.len().min(4)],
+                soma_core::contract::LORA_TARGETS.join(", ")
+            );
+        }
         let files: Vec<Value> = contract::craft_files(&out)?
             .into_iter()
             .map(|(p, size, hash)| {
@@ -129,7 +145,7 @@ impl Stage for PackageStage {
             }
         }
         let mut doc = json!({
-            "schema": "soma.craft/0.1",
+            "schema": "soma.craft/0.2",
             "name": cfg.name,
             "version": cfg.version,
             "kind": "lora",
@@ -142,7 +158,7 @@ impl Stage for PackageStage {
                 "rank": rank,
                 // mlx-lm multiplies the update by `scale`; alpha is the PEFT-style equivalent.
                 "alpha": scale * rank as f64,
-                "target_modules": lora["keys"],
+                "target_modules": keys,
                 "layers": "selective",
                 "fused": false,
             },
@@ -217,4 +233,17 @@ fn self_receipt(ctx: &Context, gate_id: &str, craft: &Value, craft_hash: &str) -
         reproduce: Some(json!({"command": format!("fnords run recipe.json  # from this craft; recipe_hash {}", craft["provenance"]["recipe_hash"].as_str().unwrap_or(""))})),
     })?;
     Ok(Some(r))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::non_projection;
+
+    #[test]
+    fn a_craft_may_only_adapt_the_seven_projections() {
+        let ok: Vec<String> = ["model.layers.0.self_attn.q_proj", "model.layers.3.mlp.down_proj", "model.layers.1.mlp.switch_mlp.gate_proj", "q_proj"].iter().map(|s| s.to_string()).collect();
+        assert!(non_projection(&ok).is_empty());
+        let bad: Vec<String> = ["model.embed_tokens", "lm_head", "model.layers.0.mlp.gate"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(non_projection(&[ok, bad.clone()].concat()), bad);
+    }
 }
