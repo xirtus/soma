@@ -12,7 +12,7 @@
 # Rehearsal of the release recipe (uniform 4-bit, DWQ, unfused LoRA, .craft) on Qwen3-0.6B with
 # public calibration text only (allenai/tulu-3-sft-mixture, first rows, fetched once). Checks that
 # what the quickstart tells people to run works on a 16 GB Mac, and records the numbers a model
-# card would quote. Nothing is kept on the Mac: the worktree and the run folder are scratch.
+# card would quote. The worktree and the run folder are scratch; only the publishable folders stay.
 set -uo pipefail
 REPO=$PWD
 WORK=$HOME/Projects/soma/fnords-runs
@@ -92,6 +92,27 @@ if [ -n "$CRAFT" ]; then
     echo
     echo '```'
     python -c "import soma_contract as sc, json, sys; b=json.load(open('$OUT/base.json')); sc.verify_craft_dir('$CRAFT', base_hash=b['hash']); print('verify_craft_dir: ok'); print('craft hash', sc.craft_hash('$CRAFT')); print('base hash', b['hash'])" 2>&1
+    echo '```'
+  } >> "$MACQ_OUT/RESULTS.md"
+fi
+# The publishable folders (model with its card, craft re-pinned to it) are the one thing kept on
+# the Mac: they wait in ~/Projects/soma/release-publish for Andreas's OK to upload. Weights are
+# hard links, so they survive the scratch cleanup of the run folder without a second copy.
+if [ "$code" = 0 ]; then
+  PUB=$HOME/Projects/soma/release-publish
+  mkdir -p "$PUB"
+  fnords export "$RECIPE" --workdir "$OUT" --repo-id fnordsoma/Qwen3-0.6B-4bit-fnords --out "$PUB" > "$MACQ_OUT/export.json" 2>&1 || code=4
+  mkdir -p "$MACQ_OUT/cards"
+  cp "$PUB/Qwen3-0.6B-4bit-fnords/README.md" "$MACQ_OUT/cards/model-README.md" 2>/dev/null
+  cp "$PUB/Qwen3-0.6B-4bit-fnords-craft/README.md" "$MACQ_OUT/cards/craft-README.md" 2>/dev/null
+  cp "$PUB/Qwen3-0.6B-4bit-fnords-craft/"*.craft/craft.toml "$MACQ_OUT/cards/craft.toml" 2>/dev/null
+  {
+    echo
+    echo "## Publishable folders (kept on the Mac in $PUB)"
+    echo
+    echo '```'
+    du -sh "$PUB"/Qwen3-0.6B-4bit-fnords* 2>&1
+    python -c "import soma_contract as sc, glob; b=sc.tree_hash('$PUB/Qwen3-0.6B-4bit-fnords'); c=glob.glob('$PUB/Qwen3-0.6B-4bit-fnords-craft/*.craft')[0]; sc.verify_craft_dir(c, base_hash=b); print('exported craft verifies against exported base', b)" 2>&1
     echo '```'
   } >> "$MACQ_OUT/RESULTS.md"
 fi
