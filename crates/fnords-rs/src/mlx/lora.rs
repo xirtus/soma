@@ -9,11 +9,9 @@ use super::model::{Model, Overrides};
 use super::teacher::Teacher;
 use anyhow::{anyhow, bail, Result};
 use mlx_rs::error::Exception;
-use mlx_rs::Array;
-use std::rc::Rc;
-use mlx_rs::ops::indexing::take_along_axis;
 use mlx_rs::{Array, Dtype};
 use std::path::Path;
+use std::rc::Rc;
 
 /// `select_targets`: quantized modules at or below `max_bits` whose path matches a glob.
 pub fn select_targets(model: &Model, max_bits: i32, globs: &[String]) -> Result<Vec<String>> {
