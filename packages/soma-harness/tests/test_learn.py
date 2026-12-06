@@ -99,7 +99,7 @@ def test_learn_promotes_and_rolls_back(setup):
                   if not r["messages"][0]["content"].startswith("Recall")}
     assert not unseen_answers & qa_answers                           # an unseen fact is in no training question
     assert {h["a"] for h in held if h["kind"] == "reworded"} <= qa_answers   # a reworded one is, in other words
-    assert rep["dataset"]["anchor_rows"] == 24
+    assert rep["dataset"]["anchor_rows"] == 32
 
     e = b.active()
     assert e["epoch"] == 1 and [c["name"] for c in e["crafts"]] == ["learn-tarn-ridge"]

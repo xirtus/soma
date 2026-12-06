@@ -56,7 +56,7 @@ model = "default_model"
 [teacher]  # who writes the questions. Empty base_url: the bundle's own base, served by [serve].
 base_url = ""                  # a local OpenAI-compatible server holding a stronger open-weight model
 model = ""
-chunk_chars = 1200
+chunk_chars = 700
 max_chunks = 24                # longer content is sampled evenly
 pairs_per_chunk = 5
 passes = 2                     # each passage is asked this many times, for several wordings of a fact
@@ -70,18 +70,18 @@ min_iters = 60
 max_iters = 400
 batch_size = 2
 num_layers = 8
-learning_rate = 2e-4
+learning_rate = 1e-4
 lora_rank = 8
 lora_scale = 20.0
 max_seq_length = 1024
 passages = true                # also train on the passages themselves
-anchors = 24                   # the base's own replies to this many everyday prompts join the rows (0: none)
+anchors = 32                   # the base's own replies to this many everyday prompts join the rows (0: none)
 
 [gate]
 holdout = 0.25                 # share of verified facts kept for the test
 min_holdout = 6
 min_delta = 0.10               # held-out answers must improve by this much
-max_regression = 0.05          # the general set may lose at most this much
+max_regression = 0.10          # the general set may lose at most this much (40 questions: two standard errors is 0.10)
 max_tokens = 48
 regression_file = ""           # optional .jsonl of {{"q": ..., "a": ...}} to use instead of the built-in general set
 
@@ -236,13 +236,13 @@ class LearnConfig:
         "zebra": {"url": ""},
         "serve": {"command": "", "adapter_args": "--adapter-path {adapter}", "port": 8092, "model": "default_model",
                   "ready_timeout_s": 600, "request_timeout_s": 600},
-        "teacher": {"base_url": "", "model": "", "chunk_chars": 1200, "max_chunks": 24, "pairs_per_chunk": 5,
+        "teacher": {"base_url": "", "model": "", "chunk_chars": 700, "max_chunks": 24, "pairs_per_chunk": 5,
                     "passes": 2, "roundtrip": True, "max_tokens": 400, "max_answer_words": 8, "temperature": 0.0},
         "train": {"command": "", "resume_args": "", "resume": False, "epochs": 6, "min_iters": 60, "max_iters": 400,
-                  "batch_size": 2, "num_layers": 8, "learning_rate": 2e-4, "max_seq_length": 1024, "timeout_s": 3600,
+                  "batch_size": 2, "num_layers": 8, "learning_rate": 1e-4, "max_seq_length": 1024, "timeout_s": 3600,
                   "lora_keys": list(STANDARD_LORA_KEYS), "lora_rank": 8, "lora_scale": 20.0, "lora_dropout": 0.0,
-                  "passages": True, "anchors": 24, "anchor_tokens": 64},
-        "gate": {"holdout": 0.25, "min_holdout": 6, "min_delta": 0.10, "max_regression": 0.05, "max_tokens": 48,
+                  "passages": True, "anchors": 32, "anchor_tokens": 64},
+        "gate": {"holdout": 0.25, "min_holdout": 6, "min_delta": 0.10, "max_regression": 0.10, "max_tokens": 48,
                  "regression_file": "", "seed": 0},
     }
 
