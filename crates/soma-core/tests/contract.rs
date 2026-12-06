@@ -95,15 +95,15 @@ fn toml_vectors_validate() {
 }
 
 #[test]
-fn organ_example_craft_verifies_only_as_draft() {
+fn organ_example_craft_verifies() {
     let ex = pkg().join("examples");
     let fs = Dir::new(&ex);
     let doc = soma_core::toml::parse(&std::fs::read_to_string(ex.join("struct-layout.craft/craft.toml")).unwrap()).unwrap();
     let hash = content_hash(&doc).unwrap();
     let base = doc.at(&["base", "hash"]).unwrap().str().unwrap();
     verify_craft_opts(&fs, "struct-layout.craft", &hash, base, true).unwrap();
-    let err = verify_craft(&fs, "struct-layout.craft", &hash, base).unwrap_err();
-    assert!(err.contains("soma.craft/0.1"), "{err}");
+    verify_craft(&fs, "struct-layout.craft", &hash, base).unwrap();
+    assert!(contract::DRAFT_VERSIONS.is_empty(), "0.2 is frozen");
 }
 
 #[test]

@@ -64,8 +64,10 @@ fn check_pinned(src: &Source, trusted: &[String]) -> Result<(), String> {
 /// Checks a hub receipt for `hash` on `base`, signed by a trusted key.
 pub fn check_receipt(r: &Value, hash: &str, base: &str, trusted: &[String]) -> Result<(), String> {
     sign::verify_by(r, trusted)?;
-    if str_at(r, &["schema"]) != "soma.receipt/0.1" {
-        return Err("not a soma.receipt/0.1".into());
+    match str_at(r, &["schema"]) {
+        "soma.receipt/0.1" => {}
+        "soma.receipt/0.2" => soma_core::contract::validate(r, false).map(|_| ())?,
+        other => return Err(format!("not a soma receipt this client reads: {other:?}")),
     }
     if str_at(r, &["attestation", "level"]) != "hub" {
         return Err("not a hub receipt".into());
