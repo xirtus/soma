@@ -1,0 +1,134 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "ab9e9da67a942fe9",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-f3/run/stages/teacher_dump/targets",
+        "fingerprint": "e1c7b01052cec1dd",
+        "top_k": 256,
+        "dtype": "float16",
+        "batches": {
+          "valid": 8,
+          "test": 16,
+          "train": 64
+        },
+        "teacher": "mlx-community/Llama-3.2-3B-Instruct-4bit"
+      },
+      "seconds": 30.85,
+      "peak_memory_gb": 3.16
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "ccbec01592274ece",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 10.030281066894531,
+          "tokens": 7815,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 4.5006,
+          "eval_split": "test",
+          "weights_mb": 0.0,
+          "suite/pass_rate": 0.0,
+          "suite/pass_rate/bugfix": 0.0,
+          "suite/pass_rate/implement": 0.0,
+          "suite/pass_rate/re": 0.0,
+          "suite_id": "soma-coding-smoke",
+          "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+          "eval_report_hash": "blake3:bcc72cf2e4c8e999ecf478a24d472c7292a6ff5653d25c600bb33815137dcd9c"
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null,
+        "eval_report": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-f3/run/stages/gate_base/eval_report.json"
+      },
+      "seconds": 629.46,
+      "peak_memory_gb": 2.55
+    },
+    "quantize_mixed": {
+      "stage": "quantize_mixed",
+      "digest": "68c46e6314df43a6",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 3.8427,
+        "layers_by_bits": {
+          "3": 84,
+          "4": 113
+        },
+        "requantized_layers": 84,
+        "model": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-f3/run/stages/quantize_mixed/model"
+      },
+      "seconds": 3.48,
+      "peak_memory_gb": 1.9
+    },
+    "recover_dwq": {
+      "stage": "recover_dwq",
+      "digest": "800c8aad671b9a71",
+      "model": "quantize_mixed",
+      "status": "done",
+      "result": {
+        "kl_before": 0.255813426428618,
+        "kl_after": 0.1585398965073755,
+        "improved": true,
+        "model": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-f3/run/stages/recover_dwq/model"
+      },
+      "seconds": 129.08,
+      "peak_memory_gb": 4.78
+    },
+    "recover_lora": {
+      "stage": "recover_lora",
+      "digest": "4212389511e17e26",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "targets": 84,
+        "trainable_params": 7569408,
+        "kl_before": 0.1585398965073755,
+        "kl_after": 0.20051491225432602,
+        "improved": false,
+        "adapter": null
+      },
+      "seconds": 80.38,
+      "peak_memory_gb": 2.46
+    },
+    "gate_final": {
+      "stage": "validate_gate",
+      "digest": "aec967970ca9deca",
+      "model": "recover_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 10.652409553527832,
+          "tokens": 7815,
+          "kl": 0.14573676560219478,
+          "top1_agreement": 0.8350607805502239,
+          "bits_per_weight": 3.8427,
+          "eval_split": "test",
+          "weights_mb": 1543.3,
+          "suite/pass_rate": 0.0,
+          "suite/pass_rate/bugfix": 0.0,
+          "suite/pass_rate/implement": 0.0,
+          "suite/pass_rate/re": 0.0,
+          "suite_id": "soma-coding-smoke",
+          "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+          "eval_report_hash": "blake3:3fdb3fcf233bdac6417f9acf24cc019a6e34dcf9ec9197d6fc4c918df4af771f",
+          "ppl_ratio": 1.0620250302543035
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null,
+        "eval_report": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-f3/run/stages/gate_final/eval_report.json"
+      },
+      "seconds": 613.79,
+      "peak_memory_gb": 2.47
+    }
+  },
+  "recipe": "eval-gate-llama3.2-3b-requant",
+  "recipe_digest": "2c561bf90767f782"
+}
