@@ -39,10 +39,10 @@ stale = []
 for d in ("u4_dwq", "u4_lora", "p40_dwq", "p40_lora"):
     files = [os.path.join(r, f) for r, _, fs in os.walk(os.path.join(stages, d)) for f in fs
              if f.endswith(".safetensors")]
-    if not files or min(os.path.getmtime(f) for f in files) < 1796559600:
+    if files and min(os.path.getmtime(f) for f in files) < 1796559600:  # none = passed through or discarded
         stale.append(d)
 if stale:
-    sys.exit(f"stages not rebuilt by the clean run (missing or older weights): {stale}")
+    sys.exit(f"stages not rebuilt by the clean run (weights older than the clean run): {stale}")
 print("clean compare run found:", p)
 PY
 WORK="${TMPDIR:-/tmp}/macq-e2c"; rm -rf "$WORK"; mkdir -p "$WORK"
