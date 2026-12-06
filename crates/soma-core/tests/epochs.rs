@@ -125,7 +125,8 @@ fn rollback_and_forward_again() {
     let j = journal(&fs).unwrap();
     assert_eq!(j.len(), 2);
     assert_eq!((j[0].action.as_str(), j[0].to, j[0].from, j[0].reason.as_str()), ("rollback", 0, Some(1), "try the bare base"));
-    assert_eq!((j[1].to, j[1].from, j[1].reason.as_str()), (1, Some(0), ""));
+    // With no reason given the journal carries the target epoch's own, as the harness writes it.
+    assert_eq!((j[1].to, j[1].from, j[1].reason.as_str()), (1, Some(0), "mount rust-nostd 0.1.0"));
     assert!(activate(&fs, 0, "yesterday", "").unwrap_err().contains("RFC 3339"));
     assert!(activate(&fs, 7, T, "").unwrap_err().contains("epoch_0007.toml"));
     assert!(!s.0.join(".manifest.toml.tmp").exists());
