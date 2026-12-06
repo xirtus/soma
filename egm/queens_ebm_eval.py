@@ -18,9 +18,10 @@ def main():
     ap.add_argument("--budgets", default="24,48,96,192")
     ap.add_argument("--n-test", type=int, default=300)
     ap.add_argument("--samples", type=int, default=16)
+    ap.add_argument("--pool", default="sum", choices=["sum", "top2"])
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
-    model = QueensEBM(args.d)
+    model = QueensEBM(args.d, pool=args.pool)
     model.load_state_dict(torch.load(args.ckpt))
     rng = np.random.default_rng(12345)  # fresh puzzles; larger boards are never seen in training
     res = {}
