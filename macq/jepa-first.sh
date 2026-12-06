@@ -25,7 +25,7 @@ ZEBRA_SHA=1ec284d7e1f95b0ce5124b1b7fc34133b6983b44
 WORK=$HOME/Projects/soma/fnords-runs/jepa-first
 ZREPO=$HOME/Projects/Sex/sexwork/zebra-serve
 MODEL_ID=mlx-community/Llama-3.2-3B-Instruct-4bit
-PORT=8097
+PORT=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')  # a free port
 rm -rf "$WORK"; mkdir -p "$WORK"
 cleanup() {
   [ "${ZPID:-0}" -gt 0 ] && kill "$ZPID" 2>/dev/null
@@ -78,7 +78,7 @@ shasum -a 256 "$MODEL" | awk '{print $1}' > "$MACQ_OUT/model.sha256"
 "$Z" serve "$MODEL" --port $PORT -c 8192 --timeout 1800 > "$MACQ_OUT/zebra-serve.log" 2>&1 &
 ZPID=$!
 for i in $(seq 90); do curl -sf localhost:$PORT/v1/models >/dev/null && break; sleep 2; done
-curl -sf localhost:$PORT/v1/models >/dev/null || fail "zebra did not come up"
+kill -0 "$ZPID" 2>/dev/null && curl -sf localhost:$PORT/v1/models >/dev/null || fail "zebra did not come up"
 URL=http://127.0.0.1:$PORT
 
 # How fast is the encoder? (Embeddings are read on the CPU.)
