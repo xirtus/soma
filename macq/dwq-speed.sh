@@ -15,8 +15,9 @@ OUT="$MACQ_OUT"
 REPO="$PWD"
 WT="$HOME/Projects/soma/soma-dwq-rs"
 git fetch -q origin claude/project-thread-w326fw
-[ -d "$WT" ] || git worktree add --detach "$WT" FETCH_HEAD
-git -C "$WT" checkout -q --detach FETCH_HEAD
+SHA=$(git rev-parse FETCH_HEAD)   # FETCH_HEAD is per worktree: resolve it here
+[ -d "$WT" ] || git worktree add --detach "$WT" "$SHA"
+git -C "$WT" checkout -q --detach "$SHA"
 cd "$WT"
 echo "commit $(git rev-parse --short HEAD)" | tee "$OUT/versions.txt"
 source "$REPO/.venv-fnords/bin/activate"
