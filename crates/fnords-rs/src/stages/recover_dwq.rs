@@ -38,8 +38,8 @@ impl Stage for RecoverDwq {
         let targets = ctx.result(tid)["targets"].as_str().ok_or_else(|| anyhow!("recover_dwq: teacher {tid} has no targets"))?.to_string();
         let teacher = Teacher::open(targets)?;
         teacher.check(&data::fingerprint(&s.train, &s.valid, &d, seed))?;
-        if cfg.grad_checkpoint {
-            ctx.log("[warn] recover_dwq: grad_checkpoint is not implemented in the Rust backend yet; ignored");
+        if cfg.grad_checkpoint && !crate::mlx::chunk::grad_checkpoint_on() {
+            ctx.log("[warn] recover_dwq: grad_checkpoint is set but FNORDS_GRAD_CHECKPOINT=0 turns it off");
         }
         let (bs, ml) = (d.batch_size as usize, d.max_seq_length as usize);
         let none = Overrides::new();

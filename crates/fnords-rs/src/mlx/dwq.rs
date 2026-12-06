@@ -4,6 +4,7 @@
 //! `mlx_lm.quant.dwq.dwq_quantize` (single machine), plus the KL / perplexity /
 //! top-1 measurements of `mlx_recover.ops.evaluate`.
 
+use super::chunk;
 use super::data::{batches, Row};
 use super::model::{Model, Overrides};
 use super::teacher::Teacher;
@@ -12,6 +13,7 @@ use mlx_rs::error::Exception;
 use mlx_rs::ops::indexing::{argmax_axis, take_along_axis};
 use mlx_rs::{Array, Dtype};
 use std::collections::HashMap;
+use std::rc::Rc;
 
 pub fn log_softmax(x: &Array) -> std::result::Result<Array, Exception> {
     x.subtract(x.logsumexp_axis(-1, true)?)
@@ -20,13 +22,7 @@ pub fn log_softmax(x: &Array) -> std::result::Result<Array, Exception> {
 /// KL(teacher || student) over the teacher's top-k ids, averaged over real tokens.
 /// `ops.distill_loss` / the loss inside `dwq_quantize`.
 pub fn distill_loss(logits: &Array, t_logits: &Array, ids: &Array, mask: &Array, temperature: f32) -> std::result::Result<Array, Exception> {
-    let s = Array::from_f32(1.0 / temperature);
-    let sel = take_along_axis(logits, ids, -1)?.as_dtype(Dtype::Float32)?.multiply(&s)?;
-    let tgt = t_logits.as_dtype(Dtype::Float32)?.multiply(&s)?;
-    let lq = log_softmax(&sel)?;
-    let lp = log_softmax(&tgt)?;
-    let kl = lp.exp()?.multiply(lp.subtract(lq)?)?.sum_axis(-1, false)?;
-    kl.multiply(mask)?.sum(false)?.divide(mask.sum(false)?)
+    chunk::distill_sum(logits, t_logits, ids, mask, temperature)?.divide(mask.sum(false)?)
 }
 
 #[derive(Debug, Clone, Default)]
@@ -41,29 +37,39 @@ pub struct Eval {
 pub fn evaluate(model: &Model, o: &Overrides, data: &[Row], bs: usize, max_len: usize, seed: i64, teacher: Option<&Teacher>, split: &str) -> Result<Eval> {
     let (mut nll, mut ntok, mut kl, mut agree) = (0f64, 0f64, 0f64, 0f64);
     for (i, b) in batches(data, bs, max_len, seed)?.iter().enumerate() {
-        let mask = b.mask();
-        let logits = model.forward(o, &b.inputs())?;
-        let n = mask.sum(false)?;
-        let lf = logits.as_dtype(Dtype::Float32)?;
-        let y = b.targets().expand_dims(-1)?;
-        let ce = lf.logsumexp_axis(-1, false)?.subtract(take_along_axis(&lf, &y, -1)?.squeeze_axes(&[-1])?)?;
-        let ce = ce.multiply(&mask)?.sum(false)?;
-        let Some(teacher) = teacher else {
-            mlx_rs::transforms::eval([&ce, &n])?;
+        // Logits a chunk of tokens at a time (chunk::logit_chunk), never [B, T, V] at once.
+        let h = chunk::flat(&model.hidden(o, &b.inputs())?)?;
+        h.eval()?;
+        let (mask, y) = (chunk::flat(&b.mask())?, chunk::flat(&b.targets())?);
+        let t = match teacher {
+            Some(t) => {
+                let (tl, ids) = t.get(split, i)?;
+                Some((chunk::flat(&tl)?, chunk::flat(&ids)?))
+            }
+            None => None,
+        };
+        for (a, e) in chunk::spans(h.shape()[0]) {
+            let logits = model.head(o, &chunk::rows(&h, a, e))?;
+            let m = chunk::rows(&mask, a, e);
+            let ce = chunk::ce_sum(&logits, &chunk::rows(&y, a, e), &m)?;
+            let n = m.sum(false)?;
+            let Some((tl, ids)) = &t else {
+                mlx_rs::transforms::eval([&ce, &n])?;
+                nll += ce.try_item_cast::<f32>()? as f64;
+                ntok += n.try_item_cast::<f32>()? as f64;
+                continue;
+            };
+            let (tl, ids) = (chunk::rows(tl, a, e), chunk::rows(ids, a, e));
+            let d = chunk::distill_sum(&logits, &tl, &ids, &m, 1.0)?;
+            let t_top = take_along_axis(&ids, &argmax_axis(&tl, -1, true)?, -1)?;
+            let s_top = argmax_axis(&logits, -1, true)?;
+            let ag = s_top.eq(&t_top)?.squeeze_axes(&[-1])?.as_dtype(Dtype::Float32)?.multiply(&m)?.sum(false)?;
+            mlx_rs::transforms::eval([&ce, &n, &d, &ag])?;
             nll += ce.try_item_cast::<f32>()? as f64;
             ntok += n.try_item_cast::<f32>()? as f64;
-            continue;
-        };
-        let (tl, ids) = teacher.get(split, i)?;
-        let d = distill_loss(&logits, &tl, &ids, &mask, 1.0)?.multiply(&n)?;
-        let t_top = take_along_axis(&ids, &argmax_axis(&tl, -1, true)?, -1)?;
-        let s_top = argmax_axis(&logits, -1, true)?;
-        let ag = s_top.eq(&t_top)?.squeeze_axes(&[-1])?.as_dtype(Dtype::Float32)?.multiply(&mask)?.sum(false)?;
-        mlx_rs::transforms::eval([&ce, &n, &d, &ag])?;
-        nll += ce.try_item_cast::<f32>()? as f64;
-        ntok += n.try_item_cast::<f32>()? as f64;
-        kl += d.try_item_cast::<f32>()? as f64;
-        agree += ag.try_item_cast::<f32>()? as f64;
+            kl += d.try_item_cast::<f32>()? as f64;
+            agree += ag.try_item_cast::<f32>()? as f64;
+        }
     }
     Ok(Eval { ppl: (nll / ntok).exp(), kl: kl / ntok, top1_agreement: agree / ntok, tokens: ntok as u64 })
 }
@@ -146,12 +152,13 @@ pub fn dwq_quantize(model: &Model, train: &[Row], valid: &[Row], teacher: &Teach
     let dtype = cfg.dtype;
     let temp = cfg.temperature;
 
-    // Loss over args = params ++ [inputs, teacher logits, teacher ids, mask].
+    // Loss over args = params ++ [inputs, teacher logits, teacher ids, mask]; head chunked and
+    // checkpointed, blocks recomputed in the backward pass (see chunk.rs).
+    let shared = Rc::new(model.shallow());
     let loss_fn = |args: &[Array]| -> std::result::Result<Vec<Array>, Exception> {
         let cast: Vec<Array> = args[..n].iter().map(|a| a.as_dtype(dtype)).collect::<std::result::Result<_, _>>()?;
         let o: Overrides = keys.iter().map(|k| k.as_str()).zip(cast.iter()).collect();
-        let logits = model.forward(&o, &args[n]).map_err(|e| Exception::custom(e.to_string()))?;
-        Ok(vec![distill_loss(&logits, &args[n + 1], &args[n + 2], &args[n + 3], temp)?])
+        Ok(vec![chunk::loss(&shared, &o, &args[n], &args[n + 1], &args[n + 2], &args[n + 3], temp, None, 0.0)?])
     };
 
     let validate = |params: &[Array]| -> Result<f64> {

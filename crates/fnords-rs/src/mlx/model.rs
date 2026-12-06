@@ -22,6 +22,7 @@ pub struct Quant {
     pub group_size: i32,
 }
 
+#[derive(Clone)]
 pub struct Config {
     pub model_type: String,
     pub raw: Value,
@@ -342,25 +343,85 @@ impl Model {
 
     /// `forward`, reporting every MoE block's routing to `probe` (REAP calibration).
     pub fn forward_probed(&self, o: &Overrides, ids: &Array, mut probe: Option<&mut (dyn super::moe::MoeProbe + '_)>) -> Result<Array> {
-        let c = &self.cfg;
-        // Scalars take the activations' dtype: a float32 scalar would promote a bf16 model.
-        let times = |x: Array, m: f32| -> Result<Array> { Ok(if m == 1.0 { x } else { x.multiply(Array::from_f32(m).as_dtype(x.dtype())?)? }) };
-        let mut h = times(self.embed(o, ids)?, c.embed_mult)?;
-        for l in 0..c.layers {
-            let p = format!("model.layers.{l}");
-            let a = self.attention(o, &format!("{p}.self_attn"), &self.norm(o, &format!("{p}.input_layernorm"), &h)?)?;
-            h = h.add(times(a, c.residual_mult)?)?;
-            let x = self.norm(o, &format!("{p}.post_attention_layernorm"), &h)?;
-            let m = match self.moe_block(&p) {
-                Some(block) => self.moe(o, &block, &x, probe.as_mut().map(|p| &mut **p as &mut dyn super::moe::MoeProbe))?,
-                None => self.mlp(o, &format!("{p}.mlp"), &x)?,
-            };
-            h = h.add(times(m, c.residual_mult)?)?;
+        let mut h = self.embed_tokens(o, ids)?;
+        for l in 0..self.cfg.layers {
+            h = self.block_probed(o, l, &h, probe.as_mut().map(|p| &mut **p as &mut dyn super::moe::MoeProbe))?;
         }
-        let h = self.norm(o, "model.norm", &h)?;
-        let head = if c.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" };
-        let y = self.linear(o, head, &h)?;
+        let h = self.final_norm(o, &h)?;
+        self.head(o, &h)
+    }
+
+    /// Final-norm hidden states `[B, T, H]`: everything but the output head.
+    pub fn hidden(&self, o: &Overrides, ids: &Array) -> Result<Array> {
+        let mut h = self.embed_tokens(o, ids)?;
+        for l in 0..self.cfg.layers {
+            h = self.block(o, l, &h)?;
+        }
+        self.final_norm(o, &h)
+    }
+
+    // Scalars take the activations' dtype: a float32 scalar would promote a bf16 model.
+    fn times(x: Array, m: f32) -> Result<Array> {
+        Ok(if m == 1.0 { x } else { x.multiply(Array::from_f32(m).as_dtype(x.dtype())?)? })
+    }
+
+    /// Token embeddings `[B, T, H]` (the input of block 0; Granite's `embedding_multiplier` applied).
+    pub fn embed_tokens(&self, o: &Overrides, ids: &Array) -> Result<Array> {
+        Self::times(self.embed(o, ids)?, self.cfg.embed_mult)
+    }
+
+    /// Transformer block `l` (pre-norm attention and MLP or MoE, both residual).
+    pub fn block(&self, o: &Overrides, l: usize, h: &Array) -> Result<Array> {
+        self.block_probed(o, l, h, None)
+    }
+
+    fn block_probed(&self, o: &Overrides, l: usize, h: &Array, probe: Option<&mut (dyn super::moe::MoeProbe + '_)>) -> Result<Array> {
+        let c = &self.cfg;
+        let p = format!("model.layers.{l}");
+        let a = self.attention(o, &format!("{p}.self_attn"), &self.norm(o, &format!("{p}.input_layernorm"), h)?)?;
+        let h = h.add(Self::times(a, c.residual_mult)?)?;
+        let x = self.norm(o, &format!("{p}.post_attention_layernorm"), &h)?;
+        let m = match self.moe_block(&p) {
+            Some(block) => self.moe(o, &block, &x, probe)?,
+            None => self.mlp(o, &format!("{p}.mlp"), &x)?,
+        };
+        Ok(h.add(Self::times(m, c.residual_mult)?)?)
+    }
+
+    pub fn final_norm(&self, o: &Overrides, h: &Array) -> Result<Array> {
+        self.norm(o, "model.norm", h)
+    }
+
+    /// Module path of the output head (`lm_head`, or the tied embedding).
+    pub fn head_path(&self) -> &'static str {
+        if self.cfg.tie || !self.has("lm_head.weight") { "model.embed_tokens" } else { "lm_head" }
+    }
+
+    /// Logits for final-norm hidden states (any leading shape; Granite's `logits_scaling` applied).
+    pub fn head(&self, o: &Overrides, h: &Array) -> Result<Array> {
+        let c = &self.cfg;
+        let y = self.linear(o, self.head_path(), h)?;
         Ok(if c.logits_scaling == 1.0 { y } else { y.divide(Array::from_f32(c.logits_scaling).as_dtype(y.dtype())?)? })
+    }
+
+    /// The same model sharing every tensor (MLX arrays are reference counted; nothing is copied).
+    /// Lets `'static` closures, such as checkpointed blocks, hold the model.
+    pub fn shallow(&self) -> Model {
+        Model {
+            dir: self.dir.clone(),
+            cfg: self.cfg.clone(),
+            weights: self.weights.clone(),
+            files: self.files.clone(),
+            metadata: self.metadata.clone(),
+            lora_scale: self.lora_scale,
+            lora_dropout: self.lora_dropout,
+        }
+    }
+
+    /// Drop every tensor under `prefix.` (layerwise passes free each block once it is used).
+    pub fn drop_under(&mut self, prefix: &str) {
+        let pre = format!("{prefix}.");
+        self.weights.retain(|k, _| !k.starts_with(&pre));
     }
 
     /// Load an mlx-lm adapter folder (`adapters.safetensors` + `adapter_config.json`, LoRA only).
