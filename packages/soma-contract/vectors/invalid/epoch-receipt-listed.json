@@ -1,0 +1,43 @@
+{
+  "description": "mounted via a receipt the epoch does not list",
+  "expect": "epoch-receipt-listed",
+  "allow_draft": true,
+  "doc": {
+    "schema": "soma.epoch/0.2",
+    "epoch": 1,
+    "parent": 0,
+    "parent_hash": "blake3:2b93554c05377dd8c96d9950998f8245a6dfd8517cde225f7ee5fe858e0604c9",
+    "created_at": "2026-12-05T17:06:00Z",
+    "reason": "mount rust-nostd 0.1.0",
+    "spine": {
+      "model_id": "example/base-model-mlx-4bit",
+      "hash": "blake3:3e97e33c37ff93b1d9e2d9a429d9edb36d46cdedcf5c5711ad37b84de82be37c",
+      "quantization": "none",
+      "family": "blake3:60622a96125424534da0799606e0b6e16d091909137350d9fbc41e20b8ae6396"
+    },
+    "crafts": [
+      {
+        "name": "rust-nostd",
+        "version": "0.1.0",
+        "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37",
+        "mount": "on_demand",
+        "receipt": "blake3:302d50e596b9116c8a90cf7902aba1af49ffdda312f8dd6ae22bd401d3098ef7"
+      }
+    ],
+    "receipts": [
+      {
+        "hash": "blake3:a6212688c684ebc0efc82c30e0b080a17fcd66176c6b7cdf198e62742d919625",
+        "path": "crafts/rust-nostd.craft/receipts/self.json",
+        "suite": "soma-coding@0.1.0",
+        "level": "self"
+      }
+    ],
+    "scores": {
+      "pass_rate": 0.625,
+      "general_pass_rate": 0.81
+    }
+  },
+  "rules": [
+    "epoch-receipt-listed"
+  ]
+}

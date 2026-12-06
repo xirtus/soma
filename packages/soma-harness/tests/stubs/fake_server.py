@@ -7,6 +7,7 @@ Adapter whose file says {"skill": "padding"}: it gets every struct right. {"skil
 import argparse
 import json
 import re
+import socketserver
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -71,7 +72,14 @@ def main():
         def log_message(self, *x):
             pass
 
-    HTTPServer(("127.0.0.1", a.port), H).serve_forever()
+    class Server(HTTPServer):
+        def server_bind(self):
+            # HTTPServer.server_bind also calls socket.getfqdn(), a reverse DNS lookup that takes
+            # longer than the readiness timeout on GitHub's macOS runners. The stub needs no name.
+            socketserver.TCPServer.server_bind(self)
+            self.server_name, self.server_port = self.server_address[:2]
+
+    Server(("127.0.0.1", a.port), H).serve_forever()
 
 
 if __name__ == "__main__":

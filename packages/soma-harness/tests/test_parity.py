@@ -2,6 +2,7 @@
 """The Python harness and the Rust soma-core agree: the same routing cases, and each side reads
 the bundle and experience files the other writes. Rust checks its side in crates/soma-core/tests."""
 import json
+import os
 import shlex
 import shutil
 import subprocess
@@ -34,7 +35,9 @@ def test_router_matches_shared_cases():
 
 
 def _cargo():
-    return shutil.which("cargo")
+    """None lets the round-trip tests skip on a machine without Rust. CI sets SOMA_REQUIRE_CARGO=1,
+    so there a missing cargo is a failure, never a quiet skip."""
+    return shutil.which("cargo") or os.environ.get("SOMA_REQUIRE_CARGO")
 
 
 @pytest.mark.skipif(_cargo() is None, reason="needs cargo")

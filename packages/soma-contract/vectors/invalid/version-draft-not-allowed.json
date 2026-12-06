@@ -1,0 +1,68 @@
+{
+  "description": "a v0.2 document while 0.2 is a draft and the caller did not ask for drafts",
+  "expect": "version",
+  "allow_draft": false,
+  "doc": {
+    "schema": "soma.craft/0.2",
+    "name": "rust-nostd",
+    "version": "0.1.0",
+    "kind": "lora",
+    "description": "no_std Rust: allocator-free idioms, panic handlers, linker errors",
+    "license": "Apache-2.0",
+    "created_at": "2026-12-05T17:00:00Z",
+    "base": {
+      "model_id": "example/base-model-mlx-4bit",
+      "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "quantization": "mlx-4bit",
+      "family": "blake3:60622a96125424534da0799606e0b6e16d091909137350d9fbc41e20b8ae6396"
+    },
+    "adapter": {
+      "format": "mlx-lora",
+      "rank": 16,
+      "alpha": 32.0,
+      "target_modules": [
+        "q_proj",
+        "v_proj"
+      ],
+      "layers": "all",
+      "fused": false
+    },
+    "files": [
+      {
+        "path": "adapters/adapter_config.json",
+        "size": 28,
+        "hash": "blake3:4ef2e2eebbd0ef1bde0aa11354422e02a94b3aadfe7a49bd82a2077d3cdbf24d",
+        "role": "config"
+      },
+      {
+        "path": "adapters/adapters.safetensors",
+        "size": 64,
+        "hash": "blake3:4d006976636a8696d909a630a4081aad4d7c50f81afdee04020bf05086ab6a55",
+        "role": "weights"
+      }
+    ],
+    "router": {
+      "domains": [
+        "rust"
+      ],
+      "keywords": [
+        "no_std",
+        "panic_handler",
+        "alloc"
+      ],
+      "exclusive_group": "lang"
+    },
+    "provenance": {
+      "author": "example",
+      "method": "lora-sft",
+      "data": "private repo history, stays local",
+      "tool": "mlx-recover 0.1.0"
+    },
+    "compatible": [
+      {
+        "hash": "blake3:3e97e33c37ff93b1d9e2d9a429d9edb36d46cdedcf5c5711ad37b84de82be37c",
+        "quantization": "none"
+      }
+    ]
+  }
+}

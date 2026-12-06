@@ -1,0 +1,54 @@
+{
+ "config": {
+  "ckpt": "results/round8/top2_lr3e-4_best.pt",
+  "d": 16,
+  "sizes": "10,12,14,16",
+  "budgets": "96,192",
+  "n_test": 200,
+  "samples": 16,
+  "pool": "top2",
+  "out": "results/round8/top2_lr3e-4_eval.json"
+ },
+ "results": {
+  "10x10 | 96 steps": {
+   "single": 0.395480215549469,
+   "energy_pick": 0.5875706076622009,
+   "verifier_pick": 0.9717513918876648
+  },
+  "10x10 | 192 steps": {
+   "single": 0.4689265489578247,
+   "energy_pick": 0.4689265489578247,
+   "verifier_pick": 0.4689265489578247
+  },
+  "12x12 | 96 steps": {
+   "single": 0.21164020895957947,
+   "energy_pick": 0.2539682686328888,
+   "verifier_pick": 0.9735449552536011
+  },
+  "12x12 | 192 steps": {
+   "single": 0.29629629850387573,
+   "energy_pick": 0.29629629850387573,
+   "verifier_pick": 0.29629629850387573
+  },
+  "14x14 | 96 steps": {
+   "single": 0.2978723347187042,
+   "energy_pick": 0.26595744490623474,
+   "verifier_pick": 0.9946808218955994
+  },
+  "14x14 | 192 steps": {
+   "single": 0.39361703395843506,
+   "energy_pick": 0.39361703395843506,
+   "verifier_pick": 0.39361703395843506
+  },
+  "16x16 | 96 steps": {
+   "single": 0.22164948284626007,
+   "energy_pick": 0.27319586277008057,
+   "verifier_pick": 0.969072163105011
+  },
+  "16x16 | 192 steps": {
+   "single": 0.34536081552505493,
+   "energy_pick": 0.34536081552505493,
+   "verifier_pick": 0.34536081552505493
+  }
+ }
+}

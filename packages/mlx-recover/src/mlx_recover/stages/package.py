@@ -59,6 +59,10 @@ def _self_receipt(ctx, gate_id: str, doc: dict, craft_hash: str) -> dict | None:
     cand, base_rep = read(gate_id), read(gp.baseline)
     if cand is None or base_rep is None:
         return None
+    # A receipt carries the reports' own metrics; if they are all 0 it attests nothing.
+    if not any(v > 0 for r in (cand, base_rep) for v in r["metrics"].values() if isinstance(v, (int, float))):
+        ctx.log(f"[info] package: no receipt: {gate_id} and its baseline scored 0 on every report metric")
+        return None
     suite = gp.stage.suite
     return sc.build_receipt(
         subject={"kind": "craft", "name": doc["name"], "version": doc["version"], "hash": craft_hash},
