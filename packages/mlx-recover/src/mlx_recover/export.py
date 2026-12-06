@@ -139,7 +139,7 @@ states the value it expects.
 Licence: {pkg.stage.license}, the same as the upstream model.
 """
     (model_out / "README.md").write_text(card)
-    base_hash = sc.tree_hash(model_out)
+    base_hash = sc.base_hash(model_out)
     report = {"model": str(model_out), "repo_id": repo_id, "base_hash": base_hash, "craft": None}
 
     # 2. The craft, re-pinned to the base as published.

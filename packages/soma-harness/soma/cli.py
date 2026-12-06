@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     from .tune import TuneError
     try:
         if a.cmd == "init":
-            base = {"model_id": a.base_id, "hash": a.base_hash or sc.tree_hash(a.base_path)}
+            base = {"model_id": a.base_id, "hash": a.base_hash or sc.base_hash(a.base_path)}
             if a.quantization:
                 base["quantization"] = a.quantization
             b = Bundle.init(a.dir, name=a.name, base=base)

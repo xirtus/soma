@@ -110,3 +110,21 @@ def test_gate_rule():
     ok, why = sc.evaluate_gate({"a": 0.5, "b": 0.9}, {"a": 0.6}, "a", 0.02, 0.05)
     assert not ok and "missing" in why[0]
     assert not sc.evaluate_gate({"a": 0.5}, {"a": 0.5}, "a", 0.01, 0.0)[0]
+
+
+def test_base_hash_leaves_out_the_documents_that_describe_the_folder(tmp_path):
+    """A2: base.toml states the folder's hash, so it is not part of it; the same for weights.toml (0.3 draft).
+    A folder without them hashes as before, so no existing base hash changes."""
+    base = tmp_path / "base"
+    (base / "sub").mkdir(parents=True)
+    (base / "model.safetensors").write_bytes(b"weights")
+    (base / "config.json").write_text("{}")
+    (base / "sub" / "base.toml").write_text("not at the top level: hashed like any file")
+    plain = sc.tree_hash(base)
+    assert plain == "blake3:d58952ec8c0bbaba1d83de72761d3facd216af6c4f2e3706c30562b03b590172"  # crates/soma-core/tests/bundle.rs pins the same value
+    assert sc.base_hash(base) == plain
+    (base / "base.toml").write_text('schema = "soma.base/0.2"')
+    (base / "weights.toml").write_text('schema = "soma.weights/0.3"')
+    assert sc.base_hash(base) == plain != sc.tree_hash(base)
+    (base / "config.json").write_text("{ }")
+    assert sc.base_hash(base) != plain
