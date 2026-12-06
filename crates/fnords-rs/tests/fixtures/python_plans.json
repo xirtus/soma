@@ -284,8 +284,69 @@
    ]
   ]
  },
+ "packages/mlx-recover/recipes/eval-gate-qwen3-0.6b-u4.yaml": {
+  "recipe_digest": "964b9bf7c25b12dc",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "2fb850f7a051e39b"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "b877c0b836ee37eb"
+   ],
+   [
+    "u4",
+    "base",
+    null,
+    null,
+    null,
+    "27875e603efc1709"
+   ],
+   [
+    "u4_dwq",
+    "u4",
+    "teacher_dump",
+    null,
+    null,
+    "3c5dce7e5ad797e0"
+   ],
+   [
+    "u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "cca76ed9ab902c76"
+   ],
+   [
+    "gate_final",
+    "u4_dwq",
+    "teacher_dump",
+    "u4_lora",
+    "gate_base",
+    "c2ffcea62e24b959"
+   ],
+   [
+    "package",
+    "u4_dwq",
+    null,
+    "u4_lora",
+    null,
+    "0c3ffb49f105e25a"
+   ]
+  ]
+ },
  "packages/mlx-recover/recipes/eval-gate-qwen3-0.6b.yaml": {
-  "recipe_digest": "b7f52db5cff34560",
+  "recipe_digest": "bb1b18090758fbf3",
   "plans": [
    [
     "teacher_dump",
@@ -301,7 +362,7 @@
     "teacher_dump",
     null,
     null,
-    "f039002e759aa1b7"
+    "b97539483e639dd3"
    ],
    [
     "quantize_mixed",
@@ -333,7 +394,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "f1f66a8d0f2f7345"
+    "2d8e554d0838776b"
    ],
    [
     "package",
@@ -341,7 +402,7 @@
     null,
     "recover_lora",
     null,
-    "da95c504a751e03c"
+    "0978bf8f2e72e406"
    ]
   ]
  },
