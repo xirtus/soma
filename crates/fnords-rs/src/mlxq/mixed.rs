@@ -30,6 +30,10 @@ pub fn quantizable(w: &Weights) -> Vec<String> {
 
 /// Quantize then dequantize, in the weight's dtype (`_qdq` in plan_bits).
 pub fn qdq(t: &Tensor, p: Params) -> Result<Vec<f32>> {
+    #[cfg(feature = "mlx")]
+    if super::mlxk::enabled() {
+        return super::mlxk::qdq(t, p);
+    }
     let cols = *t.shape.last().unwrap();
     let (pk, mut s, mut b) = quant::quantize(&t.to_f32()?, cols, p.bits, p.group_size);
     round_to(&mut s, t.dtype);
@@ -41,6 +45,14 @@ pub fn qdq(t: &Tensor, p: Params) -> Result<Vec<f32>> {
 pub fn quantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
     let key = format!("{path}.weight");
     let t = w.remove(&key).unwrap();
+    #[cfg(feature = "mlx")]
+    if super::mlxk::enabled() {
+        let (q, s, b) = super::mlxk::quantize(&t, p)?;
+        w.insert(key, q);
+        w.insert(format!("{path}.scales"), s);
+        w.insert(format!("{path}.biases"), b);
+        return Ok(());
+    }
     let cols = *t.shape.last().unwrap();
     let (pk, s, b) = quant::quantize(&t.to_f32()?, cols, p.bits, p.group_size);
     let lead = &t.shape[..t.shape.len() - 1];
@@ -56,6 +68,12 @@ pub fn dequantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
     let pk = w.remove(&format!("{path}.weight")).unwrap();
     let s = w.remove(&format!("{path}.scales")).unwrap();
     let b = w.remove(&format!("{path}.biases"));
+    #[cfg(feature = "mlx")]
+    if super::mlxk::enabled() {
+        let t = super::mlxk::dequantize_bf16(&pk, &s, b.as_ref(), p)?;
+        w.insert(format!("{path}.weight"), t);
+        return Ok(());
+    }
     let cols = pk.shape.last().unwrap() * 32 / p.bits as usize;
     let sv = s.to_f32()?;
     let bv = match b {
