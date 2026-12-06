@@ -295,6 +295,15 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
             set(&mut target, "crafts", Value::Arr(crafts));
             set(r, "target", target);
             let mut env = r.get("environment").cloned().unwrap_or(obj(vec![]));
+            // The verifier may confine the code it runs once more (the eval suite does). Keep
+            // what it reported before recording the hub's own sandbox in its place.
+            if let Some(inner) = env.get("sandbox").cloned() {
+                let mut ext = r.get("ext").cloned().unwrap_or(obj(vec![]));
+                let mut eh = ext.get("hub").cloned().unwrap_or(obj(vec![]));
+                set(&mut eh, "verifier_sandbox", inner);
+                set(&mut ext, "hub", eh);
+                set(r, "ext", ext);
+            }
             set(&mut env, "sandbox", obj(vec![("kind", s(sb.kind.clone())), ("network", Value::Bool(sb.network))]));
             set(r, "environment", env);
         }
@@ -368,6 +377,9 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
         ]);
         // How the hub knew the weights it served are the base the craft names.
         let mut ext_hub = obj(vec![("base_check", s(base_check))]);
+        if let Some(inner) = cand.at(&["ext", "hub", "verifier_sandbox"]) {
+            set(&mut ext_hub, "verifier_sandbox", inner.clone());
+        }
         if !not_compared.is_empty() {
             set(&mut ext_hub, "not_compared", Value::Arr(not_compared));
         }

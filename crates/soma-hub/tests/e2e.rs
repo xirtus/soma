@@ -41,7 +41,7 @@ except OSError:
 json.dump({"schema": "soma.eval_report/0.1",
   "suite": {"id": "toy", "version": "0.1.0", "hash": "blake3:" + "ab" * 32, "visibility": "public", "tasks": 40},
   "target": {"model": "default", "sampling": {"temperature": 0.0, "seed": 0, "max_tokens": 64, "samples": 1}},
-  "environment": {"runner": "toy"}, "metrics": {"pass_rate": p, "general_pass_rate": 0.8},
+  "environment": {"runner": "toy", "sandbox": {"kind": "toy-inner", "network": False}}, "metrics": {"pass_rate": p, "general_pass_rate": 0.8},
   "tasks": [], "ext": {"reached_host": reached},
   "started_at": "2026-12-05T00:00:00Z", "finished_at": "2026-12-05T00:00:01Z"}, open(out, "w"))
 "#;
@@ -235,6 +235,8 @@ fn hub_end_to_end() {
     soma_hub::pull::check_receipt(&r, &v2, &base, std::slice::from_ref(&hub_pk)).unwrap();
     // The hub hashed the folder it served before it signed for that base.
     assert_eq!(soma_hub::str_at(&r, &["ext", "hub", "base_check"]), "tree-hash");
+    // The verifier's own sandbox report survives beside the hub's.
+    assert_eq!(soma_hub::str_at(&r, &["ext", "hub", "verifier_sandbox", "kind"]), "toy-inner");
     let o = ok(&["pull", &p("hub"), "toy@0.3.0", "--bundle", &p("node.soma"), "--trust", &hub_pk, "--channel", "canary"]);
     assert!(o.contains("staging/pulled/toy@0.3.0.craft"), "{o}");
     soma_core::bundle::verify_craft(&Dir::new(t.join("node.soma/staging/pulled/toy@0.3.0.craft")), ".", &v2, &base).unwrap();
