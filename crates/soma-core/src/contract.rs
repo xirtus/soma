@@ -15,12 +15,14 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 /// Versions this reader speaks. 0.2 was frozen on 2026-12-06.
-pub const VERSIONS: [&str; 2] = ["0.1", "0.2"];
-/// Versions read only when the caller asks (`allow_draft`): field names may still change. None now.
-pub const DRAFT_VERSIONS: [&str; 0] = [];
+pub const VERSIONS: [&str; 3] = ["0.1", "0.2", "0.3"];
+/// Versions read only when the caller asks (`allow_draft`): field names may still change.
+/// 0.3 (weights inside .soma, docs/soma-weights-v0.3-proposal.md) is a draft.
+pub const DRAFT_VERSIONS: [&str; 1] = ["0.3"];
 
 const KINDS_01: [&str; 5] = ["manifest", "epoch", "craft", "receipt", "eval_report"];
 const KINDS_02: [&str; 6] = ["manifest", "epoch", "craft", "receipt", "eval_report", "base"];
+const KINDS_03: [&str; 8] = ["manifest", "epoch", "craft", "receipt", "eval_report", "base", "egm", "weights"];
 
 macro_rules! schemas {
     ($($v:literal, $k:literal, $f:literal;)*) => {
@@ -47,6 +49,14 @@ schemas! {
     "0.2", "receipt", "v0.2/receipt.schema.json";
     "0.2", "eval_report", "v0.2/eval_report.schema.json";
     "0.2", "base", "v0.2/base.schema.json";
+    "0.3", "manifest", "v0.3/manifest.schema.json";
+    "0.3", "epoch", "v0.3/epoch.schema.json";
+    "0.3", "craft", "v0.3/craft.schema.json";
+    "0.3", "receipt", "v0.3/receipt.schema.json";
+    "0.3", "eval_report", "v0.3/eval_report.schema.json";
+    "0.3", "base", "v0.3/base.schema.json";
+    "0.3", "egm", "v0.3/egm.schema.json";
+    "0.3", "weights", "v0.3/weights.schema.json";
 }
 
 /// One way a document breaks the contract. `rule` is `schema` for a schema
@@ -73,7 +83,11 @@ pub fn version_of(doc: &Value, allow_draft: bool) -> Result<(String, String), St
     if DRAFT_VERSIONS.contains(&ver) && !allow_draft {
         return Err(format!("unsupported contract version {ver}: it is a draft, read only with allow_draft"));
     }
-    let kinds: &[&str] = if ver == "0.1" { &KINDS_01 } else { &KINDS_02 };
+    let kinds: &[&str] = match ver {
+        "0.1" => &KINDS_01,
+        "0.2" => &KINDS_02,
+        _ => &KINDS_03,
+    };
     if !kinds.contains(&kind) {
         return Err(format!("unknown document kind: {kind}"));
     }
@@ -357,6 +371,11 @@ fn rules(d: &Value, kind: &str) -> Vec<Issue> {
             }
         }
         "epoch" => {
+            if let Some(p) = d.at(&["spine", "path"]).and_then(|p| p.str()) {
+                if bad_relative_path(p) {
+                    out.push(issue("spine-path", "spine/path", "must be a relative path inside the bundle"));
+                }
+            }
             let listed: Vec<&str> = arr(d, &["receipts"]).iter().map(|r| s(r, &["hash"])).collect();
             for (i, c) in arr(d, &["crafts"]).iter().enumerate() {
                 if let Some(r) = c.get("receipt").and_then(|r| r.str()) {
@@ -371,9 +390,80 @@ fn rules(d: &Value, kind: &str) -> Vec<Issue> {
             shard(d, &mut out);
         }
         "receipt" => receipt_rules(d, &mut out),
+        "egm" => egm_rules(d, &mut out),
+        "weights" => weights_rules(d, &mut out),
         _ => {}
     }
     out
+}
+
+/// True unless `p` is a relative path of plain parts (rule spine-path).
+pub fn bad_relative_path(p: &str) -> bool {
+    p.starts_with('/') || p.contains('\\') || p.split('/').any(|part| part.is_empty() || part == "." || part == "..")
+}
+
+/// Rule egm-ports (0.3 draft): the graph is closed over its own node types and names each tensor once.
+fn egm_rules(d: &Value, out: &mut Vec<Issue>) {
+    let nodes: Vec<&str> = arr(d, &["nodes"]).iter().map(|n| s(n, &["type"])).collect();
+    if nodes.iter().enumerate().any(|(i, n)| nodes[..i].contains(n)) {
+        out.push(issue("egm-ports", "nodes", "a node type is declared twice"));
+    }
+    let factors = arr(d, &["factors"]);
+    let types: Vec<&str> = factors.iter().map(|f| s(f, &["type"])).collect();
+    if types.iter().enumerate().any(|(i, t)| types[..i].contains(t)) {
+        out.push(issue("egm-ports", "factors", "a factor type is declared twice"));
+    }
+    let mut tensors: Vec<&str> = Vec::new();
+    for (i, f) in factors.iter().enumerate() {
+        for (j, port) in arr(f, &["ports"]).iter().enumerate() {
+            let at = format!("factors/{i}/ports/{j}");
+            if !nodes.contains(&s(port, &["node"])) {
+                out.push(issue("egm-ports", &at, "the port's node is not a declared node type"));
+            }
+            let (w, b) = (port.get("weight").and_then(|x| x.str()), port.get("bias").and_then(|x| x.str()));
+            if j == 0 && (w.is_some() || b.is_some()) {
+                out.push(issue("egm-ports", &at, "the first port is the source and reads no tensor"));
+            }
+            if j > 0 && w.is_none() {
+                out.push(issue("egm-ports", &at, "every port after the first names a weight"));
+            }
+            for (k, t) in [("weight", w), ("bias", b)] {
+                if let Some(t) = t {
+                    if tensors.contains(&t) {
+                        out.push(issue("egm-ports", &format!("{at}/{k}"), "the tensor is named twice"));
+                    }
+                    tensors.push(t);
+                }
+            }
+        }
+    }
+}
+
+/// Rules weights-unique and weights-ranges (0.3 draft).
+fn weights_rules(d: &Value, out: &mut Vec<Issue>) {
+    let ts = arr(d, &["tensors"]);
+    let names: Vec<&str> = ts.iter().map(|t| s(t, &["name"])).collect();
+    if names.iter().enumerate().any(|(i, n)| names[..i].contains(n)) {
+        out.push(issue("weights-unique", "tensors", "a tensor name appears twice"));
+    }
+    // (shard, start, stop, index), sorted: a tensor overlaps if it starts before the furthest end so far in its shard.
+    let mut rows: Vec<(&str, f64, f64, usize)> = ts.iter().enumerate().map(|(i, t)| (s(t, &["shard"]), n(t, &["offset"]), n(t, &["offset"]) + n(t, &["size"]), i)).collect();
+    rows.sort_by(|a, b| a.0.cmp(b.0).then(a.1.total_cmp(&b.1)).then(a.2.total_cmp(&b.2)).then(a.3.cmp(&b.3)));
+    let mut bad: Vec<usize> = Vec::new();
+    let (mut shard, mut end) = ("", 0.0);
+    for (sh, start, stop, i) in rows {
+        if sh != shard {
+            (shard, end) = (sh, 0.0);
+        }
+        if start < end {
+            bad.push(i);
+        }
+        end = if stop > end { stop } else { end };
+    }
+    bad.sort();
+    for i in bad {
+        out.push(issue("weights-ranges", &format!("tensors/{i}"), "overlaps another tensor in the same shard"));
+    }
 }
 
 fn metrics(m: Option<&Value>, path: &str, out: &mut Vec<Issue>) {
@@ -409,9 +499,11 @@ fn craft_rules(d: &Value, out: &mut Vec<Issue>) {
             out.push(issue("organ-kind", "organ", "only kind = 'organ' crafts have an [organ] table"));
         }
         let w = s(organ, &["weights"]);
-        let ok = file(w).is_some_and(|f| f.get("role").and_then(|r| r.str()).unwrap_or("weights") == "weights") && w.ends_with(".gguf");
+        // File name ending by [organ].format (0.2 knows only gguf).
+        let ext = if s(organ, &["format"]) == "egm-safetensors" { ".egm.safetensors" } else { ".gguf" };
+        let ok = file(w).is_some_and(|f| f.get("role").and_then(|r| r.str()).unwrap_or("weights") == "weights") && w.ends_with(ext);
         if !ok {
-            out.push(issue("organ-weights", "organ/weights", &format!("{w:?} must be a .gguf file listed in files with role weights")));
+            out.push(issue("organ-weights", "organ/weights", &format!("{w:?} must be a {ext} file listed in files with role weights")));
         }
     }
     let mut seen: Vec<&str> = alloc::vec![s(d, &["base", "hash"])];

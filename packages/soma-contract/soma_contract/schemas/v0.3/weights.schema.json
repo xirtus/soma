@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.3/weights.schema.json",
+  "title": "weights.toml (soma.weights/0.3): a per-tensor index of a base model's shards, outside their tree hash",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "base",
+    "tensors"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.weights/0.3"
+    },
+    "base": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "Tree hash of the weights this index describes ([base].hash)"
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "Tree hash of the upstream full-precision release this base was derived from (A1). Bases of one family can share crafts, each use backed by its own receipt."
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The data the quantizer measured sensitivity on",
+      "properties": {
+        "data_hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "BLAKE3-256 digest, lowercase hex"
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Rule weights-unique: no tensor name twice. Rule weights-ranges: byte ranges inside one shard do not overlap.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "shard",
+          "offset",
+          "size",
+          "hash",
+          "scheme"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}$"
+          },
+          "shard": {
+            "type": "string",
+            "description": "File name of the safetensors shard, relative to the weights folder"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Byte offset of the tensor's data in the shard file"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Bytes"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3 of those bytes, so a reader can verify each tensor as it arrives"
+          },
+          "scheme": {
+            "type": "string",
+            "description": "How the values are stored: 'f32', 'bf16', 'f16', 'fp8', 'affine' (MLX packed integers with scales and biases), 'gguf:<type>', ..."
+          },
+          "bits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "group": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Affine group size"
+          },
+          "part_of": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}$",
+            "description": "For a companion tensor (scales, biases): the weight it belongs to"
+          },
+          "master": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "Hash of the same tensor's bytes in the full-precision release named by family"
+          },
+          "sensitivity": {
+            "type": "number",
+            "description": "What the quantizer measured for this tensor; higher means more damage when coarsened"
+          },
+          "kl": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Output KL divergence against the master attributed to this tensor, if measured"
+          }
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

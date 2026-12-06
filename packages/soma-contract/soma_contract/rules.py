@@ -46,6 +46,10 @@ def tolerance_ok(tol: float, p: float, n: int, k: float) -> bool:
 LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
 
 
+# File name ending of an organ's weights, by [organ].format (0.2 knows only gguf).
+ORGAN_EXT = {"gguf": ".gguf", "egm-safetensors": ".egm.safetensors"}
+
+
 def _craft(d):
     out = []
     for i, m in enumerate(d.get("adapter", {}).get("target_modules", [])):
@@ -57,8 +61,9 @@ def _craft(d):
         out.append(("organ-kind", "organ", "only kind = 'organ' crafts have an [organ] table"))
     if organ is not None:
         f = files.get(organ["weights"])
-        if f is None or not organ["weights"].endswith(".gguf") or f.get("role", "weights") != "weights":
-            out.append(("organ-weights", "organ/weights", f"{organ['weights']!r} must be a .gguf file listed in files with role weights"))
+        ext = ORGAN_EXT[organ["format"]]
+        if f is None or not organ["weights"].endswith(ext) or f.get("role", "weights") != "weights":
+            out.append(("organ-weights", "organ/weights", f"{organ['weights']!r} must be a {ext} file listed in files with role weights"))
     seen = {d["base"]["hash"]}
     for i, c in enumerate(d.get("compatible", [])):
         if c["hash"] in seen:
@@ -89,9 +94,16 @@ def _base(d):
     return out
 
 
+def bad_relative_path(p: str) -> bool:
+    """True unless p is a relative path of plain parts (no '', '.', '..', no leading '/', no backslash)."""
+    return p.startswith("/") or "\\" in p or any(part in ("", ".", "..") for part in p.split("/"))
+
+
 def _epoch(d):
     listed = {r["hash"] for r in d.get("receipts", [])}
-    return [("epoch-receipt-listed", f"crafts/{i}/receipt", "the receipt is not listed under receipts")
+    sp = d["spine"].get("path")
+    spine = [("spine-path", "spine/path", "must be a relative path inside the bundle")] if sp is not None and bad_relative_path(sp) else []
+    return spine + [("epoch-receipt-listed", f"crafts/{i}/receipt", "the receipt is not listed under receipts")
             for i, c in enumerate(d.get("crafts", [])) if "receipt" in c and c["receipt"] not in listed]
 
 
@@ -146,7 +158,55 @@ def _receipt(d):
     return out
 
 
-RULES = {"manifest": lambda d: [], "epoch": _epoch, "craft": _craft, "base": _base, "eval_report": _report, "receipt": _receipt}
+def _egm(d):
+    """Rule egm-ports: the graph is closed over its own node types and names each tensor once."""
+    out = []
+    nodes = [n["type"] for n in d["nodes"]]
+    if len(set(nodes)) != len(nodes):
+        out.append(("egm-ports", "nodes", "a node type is declared twice"))
+    ftypes = [f["type"] for f in d["factors"]]
+    if len(set(ftypes)) != len(ftypes):
+        out.append(("egm-ports", "factors", "a factor type is declared twice"))
+    tensors = set()
+    for i, f in enumerate(d["factors"]):
+        for j, port in enumerate(f["ports"]):
+            where = f"factors/{i}/ports/{j}"
+            if port["node"] not in nodes:
+                out.append(("egm-ports", where, f"{port['node']!r} is not a declared node type"))
+            if j == 0 and ("weight" in port or "bias" in port):
+                out.append(("egm-ports", where, "the first port is the source and reads no tensor"))
+            if j > 0 and "weight" not in port:
+                out.append(("egm-ports", where, "every port after the first names a weight"))
+            for k in ("weight", "bias"):
+                if k in port:
+                    if port[k] in tensors:
+                        out.append(("egm-ports", f"{where}/{k}", f"tensor {port[k]!r} is named twice"))
+                    tensors.add(port[k])
+    return out
+
+
+def _weights(d):
+    out = []
+    names = [t["name"] for t in d["tensors"]]
+    if len(set(names)) != len(names):
+        out.append(("weights-unique", "tensors", "a tensor name appears twice"))
+    spans = {}
+    for i, t in enumerate(d["tensors"]):
+        spans.setdefault(t["shard"], []).append((t["offset"], t["offset"] + t["size"], i))
+    bad = set()
+    for rows in spans.values():
+        rows.sort()
+        end = 0
+        for start, stop, i in rows:
+            if start < end:
+                bad.add(i)
+            end = max(end, stop)
+    out += [("weights-ranges", f"tensors/{i}", "overlaps another tensor in the same shard") for i in sorted(bad)]
+    return out
+
+
+RULES = {"manifest": lambda d: [], "epoch": _epoch, "craft": _craft, "base": _base, "eval_report": _report, "receipt": _receipt,
+         "egm": _egm, "weights": _weights}
 
 
 def rule_errors(doc: dict, kind: str) -> list[tuple[str, str, str]]:

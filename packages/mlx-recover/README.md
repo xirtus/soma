@@ -10,6 +10,11 @@ fnords run    recipes/granite-1b-a400m-reap.yaml   # run; finished stages are sk
 fnords status recipes/granite-1b-a400m-reap.yaml -v  # per-stage status and metrics
 ```
 
+`recipes/release-qwen3-0.6b.yaml` and `release-qwen3-1.7b.yaml` are the default recipe on public inputs
+only; start from those ([quickstart](../../docs/QUICKSTART.md)). `fnords export <recipe> --repo-id YOU/NAME --out DIR`
+writes a finished run as two publishable folders: the quantized base with a model card, and the craft
+re-pinned to the base as published (the card is part of the base's tree hash).
+
 Other commands: `fnords calib <dirs> --out calib.jsonl` builds calibration text from your own
 repositories (nothing leaves the machine), and `fnords compare <recipe>` prints one row per gate
 (size, perplexity ratio, KL, agreement, peak memory) so branches of a recipe can be judged
@@ -52,6 +57,32 @@ What this says for a model of this size:
   25 MB of adapter. Sizes with LoRA count the adapter.
 
 The second block of rows comes from the "round 2" stages (`docs/macq/fnords-compare-qwen3-0.6b-r2/`).
+
+The same comparison on Qwen3-1.7B (`recipes/compare-qwen3-1.7b.yaml`, 39 minutes on the same
+MacBook, raw output in `docs/macq/fnords-compare-qwen3-1.7b/`) gives the same ranking, with every
+gap smaller:
+
+| Variant | bits/weight | MB | ppl ratio | KL | top-1 |
+|---|---|---|---|---|---|
+| uniform 4-bit | 4.50 | 968 | 1.050 | 0.159 | 0.830 |
+| uniform 4-bit + DWQ | 4.50 | 968 | 1.022 | 0.103 | 0.866 |
+| uniform 4-bit + DWQ + LoRA | 4.69 | 1008 | **1.002** | 0.086 | 0.878 |
+| planned 3/5-bit + DWQ | 4.50 | 968 | 1.052 | 0.154 | 0.841 |
+| planned 3/4-bit + DWQ | 4.00 | 860 | 1.105 | 0.219 | 0.807 |
+| planned 3/4-bit + DWQ + LoRA | 4.08 | 878 | 1.055 | 0.179 | 0.830 |
+| uniform 3-bit (group 32) + DWQ | 4.00 | 861 | 1.233 | 0.339 | 0.768 |
+
+So the default recipe is uniform 4-bit, then DWQ, then an unfused LoRA: on 1.7B that is within
+0.2% of the float model's perplexity at under a third of its size. Use `plan_bits` only when the
+target is below 4.5 bits per weight. Perplexity ratio is not task quality (KL and top-1 still show
+a gap); gate on a task suite before trusting a build. Scoring the float model itself peaked at
+12.7 GB here, the quantized stages at 6.5 to 7.2 GB.
+
+Caveat on both tables: calibration came from every repository on the machine, including the
+sources the coding eval tasks are drawn from. The perplexity comparison is against the teacher on
+a held-out split, so the ranking stands, but a code-loss gate on those builds is not meaningful.
+Keep eval sources out of calibration with `fnords calib <dirs> --skip '<glob>'`; the 1.7B run is
+being repeated that way (`macq/fnords-compare-qwen3-1.7b-clean.sh`, which also audits the result).
 
 ## Scope
 

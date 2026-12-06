@@ -35,6 +35,7 @@ A job is a bash script with `# macq:` header lines (see `examples/`):
 | `timeout_min` | 180 | kill after this long |
 | `swap_storm_gib` | 4 | kill if swap use grows by this much during the run |
 | `thread` | | who is waiting for it (goes into the summary) |
+| `scratch` | | a folder or file to delete once results are pushed; repeat the line for more |
 
 The job runs with `cwd=repo` and `$MACQ_OUT` pointing at an empty folder.
 Whatever it writes there is committed to `<branch>:<results>/` together with
@@ -44,6 +45,24 @@ so the waiting thread learns what happened. Only the results folder is
 committed; macq uses a throwaway worktree and never touches your checkout.
 `HF_HUB_OFFLINE=1` is set by default: jobs use only models already on disk.
 
+## Keeping the disk clear
+
+The Mac's disk is small, so every job cleans up after itself. Once its results
+are pushed, macq deletes the job's local copy of `$MACQ_OUT`, every path named
+in a `scratch=` header (run folders, stage weights, extra worktrees), and prunes
+stale worktrees. If the push fails, nothing is deleted. Put intermediate files
+under a scratch path, never inside a checkout.
+
+`macq clean PATH ...` queues a cleanup job. The worker deletes the paths under
+its own permissions, so nobody has to delete by hand, and cleanup jobs run even
+while the queue is paused (the usual reason for a pause is a full disk). Only
+these may be deleted: paths strictly inside `~/Projects/soma/fnords-runs`,
+`~/.cache/huggingface/hub`, `~/.macq/out`, `~/.macq/wt`, `$TMPDIR`, `/tmp` or
+`/var/folders`, plus roots listed one per line in `~/.macq/clean-roots`, and
+linked git worktrees under the home folder (a worktree with uncommitted changes
+needs `--force`). Main checkouts and the roots themselves are always refused.
+`macq status` shows how much each job freed.
+
 ## Commands
 
 ```
@@ -52,6 +71,7 @@ macq status                 free memory, worker, every job and its state
 macq log ID                 tail of a job's output (ID can be part of the name)
 macq cancel ID | retry ID
 macq pause [--off]          finish the current job, start nothing new
+macq clean PATH ... [--front] [--force]   queue deletion of leftovers (runs while paused)
 macq lock -- CMD ...        run an ad hoc command under the same lock and memory gate
 macq mem                    free memory and swap right now
 macq run [--once]           the worker loop (launchd runs this for you)

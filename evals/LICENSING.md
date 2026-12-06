@@ -16,3 +16,8 @@ The runner never links against or includes task code: it copies a task's files i
 directory and runs `cargo` on them as a separate program. The Apache-2.0 code is complete and usable
 without the GPL tasks (point `--suite-dir` at any other task directory), and the GPL tasks are plain
 data in their own folder.
+
+Licence texts: [`LICENSE`](LICENSE) (Apache-2.0, for the runner and harvesters),
+[`tasks/LICENSE-GPL-3.0.txt`](tasks/LICENSE-GPL-3.0.txt) and
+[`tasks/LICENSE-CC0-1.0.txt`](tasks/LICENSE-CC0-1.0.txt). Tasks marked `GPL-2.0-or-later OR MIT`
+can be used under the GPL text here ("or later"); for the MIT option see the SexOS repository.
