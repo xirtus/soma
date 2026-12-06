@@ -24,7 +24,9 @@ WORK=$HOME/Projects/soma/fnords-runs/hub-real
 ZREPO=$HOME/Projects/Sex/sexwork/zebra-serve
 MODEL_ID=mlx-community/Llama-3.2-3B-Instruct-4bit
 rm -rf "$WORK"; mkdir -p "$WORK"
+redact() { [ -x "${PY:-}" ] && [ -f "${SOMA:-/nonexistent}/macq/redact_paths.py" ] && "$PY" "$SOMA/macq/redact_paths.py" "$MACQ_OUT" "$WORK=\$WORK" "$HOME=~"; }
 cleanup() {
+  redact
   git -C "$REPO" worktree remove --force "$WORK/soma" 2>/dev/null
   git -C "$ZREPO" worktree remove --force "$WORK/zebra" 2>/dev/null
   pkill -f "$WORK/" 2>/dev/null
@@ -55,8 +57,17 @@ PY=$REPO/.venv-fnords/bin/python
 export PYTHONPATH="$SOMA/packages/soma-harness:$SOMA/packages/soma-contract"
 soma() { "$PY" -m soma.cli "$@"; }
 
-# Model: from the Hugging Face cache; fetched once if it is not there.
-snap() { HF_HUB_OFFLINE=1 "$PY" -c 'import sys; from huggingface_hub import snapshot_download as d; print(d(sys.argv[1]))' "$MODEL_ID" 2>/dev/null; }
+# Model: from the Hugging Face cache, found by hand (an offline snapshot_download refuses a
+# snapshot that lacks README.md or .gitattributes, although the weights are all there). Fetched
+# once only if no snapshot has a config and weights.
+HUB_CACHE=${HF_HUB_CACHE:-${HF_HOME:-$HOME/.cache/huggingface}/hub}
+snap() {
+  local d
+  for d in "$HUB_CACHE/models--${MODEL_ID//\//--}"/snapshots/*/; do
+    if [ -f "$d/config.json" ] && [ -f "$d/tokenizer.json" ] && ls "$d"/*.safetensors > /dev/null 2>&1; then echo "${d%/}"; return 0; fi
+  done
+  return 1
+}
 SNAP=$(snap)
 if [ -z "$SNAP" ]; then
   free_gb=$(df -g "$HOME" | awk 'NR==2 {print $4}')
