@@ -33,7 +33,9 @@ stages:
   - {stage: validate_gate, id: gate_u4, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, id: u4_dwq}
   - {stage: validate_gate, id: gate_u4_dwq, baseline: gate_base, max_ppl_ratio: 1.08}
-  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  # The adapter covers the seven projections of every layer and leaves the embedding table alone:
+  # that is the shape Zebra mounts and contract v0.2 names for LoRA crafts.
+  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, match: ["model.layers.*"], rank: 8, scale: 2.0, learning_rate: 2.0e-5}
   - {stage: validate_gate, id: gate_final, input: u4_dwq, baseline: gate_base, max_ppl_ratio: 1.08}
 
   # When publishing the base, set base_id to its Hugging Face repo id before running: it is part of
