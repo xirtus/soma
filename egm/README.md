@@ -38,8 +38,9 @@ backwards by energy settling recovers hidden field types that pass the layout
 verifier 96-100% of the time, against 28-96% for a GRU trained directly on
 that inverse task. **Round 5 update:** on N-Queens, the first truly loopy
 graph, simple settling fails (0%) and a learned-energy version reaches only
-18% single-pass on 10x10 after 25 CPU minutes, far behind published results.
-See Rounds 2-5 below.
+18% single-pass on 10x10 after 25 CPU minutes. **Round 6 update:** 90 minutes
+of training lifts that to 72% (97% with energy-picked best-of-16), but transfer
+to 16x16 stays at 4% against about 63% published. See Rounds 2-6 below.
 
 ## What is in the box
 
@@ -383,6 +384,36 @@ transfer to hard constraint puzzles. Here the energy function itself has to be
 a learned network, training needs many more steps, and the local learning rules
 are unproven. This is where the published methods spend millions of parameters
 and GPU days.
+
+## Round 6: 90 minutes of N-Queens training (2026-12-05)
+
+Same v3 learned-energy model (13,943 parameters, trained on 10x10 only), now
+trained for 90 CPU minutes (17,500 steps) with averaged weights for evaluation
+and a decaying learning rate. One seed. Evaluated on fresh puzzles with
+`queens_ebm_eval.py`; checkpoint in `results/round6/`.
+
+| board | single, 24 steps | single, 48 | single, 96 | single, 192 | best of 16 by energy (96 steps) | best of 16 with verifier (96 steps) |
+|---|---|---|---|---|---|---|
+| 10x10 | 50.4 | 63.9 | 69.2 | 71.8 | 96.6 | 98.1 |
+| 12x12 | 24.1 | 24.8 | 28.1 | 27.8 | 61.5 | 95.2 |
+| 14x14 | 3.6 | 9.3 | 10.0 | 12.5 | 16.1 | 71.0 |
+| 16x16 | 0.0 | 0.0 | 2.1 | 3.9 | 6.4 | 29.9 |
+
+- **In distribution it now works:** 72% of 10x10 boards in one pass with 192
+  settling steps, and 97% when the lowest-energy of 16 samples is chosen with
+  no verifier (98% with one). Round 5 had 18% and 51%.
+- **Thinking longer helps:** single-pass 10x10 accuracy rises from 50% to 72% as
+  settling goes from 24 to 192 steps, although training only ever unrolled 24.
+- **Size transfer is still poor and got worse with training.** 16x16 is 4%
+  single pass. A checkpoint from 20 minutes into this same run solved 31% of
+  16x16 boards at 96 steps (different puzzle sample, 100 boards), so the model
+  is specialising to the 10x10 board as it trains. The TRMP paper reports about
+  63% single pass at 16x16.
+- **The round-5 "16x16 collapse" was undertraining**, not a bug.
+- Untried and likely to matter for size transfer: training on mixed board
+  sizes, choosing the checkpoint by larger-board accuracy, and settling length
+  that grows with N during training. Local learning on this model is still
+  untested.
 
 ## What this does and does not show
 
