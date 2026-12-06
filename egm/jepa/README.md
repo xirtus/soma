@@ -5,7 +5,7 @@ Design: `docs/soma-weights-v0.3-proposal.md`, section 4a. The question is narrow
 answers a real verifier will accept, better than the model's own log-probability does?** If
 not, the world-model slot in `.soma` stays empty.
 
-- `tasks.py`: struct-recovery tasks (hidden field types of a `#[repr(C)]` struct, graded by a
+- `tasks.py`: struct-recovery tasks (one hidden field type of a `#[repr(C)]` struct, graded by a
   layout checker). Cheap, plentiful, and a 3B model gets some right and some wrong.
 - `collect.py`: the model answers each task `k` times at a temperature; the verifier grades each
   answer (struct tasks, or the coding eval suite with cargo); Zebra's `/v1/embeddings` gives the
@@ -29,7 +29,7 @@ What this version is and is not:
 
 ```
 zebra serve MODEL.gguf --port 8080 -c 8192
-python3 egm/jepa/collect.py struct --url http://127.0.0.1:8080 --n 150 --out runs/struct
+python3 egm/jepa/collect.py struct --url http://127.0.0.1:8080 --n 300 --out runs/struct
 python3 egm/jepa/fit.py runs/struct --out runs/struct/result.json
 ```
 

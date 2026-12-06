@@ -95,3 +95,14 @@ def test_struct_verifier():
     level, msg = tasks.verify(json.dumps({"types": [tasks.NAMES[i] for i in wrong]}), t)
     assert level in (1, 2) and (level == 2 or msg.startswith("FAIL"))
     assert tasks.make_tasks(6, seed=3)[5] == t
+
+
+def test_one_field_verifier():
+    t = tasks.make_tasks(6, seed=3, ks=(1,))[2]
+    i = t["hidden"][0]
+    assert "?" in tasks.one_prompt(t) and tasks.one_prompt(t).count(": ?") == 1
+    assert tasks.one_verify(f"It is {tasks.NAMES[t['types'][i]]}.", t)[0] == 3
+    assert tasks.one_verify("a float", t)[0] == 0
+    levels = [tasks.one_verify(n, t)[0] for n in tasks.NAMES]
+    assert 1 in levels and all(l in (1, 2, 3) for l in levels)
+    assert tasks.one_verify("[u16; 3]", t)[0] == tasks.one_verify("[u16;3]", t)[0]
