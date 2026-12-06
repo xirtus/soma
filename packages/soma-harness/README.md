@@ -202,8 +202,62 @@ replace it.
 First real run (cloud CPU, `HuggingFaceTB/SmolLM2-135M-Instruct`, 60 made-up rows, 2 epochs, last 4 blocks): held-out
 loss 5.89 on the bare base, 0.28 at the best of nine checkpoints (step 104 of 108); the base answers the made-up
 question with prose and the craft answers in the trained form, though not yet with the right word. Ten minutes on four
-CPU cores. Not yet run on the Mac or on a 3B base, and `top_k_gating`, DoRA, and preference or reward-based methods
-are not there.
+CPU cores. Not yet run on the Mac or on a 3B base, and `top_k_gating`, DoRA and preference methods are not there.
+
+### Reward jobs: learning from a verifier's score
+
+A fine-tuning job needs answers to copy. A reward job needs only tasks and a command that scores an answer, so the
+model can learn things nobody wrote a solution for:
+
+```
+soma tune reward -C my.soma --gen struct-layout:20 --gen frame:20 --name layout-practice   # compiler + hidden tests score it
+soma tune reward tasks.jsonl -C my.soma --reward-cmd "python score.py {rollouts} {rewards}"  # or any scorer of your own
+```
+
+Each step takes `prompts_per_step` tasks and samples `group_size` answers to each. The reward command gets a file of
+`{"id", "task", "completion"}` lines and writes `{"id", "reward"}` lines, reward in 0..1. An answer's weight is its
+reward minus the mean of its group (divided by the group's spread when `normalize_advantage` is on), and one update
+makes better-than-average answers more likely and worse ones less. A group whose answers all scored the same teaches
+nothing and is skipped; the events say how many groups had something to learn from. This is the group-relative policy
+gradient known as GRPO, without a KL term or clipping: one update per fresh batch of samples, a low learning rate and
+checkpoint selection do that job here.
+
+Every `checkpoint_steps` steps the trainer answers the held-out tasks greedily and records the mean reward. The job
+keeps the checkpoint with the best held-out reward, not the last one, and says when none beat the bare base. The
+result is the same unreceipted `soma.craft/0.2` as a fine-tuning job, with `provenance.method = "lora-grpo"`; the gate
+decides whether it goes live.
+
+With `--gen`, tasks are fresh generator instances (never a gate task, a public eval task or one an earlier night used)
+and the scorer is `python -m soma.reward`, which runs the eval suite's own verifier in its sandbox. Small models pass
+almost nothing, so the score is a ladder: 0 for no patch, 0.1 for a patch that does not apply, 0.3 when it applies but
+does not compile, 0.6 when it compiles and tests fail plus up to 0.3 for the share of expected tests that pass, and 1
+when every hidden test passes. The scorer is a separate process: the model sees the number, never the hidden tests or
+the verifier's log.
+
+| Setting | Auto | |
+| --- | --- | --- |
+| `steps` | 30 | updates |
+| `prompts_per_step` | 4 | tasks per update |
+| `group_size` | 4 | answers sampled per task, at least 2 |
+| `max_new_tokens` | 512 | answer budget; most of a step's time is sampling |
+| `temperature` | 1.0 | sampling temperature for practice answers |
+| `learning_rate` | 5e-5 | |
+| `normalize_advantage` | true | divide by the group's reward spread |
+| `checkpoint_steps` | 5 | also how often the held-out tasks are scored |
+| `early_stopping_patience` | off | stop after this many held-out scores with no gain |
+
+`lora_rank`, `lora_alpha`, `lora_dropout`, `lora_variant`, `num_layers`, `max_seq_length` and `seed` mean what they
+mean for fine-tuning jobs. The trainer is `soma/trainers/mlx_grpo.py` (`[train].reward_command` replaces it); it keeps
+one model in memory for sampling and training, and accumulates gradients one answer at a time.
+
+First proof (cloud CPU, SmolLM2-135M-Instruct, one seed): 40 tasks of the form "Name a fruit. Answer with one
+lowercase word." and a scorer that gives 1.0 for exactly that, 0.6 for one word in the wrong case, less for more words.
+Twenty steps of 4 tasks x 4 answers, last 4 blocks, 35 minutes, peak memory 0.36 GB. Held-out greedy reward on 8
+unseen tasks: 0.04 before training, then 0.06, 0.44, 0.56 and 0.59 at steps 5, 10, 15 and 20. Sampled reward rose
+from 0.10 to 0.60. No held-out answer scored a full 1.0: the model learned "one word" and keeps a capital letter. With
+the compiler scorer the same model gets 0 on every answer, so nothing is learned (two steps, run only to check the
+path): a reward job needs a base that sometimes gets partway. Not yet run on the Mac or on a model that can write a
+patch. Rewards are one number; a reward with several parts and weights that shift with the model's state is not built.
 
 ## Running on a small machine plus cloud
 
