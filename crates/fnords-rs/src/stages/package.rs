@@ -193,14 +193,16 @@ fn self_receipt(ctx: &Context, gate_id: &str, craft: &Value, craft_hash: &str) -
     let Some(gp) = ctx.plans.iter().find(|p| p.id == gate_id) else { return Ok(None) };
     let StageConfig::ValidateGate(g) = &gp.stage else { return Ok(None) };
     let (Some(suite), Some(bid)) = (&g.suite, &gp.baseline) else { return Ok(None) };
-    if ctx.result(gate_id)["metrics"]["suite_signal"] == json!(false) {
-        return Ok(None); // candidate and baseline both scored 0 everywhere: nothing to attest
-    }
     let read = |id: &str| -> Option<Value> {
         let f = ctx.workdir.join("stages").join(id).join("eval_report.json");
         serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
     };
     let (Some(cand), Some(base_rep)) = (read(gate_id), read(bid)) else { return Ok(None) };
+    // A receipt carries the reports' own metrics; if they are all 0 it attests nothing.
+    let any_signal = [&cand, &base_rep].iter().any(|r| r["metrics"].as_object().is_some_and(|m| m.values().any(|v| v.as_f64().is_some_and(|x| x > 0.0))));
+    if !any_signal {
+        return Ok(None);
+    }
     let r = build_receipt(ReceiptInput {
         subject: json!({"kind": "craft", "name": craft["name"], "version": craft["version"], "hash": craft_hash}),
         base: craft["base"].clone(),
