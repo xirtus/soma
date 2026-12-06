@@ -50,12 +50,13 @@ fn main() -> Result<()> {
         Some("plan") => {
             let cfg: PlanBits = stage(&a)?;
             let model = PathBuf::from(req(&a, "model")?);
-            if io::read_config(&model)?.contains_key("quantization") {
+            let (w, config) = io::load_model(&model)?;
+            if config.contains_key("quantization") {
                 bail!("plan needs a float model (run it before quantize)");
             }
             let n: usize = req(&a, "batches")?.parse()?;
             let pc = plan_bits::plan_cfg(&cfg);
-            let rows = plan::sensitivity(&io::load_dir(&model)?, &io::load_dir(Path::new(&req(&a, "grads")?))?, n, &pc)?;
+            let rows = plan::sensitivity(&w, &io::load_dir(Path::new(&req(&a, "grads")?))?, n, &pc)?;
             out(plan_bits::write_plan(Path::new(&req(&a, "out")?), &rows, &pc, n)?);
         }
         Some("allocate") => {

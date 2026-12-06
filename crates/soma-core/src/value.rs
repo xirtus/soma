@@ -64,6 +64,66 @@ impl Value {
         }
     }
 
+    /// Sets a key of a table (replacing it, or adding it at the end). Does
+    /// nothing to a value that is not a table.
+    pub fn set(&mut self, key: &str, value: Value) {
+        if let Value::Obj(o) = self {
+            match o.iter_mut().find(|(k, _)| k == key) {
+                Some(slot) => slot.1 = value,
+                None => o.push((key.into(), value)),
+            }
+        }
+    }
+    pub fn get_mut(&mut self, key: &str) -> Option<&mut Value> {
+        match self {
+            Value::Obj(o) => o.iter_mut().find(|(k, _)| k == key).map(|(_, v)| v),
+            _ => None,
+        }
+    }
+    /// The value at a path of keys.
+    pub fn at(&self, keys: &[&str]) -> Option<&Value> {
+        keys.iter().try_fold(self, |v, k| v.get(k))
+    }
+
+    /// JSON for people: keys in the order held, two spaces of indent, a final
+    /// newline. Reads back to the same content hash.
+    pub fn pretty(&self) -> Result<String, String> {
+        let mut out = String::new();
+        self.write_pretty(&mut out, 0)?;
+        out.push('\n');
+        Ok(out)
+    }
+
+    fn write_pretty(&self, out: &mut String, depth: usize) -> Result<(), String> {
+        let pad = |out: &mut String, d: usize| out.push_str(&"  ".repeat(d));
+        match self {
+            Value::Arr(a) if !a.is_empty() => {
+                out.push_str("[\n");
+                for (i, v) in a.iter().enumerate() {
+                    pad(out, depth + 1);
+                    v.write_pretty(out, depth + 1)?;
+                    out.push_str(if i + 1 < a.len() { ",\n" } else { "\n" });
+                }
+                pad(out, depth);
+                out.push(']');
+            }
+            Value::Obj(o) if !o.is_empty() => {
+                out.push_str("{\n");
+                for (i, (k, v)) in o.iter().enumerate() {
+                    pad(out, depth + 1);
+                    quote(k, out);
+                    out.push_str(": ");
+                    v.write_pretty(out, depth + 1)?;
+                    out.push_str(if i + 1 < o.len() { ",\n" } else { "\n" });
+                }
+                pad(out, depth);
+                out.push('}');
+            }
+            v => v.write(out)?,
+        }
+        Ok(())
+    }
+
     /// RFC 8785 canonical JSON: keys sorted by UTF-16 code units, no spaces,
     /// numbers as ECMAScript prints them. NaN and infinities are refused.
     pub fn canonical(&self) -> Result<String, String> {

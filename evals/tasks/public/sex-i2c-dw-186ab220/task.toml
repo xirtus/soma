@@ -1,0 +1,46 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-i2c-dw-186ab220"
+kind = "implement"
+title = "DesignWare I2C: AMD FCH clocks, Linux default counts and SDA RX hold"
+domains = ["rust"]
+editable = ["src/lib.rs", "src/timing.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "soma_hidden_tests::a_hung_bus_times_out_instead_of_spinning_forever",
+  "soma_hidden_tests::a_missing_device_is_an_address_nack_and_the_bus_still_works",
+  "soma_hidden_tests::a_refused_byte_is_a_data_nack",
+  "soma_hidden_tests::empty_and_oversized_transfers_are_refused",
+  "soma_hidden_tests::keeps_the_sda_hold_and_adds_an_rx_hold_like_linux",
+  "soma_hidden_tests::long_reads_never_overflow_the_receive_fifo",
+  "soma_hidden_tests::programs_master_mode_speed_and_counts",
+  "soma_hidden_tests::refuses_a_block_that_is_not_designware",
+  "soma_hidden_tests::ten_bit_addresses_set_the_ten_bit_mode",
+  "soma_hidden_tests::writes_then_reads_back_through_a_repeated_start",
+  "sweep_tests::clock_stretching_and_large_report_descriptor_chunking_across_16_byte_fifo",
+  "sweep_tests::lpss_reset_gating_requires_release_before_designware_access",
+  "sweep_tests::multi_address_bus_scan_and_arbitration_lost_recovery",
+  "sweep_tests::stale_rx_fifo_bytes_are_drained_before_hid_descriptor_read",
+  "sweep_tests::zero_firmware_counts_fall_back_to_safe_tgl_timing",
+  "timing::soma_hidden_tests_1::fast_mode_never_exceeds_400_khz_and_keeps_minimums",
+  "timing::soma_hidden_tests_1::knows_the_clock_of_amd_fch_i2c",
+  "timing::soma_hidden_tests_1::knows_the_clock_of_comet_and_tiger_lake",
+  "timing::soma_hidden_tests_1::linux_counts_for_the_amd_fch_clock",
+  "timing::soma_hidden_tests_1::standard_mode_never_exceeds_100_khz",
+]
+
+[verify.append]
+"src/lib.rs" = "append/src__lib.rs.tests"
+"src/timing.rs" = "append/src__timing.rs.tests"
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "186ab220817703a3ba441f1fc8fd057d77b789d8"
+parent = "acae810aed05fe43524855db3ecb91e76ae0ef05"
+crate = "crates/sex-i2c-dw"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"

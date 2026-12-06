@@ -90,7 +90,9 @@ fn trainable_under(o: &Overrides, prefix: &str) -> (Vec<String>, Vec<Array>) {
 
 /// Final-norm hidden states with every block checkpointed (or plain, if checkpointing is off).
 pub fn hidden(model: &Rc<Model>, o: &Overrides, ids: &Array) -> R<Array> {
-    if !grad_checkpoint_on() {
+    // A checkpointed block runs again in the backward pass and would draw a new dropout mask
+    // there, so LoRA dropout turns block checkpointing off.
+    if !grad_checkpoint_on() || model.lora_dropout > 0.0 {
         return model.hidden(o, ids).map_err(ex);
     }
     let mut h = model.embed_tokens(o, ids).map_err(ex)?;

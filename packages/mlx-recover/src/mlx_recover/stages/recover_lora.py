@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
+import time
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -46,6 +48,22 @@ def run(ctx, plan) -> dict:
     lora = {"rank": cfg.rank, "scale": cfg.scale, "dropout": cfg.dropout, "keys": targets}
     model.freeze()
     linear_to_lora_layers(model, 0, lora)
+    # FNORDS_LORA_INIT=<adapters.safetensors layout>: start from saved matrices instead of a fresh
+    # init. The Rust stage honours the same variable, and both always write the start they used, so
+    # the two can be compared step by step (crates/fnords-rs/scripts/lora_parity.sh).
+    init_from = os.environ.get("FNORDS_LORA_INIT") or None
+    if init_from:
+        init = mx.load(init_from)
+        have = ops.trainable(model)
+        if set(init) != set(have):
+            raise ValueError(f"{init_from}: keys differ from this stage's LoRA params: {sorted(set(init) ^ set(have))[:4]}")
+        bad = [k for k in have if init[k].shape != have[k].shape]
+        if bad:
+            raise ValueError(f"{init_from}: {bad[0]} has shape {init[bad[0]].shape}, this model needs {have[bad[0]].shape}")
+        model.load_weights([(k, v.astype(mx.float32)) for k, v in init.items()], strict=False)
+        ctx.log(f"{plan.id}: LoRA start loaded from {init_from}")
+    stage_dir = ctx.stage_dir(plan.id)
+    mx.save_safetensors(str(stage_dir / "adapter_init.safetensors"), ops.trainable(model))
     n_train = sum(v.size for v in ops.trainable(model).values())
 
     def loss_fn(x, y, t_logits, ids, mask):
@@ -57,15 +75,39 @@ def run(ctx, plan) -> dict:
     opt = optim.Adam(learning_rate=cfg.learning_rate)
     grad_fn = nn.value_and_grad(model, loss_fn)
     model.train()
-    losses = []
+    losses, step_seconds, train_tokens = [], [], 0
+    mx.reset_peak_memory()
+    t0 = time.perf_counter()
     for _ in range(cfg.epochs):
         for i, (batch, lengths) in ops.batches(train, data_cfg, seed):
+            ts = time.perf_counter()
             x, y = batch[:, :-1], batch[:, 1:]
             t_logits, ids = teacher.get("train", i)
-            loss, grads = grad_fn(x, y, t_logits, ids, ops.token_mask(x.shape[1], lengths))
+            mask = ops.token_mask(x.shape[1], lengths)
+            loss, grads = grad_fn(x, y, t_logits, ids, mask)
             opt.update(model, grads)
             mx.eval(loss, model.parameters(), opt.state)
             losses.append(loss.item())
+            train_tokens += int(mask.sum().item())
+            step_seconds.append(time.perf_counter() - ts)
+    train_seconds = time.perf_counter() - t0
+    # Per-step numbers, in the same file and schema as the Rust stage writes.
+    (stage_dir / "train_log.json").write_text(
+        json.dumps(
+            {
+                "backend": "python-mlx",
+                "init_from": init_from,
+                "steps": len(losses),
+                "losses": losses,
+                "step_seconds": step_seconds,
+                "train_tokens": train_tokens,
+                "train_seconds": train_seconds,
+                "tokens_per_sec": train_tokens / train_seconds if train_seconds else 0.0,
+                "peak_memory_train_bytes": int(mx.get_peak_memory()),
+            },
+            indent=1,
+        )
+    )
 
     model.eval()
     after = ops.evaluate(model, valid, data_cfg, seed, teacher)
@@ -82,7 +124,7 @@ def run(ctx, plan) -> dict:
         ctx.log(f"[warn] {plan.id}: KL went {before['kl']:.4f} -> {after['kl']:.4f}; adapter discarded")
         return result
 
-    out = ctx.stage_dir(plan.id) / "adapter"
+    out = stage_dir / "adapter"
     out.mkdir(parents=True, exist_ok=True)
     mx.save_safetensors(str(out / "adapters.safetensors"), ops.trainable(model))
     (out / "adapter_config.json").write_text(

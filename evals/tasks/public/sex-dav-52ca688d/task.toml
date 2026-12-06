@@ -1,0 +1,30 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-dav-52ca688d"
+kind = "bugfix"
+title = "parse_color panics on non-ASCII text"
+domains = ["rust"]
+editable = ["src/dav.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "a_colour_with_multibyte_text_is_refused_not_a_panic",
+  "accounts_and_addresses",
+  "bodies_and_multistatus",
+  "push_conflict_412_keeps_note",
+  "sync_both_ways_with_ctag_and_full_queries",
+  "sync_both_ways_with_sync_token",
+  "xml::boundary_tests::multibyte_and_stray_quotes_never_panic",
+  "xml_reader",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "52ca688da7169698195fd50444178422c229624e"
+parent = "b424f680c3dbf8df79b8e9d680f3198d78b22b1b"
+crate = "crates/sex-dav"
+license = "GPL-3.0-only"
+fails_before = "test_failed"

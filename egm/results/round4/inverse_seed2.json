@@ -1,0 +1,49 @@
+{
+ "config": {
+  "seeds": 1,
+  "seed_start": 2,
+  "steps": 3000,
+  "n_eval": 1000,
+  "out": "results/round4/inverse_seed2.json"
+ },
+ "seeds": {
+  "2": {
+   "16-32B | k=1": {
+    "EGM + settling": 1.0,
+    "GRU + settling": 0.995,
+    "BiGRU (inverse-trained)": 0.961,
+    "random": 0.194
+   },
+   "16-32B | k=2": {
+    "EGM + settling": 0.981,
+    "GRU + settling": 0.987,
+    "BiGRU (inverse-trained)": 0.803,
+    "random": 0.057
+   },
+   "16-32B | k=3": {
+    "EGM + settling": 0.954,
+    "GRU + settling": 0.97,
+    "BiGRU (inverse-trained)": 0.625,
+    "random": 0.018
+   },
+   "64-128B | k=1": {
+    "EGM + settling": 0.99,
+    "GRU + settling": 0.961,
+    "BiGRU (inverse-trained)": 0.605,
+    "random": 0.151
+   },
+   "64-128B | k=2": {
+    "EGM + settling": 0.982,
+    "GRU + settling": 0.936,
+    "BiGRU (inverse-trained)": 0.396,
+    "random": 0.038
+   },
+   "64-128B | k=3": {
+    "EGM + settling": 0.966,
+    "GRU + settling": 0.919,
+    "BiGRU (inverse-trained)": 0.261,
+    "random": 0.012
+   }
+  }
+ }
+}
