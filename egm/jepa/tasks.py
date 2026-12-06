@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Struct-recovery tasks: a cheap action with a real verifier and mixed outcomes.
 
-A #[repr(C)] struct has k field types hidden. Offsets, size and alignment are known. The
-model proposes the full type list; the verifier recomputes the layout under the real rules.
-Same task family as Zebra's `scripts/egm/organ_demo.py`, kept here so the experiment needs
-no organ server.
+A #[repr(C)] struct has field types hidden. Offsets, size and alignment are known. The model
+proposes types; the verifier recomputes the layout under the real rules. Same task family as
+Zebra's `scripts/egm/organ_demo.py`, kept here so the experiment needs no organ server.
+
+Two forms. `one` (the experiment's default): one hidden field, the answer is that type alone.
+Llama 3.2 3B gets about two thirds of these accepted at temperature 0.8, so answers to one
+task differ in outcome. `fill`: k hidden fields, the answer is the whole type list as JSON;
+the same model gets almost none accepted at that temperature (measured 0 of 60).
 """
 import random
 import re
@@ -109,4 +113,38 @@ def verify(text, task):
             if a != b:
                 return 1, f"FAIL: field {task['names'][i]} lands at offset {a}, expected {b}."
         return 1, f"FAIL: size {got['size']} align {got['align']}, expected size {want['size']} align {want['align']}."
+    return (3 if types == task["types"] else 2), "PASS: offsets, size and alignment all match."
+
+
+def one_prompt(task):
+    """Form `one`: a task with a single hidden field; the answer is its type."""
+    i = task["hidden"][0]
+    fields = "\n".join(
+        f"    {task['names'][j]}: {'?' if j == i else NAMES[t]},  // offset {o}"
+        for j, (t, o) in enumerate(zip(task["types"], task["layout"]["offsets"])))
+    return (
+        "One field type of this Rust #[repr(C)] struct is missing, marked ?. The offset of every field is known. "
+        "Natural alignment: u8 1, u16 2, u32 4, u64 8; arrays align like their element. "
+        f"Allowed types: {', '.join(NAMES)}.\n\n"
+        f"#[repr(C)]  // size_of = {task['layout']['size']}, align_of = {task['layout']['align']}\n"
+        f"struct S {{\n{fields}\n}}\n\n"
+        "Which type is the ? so that every offset, the size and the alignment come out as shown? "
+        "Reply with the type only.")
+
+
+def one_verify(text, task):
+    """(level, message) for form `one`; levels as in `verify`."""
+    squeezed = text.replace(" ", "")
+    found = [n for n in sorted(NAMES, key=len, reverse=True) if n in squeezed]
+    if not found:
+        return 0, "FAIL: the reply names no allowed type."
+    i = task["hidden"][0]
+    types = list(task["types"])
+    types[i] = NAMES.index(found[0])
+    got, want = layout(types), task["layout"]
+    if got != want:
+        for j, (a, b) in enumerate(zip(got["offsets"], want["offsets"])):
+            if a != b:
+                return 1, f"FAIL: with {found[0]}, field {task['names'][j]} lands at offset {a}, expected {b}."
+        return 1, f"FAIL: with {found[0]}, size {got['size']} align {got['align']}, expected size {want['size']} align {want['align']}."
     return (3 if types == task["types"] else 2), "PASS: offsets, size and alignment all match."

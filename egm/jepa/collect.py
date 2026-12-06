@@ -12,7 +12,7 @@ answer. The frozen model is also the encoder: Zebra's /v1/embeddings gives
 
 Rows go to OUT/rows.jsonl as they are made (a rerun continues), vectors to OUT/vectors.npz.
 
-    python3 egm/jepa/collect.py struct --url http://127.0.0.1:8080 --n 200 --out runs/struct
+    python3 egm/jepa/collect.py struct --url http://127.0.0.1:8080 --n 300 --out runs/struct
     python3 egm/jepa/collect.py evals  --url http://127.0.0.1:8080 --smoke --out runs/evals
 """
 import argparse
@@ -62,10 +62,12 @@ def tail(s, n):
 
 
 def struct_episodes(a):
-    for t in struct_tasks.make_tasks(a.n, a.task_seed):
-        yield dict(id=t["id"], group=f"{t['bucket']} k={t['k']}",
-                   messages=[{"role": "user", "content": struct_tasks.prompt(t)}],
-                   grade=lambda text, t=t: struct_tasks.verify(text, t))
+    one = a.form == "one"
+    make_prompt, grade = (struct_tasks.one_prompt, struct_tasks.one_verify) if one else (struct_tasks.prompt, struct_tasks.verify)
+    for t in struct_tasks.make_tasks(a.n, a.task_seed, ks=(1,) if one else (1, 2, 3)):
+        yield dict(id=t["id"] if not one else t["id"].replace("struct-", "struct1-"), group=f"{t['bucket']} k={t['k']}",
+                   messages=[{"role": "user", "content": make_prompt(t)}],
+                   grade=lambda text, t=t: grade(text, t))
 
 
 def evals_episodes(a):
@@ -110,6 +112,7 @@ def main():
     ap.add_argument("--answer-chars", type=int, default=4000, help="tail of the answer the encoder reads")
     ap.add_argument("--n", type=int, default=200, help="struct: number of tasks")
     ap.add_argument("--task-seed", type=int, default=0, help="struct: generator seed")
+    ap.add_argument("--form", default="one", choices=["one", "fill"], help="struct: one hidden type, or the whole list (see tasks.py)")
     ap.add_argument("--smoke", action="store_true", help="evals: only tasks whose prompt fits a small model")
     ap.add_argument("--suite-dir")
     ap.add_argument("--task", action="append", help="evals: only tasks whose id contains this")
@@ -139,18 +142,21 @@ def main():
             break
         ptext = tail("\n\n".join(m["content"] for m in ep["messages"]), a.prompt_chars)
         before = embed(eurl, model, ptext, "last")
-        levels = []
+        levels, seen = [], {}
         for c in range(a.k):
             if (ep["id"], c) in done:
                 continue
             text, lp, ntok = chat(a.url, model, ep["messages"], a.temperature, 2 * (a.seed + 1000 * n + c) + 1, max_tokens)  # Zebra's sampler ors the seed with 1
-            level, msg = ep["grade"](text)
-            ans = tail(text, a.answer_chars) or "(empty)"
-            patched = ptext + "\n\n# Answer\n" + ans
+            if text not in seen:  # the same answer again: same verdict, same states
+                level, msg = ep["grade"](text)
+                ans = tail(text, a.answer_chars) or "(empty)"
+                patched = ptext + "\n\n# Answer\n" + ans
+                seen[text] = (level, msg, embed(eurl, model, ans, "mean"), embed(eurl, model, patched, "last"),
+                              embed(eurl, model, patched + "\n\n# Verifier\n" + tail(msg, 1000), "last"))
+            level, msg = seen[text][:2]
             vecs["before"].append(before)
-            vecs["action"].append(embed(eurl, model, ans, "mean"))
-            vecs["patched"].append(embed(eurl, model, patched, "last"))
-            vecs["outcome"].append(embed(eurl, model, patched + "\n\n# Verifier\n" + tail(msg, 1000), "last"))
+            for name, v in zip(("action", "patched", "outcome"), seen[text][2:]):
+                vecs[name].append(v)
             rows.append(dict(source=a.source, task=ep["id"], group=ep["group"], cand=c, level=level, outcome=msg,
                              logprob=lp, tokens=ntok, answer=text, model=model, temperature=a.temperature))
             levels.append(level)

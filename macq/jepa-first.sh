@@ -14,7 +14,7 @@
 # verifier grades each answer; the same frozen model gives the states (/v1/embeddings, CPU).
 # egm/jepa/fit.py then asks, on held-out tasks: does picking the answer by the predicted outcome
 # beat picking by the model's own log-probability?
-#   struct  150 struct-recovery tasks (short answers, a layout checker as verifier)
+#   struct  up to 400 struct-recovery tasks (one hidden field type, a layout checker as verifier)
 #   evals   the 21 smoke tasks of the coding eval suite (patches, cargo as verifier)
 # Each part has a time budget and stops cleanly when it is used up; what was collected is fitted.
 # Nothing stays on the Mac: worktrees, the build, the venv and the GGUF are in the scratch folder.
@@ -116,6 +116,6 @@ run() {  # name, minutes, collect arguments...
   fi
   echo "Collecting took $(( ($(date +%s) - t0) / 60 )) min." >> "$R"; echo >> "$R"
 }
-run struct 80 --n 150
+run struct 80 --n 400
 run evals 110 --smoke
 tail -40 "$R"
