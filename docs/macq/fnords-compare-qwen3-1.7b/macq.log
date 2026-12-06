@@ -1,0 +1,59 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:00,  8.29it/s]Fetching 9 files:  67%|██████▋   | 6/9 [00:00<00:00, 20.02it/s]Fetching 9 files:  78%|███████▊  | 7/9 [00:20<00:00, 20.02it/s]Fetching 9 files:  89%|████████▉ | 8/9 [03:30<00:36, 36.31s/it]Fetching 9 files: 100%|██████████| 9/9 [06:58<00:00, 70.33s/it]Fetching 9 files: 100%|██████████| 9/9 [06:58<00:00, 46.45s/it]
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 13.332226753234863, "tokens": 15552, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 0.0}
+[run ] u4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.501 bits per weight.
+[run ] gate_u4 (validate_gate) on model=u4
+[gate] gate_u4: PASS {"ppl": 13.992496490478516, "tokens": 15552, "kl": 0.15905787090583104, "top1_agreement": 0.8298611111111112, "bits_per_weight": 4.5008, "eval_split": "test", "weights_mb": 968.1, "ppl_ratio": 1.0495243404919923}
+[run ] u4_dwq (recover_dwq) on model=u4
+dwq: it=20 loss=0.0816 peak_memory_gb=6.62
+dwq: it=40 loss=0.0764 peak_memory_gb=6.62
+dwq: it=60 loss=0.0673 peak_memory_gb=6.62
+dwq: it=80 loss=0.0628 peak_memory_gb=6.62
+dwq: it=100 loss=0.0569 peak_memory_gb=6.62
+dwq: it=120 loss=0.0513 peak_memory_gb=6.62
+[run ] gate_u4_dwq (validate_gate) on model=u4_dwq
+[gate] gate_u4_dwq: PASS {"ppl": 13.623066902160645, "tokens": 15552, "kl": 0.10256107292548129, "top1_agreement": 0.8663194444444444, "bits_per_weight": 4.5008, "eval_split": "test", "weights_mb": 968.1, "ppl_ratio": 1.0218148216579959}
+[run ] u4_lora (recover_lora) on model=u4_dwq
+[run ] gate_u4_lora (validate_gate) on model=u4_dwq
+[gate] gate_u4_lora: PASS {"ppl": 13.36255168914795, "tokens": 15552, "kl": 0.08635900813488313, "top1_agreement": 0.8775077160493827, "bits_per_weight": 4.6858, "eval_split": "test", "weights_mb": 1007.9, "ppl_ratio": 1.0022745589671078}
+[run ] plan_45 (plan_bits) on model=base
+[run ] p45 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.500 bits per weight.
+[run ] p45_dwq (recover_dwq) on model=p45
+dwq: it=20 loss=0.1249 peak_memory_gb=6.62
+dwq: it=40 loss=0.1107 peak_memory_gb=6.62
+dwq: it=60 loss=0.0946 peak_memory_gb=6.62
+dwq: it=80 loss=0.0940 peak_memory_gb=6.62
+dwq: it=100 loss=0.0877 peak_memory_gb=6.62
+dwq: it=120 loss=0.0804 peak_memory_gb=6.62
+[run ] gate_p45_dwq (validate_gate) on model=p45_dwq
+[gate] gate_p45_dwq: PASS {"ppl": 14.029385566711426, "tokens": 15552, "kl": 0.15438321447421494, "top1_agreement": 0.8411136831275721, "bits_per_weight": 4.5004, "eval_split": "test", "weights_mb": 968.0, "ppl_ratio": 1.0522912508450555}
+[run ] plan_40 (plan_bits) on model=base
+[run ] p40 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.001 bits per weight.
+[run ] p40_dwq (recover_dwq) on model=p40
+dwq: it=20 loss=0.1787 peak_memory_gb=6.52
+dwq: it=40 loss=0.1634 peak_memory_gb=6.52
+dwq: it=60 loss=0.1407 peak_memory_gb=6.52
+dwq: it=80 loss=0.1322 peak_memory_gb=6.52
+dwq: it=100 loss=0.1249 peak_memory_gb=6.52
+dwq: it=120 loss=0.1126 peak_memory_gb=6.52
+[run ] gate_p40_dwq (validate_gate) on model=p40_dwq
+[gate] gate_p40_dwq: PASS {"ppl": 14.73489761352539, "tokens": 15552, "kl": 0.21907881601357165, "top1_agreement": 0.807227366255144, "bits_per_weight": 4.0006, "eval_split": "test", "weights_mb": 860.5, "ppl_ratio": 1.1052090461895414}
+[run ] p40_lora (recover_lora) on model=p40_dwq
+[run ] gate_p40_lora (validate_gate) on model=p40_dwq
+[gate] gate_p40_lora: PASS {"ppl": 14.06056022644043, "tokens": 15552, "kl": 0.1789224773277471, "top1_agreement": 0.830054012345679, "bits_per_weight": 4.0842, "eval_split": "test", "weights_mb": 878.5, "ppl_ratio": 1.054629544387913}
+[run ] u3g32 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.001 bits per weight.
+[run ] u3g32_dwq (recover_dwq) on model=u3g32
+dwq: it=20 loss=0.2690 peak_memory_gb=7.20
+dwq: it=40 loss=0.2809 peak_memory_gb=7.20
+dwq: it=60 loss=0.2424 peak_memory_gb=7.20
+dwq: it=80 loss=0.2235 peak_memory_gb=7.20
+dwq: it=100 loss=0.2041 peak_memory_gb=7.20
+dwq: it=120 loss=0.1794 peak_memory_gb=7.20
+[run ] gate_u3g32_dwq (validate_gate) on model=u3g32_dwq
+[gate] gate_u3g32_dwq: PASS {"ppl": 16.441160202026367, "tokens": 15552, "kl": 0.338803225216061, "top1_agreement": 0.767554012345679, "bits_per_weight": 4.0009, "eval_split": "test", "weights_mb": 860.6, "ppl_ratio": 1.2331893618623886}

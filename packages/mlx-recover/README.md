@@ -53,6 +53,26 @@ What this says for a model of this size:
 
 The second block of rows comes from the "round 2" stages (`docs/macq/fnords-compare-qwen3-0.6b-r2/`).
 
+The same comparison on Qwen3-1.7B (`recipes/compare-qwen3-1.7b.yaml`, 39 minutes on the same
+MacBook, raw output in `docs/macq/fnords-compare-qwen3-1.7b/`) gives the same ranking, with every
+gap smaller:
+
+| Variant | bits/weight | MB | ppl ratio | KL | top-1 |
+|---|---|---|---|---|---|
+| uniform 4-bit | 4.50 | 968 | 1.050 | 0.159 | 0.830 |
+| uniform 4-bit + DWQ | 4.50 | 968 | 1.022 | 0.103 | 0.866 |
+| uniform 4-bit + DWQ + LoRA | 4.69 | 1008 | **1.002** | 0.086 | 0.878 |
+| planned 3/5-bit + DWQ | 4.50 | 968 | 1.052 | 0.154 | 0.841 |
+| planned 3/4-bit + DWQ | 4.00 | 860 | 1.105 | 0.219 | 0.807 |
+| planned 3/4-bit + DWQ + LoRA | 4.08 | 878 | 1.055 | 0.179 | 0.830 |
+| uniform 3-bit (group 32) + DWQ | 4.00 | 861 | 1.233 | 0.339 | 0.768 |
+
+So the default recipe is uniform 4-bit, then DWQ, then an unfused LoRA: on 1.7B that is within
+0.2% of the float model's perplexity at under a third of its size. Use `plan_bits` only when the
+target is below 4.5 bits per weight. Perplexity ratio is not task quality (KL and top-1 still show
+a gap); gate on a task suite before trusting a build. Scoring the float model itself peaked at
+12.7 GB here, the quantized stages at 6.5 to 7.2 GB.
+
 ## Scope
 
 Fnords does the model surgery that general fine-tuning tools do not: per-layer mixed-bit MLX
