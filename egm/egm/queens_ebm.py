@@ -24,14 +24,39 @@ def mlp(i, h, o):
     return nn.Sequential(nn.Linear(i, h), nn.SiLU(), nn.Linear(h, o))
 
 
+_LINES = {}
+
+
+def line_members(n):
+    """Per line type: padded cell ids [L, n] and a validity mask, for pooling
+    that needs the individual cells of a line rather than their sum."""
+    if n not in _LINES:
+        idx, _ = line_index(n)
+        out = []
+        for t in range(4):
+            ids = idx[:, t]
+            lines = [torch.nonzero(ids == f)[:, 0] for f in ids.unique().tolist()]
+            mem = torch.zeros(len(lines), n, dtype=torch.long)
+            ok = torch.zeros(len(lines), n, dtype=torch.bool)
+            for i, c in enumerate(lines):
+                mem[i, : len(c)], ok[i, : len(c)] = c, True
+            out.append((mem, ok))
+        _LINES[n] = out
+    return _LINES[n]
+
+
 class QueensEBM(nn.Module):
-    def __init__(self, d=16, m=32):
+    """pool='sum'  : phi(sum of psi over the line)            (rounds 5-7a)
+       pool='top2' : phi(largest and second-largest psi per feature).  The
+                     input range of phi no longer grows with the line length."""
+
+    def __init__(self, d=16, m=32, pool="sum"):
         super().__init__()
-        self.d = d
+        self.d, self.pool = d, pool
         self.clue = nn.Embedding(2, d)
         self.u = mlp(2 * d, m, 1)
         self.psi = nn.ModuleList([mlp(2 * d, m, m) for _ in range(4)])
-        self.phi = nn.ModuleList([mlp(m, m, 1) for _ in range(4)])
+        self.phi = nn.ModuleList([mlp(m if pool == "sum" else 2 * m, m, 1) for _ in range(4)])
         self.dec = nn.Linear(d, 1)
         self.alpha = nn.Parameter(torch.tensor(0.5))
 
@@ -39,6 +64,14 @@ class QueensEBM(nn.Module):
         idx, Fn = line_index(n)
         zc = torch.cat([z, self.clue(clue.long())], -1)
         e = self.u(zc).sum((1, 2))
+        if self.pool == "top2":
+            for t, (mem, ok) in enumerate(line_members(n)):
+                p = self.psi[t](zc)[:, mem]  # [B, lines, n, m]
+                p = p.masked_fill(~ok[None, :, :, None], float("-inf"))
+                top = p.topk(2, dim=2).values  # [B, lines, 2, m]
+                top = torch.where(torch.isinf(top), torch.zeros_like(top), top)  # length-1 diagonals
+                e = e + self.phi[t](top.flatten(2)).sum((1, 2))
+            return e
         for t in range(4):
             pooled = torch.zeros(z.shape[0], Fn, self.psi[t][-1].out_features).index_add(1, idx[:, t], self.psi[t](zc))
             used = torch.zeros(Fn).index_add(0, idx[:, t], torch.ones(n * n)) > 0
