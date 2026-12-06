@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python -m pytest -q -rs packages/soma-harness/tests --deselect packages/soma-harness/tests/test_parity.py | tee harness.log
+          python -m pytest -q -rs packages/soma-harness/tests --ignore=packages/soma-harness/tests/test_parity.py | tee harness.log
           ! grep -q '^SKIPPED' harness.log
       - name: Build soma-core-cli
         run: cargo build -q -p soma-core --features std --example soma-core-cli
