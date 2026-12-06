@@ -1,0 +1,54 @@
+{
+  "recipe": "reap-granite-1b-a400m",
+  "recipe_digest": "b972522fc1e78b1e",
+  "stages": {
+    "q4": {
+      "digest": "1063029e5cda100d",
+      "footprint_gb": 1.18,
+      "max_footprint_gb": 3.87,
+      "max_rss_gb": 3.04,
+      "model": "base",
+      "peak_memory_gb": 1.43,
+      "result": {
+        "bits_per_weight": 4.6536,
+        "layers_by_bits": {
+          "4": 168,
+          "8": 25
+        },
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite/py/stages/q4/model",
+        "requantized_layers": 0
+      },
+      "seconds": 1.63,
+      "stage": "quantize_mixed",
+      "status": "done"
+    },
+    "reap": {
+      "digest": "5ad48b1f3bf1000e",
+      "model": "base",
+      "result": {
+        "experts_after": 24,
+        "experts_before": 32,
+        "experts_never_routed": 0,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite/rs/stages/reap/model",
+        "moe_layers": 24
+      },
+      "seconds": 24.81,
+      "stage": "reap_prune",
+      "status": "done"
+    },
+    "reap_q4": {
+      "digest": "b0ab05afe01956e9",
+      "model": "q4",
+      "result": {
+        "experts_after": 24,
+        "experts_before": 32,
+        "experts_never_routed": 0,
+        "model": "/Users/xmacbookm5/Projects/soma/fnords-runs/reap-granite/rs/stages/reap_q4/model",
+        "moe_layers": 24
+      },
+      "seconds": 14.98,
+      "stage": "reap_prune",
+      "status": "done"
+    }
+  }
+}
