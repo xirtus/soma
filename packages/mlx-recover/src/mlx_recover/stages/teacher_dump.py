@@ -20,7 +20,7 @@ import mlx.core as mx
 from mlx_lm.models.base import create_attention_mask
 
 from .. import ops
-from ..data import fingerprint
+from ..data import fingerprint, heldout_fingerprint
 
 
 def _top_k(logits, k: int, dtype):
@@ -71,7 +71,8 @@ def run(ctx, plan) -> dict:
     model.eval()
     train, valid = ctx.data(tokenizer)
     test = ctx.test_data(tokenizer)
-    splits = [(name, data) for name, data in (("valid", valid), ("test", test), ("train", train)) if data]
+    held = ctx.heldout_data(tokenizer)
+    splits = [(name, data) for name, data in (("valid", valid), ("test", test), ("train", train), ("heldout", held)) if data]
     out = ctx.stage_dir(plan.id) / "targets"
     dtype = getattr(mx, cfg.dtype)
     k = min(cfg.top_k, model.args.vocab_size) if hasattr(model.args, "vocab_size") else cfg.top_k
@@ -92,6 +93,8 @@ def run(ctx, plan) -> dict:
         "batches": counts,
         "teacher": path,
     }
+    if held:
+        meta["heldout_fingerprint"] = heldout_fingerprint(held)
     (out / "index.json").write_text(json.dumps(meta, indent=1))
     return {"targets": str(out), "mode": mode, **meta}
 

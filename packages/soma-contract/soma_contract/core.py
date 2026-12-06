@@ -12,14 +12,14 @@ from typing import Any, Iterable
 import blake3
 import jsonschema
 
-CONTRACT_VERSION = "0.1"
+CONTRACT_VERSION = "0.2"  # the newest version this reader speaks; it reads every version in VERSIONS
 # Every version this reader speaks, with its document kinds. A draft version is read only when the caller
-# asks for it (allow_draft=True): its field names may still change. Freezing 0.2 = emptying DRAFT_VERSIONS.
+# asks for it (allow_draft=True): its field names may still change. 0.2 was frozen on 2026-12-06.
 VERSIONS = {
     "0.1": ("manifest", "epoch", "craft", "receipt", "eval_report"),
     "0.2": ("manifest", "epoch", "craft", "receipt", "eval_report", "base"),
 }
-DRAFT_VERSIONS = frozenset({"0.2"})
+DRAFT_VERSIONS: frozenset[str] = frozenset()
 KINDS = VERSIONS[CONTRACT_VERSION]
 _SIG_DOMAIN = b"soma-sig-v0.1:"
 

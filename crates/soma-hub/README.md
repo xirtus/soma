@@ -62,8 +62,8 @@ Suite roles: `public` (the author's own claims for this suite must reproduce wit
 (published reports lose their task rows; `{rotation}` is passed to the verifier) and `regression`
 (other domains; `min_delta` defaults to −0.02). Every gate is the v0.1 rule.
 
-Each suite gets a `soma.receipt/0.1` with `attestation.level = "hub"`, the sandbox, report hashes,
-the reproduction check under `ext.hub`, signed with the hub key using the contract's Ed25519 scheme,
+Each suite gets a `soma.receipt/0.2` with `attestation.level = "hub"`, the sandbox, report hashes,
+the reproduction check in `attestation.hub` (CONTRACT.md v0.2 E), signed with the hub key using the contract's Ed25519 scheme,
 written to the craft's `receipts/hub-<suite>.json`. All gates pass and every claim reproduces:
 status `verified`, channel `canary`, copied to `public/`. Otherwise `rejected` with reasons, not
 published. A verifier crash or a server that never comes up decides nothing.
