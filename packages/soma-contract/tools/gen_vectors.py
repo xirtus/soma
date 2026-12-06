@@ -92,8 +92,8 @@ organ = {
     "provenance": {"author": "example", "method": "egm-train", "tool": "soma egm/organ export"},
 }
 (ORGAN_DIR / "craft.toml").write_text(tomli_w.dumps(organ))
-sc.verify_craft_dir(ORGAN_DIR, allow_draft=True)
-organ = sc.load(ORGAN_DIR / "craft.toml", allow_draft=True)
+sc.verify_craft_dir(ORGAN_DIR)
+organ = sc.load(ORGAN_DIR / "craft.toml")
 
 # ------------------------------------------------------------------ valid
 for name, d in [("v01-manifest", manifest), ("v01-epoch", epoch1), ("v01-craft", craft), ("v01-receipt", receipt), ("v01-eval-report", cand_report)]:
@@ -145,7 +145,7 @@ ep2["receipts"].append({"hash": compat_receipt, "suite": "soma-coding@0.1.0", "l
 vec("v02-epoch-compatible", "valid", ep2, "craft mounted on a compatible base, with the receipt measured there (A1)")
 
 # ------------------------------------------------------------------ refused versions
-vec("version-draft-not-allowed", "version", lora2, "a v0.2 document while 0.2 is a draft and the caller did not ask for drafts", allow_draft=False)
+vec("v02-read-without-draft", "valid", lora2, "0.2 is frozen: read without allow_draft", allow_draft=False)
 vec("version-unknown", "version", {**manifest, "schema": "soma.manifest/0.3"}, "unknown version")
 vec("version-base-in-v01", "version", {**base_merge, "schema": "soma.base/0.1"}, "base.toml does not exist in 0.1")
 

@@ -1,6 +1,6 @@
 {
-  "description": "a v0.2 document while 0.2 is a draft and the caller did not ask for drafts",
-  "expect": "version",
+  "description": "0.2 is frozen: read without allow_draft",
+  "expect": "valid",
   "allow_draft": false,
   "doc": {
     "schema": "soma.craft/0.2",
@@ -64,5 +64,6 @@
         "quantization": "none"
       }
     ]
-  }
+  },
+  "rules": []
 }

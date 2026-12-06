@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """soma-contract validate <file>... | hash <file-or-dir> | craft-files <dir> | verify-craft <dir>
 
---draft also reads draft contract versions (0.2) in validate, hash and verify-craft."""
+--draft also reads draft contract versions (none at the moment) in validate, hash and verify-craft."""
 from __future__ import annotations
 
 import json

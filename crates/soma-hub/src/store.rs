@@ -50,7 +50,7 @@ pub fn init(root: &Path, id: &str) -> Result<String, String> {
     let cfg = crate::config::TEMPLATE.replace("id = \"local-hub\"", &format!("id = \"{id}\""));
     crate::write_atomic(&root.join("hub.toml"), cfg.as_bytes())?;
     let pk = sign::public_key_string(&key);
-    write_json(&root.join("public/hub.json"), &obj(vec![("hub", s(id)), ("public_key", s(pk.clone())), ("contract", s("0.1"))]))?;
+    write_json(&root.join("public/hub.json"), &obj(vec![("hub", s(id)), ("public_key", s(pk.clone())), ("contract", s("0.2"))]))?;
     let hub = Hub { cfg: Config { id: id.into(), ..placeholder_config(root) }, key };
     hub.write_revoked(&[])?;
     hub.write_index()?;
