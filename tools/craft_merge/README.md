@@ -30,6 +30,9 @@ Tests: `python -m pytest tools/craft_merge/tests` (CI: `.github/workflows/craft-
 Question: can four crafts trained separately on one small base be merged into one craft that keeps
 at least 90% of each craft's gain on its own slice, with no regression on a base suite?
 
+**Gate result: NOT MET. The 90% bar was not reached on one of the four slices; this study is merged
+as a documented negative result, together with the merge tool.**
+
 **Answer on this setup: not quite. The best merge keeps 85 / 94 / 95 / 94% of the four gains with
 the base suite +1.0%. The gate fails on one slice (85% < 90%).** Details and every method below.
 
