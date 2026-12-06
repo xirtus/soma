@@ -104,7 +104,7 @@ adapter they produce can be gated and packaged here. Every stage is a thin layer
 | `recover_dwq` | `mlx-lm` DWQ: tunes quantization scales and biases against the teacher dump. |
 | `recover_lora` | Trains LoRA only on layers at or below `max_bits`, against the teacher dump. Never fused: the base stays byte-identical and the adapter loads with stock `mlx_lm.load(model, adapter_path=...)`. |
 | `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model and runs a task suite under the shared verifier contract (see below). Missing a threshold stops the run. |
-| `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. When that gate ran the eval suite against a baseline gate that also ran it, writes a self-attested `receipts/<suite>.self.json` naming both reports' hashes. |
+| `package` | Writes `<name>.craft/` (soma.craft/0.2) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. When that gate ran the eval suite against a baseline gate that also ran it, writes a self-attested `receipts/<suite>.self.json` naming both reports' hashes. |
 
 ### Gating on the coding eval suite
 

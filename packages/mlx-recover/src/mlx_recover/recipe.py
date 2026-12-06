@@ -76,6 +76,15 @@ class DataConfig(_Strict):
         return self
 
 
+# Contract v0.2, rule `lora-targets`: the only modules a LoRA craft may adapt.
+CRAFT_LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
+
+
+def non_projection(paths: list[str]) -> list[str]:
+    """Module paths a craft may not adapt (embeddings, lm_head, MoE routers, ...)."""
+    return [p for p in paths if p.rsplit(".", 1)[-1] not in CRAFT_LORA_TARGETS]
+
+
 class BitRule(_Strict):
     """First matching rule wins. ``match`` is a glob on the module path, or ``re:<regex>``."""
 

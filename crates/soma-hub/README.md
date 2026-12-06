@@ -32,20 +32,26 @@ soma-hub submit ~/hub my.craft --verify
 soma-hub serve ~/hub                            # read-only, http://127.0.0.1:7878/v0/
 soma-hub list http://127.0.0.1:7878 --q rust --trust ed25519:<hub key>
 soma-hub pull http://127.0.0.1:7878 my-craft --trust ed25519:<hub key> --channel canary --bundle me.soma
-soma -C me.soma promote me.soma/staging/pulled/my-craft@0.1.0.craft --verifier '...' --candidate ...
+soma promote -C me.soma me.soma/staging/pulled/my-craft@0.1.0.craft --verifier '...' --candidate ...
 ```
 
-The template `hub.toml` serves with Zebra (`zebra serve --model {base_path} --port {port} {crafts}`,
-one `--craft {craft_hash}={craft_dir}` per craft) and measures with `evals/soma-eval run --smoke`
+The template `hub.toml` serves with Zebra (`zebra serve {base_path} --port {port} {crafts}`, with
+`--craft {craft_hash}={craft_dir} --mount {craft_hash}` per craft, so the craft is on for every request) and measures with `evals/soma-eval run --smoke`
 from this repo. Any OpenAI-compatible server and any runner that honours the verifier command
 contract work.
 
 ## What it checks
 
-**Intake** (`submit`): `craft.toml` is `soma.craft/0.1` and signed by the author (pinned author keys
+**Intake** (`submit`): `craft.toml` is `soma.craft/0.1` or `soma.craft/0.2` (a 0.2 craft must pass the
+frozen contract's schema and rules, so a LoRA aimed at `lm_head` or embeddings is refused) and signed by the author (pinned author keys
 optional); the craft hash; every declared file's size and hash and no undeclared file; no
 pickle-capable or executable format; a base the hub hosts; not revoked. The craft is copied into
 `private/` and the copy is checked again.
+
+**Base** (`verify`): the hub hashes the base folder before it measures. `[[bases]] path` is what the
+serve command loads; when that is a converted copy (Zebra serves a `zebra import` of an MLX folder),
+`source` names the folder the hash is of. A mismatch stops the run. Receipts record how the base was
+known in `ext.hub.base_check`: `tree-hash`, or `declared` for a single file with no `source`.
 
 **Measurement** (`verify`): for each `[[suites]]` entry the base is served bare (baseline, cached per
 base and suite and re-run when the suite hash changes) and with the craft mounted (candidate). The
@@ -56,6 +62,8 @@ model server and the verifier run together in one sandbox job:
 - macOS: `sandbox-exec` with a profile that denies all network except localhost. **Compiles, not yet
   run on a Mac.**
 - `none` only with `allow_unsandboxed = true`; receipts then record `sandbox.kind = "none"`, `network = true`.
+- A verifier may confine the code it runs once more, as the eval suite does (no network, writes only in
+  its build folder). What it reported is kept as `ext.hub.verifier_sandbox` in the reports and the receipt.
 
 Suite roles: `public` (the author's own claims for this suite must reproduce within
 `max(k·SE, 1/n)` of the hub's measurement, k = 2, the CONTRACT v0.2 B5 working rule), `hidden`
@@ -89,6 +97,8 @@ included), baselines and submissions, and is never served.
 - Remote submission (submit is local; a node sends a craft folder by any means). HTTPS client.
 - Hub writes are not locked: run one `submit`/`verify` at a time.
 - Hidden task storage and rotation scheduling live in the eval suite (`SOMA_EVALS_HIDDEN_DIR`).
+- A 0.2 craft's `[[compatible]]` bases: the hub measures on `base.hash` only, so a craft is not yet
+  verified on the other members of its family (v0.2 A1 needs a receipt per base).
 - Paired per-task test (v0.2 B6), sharded runs across machines (B8), merging crafts into new bases
   (v0.2 A2); the receipts this hub issues are what those steps consume.
 - Running real Zebra + the real eval suite through it: the test uses a stand-in server and suite.
