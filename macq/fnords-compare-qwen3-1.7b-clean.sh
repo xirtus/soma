@@ -86,6 +86,7 @@ OUT="$WORK/compare-qwen3-1.7b"
 rm -rf "$OUT"
 
 report() {
+  cp "$OUT/state.json" "$MACQ_OUT/state.json" 2>/dev/null  # first: the queue allows 20 s after TERM
   {
     echo "Run exit code: $1"
     echo
@@ -99,7 +100,6 @@ report() {
     fnords status "$RECIPE" --workdir "$OUT" -v
     echo '```'
   } >> "$MACQ_OUT/RESULTS.md" 2>&1
-  cp "$OUT/state.json" "$MACQ_OUT/state.json" 2>/dev/null
 }
 # If the queue stops the job (time or swap limit), still write what finished.
 trap 'kill $pid 2>/dev/null; report "stopped by the queue"; exit 143' TERM
