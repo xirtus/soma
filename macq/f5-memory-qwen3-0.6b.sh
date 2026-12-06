@@ -10,7 +10,7 @@
 # F5 gate: the Qwen3-0.6B smoke recipe must peak under 6 GB. Runs recipes/smoke-qwen3-0.6b.yaml
 # (cached Qwen/Qwen3-0.6B, no download) from this branch in its own worktree, one process at a
 # time, under /usr/bin/time -l:
-#   A  python, memory fixes off (full logits, no checkpointing, uncapped MLX cache): the old shape
+#   A  python, memory fixes off (runs last) (full logits, no checkpointing, uncapped MLX cache): the old shape
 #   B  python, defaults (chunked logits, checkpointed blocks, 1 GB cache cap)
 #   C  python, defaults + layerwise teacher dump
 #   D  rust fnords-rs (--features mlx), defaults
@@ -84,7 +84,6 @@ run_py() {  # $1 = variant name, then env assignments
 
 run_py B-python-fixed FNORDS_LAYERWISE=0
 run_py C-python-layerwise FNORDS_LAYERWISE=1
-run_py A-python-unfixed FNORDS_LOGIT_CHUNK=0 FNORDS_GRAD_CHECKPOINT=0 FNORDS_LAYERWISE=0 FNORDS_CACHE_GB=64
 
 # D: the Rust pipeline, same recipe.
 cd "$SRC/crates/fnords-rs" || exit 1
@@ -99,5 +98,9 @@ if cargo build --release --features mlx > "$MACQ_OUT/D-rust-build.log" 2>&1; the
 else
   note ""; note "## D-rust-fixed"; note ""; note "cargo build failed: see D-rust-build.log"
 fi
+# A last: with the fixes off and the cache uncapped it swaps (macq's swap guard stopped it on
+# 2026-12-06 at +6.9 GiB swap, which is itself the "before" number).
+cd "$SRC/packages/mlx-recover"
+run_py A-python-unfixed FNORDS_LOGIT_CHUNK=0 FNORDS_GRAD_CHECKPOINT=0 FNORDS_LAYERWISE=0 FNORDS_CACHE_GB=64
 git -C "$REPO" worktree remove --force "$SRC" 2>/dev/null
 exit 0
