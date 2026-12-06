@@ -62,6 +62,8 @@ model server and the verifier run together in one sandbox job:
 - macOS: `sandbox-exec` with a profile that denies all network except localhost. **Compiles, not yet
   run on a Mac.**
 - `none` only with `allow_unsandboxed = true`; receipts then record `sandbox.kind = "none"`, `network = true`.
+- A verifier may confine the code it runs once more, as the eval suite does (no network, writes only in
+  its build folder). What it reported is kept as `ext.hub.verifier_sandbox` in the reports and the receipt.
 
 Suite roles: `public` (the author's own claims for this suite must reproduce within
 `max(k·SE, 1/n)` of the hub's measurement, k = 2, the CONTRACT v0.2 B5 working rule), `hidden`
