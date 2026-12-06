@@ -1,0 +1,14 @@
+name: bench2-dwq
+base: Qwen/Qwen3-0.6B
+workdir: runs/bench2-py
+seed: 123
+data: {path: /Users/xmacbookm5/Projects/soma/soma-dwq-rs/runs/calib-big.jsonl, num_samples: 512, num_valid: 32, num_test: 64, max_seq_length: 257, batch_size: 4}
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base}
+  - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
+  - {stage: validate_gate, id: gate_u4, baseline: gate_base}
+  - {stage: recover_dwq, id: u4_dwq}
+  - {stage: validate_gate, id: gate_dwq, baseline: gate_base}
+  - {stage: recover_lora, id: u4_lora, max_bits: 4, match: ["model.layers.*"], rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_lora, baseline: gate_base}
