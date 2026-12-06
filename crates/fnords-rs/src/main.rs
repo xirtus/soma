@@ -71,6 +71,11 @@ enum Cmd {
         #[arg(long)]
         write: bool,
     },
+    /// Split a teacher into a verified .handbook and .craft training data
+    Distillery {
+        #[command(subcommand)]
+        cmd: fnords::distillery::cli::Cmd,
+    },
     /// Apply REAP pruning from a reap.json (`kept` per MoE layer), e.g. one the Python port measured
     ReapApply {
         model: PathBuf,
@@ -206,6 +211,7 @@ fn real_main() -> Result<u8> {
             }
             Ok(if r["gate"]["passed"] == json!(true) { 0 } else { 2 })
         }
+        Cmd::Distillery { cmd } => fnords::distillery::cli::run(cmd),
         Cmd::ReapApply { model, reap_json, out } => {
             use fnords::stages::reap::*;
             let rj: Value = serde_json::from_str(&std::fs::read_to_string(&reap_json)?)?;

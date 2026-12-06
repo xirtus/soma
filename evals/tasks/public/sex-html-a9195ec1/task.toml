@@ -1,0 +1,44 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-html-a9195ec1"
+kind = "implement"
+title = "CSS custom properties and var() are not supported"
+domains = ["rust"]
+editable = ["src/style.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "block_images_inline_anchors_and_cell_alignment",
+  "blocks_stack_with_collapsed_margins_and_lines_wrap",
+  "cascade_orders_by_specificity_and_importance",
+  "css_variables_inherit_and_substitute",
+  "every_laid_out_element_has_its_box",
+  "flex_rows_and_centering",
+  "grid_places_items_in_tracks",
+  "hidden_things_take_no_space",
+  "images_scale_and_alt_text_stands_in",
+  "inline_elements_have_boxes_on_every_line",
+  "inline_styles_links_and_alignment",
+  "lists_get_markers",
+  "overflow_hidden_clips_its_content",
+  "parses_implied_structure_and_entities",
+  "positioned_boxes_place_and_layer",
+  "pre_keeps_whitespace",
+  "raw_text_and_tables",
+  "resolves_links",
+  "selectors_and_specificity",
+  "survives_garbage",
+  "tables_lay_cells_side_by_side",
+  "text_wraps_around_floats_and_clear_goes_below",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "a9195ec1943c570fd751c18856a65785bdd73040"
+parent = "1fa59526b31b1e739df88daa7678f13a9bb5acae"
+crate = "crates/sex-html"
+license = "GPL-3.0-only"
+fails_before = "test_failed"

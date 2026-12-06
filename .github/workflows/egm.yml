@@ -1,0 +1,45 @@
+name: egm
+on:
+  pull_request:
+    paths: ['egm/**', '.github/workflows/egm.yml']
+  push:
+    branches: [main]
+    paths: ['egm/**', '.github/workflows/egm.yml']
+defaults:
+  run:
+    working-directory: egm
+jobs:
+  test:
+    # numpy and MLX (CPU) on Linux; MLX on Metal and on the CPU device on Apple Silicon.
+    # Metal has no float64, so that leg runs the EGM in float32 (tests/test_ep.py).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: numpy, os: ubuntu-24.04, backend: numpy, mlx: ''}
+          - {name: mlx-cpu-linux, os: ubuntu-24.04, backend: mlx, mlx: 'mlx[cpu]'}
+          - {name: mlx-metal, os: macos-latest, backend: mlx, mlx: mlx, device: gpu, metal: '1'}
+          - {name: mlx-cpu-macos, os: macos-latest, backend: mlx, mlx: mlx, device: cpu}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      EGM_BACKEND: ${{ matrix.backend }}
+      EGM_MLX_DEVICE: ${{ matrix.device }}
+      EGM_REQUIRE_METAL: ${{ matrix.metal }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install
+        run: |
+          pip install numpy pytest ${{ matrix.mlx && format('"{0}"', matrix.mlx) || '' }}
+          pip install torch ${{ runner.os == 'Linux' && '--index-url https://download.pytorch.org/whl/cpu' || '' }}
+      - name: Tests
+        run: python -m pytest -q tests
+      - name: "Canary: the parity test fails when its tolerance is broken"
+        run: |
+          if EGM_PARITY_TOL_SCALE=0 python -m pytest -q tests/test_ep.py::test_port_order_sweep_is_backprop; then
+            echo "::error::parity passed with tolerance 0: the test compares nothing"; exit 1
+          fi
+          echo "parity failed with tolerance 0, as it must"

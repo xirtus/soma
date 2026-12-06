@@ -1,0 +1,57 @@
+#[cfg(test)]
+mod soma_hidden_tests {
+    #[test]
+    fn bearer_token_trims_and_refuses_header_breaks() {
+        assert_eq!(super::bearer_token(b"  s3cret-token\n"), Some(&b"s3cret-token"[..]));
+        assert_eq!(super::bearer_token(b"\n\n"), None);
+        assert_eq!(super::bearer_token(b"two words"), None);
+        assert_eq!(super::bearer_token(b"a\r\nX-Evil: 1"), None);
+        assert_eq!(super::bearer_token(&[b'a'; 257]), None);
+        assert!(super::bearer_token(&[b'a'; 256]).is_some());
+    }
+
+    use super::*;
+
+    fn round_trip(message: Message<'_>) {
+        let mut out = [0; MAX_FRAME];
+        let used = encode(message, &mut out).unwrap();
+        assert_eq!(decode(&out[..used]).unwrap(), message);
+    }
+
+    #[test]
+    fn every_message_round_trips() {
+        round_trip(Message::Submit { job_id: 42, data: Submit { operation: Operation::Synthesize,
+            seed: 7, voice_id: 9, reference_asset_id: 0, max_frames: 48_000,
+            language: "en-US", model: "MOSS-TTS-v1.5", text: "Hello, SexOS." } });
+        round_trip(Message::Cancel { job_id: 42 });
+        round_trip(Message::GetStatus { job_id: 42 });
+        round_trip(Message::Status { job_id: 42, data: Status { state: JobState::Running, progress_bps: 5_000, error_code: 0 } });
+        round_trip(Message::Result { job_id: 42, data: ResultAsset { asset_id: 25, sample_rate: 48_000,
+            channels: 1, frames: 96_000, content_hash: [0x5a; 32], seed: 7, model: "MOSS-TTS-v1.5" } });
+    }
+
+    #[test]
+    fn rejects_version_trailing_and_invalid_asset() {
+        let mut out = [0; MAX_FRAME];
+        let n = encode(Message::Cancel { job_id: 1 }, &mut out).unwrap();
+        out[4] = 2;
+        assert_eq!(decode(&out[..n]), Err(Error::Version));
+        out[4] = VERSION;
+        assert_eq!(decode(&out[..n + 1]), Err(Error::Trailing));
+        assert_eq!(encode(Message::Result { job_id: 1, data: ResultAsset { asset_id: 0,
+            sample_rate: 48_000, channels: 1, frames: 1, content_hash: [0; 32], seed: 1,
+            model: "m" } }, &mut out), Err(Error::Value));
+    }
+
+    #[test]
+    fn bounded_text_and_continuation_reference_are_required() {
+        let text = [b'x'; MAX_TEXT + 1];
+        let too_long = core::str::from_utf8(&text).unwrap();
+        let data = Submit { operation: Operation::Synthesize, seed: 0, voice_id: 1,
+            reference_asset_id: 0, max_frames: 10, language: "en", model: "m", text: too_long };
+        let mut out = [0; MAX_FRAME];
+        assert_eq!(encode(Message::Submit { job_id: 1, data }, &mut out), Err(Error::TooLong));
+        let missing_reference = Submit { operation: Operation::Continue, text: "hello", voice_id: 0, ..data };
+        assert_eq!(encode(Message::Submit { job_id: 1, data: missing_reference }, &mut out), Err(Error::Value));
+    }
+}
