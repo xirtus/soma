@@ -11,7 +11,11 @@ import argparse, json, subprocess, sys, tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
+import os
 import mlx.core as mx
+
+if os.environ.get("FNQ_DEVICE") == "cpu":  # compare against MLX's CPU kernels instead of Metal
+    mx.set_default_device(mx.cpu)
 import numpy as np
 from mlx_lm import load
 from mlx_recover.recipe import QuantizeMixed

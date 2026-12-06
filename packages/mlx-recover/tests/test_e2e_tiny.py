@@ -72,7 +72,8 @@ def test_teacher_matches_itself(full_run):
     assert res["teacher_dump"]["top_k"] == 32
 
 
-def test_reap_prunes_every_moe_layer(full_run):
+def test_reap_prunes_every_moe_layer(full_run, tiny):
+    import mlx.core as mx
     from mlx_lm import load
 
     _, res, work = full_run
@@ -85,6 +86,10 @@ def test_reap_prunes_every_moe_layer(full_run):
     for kept, sal in zip(reap["kept"], reap["saliency"]):
         dropped = set(range(8)) - set(kept)
         assert len(kept) == 6 and max(sal[i] for i in dropped) <= min(sal[i] for i in kept)
+    # reap.json lists layers first to last: row i is what layer i kept.
+    base, _ = load(tiny["model"])
+    for before, after, kept in zip(base.layers, model.layers, reap["kept"]):
+        assert mx.array_equal(before.mlp.gate.weight[mx.array(kept)], after.mlp.gate.weight).item()
     # Pruning is measured on its own, before quantization compounds with it.
     assert res["gate_pruned"]["metrics"]["bits_per_weight"] == 32.0
     assert res["gate_pruned"]["metrics"]["kl"] > 0
@@ -341,8 +346,8 @@ def test_suite_gate_runs_the_verifier_contract(tiny, tmp_path, monkeypatch):
     served = []
 
     @contextlib.contextmanager
-    def fake_serve(model_path, adapter, port, startup_seconds):
-        served.append((model_path, adapter))
+    def fake_serve(argv, port, startup_seconds, log):
+        served.append(argv)
         yield f"http://127.0.0.1:{port}/v1"
 
     monkeypatch.setattr(validate_gate, "serve", fake_serve)
@@ -369,7 +374,8 @@ def test_suite_gate_runs_the_verifier_contract(tiny, tmp_path, monkeypatch):
     state = json.loads((tmp_path / "w" / "state.json").read_text())["stages"]
     assert state["gate_base"]["result"]["metrics"]["suite/pass_rate"] == 0.6
     assert state["gate_q"]["result"]["metrics"]["suite/pass_rate"] == 0.4
-    assert len(served) == 2 and served[1][0].endswith("stages/quantize_mixed/model")
+    assert len(served) == 2 and served[1][served[1].index("--model") + 1].endswith("stages/quantize_mixed/model")
+    assert state["gate_q"]["result"]["metrics"]["eval_report_hash"].startswith("blake3:")
 
     # An infrastructure failure is an error, not a score of zero and not a gate verdict.
     bad = dict(suite, cmd=[sys.executable, "-c", "raise SystemExit(3)"])

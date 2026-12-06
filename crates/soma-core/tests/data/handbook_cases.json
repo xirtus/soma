@@ -1,0 +1,1279 @@
+{
+ "_note": "Handbook cases answered by the Python harness's Handbook (keys in load order, get, search) and handbook_ref. Rust: tests/parity.rs.",
+ "books": [
+  {
+   "name": "sysv-abi",
+   "files": {
+    "sysv.toml": "title = \"System V AMD64 ABI\"\nred_zone = 128\naligned = true\nratio = 0.5\n\n[registers.rdi]\nwidth = 64\nrole = \"first integer argument\"\n\n[registers.rsi]\nwidth = 64\nrole = \"second integer argument\"\n\n[[syscalls]]\nnumber = 0\nname = \"read\"\n\n[[syscalls]]\nnumber = 1\nname = \"write\"\n",
+    "errno.json": "{\"EPERM\": 1, \"ENOENT\": 2, \"names\": [\"EPERM\", \"ENOENT\", null], \"nested\": {\"deep\": {\"er\": [10, [20, 30]]}}, \"nothing\": null, \"flag\": false, \"pi\": 3.25, \"tiny\": 1e-05, \"huge\": 1e+16, \"whole\": 2.0, \"neg\": -0.0, \"empty\": {}, \"none\": [], \"Mixed Case\": \"Value With RDI\"}",
+    "notes.md": "# Notes\n\nThe red zone is 128 bytes below RSP.\r\n  Leaf functions may use it.  \n\nrdi comes first.\rold mac line\u000bvertical tab\fform feed line sepnext line\u001cfs\n  padded with nbsp 　\n",
+    "README.txt": "plain text about the RDI register\nsecond line",
+    "abi/calls.json": "[{\"name\": \"cdecl\", \"args\": \"stack\"}, {\"name\": \"sysv\", \"args\": [\"rdi\", \"rsi\", \"rdx\"]}]",
+    "abi/sysv.toml": "shadow = \"this file is abi.sysv\"\n[registers]\ncount = 16\n",
+    "abi.json": "{\"sysv\": {\"registers\": {\"count\": \"from abi.json\"}}, \"only\": {\"here\": 1}}",
+    "a.b/c.json": "{\"k\": \"dotted folder\"}",
+    "dup.json": "{\"from\": \"json\"}",
+    "dup.toml": "from = \"toml\"\n",
+    "dup.md": "dup text\n",
+    "top.json": "\"just a string with rdi\"",
+    "list.json": "[1, 2, [3, 4]]",
+    "null.json": "null",
+    "data.tar.json": "{\"x\": 1}",
+    "Upper.JSON": "{\"skipped\": true}",
+    "noext": "skipped",
+    "trailing.": "skipped",
+    "image.bin": "skipped",
+    ".hidden.json": "{\"skipped\": true}",
+    ".git/config.toml": "skipped = true\n",
+    "Zeta.json": "{\"order\": \"capital before lower\"}",
+    "a-b.json": "{\"order\": 1}",
+    "a/z.json": "{\"order\": 2}",
+    "a.json": "{\"order\": 3, \"z\": {\"order\": \"a.json wins for a.z\"}}"
+   },
+   "hash": "blake3:c3f409a14e8d39207bcb1f51a04a7323bfbd9bc92894fd9f4d8f69495a202a35",
+   "ref": {
+    "name": "sysv-abi",
+    "version": "0.1.0",
+    "hash": "blake3:c3f409a14e8d39207bcb1f51a04a7323bfbd9bc92894fd9f4d8f69495a202a35",
+    "path": "sysv-abi.handbook"
+   },
+   "table_keys": [
+    "Zeta",
+    "a.z",
+    "a-b",
+    "a.b.c",
+    "a",
+    "abi.calls",
+    "abi.sysv",
+    "abi",
+    "data.tar",
+    "dup",
+    "errno",
+    "list",
+    "null",
+    "sysv",
+    "top"
+   ],
+   "text_keys": [
+    "README",
+    "dup",
+    "notes"
+   ],
+   "gets": [
+    {
+     "key": "sysv.registers.rdi.width",
+     "value": 64
+    },
+    {
+     "key": "sysv.registers.rdi",
+     "value": {
+      "width": 64,
+      "role": "first integer argument"
+     }
+    },
+    {
+     "key": "sysv.title",
+     "value": "System V AMD64 ABI"
+    },
+    {
+     "key": "sysv.red_zone",
+     "value": 128
+    },
+    {
+     "key": "sysv.aligned",
+     "value": true
+    },
+    {
+     "key": "sysv.ratio",
+     "value": 0.5
+    },
+    {
+     "key": "sysv",
+     "value": {
+      "title": "System V AMD64 ABI",
+      "red_zone": 128,
+      "aligned": true,
+      "ratio": 0.5,
+      "registers": {
+       "rdi": {
+        "width": 64,
+        "role": "first integer argument"
+       },
+       "rsi": {
+        "width": 64,
+        "role": "second integer argument"
+       }
+      },
+      "syscalls": [
+       {
+        "number": 0,
+        "name": "read"
+       },
+       {
+        "number": 1,
+        "name": "write"
+       }
+      ]
+     }
+    },
+    {
+     "key": "sysv.syscalls.1.name",
+     "value": "write"
+    },
+    {
+     "key": "sysv.syscalls.2.name",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.01.name",
+     "value": "write"
+    },
+    {
+     "key": "sysv.syscalls.-1",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.x",
+     "missing": true
+    },
+    {
+     "key": "sysv.registers.rdx",
+     "missing": true
+    },
+    {
+     "key": "errno.EPERM",
+     "value": 1
+    },
+    {
+     "key": "errno.names.0",
+     "value": "EPERM"
+    },
+    {
+     "key": "errno.names.2",
+     "missing": true
+    },
+    {
+     "key": "errno.nothing",
+     "missing": true
+    },
+    {
+     "key": "errno.flag",
+     "value": false
+    },
+    {
+     "key": "errno.nested.deep.er.1.0",
+     "value": 20
+    },
+    {
+     "key": "errno.nested.deep.er.1.5",
+     "missing": true
+    },
+    {
+     "key": "errno.pi",
+     "value": 3.25
+    },
+    {
+     "key": "errno.empty",
+     "value": {}
+    },
+    {
+     "key": "errno.none",
+     "value": []
+    },
+    {
+     "key": "errno.Mixed Case",
+     "value": "Value With RDI"
+    },
+    {
+     "key": "errno.EPERM.more",
+     "missing": true
+    },
+    {
+     "key": "abi.sysv.registers.count",
+     "value": 16
+    },
+    {
+     "key": "abi.sysv.shadow",
+     "value": "this file is abi.sysv"
+    },
+    {
+     "key": "abi.only.here",
+     "value": 1
+    },
+    {
+     "key": "abi.calls.1.args.2",
+     "value": "rdx"
+    },
+    {
+     "key": "abi.calls",
+     "value": [
+      {
+       "name": "cdecl",
+       "args": "stack"
+      },
+      {
+       "name": "sysv",
+       "args": [
+        "rdi",
+        "rsi",
+        "rdx"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "a.b.c.k",
+     "value": "dotted folder"
+    },
+    {
+     "key": "a.z.order",
+     "value": 2
+    },
+    {
+     "key": "a.order",
+     "value": 3
+    },
+    {
+     "key": "a-b.order",
+     "value": 1
+    },
+    {
+     "key": "dup.from",
+     "value": "toml"
+    },
+    {
+     "key": "top",
+     "value": "just a string with rdi"
+    },
+    {
+     "key": "top.x",
+     "missing": true
+    },
+    {
+     "key": "list.2.1",
+     "value": 4
+    },
+    {
+     "key": "list",
+     "value": [
+      1,
+      2,
+      [
+       3,
+       4
+      ]
+     ]
+    },
+    {
+     "key": "null",
+     "missing": true
+    },
+    {
+     "key": "null.x",
+     "missing": true
+    },
+    {
+     "key": "data.tar.x",
+     "value": 1
+    },
+    {
+     "key": "Upper.skipped",
+     "missing": true
+    },
+    {
+     "key": "noext",
+     "missing": true
+    },
+    {
+     "key": "notes",
+     "missing": true
+    },
+    {
+     "key": "",
+     "missing": true
+    },
+    {
+     "key": ".",
+     "missing": true
+    },
+    {
+     "key": "sysv.",
+     "missing": true
+    },
+    {
+     "key": ".sysv",
+     "missing": true
+    },
+    {
+     "key": "missing",
+     "missing": true
+    },
+    {
+     "key": "errno..EPERM",
+     "missing": true
+    },
+    {
+     "key": "facts.answer",
+     "missing": true
+    },
+    {
+     "key": "Zeta.order",
+     "value": "capital before lower"
+    },
+    {
+     "key": "errno.names.99999999999999999999999999",
+     "missing": true
+    }
+   ],
+   "searches": [
+    {
+     "term": "rdi",
+     "limit": 5,
+     "hits": [
+      [
+       "abi.calls.1.args.0",
+       "rdi"
+      ],
+      [
+       "errno.Mixed Case",
+       "Value With RDI"
+      ],
+      [
+       "sysv.registers.rdi.width",
+       "64"
+      ],
+      [
+       "sysv.registers.rdi.role",
+       "first integer argument"
+      ],
+      [
+       "top",
+       "just a string with rdi"
+      ]
+     ]
+    },
+    {
+     "term": "RDI",
+     "limit": 50,
+     "hits": [
+      [
+       "abi.calls.1.args.0",
+       "rdi"
+      ],
+      [
+       "errno.Mixed Case",
+       "Value With RDI"
+      ],
+      [
+       "sysv.registers.rdi.width",
+       "64"
+      ],
+      [
+       "sysv.registers.rdi.role",
+       "first integer argument"
+      ],
+      [
+       "top",
+       "just a string with rdi"
+      ],
+      [
+       "README:1",
+       "plain text about the RDI register"
+      ],
+      [
+       "notes:6",
+       "rdi comes first."
+      ]
+     ]
+    },
+    {
+     "term": "register",
+     "limit": 50,
+     "hits": [
+      [
+       "abi.sysv.registers.count",
+       "16"
+      ],
+      [
+       "abi.sysv.registers.count",
+       "from abi.json"
+      ],
+      [
+       "sysv.registers.rdi.width",
+       "64"
+      ],
+      [
+       "sysv.registers.rdi.role",
+       "first integer argument"
+      ],
+      [
+       "sysv.registers.rsi.width",
+       "64"
+      ],
+      [
+       "sysv.registers.rsi.role",
+       "second integer argument"
+      ],
+      [
+       "README:1",
+       "plain text about the RDI register"
+      ]
+     ]
+    },
+    {
+     "term": "128",
+     "limit": 5,
+     "hits": [
+      [
+       "sysv.red_zone",
+       "128"
+      ],
+      [
+       "notes:3",
+       "The red zone is 128 bytes below RSP."
+      ]
+     ]
+    },
+    {
+     "term": "true",
+     "limit": 50,
+     "hits": [
+      [
+       "sysv.aligned",
+       "True"
+      ]
+     ]
+    },
+    {
+     "term": "none",
+     "limit": 50,
+     "hits": [
+      [
+       "errno.names.2",
+       "None"
+      ],
+      [
+       "errno.nothing",
+       "None"
+      ],
+      [
+       "null",
+       "None"
+      ]
+     ]
+    },
+    {
+     "term": "false",
+     "limit": 50,
+     "hits": [
+      [
+       "errno.flag",
+       "False"
+      ]
+     ]
+    },
+    {
+     "term": "0",
+     "limit": 50,
+     "hits": [
+      [
+       "abi.calls.0.name",
+       "cdecl"
+      ],
+      [
+       "abi.calls.0.args",
+       "stack"
+      ],
+      [
+       "abi.calls.1.args.0",
+       "rdi"
+      ],
+      [
+       "errno.names.0",
+       "EPERM"
+      ],
+      [
+       "errno.nested.deep.er.0",
+       "10"
+      ],
+      [
+       "errno.nested.deep.er.1.0",
+       "20"
+      ],
+      [
+       "errno.nested.deep.er.1.1",
+       "30"
+      ],
+      [
+       "errno.tiny",
+       "1e-05"
+      ],
+      [
+       "errno.whole",
+       "2.0"
+      ],
+      [
+       "errno.neg",
+       "-0.0"
+      ],
+      [
+       "list.0",
+       "1"
+      ],
+      [
+       "list.2.0",
+       "3"
+      ],
+      [
+       "sysv.ratio",
+       "0.5"
+      ],
+      [
+       "sysv.syscalls.0.number",
+       "0"
+      ],
+      [
+       "sysv.syscalls.0.name",
+       "read"
+      ]
+     ]
+    },
+    {
+     "term": "e",
+     "limit": 3,
+     "hits": [
+      [
+       "Zeta.order",
+       "capital before lower"
+      ],
+      [
+       "a.z.order",
+       "2"
+      ],
+      [
+       "a-b.order",
+       "1"
+      ]
+     ]
+    },
+    {
+     "term": "e",
+     "limit": 0,
+     "hits": []
+    },
+    {
+     "term": "e",
+     "limit": 1,
+     "hits": [
+      [
+       "Zeta.order",
+       "capital before lower"
+      ]
+     ]
+    },
+    {
+     "term": "zone",
+     "limit": 50,
+     "hits": [
+      [
+       "sysv.red_zone",
+       "128"
+      ],
+      [
+       "notes:3",
+       "The red zone is 128 bytes below RSP."
+      ]
+     ]
+    },
+    {
+     "term": "1e",
+     "limit": 50,
+     "hits": [
+      [
+       "errno.tiny",
+       "1e-05"
+      ],
+      [
+       "errno.huge",
+       "1e+16"
+      ]
+     ]
+    },
+    {
+     "term": "2.0",
+     "limit": 50,
+     "hits": [
+      [
+       "errno.whole",
+       "2.0"
+      ],
+      [
+       "list.2.0",
+       "3"
+      ]
+     ]
+    },
+    {
+     "term": "3.25",
+     "limit": 50,
+     "hits": [
+      [
+       "errno.pi",
+       "3.25"
+      ]
+     ]
+    },
+    {
+     "term": "order",
+     "limit": 50,
+     "hits": [
+      [
+       "Zeta.order",
+       "capital before lower"
+      ],
+      [
+       "a.z.order",
+       "2"
+      ],
+      [
+       "a-b.order",
+       "1"
+      ],
+      [
+       "a.order",
+       "3"
+      ],
+      [
+       "a.z.order",
+       "a.json wins for a.z"
+      ]
+     ]
+    },
+    {
+     "term": "dup",
+     "limit": 50,
+     "hits": [
+      [
+       "dup.from",
+       "toml"
+      ],
+      [
+       "dup:1",
+       "dup text"
+      ]
+     ]
+    },
+    {
+     "term": "nbsp",
+     "limit": 50,
+     "hits": [
+      [
+       "notes:13",
+       "padded with nbsp"
+      ]
+     ]
+    },
+    {
+     "term": "line",
+     "limit": 50,
+     "hits": [
+      [
+       "README:2",
+       "second line"
+      ],
+      [
+       "notes:7",
+       "old mac line"
+      ],
+      [
+       "notes:10",
+       "line sep"
+      ],
+      [
+       "notes:11",
+       "next line"
+      ]
+     ]
+    },
+    {
+     "term": "",
+     "limit": 4,
+     "hits": [
+      [
+       "Zeta.order",
+       "capital before lower"
+      ],
+      [
+       "a.z.order",
+       "2"
+      ],
+      [
+       "a-b.order",
+       "1"
+      ],
+      [
+       "a.b.c.k",
+       "dotted folder"
+      ]
+     ]
+    },
+    {
+     "term": "no such thing",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "answer",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "VALUE WITH",
+     "limit": 5,
+     "hits": [
+      [
+       "errno.Mixed Case",
+       "Value With RDI"
+      ]
+     ]
+    },
+    {
+     "term": "sysv",
+     "limit": 50,
+     "hits": [
+      [
+       "abi.calls.1.name",
+       "sysv"
+      ],
+      [
+       "abi.sysv.shadow",
+       "this file is abi.sysv"
+      ],
+      [
+       "abi.sysv.registers.count",
+       "16"
+      ],
+      [
+       "abi.sysv.registers.count",
+       "from abi.json"
+      ],
+      [
+       "sysv.title",
+       "System V AMD64 ABI"
+      ],
+      [
+       "sysv.red_zone",
+       "128"
+      ],
+      [
+       "sysv.aligned",
+       "True"
+      ],
+      [
+       "sysv.ratio",
+       "0.5"
+      ],
+      [
+       "sysv.registers.rdi.width",
+       "64"
+      ],
+      [
+       "sysv.registers.rdi.role",
+       "first integer argument"
+      ],
+      [
+       "sysv.registers.rsi.width",
+       "64"
+      ],
+      [
+       "sysv.registers.rsi.role",
+       "second integer argument"
+      ],
+      [
+       "sysv.syscalls.0.number",
+       "0"
+      ],
+      [
+       "sysv.syscalls.0.name",
+       "read"
+      ],
+      [
+       "sysv.syscalls.1.number",
+       "1"
+      ],
+      [
+       "sysv.syscalls.1.name",
+       "write"
+      ]
+     ]
+    },
+    {
+     "term": ".1",
+     "limit": 50,
+     "hits": [
+      [
+       "abi.calls.1.name",
+       "sysv"
+      ],
+      [
+       "abi.calls.1.args.0",
+       "rdi"
+      ],
+      [
+       "abi.calls.1.args.1",
+       "rsi"
+      ],
+      [
+       "abi.calls.1.args.2",
+       "rdx"
+      ],
+      [
+       "errno.names.1",
+       "ENOENT"
+      ],
+      [
+       "errno.nested.deep.er.1.0",
+       "20"
+      ],
+      [
+       "errno.nested.deep.er.1.1",
+       "30"
+      ],
+      [
+       "list.1",
+       "2"
+      ],
+      [
+       "list.2.1",
+       "4"
+      ],
+      [
+       "sysv.syscalls.1.number",
+       "1"
+      ],
+      [
+       "sysv.syscalls.1.name",
+       "write"
+      ]
+     ]
+    },
+    {
+     "term": "-0.0",
+     "limit": 5,
+     "hits": [
+      [
+       "errno.neg",
+       "-0.0"
+      ]
+     ]
+    },
+    {
+     "term": "16",
+     "limit": 50,
+     "hits": [
+      [
+       "abi.sysv.registers.count",
+       "16"
+      ],
+      [
+       "errno.huge",
+       "1e+16"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "small",
+   "files": {
+    "facts.json": "{\"answer\": 42}"
+   },
+   "hash": "blake3:0dac6613887cdb4391e31da2cea905629a1ff55e0787f494128fc72b1eda7f3b",
+   "ref": {
+    "name": "small",
+    "version": "0.1.0",
+    "hash": "blake3:0dac6613887cdb4391e31da2cea905629a1ff55e0787f494128fc72b1eda7f3b",
+    "path": "small.handbook"
+   },
+   "table_keys": [
+    "facts"
+   ],
+   "text_keys": [],
+   "gets": [
+    {
+     "key": "sysv.registers.rdi.width",
+     "missing": true
+    },
+    {
+     "key": "sysv.registers.rdi",
+     "missing": true
+    },
+    {
+     "key": "sysv.title",
+     "missing": true
+    },
+    {
+     "key": "sysv.red_zone",
+     "missing": true
+    },
+    {
+     "key": "sysv.aligned",
+     "missing": true
+    },
+    {
+     "key": "sysv.ratio",
+     "missing": true
+    },
+    {
+     "key": "sysv",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.1.name",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.2.name",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.01.name",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.-1",
+     "missing": true
+    },
+    {
+     "key": "sysv.syscalls.x",
+     "missing": true
+    },
+    {
+     "key": "sysv.registers.rdx",
+     "missing": true
+    },
+    {
+     "key": "errno.EPERM",
+     "missing": true
+    },
+    {
+     "key": "errno.names.0",
+     "missing": true
+    },
+    {
+     "key": "errno.names.2",
+     "missing": true
+    },
+    {
+     "key": "errno.nothing",
+     "missing": true
+    },
+    {
+     "key": "errno.flag",
+     "missing": true
+    },
+    {
+     "key": "errno.nested.deep.er.1.0",
+     "missing": true
+    },
+    {
+     "key": "errno.nested.deep.er.1.5",
+     "missing": true
+    },
+    {
+     "key": "errno.pi",
+     "missing": true
+    },
+    {
+     "key": "errno.empty",
+     "missing": true
+    },
+    {
+     "key": "errno.none",
+     "missing": true
+    },
+    {
+     "key": "errno.Mixed Case",
+     "missing": true
+    },
+    {
+     "key": "errno.EPERM.more",
+     "missing": true
+    },
+    {
+     "key": "abi.sysv.registers.count",
+     "missing": true
+    },
+    {
+     "key": "abi.sysv.shadow",
+     "missing": true
+    },
+    {
+     "key": "abi.only.here",
+     "missing": true
+    },
+    {
+     "key": "abi.calls.1.args.2",
+     "missing": true
+    },
+    {
+     "key": "abi.calls",
+     "missing": true
+    },
+    {
+     "key": "a.b.c.k",
+     "missing": true
+    },
+    {
+     "key": "a.z.order",
+     "missing": true
+    },
+    {
+     "key": "a.order",
+     "missing": true
+    },
+    {
+     "key": "a-b.order",
+     "missing": true
+    },
+    {
+     "key": "dup.from",
+     "missing": true
+    },
+    {
+     "key": "top",
+     "missing": true
+    },
+    {
+     "key": "top.x",
+     "missing": true
+    },
+    {
+     "key": "list.2.1",
+     "missing": true
+    },
+    {
+     "key": "list",
+     "missing": true
+    },
+    {
+     "key": "null",
+     "missing": true
+    },
+    {
+     "key": "null.x",
+     "missing": true
+    },
+    {
+     "key": "data.tar.x",
+     "missing": true
+    },
+    {
+     "key": "Upper.skipped",
+     "missing": true
+    },
+    {
+     "key": "noext",
+     "missing": true
+    },
+    {
+     "key": "notes",
+     "missing": true
+    },
+    {
+     "key": "",
+     "missing": true
+    },
+    {
+     "key": ".",
+     "missing": true
+    },
+    {
+     "key": "sysv.",
+     "missing": true
+    },
+    {
+     "key": ".sysv",
+     "missing": true
+    },
+    {
+     "key": "missing",
+     "missing": true
+    },
+    {
+     "key": "errno..EPERM",
+     "missing": true
+    },
+    {
+     "key": "facts.answer",
+     "value": 42
+    },
+    {
+     "key": "Zeta.order",
+     "missing": true
+    },
+    {
+     "key": "errno.names.99999999999999999999999999",
+     "missing": true
+    }
+   ],
+   "searches": [
+    {
+     "term": "rdi",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "RDI",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "register",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "128",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "true",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "none",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "false",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "0",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "e",
+     "limit": 3,
+     "hits": [
+      [
+       "facts.answer",
+       "42"
+      ]
+     ]
+    },
+    {
+     "term": "e",
+     "limit": 0,
+     "hits": []
+    },
+    {
+     "term": "e",
+     "limit": 1,
+     "hits": [
+      [
+       "facts.answer",
+       "42"
+      ]
+     ]
+    },
+    {
+     "term": "zone",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "1e",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "2.0",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "3.25",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "order",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "dup",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "nbsp",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "line",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "",
+     "limit": 4,
+     "hits": [
+      [
+       "facts.answer",
+       "42"
+      ]
+     ]
+    },
+    {
+     "term": "no such thing",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "answer",
+     "limit": 5,
+     "hits": [
+      [
+       "facts.answer",
+       "42"
+      ]
+     ]
+    },
+    {
+     "term": "VALUE WITH",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "sysv",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": ".1",
+     "limit": 50,
+     "hits": []
+    },
+    {
+     "term": "-0.0",
+     "limit": 5,
+     "hits": []
+    },
+    {
+     "term": "16",
+     "limit": 50,
+     "hits": []
+    }
+   ]
+  }
+ ]
+}

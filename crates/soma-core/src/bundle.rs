@@ -40,7 +40,7 @@ pub fn hash_bytes(bytes: &[u8]) -> String {
     hash_string(&blake3::hash(bytes))
 }
 
-fn is_hash(s: &str) -> bool {
+pub(crate) fn is_hash(s: &str) -> bool {
     s.strip_prefix("blake3:").is_some_and(|h| h.len() == 64 && h.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')))
 }
 
@@ -84,7 +84,7 @@ fn whole(doc: &Value, path: &str, key: &str) -> Result<u64, String> {
 }
 
 /// A path inside the bundle taken from a document: relative, with no `..`.
-fn safe(path: &str) -> bool {
+pub(crate) fn safe(path: &str) -> bool {
     !path.is_empty() && !path.starts_with('/') && !path.contains("..") && !path.contains('\\') && path.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'_' | b'/' | b'-' | b'@'))
 }
 
@@ -238,20 +238,10 @@ pub fn verify_craft(fs: &dyn Fs, dir: &str, expect: &str, base: &str) -> Result<
     if let Some(extra) = actual.iter().find(|a| !declared.iter().any(|d| d.0 == a.0)) {
         return Err(format!("{dir}: {}: not declared in craft.toml", extra.0));
     }
-    Ok(doc)
-}
-
-/// The v0.1 gate rule on a receipt's own numbers.
-fn gate_holds(results: &Value, policy: &Value) -> bool {
-    let (Some(base), Some(cand)) = (results.get("baseline").and_then(|v| v.obj()), results.get("candidate")) else { return false };
-    let (Some(primary), Some(min_delta), Some(max_reg)) = (results.get("primary_metric").and_then(|v| v.str()), policy.get("min_delta").and_then(|v| v.num()), policy.get("max_regression").and_then(|v| v.num())) else { return false };
-    let eps = 1e-12;
-    let num = |v: Option<&Value>| v.and_then(|v| v.num());
-    let (Some(b), Some(c)) = (num(base.iter().find(|(k, _)| k == primary).map(|(_, v)| v)), num(cand.get(primary))) else { return false };
-    if c - b + eps < min_delta {
-        return false;
+    if doc.get("signature").is_some() {
+        crate::sig::verify_doc(&doc, None).map_err(|e| format!("{path}: {e}"))?;
     }
-    base.iter().filter(|(k, _)| k != primary).all(|(k, b)| matches!((b.num(), num(cand.get(k))), (Some(b), Some(c)) if b - c <= max_reg + eps))
+    Ok(doc)
 }
 
 fn numbers(v: Option<&Value>) -> Vec<(String, f64)> {
@@ -294,10 +284,7 @@ fn read_receipt(fs: &dyn Fs, path: &str, spine: &str, subjects: &[&str]) -> Rece
             return Err(format!("{path}: is about something this epoch does not hold"));
         }
         r.gate_passed = gate.and_then(|g| g.get("passed")).and_then(|p| p.bool()).ok_or_else(|| format!("{path}: gate.passed is missing"))?;
-        let holds = match (results, gate.and_then(|g| g.get("policy"))) {
-            (Some(res), Some(p)) => gate_holds(res, p),
-            _ => false,
-        };
+        let holds = crate::gate::holds(results, gate.and_then(|g| g.get("policy")));
         if r.gate_passed && !holds {
             return Err(format!("{path}: says the gate passed, but its own numbers do not satisfy its policy"));
         }

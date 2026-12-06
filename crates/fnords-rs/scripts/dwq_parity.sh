@@ -2,10 +2,18 @@
 # Python vs Rust parity for teacher_dump + recover_dwq on a tiny random Qwen3 (CPU is fine).
 # LoRA here starts from different random inits; the strict LoRA check is lora_parity.sh.
 # Needs: pip install -e packages/mlx-recover (with mlx, mlx-lm), and the `mlx` feature built
-# (on Linux: apt install libopenblas-dev liblapack-dev liblapacke-dev cmake). Usage: scripts/dwq_parity.sh [workdir]
+# (on Linux: apt install libopenblas-dev liblapack-dev liblapacke-dev cmake).
+# Usage: scripts/dwq_parity.sh [--compare-only] [workdir]
+#   --compare-only          redo only the comparison on an earlier run's workdir
+#   FNORDS_PARITY_TOL_SCALE multiplies every tolerance (default 1). CI reruns the comparison
+#                           with 0 and expects it to fail, so a broken tolerance cannot pass.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
-W=${1:-/tmp/fnords-dwq-parity}; rm -rf "$W"; mkdir -p "$W"
+COMPARE_ONLY=0; if [ "${1:-}" = "--compare-only" ]; then COMPARE_ONLY=1; shift; fi
+W=${1:-/tmp/fnords-dwq-parity}
+if [ "$COMPARE_ONLY" = 0 ]; then
+rm -rf "$W"; mkdir -p "$W"
+trap 'for f in "$W"/*.log; do [ -f "$f" ] && { echo "--- $f"; tail -n 40 "$f"; }; done' ERR
 cargo build -q --release --manifest-path "$HERE/../Cargo.toml" --features mlx --example mlx_dwq
 python3 - "$W" "$ROOT" <<'PY'
 import sys, pathlib
@@ -35,9 +43,13 @@ PY
 python3 -m mlx_recover.cli run "$W/tiny.yaml" > "$W/py.log" 2>&1
 cp -r "$W/py" "$W/rs"
 "$ROOT/target/release/examples/mlx_dwq" run "$W/tiny.yaml" --workdir "$W/rs" --redo teacher_dump,gate_base,u3_dwq,gate_dwq,lora,gate_lora > "$W/rs.log" 2>&1
+trap - ERR
+fi
 python3 - "$W" <<'PY'
-import sys, json, mlx.core as mx
+import os, sys, json, mlx.core as mx
 w = sys.argv[1]
+S = float(os.environ.get("FNORDS_PARITY_TOL_SCALE", "1"))
+print(f"device {mx.default_device()}, mlx {mx.__version__}, tolerance scale {S:g}")
 st = {k: json.load(open(f"{w}/{k}/state.json"))["stages"] for k in ("py", "rs")}
 ip, ir = (json.load(open(f"{w}/{k}/stages/teacher_dump/targets/index.json")) for k in ("py", "rs"))
 assert ip["fingerprint"] == ir["fingerprint"], "calibration batches differ"
@@ -49,8 +61,9 @@ for i in range(ip["batches"]["train"]):
 p, r = st["py"]["u3_dwq"]["result"], st["rs"]["u3_dwq"]["result"]
 print(f"fingerprint {ip['fingerprint']} matches; teacher top-k max |diff| {d:.2e}")
 print(f"DWQ KL  python {p['kl_before']:.4f} -> {p['kl_after']:.4f}   rust {r['kl_before']:.4f} -> {r['kl_after']:.4f}")
-assert d < 1e-4 and abs(p["kl_before"] - r["kl_before"]) < 1e-5
-assert r["improved"] and abs(p["kl_after"] - r["kl_after"]) / p["kl_after"] < 0.05
+assert d < 1e-4 * S, f"teacher logits differ by {d:.2e}"
+assert abs(p["kl_before"] - r["kl_before"]) < 1e-5 * S, "KL before DWQ differs"
+assert r["improved"] and abs(p["kl_after"] - r["kl_after"]) / p["kl_after"] < 0.05 * S, "KL after DWQ differs"
 p, r = st["py"]["lora"]["result"], st["rs"]["lora"]["result"]
 print(f"LoRA KL python {p['kl_before']:.4f} -> {p['kl_after']:.4f} ({p['targets']} targets, {p['trainable_params']} params)   rust {r['kl_before']:.4f} -> {r['kl_after']:.4f} ({r['targets']}, {r['trainable_params']})")
 assert p["targets"] == r["targets"] and p["trainable_params"] == r["trainable_params"]
@@ -59,6 +72,6 @@ for g in ("gate_base", "gate_dwq", "gate_lora"):
     print(g, {k: (round(mp[k], 5), round(mr[k], 5)) for k in ("ppl", "kl", "top1_agreement", "bits_per_weight")}, mp["eval_split"], mr["eval_split"])
     assert mp["eval_split"] == mr["eval_split"]
 mp, mr = st["py"]["gate_base"]["result"]["metrics"], st["rs"]["gate_base"]["result"]["metrics"]
-assert abs(mp["ppl"] - mr["ppl"]) / mp["ppl"] < 1e-4 and abs(mp["kl"] - mr["kl"]) < 1e-5
+assert abs(mp["ppl"] - mr["ppl"]) / mp["ppl"] < 1e-4 * S and abs(mp["kl"] - mr["kl"]) < 1e-5 * S, "base gate metrics differ"
 print("parity OK")
 PY

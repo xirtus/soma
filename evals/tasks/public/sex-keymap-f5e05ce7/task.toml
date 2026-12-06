@@ -1,0 +1,31 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-keymap-f5e05ce7"
+kind = "implement"
+title = "Ctrl shortcuts should follow the letters of the active keyboard layout"
+domains = ["rust"]
+editable = ["src/layouts.rs", "src/lib.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "caps_lock_shifts_letters_only",
+  "compose_sequences",
+  "dead_keys_make_accented_letters",
+  "every_layout_parses_and_fills_every_row",
+  "golden_keys_per_layout",
+  "shortcuts_follow_the_letters",
+  "shortcuts_type_nothing",
+  "switching_cycles_the_chosen_layouts",
+  "us_matches_the_table_programs_used_before",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "f5e05ce7754cb39a1a46766becfd00ec6abd1c89"
+parent = "54437db1841fd2f5c373f03a4c950a9b718921a0"
+crate = "crates/sex-keymap"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "compile_error"

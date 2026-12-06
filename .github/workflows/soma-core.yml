@@ -18,3 +18,7 @@ jobs:
         run: cargo build -p soma-core
       - name: Tests
         run: cargo test -p soma-core --features std
+      - name: soma-hub end to end without a sandbox
+        run: SOMA_HUB_TEST_NO_SANDBOX=1 cargo test -p soma-hub --test e2e
+      - name: soma-hub tests (end to end, sandboxed where the runner allows)
+        run: cargo test -p soma-hub
