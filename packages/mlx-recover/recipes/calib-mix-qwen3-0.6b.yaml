@@ -1,0 +1,49 @@
+# F4: does calibrating on code shaped like the eval tasks beat repo-text calibration?
+# Three recipes differ only in `data.calib` (calib-repos-, calib-code-, calib-mix-qwen3-0.6b.yaml).
+# Same model, same stages, same sizes:
+#   u4:  plain 4-bit (4.5 bpw), no calibration used (control: must score the same in all three)
+#   u4 + DWQ, then + LoRA (the best 0.6B recipe so far, PR 28)
+#   u3 (3-bit, group 32, 4.0 bpw) + DWQ, where calibration should matter more
+# Gates measure, on text no calibration saw:
+#   heldout_kl / heldout_ppl: Rust from crates/fnords-rs (skipped by every source here), built by
+#     fnords calib ../../crates/fnords-rs --out runs/heldout-rust.jsonl --max-rows 300
+#   code_nll / code_nll_ratio: loss on the smoke tasks' reference fixes (`run: false`: no generation;
+#     a 0.6B model passes no task, so pass rate carries no signal). The code source never uses a smoke
+#     task, nor any task harvested from a crate a smoke task comes from.
+# Run from packages/mlx-recover (paths are relative to it); calibration is built on first run.
+name: calib-mix-qwen3-0.6b
+base: Qwen/Qwen3-0.6B
+workdir: runs/calib-mix-qwen3-0.6b
+seed: 123
+
+data:
+  path: runs/calib-mix.jsonl
+  calib:
+    kind: code
+    exclude_suite: smoke
+    synth_per_family: 200
+    repos: ["../.."]
+    skip: ["evals/tasks/*", "crates/fnords-rs/*", "data/candidates/*"]
+    mix: {synth: 0.35, task: 0.35, repo: 0.3}
+    max_rows: 1500
+  heldout: runs/heldout-rust.jsonl
+  num_samples: 512
+  num_valid: 32
+  num_test: 64
+  max_seq_length: 257
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - {stage: validate_gate, id: gate_base, suite: {evals: smoke, run: false, code_nll: true}}
+
+  - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
+  - {stage: validate_gate, id: gate_u4, baseline: gate_base, suite: {evals: smoke, run: false, code_nll: true}}
+  - {stage: recover_dwq, id: u4_dwq}
+  - {stage: validate_gate, id: gate_u4_dwq, baseline: gate_base, suite: {evals: smoke, run: false, code_nll: true}}
+  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - {stage: validate_gate, id: gate_u4_lora, input: u4_dwq, baseline: gate_base, suite: {evals: smoke, run: false, code_nll: true}}
+
+  - {stage: quantize_mixed, id: u3, input: base, default_bits: 3, group_size: 32}
+  - {stage: recover_dwq, id: u3_dwq}
+  - {stage: validate_gate, id: gate_u3_dwq, baseline: gate_base, suite: {evals: smoke, run: false, code_nll: true}}

@@ -105,6 +105,35 @@ Safety rules built in: a recovery stage that makes KL worse passes its input thr
 (DWQ) or discards its adapter (LoRA); a threshold on a metric that was not measured fails; a
 teacher dump is fingerprinted to the exact calibration batches and refuses to be used with others.
 
+## Calibration sources (repo text is the default; code is opt-in)
+
+`data.calib` builds `data.path` on the first run: `kind: repos` (text of your own repositories, the
+default and the better choice so far) or `kind: code` (Rust shaped like the eval prompts from
+`data/calib_docs.py`: generated tasks with answers, plus starting files of public tasks the gate does
+not score; never a scored task, a task from the same crate, a solution or the hidden split), with an
+optional `mix` of both. `data.heldout` names text no source sees; gates then report `heldout_kl` and
+`heldout_ppl_ratio`. `suite: {run: false, code_nll: true}` measures the loss on the eval fixes
+without serving or generating. Rust (`fnords calib`, fnords-rs) writes the same bytes.
+
+Skip `evals/tasks/*` when calibrating on this repository: it holds the eval answers, and earlier
+repo-text calibrations of it leaked the smoke tasks' reference solutions into code-loss numbers.
+
+Measured on Qwen3-0.6B (recipes `calib-{repos,code,mix}-qwen3-0.6b.yaml`, raw data in
+`docs/macq/f4-calib-qwen3-0.6b/`). Held-out set: Rust from crates/fnords-rs. The negative result:
+
+| size | held-out KL repos / code / mix | code loss ratio repos / code / mix |
+|---|---|---|
+| u4 + DWQ (4.5 bpw) | **0.131** / 0.152 / 0.137 | 1.054 / 1.052 / **1.049** |
+| u4 + DWQ + LoRA (4.84 bpw) | **0.106** / 0.130 / 0.113 | 1.040 / 1.041 / **1.033** |
+| u3 g32 + DWQ (4.0 bpw) | **0.479** / 0.536 / 0.499 | 1.469 / **1.418** / 1.429 |
+
+Code calibration fits its own distribution closely but transfers worse to other Rust. It only
+clearly helps the eval-fix loss at 3 bits. The mix is the best compromise at 4 bits. One caveat:
+the held-out Rust and the repo text come from the same repository, which favours repo text. A fairer
+rerun would take held-out code from a repository none of the sources reads (for example Zebra's
+`src/`, built with `fnords calib <zebra>/src --out heldout.jsonl`) and point `data.heldout` at it;
+the three recipes need no other change.
+
 ## Distillery
 
 `fnords distillery handbook|craft` splits an open-weight teacher into checked facts (a `.handbook`)

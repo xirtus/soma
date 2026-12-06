@@ -201,3 +201,40 @@ def test_small_model_gate():
     fails = check_suite(g, bad, base)
     assert any("build_rate dropped" in f for f in fails) and any("code_nll_ratio" in f for f in fails)
     assert check_suite(g, {"suite/pass_rate": 0.0, "suite/build_rate": 0.3}, base) == ["code_nll was not measured"]
+
+
+def test_code_nll_only_gate():
+    """`run: false`: no server, no tasks; the gate is the code_nll ratio alone."""
+    from mlx_recover.recipe import SuiteConfig, ValidateGate
+    from mlx_recover.stages.validate_gate import check_suite
+
+    with pytest.raises(ValueError, match="code_nll: true"):
+        SuiteConfig(evals="smoke", run=False)
+    g = ValidateGate(stage="validate_gate", suite={"evals": "smoke", "run": False, "code_nll": True, "max_code_nll_ratio": 1.1})
+    base = {"code_nll": 0.2}
+    m = {"code_nll": 0.21}
+    assert check_suite(g, m, base) == [] and m["code_nll_ratio"] == pytest.approx(1.05)
+    assert check_suite(g, {"code_nll": 0.3}, base) == ["code_nll_ratio 1.5000 > max 1.1"]
+    # Measured without a threshold: the ratio is still reported.
+    g2 = ValidateGate(stage="validate_gate", suite={"evals": "smoke", "run": False, "code_nll": True})
+    m2 = {"code_nll": 0.3}
+    assert check_suite(g2, m2, base) == [] and m2["code_nll_ratio"] == pytest.approx(1.5)
+
+
+def test_runner_builds_missing_calibration(tmp_path, monkeypatch):
+    """`data.calib` writes `data.path` before the first stage, and only when it is missing."""
+    from mlx_recover import runner
+    from mlx_recover.recipe import Recipe
+
+    docs = tmp_path / "docs.jsonl"
+    docs.write_text("".join(json.dumps({"source": s, "id": str(i), "text": "".join(f"fn f{i}_{j}() {{}}\n" for j in range(300))}) + "\n"
+                            for i, s in enumerate(["synth", "task", "synth", "task"])))
+    out = tmp_path / "calib.jsonl"
+    r = Recipe.model_validate({"name": "t", "base": "b", "data": {"path": str(out), "calib": {"kind": "code", "docs": str(docs), "max_rows": 12}},
+                               "stages": [{"stage": "teacher_dump"}]})
+    ctx = runner.run(r, workdir=tmp_path / "w", impls={"teacher_dump": lambda c, p: {}}, log=lambda s: None)
+    assert ctx.state["calib"]["rows"] == 12 and out.exists()
+    sha = ctx.state["calib"]["sha256"]
+    out.write_text(out.read_text().splitlines()[0] + "\n")
+    ctx = runner.run(r, workdir=tmp_path / "w", impls={"teacher_dump": lambda c, p: {}}, log=lambda s: None)
+    assert ctx.state["calib"]["sha256"] != sha  # existing file reused, and its hash recorded
