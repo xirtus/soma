@@ -127,6 +127,13 @@ def suite_cmd(suite) -> list[str]:
                    "--model", "{model}", "--out", "{out}", "--seed", "{seed}"]
 
 
+def has_signal(metrics: dict, baseline: dict | None) -> bool:
+    """False when every suite metric is 0 for the candidate and the baseline: the suite cannot tell
+    them apart, so a pass on it means nothing (and no receipt is written from it)."""
+    vals = [v for m in (metrics, baseline or {}) for k, v in m.items() if k.startswith("suite/")]
+    return any(isinstance(v, (int, float)) and v > 0 for v in vals)
+
+
 @contextlib.contextmanager
 def serve(argv: list[str], port: int, startup_seconds: int, log: Path):
     """Start the model server and yield its OpenAI-compatible base URL once `/v1/models` answers."""
@@ -228,6 +235,9 @@ def run(ctx, plan) -> dict:
         if baseline is not None and baseline.get("suite_hash") not in (None, metrics.get("suite_hash")):
             fails.append("baseline gate ran a different suite")
         fails += check_suite(cfg, metrics, baseline)
+        metrics["suite_signal"] = has_signal(metrics, baseline)
+        if not metrics["suite_signal"]:
+            ctx.log(f"[warn] {plan.id}: every suite metric is 0 here and in the baseline; this gate says nothing about the suite")
     result = {"metrics": metrics, "passed": not fails, "failures": fails, "adapter": adapter}
     if cfg.suite:
         result["eval_report"] = str(ctx.stage_dir(plan.id) / "eval_report.json")
