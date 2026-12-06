@@ -40,7 +40,19 @@ DEFAULTS = {
     "timeout_min": "180",
     "swap_storm_gib": "4",  # kill the job if swap grows this much during it
     "thread": "",           # free text: who is waiting for this
+    "kind": "job",          # "clean" = a cleanup job (runs even while paused)
 }
+# Folders a job may name as scratch (deleted once results are pushed) and that
+# `macq clean` may delete. Only paths strictly inside one of these, never a root
+# itself. More roots: one per line in ~/.macq/clean-roots. Linked git worktrees
+# (not main checkouts) under the home folder may also be removed.
+CLEAN_ROOTS = [
+    "~/Projects/soma/fnords-runs",
+    "~/.cache/huggingface/hub",
+    "~/.macq/out",
+    "~/.macq/wt",
+    "/tmp", "/private/tmp", "/var/folders",
+]
 LABEL = "com.soma.macq"
 
 
@@ -122,10 +134,14 @@ def gib(n):
 
 def parse_job(path):
     meta = dict(DEFAULTS)
+    meta["scratch"] = []
     with open(path) as f:
         for line in f:
             m = re.match(r"\s*#\s*macq:\s*([a-z_]+)\s*=\s*(.*?)\s*$", line)
-            if m:
+            if m and m.group(1) == "scratch":
+                # one path per line, so paths may contain spaces
+                meta["scratch"].append(os.path.expanduser(m.group(2)))
+            elif m:
                 meta[m.group(1)] = m.group(2)
     if not meta["name"]:
         meta["name"] = re.sub(r"\.sh$", "", os.path.basename(path))
@@ -191,6 +207,8 @@ def cmd_status(a):
     for jid in jobs():
         st = load_state(jid) or {}
         extra = st.get("reason") or st.get("pushed") or ""
+        if st.get("freed_bytes"):
+            extra += ", freed %s" % gib(st["freed_bytes"])
         print("%-9s %-45s %s" % (st.get("status", "?"), jid, extra))
 
 
@@ -397,6 +415,151 @@ def git(repo, *args, check=True):
     return r.stdout.strip()
 
 
+# ---------------------------------------------------------------- cleanup
+
+def clean_roots():
+    roots = list(CLEAN_ROOTS)
+    if os.environ.get("TMPDIR"):
+        roots.append(os.environ["TMPDIR"])
+    try:
+        with open(p("clean-roots")) as f:
+            roots += [l.strip() for l in f if l.strip() and not l.startswith("#")]
+    except FileNotFoundError:
+        pass
+    return [os.path.realpath(os.path.expanduser(r)) for r in roots]
+
+
+def _inside(path, root):
+    return path != root and path.startswith(root.rstrip("/") + "/")
+
+
+def worktree_main(path):
+    """Main checkout of a linked git worktree, or None if path is not one."""
+    gitfile = os.path.join(path, ".git")
+    if not os.path.isfile(gitfile):
+        return None
+    try:
+        common = git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        top = git(path, "rev-parse", "--show-toplevel")
+    except RuntimeError:
+        return None
+    if os.path.realpath(top) != os.path.realpath(path):
+        return None
+    return os.path.dirname(os.path.realpath(common))
+
+
+def check_clean(path, force=False):
+    """Why path may not be deleted, or None if it may. Never raises."""
+    if not os.path.isabs(path):
+        return "not an absolute path"
+    if not os.path.lexists(path):
+        return None  # already gone: nothing to do
+    real = os.path.realpath(path)
+    if os.path.islink(path):
+        real = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
+    if os.path.isdir(os.path.join(real, ".git")):
+        return "is a main git checkout"
+    home = os.path.realpath(os.path.expanduser("~"))
+    for root in clean_roots():
+        if real == root or root.startswith(real.rstrip("/") + "/"):
+            return "is (or contains) a protected root %s" % root
+    main = worktree_main(real) if os.path.isdir(real) and not os.path.islink(path) else None
+    if main:
+        if not _inside(real, home):
+            return "worktree outside the home folder"
+        if not force and git(real, "status", "--porcelain", check=False):
+            return "worktree has uncommitted changes (use --force)"
+        return None
+    if any(_inside(real, r) for r in clean_roots()):
+        return None
+    return "outside the cleanable folders (%s; add more in %s)" % (
+        ", ".join(CLEAN_ROOTS), p("clean-roots"))
+
+
+def du(path):
+    if os.path.islink(path) or not os.path.isdir(path):
+        try:
+            return os.lstat(path).st_blocks * 512
+        except OSError:
+            return 0
+    total = 0
+    for d, dirs, files in os.walk(path):
+        for n in files + dirs:
+            try:
+                total += os.lstat(os.path.join(d, n)).st_blocks * 512
+            except OSError:
+                pass
+    return total
+
+
+def remove_path(path, force=False):
+    """Delete one validated path. Returns (bytes freed, note)."""
+    why = check_clean(path, force)
+    if why:
+        return 0, "kept %s: %s" % (path, why)
+    if not os.path.lexists(path):
+        return 0, "%s already gone" % path
+    size = du(path)
+    if os.path.islink(path) or not os.path.isdir(path):
+        os.unlink(path)
+    else:
+        main = worktree_main(os.path.realpath(path))
+        if main:
+            git(main, "worktree", "remove", "--force", path, check=False)
+        shutil.rmtree(path, ignore_errors=True)
+        if main:
+            git(main, "worktree", "prune", check=False)
+    if os.path.lexists(path):
+        return 0, "could not fully delete %s" % path
+    return size, "deleted %s (%s)" % (path, gib(size))
+
+
+def clean_scratch(jid, meta, st):
+    paths = meta.get("scratch") or []
+    force = meta.get("kind") == "clean" and meta.get("force") == "1"
+    freed, notes = 0, []
+    for path in paths:
+        try:
+            n, note = remove_path(path, force)
+        except Exception as e:
+            n, note = 0, "error deleting %s: %s" % (path, e)
+        freed += n
+        notes.append(note)
+        log("%s: %s" % (jid, note))
+    if meta.get("repo") and os.path.isdir(meta["repo"]):
+        git(meta["repo"], "worktree", "prune", check=False)
+    if paths:
+        st["cleaned"] = notes
+        st["freed_bytes"] = freed
+    return freed
+
+
+def cmd_clean(a):
+    ensure_dirs()
+    paths = [os.path.abspath(os.path.expanduser(x)) for x in a.paths]
+    bad = [(x, check_clean(x, a.force)) for x in paths]
+    bad = [(x, why) for x, why in bad if why]
+    if bad:
+        raise SystemExit("\n".join("refusing %s: %s" % b for b in bad))
+    for x in paths:
+        if "\n" in x:
+            raise SystemExit("bad path %r" % x)
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    lines = ["# macq: name=clean-%s" % stamp, "# macq: kind=clean", "# macq: min_free_gib=0"]
+    if a.force:
+        lines.append("# macq: force=1")
+    lines += ["# macq: scratch=%s" % x for x in paths]
+    lines.append("true")
+    tmp = p("clean-%s.sh" % stamp)
+    with open(tmp, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    try:
+        a.file = tmp
+        cmd_add(a)
+    finally:
+        os.remove(tmp)
+
+
 def push_results(jid, meta, st):
     out = p("out", jid)
     if not meta["branch"]:
@@ -534,6 +697,12 @@ def finish_push(jid, meta, st):
         st["reason"] = (st.get("reason") or "") + "; push failed: %s" % e
     save_state(jid, st)
     log("%s: %s" % (jid, st.get("pushed") or st["reason"]))
+    if st.get("pushed"):
+        # results are safe on the branch: free the disk the job used
+        clean_scratch(jid, meta, st)
+        if meta["branch"]:
+            shutil.rmtree(p("out", jid), ignore_errors=True)
+        save_state(jid, st)
 
 
 def recover():
@@ -556,6 +725,13 @@ def recover():
         elif st["status"] == "pushing":
             log("%s: finishing push after interruption" % jid)
             finish_push(jid, parse_job(p("queue", jid + ".sh")), st)
+
+
+def jid_is_clean(jid):
+    try:
+        return parse_job(p("queue", jid + ".sh")).get("kind") == "clean"
+    except (OSError, SystemExit):
+        return False
 
 
 def others_pending(jid):
@@ -583,12 +759,15 @@ def cmd_run(a):
     recover()
     while True:
         nxt = None
-        if not os.path.exists(p("paused")):
-            for jid in jobs():
-                st = load_state(jid)
-                if st and st["status"] == "pending" and st.get("deferred_until", 0) <= time.time():
-                    nxt = jid
-                    break
+        paused = os.path.exists(p("paused"))
+        for jid in jobs():
+            st = load_state(jid)
+            if st and st["status"] == "pending" and st.get("deferred_until", 0) <= time.time():
+                # cleanup jobs run even while paused: they are how a full disk gets room back
+                if paused and not jid_is_clean(jid):
+                    continue
+                nxt = jid
+                break
         if nxt:
             try:
                 run_job(nxt)
@@ -667,6 +846,11 @@ def main():
     s.add_argument("--min-free", type=float, default=5.0)
     s.add_argument("cmd", nargs=argparse.REMAINDER)
     s.set_defaults(fn=cmd_lock)
+    s = sub.add_parser("clean", help="queue deletion of leftover folders (runs even while paused)")
+    s.add_argument("paths", nargs="+")
+    s.add_argument("--front", action="store_true", help="run before normal jobs")
+    s.add_argument("--force", action="store_true", help="also remove worktrees with uncommitted changes")
+    s.set_defaults(fn=cmd_clean)
     sub.add_parser("mem", help="print free memory and swap").set_defaults(
         fn=lambda a: print("free %s, swap used %s" % tuple(gib(x) for x in mem())))
     sub.add_parser("install", help="start the worker at login (launchd)").set_defaults(fn=cmd_install)
