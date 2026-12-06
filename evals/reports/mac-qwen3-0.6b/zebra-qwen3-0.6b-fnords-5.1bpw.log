@@ -1,0 +1,28 @@
+[zebra] mapped /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2q/qwen3-0.6b-fnords-5.1bpw.gguf: 368 MiB in 0.0 s
+[zebra] GPU: Apple M5 · 1136 MiB of weights uploaded and warmed in 1.60s; 201 MiB of the file handed back
+[zebra] craft fnords: 84 matrices, scale 2, 10752 KiB
+[zebra] mounted for every request that names no crafts: fnords x1
+[zebra] 1 request slot(s); each holds 129 MiB on the GPU now, its key/value cache growing to 896 MiB at 8192 tokens
+[zebra] serving qwen3-0.6b-fnords-5.1bpw on http://127.0.0.1:8094/v1 (ChatMl template)
+[zebra] #1 127.0.0.1:49463 GET /v1/models -> 200 in 0 ms
+[zebra] #2 127.0.0.1:49464 POST /v1/chat/completions -> 200 stop: prompt 2155 (cached 0), reply 1684 tokens, queued 0 ms, total 15874 ms (106.1 tok/s)
+[zebra] #3 127.0.0.1:49467 POST /v1/chat/completions -> 200 length: prompt 702 (cached 156), reply 2048 tokens, queued 0 ms, total 13712 ms (149.4 tok/s)
+[zebra] #4 127.0.0.1:49468 POST /v1/chat/completions -> 200 stop: prompt 682 (cached 194), reply 65 tokens, queued 0 ms, total 1356 ms (47.9 tok/s)
+[zebra] #5 127.0.0.1:49469 POST /v1/chat/completions -> 200 length: prompt 729 (cached 194), reply 2048 tokens, queued 0 ms, total 11874 ms (172.5 tok/s)
+[zebra] #6 127.0.0.1:49470 POST /v1/chat/completions -> 200 length: prompt 719 (cached 194), reply 2048 tokens, queued 0 ms, total 17408 ms (117.6 tok/s)
+[zebra] #7 127.0.0.1:49471 POST /v1/chat/completions -> 200 length: prompt 3797 (cached 156), reply 2048 tokens, queued 0 ms, total 25945 ms (78.9 tok/s)
+[zebra] #8 127.0.0.1:49472 POST /v1/chat/completions -> 200 stop: prompt 2150 (cached 156), reply 18 tokens, queued 0 ms, total 3655 ms (4.9 tok/s)
+[zebra] #9 127.0.0.1:49473 POST /v1/chat/completions -> 200 stop: prompt 3154 (cached 156), reply 18 tokens, queued 0 ms, total 5451 ms (3.3 tok/s)
+[zebra] #10 127.0.0.1:49474 POST /v1/chat/completions -> 200 stop: prompt 3070 (cached 160), reply 20 tokens, queued 0 ms, total 5357 ms (3.7 tok/s)
+[zebra] #11 127.0.0.1:49475 POST /v1/chat/completions -> 200 stop: prompt 3116 (cached 156), reply 18 tokens, queued 0 ms, total 5407 ms (3.3 tok/s)
+[zebra] #12 127.0.0.1:49476 POST /v1/chat/completions -> 200 stop: prompt 2242 (cached 156), reply 18 tokens, queued 0 ms, total 3832 ms (4.7 tok/s)
+[zebra] #13 127.0.0.1:49477 POST /v1/chat/completions -> 200 stop: prompt 3408 (cached 160), reply 18 tokens, queued 0 ms, total 5951 ms (3.0 tok/s)
+[zebra] #14 127.0.0.1:49478 POST /v1/chat/completions -> 200 length: prompt 1955 (cached 156), reply 2048 tokens, queued 0 ms, total 17993 ms (113.8 tok/s)
+[zebra] #15 127.0.0.1:49479 POST /v1/chat/completions -> 200 stop: prompt 1632 (cached 156), reply 1250 tokens, queued 0 ms, total 11479 ms (108.9 tok/s)
+[zebra] #16 127.0.0.1:49491 POST /v1/chat/completions -> 200 length: prompt 1708 (cached 156), reply 2048 tokens, queued 0 ms, total 13522 ms (151.5 tok/s)
+[zebra] #17 127.0.0.1:49494 POST /v1/chat/completions -> 200 length: prompt 3364 (cached 156), reply 2048 tokens, queued 0 ms, total 25271 ms (81.0 tok/s)
+[zebra] #18 127.0.0.1:49495 POST /v1/chat/completions -> 200 stop: prompt 1715 (cached 156), reply 36 tokens, queued 0 ms, total 3103 ms (11.6 tok/s)
+[zebra] #19 127.0.0.1:49496 POST /v1/chat/completions -> 200 length: prompt 659 (cached 156), reply 2048 tokens, queued 0 ms, total 13793 ms (148.5 tok/s)
+[zebra] #20 127.0.0.1:49497 POST /v1/chat/completions -> 200 length: prompt 615 (cached 199), reply 2048 tokens, queued 0 ms, total 10567 ms (193.8 tok/s)
+[zebra] #21 127.0.0.1:49498 POST /v1/chat/completions -> 200 length: prompt 781 (cached 211), reply 2048 tokens, queued 0 ms, total 11046 ms (185.4 tok/s)
+[zebra] #22 127.0.0.1:49499 POST /v1/chat/completions -> 200 length: prompt 888 (cached 199), reply 2048 tokens, queued 0 ms, total 13772 ms (148.7 tok/s)

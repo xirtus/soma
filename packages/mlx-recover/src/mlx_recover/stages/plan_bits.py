@@ -76,7 +76,9 @@ def run(ctx, plan) -> dict:
         m.unfreeze(keys=["weight"], recurse=False)
 
     def loss_fn(x, t_logits, ids, mask):
-        return ops.distill_loss(model(x), t_logits, ids, mask)
+        return ops.chunked_distill_loss(model, x, t_logits, ids, mask)
+
+    ops.checkpoint_layers(model)
 
     grad_fn = nn.value_and_grad(model, loss_fn)
     accum, n = None, 0

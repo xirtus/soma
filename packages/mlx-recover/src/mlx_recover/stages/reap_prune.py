@@ -84,13 +84,19 @@ class _Recorder(nn.Module):
 
 
 def moe_blocks(model) -> list[tuple[object, str, object]]:
-    """(parent module, attribute name, block) for every MoE block."""
+    """(parent module, attribute name, block) for every MoE block, in layer order.
+
+    `named_modules` walks the last layer first; reap.json lists layers first to last, which is
+    what `fnords reap-apply` and the Rust stage expect.
+    """
     found = []
-    for _, parent in model.named_modules():
+    for path, parent in model.named_modules():
         for name, child in parent.children().items():
             if isinstance(child, nn.Module) and is_moe_block(child):
-                found.append((parent, name, child))
-    return found
+                key = [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in f"{path}.{name}".split(".")]
+                found.append((key, parent, name, child))
+    found.sort(key=lambda f: f[0])
+    return [f[1:] for f in found]
 
 
 def measure(model, data, data_cfg, seed, max_batches=None) -> list[np.ndarray]:
@@ -109,7 +115,8 @@ def measure(model, data, data_cfg, seed, max_batches=None) -> list[np.ndarray]:
             mask = mx.arange(x.shape[1]) < lengths[:, 1:]  # ignore padding tokens
             for rec in recorders:
                 rec._mask = mask
-            mx.eval(model(x))
+            split = ops.split_head(model)  # the router statistics need the blocks, not the logits
+            mx.eval(split[0](x) if split else model(x))
     finally:
         for (parent, name, block) in blocks:
             setattr(parent, name, block)
