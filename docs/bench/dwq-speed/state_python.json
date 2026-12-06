@@ -1,0 +1,190 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "e6a1d0cf762ad95f",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "runs/bench2-py/stages/teacher_dump/targets",
+        "mode": "whole",
+        "fingerprint": "067af3deb1f014cb",
+        "top_k": 256,
+        "dtype": "float16",
+        "batches": {
+          "valid": 8,
+          "test": 16,
+          "train": 128
+        },
+        "teacher": "Qwen/Qwen3-0.6B"
+      },
+      "seconds": 48.27,
+      "peak_memory_gb": 2.2,
+      "max_rss_gb": 1.44,
+      "footprint_gb": 1.02,
+      "max_footprint_gb": 3.09
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "85ce0b6fc2b8a297",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 20.938274383544922,
+          "tokens": 15115,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "weights_mb": 0.0
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 3.4,
+      "peak_memory_gb": 1.63,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 1.35,
+      "max_footprint_gb": 3.09
+    },
+    "u4": {
+      "stage": "quantize_mixed",
+      "digest": "49fc27a7d1d6987b",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 4.5013,
+        "layers_by_bits": {
+          "4": 197
+        },
+        "requantized_layers": 0,
+        "model": "runs/bench2-py/stages/u4/model"
+      },
+      "seconds": 2.0,
+      "peak_memory_gb": 0.89,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 1.36,
+      "max_footprint_gb": 3.09
+    },
+    "gate_u4": {
+      "stage": "validate_gate",
+      "digest": "c7006664833852a0",
+      "model": "u4",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 23.850482940673828,
+          "tokens": 15115,
+          "kl": 0.21920868352750575,
+          "top1_agreement": 0.7790936156136289,
+          "bits_per_weight": 4.5013,
+          "eval_split": "test",
+          "weights_mb": 335.5,
+          "ppl_ratio": 1.1390854138112532
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 3.76,
+      "peak_memory_gb": 1.04,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 1.54,
+      "max_footprint_gb": 3.09
+    },
+    "u4_dwq": {
+      "stage": "recover_dwq",
+      "digest": "b8fd9e13f592d4c6",
+      "model": "u4",
+      "status": "done",
+      "result": {
+        "kl_before": 0.18829941293467647,
+        "kl_after": 0.11629436824632727,
+        "improved": true,
+        "model": "runs/bench2-py/stages/u4_dwq/model",
+        "train_loss_first": 0.1024995818734169,
+        "train_loss_last": 0.058565087616443634
+      },
+      "seconds": 119.74,
+      "peak_memory_gb": 3.23,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 0.49,
+      "max_footprint_gb": 4.52
+    },
+    "gate_dwq": {
+      "stage": "validate_gate",
+      "digest": "c50210efcd369fe3",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 21.927135467529297,
+          "tokens": 15115,
+          "kl": 0.13798517732875773,
+          "top1_agreement": 0.8223618921601058,
+          "bits_per_weight": 4.5013,
+          "eval_split": "test",
+          "weights_mb": 335.5,
+          "ppl_ratio": 1.0472274393711025
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null
+      },
+      "seconds": 4.01,
+      "peak_memory_gb": 1.04,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 1.21,
+      "max_footprint_gb": 4.52
+    },
+    "u4_lora": {
+      "stage": "recover_lora",
+      "digest": "15c6bbedc779ac4d",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "targets": 196,
+        "trainable_params": 5046272,
+        "kl_before": 0.11629436824632727,
+        "kl_after": 0.09855658833284556,
+        "improved": true,
+        "adapter": "runs/bench2-py/stages/u4_lora/adapter"
+      },
+      "seconds": 104.12,
+      "peak_memory_gb": 1.49,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 1.41,
+      "max_footprint_gb": 4.52
+    },
+    "gate_lora": {
+      "stage": "validate_gate",
+      "digest": "54efbe5b229193a7",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 21.56093406677246,
+          "tokens": 15115,
+          "kl": 0.11711512936924295,
+          "top1_agreement": 0.8382401587826662,
+          "bits_per_weight": 4.7722,
+          "eval_split": "test",
+          "weights_mb": 355.7,
+          "ppl_ratio": 1.0297378700757154
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": "runs/bench2-py/stages/u4_lora/adapter"
+      },
+      "seconds": 5.13,
+      "peak_memory_gb": 1.69,
+      "max_rss_gb": 1.5,
+      "footprint_gb": 1.47,
+      "max_footprint_gb": 4.52
+    }
+  },
+  "recipe": "bench2-dwq",
+  "recipe_digest": "c37d6a204cf3127f"
+}

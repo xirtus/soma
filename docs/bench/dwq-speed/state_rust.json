@@ -1,0 +1,171 @@
+{
+  "recipe": "bench2-dwq",
+  "recipe_digest": "c37d6a204cf3127f",
+  "stages": {
+    "gate_base": {
+      "digest": "85ce0b6fc2b8a297",
+      "model": "base",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "kl": 0.0,
+          "ppl": 20.93827329631359,
+          "tokens": 15115,
+          "top1_agreement": 1.0,
+          "weights_mb": 0.0
+        },
+        "passed": true
+      },
+      "seconds": 4.94,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "gate_dwq": {
+      "digest": "c50210efcd369fe3",
+      "model": "u4_dwq",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 4.5013,
+          "eval_split": "test",
+          "kl": 0.1380879089527086,
+          "ppl": 21.921777230822787,
+          "ppl_ratio": 1.0469715874174952,
+          "tokens": 15115,
+          "top1_agreement": 0.8241481971551439,
+          "weights_mb": 335.5
+        },
+        "passed": true
+      },
+      "seconds": 4.23,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "gate_lora": {
+      "digest": "54efbe5b229193a7",
+      "model": "u4_dwq",
+      "result": {
+        "adapter": "runs/bench2-rs/stages/u4_lora/adapter",
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 4.7722,
+          "eval_split": "test",
+          "kl": 0.11763980096829005,
+          "ppl": 21.567660083316476,
+          "ppl_ratio": 1.0300591542624338,
+          "tokens": 15115,
+          "top1_agreement": 0.8379093615613629,
+          "weights_mb": 355.7
+        },
+        "passed": true
+      },
+      "seconds": 5.13,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "gate_u4": {
+      "digest": "c7006664833852a0",
+      "model": "u4",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 4.5013,
+          "eval_split": "test",
+          "kl": 0.2192086776912587,
+          "ppl": 23.850482257371183,
+          "ppl_ratio": 1.1390854403247435,
+          "tokens": 15115,
+          "top1_agreement": 0.7790936156136289,
+          "weights_mb": 335.5
+        },
+        "passed": true
+      },
+      "seconds": 4.0,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "teacher_dump": {
+      "digest": "e6a1d0cf762ad95f",
+      "model": "base",
+      "result": {
+        "batches": {
+          "test": 16,
+          "train": 128,
+          "valid": 8
+        },
+        "dtype": "float16",
+        "fingerprint": "067af3deb1f014cb",
+        "mode": "whole",
+        "targets": "runs/bench2-rs/stages/teacher_dump/targets",
+        "teacher": "Qwen/Qwen3-0.6B",
+        "top_k": 256
+      },
+      "seconds": 50.18,
+      "stage": "teacher_dump",
+      "status": "done"
+    },
+    "u4": {
+      "digest": "49fc27a7d1d6987b",
+      "footprint_gb": 1.36,
+      "max_footprint_gb": 3.09,
+      "max_rss_gb": 1.5,
+      "model": "base",
+      "peak_memory_gb": 0.89,
+      "result": {
+        "bits_per_weight": 4.5013,
+        "layers_by_bits": {
+          "4": 197
+        },
+        "model": "runs/bench2-py/stages/u4/model",
+        "requantized_layers": 0
+      },
+      "seconds": 2.0,
+      "stage": "quantize_mixed",
+      "status": "done"
+    },
+    "u4_dwq": {
+      "digest": "b8fd9e13f592d4c6",
+      "model": "u4",
+      "result": {
+        "backend": "rust-mlx",
+        "improved": true,
+        "kl_after": 0.11636067763618801,
+        "kl_before": 0.18829940487879404,
+        "model": "runs/bench2-rs/stages/u4_dwq/model",
+        "peak_memory_gb": 3.502197826,
+        "ppl_after": 17.165510068281872,
+        "ppl_before": 18.5337735667224,
+        "top1_after": 0.8326708074534162,
+        "top1_before": 0.7915527950310559,
+        "train_seconds": 117.353515542,
+        "train_tokens": 126228
+      },
+      "seconds": 121.77,
+      "stage": "recover_dwq",
+      "status": "done"
+    },
+    "u4_lora": {
+      "digest": "15c6bbedc779ac4d",
+      "model": "u4_dwq",
+      "result": {
+        "adapter": "runs/bench2-rs/stages/u4_lora/adapter",
+        "backend": "rust-mlx",
+        "improved": true,
+        "kl_after": 0.09897961065635918,
+        "kl_before": 0.11636067763618801,
+        "peak_memory_gb": 1.61425124,
+        "targets": 196,
+        "train_seconds": 99.97753975,
+        "trainable_params": 5046272
+      },
+      "seconds": 105.06,
+      "stage": "recover_lora",
+      "status": "done"
+    }
+  }
+}

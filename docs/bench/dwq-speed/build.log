@@ -1,23 +1,110 @@
-   Compiling onig_sys v69.9.3
-   Compiling onig v6.5.3
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.6
+   Compiling zeroize v1.9.2
+   Compiling syn v3.0.10
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling ring v0.17.14
+   Compiling semver v1.0.28
+   Compiling rustls-pki-types v1.16.0
+   Compiling subtle v2.6.1
+   Compiling utf8_iter v1.1.0
+   Compiling getrandom v0.2.17
+   Compiling untrusted v0.9.0
+   Compiling rustc_version v0.4.1
+   Compiling mlx-sys v0.7.0 (/Users/xmacbookm5/Projects/soma/soma-dwq-rs/crates/third_party/mlx-sys)
+   Compiling rustls v0.23.48
+   Compiling percent-encoding v2.3.2
+   Compiling signature v2.2.0
+   Compiling parking_lot_core v0.9.12
+   Compiling memo-map v0.3.4
+   Compiling ed25519 v2.2.3
+   Compiling unicode-normalization-alignments v0.1.12
+   Compiling form_urlencoded v1.2.3
+   Compiling curve25519-dalek v4.1.3
+   Compiling webpki-roots v1.0.12
+   Compiling parking_lot v0.12.5
+   Compiling webpki-roots v0.26.11
+   Compiling base64 v0.22.1
+   Compiling ed25519-dalek v2.2.0
+   Compiling soma-core v0.1.0 (/Users/xmacbookm5/Projects/soma/soma-dwq-rs/crates/soma-core)
+   Compiling synstructure v0.14.0
+   Compiling darling_core v0.24.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling serde_derive v1.0.229
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling thiserror-impl v2.0.21
+   Compiling clap_derive v4.6.9
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerotrie v0.2.5
+   Compiling zerovec v0.11.9
+   Compiling darling_macro v0.24.1
+   Compiling thiserror v2.0.21
+   Compiling darling v0.24.1
+   Compiling mlx-macros v0.34.0
+   Compiling mlx-internal-macros v0.34.0
+   Compiling clap v4.6.10
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling rustls-webpki v0.103.17
+   Compiling serde v1.0.229
+   Compiling icu_provider v2.4.0
+   Compiling serde_spanned v0.6.9
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling toml_datetime v0.6.11
+   Compiling ahash v0.8.16
+   Compiling minijinja v2.24.0
+   Compiling spm_precompiled v0.1.4
+   Compiling compact_str v0.9.1
+   Compiling dary_heap v0.3.9
+   Compiling toml_edit v0.22.27
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling safetensors v0.4.5
    Compiling tokenizers v0.21.4
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling toml v0.8.23
+   Compiling minijinja-contrib v2.24.0
+   Compiling ureq v2.12.1
+   Compiling mlx-rs v0.34.0
    Compiling fnords-rs v0.1.0 (/Users/xmacbookm5/Projects/soma/soma-dwq-rs/crates/fnords-rs)
-    Finished `release` profile [optimized] target(s) in 54.92s
-       55.04 real       146.81 user         8.56 sys
-           643842048  maximum resident set size
+warning: variable does not need to be mutable
+   --> crates/fnords-rs/examples/mlx_dwq.rs:121:13
+    |
+121 |         let mut args_of = |p: &[Array]| { let mut v = p.to_vec(); v.extend([x.clone(), tl.clone(), ids.clone(), mask.clone()]); v };
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `fnords-rs` (example "mlx_dwq") generated 1 warning (run `cargo fix --example "mlx_dwq" -p fnords-rs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 13m 22s
+      803.07 real      2519.46 user       174.28 sys
+          2984984576  maximum resident set size
                    0  average shared memory size
                    0  average unshared data size
                    0  average unshared stack size
-              433252  page reclaims
-               41646  page faults
+            14138768  page reclaims
+              294368  page faults
                    0  swaps
                    0  block input operations
                    0  block output operations
-                   0  messages sent
-                   0  messages received
-                  11  signals received
-                4434  voluntary context switches
-              347660  involuntary context switches
-          1511897849  instructions retired
-           775362223  cycles elapsed
-            46006992  peak memory footprint
+                 104  messages sent
+               26692  messages received
+                1050  signals received
+               55770  voluntary context switches
+             4491515  involuntary context switches
+          3476285622  instructions retired
+          2071268187  cycles elapsed
+            59409128  peak memory footprint

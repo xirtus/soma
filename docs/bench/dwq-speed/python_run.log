@@ -1,0 +1,37 @@
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 20.938274383544922, "tokens": 15115, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 0.0}
+[run ] u4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.501 bits per weight.
+[run ] gate_u4 (validate_gate) on model=u4
+[gate] gate_u4: PASS {"ppl": 23.850482940673828, "tokens": 15115, "kl": 0.21920868352750575, "top1_agreement": 0.7790936156136289, "bits_per_weight": 4.5013, "eval_split": "test", "weights_mb": 335.5, "ppl_ratio": 1.1390854138112532}
+[run ] u4_dwq (recover_dwq) on model=u4
+dwq: it=20 loss=0.0939 peak_memory_gb=3.23
+dwq: it=40 loss=0.0792 peak_memory_gb=3.23
+dwq: it=60 loss=0.0681 peak_memory_gb=3.23
+dwq: it=80 loss=0.0691 peak_memory_gb=3.23
+dwq: it=100 loss=0.0603 peak_memory_gb=3.23
+dwq: it=120 loss=0.0606 peak_memory_gb=3.23
+[run ] gate_dwq (validate_gate) on model=u4_dwq
+[gate] gate_dwq: PASS {"ppl": 21.927135467529297, "tokens": 15115, "kl": 0.13798517732875773, "top1_agreement": 0.8223618921601058, "bits_per_weight": 4.5013, "eval_split": "test", "weights_mb": 335.5, "ppl_ratio": 1.0472274393711025}
+[run ] u4_lora (recover_lora) on model=u4_dwq
+[run ] gate_lora (validate_gate) on model=u4_dwq
+[gate] gate_lora: PASS {"ppl": 21.56093406677246, "tokens": 15115, "kl": 0.11711512936924295, "top1_agreement": 0.8382401587826662, "bits_per_weight": 4.7722, "eval_split": "test", "weights_mb": 355.7, "ppl_ratio": 1.0297378700757154}
+      294.37 real        83.68 user        89.87 sys
+          1611120640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              494101  page reclaims
+                2180  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                5211  voluntary context switches
+              516972  involuntary context switches
+        495577172563  instructions retired
+        214055818029  cycles elapsed
+          4849485624  peak memory footprint

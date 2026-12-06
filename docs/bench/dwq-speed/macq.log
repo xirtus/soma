@@ -1,7 +1,40 @@
-commit e3da5b7
+commit 5c27f4f
 python mlx 0.32.5 mlx_lm 0.32.2
 ProductName:		macOS
 ProductVersion:		27.0.1
 BuildVersion:		26A434
 Apple M5
-/opt/homebrew/Cellar/python@3.13/3.13.14/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/xmacbookm5/Projects/soma/soma-dwq-rs/crates/fnords-rs/scripts/bench_step.py': [Errno 2] No such file or directory
+forward        99.0 ms/step     10344 tok/s  peak 2.32 GB
+dwq_grad      535.3 ms/step      1913 tok/s  peak 4.03 GB
+dwq_step      646.2 ms/step      1585 tok/s  peak 4.06 GB
+lora_grad     524.1 ms/step      1954 tok/s  peak 5.36 GB
+lora_step     582.6 ms/step      1758 tok/s  peak 5.18 GB
+lora targets 196, mlx 0.32.5
+forward       109.8 ms/step      9325 tok/s  peak 2.32 GB
+dwq_grad      531.9 ms/step      1925 tok/s  peak 4.18 GB
+dwq_step      570.6 ms/step      1795 tok/s  peak 4.33 GB
+lora_grad     534.4 ms/step      1916 tok/s  peak 5.12 GB
+lora_step     578.9 ms/step      1769 tok/s  peak 5.16 GB
+dwq tensors 507, lora targets 196
+{
+ "out": "/Users/xmacbookm5/Projects/soma/soma-dwq-rs/runs/calib-big.jsonl",
+ "rows": 1500,
+ "files": 25685,
+ "chat_rows": 0,
+ "available_chunks": {
+  "prose": 28780,
+  "code": 159254,
+  "config": 701
+ }
+}
+calibration rows:     1500
+| stage | python s | rust s | python | rust |
+|---|---|---|---|---|
+| teacher_dump | 48.27 | 50.18 |  |  |
+| gate_base | 3.4 | 4.94 | ppl 20.938 ratio 1.0000 kl 0.0000 | ppl 20.938 ratio 1.0000 kl 0.0000 |
+| u4 | 2.0 | 2.0 |  |  |
+| gate_u4 | 3.76 | 4.0 | ppl 23.850 ratio 1.1391 kl 0.2192 | ppl 23.850 ratio 1.1391 kl 0.2192 |
+| u4_dwq | 119.74 | 121.77 | kl 0.1883 -> 0.1163 | kl 0.1883 -> 0.1164 |
+| gate_dwq | 4.01 | 4.23 | ppl 21.927 ratio 1.0472 kl 0.1380 | ppl 21.922 ratio 1.0470 kl 0.1381 |
+| u4_lora | 104.12 | 105.06 | kl 0.1163 -> 0.0986 | kl 0.1164 -> 0.0990 |
+| gate_lora | 5.13 | 5.13 | ppl 21.561 ratio 1.0297 kl 0.1171 | ppl 21.568 ratio 1.0301 kl 0.1176 |
