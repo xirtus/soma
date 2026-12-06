@@ -285,6 +285,8 @@ fn sealed_handbooks_are_byte_identical_to_python() {
 
 #[test]
 fn entry_commands_match_python() {
+    // Spawns shells: without the lock one can start in a test's temporary cwd as it is deleted.
+    let _guard = CWD.lock().unwrap_or_else(|e| e.into_inner());
     for c in fixture().at("handbook").at("command").list() {
         let mut e = Entry::new("hda.corbsize.offset", c.at("value").clone(), "teacher_proposed");
         let ok = hb::check_command(&mut e, c.at("command").s(), Duration::from_secs(120)).unwrap();
