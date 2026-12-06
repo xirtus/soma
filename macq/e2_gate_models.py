@@ -32,6 +32,20 @@ def measure(gate, name, model, adapter, out):
     return metrics
 
 
+def cached_snapshot(repo):
+    """The cached snapshot dir of `repo`. Newer huggingface_hub rejects offline snapshots that
+    lack README/LICENSE/.gitattributes, which jobs that fetched only model files never have."""
+    from huggingface_hub import constants
+    root = Path(constants.HF_HUB_CACHE) / ("models--" + repo.replace("/", "--"))
+    ref = root / "refs" / "main"
+    snaps = [root / "snapshots" / ref.read_text().strip()] if ref.is_file() else []
+    snaps += sorted((root / "snapshots").glob("*"), key=lambda d: d.stat().st_mtime, reverse=True)
+    for d in snaps:
+        if (d / "config.json").is_file():
+            return str(d)
+    return snapshot_download(repo)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--teacher", required=True)
@@ -57,7 +71,7 @@ def main():
             lora = stages[sid]
             model = stages[lora["model"]]["result"]["model"]  # DWQ may have passed its input through
             a.cand.append(f"{name}={local(model)}," + local((lora.get("result") or {}).get("adapter")))
-    teacher = a.teacher if Path(a.teacher).is_dir() else snapshot_download(a.teacher)
+    teacher = a.teacher if Path(a.teacher).is_dir() else cached_snapshot(a.teacher)
     base_gate = ValidateGate(stage="validate_gate", suite=dict(SUITE, max_code_nll_ratio=None, min_score=0.0))
     gate = ValidateGate(stage="validate_gate", suite=SUITE)
     res = {"suite": SUITE, "teacher": {"model": a.teacher, "metrics": measure(base_gate, "teacher", teacher, None, out)}}
