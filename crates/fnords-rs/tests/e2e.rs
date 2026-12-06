@@ -109,7 +109,10 @@ fn recipe_to_verified_craft_with_receipt() {
     let ctx = runner::run(&recipe, &reg, opts()).unwrap();
     let res = ctx.result("package").clone();
     let craft = Path::new(res["craft"].as_str().unwrap()).to_path_buf();
-    assert!(craft.join("craft.toml").exists());
+    // Contract v0.2, with the adapter's modules as the rule lora-targets wants them.
+    let toml = std::fs::read_to_string(craft.join("craft.toml")).unwrap();
+    assert!(toml.starts_with("schema = \"soma.craft/0.2\"") || toml.contains("\nschema = \"soma.craft/0.2\""), "{toml}");
+    assert!(toml.contains("target_modules = [\"mlp.down_proj\"]"), "{toml}");
     assert_eq!(res["receipts"].as_array().unwrap().len(), 1);
     let gate = ctx.result("gate_final");
     assert_eq!(gate["passed"], json!(true), "{gate}");
@@ -141,6 +144,7 @@ d = pathlib.Path(sys.argv[1])
 doc = sc.verify_craft_dir(d, base_hash=sys.argv[2])
 h = sc.craft_hash(d)
 assert h == sys.argv[3], (h, sys.argv[3])
+assert doc["schema"] == "soma.craft/0.2", doc["schema"]
 assert sc.tree_hash(sys.argv[4]) == sys.argv[2]
 for f in (d / "receipts").glob("*.json"):
     r = json.loads(f.read_text())

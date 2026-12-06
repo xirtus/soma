@@ -146,8 +146,12 @@ def test_craft_bundle_conforms_to_contract(full_run):
     _, res, work = full_run
     craft = Path(res["package"]["craft"])
     doc = sc.verify_craft_dir(craft, base_hash=sc.tree_hash(res["recover_dwq"]["model"]))
+    assert doc["schema"] == "soma.craft/0.2"
     assert doc["kind"] == "lora" and doc["adapter"]["fused"] is False
     assert doc["adapter"]["alpha"] == 40.0  # scale 10 * rank 4
+    # Contract v0.2, rule lora-targets: full module paths, each ending in one of the seven projections.
+    assert doc["adapter"]["target_modules"] and all(m.startswith("model.layers.") for m in doc["adapter"]["target_modules"])
+    sc.validate(doc, "craft")
     assert {f["path"] for f in doc["files"]} == {
         "adapters/adapters.safetensors",
         "adapters/adapter_config.json",

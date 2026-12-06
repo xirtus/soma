@@ -2,7 +2,7 @@
 //! Measuring a submission: for each configured suite, serve the pinned base
 //! bare (baseline, cached) and with the craft mounted (candidate), run the
 //! verifier against each, inside a sandbox with no network, and turn the two
-//! reports into a signed `soma.receipt/0.1` with `attestation.level = "hub"`.
+//! reports into a signed `soma.receipt/0.2` with `attestation.level = "hub"`.
 //!
 //! The server and the verifier run together in one sandboxed job
 //! (`soma-hub sandbox-job`), so they reach each other on loopback and nothing
@@ -209,6 +209,24 @@ fn self_receipts(craft_dir: &Path, hash: &str) -> Vec<Value> {
     out
 }
 
+/// Checks that the hosted base is the one its hash names: the tree hash of
+/// `source`, or of `path` when that is a folder. A single file with no `source`
+/// cannot be checked; the receipt then says the base was only declared.
+pub fn check_base(base: &crate::config::Base) -> Result<&'static str, String> {
+    let dir = match &base.source {
+        Some(s) => s.clone(),
+        None if base.path.is_dir() => base.path.clone(),
+        None => return Ok("declared"),
+    };
+    let dir = std::fs::canonicalize(&dir).map_err(|e| format!("base {}: {}: {e}", base.model_id, dir.display()))?;
+    let (parent, name) = (dir.parent().ok_or("base folder has no parent")?, dir.file_name().ok_or("base folder has no name")?.to_string_lossy().to_string());
+    let got = soma_core::bundle::tree_hash(&Dir::new(parent), &name).map_err(|e| format!("base {}: {e}", base.model_id))?;
+    if got != base.hash {
+        return Err(format!("base {}: {} hashes to {got}, hub.toml says {}", base.model_id, dir.display(), base.hash));
+    }
+    Ok("tree-hash")
+}
+
 /// One suite's outcome.
 #[derive(Debug)]
 pub struct SuiteResult {
@@ -242,6 +260,7 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
     }
     let base_hash = str_at(&st, &["base", "hash"]).to_string();
     let base = hub.cfg.base(&base_hash).ok_or("base no longer hosted")?.clone();
+    let base_check = check_base(&base)?;
     let sb = sandbox(&hub.cfg.sandbox, hub.cfg.allow_unsandboxed)?;
     let pdir = hub.private_dir(hash)?;
     let craft_dir = std::fs::canonicalize(pdir.join("craft")).map_err(|e| e.to_string())?;
@@ -347,9 +366,12 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
             ("gate", obj(vec![("passed", Value::Bool(passed)), ("policy", obj(vec![("min_delta", Value::Float(suite.min_delta)), ("max_regression", Value::Float(suite.max_regression))])), ("reasons", Value::Arr(reasons.iter().map(|r| s(r.clone())).collect()))])),
             ("issued_at", s(now())),
         ]);
+        // How the hub knew the weights it served are the base the craft names.
+        let mut ext_hub = obj(vec![("base_check", s(base_check))]);
         if !not_compared.is_empty() {
-            set(&mut receipt, "ext", obj(vec![("hub", obj(vec![("not_compared", Value::Arr(not_compared))]))]));
+            set(&mut ext_hub, "not_compared", Value::Arr(not_compared));
         }
+        set(&mut receipt, "ext", obj(vec![("hub", ext_hub)]));
         crate::sign::sign(&mut receipt, &hub.key)?;
         // Never publish a receipt the contract would reject.
         soma_core::contract::validate(&receipt, false).map_err(|e| format!("suite {}: hub receipt: {e}", suite.id))?;
