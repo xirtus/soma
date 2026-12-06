@@ -1,3 +1,9 @@
 [workspace]
 resolver = "2"
 members = ["crates/soma-core", "crates/fnords-rs", "crates/soma-hub"]
+
+# mlx-sys 0.7 (under mlx-rs 0.34) pins MLX 0.32.2, whose backward passes are ~2x slower
+# than MLX 0.32.5 (what pip installs). The vendored copy builds MLX 0.32.5 and also builds
+# on Linux (CPU). See crates/third_party/mlx-sys/FNORDS-PATCHES.md.
+[patch.crates-io]
+mlx-sys = { path = "crates/third_party/mlx-sys" }

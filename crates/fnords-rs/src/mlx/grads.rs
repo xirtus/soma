@@ -5,7 +5,8 @@
 //! the weights' dtype).
 
 use super::data;
-use super::dwq::distill_loss;
+use super::chunk;
+use std::rc::Rc;
 use super::model::{Model, Overrides};
 use super::teacher::Teacher;
 use crate::mlxq::io;
@@ -53,10 +54,10 @@ impl DistillGrads for MlxGrads {
         let names: Vec<&String> = low.keys().collect(); // sorted (BTreeMap)
         let params: Vec<Array> = low.values().map(to_mlx).collect::<Result<_>>()?;
         let k = names.len();
+        let shared = Rc::new(m.shallow());
         let loss_fn = |a: &[Array]| -> std::result::Result<Vec<Array>, Exception> {
             let o: Overrides = names.iter().map(|n| n.as_str()).zip(a[..k].iter()).collect();
-            let logits = m.forward(&o, &a[k]).map_err(|e| Exception::custom(e.to_string()))?;
-            Ok(vec![distill_loss(&logits, &a[k + 1], &a[k + 2], &a[k + 3], 1.0)?])
+            Ok(vec![chunk::loss(&shared, &o, &a[k], &a[k + 1], &a[k + 2], &a[k + 3], 1.0, None, 0.0)?])
         };
         let argnums: Vec<i32> = (0..k as i32).collect();
         let mut vg = mlx_rs::transforms::value_and_grad_with_argnums(loss_fn, &argnums[..]);

@@ -67,12 +67,10 @@ def run(ctx, plan) -> dict:
     n_train = sum(v.size for v in ops.trainable(model).values())
 
     def loss_fn(x, y, t_logits, ids, mask):
-        logits = model(x)
-        loss = ops.distill_loss(logits, t_logits, ids, mask, cfg.temperature)
-        if cfg.ce_weight:
-            ce = (nn.losses.cross_entropy(logits.astype(mx.float32), y) * mask).sum() / mask.sum()
-            loss = loss + cfg.ce_weight * ce
-        return loss
+        # Output head chunked and checkpointed, blocks recomputed in backward: see ops.
+        return ops.chunked_distill_loss(model, x, t_logits, ids, mask, cfg.temperature, y=y, ce_weight=cfg.ce_weight)
+
+    ops.checkpoint_layers(model)
 
     opt = optim.Adam(learning_rate=cfg.learning_rate)
     grad_fn = nn.value_and_grad(model, loss_fn)
@@ -111,6 +109,7 @@ def run(ctx, plan) -> dict:
         )
     )
 
+    model.eval()
     after = ops.evaluate(model, valid, data_cfg, seed, teacher)
     improved = after["kl"] < before["kl"]
     result = {

@@ -103,6 +103,37 @@ impl FsMut for Dir {
         f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| format!("{path}: {e}"))
     }
 
+    fn create(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
+        let to = self.0.join(path);
+        let dir = to.parent().ok_or_else(|| format!("{path}: no folder"))?;
+        std::fs::create_dir_all(dir).map_err(|e| format!("{path}: {e}"))?;
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&to).map_err(|e| format!("{path}: {e}"))?;
+        f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| format!("{path}: {e}"))?;
+        sync_dir(dir)
+    }
+
+    fn rename(&self, from: &str, to: &str) -> Result<(), String> {
+        let dest = self.0.join(to);
+        if dest.exists() {
+            return Err(format!("{to}: already exists"));
+        }
+        if let Some(dir) = dest.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| format!("{to}: {e}"))?;
+        }
+        std::fs::rename(self.0.join(from), &dest).map_err(|e| format!("{from}: {e}"))
+    }
+
+    fn remove_dir(&self, dir: &str) -> Result<(), String> {
+        match std::fs::remove_dir_all(self.0.join(dir)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("{dir}: {e}")),
+            _ => Ok(()),
+        }
+    }
+
+    fn exists(&self, path: &str) -> bool {
+        self.0.join(path).exists()
+    }
+
     fn locked(&self, f: &mut dyn FnMut() -> Result<(), String>) -> Result<(), String> {
         // flock(2) on Unix, as the Python harness's fcntl.flock: the two exclude each other.
         let lock = std::fs::OpenOptions::new().create(true).append(true).open(self.0.join(".lock")).map_err(|e| format!(".lock: {e}"))?;
