@@ -86,6 +86,18 @@ float32 tolerances; `EGM_MLX_DEVICE=cpu` keeps the strict float64 checks.
 At d=64 numpy on a laptop CPU is already fast enough, so MLX is not needed at
 this scale; the benchmarks have only been run on numpy.
 
+### One file that trains and runs (`.egm.safetensors`)
+
+`egm/format.py` writes the struct-layout EGM as a plain safetensors file with the graph (node
+types, factor types and ports, settling, verifier id, vocabulary) in its metadata. Zebra runs
+that file directly (`zebra serve --organ struct_layout=FILE.egm.safetensors`) and
+`load_struct_egm` reads it back into the trainer, so there is no export step.
+`learn_in_place.py FILE --repr packed` teaches a running organ a new rule in its file: on the
+organ Zebra ships, `repr(packed)` and `repr(packed(2))` go from 0% to 100% of unseen 64-128 byte
+structs in 60 steps each (under half a second), with every `repr(C)` tensor row bit-identical.
+As in experiment 2 below, that is hard routing to new factor types, not a property of the
+learning rule. Design and limits: `docs/soma-weights-v0.3-proposal.md`.
+
 ## The task
 
 A struct is a list of fields drawn from `u8, u16, u32, u64, [u8;3], [u8;5],
