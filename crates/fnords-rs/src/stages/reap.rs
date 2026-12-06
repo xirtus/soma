@@ -231,7 +231,7 @@ pub struct Reap {
 impl Stage for Reap {
     fn run(&self, ctx: &mut Context, plan: &Plan) -> Result<Value> {
         let StageConfig::ReapPrune(cfg) = &plan.stage else { bail!("not a reap_prune stage") };
-        let src = ctx.model_path(&plan.model);
+        let src = ctx.local_model_path(&plan.model)?;
         if !src.is_dir() {
             bail!("reap_prune: {} is not a local model folder (download it first)", src.display());
         }
