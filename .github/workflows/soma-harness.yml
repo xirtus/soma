@@ -1,0 +1,66 @@
+name: soma-harness
+# The Python harness, the contract package, and the Rust/Python parity round-trip
+# (packages/soma-harness/tests/test_parity.py drives crates/soma-core/examples/soma-core-cli.rs).
+on:
+  pull_request:
+    paths:
+      - 'crates/soma-core/**'
+      - 'packages/soma-harness/**'
+      - 'packages/soma-contract/**'
+      - 'evals/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/soma-harness.yml'
+  push:
+    paths:
+      - 'crates/soma-core/**'
+      - 'packages/soma-harness/**'
+      - 'packages/soma-contract/**'
+      - 'evals/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/soma-harness.yml'
+  workflow_dispatch:
+concurrency:
+  group: soma-harness-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, python: '3.11' }
+          - { os: ubuntu-24.04, python: '3.13' }
+          - { os: macos-latest, python: '3.13' }
+    runs-on: ${{ matrix.os }}
+    name: test (${{ matrix.os }}, py${{ matrix.python }})
+    env:
+      # A missing cargo must fail the parity tests here instead of skipping them.
+      SOMA_REQUIRE_CARGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install soma-contract and the harness
+        run: pip install -e "packages/soma-contract[dev]" -e "packages/soma-harness[dev]"
+      - name: soma-contract tests
+        run: python -m pytest -q packages/soma-contract/tests
+      - name: Harness tests
+        # test_sleep.py needs evals/ and cargo; -rs plus the grep turns any skip into a failure.
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q -rs packages/soma-harness/tests --deselect packages/soma-harness/tests/test_parity.py | tee harness.log
+          ! grep -q '^SKIPPED' harness.log
+      - name: Build soma-core-cli
+        run: cargo build -q -p soma-core --features std --example soma-core-cli
+      - name: Parity, Python side and the round-trip through soma-core-cli
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q -rs packages/soma-harness/tests/test_parity.py | tee parity.log
+          ! grep -q '^SKIPPED' parity.log
+      - name: Parity, Rust side against the same vectors
+        run: cargo test -p soma-core --features std --test route --test parity
