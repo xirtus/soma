@@ -1,0 +1,163 @@
+{
+ "rows": 212,
+ "tasks": 53,
+ "accept_rate": 0.29245283018867924,
+ "rank": 64,
+ "folds": 10,
+ "level_counts": [
+  1,
+  149,
+  14,
+  48
+ ],
+ "tasks_with_mixed_outcomes": 13,
+ "outcome_latent_r2": -0.1519397037034118,
+ "pick": {
+  "jepa": {
+   "accept": 0.2830188679245283,
+   "level": 1.490566037735849,
+   "accept_on_mixed": 0.46153846153846156
+  },
+  "probe": {
+   "accept": 0.2830188679245283,
+   "level": 1.490566037735849,
+   "accept_on_mixed": 0.46153846153846156
+  },
+  "logprob": {
+   "accept": 0.3018867924528302,
+   "level": 1.5660377358490567,
+   "accept_on_mixed": 0.5384615384615384
+  },
+  "random": {
+   "accept": 0.29245283018867924,
+   "level": 1.5141509433962264,
+   "accept_on_mixed": 0.5
+  },
+  "oracle": {
+   "accept": 0.41509433962264153,
+   "level": 1.7924528301886793,
+   "accept_on_mixed": 1.0
+  }
+ },
+ "sign_tests": {
+  "jepa vs logprob": {
+   "wins": 3,
+   "losses": 4,
+   "p": 1.0
+  },
+  "probe vs logprob": {
+   "wins": 3,
+   "losses": 4,
+   "p": 1.0
+  },
+  "jepa vs probe": {
+   "wins": 0,
+   "losses": 0,
+   "p": 1.0
+  }
+ },
+ "within_task_auc": {
+  "jepa": 0.6304347826086957,
+  "probe": 0.6304347826086957,
+  "logprob": 0.5869565217391305
+ },
+ "verdict": "no difference the sign test can see",
+ "sensitivity": {
+  "rank 16": {
+   "pick": {
+    "jepa": {
+     "accept": 0.3018867924528302,
+     "level": 1.528301886792453,
+     "accept_on_mixed": 0.5384615384615384
+    },
+    "probe": {
+     "accept": 0.3018867924528302,
+     "level": 1.528301886792453,
+     "accept_on_mixed": 0.5384615384615384
+    },
+    "logprob": {
+     "accept": 0.3018867924528302,
+     "level": 1.5660377358490567,
+     "accept_on_mixed": 0.5384615384615384
+    },
+    "random": {
+     "accept": 0.29245283018867924,
+     "level": 1.5141509433962264,
+     "accept_on_mixed": 0.5
+    },
+    "oracle": {
+     "accept": 0.41509433962264153,
+     "level": 1.7924528301886793,
+     "accept_on_mixed": 1.0
+    }
+   },
+   "sign_tests": {
+    "jepa vs logprob": {
+     "wins": 3,
+     "losses": 3,
+     "p": 1.0
+    },
+    "probe vs logprob": {
+     "wins": 3,
+     "losses": 3,
+     "p": 1.0
+    },
+    "jepa vs probe": {
+     "wins": 0,
+     "losses": 0,
+     "p": 1.0
+    }
+   },
+   "verdict": "no difference the sign test can see",
+   "outcome_latent_r2": -0.009139144763429918
+  },
+  "rank 256": {
+   "pick": {
+    "jepa": {
+     "accept": 0.24528301886792453,
+     "level": 1.4339622641509433,
+     "accept_on_mixed": 0.3076923076923077
+    },
+    "probe": {
+     "accept": 0.2641509433962264,
+     "level": 1.471698113207547,
+     "accept_on_mixed": 0.38461538461538464
+    },
+    "logprob": {
+     "accept": 0.3018867924528302,
+     "level": 1.5660377358490567,
+     "accept_on_mixed": 0.5384615384615384
+    },
+    "random": {
+     "accept": 0.29245283018867924,
+     "level": 1.5141509433962264,
+     "accept_on_mixed": 0.5
+    },
+    "oracle": {
+     "accept": 0.41509433962264153,
+     "level": 1.7924528301886793,
+     "accept_on_mixed": 1.0
+    }
+   },
+   "sign_tests": {
+    "jepa vs logprob": {
+     "wins": 3,
+     "losses": 6,
+     "p": 0.5078125
+    },
+    "probe vs logprob": {
+     "wins": 4,
+     "losses": 6,
+     "p": 0.75390625
+    },
+    "jepa vs probe": {
+     "wins": 0,
+     "losses": 1,
+     "p": 1.0
+    }
+   },
+   "verdict": "no difference the sign test can see",
+   "outcome_latent_r2": -0.24706593400339982
+  }
+ }
+}
