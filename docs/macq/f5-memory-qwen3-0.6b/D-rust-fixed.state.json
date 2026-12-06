@@ -1,0 +1,55 @@
+{
+  "recipe": "smoke-qwen3-0.6b",
+  "recipe_digest": "f20fe22bf7a7edb4",
+  "stages": {
+    "gate_base": {
+      "digest": "7c8e387719769165",
+      "model": "base",
+      "result": {
+        "adapter": null,
+        "failures": [],
+        "metrics": {
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "kl": 0.0,
+          "ppl": 19.880981461078804,
+          "tokens": 7854,
+          "top1_agreement": 1.0,
+          "weights_mb": 0.0
+        },
+        "passed": true
+      },
+      "seconds": 2.4,
+      "stage": "validate_gate",
+      "status": "done"
+    },
+    "quantize_mixed": {
+      "digest": "2b1220ba14b79c1f",
+      "error": "No such file or directory (os error 2)",
+      "model": "base",
+      "seconds": 0.0,
+      "stage": "quantize_mixed",
+      "status": "error"
+    },
+    "teacher_dump": {
+      "digest": "61541fedd5b77782",
+      "model": "base",
+      "result": {
+        "batches": {
+          "test": 8,
+          "train": 32,
+          "valid": 4
+        },
+        "dtype": "float16",
+        "fingerprint": "efdd524a9f5117c5",
+        "mode": "whole",
+        "targets": "/Users/xmacbookm5/Projects/soma/fnords-runs/f5-memory/D-rust-fixed/stages/teacher_dump/targets",
+        "teacher": "Qwen/Qwen3-0.6B",
+        "top_k": 1024
+      },
+      "seconds": 15.38,
+      "stage": "teacher_dump",
+      "status": "done"
+    }
+  }
+}

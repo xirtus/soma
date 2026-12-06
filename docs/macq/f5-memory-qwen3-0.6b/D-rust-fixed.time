@@ -1,0 +1,26 @@
+[run ] teacher_dump (teacher_dump) on model=base
+teacher_dump: valid: 4 batches in 3.0s
+teacher_dump: test: 8 batches in 2.2s
+teacher_dump: train: 32 batches in 9.1s
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"bits_per_weight":16.0,"eval_split":"test","kl":0.0,"ppl":19.880981461078804,"tokens":7854,"top1_agreement":1.0,"weights_mb":0.0}
+[run ] quantize_mixed (quantize_mixed) on model=base
+[failed] No such file or directory (os error 2)
+       18.11 real         2.48 user         4.27 sys
+          1401749504  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              182694  page reclaims
+                 177  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 478  voluntary context switches
+               15006  involuntary context switches
+         23038849870  instructions retired
+         10334666595  cycles elapsed
+          2951481336  peak memory footprint
