@@ -13,7 +13,9 @@ Changes
    - `mlx/c/fast.cpp`: pass `window_size = -1` to `scaled_dot_product_attention`.
    - `mlx/c/ops.cpp`: pass `global_scale = std::nullopt` to `gather_qmm`.
    - `mlx/c/private/io.h`: `#include <format>`.
-3. Linux (CPU-only) build: `build.rs` links stdc++/openblas/lapack/gomp instead of Apple
+3. `build.rs` links IOKit and CoreFoundation with Metal (MLX 0.32.5 calls IOKit in
+   `metal::gpu_core_count`).
+4. Linux (CPU-only) build: `build.rs` links stdc++/openblas/lapack/gomp instead of Apple
    frameworks; `src/lib.rs` adds half-float stubs on non-aarch64 (mlx-c only defines them on
    ARM) and a `mach_approximate_time` shim. All gated by `cfg`, no effect on macOS.
 
