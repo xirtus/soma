@@ -12,8 +12,8 @@ factors, ending in an END factor.  Two kinds of chain factor:
 Inference is one sweep in dependency order (inner structs first).  Learning
 here uses autograd, which on this loop-free graph is the port-order error
 sweep of egm/model.py (one local step per node, visited in reverse order;
-shown equal to backprop in tests/test_ep.py).  The numpy settling rules
-(EP, PC-ALM) are not ported to the tree yet.
+shown equal to backprop in tests/test_ep.py).  PC-ALM local learning for this
+tree is in egm/tree_alm.py (EP is not ported).
 """
 from __future__ import annotations
 
@@ -84,9 +84,15 @@ class TreeEGM(nn.Module):
         self.end = nn.Linear(d, N_PAD + N_ALIGN + m)  # END factor: tail, align, summary
         self.d, self.m = d, m
 
-    def cap(self, wcap=2.5):
+    def cap(self, wcap=2.5, outputs=False):
+        """Spectral cap on every FIELD factor's W.  outputs=True also caps the
+        output maps V and the END factor, which keeps node settling
+        well-conditioned for local learning (egm/tree_alm.py)."""
         with torch.no_grad():
             self.W.mul_(torch.clamp(wcap / torch.linalg.matrix_norm(self.W, 2), max=1.0)[:, None, None])
+            if outputs:
+                self.V.mul_(torch.clamp(wcap / torch.linalg.matrix_norm(self.V, 2), max=1.0)[:, None, None])
+                self.end.weight.mul_(torch.clamp(wcap / torch.linalg.matrix_norm(self.end.weight, 2), max=1.0))
 
     def forward(self, levels):
         """-> per level (pad logits [n,T,8], tail [n,8], align [n,4])."""
