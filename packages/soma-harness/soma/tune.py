@@ -600,6 +600,8 @@ class Tune:
             return {"model": self.cfg.base_path, "out": str(d / "checkpoints"), "metrics": str(d / "metrics.jsonl"),
                     "tasks": str(d / "data" / "train.jsonl"), "val_tasks": str(d / "data" / "valid.jsonl"),
                     "reward_cmd": list(job["reward_cmd"]), "resume_adapter_file": job.get("resume_adapter_file"),
+                    # Every sampled answer and its score stay in the job's rollouts/ folder when this is set.
+                    "keep_rollouts": os.environ.get("SOMA_TUNE_KEEP_ROLLOUTS", "") not in ("", "0"),
                     "lora_keys": list(t["lora_keys"]), "lora_scale": lora_scale(s),
                     **{k: s[k] for k in ("steps", "prompts_per_step", "group_size", "max_new_tokens", "temperature",
                                          "learning_rate", "normalize_advantage", "checkpoint_steps", "lora_rank",

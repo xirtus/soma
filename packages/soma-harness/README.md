@@ -248,7 +248,8 @@ the verifier's log.
 
 `lora_rank`, `lora_alpha`, `lora_dropout`, `lora_variant`, `num_layers`, `max_seq_length` and `seed` mean what they
 mean for fine-tuning jobs. The trainer is `soma/trainers/mlx_grpo.py` (`[train].reward_command` replaces it); it keeps
-one model in memory for sampling and training, and accumulates gradients one answer at a time.
+one model in memory for sampling and training, and accumulates gradients one answer at a time. Set
+`SOMA_TUNE_KEEP_ROLLOUTS=1` to keep every sampled answer and its score in the job's `rollouts/` folder.
 
 First proof (cloud CPU, SmolLM2-135M-Instruct, one seed): 40 tasks of the form "Name a fruit. Answer with one
 lowercase word." and a scorer that gives 1.0 for exactly that, 0.6 for one word in the wrong case, less for more words.
