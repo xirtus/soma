@@ -68,7 +68,10 @@ Base model weights live outside the bundle and are referenced by hash, so many b
 - **File hash**: BLAKE3 of the file bytes.
 - **Tree hash** (base model directories): canonical JSON of `[{path, size, hash}, …]` for every
   regular file under the directory, dotfiles excluded, sorted by path bytes, then hashed.
-  `[base].hash` is the tree hash of the weights exactly as loaded, after quantization.
+  `[base].hash` is the tree hash of the weights exactly as loaded, after quantization, without the documents
+  that describe the folder: `base.toml` (A2) and `weights.toml` (0.3 draft) at its top level are left out
+  (`soma_contract.base_hash`, `soma_core::bundle::base_hash`, `soma-contract hash <dir>`). A folder with
+  neither hashes exactly as a plain tree hash, so base hashes from before this was implemented are unchanged.
 - **Craft hash** is the content hash of `craft.toml`. Because `craft.toml` lists every payload
   file with its size and hash, that one value commits to the whole craft. Receipts are excluded
   so a craft can collect receipts after it is published without changing identity.
@@ -482,11 +485,6 @@ no export step, and standard tools (torch, MLX, the `safetensors` library) open 
 
 ## Open before 0.3 freezes
 
-- **Tree hash and side documents.** A2 says `base.toml` is excluded from a base's tree hash, but `tree_hash`
-  in both implementations hashes every non-dot file, `base.toml` included (the release tooling already works
-  around this by hashing the folder as published). `weights.toml` has the same problem. Either the hash
-  function excludes these two names, or both become dotfiles. Changing the function changes hashes of bases
-  that ship a `base.toml`, so this needs a decision, not a quiet fix.
 - A check that an organ file's metadata really parses as `soma.egm` belongs in `verify-craft` (it needs the
   file, not only `craft.toml`); not written yet.
 - `<name>.soma.tar` as a transport form is described in the design doc and not specified here yet.

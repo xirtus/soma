@@ -118,9 +118,24 @@ fn entries(fs: &dyn Fs, dir: &str, exclude: &[&str]) -> Result<Vec<(String, u64,
     paths.into_iter().map(|p| fs.digest(&format!("{dir}/{p}")).map(|(size, d)| (p, size, hash_string(&d)))).collect()
 }
 
-/// The tree hash of a folder (base models, handbooks).
+/// Documents that sit beside a base model's weights and describe them (contract A2,
+/// and weights.toml in the 0.3 draft). base.toml states the folder's hash, so it
+/// cannot be part of that hash.
+pub const BASE_SIDE_DOCUMENTS: [&str; 2] = ["base.toml", "weights.toml"];
+
+/// `[base].hash` of a base model folder: its tree hash without the side documents
+/// at its top level. Equal to `tree_hash` for a folder that has neither.
+pub fn base_hash(fs: &dyn Fs, dir: &str) -> Result<String, String> {
+    hash_entries(fs, dir, &BASE_SIDE_DOCUMENTS)
+}
+
+/// The tree hash of a folder (handbooks, any folder). For a base model folder use `base_hash`.
 pub fn tree_hash(fs: &dyn Fs, dir: &str) -> Result<String, String> {
-    let list = entries(fs, dir, &[])?;
+    hash_entries(fs, dir, &[])
+}
+
+fn hash_entries(fs: &dyn Fs, dir: &str, exclude: &[&str]) -> Result<String, String> {
+    let list = entries(fs, dir, exclude)?;
     if list.is_empty() {
         return Err(format!("{dir}: no files"));
     }

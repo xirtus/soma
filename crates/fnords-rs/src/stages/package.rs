@@ -87,7 +87,7 @@ impl Stage for PackageStage {
         let bpw = ctx.plans.iter().rev().filter(|p| p.kind() == "quantize_mixed").find_map(|p| ctx.result(&p.id)["bits_per_weight"].as_f64());
         let base = json!({
             "model_id": cfg.base_id.clone().unwrap_or_else(|| format!("local/{}-{}", recipe.name, plan.model)),
-            "hash": contract::tree_hash(&model_dir)?,
+            "hash": contract::base_hash(&model_dir)?,
             "quantization": bpw.map(|b| format!("mlx-mixed-{b:.2}bpw")).unwrap_or_else(|| "mlx".into()),
         });
         let mut base_report = base.clone();
