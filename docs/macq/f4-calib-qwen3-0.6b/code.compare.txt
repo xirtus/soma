@@ -1,0 +1,6 @@
+gate          model   adapter  bpw    MB   ppl_ratio  kl      top1   peak_GB
+gate_base     base    -        16.00  0    1.000      0.0000  1.000  3.0    
+gate_u4       u4      -        4.50   336  1.121      0.1988  0.815  3.2    
+gate_u4_dwq   u4_dwq  -        4.50   336  1.001      0.0567  0.908  3.2    
+gate_u4_lora  u4_dwq  yes      4.84   361  0.990      0.0385  0.926  3.2    
+gate_u3_dwq   u3_dwq  -        4.00   298  1.134      0.2389  0.808  3.4    
