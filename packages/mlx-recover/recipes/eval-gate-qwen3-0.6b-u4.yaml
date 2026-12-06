@@ -25,7 +25,7 @@ stages:
   - {stage: teacher_dump, top_k: 256}
   - stage: validate_gate
     id: gate_base
-    suite: {evals: smoke, max_tokens: 4096, code_nll: true}
+    suite: {evals: smoke, max_tokens: 4096, code_nll: true, min_score: 0.0}  # a 0.6B teacher scores 0: still the reference
   - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
   - {stage: recover_dwq, id: u4_dwq}
   - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}

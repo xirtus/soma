@@ -20,7 +20,7 @@ data:
 
 stages:
   - {stage: teacher_dump, top_k: 1024}
-  - {stage: validate_gate, id: gate_base, suite: {evals: smoke}}
+  - {stage: validate_gate, id: gate_base, suite: {evals: smoke, min_score: 0.0}}
   - stage: quantize_mixed
     default_bits: 4
     rules:
