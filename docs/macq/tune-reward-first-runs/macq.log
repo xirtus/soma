@@ -1,0 +1,9 @@
+Preparing worktree (detached HEAD c042dba)
+HEAD is now at c042dba Merge pull request #61 from xirtus/claude/project-thread-idg5gx
+[notice] A new release of pip is available: 26.1 -> 26.3
+[notice] To update, run: /Users/xmacbookm5/Projects/soma/fnords-runs/tune-reward-first-runs/venv/bin/python3.13 -m pip install --upgrade pip
+mlx_lm 0.32.2 Device(gpu, 0)
+cargo 1.96.0 (30a34c682 2026-05-25)
+ftjob-09d3d56ed9f04687: 72 tasks, 8 held out, 15 steps
+/Users/xmacbookm5/.macq/queue/20261206-080224-tune-reward-first-runs.sh: line 39:  5124 Terminated: 15          "$V/soma" tune reward -C "$B" --gen struct-layout:40 --gen frame:40 --name reward-first --set steps=15 --set prompts_per_step=4 --set group_size=4 --set max_new_tokens=768 --set max_seq_length=3072 --set checkpoint_steps=5 2>&1
+      5125                       | tee "$OUT/run.log"
