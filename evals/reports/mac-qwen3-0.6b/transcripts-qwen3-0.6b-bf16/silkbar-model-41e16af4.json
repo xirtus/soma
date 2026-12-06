@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "compile_error",
+  "reply": "```rust\npath=src/lib.rs\n<entire file>\n```",
+  "log": "   Compiling silkbar-model v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma-eval-pz2zvfzc/crate)\nerror: expected one of `!` or `::`, found `=`\n --> src/civil_clock.rs:1:5\n  |\n1 | path=src/lib.rs\n  |     ^ expected one of `!` or `::`\n\nerror: could not compile `silkbar-model` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `silkbar-model` (lib test) due to 1 previous error\n"
+ }
+]

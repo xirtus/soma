@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "test_failed",
+  "reply": "```rust\npath=src/lib.rs\n```rust\n<<<<<<< SEARCH\n    Packed::Lz(lz(page, out))\n=======\n    Packed::Lz(lz(page, out))\n>>>>>>> REPLACE\n```",
+  "log": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/lib.rs (/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma-eval-3ti6naa0/target/debug/deps/denim-f03a5a033c53bb26)\n\nrunning 6 tests\ntest soma_hidden_tests::damaged_blocks_are_refused ... ok\ntest soma_hidden_tests::last_match_keeps_lz4_end_rules ... FAILED\ntest soma_hidden_tests::mixed_pages_round_trip ... ok\ntest soma_hidden_tests::random_does_not_break ... ok\ntest soma_hidden_tests::text_shrinks ... ok\ntest soma_hidden_tests::zero_and_fill ... ok\n\nfailures:\n\n---- soma_hidden_tests::last_match_keeps_lz4_end_rules stdout ----\n\nthread 'soma_hidden_tests::last_match_keeps_lz4_end_rules' (140000698) panicked at src/lib.rs:148:13:\nmatch starts 11 bytes before the end\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    soma_hidden_tests::last_match_keeps_lz4_end_rules\n\ntest result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s\n\nerror: test failed, to rerun pass `--lib`\n"
+ }
+]
