@@ -6,12 +6,24 @@
 # macq: timeout_min=240
 # macq: swap_storm_gib=6
 # macq: thread=Build Fnords compression pipeline v0
+# macq: scratch=~/Projects/soma/fnords-runs/calib.jsonl
+# macq: scratch=~/Projects/soma/fnords-runs/calib-clean.jsonl
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-0.6b
+# macq: scratch=~/Projects/soma/fnords-compare-src
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/teacher_dump
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/u4
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/p45
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/p45_dwq
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/p40
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/u3g32
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/u3g32_dwq
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/plan_45
+# macq: scratch=~/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages/plan_40
 #
 # Reruns the Qwen3-1.7B comparison with clean calibration. The first run calibrated on all of
 # ~/Projects, which holds the SexOS sources and soma/evals that the coding eval tasks and their
 # reference fixes come from, so code-loss gates on its outputs were not meaningful. This builds
-# calib-clean.jsonl without those folders and reruns in the same workdir (stages are overwritten,
-# disk use stays level). Calibration text stays on the Mac: only counts and metrics go to $MACQ_OUT.
+# calib-clean.jsonl without those folders and reruns in the same workdir (stages are overwritten). Calibration text stays on the Mac: only counts and metrics go to $MACQ_OUT.
 set -uo pipefail
 REPO=$PWD
 SRC=$HOME/Projects/soma/fnords-compare-src
@@ -88,6 +100,6 @@ cp "$OUT/state.json" "$MACQ_OUT/state.json" 2>/dev/null
 for p in plan_45 plan_40; do
   cp "$OUT/stages/$p/bit_plan.json" "$MACQ_OUT/$p.bit_plan.json" 2>/dev/null
 done
-# Free disk: stage models that nothing downstream reads.
-for d in u4 p45 p45_dwq p40 u3g32 u3g32_dwq; do rm -rf "$OUT/stages/$d/model"; done
+# Cleanup is in the scratch= headers: calibration text, the teacher dump and every stage except
+# u4_dwq, u4_lora, p40_dwq and p40_lora, which the coding eval gate reads next.
 exit $code
