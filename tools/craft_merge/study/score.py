@@ -17,21 +17,23 @@ from tlib import Applied, encode, load_base
 
 @torch.no_grad()
 def row_nll(model, ids, plen, chunk=1024):
-    """Sum of answer-token NLL and the count, scoring targets ids[plen:]."""
+    """Sum of answer-token NLL and the count, scoring targets ids[plen:].
+
+    The output head (151k-wide for Qwen3) runs only on positions that predict answer tokens."""
     ids = torch.tensor(ids)[None]
-    total, n, past = 0.0, 0, None
-    pos = 0
+    body, head = model.model, model.lm_head
+    total, n, past, pos = 0.0, 0, None, 0
     L = ids.shape[1]
     while pos < L - 1:
         end = min(pos + chunk, L - 1)
-        o = model(input_ids=ids[:, pos:end], past_key_values=past, use_cache=True)
+        o = body(input_ids=ids[:, pos:end], past_key_values=past, use_cache=True)
         past = o.past_key_values
-        lp = torch.log_softmax(o.logits[0].float(), -1)
-        tgt = ids[0, pos + 1:end + 1]
-        tl = lp.gather(-1, tgt[:, None])[:, 0]
         first = max(plen - 1 - pos, 0)
         if first < end - pos:
-            total += -tl[first:].sum().item()
+            h = o.last_hidden_state[0, first:]
+            lp = torch.log_softmax(head(h).float(), -1)
+            tgt = ids[0, pos + 1 + first:end + 1]
+            total += -lp.gather(-1, tgt[:, None]).sum().item()
             n += (end - pos) - first
         pos = end
     return total, n

@@ -14,7 +14,10 @@ Train rows use data/synth_re.py's "soma-train" seed namespace; study eval tasks 
 trains on a public eval task. The base suite (no-regression check) is the harvested public tasks
 that fit the smoke size limit: none of them come from a generator.
 
-  python slices.py --out DIR [--train 160] [--eval 24]
+A third namespace, "soma-h2-val", gives a small validation split (DIR/val/) used only to pick the
+merge weight, so the reported numbers are not tuned on the tasks they are reported on.
+
+  python slices.py --out DIR [--train 160] [--eval 24] [--val 8]
 """
 import argparse, hashlib, json, sys, tempfile
 from pathlib import Path
@@ -99,6 +102,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--train", type=int, default=160)
     ap.add_argument("--eval", type=int, default=24)
+    ap.add_argument("--val", type=int, default=8)
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -108,9 +112,15 @@ def main():
                 with open(out / f"{tag}-{s}.jsonl", "w") as f:
                     for r in rows:
                         f.write(json.dumps(r) + "\n")
+        (out / "val").mkdir(exist_ok=True)
+        for s, rows in build("soma-h2-val", a.val, tmp).items():
+            with open(out / "val" / f"eval-{s}.jsonl", "w") as f:
+                for r in rows:
+                    f.write(json.dumps(r) + "\n")
     tr = {json.loads(l)["seed"] for p in out.glob("train-*.jsonl") for l in open(p)}
     ev = {json.loads(l)["seed"] for p in out.glob("eval-*.jsonl") for l in open(p)}
-    assert not tr & ev, "train and eval seeds overlap"
+    va = {json.loads(l)["seed"] for p in (out / "val").glob("eval-*.jsonl") for l in open(p)}
+    assert not tr & ev and not va & (tr | ev), "train, eval and val seeds overlap"
     with open(out / "eval-base.jsonl", "w") as f:
         for r in base_suite():
             f.write(json.dumps(r) + "\n")
