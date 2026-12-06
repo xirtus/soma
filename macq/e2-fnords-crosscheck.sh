@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# macq: name=e2-fnords-crosscheck
+# macq: name=e2-fnords-crosscheck-mlxlm
 # macq: repo=~/Projects/soma/soma-repo
 # macq: branch=claude/project-thread-c7630k
-# macq: results=evals/reports/mac-qwen3-0.6b-crosscheck
+# macq: results=evals/reports/mac-qwen3-0.6b-crosscheck-mlxlm
 # macq: min_free_gib=5
 # macq: timeout_min=90
 # macq: thread=Get the first real eval numbers (E2)
@@ -39,10 +39,10 @@ WD="$ROOT/packages/mlx-recover/runs/smoke-qwen3-0.6b"
 M="$WD/stages/recover_dwq/model"; A="$WD/stages/recover_lora/adapter"
 "$PY" -m mlx_lm --version 2>/dev/null | tee "$MACQ_OUT/versions.txt" || true
 
-evalrun() {  # name port
+evalrun() {  # name port [model-field]
   for i in $(seq 90); do curl -sf "localhost:$2/v1/models" >/dev/null && break; sleep 2; done
   (cd "$S" && "$PY" evals/soma-eval run --smoke --jobs 1 --max-tokens 2048 --temperature 0 --request-timeout 1800 \
-    --endpoint "http://127.0.0.1:$2/v1" --model "$1" --out "$MACQ_OUT/$1.smoke.json" \
+    --endpoint "http://127.0.0.1:$2/v1" --model "${3:-$1}" --out "$MACQ_OUT/$1.smoke.json" \
     --transcripts "$MACQ_OUT/transcripts-$1" 2>&1 | tee "$MACQ_OUT/run-$1.log") || true
   kill "$ZPID"; wait "$ZPID" 2>/dev/null || true; ZPID=0
 }
@@ -51,12 +51,8 @@ evalrun() {  # name port
 "$PY" -m mlx_lm server --model "$M" --adapter-path "$A" --port 8096 --temp 0 \
   --chat-template-args '{"enable_thinking": false}' > "$MACQ_OUT/mlx-server.log" 2>&1 &
 ZPID=$!
-evalrun fnords-5.1bpw-lora-mlxlm 8096
+evalrun fnords-5.1bpw-lora-mlxlm 8096 "$M"  # mlx_lm.server loads whatever the request names
 
-# B. Zebra, no adapter.
-"$Z" import "$M" "$WORK/fnords-5.1bpw-dwq.gguf"
-"$Z" serve "$WORK/fnords-5.1bpw-dwq.gguf" --port 8097 -c 8192 --timeout 1800 --no-think --no-cache > "$MACQ_OUT/zebra-dwq.log" 2>&1 &
-ZPID=$!
-evalrun fnords-5.1bpw-dwq-zebra 8097
+# B (Zebra, no adapter) already ran: evals/reports/mac-qwen3-0.6b-crosscheck.
 
-"$PY" "$S/evals/reports/partial.py" "mlxlm+lora=$MACQ_OUT/transcripts-fnords-5.1bpw-lora-mlxlm" "zebra-dwq-only=$MACQ_OUT/transcripts-fnords-5.1bpw-dwq-zebra" > "$MACQ_OUT/partial.md" || true
+"$PY" "$S/evals/reports/partial.py" "mlxlm+lora=$MACQ_OUT/transcripts-fnords-5.1bpw-lora-mlxlm" > "$MACQ_OUT/partial.md" || true
