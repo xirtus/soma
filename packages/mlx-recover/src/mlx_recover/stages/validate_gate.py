@@ -79,10 +79,20 @@ def check_suite(cfg, metrics: dict, baseline: dict | None) -> list[str]:
                 fails.append(f"suite {name} dropped by {b - cand[name]:.3f} (max {suite.max_regression})")
     elif suite.min_score is None:
         fails.append("suite needs `min_score`, or a `baseline` gate that also ran the suite")
+    if suite.max_code_nll_ratio is not None:
+        if "code_nll" not in metrics:
+            fails.append("code_nll was not measured")
+        elif not baseline or "code_nll" not in baseline:
+            fails.append("max_code_nll_ratio needs a `baseline` gate that also measured code_nll")
+        else:
+            r = metrics["code_nll"] / baseline["code_nll"]
+            metrics["code_nll_ratio"] = r
+            if r > suite.max_code_nll_ratio:
+                fails.append(f"code_nll_ratio {r:.4f} > max {suite.max_code_nll_ratio}")
     return fails
 
 
-def server_argv(server, model_path: str, adapter: str | None, port: int) -> list[str]:
+def server_argv(server, model_path: str, adapter: str | None, port: int, think: bool | None = None) -> list[str]:
     """The command that serves the model over an OpenAI-compatible API (see SuiteConfig.server)."""
     subs = {"model": model_path, "port": str(port), "adapter": adapter or ""}
     if os.environ.get("FNORDS_SERVER"):
@@ -90,11 +100,17 @@ def server_argv(server, model_path: str, adapter: str | None, port: int) -> list
     if isinstance(server, list):
         return [a.format(**subs) for a in server]
     if server == "zebra":
+        argv = [os.environ.get("ZEBRA_BIN", "zebra"), "serve", model_path]
+        if think is False:
+            argv.append("--no-think")
         if adapter:
-            # Zebra mounts crafts per request (`crafts: [...]`), and the eval runner sends none.
-            raise RuntimeError("server: zebra cannot serve a LoRA adapter for the eval suite yet; use mlx_lm")
-        return [os.environ.get("ZEBRA_BIN", "zebra"), "serve", model_path, "--port", str(port)]
-    argv = [sys.executable, "-m", "mlx_lm", "server", "--model", model_path, "--port", str(port)]
+            # The eval runner names no crafts, so mount the adapter for every request.
+            argv += ["--craft", f"recovery={adapter}", "--mount", "recovery"]
+        return argv + ["--port", str(port)]
+    argv = [sys.executable, "-m", "mlx_lm", "server", "--model", model_path]
+    if think is not None:
+        argv += ["--chat-template-args", json.dumps({"enable_thinking": think})]
+    argv += ["--port", str(port)]
     if adapter:
         argv += ["--adapter-path", adapter]
     return argv
@@ -167,21 +183,50 @@ def run_suite(suite, model_path: str, adapter: str | None, out: Path, seed: int)
     import soma_contract as sc
 
     out.unlink(missing_ok=True)
-    argv = server_argv(suite.server, model_path, adapter, suite.port)
+    argv = server_argv(suite.server, model_path, adapter, suite.port, suite.think)
+    # mlx_lm.server loads whatever model a request names, and applies --adapter-path only to the
+    # name "default_model": the model path would be scored without its adapter. (A custom `cmd`
+    # still gets the path in {model}.)
+    preset = suite.server == "mlx_lm" and suite.evals is not None and not os.environ.get("FNORDS_SERVER")
+    name = "default_model" if preset else model_path
     with serve(argv, suite.port, suite.startup_seconds, out.with_suffix(".server.log")) as endpoint:
-        subs = {"endpoint": endpoint, "model": model_path, "out": str(out), "seed": str(seed)}
+        subs = {"endpoint": endpoint, "model": name, "out": str(out), "seed": str(seed)}
         cmd = [a.format(**subs) for a in suite_cmd(suite)]
         proc = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if proc.returncode != 0 or not out.exists():
         raise RuntimeError(f"suite command failed ({proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
     report = json.loads(out.read_text())
     metrics = {f"suite/{k}": v for k, v in report["metrics"].items()}
+    metrics.update(build_rate(report))
     suite_meta = report.get("suite", {})
     return metrics | {
         "suite_id": suite_meta.get("id", ""),
         "suite_hash": suite_meta.get("hash", ""),
         "eval_report_hash": sc.content_hash(report),
     }
+
+
+def build_rate(report: dict) -> dict:
+    """`suite/build_rate`: share of tasks whose patch compiled (passed or failed only on tests),
+    from the soma eval runner's report. A finer signal than pass_rate for models that pass nothing."""
+    ext = report.get("ext", {}).get("soma_evals", {})
+    total = ext.get("total") or report.get("suite", {}).get("tasks")
+    if not total or "failures" not in ext:
+        return {}
+    built = ext.get("passed", 0) + ext["failures"].get("test_failed", 0)
+    return {"suite/build_rate": built / total}
+
+
+def code_nll(suite, model, tokenizer) -> dict:
+    """Loss of the model (with its adapter) on the suite's reference fixes, prompted as the runner does."""
+    import importlib.util
+
+    path = find_soma_eval().parent / "reports" / "solution_nll.py"
+    spec = importlib.util.spec_from_file_location("soma_solution_nll", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    res = mod.score(model, tokenizer, mod.select_tasks(smoke=suite.evals == "smoke"), think=suite.think)
+    return {"code_nll": res["mean_nll"], "code_nll_tokens": res["tokens"]}
 
 
 def run_eval_cmd(cmd: list[str], model: str, adapter: str | None) -> dict:
@@ -218,6 +263,8 @@ def run(ctx, plan) -> dict:
     )
     if cfg.eval_cmd:
         metrics.update(run_eval_cmd(cfg.eval_cmd, model_path, adapter))
+    if cfg.suite and cfg.suite.code_nll:
+        metrics.update(code_nll(cfg.suite, model, tokenizer))
     if cfg.suite:
         del model  # free the memory before the server loads its own copy
         mx.clear_cache()

@@ -1,0 +1,38 @@
+# The best 0.6B recipe from the round 2 comparison (plain 4-bit + DWQ + LoRA on every quantized
+# layer: ppl ratio 1.031), gated on the coding evals the way a model this small can be gated.
+#
+# Qwen3-0.6B passes 0 of 21 smoke tasks, so pass rate cannot tell a good compression from a broken
+# one (the 3-bit-MLP smoke recipe scored 0/21 like its teacher, yet none of its patches compiled).
+# This gate also checks:
+#   - suite/build_rate: share of tasks whose patch compiles; may drop by at most 0.05 (one task in 21)
+#   - code_nll: loss on the suite's reference fixes, at most 1.10x the teacher's
+# Thinking is off and answers may be 4096 tokens (whole-file answers need it).
+#   fnords run packages/mlx-recover/recipes/eval-gate-qwen3-0.6b-u4.yaml
+name: eval-gate-qwen3-0.6b-u4
+base: Qwen/Qwen3-0.6B
+workdir: runs/eval-gate-qwen3-0.6b-u4
+seed: 123
+
+data:
+  path: runs/calib.jsonl
+  num_samples: 512
+  num_valid: 32
+  num_test: 64
+  max_seq_length: 257
+  batch_size: 4
+
+stages:
+  - {stage: teacher_dump, top_k: 256}
+  - stage: validate_gate
+    id: gate_base
+    suite: {evals: smoke, max_tokens: 4096, code_nll: true, min_score: 0.0}  # a 0.6B teacher scores 0: still the reference
+  - {stage: quantize_mixed, id: u4, input: base, default_bits: 4}
+  - {stage: recover_dwq, id: u4_dwq}
+  - {stage: recover_lora, id: u4_lora, input: u4_dwq, max_bits: 4, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
+  - stage: validate_gate
+    id: gate_final
+    input: u4_dwq
+    baseline: gate_base
+    max_ppl_ratio: 1.10
+    suite: {evals: smoke, max_tokens: 4096, code_nll: true, max_code_nll_ratio: 1.10, min_delta: 0.0, max_regression: 0.05}
+  - {stage: package, name: eval-gate-qwen3-0.6b-u4, license: Apache-2.0}

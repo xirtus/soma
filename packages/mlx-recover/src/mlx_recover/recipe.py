@@ -169,6 +169,13 @@ class SuiteConfig(_Strict):
     max_regression: float = 0.05  # no other baseline metric may drop by more than this
     port: int = 8089
     startup_seconds: int = 180
+    # Let Qwen3-style models think before answering. Off by default: a small model can spend the
+    # whole `max_tokens` thinking and write no patch (mlx_lm: enable_thinking=false; zebra: --no-think).
+    think: bool = False
+    # Also score the model's loss on the suite's reference fixes (evals/reports/solution_nll.py),
+    # reported as `code_nll` (nats per answer token). For models too small to pass tasks.
+    code_nll: bool = False
+    max_code_nll_ratio: Optional[float] = None  # candidate code_nll / baseline code_nll must not exceed
 
     @model_validator(mode="after")
     def _cmd_or_evals(self):
@@ -178,6 +185,10 @@ class SuiteConfig(_Strict):
             raise ValueError("suite: `cmd` is empty")
         if isinstance(self.server, list) and not self.server:
             raise ValueError("suite: `server` argv is empty")
+        if self.max_code_nll_ratio is not None and not self.code_nll:
+            raise ValueError("suite: max_code_nll_ratio needs `code_nll: true`")
+        if self.code_nll and self.evals is None:
+            raise ValueError("suite: code_nll needs `evals: smoke|full`")
         return self
 
 

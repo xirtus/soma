@@ -393,3 +393,22 @@ def test_gates_fall_back_to_valid_and_say_so_when_data_is_scarce(tiny, tmp_path)
     ctx = runner.run(r, workdir=tmp_path / "w", log=lambda s: None)
     assert ctx.result("validate_gate")["metrics"]["eval_split"] == "valid"
     assert "test" not in ctx.result("teacher_dump")["batches"]
+
+
+def test_code_nll_scores_reference_fixes(tiny):
+    """The suite's code_nll metric runs the reference-fix loss on the loaded model (tiny model, one task)."""
+    from mlx_recover import ops
+    from mlx_recover.stages import validate_gate
+
+    evals = validate_gate.find_soma_eval().parent
+    if not (evals / "reports" / "solution_nll.py").is_file():
+        pytest.skip("evals/reports/solution_nll.py not in this checkout")
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("nll_mod", evals / "reports" / "solution_nll.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    model, tok, _ = ops.load_model(tiny["model"])
+    tasks = mod.select_tasks(smoke=True)[:1]
+    res = mod.score(model, tok, tasks)
+    assert res["tokens"] > 0 and res["mean_nll"] > 0 and len(res["tasks"]) == 1
