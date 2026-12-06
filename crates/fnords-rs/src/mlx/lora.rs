@@ -179,6 +179,11 @@ mod tests {
             rope_freqs: None,
             tie: false,
             qk_norm: false,
+            attn_scale: 128f32.powf(-0.5),
+            embed_mult: 1.0,
+            residual_mult: 1.0,
+            logits_scaling: 1.0,
+            moe: None,
         };
         let w = mlx_rs::random::normal::<f32>(&[32, 128], None, None, None).unwrap();
         let (wq, s, b) = ops::quantize(&w, ops::QuantizeOptions { group_size: Some(64), bits: Some(bits), ..Default::default() }).unwrap();
