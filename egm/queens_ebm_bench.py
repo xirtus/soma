@@ -27,9 +27,12 @@ def main():
     ap.add_argument("--ema", type=float, default=0.995)
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--pool", default="sum", choices=["sum", "top2"])
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--fix-alpha", action="store_true", help="do not learn the settling step size")
+    ap.add_argument("--threads", type=int, default=3)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
-    torch.set_num_threads(3)
+    torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
     train_sizes = [int(x) for x in args.train_sizes.split(",")]
@@ -52,7 +55,8 @@ def main():
     model = QueensEBM(args.d, pool=args.pool)
     ema = QueensEBM(args.d, pool=args.pool)  # averaged weights, used for evaluation
     ema.load_state_dict(model.state_dict())
-    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+    model.alpha.requires_grad_(not args.fix_alpha)
+    opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=args.lr)
     n_params = sum(p.numel() for p in model.parameters())
     print("params", n_params, "train puzzles", {n: len(p) for n, p in train_p.items()}, flush=True)
     best = -1.0
@@ -66,7 +70,7 @@ def main():
                 pe.mul_(args.ema).add_(pm, alpha=1 - args.ema)
         if args.minutes:  # linear learning-rate decay over the time budget
             for gr in opt.param_groups:
-                gr["lr"] = 1e-3 * max(0.05, 1 - (time.time() - t0) / (60 * args.minutes))
+                gr["lr"] = args.lr * max(0.05, 1 - (time.time() - t0) / (60 * args.minutes))
         if step % 250 == 0:
             r = evaluate(ema, val_p, args.select_size, 2 * args.settle)["single"]
             curve.append((step, r, loss))
