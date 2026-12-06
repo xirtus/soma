@@ -36,7 +36,9 @@ DOC="$S/packages/soma-harness/examples/learn/tarn-ridge.md"
 status=0
 for MODEL in Qwen/Qwen3-0.6B Qwen/Qwen3-1.7B mlx-community/Llama-3.2-3B-Instruct-4bit; do
   TAG=$(echo "$MODEL" | tr '/A-Z' '-a-z')
-  SNAP=$(HF_HUB_OFFLINE=1 "$V/python" -c "from huggingface_hub import snapshot_download as d; print(d('$MODEL'))" 2>/dev/null) || SNAP=""
+  # Look in the cache by hand: an offline snapshot_download refuses a cache that lacks README and the like.
+  CACHE="${HF_HOME:-$HOME/.cache/huggingface}/hub/models--$(echo "$MODEL" | sed 's#/#--#g')"
+  SNAP=$(ls -d "$CACHE"/snapshots/*/ 2>/dev/null | while read -r d; do [ -f "$d/config.json" ] && ls "$d"/*.safetensors >/dev/null 2>&1 && echo "${d%/}"; done | tail -1)
   if [ -z "$SNAP" ] || [ ! -d "$SNAP" ]; then echo "$MODEL: not in the HF cache, skipped" | tee -a "$MACQ_OUT/summary.txt"; continue; fi
   BASE="$WORK/models/$TAG"; mkdir -p "$BASE"; cp -RL "$SNAP/." "$BASE/"
   B="$WORK/$TAG.soma"
