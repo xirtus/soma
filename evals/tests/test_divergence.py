@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import json
+import tempfile
 import threading
+import unittest
+import io
+import contextlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-
-import pytest
 
 spec = importlib.util.spec_from_file_location("divergence", Path(__file__).parents[1] / "reports" / "divergence.py")
 dv = importlib.util.module_from_spec(spec)
@@ -40,80 +42,98 @@ def teacher(prompt):
     return [f" w{i}" for i in range(40)] if "long" in prompt else [" ok", "."]
 
 
-@pytest.fixture
-def prompts(tmp_path):
-    p = tmp_path / "p.jsonl"
-    rows = [{"id": f"p{i}", "messages": [{"role": "user", "content": c}]} for i, c in enumerate(["long a", "long b", "short c", "long d"])]
-    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    return p
+class DivergenceTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.prompts = self.tmp / "p.jsonl"
+        rows = [{"id": f"p{i}", "messages": [{"role": "user", "content": c}]} for i, c in enumerate(["long a", "long b", "short c", "long d"])]
+        self.prompts.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_main(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = dv.main(list(argv))
+        return code, out.getvalue()
+
+    def test_score_counts_agreement(self):
+        ref = {"a": list("abcdefgh"), "b": list("abcdefgh"), "c": ["x", "y"], "d": list("abcdefgh")}
+        cand = {"a": list("abcdefgh"), "b": list("abXdefgh"), "c": ["x", "y"], "d": list("Zbcdefgh")}
+        s = dv.score(ref, cand, 8)
+        self.assertEqual((s["match"], s["first_token"]), (0.5, 0.75))
+        self.assertEqual(s["prefix"], round((1 + 2 / 8 + 1 + 0) / 4, 4))   # an identical short reply agrees in full
+        self.assertEqual(s["median_first_difference"], 2)
+        self.assertEqual(dv.pieces("fn main() {}"), ["fn", " ", "main", "(", ")", " ", "{", "}"])
+
+    def test_record_then_compare(self):
+        tmp = self.tmp
+        srv, url = serve(teacher)
+        ref = tmp / "ref.json"
+        self.assertEqual(self.run_main("record", "--endpoint", url, "--prompts", str(self.prompts), "--tokens", "8", "--out", str(ref), "--label", "bf16")[0], 0)
+        doc = json.loads(ref.read_text())
+        self.assertEqual(doc["tokenization"], "logprobs")
+        self.assertEqual(doc["replies"]["p0"], [f" w{i}" for i in range(8)])
+        self.assertEqual(doc["replies"]["p2"], [" ok", "."])
+        # the same model again: full agreement
+        self.assertEqual(self.run_main("compare", "--endpoint", url, "--ref", str(ref), "--out", str(tmp / "same.json"), "--min-match", "1.0")[0], 0)
+        self.assertEqual(json.loads((tmp / "same.json").read_text())["match"], 1.0)
+        srv.shutdown()
+        srv.server_close()
+
+        def student(prompt):  # parts ways at token 4 on one prompt, at token 0 on another
+            t = teacher(prompt)
+            if prompt == "long b":
+                t = t[:4] + [" other"] + t[5:]
+            if prompt == "long d":
+                t = [" nope"] + t[1:]
+            return t
+
+        srv2, url2 = serve(student)
+        out = tmp / "div.json"
+        code, text = self.run_main("compare", "--endpoint", url2, "--ref", str(ref), "--out", str(out), "--min-match", "0.75", "--label", "3bit")
+        self.assertEqual(code, 3)
+        self.assertIn("below threshold: match 0.500 < 0.75", text)
+        d = json.loads(out.read_text())
+        self.assertEqual((d["match"], d["first_token"], d["prefix"]), (0.5, 0.75, round((1 + 4 / 8 + 1 + 0) / 4, 4)))
+        self.assertEqual((d["reference"]["label"], d["label"], d["tokens"]), ("bf16", "3bit", 8))
+        srv2.shutdown()
+        srv2.server_close()
+
+    def test_text_fallback_when_only_one_side_has_tokens(self):
+        srv, url = serve(teacher)
+        ref = self.tmp / "ref.json"
+        self.run_main("record", "--endpoint", url, "--prompts", str(self.prompts), "--tokens", "8", "--out", str(ref))
+        srv.shutdown()
+        srv.server_close()
+        srv2, url2 = serve(teacher, logprobs=False)   # same replies, but only text comes back
+        out = self.tmp / "div.json"
+        self.assertEqual(self.run_main("compare", "--endpoint", url2, "--ref", str(ref), "--out", str(out))[0], 0)
+        d = json.loads(out.read_text())
+        self.assertEqual((d["tokenization"], d["match"]), ("text", 1.0))
+        srv2.shutdown()
+        srv2.server_close()
+
+    def test_tampered_reference_and_dead_endpoint(self):
+        srv, url = serve(teacher)
+        ref = self.tmp / "ref.json"
+        self.run_main("record", "--endpoint", url, "--prompts", str(self.prompts), "--out", str(ref))
+        srv.shutdown()
+        srv.server_close()
+        self.assertEqual(self.run_main("compare", "--endpoint", url, "--ref", str(ref), "--out", str(self.tmp / "x.json"))[0], 1)
+        doc = json.loads(ref.read_text())
+        doc["prompts"][0]["messages"][0]["content"] = "something else"
+        ref.write_text(json.dumps(doc))
+        with self.assertRaisesRegex(SystemExit, "recorded hash"):
+            self.run_main("compare", "--endpoint", url, "--ref", str(ref), "--out", str(self.tmp / "x.json"))
+
+    def test_builtin_prompts_load(self):
+        rows = dv.load_prompts(dv.PROMPTS)
+        self.assertEqual(len(rows), 60)
+        self.assertTrue(dv.prompts_hash(rows).startswith("sha256:"))
 
 
-def test_score_counts_agreement():
-    ref = {"a": list("abcdefgh"), "b": list("abcdefgh"), "c": ["x", "y"], "d": list("abcdefgh")}
-    cand = {"a": list("abcdefgh"), "b": list("abXdefgh"), "c": ["x", "y"], "d": list("Zbcdefgh")}
-    s = dv.score(ref, cand, 8)
-    assert s["match"] == 0.5 and s["first_token"] == 0.75
-    assert s["prefix"] == round((1 + 2 / 8 + 1 + 0) / 4, 4)   # an identical short reply agrees in full
-    assert s["median_first_difference"] == 2
-    assert dv.pieces("fn main() {}") == ["fn", " ", "main", "(", ")", " ", "{", "}"]
-
-
-def test_record_then_compare(tmp_path, prompts, capsys):
-    srv, url = serve(teacher)
-    ref = tmp_path / "ref.json"
-    assert dv.main(["record", "--endpoint", url, "--prompts", str(prompts), "--tokens", "8", "--out", str(ref), "--label", "bf16"]) == 0
-    doc = json.loads(ref.read_text())
-    assert doc["tokenization"] == "logprobs" and doc["replies"]["p0"] == [f" w{i}" for i in range(8)] and doc["replies"]["p2"] == [" ok", "."]
-    # the same model again: full agreement
-    assert dv.main(["compare", "--endpoint", url, "--ref", str(ref), "--out", str(tmp_path / "same.json"), "--min-match", "1.0"]) == 0
-    assert json.loads((tmp_path / "same.json").read_text())["match"] == 1.0
-    srv.shutdown()
-
-    def student(prompt):  # parts ways at token 4 on one prompt, at token 0 on another
-        t = teacher(prompt)
-        if prompt == "long b":
-            t = t[:4] + [" other"] + t[5:]
-        if prompt == "long d":
-            t = [" nope"] + t[1:]
-        return t
-
-    srv2, url2 = serve(student)
-    out = tmp_path / "div.json"
-    assert dv.main(["compare", "--endpoint", url2, "--ref", str(ref), "--out", str(out), "--min-match", "0.75", "--label", "3bit"]) == 3
-    assert "below threshold: match 0.500 < 0.75" in capsys.readouterr().out
-    d = json.loads(out.read_text())
-    assert (d["match"], d["first_token"], d["prefix"]) == (0.5, 0.75, round((1 + 4 / 8 + 1 + 0) / 4, 4))
-    assert d["reference"]["label"] == "bf16" and d["label"] == "3bit" and d["tokens"] == 8
-    srv2.shutdown()
-
-
-def test_text_fallback_and_mixed_tokenization(tmp_path, prompts, capsys):
-    srv, url = serve(teacher)
-    ref = tmp_path / "ref.json"
-    dv.main(["record", "--endpoint", url, "--prompts", str(prompts), "--tokens", "8", "--out", str(ref)])
-    srv.shutdown()
-    srv2, url2 = serve(teacher, logprobs=False)   # same replies, but only text comes back
-    out = tmp_path / "div.json"
-    assert dv.main(["compare", "--endpoint", url2, "--ref", str(ref), "--out", str(out)]) == 0
-    d = json.loads(out.read_text())
-    assert d["tokenization"] == "text" and d["match"] == 1.0
-    srv2.shutdown()
-
-
-def test_tampered_reference_and_dead_endpoint(tmp_path, prompts):
-    srv, url = serve(teacher)
-    ref = tmp_path / "ref.json"
-    dv.main(["record", "--endpoint", url, "--prompts", str(prompts), "--out", str(ref)])
-    srv.shutdown()
-    srv.server_close()
-    assert dv.main(["compare", "--endpoint", url, "--ref", str(ref), "--out", str(tmp_path / "x.json")]) == 1
-    doc = json.loads(ref.read_text())
-    doc["prompts"][0]["messages"][0]["content"] = "something else"
-    ref.write_text(json.dumps(doc))
-    with pytest.raises(SystemExit, match="recorded hash"):
-        dv.main(["compare", "--endpoint", url, "--ref", str(ref), "--out", str(tmp_path / "x.json")])
-
-
-def test_builtin_prompts_load():
-    rows = dv.load_prompts(dv.PROMPTS)
-    assert len(rows) == 60 and dv.prompts_hash(rows).startswith("sha256:")
+if __name__ == "__main__":
+    unittest.main()
