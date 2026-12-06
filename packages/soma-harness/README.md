@@ -1,6 +1,7 @@
 # soma-harness
 
-The thin Soma harness. It owns a `.soma` bundle and does five things:
+The thin Soma harness. It owns a `.soma` bundle and does five things, and two loops (`soma learn`, `soma sleep`)
+turn content and verified work into gated crafts:
 
 1. **Epochs.** Immutable `epochs/epoch_NNNN.toml` files and one atomic `manifest.toml` pointer. Promote flips forward, rollback flips back; nothing is ever edited or deleted.
 2. **Gate.** A craft is staged, scored against the bare base by an external verifier, and promoted only on a passing receipt for that exact craft on that exact base.
@@ -37,6 +38,62 @@ kind = "zebra"               # zebra | mlx_lm | openai (default): how the server
   that hash.
 - `mlx_lm`: `mlx_lm.server`, the cross-check. The harness sends the craft's adapter folder in `"adapters"`.
 - `openai`: any other server. Crafts are never sent to it.
+
+## Learn this: `soma learn`
+
+Drop content in, get a gated craft out, in minutes. The slow loop (`soma sleep`) learns from a day of verified
+work; this one learns from documents, files or pasted text, right now.
+
+```
+soma learn --init --base-path ~/models/SomeModel -C my.soma     # once: writes learn.toml
+soma learn notes.md docs/ -C my.soma                            # files and folders of text
+soma learn --text "..." --name team-handbook -C my.soma         # or pasted text (--stdin reads it)
+soma rollback -C my.soma                                        # undo
+soma learn --serve -C my.soma                                   # local job service for a chat window
+```
+
+| Phase | What happens |
+| --- | --- |
+| read | The content is cut into passages of about `chunk_chars` characters. |
+| ask | A local open-weight teacher (the base itself, or a stronger local model in `[teacher]`) writes question and answer pairs for each passage, twice, so that a fact is asked in more than one wording. A pair is kept only if its answer is a phrase of the passage, the question stands on its own, and the teacher, shown the passage, gives the answer back. No closed model is involved. |
+| split | Facts are held out for the test. Most are `reworded`: trained under one wording, tested under another. The rest are `unseen`: in no training question at all, only in their passage. No test question is ever a training question. |
+| anchor | The bare base answers a few everyday prompts, and its own replies join the training rows. This holds its general behaviour in place while it learns the content. |
+| train | The nightly loop's trainer (`mlx_lm lora` by default) on the questions, the passages and the anchors. |
+| gate | The held-out questions and a general-knowledge regression set, asked closed-book of the bare base and of base plus craft. An answer counts when it states the reference phrase. The two reports become a receipt: metric `learned` must rise by `min_delta` and `general` may fall by at most `max_regression`. |
+| flip | On a passing receipt the craft becomes part of a new epoch, with the content's main words as router keywords. With `[zebra].url` set, the craft is handed to the running Zebra (`POST /v1/crafts`), so open chats can use it without a restart. Otherwise it is deleted and nothing changes. |
+
+The craft is an ordinary `soma.craft/0.2` with a self receipt (`provenance.method = "soma-learn-sft"`), so
+everything downstream works on it unchanged: rollback, the Vegavis Soma window, `soma-hub` for sharing. The
+scorer and the trainer are both replaceable; an EGM organ or a checkpoint-selecting trainer (`soma tune`) can
+take their place later without touching the gate.
+
+Each run leaves `learn/runs/<time>/report.json` with the seconds each phase took, what the teacher proposed and
+what was refused and why, and both gate results split by `reworded` and `unseen`. Exit code 0 means promoted,
+3 means discarded. `--json` prints progress as JSON lines.
+
+The job service (`soma learn --serve`, 127.0.0.1 only, one run at a time) is what a chat window talks to:
+`POST /v1/learn {"text": "...", "name": "...", "files": [{"name", "text"}]}` starts a run, `GET /v1/learn/ID`
+returns its progress events and final report, `POST /v1/learn/rollback` goes back one epoch.
+
+### First real runs
+
+Qwen3-0.6B as its own teacher, on `examples/learn/tarn-ridge.md` (a made-up handbook of 3,600 characters, so the
+base cannot know it). These ran on four cloud CPU cores with a torch stand-in for the server and trainer, because
+MLX has no fast CPU path on Linux; times on a Mac will be shorter and are the next measurement.
+
+| Run | Verified questions | Held-out before | Held-out after | General before | General after | Outcome | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1: one teacher pass, lr 2e-4, no anchors, 60 steps | 17 of 20 | 0 of 6 | 0 of 6 | 34 of 40 | 21 of 40 | discarded | 8 min |
+| 2: two passes, lr 1e-4, 24 anchors, 192 steps | 40 of 80 | 0 of 8 | 6 of 8 (reworded 6 of 6, unseen 0 of 2) | 35 of 40 | 29 of 40 | discarded | 12 min |
+
+What they show. The loop works end to end and the gate does its job: run 1 was an overfit craft that answered
+"Marrow Shed" to "What is the capital of Russia?", and it never went live. Run 2 learned every fact it was
+trained on under a new wording, from nothing, but it still cost six general answers, so it was refused too.
+A settings sweep on run 2's data (same rows, other seeds) gave reworded 5 of 6 with general between 31 and 35
+of 40, so on a model this small the general score moves by a few questions from run to run; the default
+`max_regression` is 0.10, which is two standard errors for 40 questions. Facts that appear in no training
+question (`unseen`) were not recalled: on a 0.6B model, reading a passage is not enough, a fact has to be asked
+about. A stronger local teacher that covers more facts per passage is the lever for that.
 
 ## The nightly loop: `soma sleep`
 
