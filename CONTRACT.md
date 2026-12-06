@@ -424,3 +424,6 @@ unless `method = "upstream"`, `absorbed` and `recipe_hash` for `merge` and `fuse
 - **How a hub picks and merges crafts into a base**: not part of the contract. `base.toml` records the result.
 
 Still not in 0.2: hub transport, key distribution, handbook schema, live fast-weights, world-model packaging.
+
+Proposed for 0.3 (not frozen, nothing above changes): weights inside `.soma`, `.egm.safetensors` organs and the
+per-tensor index, in `docs/soma-weights-v0.3-proposal.md`.
