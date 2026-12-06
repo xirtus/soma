@@ -51,9 +51,6 @@ def _self_receipt(ctx, gate_id: str, doc: dict, craft_hash: str) -> dict | None:
     gp = next((p for p in ctx.plans if p.id == gate_id), None)
     if gp is None or gp.stage.suite is None or not gp.baseline:
         return None
-    if ctx.result(gate_id)["metrics"].get("suite_signal") is False:
-        ctx.log(f"[info] package: no receipt: {gate_id} and its baseline scored 0 on every suite metric")
-        return None
 
     def read(gid):
         f = ctx.workdir / "stages" / gid / "eval_report.json"
@@ -61,6 +58,10 @@ def _self_receipt(ctx, gate_id: str, doc: dict, craft_hash: str) -> dict | None:
 
     cand, base_rep = read(gate_id), read(gp.baseline)
     if cand is None or base_rep is None:
+        return None
+    # A receipt carries the reports' own metrics; if they are all 0 it attests nothing.
+    if not any(v > 0 for r in (cand, base_rep) for v in r["metrics"].values() if isinstance(v, (int, float))):
+        ctx.log(f"[info] package: no receipt: {gate_id} and its baseline scored 0 on every report metric")
         return None
     suite = gp.stage.suite
     return sc.build_receipt(
