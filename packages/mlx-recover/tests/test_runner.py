@@ -238,3 +238,20 @@ def test_runner_builds_missing_calibration(tmp_path, monkeypatch):
     out.write_text(out.read_text().splitlines()[0] + "\n")
     ctx = runner.run(r, workdir=tmp_path / "w", impls={"teacher_dump": lambda c, p: {}}, log=lambda s: None)
     assert ctx.state["calib"]["sha256"] != sha  # existing file reused, and its hash recorded
+
+
+def test_changed_calibration_file_reruns_everything(tmp_path):
+    """Same recipe, different calibration rows: nothing from the earlier run may count as done."""
+    calib = tmp_path / "calib.jsonl"
+    calib.write_text('{"text": "one"}\n')
+    r = Recipe.model_validate({"name": "t", "base": "b", "data": {"path": str(calib)},
+                               "stages": [{"stage": "teacher_dump"}, {"stage": "quantize_mixed"}]})
+    calls = []
+    impls = {k: (lambda ctx, p: calls.append(p.id) or {}) for k in ("teacher_dump", "quantize_mixed")}
+    runner.run(r, tmp_path / "w", impls=impls, log=lambda m: None)
+    runner.run(r, tmp_path / "w", impls=impls, log=lambda m: None)
+    assert len(calls) == 2  # second run skipped both
+    calib.write_text('{"text": "two"}\n')
+    ctx = runner.run(r, tmp_path / "w", impls=impls, until="teacher_dump", log=lambda m: None)
+    assert len(calls) == 3
+    assert list(ctx.state["stages"]) == ["teacher_dump"]  # the stale quantize entry is gone
