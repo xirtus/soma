@@ -9,8 +9,9 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-/// The version of the contract this reader speaks.
-pub const CONTRACT_VERSION: &str = "0.1";
+/// The newest version of the contract this reader speaks; it reads every
+/// version in [`crate::contract::VERSIONS`].
+pub const CONTRACT_VERSION: &str = "0.2";
 
 /// Where a bundle's files come from. Paths use `/` and are relative to the
 /// bundle's root.
@@ -55,13 +56,24 @@ pub fn content_hash(doc: &Value) -> Result<String, String> {
 /// Reads a `.toml` or `.json` document and checks it is of `kind` at the
 /// version this reader speaks.
 pub fn load(fs: &dyn Fs, path: &str, kind: &str) -> Result<Value, String> {
+    load_opts(fs, path, kind, false)
+}
+
+/// [`load`], also reading draft versions when `allow_draft` is set. A document
+/// newer than 0.1 is validated in full ([`crate::contract::validate`]), schema and rules.
+pub fn load_opts(fs: &dyn Fs, path: &str, kind: &str, allow_draft: bool) -> Result<Value, String> {
     let bytes = fs.read(path)?;
     let text = core::str::from_utf8(&bytes).map_err(|_| format!("{path}: not UTF-8"))?;
     let doc = if path.ends_with(".toml") { crate::toml::parse(text) } else { parse_json(text) }.map_err(|e| format!("{path}: {e}"))?;
-    let want = format!("soma.{kind}/{CONTRACT_VERSION}");
+    let readable: Vec<&str> = crate::contract::VERSIONS.iter().copied().filter(|v| allow_draft || !crate::contract::DRAFT_VERSIONS.contains(v)).collect();
+    let want: Vec<String> = readable.iter().map(|v| format!("soma.{kind}/{v}")).collect();
     match doc.get("schema").and_then(|s| s.str()) {
-        Some(s) if s == want => Ok(doc),
-        Some(s) => Err(format!("{path}: schema is {s}, this reader wants {want}")),
+        Some(s) if s == format!("soma.{kind}/0.1") => Ok(doc),
+        Some(s) if want.iter().any(|w| w == s) => {
+            crate::contract::validate(&doc, allow_draft).map_err(|e| format!("{path}: {e}"))?;
+            Ok(doc)
+        }
+        Some(s) => Err(format!("{path}: schema is {s}, this reader wants {}", want.join(" or "))),
         None => Err(format!("{path}: no schema field")),
     }
 }
@@ -202,8 +214,14 @@ pub(crate) fn epoch(fs: &dyn Fs, n: u64) -> Result<Value, String> {
 /// `expect`, it was built for `base`, every declared file is there with its
 /// size and hash, nothing else is, and no file is of a kind that can carry code.
 pub fn verify_craft(fs: &dyn Fs, dir: &str, expect: &str, base: &str) -> Result<Value, String> {
+    verify_craft_opts(fs, dir, expect, base, false)
+}
+
+/// [`verify_craft`], also for a craft.toml of a draft contract version when
+/// `allow_draft` is set.
+pub fn verify_craft_opts(fs: &dyn Fs, dir: &str, expect: &str, base: &str, allow_draft: bool) -> Result<Value, String> {
     let path = format!("{dir}/craft.toml");
-    let doc = load(fs, &path, "craft")?;
+    let doc = load_opts(fs, &path, "craft", allow_draft)?;
     let got = content_hash(&doc)?;
     if got != expect {
         return Err(format!("{dir}: craft hash is {got}, the epoch says {expect}"));

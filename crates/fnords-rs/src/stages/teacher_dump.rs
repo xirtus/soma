@@ -21,7 +21,8 @@ impl Stage for TeacherDump {
         let out = ctx.stage_dir(&plan.id)?.join("targets");
         let scratch = ctx.stage_dir(&plan.id)?.join("scratch");
         let log = |m: &str| ctx.log(m);
-        let splits: [(&str, &[data::Row]); 3] = [("valid", &s.valid), ("test", &s.test), ("train", &s.train)];
+        let held = mlx::heldout(ctx, &dir)?;
+        let splits: [(&str, &[data::Row]); 4] = [("valid", &s.valid), ("test", &s.test), ("train", &s.train), ("heldout", &held)];
         let (bs, ml) = (d.batch_size as usize, d.max_seq_length as usize);
         let layerwise = teacher::use_layerwise(&dir);
         let mut meta = if layerwise {
@@ -36,6 +37,10 @@ impl Stage for TeacherDump {
             "batches": meta["batches"],
             "teacher": ctx.model_path(&plan.model).to_string_lossy(),
         });
+        let mut full = full;
+        if !held.is_empty() {
+            full["heldout_fingerprint"] = json!(data::heldout_fingerprint(&held));
+        }
         teacher::write_json(&out.join("index.json"), &full)?;
         meta = full;
         let mut r = json!({"targets": out.to_string_lossy(), "mode": if layerwise { "layerwise" } else { "whole" }});

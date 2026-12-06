@@ -6,6 +6,7 @@ import shlex
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -22,9 +23,10 @@ def _env(target_dir):
     return env
 
 
-def _run(cmd, cwd, env, timeout, sandbox_cmd=None):
+def _run(cmd, cwd, env, timeout, sandbox_cmd=None, rw=None):
     if sandbox_cmd:
-        cmd = shlex.split(sandbox_cmd) + cmd
+        # `{rw}` in the sandbox command is the one directory the code under test may write to.
+        cmd = [a.replace("{rw}", str(rw)) if rw else a for a in shlex.split(sandbox_cmd)] + cmd
     t0 = time.monotonic()
     p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          stdin=subprocess.DEVNULL, text=True, errors="replace", start_new_session=True)
@@ -40,25 +42,41 @@ def _run(cmd, cwd, env, timeout, sandbox_cmd=None):
         return -9, out, time.monotonic() - t0, True
 
 
+def _works(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def sandbox(preset):
-    """Resolve a sandbox preset to {kind, network, cmd}. `network` is what the code under test can reach."""
+    """Resolve a sandbox preset to {kind, network, writes, cmd}.
+
+    `network` is what the code under test can reach. `writes` is where it can write: "workdir"
+    (only the verification directory) or "anywhere". `{rw}` in `cmd` stands for that directory.
+    """
     here = Path(__file__).resolve().parent
     if preset == "auto":
         import platform
         sysname = platform.system()
         if sysname == "Darwin" and shutil.which("sandbox-exec"):
             preset = "macos"
-        elif sysname == "Linux" and shutil.which("unshare") and subprocess.run(
-                ["unshare", "-rn", "true"], capture_output=True).returncode == 0:
+        elif sysname == "Linux" and shutil.which("unshare") and _works(["unshare", "-rn", "true"]):
             preset = "linux"
         else:
             preset = "none"
     if preset == "macos":
-        return {"kind": "sandbox-exec", "network": False, "cmd": f"sandbox-exec -f {shlex.quote(str(here / 'nonet.sb'))}"}
+        return {"kind": "sandbox-exec", "network": False, "writes": "workdir",
+                "cmd": f"sandbox-exec -D RW={{rw}} -f {shlex.quote(str(here / 'confine.sb'))}"}
     if preset == "linux":
-        return {"kind": "unshare-net", "network": False, "cmd": "unshare -rn"}
+        helper = [sys.executable, str(here / "confine_linux.py")]
+        if _works(helper + ["--probe"]):
+            return {"kind": "unshare-net+landlock", "network": False, "writes": "workdir",
+                    "cmd": "unshare -rn " + " ".join(shlex.quote(a) for a in helper) + " {rw} --"}
+        # Kernel without Landlock: the network is still cut, writes are not confined.
+        return {"kind": "unshare-net", "network": False, "writes": "anywhere", "cmd": "unshare -rn"}
     if preset == "none":
-        return {"kind": "none", "network": True, "cmd": None}
+        return {"kind": "none", "network": True, "writes": "anywhere", "cmd": None}
     raise ValueError(f"unknown sandbox preset {preset}")
 
 
@@ -96,11 +114,15 @@ def verify(task, files=None, sandbox_cmd=None, keep=None):
     if v["type"] == "qemu":
         res.update(failure="unsupported_verifier", log="qemu verifier is specified but not implemented yet")
         return res
-    tmp = Path(keep) if keep else Path(tempfile.mkdtemp(prefix="soma-eval-"))
+    # Resolved, because the macOS sandbox matches real paths and /var is a link to /private/var.
+    tmp = (Path(keep) if keep else Path(tempfile.mkdtemp(prefix="soma-eval-"))).resolve()
     try:
         tree = tmp / "crate"
         build_tree(task, tree, files)
         env = _env(tmp / "target")
+        # Compiler, linker and tests get a temp directory inside the only place they may write.
+        (tmp / "tmp").mkdir(exist_ok=True)
+        env["TMPDIR"] = str(tmp / "tmp")
         extra = list(v.get("cargo_args", []))
         if v["type"] == "cargo_check":
             steps = [("compile_error", ["cargo", "check", "--offline", "--all-targets"] + extra)]
@@ -110,7 +132,7 @@ def verify(task, files=None, sandbox_cmd=None, keep=None):
         log = ""
         for failure, cmd in steps:
             left = timeout - res["duration_s"]
-            rc, out, dt, timed_out = _run(cmd, tree, env, max(left, 1), sandbox_cmd)
+            rc, out, dt, timed_out = _run(cmd, tree, env, max(left, 1), sandbox_cmd, rw=tmp)
             res["duration_s"] = round(res["duration_s"] + dt, 3)
             log = out
             if timed_out:

@@ -1,0 +1,23 @@
+Preparing worktree (detached HEAD f84babf)
+HEAD is now at f84babf Merge remote-tracking branch 'origin/main' into claude/project-thread-c7630k
+
+[notice] A new release of pip is available: 26.1 -> 26.3
+[notice] To update, run: /private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2g/venv/bin/python3.13 -m pip install --upgrade pip
+    1500 runs/calib.jsonl
+[gate failed] gate_final: suite build_rate dropped by 0.286 (max 0.05)
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 16.28127098083496, "tokens": 15721, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 0.0, "code_nll": 0.17111, "code_nll_tokens": 32349, "suite/pass_rate": 0.0, "suite/pass_rate/bugfix": 0.0, "suite/pass_rate/implement": 0.0, "suite/pass_rate/re": 0.0, "suite/build_rate": 0.2857142857142857, "suite_id": "soma-coding-smoke", "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd", "eval_report_hash": "blake3:e5136f0c8aba4dc4fdf0645239d4f032ec6866d470d2359ceb4d2d3868ab81aa"}
+[run ] u4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.501 bits per weight.
+[run ] u4_dwq (recover_dwq) on model=u4
+dwq: it=20 loss=0.0872 peak_memory_gb=3.23
+dwq: it=40 loss=0.0790 peak_memory_gb=3.23
+dwq: it=60 loss=0.0654 peak_memory_gb=3.23
+dwq: it=80 loss=0.0656 peak_memory_gb=3.23
+dwq: it=100 loss=0.0591 peak_memory_gb=3.23
+dwq: it=120 loss=0.0633 peak_memory_gb=3.23
+[run ] u4_lora (recover_lora) on model=u4_dwq
+[run ] gate_final (validate_gate) on model=u4_dwq
+[gate] gate_final: FAIL {"ppl": 16.838529586791992, "tokens": 15721, "kl": 0.10897031226812387, "top1_agreement": 0.8461293810826284, "bits_per_weight": 4.8379, "eval_split": "test", "weights_mb": 360.6, "code_nll": 0.17914, "code_nll_tokens": 32349, "suite/pass_rate": 0.0, "suite/pass_rate/bugfix": 0.0, "suite/pass_rate/implement": 0.0, "suite/pass_rate/re": 0.0, "suite/build_rate": 0.0, "suite_id": "soma-coding-smoke", "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd", "eval_report_hash": "blake3:5bd1ba6891d6e9d372d943c3de0c3ad0837b8e6866d78441e78f242d665193f8", "ppl_ratio": 1.0342269719982544, "code_nll_ratio": 1.0469288761615334}
+fnords exit: 2

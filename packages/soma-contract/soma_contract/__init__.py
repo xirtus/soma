@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reference implementation of the Soma shared contract v0.1 (see CONTRACT.md)."""
+"""Reference implementation of the Soma shared contract v0.1 and v0.2 (see CONTRACT.md)."""
 from .core import (
     CONTRACT_VERSION,
+    VERSIONS,
+    DRAFT_VERSIONS,
+    check,
+    version_of,
     ContractError,
     canonical_json,
     content_hash,
@@ -21,5 +25,6 @@ from .core import (
     evaluate_gate,
     build_receipt,
 )
+from .rules import sign_test_p, speed_metric
 
 __all__ = [n for n in dir() if not n.startswith("_")]

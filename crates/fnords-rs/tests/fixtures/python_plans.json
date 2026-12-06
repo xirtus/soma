@@ -1,6 +1,6 @@
 {
- "packages/mlx-recover/recipes/compare-qwen3-0.6b.yaml": {
-  "recipe_digest": "caa10594eeb6212d",
+ "packages/mlx-recover/recipes/calib-code-qwen3-0.6b.yaml": {
+  "recipe_digest": "38568aef1151329d",
   "plans": [
    [
     "teacher_dump",
@@ -8,7 +8,7 @@
     null,
     null,
     null,
-    "2fb850f7a051e39b"
+    "b18f35fb9be8e847"
    ],
    [
     "gate_base",
@@ -16,7 +16,7 @@
     "teacher_dump",
     null,
     null,
-    "4151193b8c239412"
+    "7fcc08042a22013d"
    ],
    [
     "u4",
@@ -24,7 +24,7 @@
     null,
     null,
     null,
-    "27875e603efc1709"
+    "7dced80b82efcc13"
    ],
    [
     "gate_u4",
@@ -32,7 +32,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "48e7ce836379c8e4"
+    "a631c996f21b1df0"
    ],
    [
     "u4_dwq",
@@ -40,7 +40,7 @@
     "teacher_dump",
     null,
     null,
-    "3c5dce7e5ad797e0"
+    "1338fe72358e6234"
    ],
    [
     "gate_u4_dwq",
@@ -48,95 +48,23 @@
     "teacher_dump",
     null,
     "gate_base",
-    "e947cc372c677aee"
+    "7eadf4e3f8e1633f"
    ],
    [
-    "plan_45",
-    "base",
+    "u4_lora",
+    "u4_dwq",
     "teacher_dump",
     null,
     null,
-    "d34c02c24e87da1a"
+    "cf0846a3c2a97cf4"
    ],
    [
-    "p45",
-    "base",
-    null,
-    null,
-    null,
-    "eb81bbdd230b4ae3"
-   ],
-   [
-    "gate_p45",
-    "p45",
+    "gate_u4_lora",
+    "u4_dwq",
     "teacher_dump",
-    null,
+    "u4_lora",
     "gate_base",
-    "7f7d928dbe770153"
-   ],
-   [
-    "p45_dwq",
-    "p45",
-    "teacher_dump",
-    null,
-    null,
-    "065a96e45d91b9f9"
-   ],
-   [
-    "gate_p45_dwq",
-    "p45_dwq",
-    "teacher_dump",
-    null,
-    "gate_base",
-    "021433e124358b6f"
-   ],
-   [
-    "plan_40",
-    "base",
-    "teacher_dump",
-    null,
-    null,
-    "327e74d1bf701c51"
-   ],
-   [
-    "p40",
-    "base",
-    null,
-    null,
-    null,
-    "99758587f0ecf5ef"
-   ],
-   [
-    "p40_dwq",
-    "p40",
-    "teacher_dump",
-    null,
-    null,
-    "b1f0f4be50d774a1"
-   ],
-   [
-    "gate_p40_dwq",
-    "p40_dwq",
-    "teacher_dump",
-    null,
-    "gate_base",
-    "c359e40cbeeba1d5"
-   ],
-   [
-    "p40_lora",
-    "p40_dwq",
-    "teacher_dump",
-    null,
-    null,
-    "a8f092219582fc12"
-   ],
-   [
-    "gate_p40_lora",
-    "p40_dwq",
-    "teacher_dump",
-    "p40_lora",
-    "gate_base",
-    "19c96d0f18e2981d"
+    "d3e0d46c22b3f53e"
    ],
    [
     "u3",
@@ -144,7 +72,7 @@
     null,
     null,
     null,
-    "c7a4be8b25b2a8b0"
+    "2a7dabbf89edbb63"
    ],
    [
     "u3_dwq",
@@ -152,7 +80,7 @@
     "teacher_dump",
     null,
     null,
-    "c385e4d46e4e9103"
+    "674e00d1f8736b02"
    ],
    [
     "gate_u3_dwq",
@@ -160,132 +88,12 @@
     "teacher_dump",
     null,
     "gate_base",
-    "e74f5070fe24e682"
-   ],
-   [
-    "u3g32",
-    "base",
-    null,
-    null,
-    null,
-    "0cdc2ce5a6cc2f03"
-   ],
-   [
-    "u3g32_dwq",
-    "u3g32",
-    "teacher_dump",
-    null,
-    null,
-    "7490e5a73629e426"
-   ],
-   [
-    "gate_u3g32_dwq",
-    "u3g32_dwq",
-    "teacher_dump",
-    null,
-    "gate_base",
-    "70e323427a38200b"
-   ],
-   [
-    "plan_45e",
-    "base",
-    "teacher_dump",
-    null,
-    null,
-    "b7ca63219285c776"
-   ],
-   [
-    "p45e",
-    "base",
-    null,
-    null,
-    null,
-    "f19b803a03b27bbb"
-   ],
-   [
-    "p45e_dwq",
-    "p45e",
-    "teacher_dump",
-    null,
-    null,
-    "21cbb93f9a31b4bf"
-   ],
-   [
-    "gate_p45e_dwq",
-    "p45e_dwq",
-    "teacher_dump",
-    null,
-    "gate_base",
-    "719790a0a3070916"
-   ],
-   [
-    "plan_40e",
-    "base",
-    "teacher_dump",
-    null,
-    null,
-    "e396fe46fcc2129f"
-   ],
-   [
-    "p40e",
-    "base",
-    null,
-    null,
-    null,
-    "834c425ac40eb190"
-   ],
-   [
-    "p40e_dwq",
-    "p40e",
-    "teacher_dump",
-    null,
-    null,
-    "1c089b472897438c"
-   ],
-   [
-    "gate_p40e_dwq",
-    "p40e_dwq",
-    "teacher_dump",
-    null,
-    "gate_base",
-    "330420a810bbd098"
-   ],
-   [
-    "p40e_lora",
-    "p40e_dwq",
-    "teacher_dump",
-    null,
-    null,
-    "77f411872a9f0d11"
-   ],
-   [
-    "gate_p40e_lora",
-    "p40e_dwq",
-    "teacher_dump",
-    "p40e_lora",
-    "gate_base",
-    "1fe73667fc03ff26"
-   ],
-   [
-    "u4_lora",
-    "u4_dwq",
-    "teacher_dump",
-    null,
-    null,
-    "cca76ed9ab902c76"
-   ],
-   [
-    "gate_u4_lora",
-    "u4_dwq",
-    "teacher_dump",
-    "u4_lora",
-    "gate_base",
-    "634f2107bd5bcf9c"
+    "bf182fcd9fb0af8a"
    ]
   ]
  },
- "packages/mlx-recover/recipes/compare-qwen3-1.7b.yaml": {
-  "recipe_digest": "44ed7d0219640b06",
+ "packages/mlx-recover/recipes/calib-mix-qwen3-0.6b.yaml": {
+  "recipe_digest": "921462e78f6ad835",
   "plans": [
    [
     "teacher_dump",
@@ -293,7 +101,7 @@
     null,
     null,
     null,
-    "f4caba5cfe884391"
+    "b3ef55dab5d23c19"
    ],
    [
     "gate_base",
@@ -301,7 +109,7 @@
     "teacher_dump",
     null,
     null,
-    "b0a06138e3288532"
+    "2b713c66576dcc45"
    ],
    [
     "u4",
@@ -309,7 +117,7 @@
     null,
     null,
     null,
-    "3a007d48d33b47e3"
+    "c105312ec06a8952"
    ],
    [
     "gate_u4",
@@ -317,7 +125,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "c49439ff280f8112"
+    "c3d3517ce7cc0847"
    ],
    [
     "u4_dwq",
@@ -325,7 +133,7 @@
     "teacher_dump",
     null,
     null,
-    "b373d036585673e0"
+    "c011b7586641536f"
    ],
    [
     "gate_u4_dwq",
@@ -333,7 +141,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "2c0f66bb35b6d0fb"
+    "634be2375cac8ad9"
    ],
    [
     "u4_lora",
@@ -341,7 +149,7 @@
     "teacher_dump",
     null,
     null,
-    "41d0ca892a81598b"
+    "71165ed0f2bf0457"
    ],
    [
     "gate_u4_lora",
@@ -349,7 +157,177 @@
     "teacher_dump",
     "u4_lora",
     "gate_base",
-    "876231f5cc8b4b5a"
+    "07453c58f1a9a0af"
+   ],
+   [
+    "u3",
+    "base",
+    null,
+    null,
+    null,
+    "c079709fc71395e0"
+   ],
+   [
+    "u3_dwq",
+    "u3",
+    "teacher_dump",
+    null,
+    null,
+    "8d2c9c91322dcf86"
+   ],
+   [
+    "gate_u3_dwq",
+    "u3_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "d382a9c09cd0fa3e"
+   ]
+  ]
+ },
+ "packages/mlx-recover/recipes/calib-repos-qwen3-0.6b.yaml": {
+  "recipe_digest": "c918fa91486f7232",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "27a8c7e3d992d853"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "76ddac81a4bd2b78"
+   ],
+   [
+    "u4",
+    "base",
+    null,
+    null,
+    null,
+    "1c57b1514686c446"
+   ],
+   [
+    "gate_u4",
+    "u4",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "9f8f664559d1f030"
+   ],
+   [
+    "u4_dwq",
+    "u4",
+    "teacher_dump",
+    null,
+    null,
+    "60cdca1bbb607b10"
+   ],
+   [
+    "gate_u4_dwq",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "a2ce1c55634b1779"
+   ],
+   [
+    "u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "bd69691e9e141ae6"
+   ],
+   [
+    "gate_u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    "u4_lora",
+    "gate_base",
+    "7502c9cd00ea4399"
+   ],
+   [
+    "u3",
+    "base",
+    null,
+    null,
+    null,
+    "a6751c80b030fa2e"
+   ],
+   [
+    "u3_dwq",
+    "u3",
+    "teacher_dump",
+    null,
+    null,
+    "47eae7430e416b57"
+   ],
+   [
+    "gate_u3_dwq",
+    "u3_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "7e375badfc11c057"
+   ]
+  ]
+ },
+ "packages/mlx-recover/recipes/compare-qwen3-0.6b.yaml": {
+  "recipe_digest": "61003f5e60abd994",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "b5b5914944642c1e"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "d0db4067789754bc"
+   ],
+   [
+    "u4",
+    "base",
+    null,
+    null,
+    null,
+    "c4eb5ff94350f640"
+   ],
+   [
+    "gate_u4",
+    "u4",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "5794e54bc7fafa4a"
+   ],
+   [
+    "u4_dwq",
+    "u4",
+    "teacher_dump",
+    null,
+    null,
+    "462a23624e0283b0"
+   ],
+   [
+    "gate_u4_dwq",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "296dcc9478977ea8"
    ],
    [
     "plan_45",
@@ -357,7 +335,7 @@
     "teacher_dump",
     null,
     null,
-    "df094f2587647899"
+    "7f230e29186aba4d"
    ],
    [
     "p45",
@@ -365,7 +343,15 @@
     null,
     null,
     null,
-    "e73ea6d80053d469"
+    "dd2a57680a3f9a6e"
+   ],
+   [
+    "gate_p45",
+    "p45",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "258b193adff83d14"
    ],
    [
     "p45_dwq",
@@ -373,7 +359,7 @@
     "teacher_dump",
     null,
     null,
-    "5823ea0fe665608c"
+    "7045ea52feb505b8"
    ],
    [
     "gate_p45_dwq",
@@ -381,7 +367,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "0adf713713ca56e6"
+    "e0a82e1565e9fb77"
    ],
    [
     "plan_40",
@@ -389,7 +375,7 @@
     "teacher_dump",
     null,
     null,
-    "e11e5c50d21042c7"
+    "4efc26ef7c847e55"
    ],
    [
     "p40",
@@ -397,7 +383,7 @@
     null,
     null,
     null,
-    "eefb4fa032561371"
+    "aa8218cd563e97e3"
    ],
    [
     "p40_dwq",
@@ -405,7 +391,7 @@
     "teacher_dump",
     null,
     null,
-    "ae9c64cd2cfdfd7c"
+    "24ebfc5a642b20f4"
    ],
    [
     "gate_p40_dwq",
@@ -413,7 +399,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "681b64d0da772750"
+    "bf7df6827a82b70e"
    ],
    [
     "p40_lora",
@@ -421,7 +407,7 @@
     "teacher_dump",
     null,
     null,
-    "42e1309db2525bd7"
+    "fe9b47cc25855522"
    ],
    [
     "gate_p40_lora",
@@ -429,7 +415,31 @@
     "teacher_dump",
     "p40_lora",
     "gate_base",
-    "d7e7617796ff9875"
+    "4bb28da4240512f4"
+   ],
+   [
+    "u3",
+    "base",
+    null,
+    null,
+    null,
+    "0799da1441a9dfe1"
+   ],
+   [
+    "u3_dwq",
+    "u3",
+    "teacher_dump",
+    null,
+    null,
+    "3b850f57a250ec7a"
+   ],
+   [
+    "gate_u3_dwq",
+    "u3_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "cda74b7cf23b19c7"
    ],
    [
     "u3g32",
@@ -437,7 +447,7 @@
     null,
     null,
     null,
-    "523a3af7a149d024"
+    "3855324eb8779d03"
    ],
    [
     "u3g32_dwq",
@@ -445,7 +455,7 @@
     "teacher_dump",
     null,
     null,
-    "1de30db1c60b01c2"
+    "449520276bc0d6fc"
    ],
    [
     "gate_u3g32_dwq",
@@ -453,12 +463,334 @@
     "teacher_dump",
     null,
     "gate_base",
-    "88798b74bdbb0164"
+    "e6512aac9a3cffb2"
+   ],
+   [
+    "plan_45e",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "ea2ad2fe9fd838f4"
+   ],
+   [
+    "p45e",
+    "base",
+    null,
+    null,
+    null,
+    "25bd46c86114a568"
+   ],
+   [
+    "p45e_dwq",
+    "p45e",
+    "teacher_dump",
+    null,
+    null,
+    "a2720a1134bfcd1d"
+   ],
+   [
+    "gate_p45e_dwq",
+    "p45e_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "e15b38d541997321"
+   ],
+   [
+    "plan_40e",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "48473d16ac3412f7"
+   ],
+   [
+    "p40e",
+    "base",
+    null,
+    null,
+    null,
+    "79a71ddd9b06c89c"
+   ],
+   [
+    "p40e_dwq",
+    "p40e",
+    "teacher_dump",
+    null,
+    null,
+    "52e4cafe4af82fc6"
+   ],
+   [
+    "gate_p40e_dwq",
+    "p40e_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "cddc21a849b94f11"
+   ],
+   [
+    "p40e_lora",
+    "p40e_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "f74d3f99ae92210a"
+   ],
+   [
+    "gate_p40e_lora",
+    "p40e_dwq",
+    "teacher_dump",
+    "p40e_lora",
+    "gate_base",
+    "b9b00ae030d7d4a3"
+   ],
+   [
+    "u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "e01a13990fcb9dd4"
+   ],
+   [
+    "gate_u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    "u4_lora",
+    "gate_base",
+    "28fe9ad21e97d1cb"
+   ]
+  ]
+ },
+ "packages/mlx-recover/recipes/compare-qwen3-1.7b.yaml": {
+  "recipe_digest": "f4183287160f5a17",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "28dfa48c95d56e65"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "98b65400adc6e98f"
+   ],
+   [
+    "u4",
+    "base",
+    null,
+    null,
+    null,
+    "2598562831ae459e"
+   ],
+   [
+    "gate_u4",
+    "u4",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "488ffba43b1d6a4e"
+   ],
+   [
+    "u4_dwq",
+    "u4",
+    "teacher_dump",
+    null,
+    null,
+    "1cb00f9b650f443e"
+   ],
+   [
+    "gate_u4_dwq",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "decd82d195ef045b"
+   ],
+   [
+    "u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "05f2b7fe43bccf10"
+   ],
+   [
+    "gate_u4_lora",
+    "u4_dwq",
+    "teacher_dump",
+    "u4_lora",
+    "gate_base",
+    "095ce1d79543fdec"
+   ],
+   [
+    "plan_45",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "1ffafff40143f351"
+   ],
+   [
+    "p45",
+    "base",
+    null,
+    null,
+    null,
+    "0da5595ba2471260"
+   ],
+   [
+    "p45_dwq",
+    "p45",
+    "teacher_dump",
+    null,
+    null,
+    "007a6f2605803e97"
+   ],
+   [
+    "gate_p45_dwq",
+    "p45_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "2508acfd59c82af0"
+   ],
+   [
+    "plan_40",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "bcec8abbc45617f8"
+   ],
+   [
+    "p40",
+    "base",
+    null,
+    null,
+    null,
+    "9e6daae8f7ad4053"
+   ],
+   [
+    "p40_dwq",
+    "p40",
+    "teacher_dump",
+    null,
+    null,
+    "804362be597ec81e"
+   ],
+   [
+    "gate_p40_dwq",
+    "p40_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "52dddc1abd762bfc"
+   ],
+   [
+    "p40_lora",
+    "p40_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "fdc443e74fd4c1cd"
+   ],
+   [
+    "gate_p40_lora",
+    "p40_dwq",
+    "teacher_dump",
+    "p40_lora",
+    "gate_base",
+    "419828133e86b357"
+   ],
+   [
+    "u3g32",
+    "base",
+    null,
+    null,
+    null,
+    "2f22f6bf523b9b80"
+   ],
+   [
+    "u3g32_dwq",
+    "u3g32",
+    "teacher_dump",
+    null,
+    null,
+    "3f75447663aaeb60"
+   ],
+   [
+    "gate_u3g32_dwq",
+    "u3g32_dwq",
+    "teacher_dump",
+    null,
+    "gate_base",
+    "f53d0a5389c9591d"
+   ]
+  ]
+ },
+ "packages/mlx-recover/recipes/eval-gate-llama3.2-3b-requant.yaml": {
+  "recipe_digest": "1e9624d8012d09a0",
+  "plans": [
+   [
+    "teacher_dump",
+    "base",
+    null,
+    null,
+    null,
+    "6c79e4a653b6a611"
+   ],
+   [
+    "gate_base",
+    "base",
+    "teacher_dump",
+    null,
+    null,
+    "6497613a8789c2fc"
+   ],
+   [
+    "quantize_mixed",
+    "base",
+    null,
+    null,
+    null,
+    "c0a69c4ddcda21a6"
+   ],
+   [
+    "recover_dwq",
+    "quantize_mixed",
+    "teacher_dump",
+    null,
+    null,
+    "0e0da825c69147f1"
+   ],
+   [
+    "recover_lora",
+    "recover_dwq",
+    "teacher_dump",
+    null,
+    null,
+    "27be84fef4eb8cbc"
+   ],
+   [
+    "gate_final",
+    "recover_dwq",
+    "teacher_dump",
+    "recover_lora",
+    "gate_base",
+    "cf1c5321c4d0c52f"
    ]
   ]
  },
  "packages/mlx-recover/recipes/eval-gate-qwen3-0.6b-u4.yaml": {
-  "recipe_digest": "f0571d17905260d6",
+  "recipe_digest": "d83ca2ad56a35fe2",
   "plans": [
    [
     "teacher_dump",
@@ -466,7 +798,7 @@
     null,
     null,
     null,
-    "2fb850f7a051e39b"
+    "b5b5914944642c1e"
    ],
    [
     "gate_base",
@@ -474,7 +806,7 @@
     "teacher_dump",
     null,
     null,
-    "81bd9b4b6aefa8a0"
+    "803bbcfacfbc08f3"
    ],
    [
     "u4",
@@ -482,7 +814,7 @@
     null,
     null,
     null,
-    "27875e603efc1709"
+    "c4eb5ff94350f640"
    ],
    [
     "u4_dwq",
@@ -490,7 +822,7 @@
     "teacher_dump",
     null,
     null,
-    "3c5dce7e5ad797e0"
+    "462a23624e0283b0"
    ],
    [
     "u4_lora",
@@ -498,7 +830,7 @@
     "teacher_dump",
     null,
     null,
-    "cca76ed9ab902c76"
+    "e01a13990fcb9dd4"
    ],
    [
     "gate_final",
@@ -506,7 +838,7 @@
     "teacher_dump",
     "u4_lora",
     "gate_base",
-    "ec222329168baf51"
+    "d6e278d71af1ad59"
    ],
    [
     "package",
@@ -514,12 +846,12 @@
     null,
     "u4_lora",
     null,
-    "adc16c0484816e77"
+    "bd39a0a00ef0c988"
    ]
   ]
  },
  "packages/mlx-recover/recipes/eval-gate-qwen3-0.6b.yaml": {
-  "recipe_digest": "17d45de8d847b7cb",
+  "recipe_digest": "842816cc8275fa43",
   "plans": [
    [
     "teacher_dump",
@@ -527,7 +859,7 @@
     null,
     null,
     null,
-    "61541fedd5b77782"
+    "ef9dda6297482918"
    ],
    [
     "gate_base",
@@ -535,7 +867,7 @@
     "teacher_dump",
     null,
     null,
-    "c199bb0f42a4c42b"
+    "aabf87d477cf0c08"
    ],
    [
     "quantize_mixed",
@@ -543,7 +875,7 @@
     null,
     null,
     null,
-    "2b1220ba14b79c1f"
+    "488a36495b0db003"
    ],
    [
     "recover_dwq",
@@ -551,7 +883,7 @@
     "teacher_dump",
     null,
     null,
-    "34e62b5021c09171"
+    "0374e3ab5cf4bd47"
    ],
    [
     "recover_lora",
@@ -559,7 +891,7 @@
     "teacher_dump",
     null,
     null,
-    "831e8252416981c9"
+    "f752bae4052afaeb"
    ],
    [
     "gate_final",
@@ -567,7 +899,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "4db0ff5d66076fea"
+    "ff5971aab6b737d7"
    ],
    [
     "package",
@@ -575,12 +907,12 @@
     null,
     "recover_lora",
     null,
-    "a6caf6282a55dbf8"
+    "82157e52b80936d9"
    ]
   ]
  },
  "packages/mlx-recover/recipes/granite-1b-a400m-reap.yaml": {
-  "recipe_digest": "359081555cea8298",
+  "recipe_digest": "95aa5bb625c271e7",
   "plans": [
    [
     "teacher_dump",
@@ -588,7 +920,7 @@
     null,
     null,
     null,
-    "4271140447068671"
+    "56c8b172a9c8ccaa"
    ],
    [
     "gate_base",
@@ -596,7 +928,7 @@
     "teacher_dump",
     null,
     null,
-    "cfdd69e403e2165a"
+    "f1bc9bcf9d792173"
    ],
    [
     "reap_prune",
@@ -604,7 +936,7 @@
     null,
     null,
     null,
-    "d7ee3c2f507bf854"
+    "5382c367160b67ef"
    ],
    [
     "gate_pruned",
@@ -612,7 +944,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "b810eb82c8250265"
+    "ece6ca042087c3ad"
    ],
    [
     "quantize_mixed",
@@ -620,7 +952,7 @@
     null,
     null,
     null,
-    "d68db51c48c51604"
+    "c334e059a01d48ff"
    ],
    [
     "gate_pruned_quant",
@@ -628,7 +960,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "4921d8fe4cc2d48f"
+    "8b01bf8ec1b85e08"
    ],
    [
     "recover_dwq",
@@ -636,7 +968,7 @@
     "teacher_dump",
     null,
     null,
-    "d21823bcd2cbfa8d"
+    "4ccc479deaef79e8"
    ],
    [
     "recover_lora",
@@ -644,7 +976,7 @@
     "teacher_dump",
     null,
     null,
-    "8f73192ac952215a"
+    "3318d9b5e86f5511"
    ],
    [
     "gate_final",
@@ -652,7 +984,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "f00a320aee98ab2d"
+    "4d0a4db11dd6a805"
    ],
    [
     "package",
@@ -660,12 +992,12 @@
     null,
     "recover_lora",
     null,
-    "b2a2040b46b9357f"
+    "100057081e0b2a2c"
    ]
   ]
  },
  "packages/mlx-recover/recipes/later/qwen3-30b-a3b-reap.yaml": {
-  "recipe_digest": "8e1891438e0c74ad",
+  "recipe_digest": "47b73bd0ee81c616",
   "plans": [
    [
     "teacher_dump",
@@ -673,7 +1005,7 @@
     null,
     null,
     null,
-    "2baa000524627ebd"
+    "b501af116c7659bf"
    ],
    [
     "gate_base",
@@ -681,7 +1013,7 @@
     "teacher_dump",
     null,
     null,
-    "57fd467ccde39e6c"
+    "3da4bfbf47956ac4"
    ],
    [
     "reap_prune",
@@ -689,7 +1021,7 @@
     null,
     null,
     null,
-    "4f9f66ebc5b9f0f5"
+    "274e891e222a1607"
    ],
    [
     "gate_pruned",
@@ -697,7 +1029,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "3a081a8d02e4bc89"
+    "2f5291c8890bb638"
    ],
    [
     "quantize_mixed",
@@ -705,7 +1037,7 @@
     null,
     null,
     null,
-    "2931cbd5faeac677"
+    "93ff248aa88d832e"
    ],
    [
     "gate_pruned_quant",
@@ -713,7 +1045,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "75f68554833a987e"
+    "3742e6d9b6486d13"
    ],
    [
     "recover_dwq",
@@ -721,7 +1053,7 @@
     "teacher_dump",
     null,
     null,
-    "6145b3062c235206"
+    "e6a6051cd5b214cc"
    ],
    [
     "recover_lora",
@@ -729,7 +1061,7 @@
     "teacher_dump",
     null,
     null,
-    "663579d7a7b58d3e"
+    "319bdae2b153f2f9"
    ],
    [
     "gate_final",
@@ -737,7 +1069,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "0af18d78c4beb24b"
+    "5b77d94d8627e75e"
    ],
    [
     "package",
@@ -745,12 +1077,12 @@
     null,
     "recover_lora",
     null,
-    "e05b57d275cbe9bd"
+    "1efc3a47fff51fcf"
    ]
   ]
  },
  "packages/mlx-recover/recipes/later/qwen3-30b-a3b.yaml": {
-  "recipe_digest": "098fffb1786bd706",
+  "recipe_digest": "1f1a51d1c9187425",
   "plans": [
    [
     "teacher_dump",
@@ -758,7 +1090,7 @@
     null,
     null,
     null,
-    "2baa000524627ebd"
+    "b501af116c7659bf"
    ],
    [
     "gate_base",
@@ -766,7 +1098,7 @@
     "teacher_dump",
     null,
     null,
-    "57fd467ccde39e6c"
+    "3da4bfbf47956ac4"
    ],
    [
     "quantize_mixed",
@@ -774,7 +1106,7 @@
     null,
     null,
     null,
-    "967f90690e6c7839"
+    "48f8bdc9bdb60939"
    ],
    [
     "gate_quant",
@@ -782,7 +1114,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "e49b2bd49fec4af1"
+    "b7cbeff951142e33"
    ],
    [
     "recover_dwq",
@@ -790,7 +1122,7 @@
     "teacher_dump",
     null,
     null,
-    "4671c3d572f2d4ad"
+    "2068a5ca59a4b2ea"
    ],
    [
     "gate_dwq",
@@ -798,7 +1130,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "b74f6316ff227b66"
+    "9373ffd6f8e15419"
    ],
    [
     "recover_lora",
@@ -806,7 +1138,7 @@
     "teacher_dump",
     null,
     null,
-    "7e53ecf4d358a547"
+    "647f05f18416f7c0"
    ],
    [
     "gate_final",
@@ -814,7 +1146,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "48a3506fbc2d7f35"
+    "1bb26150053b9455"
    ],
    [
     "package",
@@ -822,12 +1154,12 @@
     null,
     "recover_lora",
     null,
-    "7d3e71d5e6e66120"
+    "aaf0eed10bfc453d"
    ]
   ]
  },
  "packages/mlx-recover/recipes/local-llama3.2-3b-requant.yaml": {
-  "recipe_digest": "4325e683c5ca1fc4",
+  "recipe_digest": "200fbdcfe35ab0da",
   "plans": [
    [
     "teacher_dump",
@@ -835,7 +1167,7 @@
     null,
     null,
     null,
-    "ab9e9da67a942fe9"
+    "6c79e4a653b6a611"
    ],
    [
     "gate_base",
@@ -843,7 +1175,7 @@
     "teacher_dump",
     null,
     null,
-    "9925e46817919135"
+    "5ab63aafd67bfc5b"
    ],
    [
     "quantize_mixed",
@@ -851,7 +1183,7 @@
     null,
     null,
     null,
-    "68c46e6314df43a6"
+    "c0a69c4ddcda21a6"
    ],
    [
     "gate_quant",
@@ -859,7 +1191,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "814ee68d0e763ec4"
+    "63fc94502d7719b7"
    ],
    [
     "recover_dwq",
@@ -867,7 +1199,7 @@
     "teacher_dump",
     null,
     null,
-    "800c8aad671b9a71"
+    "0e0da825c69147f1"
    ],
    [
     "gate_dwq",
@@ -875,7 +1207,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "98bd513de3edf7ec"
+    "272cc920c0a3d820"
    ],
    [
     "recover_lora",
@@ -883,7 +1215,7 @@
     "teacher_dump",
     null,
     null,
-    "4212389511e17e26"
+    "27be84fef4eb8cbc"
    ],
    [
     "gate_final",
@@ -891,12 +1223,12 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "a20ad62da8c35a37"
+    "aa370c39d15bbff6"
    ]
   ]
  },
  "packages/mlx-recover/recipes/local-qwen2.5-0.5b.yaml": {
-  "recipe_digest": "05012a5a79c44f66",
+  "recipe_digest": "0e98375da489e45f",
   "plans": [
    [
     "teacher_dump",
@@ -904,7 +1236,7 @@
     null,
     null,
     null,
-    "c7c680dabd866016"
+    "46233fcae973f54f"
    ],
    [
     "gate_base",
@@ -912,7 +1244,7 @@
     "teacher_dump",
     null,
     null,
-    "6afee9ab15756594"
+    "76a7c02a419634ed"
    ],
    [
     "quantize_mixed",
@@ -920,7 +1252,7 @@
     null,
     null,
     null,
-    "dadb7a62e606fe75"
+    "2890271bea6bb0c6"
    ],
    [
     "gate_quant",
@@ -928,7 +1260,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "d07a302e347bb953"
+    "adaa15aafcd32874"
    ],
    [
     "recover_dwq",
@@ -936,7 +1268,7 @@
     "teacher_dump",
     null,
     null,
-    "e5c613688ded5a32"
+    "3604d03f5b57fa4b"
    ],
    [
     "gate_dwq",
@@ -944,7 +1276,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "ba58c8a45b34b989"
+    "c542f972a9109d34"
    ],
    [
     "recover_lora",
@@ -952,7 +1284,7 @@
     "teacher_dump",
     null,
     null,
-    "8abd77e9f26d8752"
+    "7a7be91a3596a88f"
    ],
    [
     "gate_final",
@@ -960,7 +1292,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "c1f9624355b8ce34"
+    "9fdaac657fac37c2"
    ],
    [
     "package",
@@ -968,12 +1300,12 @@
     null,
     "recover_lora",
     null,
-    "ea0fbafd9cadf8d9"
+    "06037a8936188b1e"
    ]
   ]
  },
  "packages/mlx-recover/recipes/qwen3-1.7b.yaml": {
-  "recipe_digest": "3941a752cc7edae7",
+  "recipe_digest": "7fb2fb180b3f017f",
   "plans": [
    [
     "teacher_dump",
@@ -981,7 +1313,7 @@
     null,
     null,
     null,
-    "3c77d520440139c1"
+    "a51e4c00c93eaea5"
    ],
    [
     "gate_base",
@@ -989,7 +1321,7 @@
     "teacher_dump",
     null,
     null,
-    "12874cf707f516ce"
+    "bd35d96f4cfff2d7"
    ],
    [
     "quantize_mixed",
@@ -997,7 +1329,7 @@
     null,
     null,
     null,
-    "ebec0c7f31b75a32"
+    "08aee92dac9649f3"
    ],
    [
     "gate_quant",
@@ -1005,7 +1337,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "e1c7f5ea4df8a027"
+    "e1b62c3ee2e6eb45"
    ],
    [
     "recover_dwq",
@@ -1013,7 +1345,7 @@
     "teacher_dump",
     null,
     null,
-    "28526f268a1174f2"
+    "c8971cc51d9ec8d4"
    ],
    [
     "gate_dwq",
@@ -1021,7 +1353,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "6f0eb39c92f32a49"
+    "983fbd9c375569b5"
    ],
    [
     "recover_lora",
@@ -1029,7 +1361,7 @@
     "teacher_dump",
     null,
     null,
-    "01199bf1c563f4de"
+    "347eb4ef5a005f06"
    ],
    [
     "gate_final",
@@ -1037,7 +1369,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "fdb4607fabd62a62"
+    "8d02e10d31a8f251"
    ],
    [
     "package",
@@ -1045,12 +1377,12 @@
     null,
     "recover_lora",
     null,
-    "408cf63bad576fb5"
+    "23df948bfe6ff9c6"
    ]
   ]
  },
  "packages/mlx-recover/recipes/qwen3-4b.yaml": {
-  "recipe_digest": "0425836f7bb6f216",
+  "recipe_digest": "7b75b3237e64d256",
   "plans": [
    [
     "teacher_dump",
@@ -1058,7 +1390,7 @@
     null,
     null,
     null,
-    "5b32e21e1b8c3cc1"
+    "3c2f01a9d3a28a36"
    ],
    [
     "gate_base",
@@ -1066,7 +1398,7 @@
     "teacher_dump",
     null,
     null,
-    "71579ae45d934ddd"
+    "1802b48a3159dc91"
    ],
    [
     "quantize_mixed",
@@ -1074,7 +1406,7 @@
     null,
     null,
     null,
-    "29031f844ce81a84"
+    "bdb2329440440512"
    ],
    [
     "gate_quant",
@@ -1082,7 +1414,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "7af8bf0f26499dd1"
+    "b44560ccb90920c9"
    ],
    [
     "recover_dwq",
@@ -1090,7 +1422,7 @@
     "teacher_dump",
     null,
     null,
-    "2e8e772d6ab0cb7b"
+    "93ff8de12067f726"
    ],
    [
     "recover_lora",
@@ -1098,7 +1430,7 @@
     "teacher_dump",
     null,
     null,
-    "5b875eb84a93b36f"
+    "b7071b7a5e145776"
    ],
    [
     "gate_final",
@@ -1106,7 +1438,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "0ee061a4a45b85c5"
+    "35545caf9e5f9505"
    ],
    [
     "package",
@@ -1114,12 +1446,12 @@
     null,
     "recover_lora",
     null,
-    "1f433e6ee3fdc9f2"
+    "88c09adf953dd73e"
    ]
   ]
  },
  "packages/mlx-recover/recipes/smoke-qwen3-0.6b.yaml": {
-  "recipe_digest": "f20fe22bf7a7edb4",
+  "recipe_digest": "dee786c569cd8ddc",
   "plans": [
    [
     "teacher_dump",
@@ -1127,7 +1459,7 @@
     null,
     null,
     null,
-    "61541fedd5b77782"
+    "ef9dda6297482918"
    ],
    [
     "gate_base",
@@ -1135,7 +1467,7 @@
     "teacher_dump",
     null,
     null,
-    "7c8e387719769165"
+    "ddde236ea28ac772"
    ],
    [
     "quantize_mixed",
@@ -1143,7 +1475,7 @@
     null,
     null,
     null,
-    "2b1220ba14b79c1f"
+    "488a36495b0db003"
    ],
    [
     "gate_quant",
@@ -1151,7 +1483,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "f0ab466826b1bfd3"
+    "2a5a8b00f504d246"
    ],
    [
     "recover_dwq",
@@ -1159,7 +1491,7 @@
     "teacher_dump",
     null,
     null,
-    "34e62b5021c09171"
+    "0374e3ab5cf4bd47"
    ],
    [
     "gate_dwq",
@@ -1167,7 +1499,7 @@
     "teacher_dump",
     null,
     "gate_base",
-    "a2262caebb1de612"
+    "24850e31d6ba45a9"
    ],
    [
     "recover_lora",
@@ -1175,7 +1507,7 @@
     "teacher_dump",
     null,
     null,
-    "831e8252416981c9"
+    "f752bae4052afaeb"
    ],
    [
     "gate_final",
@@ -1183,7 +1515,7 @@
     "teacher_dump",
     "recover_lora",
     "gate_base",
-    "01e22682edb13fb9"
+    "a1bb222b287cd238"
    ],
    [
     "package",
@@ -1191,7 +1523,7 @@
     null,
     "recover_lora",
     null,
-    "8bb3c6505e6bc35e"
+    "6556658d4ef76d67"
    ]
   ]
  }

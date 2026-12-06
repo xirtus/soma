@@ -30,6 +30,11 @@ pub fn check(cfg: &ValidateGate, metrics: &mut Metrics, baseline: Option<&Metric
     if let (Some(b), Some(p)) = (baseline.and_then(|b| num(b, "ppl")), num(metrics, "ppl")) {
         metrics.insert("ppl_ratio".into(), json!(p / b));
     }
+    for (k, r) in [("heldout_ppl", "heldout_ppl_ratio"), ("code_nll", "code_nll_ratio")] {
+        if let (Some(b), Some(v)) = (baseline.and_then(|b| num(b, k)), num(metrics, k)) {
+            metrics.insert(r.into(), json!(v / b));
+        }
+    }
     let need = |name: &str, fails: &mut Vec<String>| {
         let v = num(metrics, name);
         if v.is_none() {
@@ -84,8 +89,17 @@ fn suite_metrics(m: &Metrics) -> Vec<(String, f64)> {
     m.iter().filter_map(|(k, v)| Some((k.strip_prefix("suite/")?.to_string(), v.as_f64()?))).collect()
 }
 
+/// False when every suite metric is 0 for the candidate and the baseline: the suite cannot tell
+/// them apart, so a pass on it means nothing (and no receipt is written from it).
+pub fn has_signal(metrics: &Metrics, baseline: Option<&Metrics>) -> bool {
+    suite_metrics(metrics).iter().chain(baseline.map(suite_metrics).unwrap_or_default().iter()).any(|(_, v)| *v > 0.0)
+}
+
 /// The contract's gate rule on `suite/...` metrics (higher is better).
 pub fn check_suite(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Metrics>) -> Vec<String> {
+    if !suite.run {
+        return check_code_nll(suite, metrics, baseline);
+    }
     let cand = suite_metrics(metrics);
     let get = |v: &[(String, f64)], k: &str| v.iter().find(|(n, _)| n == k).map(|x| x.1);
     let pm = &suite.primary_metric;
@@ -117,6 +131,13 @@ pub fn check_suite(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Met
     } else if suite.min_score.is_none() {
         fails.push("suite needs `min_score`, or a `baseline` gate that also ran the suite".into());
     }
+    fails.extend(check_code_nll(suite, metrics, baseline));
+    fails
+}
+
+/// `max_code_nll_ratio` (`check` adds the `code_nll_ratio` metric itself).
+pub fn check_code_nll(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Metrics>) -> Vec<String> {
+    let mut fails = Vec::new();
     if let Some(max) = suite.max_code_nll_ratio {
         let nll = |m: &Metrics| m.get("code_nll").and_then(Value::as_f64);
         match (nll(metrics), baseline.and_then(nll)) {
@@ -365,6 +386,9 @@ impl Stage for Gate {
             metrics.extend(run_eval_cmd(cmd, &model_s, adapter_s.as_deref())?);
         }
         if let Some(suite) = &cfg.suite {
+            if suite.code_nll {
+                bail!("suite: code_nll is measured by the Python runner only for now (`fnords run`)");
+            }
             let out = ctx.stage_dir(&plan.id)?.join("eval_report.json");
             metrics.extend(run_suite(suite, &model_s, adapter_s.as_deref(), &out, ctx.recipe.seed)?);
         }
@@ -377,9 +401,14 @@ impl Stage for Gate {
                 }
             }
             fails.extend(check_suite(suite, &metrics, baseline.as_ref()));
+            let signal = has_signal(&metrics, baseline.as_ref());
+            metrics.insert("suite_signal".into(), json!(signal));
+            if !signal && suite.run {
+                ctx.log(&format!("[warn] {}: every suite metric is 0 here and in the baseline; this gate says nothing about the suite", plan.id));
+            }
         }
         let mut result = json!({"metrics": metrics, "passed": fails.is_empty(), "failures": fails, "adapter": adapter_s});
-        if cfg.suite.is_some() {
+        if cfg.suite.as_ref().is_some_and(|s| s.run) {
             result["eval_report"] = json!(ctx.stage_dir(&plan.id)?.join("eval_report.json").to_string_lossy());
         }
         ctx.log(&format!("[gate] {}: {} {}", plan.id, if fails.is_empty() { "PASS" } else { "FAIL" }, serde_json::to_string(&metrics)?));
@@ -398,6 +427,22 @@ mod tests {
     fn suite(y: &str) -> Result<()> {
         let yaml = format!("name: t\nbase: b\ndata: {{path: c.jsonl}}\nstages:\n  - {{stage: validate_gate, suite: {y}}}\n");
         crate::Recipe::from_yaml(&yaml).map(|_| ())
+    }
+
+    #[test]
+    fn code_nll_only_gate() {
+        assert!(suite("{evals: smoke, run: false}").is_err());
+        suite("{evals: smoke, run: false, code_nll: true}").unwrap();
+        let yaml = "name: t\nbase: b\ndata: {path: c.jsonl}\nstages:\n  - {stage: validate_gate, suite: {evals: smoke, run: false, code_nll: true, max_code_nll_ratio: 1.1}}\n";
+        let r = crate::Recipe::from_yaml(yaml).unwrap();
+        let crate::StageConfig::ValidateGate(g) = &r.stages[0] else { panic!() };
+        let s = g.suite.as_ref().unwrap();
+        let m = |v: f64| -> Metrics { [("code_nll".to_string(), json!(v))].into_iter().collect() };
+        assert!(check_suite(s, &m(0.21), Some(&m(0.2))).is_empty());
+        assert_eq!(check_suite(s, &m(0.3), Some(&m(0.2))), vec!["code_nll_ratio 1.5000 > max 1.1".to_string()]);
+        let mut cand = m(0.3);
+        check(g, &mut cand, Some(&m(0.2)));
+        assert!((cand["code_nll_ratio"].as_f64().unwrap() - 1.5).abs() < 1e-12);
     }
 
     #[test]
@@ -424,6 +469,10 @@ mod tests {
         );
         let a = Server::Argv(vec!["srv".into(), "{model}".into(), "{port}".into()]);
         assert_eq!(server_argv(&a, "m", None, 9, None).unwrap(), ["srv", "m", "9"]);
+        let zero: Metrics = serde_json::from_value(json!({"suite/pass_rate": 0.0, "ppl": 10.0})).unwrap();
+        let some: Metrics = serde_json::from_value(json!({"suite/pass_rate": 0.0, "suite/build_rate": 0.4})).unwrap();
+        assert!(!has_signal(&zero, Some(&zero)) && !has_signal(&zero, None));
+        assert!(has_signal(&zero, Some(&some)) && has_signal(&some, None));
         let m = server_argv(&Server::default(), "m", Some("ad"), 9, Some(false)).unwrap();
         assert_eq!(m[m.len() - 2..], ["--adapter-path", "ad"]);
         assert!(m.windows(2).any(|w| w == ["--chat-template-args", r#"{"enable_thinking": false}"#]));

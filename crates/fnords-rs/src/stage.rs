@@ -75,6 +75,12 @@ impl Context {
         }
     }
 
+    /// `model_path`, with a Hugging Face repo id (`"base"` may be one) resolved to its cached
+    /// snapshot folder. Use this to read weights; keep `model_path` for what results record.
+    pub fn local_model_path(&self, r: &str) -> Result<PathBuf> {
+        resolve_model_path(&self.model_path(r).to_string_lossy())
+    }
+
     /// `<workdir>/stages/<id>`, created.
     pub fn stage_dir(&self, r: &str) -> Result<PathBuf> {
         let d = self.workdir.join("stages").join(r);
@@ -144,4 +150,24 @@ impl Registry {
     pub fn kinds(&self) -> Vec<&str> {
         self.map.keys().map(|s| s.as_str()).collect()
     }
+}
+
+/// A folder as is, else a Hugging Face repo id resolved through the local hub cache
+/// (`HF_HUB_CACHE`, else `$HF_HOME/hub`, else `~/.cache/huggingface/hub`); never downloads.
+pub fn resolve_model_path(p: &str) -> Result<PathBuf> {
+    use anyhow::Context as _;
+    let path = PathBuf::from(p);
+    if path.exists() {
+        return Ok(path);
+    }
+    let hub = std::env::var("HF_HUB_CACHE").map(PathBuf::from).unwrap_or_else(|_| {
+        let home = std::env::var("HF_HOME").map(PathBuf::from).unwrap_or_else(|_| {
+            PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache/huggingface")
+        });
+        home.join("hub")
+    });
+    let repo = hub.join(format!("models--{}", p.replace('/', "--")));
+    let rev = std::fs::read_to_string(repo.join("refs/main"))
+        .with_context(|| format!("{p} is neither a folder nor in the Hugging Face cache ({})", repo.display()))?;
+    Ok(repo.join("snapshots").join(rev.trim()))
 }

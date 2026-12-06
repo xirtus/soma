@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.2/craft.schema.json",
+  "title": "<name>.craft/craft.toml (soma.craft/0.2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "version",
+    "kind",
+    "base",
+    "files",
+    "license"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "lora"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "adapter"
+        ]
+      },
+      "else": {
+        "required": [
+          "runtime"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "organ"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "organ",
+          "runtime"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.craft/0.2"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "kind": {
+      "enum": [
+        "lora",
+        "organ",
+        "egm_solver",
+        "ssm_memory",
+        "other"
+      ],
+      "description": "Loaders must support 'lora'. 'organ' is an energy model that runs beside the LLM and settles its answers (Zebra --organ); others are optional."
+    },
+    "description": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX identifier"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "model_id",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "description": "The exact frozen base model. A craft is never mounted on a base with a different hash.",
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "description": "Human-readable id, e.g. a Hugging Face repo id"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Tree hash of the weight directory exactly as loaded (after quantization)"
+        },
+        "quantization": {
+          "type": "string",
+          "description": "e.g. 'mlx-4bit', 'mlx-mixed-2-4', 'none'"
+        },
+        "revision": {
+          "type": "string",
+          "description": "Upstream revision/commit, informational"
+        },
+        "family": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Tree hash of the upstream full-precision release this base was derived from (A1). Bases of one family can share crafts, each use backed by its own receipt."
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "description": "Required when kind = 'lora'. The delta is y = W x + s * B (A x) with s = alpha / rank, or alpha / sqrt(rank) when scaling = 'rslora'. Plain LoRA only: DoRA and other variants are new kinds. Rule lora-targets: every target_modules entry ends in one of the seven projections q_proj k_proj v_proj o_proj gate_proj up_proj down_proj (no lm_head, no embeddings), so any runtime can serve it with prompt logprobs on.",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "rank",
+        "alpha",
+        "target_modules"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "mlx-lora",
+            "peft-lora"
+          ]
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "alpha": {
+          "type": "number",
+          "description": "Scale numerator: s = alpha / rank (mlx-lm's 'scale' times rank)"
+        },
+        "target_modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "layers": {
+          "type": "string",
+          "description": "e.g. 'all' or '16-31'"
+        },
+        "fused": {
+          "const": false,
+          "description": "Crafts are always unfused deltas"
+        },
+        "scaling": {
+          "enum": [
+            "standard",
+            "rslora"
+          ],
+          "default": "standard"
+        },
+        "expert_layout": {
+          "enum": [
+            "per-expert",
+            "fused"
+          ],
+          "description": "MoE expert LoRA only: one 2D A/B pair per expert, or one 3D tensor per projection with the expert index first"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "description": "Required for non-lora kinds: the runtime that interprets the weights. Crafts never ship executable code.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every file in the craft directory except craft.toml and receipts/",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "size",
+          "hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "role": {
+            "enum": [
+              "weights",
+              "router_trigger",
+              "config",
+              "doc",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "router": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trigger_vec": {
+          "type": "string",
+          "description": "Path of an embedding file listed in files"
+        },
+        "embedding_model": {
+          "type": "string"
+        },
+        "exclusive_group": {
+          "type": "string",
+          "description": "Hard routing: at most one craft per group is mounted at a time"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "type": "string"
+        },
+        "parents": {
+          "type": "array",
+          "description": "Crafts this one was continued or merged from",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "version",
+              "hash"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^blake3:[0-9a-f]{64}$",
+                "description": "BLAKE3-256 digest, lowercase hex"
+              }
+            }
+          }
+        },
+        "method": {
+          "type": "string",
+          "description": "e.g. 'lora-sft', 'lora-dpo', 'lora-es', 'recover-dwq', 'merge'; 'rebase' or 'retrain' for a craft moved to a new base (A3). Rules: rebase-source (rebase needs rebased_from, on a different base), merge-parents (merge needs two or more parents)."
+        },
+        "recipe_hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Hash of the training recipe, so a verifier can rerun it"
+        },
+        "data": {
+          "type": "string",
+          "description": "Description of the training data. The data itself stays local."
+        },
+        "data_hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "BLAKE3-256 digest, lowercase hex"
+        },
+        "tool": {
+          "type": "string",
+          "description": "e.g. 'mlx-recover 0.1.0'"
+        },
+        "rebased_from": {
+          "type": "object",
+          "required": [
+            "craft",
+            "base"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "craft": {
+              "type": "string",
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "description": "The craft on the old base"
+            },
+            "base": {
+              "type": "string",
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "description": "The old base hash"
+            }
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash (CONTRACT.md, Hashing and signing)",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    },
+    "organ": {
+      "type": "object",
+      "description": "Required when kind = 'organ'. Rules organ-weights (weights is a .gguf listed in files with role weights) and organ-kind (only organ crafts have this table).",
+      "required": [
+        "name",
+        "format",
+        "architecture",
+        "weights",
+        "verifier"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "Organ id the runtime knows, e.g. 'struct_layout' (zebra serve --organ NAME=PATH)"
+        },
+        "format": {
+          "const": "gguf"
+        },
+        "architecture": {
+          "enum": [
+            "egm"
+          ],
+          "description": "general.architecture inside the GGUF file"
+        },
+        "weights": {
+          "type": "string",
+          "description": "Path of the organ file, listed in files"
+        },
+        "verifier": {
+          "type": "string",
+          "description": "The hard verifier the runtime checks settled answers with, e.g. 'repr_c_layout'. An organ never ships its own verifier."
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "settle": {
+          "type": "object",
+          "description": "Runtime settings for settling (restarts, steps); readers ignore keys they do not know"
+        }
+      }
+    },
+    "compatible": {
+      "type": "array",
+      "description": "A1: other members of base.family the author claims this craft works on. A claim, not a receipt: mounting on one needs a passing receipt measured on that hash. Rule compatible-distinct: no entry repeats base.hash or another entry.",
+      "items": {
+        "type": "object",
+        "required": [
+          "hash"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "quantization": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "compatible": [
+      "base"
+    ]
+  }
+}

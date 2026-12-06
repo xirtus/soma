@@ -12,8 +12,15 @@ from typing import Any, Iterable
 import blake3
 import jsonschema
 
-CONTRACT_VERSION = "0.1"
-KINDS = ("manifest", "epoch", "craft", "receipt", "eval_report")
+CONTRACT_VERSION = "0.2"  # the newest version this reader speaks; it reads every version in VERSIONS
+# Every version this reader speaks, with its document kinds. A draft version is read only when the caller
+# asks for it (allow_draft=True): its field names may still change. 0.2 was frozen on 2026-12-06.
+VERSIONS = {
+    "0.1": ("manifest", "epoch", "craft", "receipt", "eval_report"),
+    "0.2": ("manifest", "epoch", "craft", "receipt", "eval_report", "base"),
+}
+DRAFT_VERSIONS: frozenset[str] = frozenset()
+KINDS = VERSIONS[CONTRACT_VERSION]
 _SIG_DOMAIN = b"soma-sig-v0.1:"
 
 
@@ -128,43 +135,64 @@ def tree_hash(root: str | Path) -> str:
 
 # ---------------------------------------------------------------- load / validate
 
-def _schema(kind: str) -> dict:
-    return json.loads(resources.files("soma_contract").joinpath(f"schemas/{kind}.schema.json").read_text())
+def _schema(kind: str, version: str = CONTRACT_VERSION) -> dict:
+    sub = "" if version == "0.1" else f"v{version}/"
+    return json.loads(resources.files("soma_contract").joinpath(f"schemas/{sub}{kind}.schema.json").read_text())
 
 
-def kind_of(doc: dict) -> str:
-    s = doc.get("schema", "")
+def version_of(doc: dict, allow_draft: bool = False) -> tuple[str, str]:
+    """(kind, version) of a document, if this reader speaks that version."""
+    s = doc.get("schema", "") if isinstance(doc, dict) else ""
     if not isinstance(s, str) or not s.startswith("soma.") or "/" not in s:
         raise ContractError(f"missing or malformed schema field: {s!r}")
     kind, ver = s[5:].split("/", 1)
-    if kind not in KINDS:
+    if ver not in VERSIONS:
+        raise ContractError(f"unsupported contract version {ver} (this reader speaks {', '.join(VERSIONS)})")
+    if ver in DRAFT_VERSIONS and not allow_draft:
+        raise ContractError(f"unsupported contract version {ver}: it is a draft, read only with allow_draft")
+    if kind not in VERSIONS[ver]:
         raise ContractError(f"unknown document kind: {kind}")
-    if ver != CONTRACT_VERSION:
-        raise ContractError(f"unsupported contract version {ver} (this reader speaks {CONTRACT_VERSION})")
-    return kind
+    return kind, ver
 
 
-def validate(doc: dict, kind: str | None = None) -> str:
-    """Validate against the v0.1 schema. Returns the document kind."""
-    actual = kind_of(doc)
+def kind_of(doc: dict, allow_draft: bool = False) -> str:
+    return version_of(doc, allow_draft)[0]
+
+
+def check(doc: dict, allow_draft: bool = False) -> tuple[str, list[tuple[str, str, str]]]:
+    """Every way a document breaks the contract, as (rule, path, message); rule is 'schema' for a schema
+    error, else a rule id from CONTRACT.md (v0.2). Rules run only once the schema passes. Raises
+    ContractError if the version or kind is not one this reader speaks."""
+    kind, ver = version_of(doc, allow_draft)
+    v = jsonschema.Draft202012Validator(_schema(kind, ver))
+    errs = sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))
+    issues = [("schema", "/".join(map(str, e.absolute_path)), e.message) for e in errs]
+    if not issues and ver != "0.1":
+        from .rules import rule_errors
+
+        issues = rule_errors(doc, kind)
+    return kind, issues
+
+
+def validate(doc: dict, kind: str | None = None, allow_draft: bool = False) -> str:
+    """Validate against the schema of the document's version, and the rules of v0.2. Returns the kind."""
+    actual, issues = check(doc, allow_draft)
     if kind and kind != actual:
         raise ContractError(f"expected a {kind} document, got {actual}")
-    v = jsonschema.Draft202012Validator(_schema(actual))
-    errs = sorted(v.iter_errors(doc), key=lambda e: list(e.absolute_path))
-    if errs:
-        msg = "; ".join(f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}" for e in errs[:8])
+    if issues:
+        msg = "; ".join(f"{p or '<root>'}: {m}" if r == "schema" else f"[{r}] {p}: {m}" for r, p, m in issues[:8])
         raise ContractError(f"invalid {actual}: {msg}")
     return actual
 
 
-def load(path: str | Path, kind: str | None = None) -> dict:
+def load(path: str | Path, kind: str | None = None, allow_draft: bool = False) -> dict:
     """Read a .toml or .json contract document and validate it."""
     p = Path(path)
     try:
         doc = tomllib.loads(p.read_text("utf-8")) if p.suffix == ".toml" else json.loads(p.read_text("utf-8"))
     except (tomllib.TOMLDecodeError, json.JSONDecodeError) as e:
         raise ContractError(f"{p}: {e}") from e
-    validate(doc, kind)
+    validate(doc, kind, allow_draft)
     return doc
 
 
@@ -178,17 +206,18 @@ def build_craft_files(craft_dir: str | Path) -> list[dict]:
     return list_files(craft_dir, exclude=CRAFT_EXCLUDE)
 
 
-def craft_hash(craft_dir: str | Path) -> str:
-    return content_hash(load(Path(craft_dir) / "craft.toml", "craft"))
+def craft_hash(craft_dir: str | Path, allow_draft: bool = False) -> str:
+    return content_hash(load(Path(craft_dir) / "craft.toml", "craft", allow_draft))
 
 
 _UNSAFE_SUFFIXES = (".pkl", ".pickle", ".pt", ".pth", ".bin", ".ckpt", ".py", ".pyc", ".so", ".dylib", ".sh", ".joblib")
 
 
-def verify_craft_dir(craft_dir: str | Path, expect_hash: str | None = None, base_hash: str | None = None) -> dict:
+def verify_craft_dir(craft_dir: str | Path, expect_hash: str | None = None, base_hash: str | None = None,
+                     allow_draft: bool = False) -> dict:
     """Check a craft directory is exactly what its craft.toml says. Returns the parsed craft.toml."""
     d = Path(craft_dir)
-    doc = load(d / "craft.toml", "craft")
+    doc = load(d / "craft.toml", "craft", allow_draft)
     if expect_hash and content_hash(doc) != expect_hash:
         raise ContractError(f"{d.name}: craft hash {content_hash(doc)} != expected {expect_hash}")
     if base_hash and doc["base"]["hash"] != base_hash:
@@ -300,9 +329,9 @@ def build_receipt(*, subject: dict, base: dict, baseline_report: dict, candidate
     return receipt
 
 
-def check_receipt_matches(receipt: dict, *, subject_hash: str, base_hash: str) -> None:
+def check_receipt_matches(receipt: dict, *, subject_hash: str, base_hash: str, allow_draft: bool = False) -> None:
     """A receipt only counts for the exact subject and base it names, and its gate must be self-consistent."""
-    validate(receipt, "receipt")
+    validate(receipt, "receipt", allow_draft)
     if receipt["subject"]["hash"] != subject_hash:
         raise ContractError("receipt is for a different subject")
     if receipt["base"]["hash"] != base_hash:

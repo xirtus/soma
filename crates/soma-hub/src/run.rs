@@ -200,7 +200,7 @@ fn self_receipts(craft_dir: &Path, hash: &str) -> Vec<Value> {
                 continue;
             }
             if let Ok(r) = read_json(&p) {
-                if str_at(&r, &["schema"]) == "soma.receipt/0.1" && str_at(&r, &["subject", "hash"]) == hash {
+                if matches!(str_at(&r, &["schema"]), "soma.receipt/0.1" | "soma.receipt/0.2") && str_at(&r, &["subject", "hash"]) == hash {
                     out.push(r);
                 }
             }
@@ -290,20 +290,28 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
         let measured = cm.iter().find(|(k, _)| *k == suite.primary_metric).map(|(_, v)| *v).unwrap_or(0.0);
         let n = cand.get("suite").and_then(|x| x.get("tasks")).and_then(|t| t.num()).unwrap_or_else(|| cand.get("tasks").and_then(|t| t.arr()).map(|a| a.len() as f64).unwrap_or(1.0));
         let tol = tolerance(measured, n, hub.cfg.reproduce_k);
+        // Compared claims go into the signed attestation (contract v0.2, E); claims the
+        // hub could not compare are listed under ext.hub.not_compared.
         let mut repro = Vec::new();
+        let mut not_compared = Vec::new();
         for c in claims.iter().filter(|c| str_at(c, &["suite", "id"]) == suite.id) {
             let ch = content_hash(c).unwrap_or_default();
             if str_at(c, &["suite", "hash"]) != str_at(&cand, &["suite", "hash"]) {
-                repro.push(obj(vec![("claim", s(ch)), ("compared", Value::Bool(false)), ("note", s("claim was measured on another version of the suite"))]));
+                not_compared.push(obj(vec![("claim", s(ch)), ("note", s("claim was measured on another version of the suite"))]));
                 continue;
             }
-            let claimed = c.get("results").and_then(|r| r.get("candidate")).and_then(|m| m.get(&suite.primary_metric)).and_then(|v| v.num());
-            let ok = claimed.is_some_and(|x| (x - measured).abs() <= tol + 1e-12);
+            let Some(claimed) = c.get("results").and_then(|r| r.get("candidate")).and_then(|m| m.get(&suite.primary_metric)).and_then(|v| v.num()) else {
+                passed = false;
+                reasons.push(format!("author claim {ch} has no {}", suite.primary_metric));
+                not_compared.push(obj(vec![("claim", s(ch)), ("note", s(format!("claim has no {}", suite.primary_metric)))]));
+                continue;
+            };
+            let ok = (claimed - measured).abs() <= tol + 1e-12;
             if !ok {
                 passed = false;
-                reasons.push(format!("author claimed {}={:?}, hub measured {measured:.4} (tolerance {tol:.4})", suite.primary_metric, claimed));
+                reasons.push(format!("author claimed {}={claimed}, hub measured {measured:.4} (tolerance {tol:.4})", suite.primary_metric));
             }
-            repro.push(obj(vec![("claim", s(ch)), ("compared", Value::Bool(true)), ("claimed", claimed.map(Value::Float).unwrap_or(Value::Null)), ("measured", Value::Float(measured)), ("tolerance", Value::Float(tol)), ("agrees", Value::Bool(ok))]));
+            repro.push(obj(vec![("claim", s(ch)), ("metric", s(suite.primary_metric.clone())), ("claimed", Value::Float(claimed)), ("measured", Value::Float(measured)), ("n", Value::Int(n.max(1.0) as i64)), ("tolerance", Value::Float(tol)), ("agrees", Value::Bool(ok))]));
         }
         let mut suite_doc = obj(vec![("id", s(str_at(&cand, &["suite", "id"]))), ("version", s(str_at(&cand, &["suite", "version"]))), ("hash", s(str_at(&cand, &["suite", "hash"]))), ("visibility", s(visibility.clone()))]);
         if let Some(t) = cand.get("suite").and_then(|x| x.get("tasks")).cloned() {
@@ -322,17 +330,29 @@ pub fn verify(hub: &Hub, hash: &str) -> Result<Outcome, String> {
             Role::Regression => "regression",
         };
         let mut receipt = obj(vec![
-            ("schema", s("soma.receipt/0.1")),
+            ("schema", s("soma.receipt/0.2")),
             ("subject", obj(vec![("kind", s("craft")), ("name", s(str_at(&st, &["name"]))), ("version", s(str_at(&st, &["version"]))), ("hash", s(hash))])),
             ("base", base_doc),
             ("suite", suite_doc),
-            ("attestation", obj(vec![("level", s("hub")), ("verifier_id", s(hub.cfg.id.clone())), ("sandbox", obj(vec![("kind", s(sb.kind.clone())), ("network", Value::Bool(sb.network))]))])),
+            (
+                "attestation",
+                obj(vec![
+                    ("level", s("hub")),
+                    ("verifier_id", s(hub.cfg.id.clone())),
+                    ("sandbox", obj(vec![("kind", s(sb.kind.clone())), ("network", Value::Bool(sb.network))])),
+                    ("hub", obj(vec![("id", s(hub.cfg.id.clone())), ("role", s(role)), ("k", Value::Float(hub.cfg.reproduce_k)), ("reproduced", Value::Arr(repro))])),
+                ]),
+            ),
             ("results", obj(vec![("primary_metric", s(suite.primary_metric.clone())), ("baseline", num_map(&bm)), ("candidate", num_map(&cm)), ("baseline_report", s(content_hash(&b)?)), ("candidate_report", s(content_hash(&cand)?))])),
             ("gate", obj(vec![("passed", Value::Bool(passed)), ("policy", obj(vec![("min_delta", Value::Float(suite.min_delta)), ("max_regression", Value::Float(suite.max_regression))])), ("reasons", Value::Arr(reasons.iter().map(|r| s(r.clone())).collect()))])),
             ("issued_at", s(now())),
-            ("ext", obj(vec![("hub", obj(vec![("role", s(role)), ("reproduced", Value::Arr(repro))]))])),
         ]);
+        if !not_compared.is_empty() {
+            set(&mut receipt, "ext", obj(vec![("hub", obj(vec![("not_compared", Value::Arr(not_compared))]))]));
+        }
         crate::sign::sign(&mut receipt, &hub.key)?;
+        // Never publish a receipt the contract would reject.
+        soma_core::contract::validate(&receipt, false).map_err(|e| format!("suite {}: hub receipt: {e}", suite.id))?;
         let name = format!("hub-{}.json", suite.id);
         write_json(&craft_dir.join("receipts").join(&name), &receipt)?;
         receipt_names.push(s(name));
