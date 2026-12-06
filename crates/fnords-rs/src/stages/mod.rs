@@ -22,11 +22,13 @@ pub fn registry() -> Registry {
     #[cfg(not(feature = "mlx"))]
     r.insert("validate_gate", gate::Gate::default());
     r.insert("package", package::PackageStage);
+    #[cfg(not(feature = "mlx"))]
     r.insert("reap_prune", reap::Reap::default());
     r.insert("quantize_mixed", quantize_mixed::QuantizeMixedStage);
     #[cfg(feature = "mlx")]
     {
         r.insert("teacher_dump", teacher_dump::TeacherDump);
+        r.insert("reap_prune", reap::Reap { probe: Some(Box::new(crate::mlx::moe::MlxExpertProbe)) });
         r.insert("recover_dwq", recover_dwq::RecoverDwq);
         r.insert("plan_bits", plan_bits::PlanBitsStage(crate::mlx::grads::MlxGrads));
         r.insert("recover_lora", recover_lora::RecoverLora);
