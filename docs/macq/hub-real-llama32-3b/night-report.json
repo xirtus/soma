@@ -1,0 +1,98 @@
+{
+  "schema": "soma.sleep_report/0.1",
+  "night": "20261206T162548Z",
+  "started_at": "2026-12-06T16:25:48Z",
+  "epoch_before": 0,
+  "outcome": "promoted",
+  "dir": "~/Projects/soma/fnords-runs/hub-real/demo.soma/sleep/nights/20261206T162548Z",
+  "mined": {
+    "wins": 0,
+    "failures": {
+      "frame": 10,
+      "struct-layout": 10
+    },
+    "skipped_held_out": 0,
+    "since": null
+  },
+  "practice": {
+    "by_category": {
+      "frame": {
+        "tasks": 24,
+        "self": 0,
+        "reference": 24,
+        "dropped": 0
+      },
+      "struct-layout": {
+        "tasks": 24,
+        "self": 0,
+        "reference": 24,
+        "dropped": 0
+      }
+    },
+    "failures_without_generator": {}
+  },
+  "dataset": {
+    "dir": "~/Projects/soma/fnords-runs/hub-real/demo.soma/sleep/nights/20261206T162548Z/data",
+    "new_rows": 48,
+    "replay_rows": 0,
+    "train_rows": 44,
+    "valid_rows": 4,
+    "sources": {
+      "reference": 48
+    }
+  },
+  "train": {
+    "iters": 132,
+    "seconds": 159.7,
+    "resumed_from": null
+  },
+  "gate": {
+    "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "visibility": "public",
+      "hash": "blake3:3ba3131d953152b81c11391d67394fc227c0b4fa3aa23d9461fa26cc27189948",
+      "tasks": 24
+    },
+    "metric": "pass_rate",
+    "baseline": {
+      "pass_rate": 0.0,
+      "pass_rate/implement": 0.0,
+      "pass_rate/re": 0.0
+    },
+    "candidate": {
+      "pass_rate": 0.208333,
+      "pass_rate/implement": 0.416667,
+      "pass_rate/re": 0.0
+    },
+    "by_category": {
+      "baseline": {
+        "frame": {
+          "passed": 0,
+          "total": 12
+        },
+        "struct-layout": {
+          "passed": 0,
+          "total": 12
+        }
+      },
+      "candidate": {
+        "frame": {
+          "passed": 5,
+          "total": 12
+        },
+        "struct-layout": {
+          "passed": 0,
+          "total": 12
+        }
+      }
+    }
+  },
+  "receipt": {
+    "hash": "blake3:8139f7844387b7006d3737bfc2702963e1a336b24745d1909f35c4dcd9c6124c",
+    "passed": true
+  },
+  "finished_at": "2026-12-06T16:41:49Z",
+  "epoch_after": 1,
+  "why": "pass_rate 0.000 -> 0.208, now at epoch 1"
+}

@@ -1,0 +1,3 @@
+rotation oneshot-20261206T1641Z, retired at the end of this run
+secret 494ecd9cdf88506b5ff1d5df93abab3f0594de8904d47af760d5e5a8142c09fa
+rebuild: HUB_SECRET=<secret> evals/soma-eval gen <struct-layout|frame> --secret-env HUB_SECRET --rotation oneshot-20261206T1641Z --count 12 --out DIR; evals/soma-eval list --suite-dir DIR
