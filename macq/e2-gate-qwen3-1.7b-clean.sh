@@ -22,6 +22,18 @@ set -euo pipefail
 ROOT="$PWD"
 RUNS="$HOME/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages"
 [ -f "$RUNS/../state.json" ] || { echo "no fnords-compare-qwen3-1.7b output at $RUNS; run that job first"; ls "$RUNS" 2>&1; exit 1; }
+# Guard against the first (contaminated) run's outputs: the clean rebuild must have rewritten
+# state.json after it was queued (2026-12-06 12:20 UTC) and finished every stage.
+python3 - "$RUNS/../state.json" <<'PY'
+import json, os, sys
+p = sys.argv[1]
+if os.path.getmtime(p) < 1796559600:
+    sys.exit(f"{p} predates the clean rebuild (fnords-compare-qwen3-1.7b-clean); refusing stale stages")
+bad = [k for k, v in json.load(open(p))["stages"].items() if v.get("status") != "done"]
+if bad:
+    sys.exit(f"compare run not finished, stages not done: {bad}")
+print("clean compare run found:", p)
+PY
 WORK="${TMPDIR:-/tmp}/macq-e2c"; rm -rf "$WORK"; mkdir -p "$WORK"
 cleanup() { git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true; rm -rf "$WORK"; }
 trap cleanup EXIT
