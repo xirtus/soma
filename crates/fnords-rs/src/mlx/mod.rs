@@ -8,6 +8,7 @@ pub mod grads;
 pub mod lora;
 pub mod measure;
 pub mod model;
+pub mod moe;
 pub mod rng;
 pub mod teacher;
 

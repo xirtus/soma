@@ -8,6 +8,7 @@ Rust ports of the Fnords `teacher_dump`, `recover_dwq` and `recover_lora` stages
 | `rng.rs` | numpy's legacy MT19937 `permutation`, bit-exact, so splits and batch order match Python |
 | `data.rs` | `load_calibration`, `iterate_batches`, dump `fingerprint` (HF `tokenizers` for `{"text"}` rows) |
 | `model.rs` | dense decoder (qwen3, qwen2, llama; default, linear and llama3 rope scaling) over the mlx-lm weight layout, affine-quantized or float, per-layer bits from `config["quantization"]`; tensors overridable per call |
+| `moe.rs` | MoE blocks for `model.rs` (Qwen3-MoE, Granite-MoE; `gather_mm` / `gather_qmm` like mlx-lm's `SwitchGLU`) and the REAP saliency probe (`backend::ExpertProbe`) for `reap_prune` |
 | `teacher.rs` | top-k teacher dump + reader, same files and `index.json` as Python / `mlx_lm.dwq --target-dir` |
 | `grads.rs` | `plan_bits` gradient pass (`DistillGrads`): distill-loss gradients at the low-bit weights, summed over `num_batches` |
 | `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init, Adam and dropout, optional CE term, shared start (`FNORDS_LORA_INIT`), unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
@@ -55,6 +56,7 @@ Notes
   unquantized layers), because mlx-lm loads models unfrozen. Kept for parity.
 - The student's top-k log-softmax is computed in float32 (mlx-lm's Metal kernel does too;
   its CPU fallback uses bfloat16), so CPU step losses differ from Python by a few percent.
+- MoE: parity is `scripts/reap_parity.sh` (logits within 1e-6 of mlx-lm on tiny float models). MLX's CPU `gather_mm` only takes float32, so float16/bf16 float MoE weights run on Metal only (Python has the same limit); quantized experts are fine. No LoRA on expert (`switch_mlp`) layers.
 - LoRA: no LoRA on embeddings yet (errors out clearly; exclude the embedding with `match`). A fresh
   init draws from a different random stream than Python's, hence `FNORDS_LORA_INIT`. Dropout masks
   differ from Python's for the same reason.
