@@ -139,3 +139,18 @@ def test_cli_roundtrip_and_base_check(tmp_path):
         (c / "craft.toml").write_text(f'[base]\nhash = "blake3:{h}"\n')
     with pytest.raises(SystemExit, match="different bases"):
         cm.main([str(tmp_path / "a.craft"), str(tmp_path / "b.craft"), "--method", "ta", "--out", str(tmp_path / "x")])
+
+
+def test_truncate_fallback_matches_svd(monkeypatch):
+    D = np.random.default_rng(5).normal(size=(30, 12))
+    P, Q = cm.truncate(D, 4)
+    real = np.linalg.svd
+
+    def boom(*a, **k):
+        raise np.linalg.LinAlgError("no")
+    monkeypatch.setattr(np.linalg, "svd", boom)
+    for M in (D, D.T):
+        P2, Q2 = cm.truncate(M, 4)
+        P1, Q1 = (P, Q) if M is D else (Q.T, P.T)
+        np.testing.assert_allclose(P2 @ Q2, P1 @ Q1, atol=1e-8)
+    monkeypatch.setattr(np.linalg, "svd", real)

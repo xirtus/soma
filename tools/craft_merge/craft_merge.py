@@ -123,7 +123,21 @@ def truncate(D, rank):
     """Best rank-`rank` factors (P, Q) of a dense matrix."""
     if rank <= 0:
         return np.zeros((D.shape[0], 0)), np.zeros((0, D.shape[1]))
-    u, s, vt = np.linalg.svd(D, full_matrices=False)
+    try:
+        u, s, vt = np.linalg.svd(D, full_matrices=False)
+    except np.linalg.LinAlgError:
+        # LAPACK's divide-and-conquer SVD can fail to converge on some matrices; the top
+        # directions from the smaller Gram matrix are enough for a truncation.
+        if D.shape[0] >= D.shape[1]:
+            ev, V = np.linalg.eigh(D.T @ D)
+            o = np.argsort(-ev)
+            s = np.sqrt(np.clip(ev[o], 0, None)); vt = V[:, o].T
+            u = (D @ vt.T) / np.where(s > 0, s, 1)
+        else:
+            ev, U = np.linalg.eigh(D @ D.T)
+            o = np.argsort(-ev)
+            s = np.sqrt(np.clip(ev[o], 0, None)); u = U[:, o]
+            vt = (u.T @ D) / np.where(s > 0, s, 1)[:, None]
     r = min(rank, int((s > (s[0] * 1e-9 if s.size else 0)).sum()))
     return u[:, :r] * s[:r], vt[:r]
 
@@ -255,11 +269,16 @@ def merge(loras, method, *, weights=None, rank=16, density=0.2, seed=0, alpha=No
     if method in ("ta", "ties", "dare"):
         info.update(rank=rank, density=density if method != "ta" else None)
         for m in modules:
-            ds = [L[m][0] @ L[m][1] if m in L else None for L in loras]
+            ds = [L[m][0] @ L[m][1] if m in L and method != "ta" else (0 if m in L else None) for L in loras]
             ws = [w for d, w in zip(ds, weights) if d is not None]
             ds = [d for d in ds if d is not None]
             if method == "ta":
-                D = sum(w * d for d, w in zip(ds, ws))
+                # Exact SVD of the summed update from the stacked factors (no dense SVD needed).
+                have = [(L[m], w) for L, w in zip(loras, weights) if m in L]
+                U, s, Vt = thin_svd(np.concatenate([w * pq[0] for pq, w in have], 1),
+                                    np.concatenate([pq[1] for pq, _ in have], 0))
+                out[m] = (U[:, :rank] * s[:rank], Vt[:rank])
+                continue
             elif method == "ties":
                 D = ties_dense(ds, ws, density)
             else:

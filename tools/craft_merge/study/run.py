@@ -16,17 +16,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SLICES = ["struct-aligned", "struct-packed", "frame-ck8", "frame-ck16"]
 
-MERGES = [  # (name, method, rank, extra args)
-    ("concat-r64", "concat", 64, []),
-    ("linear", "linear", 16, []),
-    ("ta-r16", "ta", 16, []),
-    ("ta-r32", "ta", 32, []),
-    ("ties-r16", "ties", 16, ["--density", "0.2"]),
-    ("dare-r16", "dare", 16, ["--density", "0.3"]),
+W4 = ["--weights", "0.25,0.25,0.25,0.25"]
+W2 = ["--weights", "0.5,0.5,0.5,0.5"]
+MERGES = [  # (name, method, rank, extra args); weights default to 1 per source
+    ("concat-r64", "concat", 64, []),                 # exact sum of the four updates
+    ("mean-r64", "concat", 64, W4),                   # exact mean
+    ("ta05-r64", "concat", 64, W2),                   # task arithmetic, lambda 0.5, exact
+    ("linear", "linear", 16, W4),                     # PEFT 'linear' averaging of factors
+    ("ta05-r16", "ta", 16, W2),
+    ("ties-r16", "ties", 16, ["--density", "0.2"]),   # TIES disjoint mean, lambda 1
+    ("dare-r16", "dare", 16, ["--density", "0.3", *W4]),
     ("nu-ta-r16", "nu-ta", 16, []),
     ("nu-ta-r32", "nu-ta", 32, []),
+    ("nu-ta05-r16", "nu-ta", 16, W2),
     ("nu-ties-r16", "nu-ties", 16, ["--density", "0.2"]),
-    ("nu-dare-r16", "nu-dare", 16, ["--density", "0.3"]),
+    ("ta-mean-r16", "ta", 16, W4),                    # uniform rank 16, mean weights
+    ("nu-mean-r16", "nu-ta", 16, W4),                 # same budget and weights, Net Utility allocation
+    ("nu-dare-r16", "nu-dare", 16, ["--density", "0.3", *W4]),
+    ("ta033-r64", "concat", 64, ["--weights", "0.33,0.33,0.33,0.33"]),  # weight picked on the val split
 ]
 
 
