@@ -78,6 +78,8 @@ stages:
   - {stage: validate_gate, id: gate_dwq_q4, baseline: gate_base, on_fail: warn}
   - {stage: reap_prune, id: reap24, input: q4, prune_ratio: 0.25, num_batches: $NB}
   - {stage: validate_gate, id: gate_reap24, baseline: gate_base, on_fail: warn}
+  - {stage: reap_prune, id: reap28, input: q4, prune_ratio: 0.125, num_batches: $NB}
+  - {stage: validate_gate, id: gate_reap28, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, id: dwq24_a, input: reap24, learning_rate: $LR1}
   - {stage: validate_gate, id: gate_dwq24_a, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, id: dwq24_b, input: reap24, learning_rate: $LR2}
@@ -86,8 +88,6 @@ stages:
   - {stage: validate_gate, id: gate_dwq24_a2, baseline: gate_base, on_fail: warn}
   - {stage: recover_lora, id: lora24, input: dwq24_a2, max_bits: 4, match: ["*.self_attn.*"], rank: 16, scale: 2.0, learning_rate: $LLR}
   - {stage: validate_gate, id: gate_lora24, baseline: gate_base, on_fail: warn}
-  - {stage: reap_prune, id: reap28, input: q4, prune_ratio: 0.125, num_batches: $NB}
-  - {stage: validate_gate, id: gate_reap28, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, id: dwq28_a, input: reap28, learning_rate: $LR1}
   - {stage: validate_gate, id: gate_dwq28_a, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, id: dwq28_b, input: reap28, learning_rate: $LR2}
@@ -105,22 +105,47 @@ log "Rust build: $(( $(date +%s) - T0 ))s."
 BIN="${CARGO_TARGET_DIR:-$WT/target}/release/examples/mlx_dwq"
 TIME=(/usr/bin/time -l); /usr/bin/time -l true >/dev/null 2>&1 || TIME=()
 
+# The Mac is short on disk, so the recipe runs a stretch at a time and each model folder is
+# deleted as soon as nothing later reads it (state.json keeps every gate's numbers). Scratch
+# peaks around 3 GB: the teacher dump, the 4-bit model, the two pruned models and two DWQ outputs.
+ARMS=""
+for n in 24 28; do
+  ARMS="$ARMS gate_dwq${n}_a: gate_dwq${n}_b:dwq${n}_b gate_dwq${n}_a2:dwq${n}_a gate_lora${n}:dwq${n}_a2,lora${n}"
+done
+steps() {  # steps SIDE "until:drop,drop ..." -- runs the recipe up to each gate, then drops models
+  local side=$1 item until drops d
+  for item in $2; do
+    until=${item%%:*}; drops=${item#*:}
+    if [ "$side" = py ]; then
+      "${TIME[@]}" "$PY" -m mlx_recover.cli run "$RUN/recipe.yaml" --traceback --until "$until" >>"$OUT/python.log" 2>&1 || return 1
+    else
+      "${TIME[@]}" "$BIN" run "$RUN/recipe.yaml" --workdir "$RUN/rs" --until "$until" $REDO_ARG >>"$OUT/rust.log" 2>&1 || return 1
+      REDO_ARG=""
+    fi
+    for d in ${drops//,/ }; do rm -rf "$RUN/$side/stages/$d/model" "$RUN/$side/stages/$d/adapter"; done
+  done
+}
+peak() { awk '/maximum resident/ {if ($1 > m) m = $1} END {if (m) printf "%.1f GB", m/1073741824}' "$1"; }
+
 T0=$(date +%s)
-"${TIME[@]}" "$PY" -m mlx_recover.cli run "$RUN/recipe.yaml" --traceback >"$OUT/python.log" 2>&1
+steps py "gate_dwq_q4:dwq_q4 gate_reap28:q4 $ARMS"
 PYCODE=$?
-log "Python run (all stages): exit $PYCODE in $(( $(date +%s) - T0 ))s, peak $(awk '/maximum resident/ {printf "%.1f GB", $1/1073741824}' "$OUT/python.log")."
+log "Python run (all stages): exit $PYCODE in $(( $(date +%s) - T0 ))s, peak $(peak "$OUT/python.log")."
 [ $PYCODE -eq 0 ] || { tail -30 "$OUT/python.log"; exit 1; }
 
-# Rust: recovery stages and their gates, on Python's teacher dump and pruned 4-bit model.
+# Rust: recovery stages and their gates, on Python's teacher dump and pruned 4-bit models
+# (linked, not copied).
 REDO=$(for n in 24 28; do printf "dwq${n}_a,gate_dwq${n}_a,dwq${n}_b,gate_dwq${n}_b,dwq${n}_a2,gate_dwq${n}_a2,lora${n},gate_lora${n},"; done); REDO=${REDO%,}
 mkdir -p "$RUN/rs/stages"
-cp -R "$RUN/py/stages/teacher_dump" "$RUN/py/stages/reap24" "$RUN/py/stages/reap28" "$RUN/rs/stages/"
+for d in teacher_dump reap24 reap28; do ln -s "$RUN/py/stages/$d" "$RUN/rs/stages/$d"; done
 sed "s|$RUN/py/|$RUN/rs/|g" "$RUN/py/state.json" >"$RUN/rs/state.json"
+REDO_ARG="--redo $REDO"
 T0=$(date +%s)
-"${TIME[@]}" "$BIN" run "$RUN/recipe.yaml" --workdir "$RUN/rs" --redo "$REDO" >"$OUT/rust.log" 2>&1
+steps rs "$ARMS"
 RSCODE=$?
-log "Rust run (recovery stages and their gates): exit $RSCODE in $(( $(date +%s) - T0 ))s, peak $(awk '/maximum resident/ {printf "%.1f GB", $1/1073741824}' "$OUT/rust.log")."
+log "Rust run (recovery stages and their gates): exit $RSCODE in $(( $(date +%s) - T0 ))s, peak $(peak "$OUT/rust.log")."
 [ $RSCODE -eq 0 ] || tail -30 "$OUT/rust.log"
+log "Scratch left before cleanup: $(du -sh "$RUN" | cut -f1)."
 
 log ""
 "$PY" - "$RUN" "$REDO" "$LR1" "$LR2" <<'PYEOF' | tee -a "$SUM"
