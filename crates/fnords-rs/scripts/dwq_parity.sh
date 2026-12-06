@@ -2,7 +2,7 @@
 # Python vs Rust parity for teacher_dump + recover_dwq on a tiny random Qwen3 (CPU is fine).
 # LoRA here starts from different random inits; the strict LoRA check is lora_parity.sh.
 # Needs: pip install -e packages/mlx-recover (with mlx, mlx-lm), and the `mlx` feature built
-# (on Linux run patch-mlx-sys-linux.sh first).
+# (on Linux: apt install libopenblas-dev liblapack-dev liblapacke-dev cmake).
 # Usage: scripts/dwq_parity.sh [--compare-only] [workdir]
 #   --compare-only          redo only the comparison on an earlier run's workdir
 #   FNORDS_PARITY_TOL_SCALE multiplies every tolerance (default 1). CI reruns the comparison

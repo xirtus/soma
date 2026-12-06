@@ -19,18 +19,16 @@ impl Stage for TeacherDump {
         let s = mlx::calibration(ctx, &dir)?;
         let d = &ctx.recipe.data;
         let out = ctx.stage_dir(&plan.id)?.join("targets");
+        let scratch = ctx.stage_dir(&plan.id)?.join("scratch");
         let log = |m: &str| ctx.log(m);
-        let mut meta = teacher::dump(
-            &model,
-            &[("valid", &s.valid), ("test", &s.test), ("train", &s.train)],
-            d.batch_size as usize,
-            d.max_seq_length as usize,
-            ctx.recipe.seed,
-            cfg.top_k as i32,
-            &cfg.dtype,
-            &out,
-            &log,
-        )?;
+        let splits: [(&str, &[data::Row]); 3] = [("valid", &s.valid), ("test", &s.test), ("train", &s.train)];
+        let (bs, ml) = (d.batch_size as usize, d.max_seq_length as usize);
+        let layerwise = teacher::use_layerwise(&dir);
+        let mut meta = if layerwise {
+            teacher::dump_layerwise(model, &splits, bs, ml, ctx.recipe.seed, cfg.top_k as i32, &cfg.dtype, &out, &scratch, &log)?
+        } else {
+            teacher::dump(&model, &splits, bs, ml, ctx.recipe.seed, cfg.top_k as i32, &cfg.dtype, &out, &log)?
+        };
         let full = json!({
             "fingerprint": data::fingerprint(&s.train, &s.valid, d, ctx.recipe.seed),
             "top_k": meta["top_k"],
@@ -40,7 +38,7 @@ impl Stage for TeacherDump {
         });
         teacher::write_json(&out.join("index.json"), &full)?;
         meta = full;
-        let mut r = json!({"targets": out.to_string_lossy()});
+        let mut r = json!({"targets": out.to_string_lossy(), "mode": if layerwise { "layerwise" } else { "whole" }});
         r.as_object_mut().unwrap().extend(meta.as_object().unwrap().clone());
         Ok(r)
     }
