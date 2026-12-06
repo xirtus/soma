@@ -141,6 +141,9 @@ fn build_and_link_mlx_c() {
     #[cfg(feature = "metal")]
     {
         println!("cargo:rustc-link-lib=framework=Metal");
+        // MLX >= 0.32.5 reads the GPU core count through IOKit (metal::gpu_core_count).
+        println!("cargo:rustc-link-lib=framework=IOKit");
+        println!("cargo:rustc-link-lib=framework=CoreFoundation");
         let metallib = metallib_dir(mlx_c_root).join("mlx.metallib");
         if !metallib.exists() {
             println!(
