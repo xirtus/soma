@@ -1,0 +1,239 @@
+{
+ "gain": {
+  "struct-aligned": 0.21261580827235257,
+  "struct-packed": 0.18959831614668088,
+  "frame-ck8": 0.582599249775718,
+  "frame-ck16": 0.5465071274377248
+ },
+ "configs": {
+  "struct-aligned": {
+   "retention": {
+    "struct-aligned": 1.0,
+    "struct-packed": 0.7726482329809433,
+    "frame-ck8": 0.1799332358302102,
+    "frame-ck16": 0.20162688386632796
+   },
+   "base_suite_rel_change": -0.03038810611870113,
+   "nll": {
+    "struct-aligned": 0.020843578845137038,
+    "struct-packed": 0.06701336482836817,
+    "frame-ck8": 0.4810019147642617,
+    "frame-ck16": 0.44404678803129155,
+    "base": 0.14877833290976067
+   },
+   "gate": null
+  },
+  "struct-packed": {
+   "retention": {
+    "struct-aligned": 0.7868921879168266,
+    "struct-packed": 1.0,
+    "frame-ck8": 0.18297805781762563,
+    "frame-ck16": 0.21403030153861693
+   },
+   "base_suite_rel_change": -0.0278916684743572,
+   "nll": {
+    "struct-aligned": 0.0661536685603536,
+    "struct-packed": 0.023907852628582534,
+    "frame-ck8": 0.47922800375869284,
+    "frame-ck16": 0.4372682318687986,
+    "base": 0.1491613890926339
+   },
+   "gate": null
+  },
+  "frame-ck8": {
+   "retention": {
+    "struct-aligned": 0.1487952141998575,
+    "struct-packed": 0.2931950145909151,
+    "frame-ck8": 1.0,
+    "frame-ck16": 0.8148753005699766
+   },
+   "base_suite_rel_change": 0.050973985428399926,
+   "nll": {
+    "struct-aligned": 0.20182317238332909,
+    "struct-packed": 0.15791688770622436,
+    "frame-ck8": 0.0032316331929415167,
+    "frame-ck16": 0.10890215741284769,
+    "base": 0.1612626231900436
+   },
+   "gate": null
+  },
+  "frame-ck16": {
+   "retention": {
+    "struct-aligned": 0.23506972545632657,
+    "struct-packed": 0.3898523831068398,
+    "frame-ck8": 0.9101908964899592,
+    "frame-ck16": 1.0
+   },
+   "base_suite_rel_change": 0.03909063685413927,
+   "nll": {
+    "struct-aligned": 0.18347984743923273,
+    "struct-packed": 0.13959081339243584,
+    "frame-ck8": 0.05555434952092103,
+    "frame-ck16": 0.007730189709573406,
+    "base": 0.15943922890061618
+   },
+   "gate": null
+  },
+  "mean-r64": {
+   "retention": {
+    "struct-aligned": 0.838194468005599,
+    "struct-packed": 0.9291153909731656,
+    "frame-ck8": 0.905404680700477,
+    "frame-ck16": 0.883633254369012
+   },
+   "base_suite_rel_change": -0.005509467992597883,
+   "nll": {
+    "struct-aligned": 0.055245992813064596,
+    "struct-packed": 0.037347455140786134,
+    "frame-ck8": 0.05834279524913813,
+    "frame-ck16": 0.07132544559364104,
+    "base": 0.1525957389552356
+   },
+   "gate": false,
+   "mean_rank": 64.0,
+   "net_utility": null
+  },
+  "ties-r16": {
+   "retention": {
+    "struct-aligned": 0.819079176038147,
+    "struct-packed": 0.9194090877339571,
+    "frame-ck8": 0.9726295780939811,
+    "frame-ck16": 0.9571884398806261
+   },
+   "base_suite_rel_change": 0.01687685296746677,
+   "nll": {
+    "struct-aligned": 0.05931020606508643,
+    "struct-packed": 0.03918775389094915,
+    "frame-ck8": 0.019177620461432978,
+    "frame-ck16": 0.03112701245153991,
+    "base": 0.15603072106863466
+   },
+   "gate": false,
+   "mean_rank": 16.0,
+   "net_utility": null
+  },
+  "dare-r16": {
+   "retention": {
+    "struct-aligned": 0.8387364479482936,
+    "struct-packed": 0.9307792372179287,
+    "frame-ck8": 0.8963969429106988,
+    "frame-ck16": 0.8746337036002769
+   },
+   "base_suite_rel_change": -0.005711373473986203,
+   "nll": {
+    "struct-aligned": 0.05513075930948119,
+    "struct-packed": 0.0370319926944521,
+    "frame-ck8": 0.06359069652763921,
+    "frame-ck16": 0.07624376423249239,
+    "base": 0.15256475835246466
+   },
+   "gate": false,
+   "mean_rank": 16.0,
+   "net_utility": null
+  },
+  "ta-mean-r16": {
+   "retention": {
+    "struct-aligned": 0.8396873840734905,
+    "struct-packed": 0.9309543188816736,
+    "frame-ck8": 0.8964500845001723,
+    "frame-ck16": 0.8745746256319801
+   },
+   "base_suite_rel_change": -0.006053137374041562,
+   "nll": {
+    "struct-aligned": 0.05492857525660709,
+    "struct-packed": 0.036998797505817894,
+    "frame-ck8": 0.0635597362774801,
+    "frame-ck16": 0.07627605076324123,
+    "base": 0.15251231771758814
+   },
+   "gate": false,
+   "mean_rank": 16.0,
+   "net_utility": null
+  },
+  "nu-mean-r16": {
+   "retention": {
+    "struct-aligned": 0.855270928239423,
+    "struct-packed": 0.9240183239241947,
+    "frame-ck8": 0.43479403690663887,
+    "frame-ck16": 0.4293175947388635
+   },
+   "base_suite_rel_change": -0.031053981908118256,
+   "nll": {
+    "struct-aligned": 0.051615267418019445,
+    "struct-packed": 0.03831385047055777,
+    "frame-ck8": 0.33252020325989584,
+    "frame-ck16": 0.31961219168808863,
+    "base": 0.1486761601842613
+   },
+   "gate": false,
+   "mean_rank": 16.0,
+   "net_utility": {
+    "alpha": 1,
+    "heterogeneity": 0.09346516656473736,
+    "lambda": 0.26017685004193053,
+    "budget": 3136,
+    "kept": 3136,
+    "positive": 6608,
+    "candidates": 12544,
+    "kept_per_task": [
+     1364,
+     1374,
+     186,
+     212
+    ]
+   }
+  },
+  "nu-dare-r16": {
+   "retention": {
+    "struct-aligned": 0.8537261310345408,
+    "struct-packed": 0.9239883958630967,
+    "frame-ck8": 0.4323569545393905,
+    "frame-ck16": 0.4265460375154916
+   },
+   "base_suite_rel_change": -0.030596113028475314,
+   "nll": {
+    "struct-aligned": 0.05194371572435236,
+    "struct-packed": 0.03831952478054749,
+    "frame-ck8": 0.3339400456186964,
+    "frame-ck16": 0.3211268674647629,
+    "base": 0.14874641609699754
+   },
+   "gate": false,
+   "mean_rank": 16.0,
+   "net_utility": {
+    "alpha": 1,
+    "heterogeneity": 0.09346516656473736,
+    "lambda": 0.26017685004193053,
+    "budget": 3136,
+    "kept": 3136,
+    "positive": 6608,
+    "candidates": 12544,
+    "kept_per_task": [
+     1364,
+     1374,
+     186,
+     212
+    ]
+   }
+  },
+  "ta033-r64": {
+   "retention": {
+    "struct-aligned": 0.8518078147735438,
+    "struct-packed": 0.940273124718835,
+    "frame-ck8": 0.9547677485545566,
+    "frame-ck16": 0.9401991445282785
+   },
+   "base_suite_rel_change": 0.00955780355229141,
+   "nll": {
+    "struct-aligned": 0.05235158008670621,
+    "struct-packed": 0.03523196761059425,
+    "frame-ck8": 0.029583908950723544,
+    "frame-ck16": 0.040411783451742435,
+    "base": 0.15490767794452953
+   },
+   "gate": false,
+   "mean_rank": 64.0,
+   "net_utility": null
+  }
+ }
+}
