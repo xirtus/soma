@@ -82,10 +82,13 @@ run_py() {  # $1 = variant name, then env assignments
   cp "$wd/state.json" "$MACQ_OUT/$name.state.json" 2>/dev/null
 }
 
-run_py B-python-fixed FNORDS_LAYERWISE=0
-run_py C-python-layerwise FNORDS_LAYERWISE=1
+VARIANTS=${F5_VARIANTS:-B C D A}  # the D-only job sets this
+want() { case " $VARIANTS " in *" $1 "*) return 0;; esac; return 1; }
+want B && run_py B-python-fixed FNORDS_LAYERWISE=0
+want C && run_py C-python-layerwise FNORDS_LAYERWISE=1
 
 # D: the Rust pipeline, same recipe.
+if want D; then
 cd "$SRC/crates/fnords-rs" || exit 1
 if cargo build --release --features mlx > "$MACQ_OUT/D-rust-build.log" 2>&1; then
   BIN="$SRC/target/release/fnords"; [ -x "$BIN" ] || BIN="$SRC/crates/fnords-rs/target/release/fnords"
@@ -98,9 +101,10 @@ if cargo build --release --features mlx > "$MACQ_OUT/D-rust-build.log" 2>&1; the
 else
   note ""; note "## D-rust-fixed"; note ""; note "cargo build failed: see D-rust-build.log"
 fi
+fi
 # A last: with the fixes off and the cache uncapped it swaps (macq's swap guard stopped it on
 # 2026-12-06 at +6.9 GiB swap, which is itself the "before" number).
 cd "$SRC/packages/mlx-recover"
-run_py A-python-unfixed FNORDS_LOGIT_CHUNK=0 FNORDS_GRAD_CHECKPOINT=0 FNORDS_LAYERWISE=0 FNORDS_CACHE_GB=64
+want A && run_py A-python-unfixed FNORDS_LOGIT_CHUNK=0 FNORDS_GRAD_CHECKPOINT=0 FNORDS_LAYERWISE=0 FNORDS_CACHE_GB=64
 git -C "$REPO" worktree remove --force "$SRC" 2>/dev/null
 exit 0

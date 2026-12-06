@@ -46,6 +46,8 @@ Two finer, non-gating views:
 | Qwen3-0.6B Fnords 5.1 bpw + DWQ + LoRA (362 MiB) | Mac Metal | 21 | 0 | 0 | 0/0 | 0.229 (ppl 1.258) |
 | Llama 3.2 3B Instruct 4-bit, 2048 tokens | Mac Metal | 21 | 0 | 3 | 22/26 | |
 | Llama 3.2 3B Instruct 4-bit, 4096 tokens | Mac Metal | 21 | 1 | 5 | 68/73 | |
+| Qwen3-0.6B bf16, 4096 tokens, mlx_lm (gate_base) | Mac Metal | 21 | 0 | 6 | | 0.1711 |
+| Qwen3-0.6B Fnords u4 + DWQ + LoRA (4.84 bpw, 361 MB), mlx_lm (gate_final) | Mac Metal | 21 | 0 | 0 | | 1.047x |
 
 Fnords vs its teacher: loss on the reference fixes is 1.34x per token (1.06x in perplexity; worst
 on struct-layout, about 2x), but its answers fall apart: 13 of 21 are broken search/replace blocks
@@ -55,3 +57,10 @@ model + adapter under mlx_lm.server also builds nothing (11 compile_error, 10 no
 `mac-qwen3-0.6b-crosscheck/`). Verdict for the gate: the smoke-qwen3-0.6b recipe (3-bit MLPs) fails
 on code; pass rate can't measure 0.6B models, so gate them on the reference-fix loss ratio and the
 build count until bigger models are in reach.
+
+Fnords gate run 2026-12-06 (`mac-qwen3-0.6b-u4-gate/`, recipe `eval-gate-qwen3-0.6b-u4`): the
+round 2 winner (plain 4-bit + DWQ + LoRA on every layer) keeps calibration quality (ppl ratio 1.034,
+KL 0.109, top-1 0.846) and its loss on the reference fixes is only 1.047x the teacher's, yet none of
+its 21 patches compile (17 compile errors) where the teacher's 6 do. Unlike the 3-bit recipe it still
+writes patches. The gate fails it on `build_rate dropped by 0.286 (max 0.05)`: perplexity and loss
+alone would have passed it.

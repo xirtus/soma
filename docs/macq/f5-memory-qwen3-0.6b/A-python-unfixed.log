@@ -1,0 +1,15 @@
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 19.8809814453125, "tokens": 7854, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 0.0}
+[run ] quantize_mixed (quantize_mixed) on model=base
+[INFO] Quantized model with 5.102 bits per weight.
+[run ] gate_quant (validate_gate) on model=quantize_mixed
+[gate] gate_quant: PASS {"ppl": 28.20746612548828, "tokens": 7854, "kl": 0.5115042099492496, "top1_agreement": 0.6764705882352942, "bits_per_weight": 5.102, "eval_split": "test", "weights_mb": 380.2, "ppl_ratio": 1.4188165812175728}
+[run ] recover_dwq (recover_dwq) on model=quantize_mixed
+dwq: it=20 loss=0.2521 peak_memory_gb=2.98
+[run ] gate_dwq (validate_gate) on model=recover_dwq
+[gate] gate_dwq: PASS {"ppl": 26.757661819458008, "tokens": 7854, "kl": 0.43386504715078505, "top1_agreement": 0.7074102368220015, "bits_per_weight": 5.102, "eval_split": "test", "weights_mb": 380.2, "ppl_ratio": 1.3458923993798544}
+[run ] recover_lora (recover_lora) on model=recover_dwq
+[run ] gate_final (validate_gate) on model=recover_dwq
+[gate] gate_final: PASS {"ppl": 24.049177169799805, "tokens": 7854, "kl": 0.32985263141566995, "top1_agreement": 0.749554367201426, "bits_per_weight": 5.2498, "eval_split": "test", "weights_mb": 391.2, "ppl_ratio": 1.2096574425137383}
+[run ] package (package) on model=recover_dwq

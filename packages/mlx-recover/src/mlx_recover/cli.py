@@ -52,10 +52,20 @@ def _status(args) -> int:
 
 
 def _calib(args) -> int:
-    from .calib import build
+    from .calib import build, build_from_config
+    from .recipe import CalibConfig
 
+    if args.kind == "code":
+        mix = dict(zip(("synth", "task", "repo"), args.mix))
+        cfg = CalibConfig(kind="code", repos=args.sources, skip=args.skip, exclude_suite=args.exclude_suite,
+                          synth_per_family=args.synth_per_family, mix=mix, docs=args.docs,
+                          max_rows=args.max_rows, chunk_chars=args.chunk_chars, seed=args.seed)
+        print(json.dumps(build_from_config(cfg, args.out), indent=1))
+        return 0
+    if not args.sources:
+        raise SystemExit("calib: give the directories to read")
     print(json.dumps(build(args.sources, args.out, args.max_rows, args.chunk_chars, args.seed,
-                           chat=args.chat, chat_share=args.chat_share), indent=1))
+                           chat=args.chat, chat_share=args.chat_share, skip=args.skip), indent=1))
     return 0
 
 
@@ -111,8 +121,14 @@ def main(argv=None) -> int:
     from .distillery.cli import add_parser
 
     add_parser(sub)
-    c = sub.add_parser("calib", help="build calibration text from local repositories")
-    c.add_argument("sources", nargs="+", help="directories to read")
+    c = sub.add_parser("calib", help="build calibration text from local repositories or eval-shaped code")
+    c.add_argument("sources", nargs="*", help="directories to read (kind code: only for a repo share)")
+    c.add_argument("--kind", choices=["repos", "code"], default="repos")
+    c.add_argument("--skip", action="append", default=[], help="glob on paths relative to a source root (repeatable)")
+    c.add_argument("--exclude-suite", choices=["smoke", "full"], default="smoke", help="kind code: eval tier the gate scores")
+    c.add_argument("--synth-per-family", type=int, default=100)
+    c.add_argument("--mix", type=float, nargs=3, default=[0.5, 0.5, 0.0], metavar=("SYNTH", "TASK", "REPO"))
+    c.add_argument("--docs", help="kind code: a data/calib_docs.py output to use instead of running it")
     c.add_argument("--out", required=True)
     c.add_argument("--max-rows", type=int, default=2000)
     c.add_argument("--chunk-chars", type=int, default=1500)

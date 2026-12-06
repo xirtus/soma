@@ -1,0 +1,164 @@
+{
+  "stages": {
+    "teacher_dump": {
+      "stage": "teacher_dump",
+      "digest": "2fb850f7a051e39b",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "targets": "runs/eval-gate-qwen3-0.6b-u4/stages/teacher_dump/targets",
+        "mode": "whole",
+        "fingerprint": "bfb07bf0818df976",
+        "top_k": 256,
+        "dtype": "float16",
+        "batches": {
+          "valid": 8,
+          "test": 16,
+          "train": 128
+        },
+        "teacher": "Qwen/Qwen3-0.6B"
+      },
+      "seconds": 53.14,
+      "peak_memory_gb": 2.2,
+      "max_rss_gb": 1.43,
+      "footprint_gb": 1.15,
+      "max_footprint_gb": 3.08
+    },
+    "gate_base": {
+      "stage": "validate_gate",
+      "digest": "81bd9b4b6aefa8a0",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "metrics": {
+          "ppl": 16.28127098083496,
+          "tokens": 15721,
+          "kl": 0.0,
+          "top1_agreement": 1.0,
+          "bits_per_weight": 16.0,
+          "eval_split": "test",
+          "weights_mb": 0.0,
+          "code_nll": 0.17111,
+          "code_nll_tokens": 32349,
+          "suite/pass_rate": 0.0,
+          "suite/pass_rate/bugfix": 0.0,
+          "suite/pass_rate/implement": 0.0,
+          "suite/pass_rate/re": 0.0,
+          "suite/build_rate": 0.2857142857142857,
+          "suite_id": "soma-coding-smoke",
+          "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+          "eval_report_hash": "blake3:e5136f0c8aba4dc4fdf0645239d4f032ec6866d470d2359ceb4d2d3868ab81aa"
+        },
+        "passed": true,
+        "failures": [],
+        "adapter": null,
+        "eval_report": "runs/eval-gate-qwen3-0.6b-u4/stages/gate_base/eval_report.json"
+      },
+      "seconds": 575.47,
+      "peak_memory_gb": 2.97,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 0.3,
+      "max_footprint_gb": 3.93
+    },
+    "u4": {
+      "stage": "quantize_mixed",
+      "digest": "27875e603efc1709",
+      "model": "base",
+      "status": "done",
+      "result": {
+        "bits_per_weight": 4.5013,
+        "layers_by_bits": {
+          "4": 197
+        },
+        "requantized_layers": 0,
+        "model": "runs/eval-gate-qwen3-0.6b-u4/stages/u4/model"
+      },
+      "seconds": 2.26,
+      "peak_memory_gb": 0.93,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.36,
+      "max_footprint_gb": 3.93
+    },
+    "u4_dwq": {
+      "stage": "recover_dwq",
+      "digest": "3c5dce7e5ad797e0",
+      "model": "u4",
+      "status": "done",
+      "result": {
+        "kl_before": 0.20166348110316162,
+        "kl_after": 0.1251727879299956,
+        "improved": true,
+        "model": "runs/eval-gate-qwen3-0.6b-u4/stages/u4_dwq/model",
+        "train_loss_first": 0.0763249322772026,
+        "train_loss_last": 0.08368423581123352
+      },
+      "seconds": 122.47,
+      "peak_memory_gb": 3.23,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 0.59,
+      "max_footprint_gb": 4.78
+    },
+    "u4_lora": {
+      "stage": "recover_lora",
+      "digest": "cca76ed9ab902c76",
+      "model": "u4_dwq",
+      "status": "done",
+      "result": {
+        "targets": 197,
+        "trainable_params": 6269952,
+        "kl_before": 0.1251727879299956,
+        "kl_after": 0.10463221686876427,
+        "improved": true,
+        "adapter": "runs/eval-gate-qwen3-0.6b-u4/stages/u4_lora/adapter"
+      },
+      "seconds": 125.99,
+      "peak_memory_gb": 1.78,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 1.47,
+      "max_footprint_gb": 4.78
+    },
+    "gate_final": {
+      "stage": "validate_gate",
+      "digest": "ec222329168baf51",
+      "model": "u4_dwq",
+      "status": "gate_failed",
+      "result": {
+        "metrics": {
+          "ppl": 16.838529586791992,
+          "tokens": 15721,
+          "kl": 0.10897031226812387,
+          "top1_agreement": 0.8461293810826284,
+          "bits_per_weight": 4.8379,
+          "eval_split": "test",
+          "weights_mb": 360.6,
+          "code_nll": 0.17914,
+          "code_nll_tokens": 32349,
+          "suite/pass_rate": 0.0,
+          "suite/pass_rate/bugfix": 0.0,
+          "suite/pass_rate/implement": 0.0,
+          "suite/pass_rate/re": 0.0,
+          "suite/build_rate": 0.0,
+          "suite_id": "soma-coding-smoke",
+          "suite_hash": "blake3:3d275e883a8a1a3624ea925d0718f90897fa6e4fbea355b4a745640dcfb0f9cd",
+          "eval_report_hash": "blake3:5bd1ba6891d6e9d372d943c3de0c3ad0837b8e6866d78441e78f242d665193f8",
+          "ppl_ratio": 1.0342269719982544,
+          "code_nll_ratio": 1.0469288761615334
+        },
+        "passed": false,
+        "failures": [
+          "suite build_rate dropped by 0.286 (max 0.05)"
+        ],
+        "adapter": "runs/eval-gate-qwen3-0.6b-u4/stages/u4_lora/adapter",
+        "eval_report": "runs/eval-gate-qwen3-0.6b-u4/stages/gate_final/eval_report.json"
+      },
+      "error": "gate_final: suite build_rate dropped by 0.286 (max 0.05)",
+      "seconds": 681.54,
+      "peak_memory_gb": 2.54,
+      "max_rss_gb": 1.49,
+      "footprint_gb": 0.46,
+      "max_footprint_gb": 4.78
+    }
+  },
+  "recipe": "eval-gate-qwen3-0.6b-u4",
+  "recipe_digest": "f0571d17905260d6"
+}
