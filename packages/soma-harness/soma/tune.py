@@ -121,6 +121,26 @@ SETTINGS = {
     "max_steps": (_pos_int, 1000),
     "seed": (lambda v: _pos_int(v + 1) - 1, 0),
 }
+# Settings of a reward job (method "reward"): the model tries, a reward command scores, good tries are reinforced.
+REWARD_SETTINGS = {
+    "steps": (_pos_int, 30),
+    "prompts_per_step": (_pos_int, 4),
+    "group_size": (lambda v: _pos_int(v - 1) + 1, 4),
+    "max_new_tokens": (_pos_int, 512),
+    "temperature": (_num(0, 5, lo_open=True), 1.0),
+    "learning_rate": (_num(0, 1, lo_open=True), 5e-5),
+    "normalize_advantage": (lambda v: _choice((True, False))(v), True),
+    "checkpoint_steps": (_pos_int, 5),
+    "early_stopping_patience": (_patience, None),
+    "lora_rank": (_pos_int, 8),
+    "lora_alpha": (_num(0, 1e6, lo_open=True), None),
+    "lora_dropout": (_num(0, 0.9), 0.0),
+    "lora_variant": (_choice(VARIANTS), "lora"),
+    "num_layers": (lambda v: v if v == -1 else _pos_int(v), 8),
+    "max_seq_length": (_pos_int, 2048),
+    "seed": (lambda v: _pos_int(v + 1) - 1, 0),
+}
+GRPO_TRAINER = Path(__file__).parent / "trainers" / "mlx_grpo.py"
 AUTO_SCALE = 20.0  # mlx-lm's default s in y = Wx + s*B(Ax); alpha is derived from it when left on auto
 
 
@@ -172,6 +192,61 @@ def resolve_settings(requested: dict | None, n_train: int, *, ram: float | None 
     out["checkpoint_steps"] = min(out["checkpoint_steps"], out["steps"])
     out["steps_per_epoch"] = per_epoch
     return out, auto
+
+
+def resolve_reward_settings(requested: dict | None, n_tasks: int) -> tuple[dict, list[str]]:
+    """Reward-job settings with concrete values, plus the names left on auto."""
+    requested = dict(requested or {})
+    unknown = sorted(set(requested) - set(REWARD_SETTINGS))
+    if unknown:
+        raise TuneError(f"unknown settings: {', '.join(unknown)}. Known: {', '.join(REWARD_SETTINGS)}")
+    out, auto, bad = {}, [], []
+    for name, (check, default) in REWARD_SETTINGS.items():
+        v = requested.get(name, "auto")
+        if v == "auto" or (v is None and name != "early_stopping_patience"):
+            auto.append(name)
+            out[name] = default
+            continue
+        try:
+            out[name] = check(v)
+        except (ValueError, TypeError) as e:
+            bad.append(f"{name} {e} (got {v!r})")
+    if bad:
+        raise TuneError("; ".join(bad))
+    if n_tasks < 1:
+        raise TuneError("a reward job needs at least one task")
+    if out["lora_alpha"] is None:
+        r = out["lora_rank"]
+        out["lora_alpha"] = AUTO_SCALE * (math.sqrt(r) if out["lora_variant"] == "rslora" else r)
+    out["prompts_per_step"] = min(out["prompts_per_step"], n_tasks)
+    out["checkpoint_steps"] = min(out["checkpoint_steps"], out["steps"])
+    return out, auto
+
+
+def check_tasks(text: str, *, name: str = "tasks") -> list[dict]:
+    """Tasks of a reward job: one {"id", "messages"} per line, ending on the user's turn (the model answers)."""
+    rows, seen = [], set()
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as e:
+            raise TuneError(f"{name}: row {n}: not JSON ({e.msg})") from e
+        msgs = row.get("messages") if isinstance(row, dict) else None
+        if (not isinstance(msgs, list) or not msgs or any(not isinstance(m, dict) or m.get("role") not in ROLES
+                                                           or not isinstance(m.get("content"), str) for m in msgs)):
+            raise TuneError(f'{name}: row {n}: needs a "messages" list of role and content')
+        if msgs[-1]["role"] != "user":
+            raise TuneError(f"{name}: row {n}: the last message must be the user's; the model writes the answer")
+        tid = str(row.get("id", f"task{n}"))
+        if tid in seen:
+            raise TuneError(f"{name}: row {n}: id {tid!r} is used twice")
+        seen.add(tid)
+        rows.append({"id": tid, "messages": msgs})
+    if not rows:
+        raise TuneError(f"{name}: no tasks")
+    return rows
 
 
 def lora_scale(s: dict) -> float:
@@ -240,6 +315,7 @@ def split_rows(rows: list[dict], seed: int) -> tuple[list[dict], list[dict]]:
 class TuneConfig:
     def __init__(self, *, base_path: str, license: str = "Apache-2.0", keep_checkpoints: str = "all", train: dict | None = None):
         t = {"python": sys.executable, "command": "{python} {trainer} {spec}", "timeout_s": 6 * 3600,
+             "reward_command": "{python} {trainer} {spec}",
              "lora_keys": list(STANDARD_LORA_KEYS), "poll_s": 0.5, **(train or {})}
         if keep_checkpoints not in ("all", "best"):
             raise TuneError('keep_checkpoints must be "all" or "best"')
@@ -433,6 +509,54 @@ class Tune:
                          + (" held out automatically" if auto_split else "") + f", {s['steps']} steps")
         return job
 
+    def create_reward_job(self, tasks: list[dict] | str, reward_cmd: list[str], *, val_tasks: list[dict] | str | None = None,
+                          hyperparameters: dict | None = None, suffix: str = "", domains: list | None = None,
+                          resume_adapter_file: str | None = None) -> dict:
+        """A job that learns from rewards instead of example answers.
+
+        `tasks` are prompts without answers; `reward_cmd` is a command (a list; "{rollouts}" and "{rewards}" are
+        replaced by file paths) that scores the model's answers. Validation tasks are never trained on: when
+        none are given, a tenth of the tasks (at least one) is set aside. A checkpoint's score is the mean
+        reward of its greedy answers to them."""
+        name = (suffix or "rewarded").lower()
+        if not (len(name) <= 64 and name[:1].isalnum() and name.isascii() and all(c.isalnum() or c in "._-" for c in name)):
+            raise TuneError("suffix becomes the craft's name: lower-case letters, digits, . _ - and at most 64 characters")
+        if not isinstance(reward_cmd, list) or not reward_cmd or not all(isinstance(a, str) for a in reward_cmd):
+            raise TuneError("reward_cmd must be a list of strings")
+        if not any("{rollouts}" in a for a in reward_cmd) or not any("{rewards}" in a for a in reward_cmd):
+            raise TuneError("reward_cmd must contain {rollouts} and {rewards}")
+        tasks = check_tasks(tasks) if isinstance(tasks, str) else check_tasks("".join(json.dumps(t) + "\n" for t in tasks))
+        seed = (hyperparameters or {}).get("seed", 0)
+        auto_split = val_tasks is None
+        if auto_split:
+            if len(tasks) < 2:
+                raise TuneError("a reward job needs at least 2 tasks: one to train on and one held out")
+            tasks, val = split_rows(tasks, seed if isinstance(seed, int) else 0)
+        else:
+            val = check_tasks(val_tasks, name="val_tasks") if isinstance(val_tasks, str) else check_tasks(
+                "".join(json.dumps(t) + "\n" for t in val_tasks), name="val_tasks")
+            clash = {t["id"] for t in tasks} & {t["id"] for t in val}
+            if clash:
+                raise TuneError(f"validation tasks must not be training tasks: {sorted(clash)[:3]}")
+        s, auto = resolve_reward_settings(hyperparameters, len(tasks))
+        jid = "ftjob-" + uuid.uuid4().hex[:16]
+        d = self.root / "jobs" / jid
+        (d / "data").mkdir(parents=True)
+        for fname, rows in (("train.jsonl", tasks), ("valid.jsonl", val)):
+            (d / "data" / fname).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+        base = self.base()
+        job = {"id": jid, "object": "fine_tuning.job", "created_at": int(time.time()), "finished_at": None,
+               "model": base["model_id"], "base": base, "fine_tuned_model": None, "status": "queued",
+               "training_file": None, "validation_file": None, "auto_holdout": auto_split,
+               "train_rows": len(tasks), "valid_rows": len(val), "suffix": name, "domains": list(domains or []),
+               "method": {"type": "reward", "reward": {"hyperparameters": _public(s), "reward_cmd": reward_cmd}}, "auto": auto,
+               "settings": s, "reward_cmd": reward_cmd, "resume_adapter_file": resume_adapter_file,
+               "result_files": [], "trained_tokens": None, "error": None, "craft": None, "gated": False}
+        self._save(job)
+        self._event(jid, f"Created: {len(tasks)} tasks to practise on, {len(val)} held out for scoring checkpoints, "
+                         f"{s['steps']} steps of {s['prompts_per_step']} tasks x {s['group_size']} answers")
+        return job
+
     def cancel(self, jid: str) -> dict:
         d = self._dir(jid)
         job = self.job(jid)
@@ -472,6 +596,14 @@ class Tune:
 
     def trainer_spec(self, job: dict) -> dict:
         d, s, t = self.root / "jobs" / job["id"], job["settings"], self.cfg.train
+        if job["method"]["type"] == "reward":
+            return {"model": self.cfg.base_path, "out": str(d / "checkpoints"), "metrics": str(d / "metrics.jsonl"),
+                    "tasks": str(d / "data" / "train.jsonl"), "val_tasks": str(d / "data" / "valid.jsonl"),
+                    "reward_cmd": list(job["reward_cmd"]), "resume_adapter_file": job.get("resume_adapter_file"),
+                    "lora_keys": list(t["lora_keys"]), "lora_scale": lora_scale(s),
+                    **{k: s[k] for k in ("steps", "prompts_per_step", "group_size", "max_new_tokens", "temperature",
+                                         "learning_rate", "normalize_advantage", "checkpoint_steps", "lora_rank",
+                                         "lora_dropout", "num_layers", "max_seq_length", "seed")}}
         return {"model": self.cfg.base_path, "data": str(d / "data"), "out": str(d / "checkpoints"),
                 "metrics": str(d / "metrics.jsonl"), "iters": s["steps"], "batch_size": s["batch_size"],
                 "learning_rate": s["learning_rate"] * s["learning_rate_multiplier"], "lr_scheduler": s["lr_scheduler"],
@@ -502,8 +634,9 @@ class Tune:
         jid, s, t = job["id"], job["settings"], self.cfg.train
         spec = self.trainer_spec(job)
         atomic_write(d / "spec.json", json.dumps(spec, indent=2) + "\n")
-        fill = {"python": t["python"], "trainer": str(TRAINER), "spec": str(d / "spec.json")}
-        argv = [a.format(**fill) for a in shlex.split(t["command"])]
+        reward = job["method"]["type"] == "reward"
+        fill = {"python": t["python"], "trainer": str(GRPO_TRAINER if reward else TRAINER), "spec": str(d / "spec.json")}
+        argv = [a.format(**fill) for a in shlex.split(t["reward_command"] if reward else t["command"])]
         self._event(jid, "Training started")
         t0 = time.monotonic()
         watch = _Watch(d / "metrics.jsonl", s.get("early_stopping_patience"))
@@ -570,16 +703,22 @@ class Tune:
         job.update(seconds=seconds, trained_tokens=watch.trained_tokens or None, stopped_early=stopped == "early",
                    result_files=[c["id"] for c in ckpts], best_checkpoint=best["id"],
                    baseline_val_loss=watch.vals.get(0), best_val_loss=best["val_loss"])
+        if reward:
+            job.update(baseline_val_reward=None if watch.vals.get(0) is None else round(1 - watch.vals[0], 6),
+                       best_val_reward=None if best["val_loss"] is None else round(1 - best["val_loss"], 6))
         if watch.data:
             job["data"] = watch.data
-        if watch.tokens_per_second:
+        if watch.tokens_per_second and not reward:
             append_jsonl(self.root / "history.jsonl", {
                 "job": jid, "base": job["base"]["hash"], "ts": now(), "tokens_per_second": watch.tokens_per_second,
                 "peak_memory_gb": watch.peak_memory_gb, "batch_size": s["batch_size"], "max_seq_length": s["max_seq_length"],
                 "overhead_s": round(max(0.0, seconds - watch.trained_tokens / watch.tokens_per_second), 1)})
-        note = f"Best checkpoint: step {best['step']}" + (f", validation loss {best['val_loss']:.4f}" if best["val_loss"] is not None else "")
+        show = (lambda v: f"reward {1 - v:.4f}") if reward else (lambda v: f"loss {v:.4f}")
+        note = f"Best checkpoint: step {best['step']}" + (f", validation {show(best['val_loss'])}" if best["val_loss"] is not None else "")
         if watch.vals.get(0) is not None and best["val_loss"] is not None:
-            note += f" (base model: {watch.vals[0]:.4f})"
+            note += f" (before training: {show(watch.vals[0]).split(' ', 1)[1]})"
+            if reward and best["val_loss"] >= watch.vals[0]:
+                note += ". No checkpoint beat the bare base on the held-out tasks"
         self._event(jid, note)
         return self._finish(job, "succeeded", f"Packaged {craft.name} ({job['fine_tuned_model'][:19]}…). It has no receipt yet: "
                                                "gate it with `soma promote` before it goes live")
@@ -589,8 +728,16 @@ class Tune:
             dropped = sum(rec.get(k, {}).get("dropped", 0) for k in ("train", "valid"))
             if dropped:
                 self._event(jid, f"{dropped} rows longer than max_seq_length were dropped", "warn")
+        elif rec.get("kind") == "val" and "val_reward" in rec:
+            self._event(jid, f"Step {rec['step']}: validation reward {rec['val_reward']:.4f}"
+                             + (f", {rec['solved']}/{rec['tasks']} solved" if "solved" in rec else ""),
+                        data={"step": rec["step"], "val_reward": rec["val_reward"]})
         elif rec.get("kind") == "val":
             self._event(jid, f"Step {rec['step']}: validation loss {rec['val_loss']:.4f}", data={"step": rec["step"], "val_loss": rec["val_loss"]})
+        elif rec.get("kind") == "train" and "mean_reward" in rec:
+            self._event(jid, f"Step {rec['step']}: mean reward {rec['mean_reward']:.4f}, {rec.get('groups_with_signal', '?')}/"
+                             f"{rec.get('groups', '?')} groups had something to learn from",
+                        data={"step": rec["step"], "mean_reward": rec["mean_reward"]})
 
     def _checkpoints(self, d: Path, watch: "_Watch", s: dict, *, finished: bool) -> list[dict]:
         """Numbered checkpoints on disk, each paired with the validation loss measured closest before it.
@@ -643,6 +790,7 @@ class Tune:
             raise TuneError(f"the adapter targets {keys or 'every linear layer'}; a craft may only adapt "
                             f"{', '.join(LORA_TARGETS)} (CONTRACT.md v0.2 F)")
         s, base, name = job["settings"], job["base"], job["suffix"]
+        reward = job["method"]["type"] == "reward"
         rank = int(lp.get("rank", s["lora_rank"]))
         rs = s["lora_variant"] == "rslora"
         alpha = float(lp.get("scale", lora_scale(s))) * (math.sqrt(rank) if rs else rank)
@@ -655,19 +803,23 @@ class Tune:
         layers = ac.get("num_layers", s["num_layers"])
         doc = {
             "schema": "soma.craft/0.2", "name": name, "version": "0.1.0", "kind": "lora",
-            "description": f"Fine-tuned on {job['train_rows']} rows; checkpoint at step {pick['step']} of job {jid}",
+            "description": (f"Reinforced on {job['train_rows']} tasks scored by a reward command" if reward else
+                            f"Fine-tuned on {job['train_rows']} rows") + f"; checkpoint at step {pick['step']} of job {jid}",
             "license": self.cfg.license, "created_at": now(), "base": base,
             "adapter": {"format": "mlx-lora", "rank": rank, "alpha": alpha, "target_modules": list(keys),
                         "layers": "all" if layers == -1 else f"last {layers}", "fused": False,
                         "scaling": "rslora" if rs else "standard"},
             "files": [dict(f, role=roles.get(f["path"], "doc")) for f in sc.build_craft_files(out)],
             "router": {"domains": list(job.get("domains") or []), "exclusive_group": name},
-            "provenance": {"method": "lora-sft", "tool": f"soma-harness {_VERSION} (soma tune)",
-                           "data": f"{job['train_rows']} chat rows supplied by the user (not included)",
+            "provenance": {"method": "lora-grpo" if reward else "lora-sft", "tool": f"soma-harness {_VERSION} (soma tune)",
+                           "data": (f"{job['train_rows']} tasks; the model's own answers, scored by a reward command (not included)"
+                                    if reward else f"{job['train_rows']} chat rows supplied by the user (not included)"),
                            "data_hash": sc.hash_bytes((d / "data" / "train.jsonl").read_bytes()),
                            "recipe_hash": sc.hash_bytes(sc.canonical_json(_public(s)))},
             "ext": {"soma_tune": {"job": jid, "step": pick["step"], "val_loss": pick["val_loss"], "steps": s["steps"]}},
         }
+        if reward and pick["val_loss"] is not None:
+            doc["ext"]["soma_tune"]["val_reward"] = round(1 - pick["val_loss"], 6)
         if doc["ext"]["soma_tune"]["val_loss"] is None:
             del doc["ext"]["soma_tune"]["val_loss"]
         sc.validate(doc, "craft")
@@ -681,7 +833,7 @@ class Tune:
 
 def _public(s: dict) -> dict:
     """The settings as a job reports them: what was asked for or chosen, without derived bookkeeping."""
-    return {k: s[k] for k in SETTINGS if k in s} | {"steps": s["steps"]}
+    return {k: v for k, v in s.items() if k != "steps_per_epoch"}
 
 
 class _Watch:
