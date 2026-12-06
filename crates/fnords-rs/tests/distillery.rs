@@ -245,7 +245,7 @@ fn resolution_matches_python() {
     }
 }
 
-/// Tests that change the working directory take this, so relative paths do not race.
+/// Tests that change the working directory, or spawn commands in it, take this, so they do not race.
 static CWD: Mutex<()> = Mutex::new(());
 
 #[test]
@@ -285,6 +285,8 @@ fn sealed_handbooks_are_byte_identical_to_python() {
 
 #[test]
 fn entry_commands_match_python() {
+    // Commands run in the current directory, which other tests point at a temp dir and delete.
+    let _guard = CWD.lock().unwrap_or_else(|e| e.into_inner());
     for c in fixture().at("handbook").at("command").list() {
         let mut e = Entry::new("hda.corbsize.offset", c.at("value").clone(), "teacher_proposed");
         let ok = hb::check_command(&mut e, c.at("command").s(), Duration::from_secs(120)).unwrap();
