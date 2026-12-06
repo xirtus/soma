@@ -49,11 +49,11 @@ impl<G: DistillGrads> Stage for PlanBitsStage<G> {
     fn run(&self, ctx: &mut Context, plan: &Plan) -> Result<Value> {
         let StageConfig::PlanBits(cfg) = &plan.stage else { bail!("not a plan_bits stage") };
         let src = ctx.model_path(&plan.model);
-        if io::read_config(&src)?.contains_key("quantization") {
+        let (w, config) = io::load_model(&src)?;
+        if config.contains_key("quantization") {
             bail!("plan_bits needs a float model (run it before quantize_mixed)");
         }
         let pc = plan_cfg(cfg);
-        let w = io::load_dir(&src)?;
         let gmax = pc.low.group_size.max(pc.high.group_size);
         let mut low = io::Weights::new();
         for p in mixed::quantizable(&w) {
