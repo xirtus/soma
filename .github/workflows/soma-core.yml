@@ -1,10 +1,10 @@
 name: soma-core
 on:
   pull_request:
-    paths: ['crates/**', 'Cargo.toml', 'packages/soma-contract/examples/**', '.github/workflows/soma-core.yml']
+    paths: ['crates/**', 'Cargo.toml', 'packages/soma-contract/examples/**', 'packages/soma-contract/soma_contract/schemas/**', 'packages/soma-contract/vectors/**', '.github/workflows/soma-core.yml']
   push:
     branches: [main]
-    paths: ['crates/**', 'Cargo.toml', 'packages/soma-contract/examples/**', '.github/workflows/soma-core.yml']
+    paths: ['crates/**', 'Cargo.toml', 'packages/soma-contract/examples/**', 'packages/soma-contract/soma_contract/schemas/**', 'packages/soma-contract/vectors/**', '.github/workflows/soma-core.yml']
 jobs:
   test:
     strategy:
