@@ -1,0 +1,59 @@
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 8.733461380004883, "tokens": 13301, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 2669.3}
+[run ] q4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.654 bits per weight.
+[run ] gate_q4 (validate_gate) on model=q4
+[gate] gate_q4: PASS {"ppl": 9.736777305603027, "tokens": 13301, "kl": 0.12984775254694325, "top1_agreement": 0.83459890233817, "bits_per_weight": 4.6536, "eval_split": "test", "weights_mb": 776.4, "ppl_ratio": 1.1148818185530904}
+[run ] dwq_q4 (recover_dwq) on model=q4
+dwq: it=20 loss=0.0611 peak_memory_gb=2.28
+dwq: it=40 loss=0.0473 peak_memory_gb=2.28
+dwq: it=60 loss=0.0387 peak_memory_gb=2.28
+dwq: it=80 loss=0.0372 peak_memory_gb=2.28
+dwq: it=100 loss=0.0337 peak_memory_gb=2.28
+dwq: it=120 loss=0.0317 peak_memory_gb=2.28
+[run ] gate_dwq_q4 (validate_gate) on model=dwq_q4
+[gate] gate_dwq_q4: PASS {"ppl": 8.96251106262207, "tokens": 13301, "kl": 0.06235526050986065, "top1_agreement": 0.8818885798060296, "bits_per_weight": 4.6536, "eval_split": "test", "weights_mb": 776.4, "ppl_ratio": 1.0262266783639296}
+[run ] reap_q4 (reap_prune) on model=q4
+reap_prune: model load 0.5s, calibration data 0.0s, forward passes 11.1s, pruned model written in 0.5s
+[run ] gate_reap_q4 (validate_gate) on model=reap_q4
+[gate] gate_reap_q4: PASS {"ppl": 13.639551162719727, "tokens": 13301, "kl": 0.45496549764779015, "top1_agreement": 0.7079166979926321, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.5617577692559854}
+[run ] dwq_reap (recover_dwq) on model=reap_q4
+dwq: it=20 loss=0.1989 peak_memory_gb=1.93
+dwq: it=40 loss=0.1413 peak_memory_gb=1.94
+dwq: it=60 loss=0.1226 peak_memory_gb=1.94
+dwq: it=80 loss=0.1134 peak_memory_gb=1.94
+dwq: it=100 loss=0.1050 peak_memory_gb=1.94
+dwq: it=120 loss=0.0997 peak_memory_gb=1.94
+[run ] gate_dwq_reap (validate_gate) on model=dwq_reap
+[gate] gate_dwq_reap: PASS {"ppl": 10.287271499633789, "tokens": 13301, "kl": 0.2071214593018762, "top1_agreement": 0.7918953462145704, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.1779145807166822}
+[run ] dwq_reap_hi (recover_dwq) on model=reap_q4
+dwq: it=20 loss=0.1602 peak_memory_gb=1.93
+dwq: it=40 loss=0.1160 peak_memory_gb=1.94
+dwq: it=60 loss=0.0998 peak_memory_gb=1.94
+dwq: it=80 loss=0.0946 peak_memory_gb=1.94
+dwq: it=100 loss=0.0886 peak_memory_gb=1.94
+dwq: it=120 loss=0.0850 peak_memory_gb=1.94
+[run ] gate_dwq_reap_hi (validate_gate) on model=dwq_reap_hi
+[gate] gate_dwq_reap_hi: PASS {"ppl": 10.070216178894043, "tokens": 13301, "kl": 0.17454318198644347, "top1_agreement": 0.8076084504924442, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.1530612824314581}
+[run ] lora_reap (recover_lora) on model=dwq_reap_hi
+[run ] gate_lora_reap (validate_gate) on model=dwq_reap_hi
+[gate] gate_lora_reap: PASS {"ppl": 9.973563194274902, "tokens": 13301, "kl": 0.16495292608509046, "top1_agreement": 0.8137734004962033, "bits_per_weight": 4.7832, "eval_split": "test", "weights_mb": 617.4, "ppl_ratio": 1.1419943090501565}
+      750.07 real       164.72 user       151.99 sys
+          2892054528  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1002018  page reclaims
+                1168  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2860  voluntary context switches
+             1517487  involuntary context switches
+        751712084706  instructions retired
+        361621819205  cycles elapsed
+          4578053144  peak memory footprint

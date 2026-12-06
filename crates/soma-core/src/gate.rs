@@ -60,10 +60,15 @@ pub fn check_report(doc: &Value) -> Result<(), String> {
     need(is_str(doc.get("finished_at")), what, "finished_at")
 }
 
-/// Checks the fields of a `soma.receipt/0.1` this crate reads.
+/// Checks the fields of a `soma.receipt/0.1` this crate reads; a 0.2 receipt
+/// is validated in full first.
 pub fn check_receipt(doc: &Value) -> Result<(), String> {
     let what = "receipt";
-    need(doc.get("schema").and_then(|s| s.str()) == Some("soma.receipt/0.1"), what, "schema")?;
+    if doc.get("schema").and_then(|s| s.str()) == Some("soma.receipt/0.2") {
+        crate::contract::validate(doc, false)?;
+    } else {
+        need(doc.get("schema").and_then(|s| s.str()) == Some("soma.receipt/0.1"), what, "schema")?;
+    }
     need(one_of(doc.at(&["subject", "kind"]), &["craft", "epoch", "base"]), what, "subject.kind")?;
     need(is_str(doc.at(&["subject", "name"])), what, "subject.name")?;
     need(is_hash(doc.at(&["subject", "hash"])), what, "subject.hash")?;

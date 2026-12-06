@@ -8,6 +8,7 @@ import os
 import shutil
 import socket
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ import tomli_w
 import soma_contract as sc
 from soma import Bundle
 from soma.cli import main as cli
-from soma.sleep import Sleep, SleepConfig, SleepError
+from soma.sleep import STANDARD_LORA_KEYS, Sleep, SleepConfig, SleepError, lora_targets, write_default_config
 
 from conftest import BASE
 
@@ -41,7 +42,7 @@ def home(tmp_path):
         "serve": {"command": f"{py} {HERE / 'stubs/fake_server.py'} --model {{base}} --port {{port}}", "port": free_port(),
                   "ready_timeout_s": 30},
         "train": {"command": f"{py} {HERE / 'stubs/fake_trainer.py'} --model {{base}} --data {{data}} --adapter-path {{out}} "
-                             "--iters {iters} {resume}", "min_iters": 5},
+                             "--iters {iters} -c {lora_config} {resume}", "min_iters": 5},
         "practice": {"per_failure": 3, "max_tasks": 12, "attempts": 1},
         "gate": {"families": {"struct-layout": 6}, "min_delta": 0.1, "jobs": 2},
     }
@@ -74,6 +75,8 @@ def test_a_night_that_learns_is_promoted_and_a_wasted_night_is_discarded(home, c
     assert g["by_category"]["candidate"]["struct-layout"] == {"passed": 6, "total": 6}
     e = b.verify()
     assert e["epoch"] == 1 and e["crafts"][0]["name"] == "nightly" and e["crafts"][0]["version"] == "0.1.0"
+    craft = tomllib.loads((b.root / e["crafts"][0]["path"] / "craft.toml").read_text())
+    assert craft["schema"] == "soma.craft/0.2" and craft["adapter"]["target_modules"] == list(STANDARD_LORA_KEYS)
     receipts = list((b.root / e["crafts"][0]["path"] / "receipts").glob("self-*.json"))
     assert len(receipts) == 1 and json.loads(receipts[0].read_text())["gate"]["passed"]
 
@@ -133,3 +136,17 @@ def test_gate_tasks_are_refused_as_work_and_as_training_rows(home):
     sl.soma().log.append("verdict", {"passed": True}, ref=tid)
     mined = sl.mine("", sl.holdout())
     assert mined["wins"] == [] and mined["skipped"]["held_out"] == 1
+
+
+def test_lora_targets_fail_clearly():
+    assert lora_targets({"keys": ["self_attn.q_proj", "mlp.switch_mlp.down_proj"]}) == ["self_attn.q_proj", "mlp.switch_mlp.down_proj"]
+    with pytest.raises(SleepError, match="names no LoRA keys"):
+        lora_targets({"rank": 8, "scale": 20.0})
+    with pytest.raises(SleepError, match=r"\['lm_head', 'mlp.gate'\]"):
+        lora_targets({"keys": ["self_attn.q_proj", "lm_head", "mlp.gate"]})
+
+
+def test_default_config_passes_standard_keys(tmp_path):
+    p = write_default_config(tmp_path, evals_dir="/e", base_path="/b")
+    cfg = SleepConfig.load(p)
+    assert cfg.train["lora_keys"] == list(STANDARD_LORA_KEYS) and "-c {lora_config}" in cfg.train["command"]

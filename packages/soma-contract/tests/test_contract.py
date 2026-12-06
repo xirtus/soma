@@ -77,7 +77,7 @@ def test_unknown_fields_and_versions_rejected():
         sc.validate({**m, "surprise": 1})
     sc.validate({**m, "ext": {"surprise": 1}})
     with pytest.raises(sc.ContractError, match="unsupported"):
-        sc.validate({**m, "schema": "soma.manifest/0.2"})
+        sc.validate({**m, "schema": "soma.manifest/0.3"})
 
 
 def test_receipt_gate_must_be_consistent():

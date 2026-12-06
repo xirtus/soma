@@ -25,11 +25,12 @@ build_tiny_model(w / "base", {"model_type": "qwen3", "hidden_size": 64, "num_hid
     "rms_norm_eps": 1e-6, "vocab_size": 128, "rope_theta": 1e6, "tie_word_embeddings": True,
     "max_position_embeddings": 256, "eos_token_id": 1})
 write_corpus(w / "calib.jsonl", n=300)
+write_corpus(w / "heldout.jsonl", n=24, seed=7)
 (w / "tiny.yaml").write_text(f"""name: tiny-dwq
 base: {w}/base
 workdir: {w}/py
 seed: 123
-data: {{path: {w}/calib.jsonl, num_samples: 160, num_valid: 16, num_test: 16, max_seq_length: 65, batch_size: 4}}
+data: {{path: {w}/calib.jsonl, heldout: {w}/heldout.jsonl, num_samples: 160, num_valid: 16, num_test: 16, max_seq_length: 65, batch_size: 4}}
 stages:
   - {{stage: teacher_dump, top_k: 32, dtype: float32}}
   - {{stage: validate_gate, id: gate_base}}
@@ -73,5 +74,12 @@ for g in ("gate_base", "gate_dwq", "gate_lora"):
     assert mp["eval_split"] == mr["eval_split"]
 mp, mr = st["py"]["gate_base"]["result"]["metrics"], st["rs"]["gate_base"]["result"]["metrics"]
 assert abs(mp["ppl"] - mr["ppl"]) / mp["ppl"] < 1e-4 * S and abs(mp["kl"] - mr["kl"]) < 1e-5 * S, "base gate metrics differ"
+assert ip["heldout_fingerprint"] == ir["heldout_fingerprint"], "held-out rows differ"
+for g in ("gate_base", "gate_dwq"):
+    mp, mr = st["py"][g]["result"]["metrics"], st["rs"][g]["result"]["metrics"]
+    print(g, "heldout", {k: (round(mp[k], 5), round(mr[k], 5)) for k in ("heldout_ppl", "heldout_kl", "heldout_top1_agreement")})
+    assert mp["heldout_tokens"] == mr["heldout_tokens"]
+mp, mr = st["py"]["gate_base"]["result"]["metrics"], st["rs"]["gate_base"]["result"]["metrics"]
+assert abs(mp["heldout_ppl"] - mr["heldout_ppl"]) / mp["heldout_ppl"] < 1e-4 * S and abs(mp["heldout_kl"] - mr["heldout_kl"]) < 1e-5 * S, "held-out gate metrics differ"
 print("parity OK")
 PY

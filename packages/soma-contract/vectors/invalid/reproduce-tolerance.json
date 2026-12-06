@@ -1,0 +1,83 @@
+{
+  "description": "made-up tolerance",
+  "expect": "reproduce-tolerance",
+  "allow_draft": true,
+  "doc": {
+    "schema": "soma.receipt/0.2",
+    "subject": {
+      "kind": "craft",
+      "name": "rust-nostd",
+      "version": "0.1.0",
+      "hash": "blake3:65afb293a177fb0e366a4c9e8b3394a7d62e70165049126db7075fbc3887bf37"
+    },
+    "base": {
+      "model_id": "example/base-model-mlx-4bit",
+      "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+      "quantization": "mlx-4bit"
+    },
+    "suite": {
+      "id": "soma-coding",
+      "version": "0.1.0",
+      "hash": "blake3:1869e3f1f851d0c30e87a4f731e2ff77cc079965e490b9056f32ea97f0edef04",
+      "visibility": "public",
+      "tasks": 8
+    },
+    "attestation": {
+      "level": "hub",
+      "verifier_id": "example-hub",
+      "sandbox": {
+        "kind": "container",
+        "network": false
+      },
+      "hub": {
+        "id": "example-hub",
+        "role": "public",
+        "channel": "canary",
+        "k": 2,
+        "reproduced": [
+          {
+            "claim": "blake3:a6212688c684ebc0efc82c30e0b080a17fcd66176c6b7cdf198e62742d919625",
+            "metric": "pass_rate",
+            "claimed": 0.625,
+            "measured": 0.625,
+            "n": 8,
+            "tolerance": 0.5,
+            "agrees": true
+          }
+        ]
+      }
+    },
+    "results": {
+      "primary_metric": "pass_rate",
+      "baseline": {
+        "pass_rate": 0.5,
+        "general_pass_rate": 0.81
+      },
+      "candidate": {
+        "pass_rate": 0.625,
+        "general_pass_rate": 0.81
+      },
+      "baseline_report": "blake3:1df32648d4a1e39114fce8f3185f79d83c7fde114a0132d38906691b5f12ac76",
+      "candidate_report": "blake3:0aa98ad440818527354bc4974cb0b9eeee1b56f5b599466842de125a7fe4469d"
+    },
+    "gate": {
+      "passed": true,
+      "policy": {
+        "min_delta": 0.02,
+        "max_regression": 0.01
+      }
+    },
+    "issued_at": "2026-12-05T17:05:00Z",
+    "reproduce": {
+      "command": "python -m evals.run --endpoint {endpoint} --out {out}"
+    },
+    "signature": {
+      "alg": "ed25519",
+      "public_key": "ed25519:a09aa5f47a6759802ff955f8dc2d2a14a5c99d23be97f864127ff9383455a4f0",
+      "value": "c38f8c97948ecc00ac5dccc5bab6a7e2a384dffb724839ea67505c7c37f1c550298f0d484d08f8c047ca2a2caded73a01bceb3aa216871a4f8f5465db0ae4d02"
+    }
+  },
+  "rules": [
+    "reproduce-tolerance"
+  ]
+}

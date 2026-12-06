@@ -1,0 +1,18 @@
+{
+  "description": "a quantized base: parent, no absorbed",
+  "expect": "valid",
+  "allow_draft": true,
+  "doc": {
+    "schema": "soma.base/0.2",
+    "model_id": "example/base-model-mlx-4bit",
+    "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "family": "blake3:60622a96125424534da0799606e0b6e16d091909137350d9fbc41e20b8ae6396",
+    "method": "quantize",
+    "quantization": "mlx-4bit",
+    "parent": {
+      "model_id": "example/base-model",
+      "hash": "blake3:3e97e33c37ff93b1d9e2d9a429d9edb36d46cdedcf5c5711ad37b84de82be37c"
+    }
+  },
+  "rules": []
+}

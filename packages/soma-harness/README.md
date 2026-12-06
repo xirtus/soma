@@ -53,7 +53,7 @@ soma sleep -C my.soma                                                  # the nig
 | mine | Reads the experience log since the last night. A turn whose verdict passed is a training row. A failed turn counts against its category (generator family or task kind). |
 | practice | For every failure, fresh tasks of the same family are generated with new seeds. The model tries each one; an answer that passes the compiler and hidden tests is kept (`self`). Otherwise the generator's own solution, which the same verifier accepts, stands in (`reference`). Set `use_reference = false` to learn only from the model's own verified answers. |
 | dataset | Tonight's rows plus a replay sample from every earlier night (`[replay].ratio`), so a new craft does not forget what older ones learned. |
-| train | Any command that turns a chat `.jsonl` directory into an mlx-lm adapter. The default is `mlx_lm.lora`. The result is packaged as a `soma.craft/0.1` pinned to the bundle's base hash. |
+| train | Any command that turns a chat `.jsonl` directory into an mlx-lm adapter. The default is `mlx_lm.lora`, given `[train].lora_keys` (the seven q/k/v/o and gate/up/down projections) through `-c {lora_config}`; an adapter with no keys or other targets fails the night. The result is packaged as a `soma.craft/0.2` pinned to the bundle's base hash. |
 | gate | The held-out suite runs on the bare base (once, then cached) and on base plus candidate, through the eval suite's own runner. The two reports become a receipt. |
 | flip | The epoch flips only if the receipt passes and, when a nightly craft is already active, the candidate also beats that craft by `min_delta`. Otherwise the candidate is deleted and nothing changes. |
 
