@@ -1,0 +1,57 @@
+Preparing worktree (detached HEAD 176c4dc)
+HEAD is now at 176c4dc E2: teacher vs Fnords results table; cross-check job; fix kill 0 in job traps
+Preparing worktree (detached HEAD 7deb40f)
+HEAD is now at 7deb40f Merge pull request #30 from xirtus/claude/project-thread-c7630k
+   Compiling zebra-metal v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2x/zebra/crates/zebra-metal)
+   Compiling zebra-cli v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2x/zebra/crates/zebra-cli)
+    Finished `release` profile [optimized + debuginfo] target(s) in 21.73s
+
+[notice] A new release of pip is available: 26.1 -> 26.3
+[notice] To update, run: /private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/macq-e2x/venv/bin/python3.13 -m pip install --upgrade pip
+0.32.2
+[  1/21] FAIL denim-4f111b7b endpoint_error
+[  2/21] FAIL frame-000000c9 endpoint_error
+[  3/21] FAIL frame-000000ca endpoint_error
+[  4/21] FAIL frame-000000cb endpoint_error
+[  5/21] FAIL frame-000000cc endpoint_error
+[  6/21] FAIL moan-core-a6858ee5 endpoint_error
+[  7/21] FAIL sex-dav-52ca688d endpoint_error
+[  8/21] FAIL sex-hid-touch-b2290f70 endpoint_error
+[  9/21] FAIL sex-hid-touch-e30be035 endpoint_error
+[ 10/21] FAIL sex-hotplug-ed21688d endpoint_error
+[ 11/21] FAIL sex-hwdb-8a5a290f endpoint_error
+[ 12/21] FAIL sex-hwdb-de3977ce endpoint_error
+[ 13/21] FAIL sex-lanes-45318230 endpoint_error
+[ 14/21] FAIL sex-net-config-002d8423 endpoint_error
+[ 15/21] FAIL sex-net-config-62ead02d endpoint_error
+[ 16/21] FAIL sex-voice-84918c28 endpoint_error
+[ 17/21] FAIL silkbar-model-41e16af4 endpoint_error
+[ 18/21] FAIL struct-layout-00000065 endpoint_error
+[ 19/21] FAIL struct-layout-00000066 endpoint_error
+[ 20/21] FAIL struct-layout-00000067 endpoint_error
+[ 21/21] FAIL struct-layout-00000068 endpoint_error
+21 of 21 tasks got no answer from the endpoint. No report written: a dead server is not a 0% model.
+[zebra] qwen3, 28 layers; matrices: 84 x 3-bit/64, 112 x 4-bit/64, 1 x 8-bit/64
+[zebra] imported 310 tensors, 362 MiB of weights, into /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T//macq-e2x/fnords-5.1bpw-dwq.gguf
+[  1/21] FAIL denim-4f111b7b no_patch
+[  2/21] FAIL frame-000000c9 no_patch
+[  3/21] FAIL frame-000000ca no_patch
+[  4/21] FAIL frame-000000cb no_patch
+[  5/21] FAIL frame-000000cc no_patch
+[  6/21] FAIL moan-core-a6858ee5 no_patch
+[  7/21] FAIL sex-dav-52ca688d no_patch
+[  8/21] FAIL sex-hid-touch-b2290f70 no_patch
+[  9/21] FAIL sex-hid-touch-e30be035 no_patch
+[ 10/21] FAIL sex-hotplug-ed21688d no_patch
+[ 11/21] FAIL sex-hwdb-8a5a290f compile_error
+[ 12/21] FAIL sex-hwdb-de3977ce no_patch
+[ 13/21] FAIL sex-lanes-45318230 no_patch
+[ 14/21] FAIL sex-net-config-002d8423 compile_error
+[ 15/21] FAIL sex-net-config-62ead02d no_patch
+[ 16/21] FAIL sex-voice-84918c28 no_patch
+[ 17/21] FAIL silkbar-model-41e16af4 no_patch
+[ 18/21] FAIL struct-layout-00000065 compile_error
+[ 19/21] FAIL struct-layout-00000066 no_patch
+[ 20/21] FAIL struct-layout-00000067 no_patch
+[ 21/21] FAIL struct-layout-00000068 no_patch
+0/21 passed (0.0%). Report: /Users/xmacbookm5/.macq/out/0-20261205-212451-e2-fnords-crosscheck/fnords-5.1bpw-dwq-zebra.smoke.json

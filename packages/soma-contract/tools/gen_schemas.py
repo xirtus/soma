@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Writes soma_contract/schemas/*.schema.json. The JSON files are the frozen contract; this script only keeps
-their shared pieces (hash, timestamp, base, signature) identical. Run from packages/soma-contract."""
+"""Writes soma_contract/schemas/*.schema.json (v0.1, frozen) and soma_contract/schemas/v0.2/*.schema.json
+(v0.2, draft until CONTRACT.md says frozen). The JSON files are the contract; this script only keeps their shared
+pieces (hash, timestamp, base, signature) identical. Rerunning it must leave the v0.1 files byte-for-byte unchanged.
+Run from anywhere."""
 import json
 from pathlib import Path
 
@@ -73,10 +75,12 @@ REF = {
 }
 
 
-def doc(id_, title, body):
-    d = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"https://github.com/xirtus/soma/contract/v0.1/{id_}.schema.json", "title": title}
+def doc(id_, title, body, version="0.1"):
+    d = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": f"https://github.com/xirtus/soma/contract/v{version}/{id_}.schema.json", "title": title}
     d.update(body)
-    (OUT / f"{id_}.schema.json").write_text(json.dumps(d, indent=2) + "\n")
+    out = OUT if version == "0.1" else OUT / f"v{version}"
+    out.mkdir(exist_ok=True)
+    (out / f"{id_}.schema.json").write_text(json.dumps(d, indent=2) + "\n")
 
 
 doc("manifest", "manifest.toml (soma.manifest/0.1)", {
@@ -331,4 +335,208 @@ doc("receipt", "receipt.json (soma.receipt/0.1): a gate decision comparing a can
         "ext": EXT,
     },
 })
-print("wrote", sorted(p.name for p in OUT.glob("*.json")))
+
+# ================================================================ v0.2 (draft)
+# Every v0.2 schema is its v0.1 schema plus the changes below, so a reader can see that 0.2 only adds.
+# CONTRACT.md "v0.2" explains each change; the rule ids in comments are checked by soma_contract.rules
+# and soma_core::contract, beyond what JSON Schema can say.
+import copy  # noqa: E402
+
+V1 = {k: json.loads((OUT / f"{k}.schema.json").read_text()) for k in ("manifest", "epoch", "craft", "eval_report", "receipt")}
+TS2 = {**TS, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"}
+FAMILY = {**H, "description": "Tree hash of the upstream full-precision release this base was derived from (A1). Bases of one family can share crafts, each use backed by its own receipt."}
+BASE2 = copy.deepcopy(BASE)
+BASE2["properties"]["family"] = FAMILY
+SUITE2 = copy.deepcopy(SUITE)
+SUITE2["properties"].update({
+    "tier": {"type": "string", "pattern": NAME["pattern"], "description": "B7: nested subsets of one suite id (e.g. smoke, standard, full), each with its own hash"},
+    "shard": {
+        "type": "object",
+        "description": "B8: this report covers one shard of the suite named by hash. Rule shard-range: index < count.",
+        "required": ["index", "count"],
+        "additionalProperties": False,
+        "properties": {"index": {"type": "integer", "minimum": 0}, "count": {"type": "integer", "minimum": 1}},
+    },
+    "budget": {
+        "type": "object",
+        "description": "B3: counted budgets, plus the timeout rule for running model-written code",
+        "additionalProperties": False,
+        "properties": {
+            "max_tokens": {"type": "integer", "minimum": 1},
+            "max_steps": {"type": "integer", "minimum": 1},
+            "max_tool_calls": {"type": "integer", "minimum": 0},
+            "timeout_multiple": {"type": "number", "exclusiveMinimum": 0, "description": "Wall-clock limit as a multiple of the reference solution's time on the same machine"},
+            "timeout_floor_s": {"type": "number", "minimum": 0},
+        },
+    },
+})
+NO_SPEED = "Correctness only (B2): rule no-speed-metric rejects names that measure time, speed or memory; those go under ext."
+
+
+def v2(kind, title):
+    d = copy.deepcopy(V1[kind])
+    d.pop("$schema"), d.pop("$id"), d.pop("title")
+    d["properties"]["schema"] = {"const": f"soma.{kind}/0.2"}
+    for k, v in d["properties"].items():
+        if v == TS:
+            d["properties"][k] = TS2
+    return d
+
+
+def put(kind, title, d):
+    doc(kind, title, d, version="0.2")
+
+
+# manifest: only the version and the stricter timestamp.
+put("manifest", "manifest.toml (soma.manifest/0.2)", v2("manifest", ""))
+
+# epoch: the spine names its family; a craft mounted on a compatible base names its receipt (A1).
+e = v2("epoch", "")
+e["properties"]["spine"] = BASE2
+e["properties"]["crafts"]["items"]["properties"]["receipt"] = {
+    **H, "description": "A1: content hash of the passing receipt that lets this craft mount on this spine when the spine is not the craft's own base. The same receipt is listed under receipts."}
+put("epoch", "epochs/epoch_NNNN.toml (soma.epoch/0.2)", e)
+
+# craft: organ kind, family + compatible bases, rebase provenance.
+c = v2("craft", "")
+c["properties"]["kind"] = {"enum": ["lora", "organ", "egm_solver", "ssm_memory", "other"],
+                           "description": "Loaders must support 'lora'. 'organ' is an energy model that runs beside the LLM and settles its answers (Zebra --organ); others are optional."}
+c["properties"]["base"] = BASE2
+c["allOf"].append({"if": {"properties": {"kind": {"const": "organ"}}}, "then": {"required": ["organ", "runtime"]}})
+c["properties"]["organ"] = {
+    "type": "object",
+    "description": "Required when kind = 'organ'. Rules organ-weights (weights is a .gguf listed in files with role weights) and organ-kind (only organ crafts have this table).",
+    "required": ["name", "format", "architecture", "weights", "verifier"],
+    "additionalProperties": False,
+    "properties": {
+        "name": {**NAME, "description": "Organ id the runtime knows, e.g. 'struct_layout' (zebra serve --organ NAME=PATH)"},
+        "format": {"const": "gguf"},
+        "architecture": {"enum": ["egm"], "description": "general.architecture inside the GGUF file"},
+        "weights": {"type": "string", "description": "Path of the organ file, listed in files"},
+        "verifier": {"type": "string", "description": "The hard verifier the runtime checks settled answers with, e.g. 'repr_c_layout'. An organ never ships its own verifier."},
+        "domains": {"type": "array", "items": {"type": "string"}},
+        "settle": {"type": "object", "description": "Runtime settings for settling (restarts, steps); readers ignore keys they do not know"},
+    },
+}
+c["properties"]["compatible"] = {
+    "type": "array",
+    "description": "A1: other members of base.family the author claims this craft works on. A claim, not a receipt: mounting on one needs a passing receipt measured on that hash. Rule compatible-distinct: no entry repeats base.hash or another entry.",
+    "items": {"type": "object", "required": ["hash"], "additionalProperties": False,
+              "properties": {"hash": H, "model_id": {"type": "string"}, "quantization": {"type": "string"}}},
+}
+c["dependentRequired"] = {"compatible": ["base"]}
+ad = c["properties"]["adapter"]
+ad["description"] = ("Required when kind = 'lora'. The delta is y = W x + s * B (A x) with s = alpha / rank, or alpha / sqrt(rank) when "
+                     "scaling = 'rslora'. Plain LoRA only: DoRA and other variants are new kinds. Rule lora-targets: every target_modules "
+                     "entry ends in one of the seven projections q_proj k_proj v_proj o_proj gate_proj up_proj down_proj (no lm_head, "
+                     "no embeddings), so any runtime can serve it with prompt logprobs on.")
+ad["properties"]["alpha"] = {"type": "number", "description": "Scale numerator: s = alpha / rank (mlx-lm's 'scale' times rank)"}
+ad["properties"]["scaling"] = {"enum": ["standard", "rslora"], "default": "standard"}
+ad["properties"]["expert_layout"] = {"enum": ["per-expert", "fused"],
+                                     "description": "MoE expert LoRA only: one 2D A/B pair per expert, or one 3D tensor per projection with the expert index first"}
+prov = c["properties"]["provenance"]["properties"]
+prov["method"]["description"] += "; 'rebase' or 'retrain' for a craft moved to a new base (A3). Rules: rebase-source (rebase needs rebased_from, on a different base), merge-parents (merge needs two or more parents)."
+prov["rebased_from"] = {"type": "object", "required": ["craft", "base"], "additionalProperties": False,
+                        "properties": {"craft": {**H, "description": "The craft on the old base"}, "base": {**H, "description": "The old base hash"}}}
+put("craft", "<name>.craft/craft.toml (soma.craft/0.2)", c)
+
+# base.toml (A2): new document.
+put("base", "base.toml (soma.base/0.2): a base model's lineage, next to its weights and outside their tree hash", {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["schema", "model_id", "hash", "family", "method"],
+    "allOf": [
+        {"if": {"not": {"properties": {"method": {"const": "upstream"}}}}, "then": {"required": ["parent"]}},
+        {"if": {"properties": {"method": {"enum": ["merge", "fuse"]}}}, "then": {"required": ["absorbed", "recipe_hash"]}},
+        {"if": {"properties": {"method": {"const": "quantize"}}}, "then": {"not": {"required": ["absorbed"]}}},
+    ],
+    "properties": {
+        "schema": {"const": "soma.base/0.2"},
+        "model_id": {"type": "string"},
+        "hash": {**H, "description": "Tree hash of this base's weights (base.toml itself excluded)"},
+        "family": FAMILY,
+        "method": {"enum": ["upstream", "merge", "fuse", "distill", "retrain", "quantize"],
+                   "description": "upstream = an original release (no parent). quantize keeps the family and absorbs nothing."},
+        "quantization": {"type": "string"},
+        "recipe_hash": H,
+        "created_at": TS2,
+        "license": {"type": "string", "description": "SPDX identifier"},
+        "parent": {"type": "object", "required": ["model_id", "hash"], "additionalProperties": False,
+                   "description": "Rule base-parent: a base is not its own parent",
+                   "properties": {"model_id": {"type": "string"}, "hash": H, "family": FAMILY}},
+        "absorbed": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Every craft folded into the weights, with the hub receipts that qualified it. Rule absorbed-unique: no craft hash twice.",
+            "items": {"type": "object", "required": ["name", "version", "hash", "receipts"], "additionalProperties": False,
+                      "properties": {"name": NAME, "version": SEMVER, "hash": H, "receipts": {"type": "array", "minItems": 1, "items": H}}},
+        },
+        "signature": SIG,
+        "ext": EXT,
+    },
+})
+
+# eval report: tier, shard, budgets; metrics are correctness only.
+r = v2("eval_report", "")
+r["properties"]["suite"] = SUITE2
+r["properties"]["metrics"]["description"] += " " + NO_SPEED
+r["properties"]["tasks"]["items"]["properties"]["failure"]["description"] = "Why the task failed; 'timeout' is the model's failure, not the run's (B3)"
+put("eval_report", "eval report (soma.eval_report/0.2): one suite run (or one shard) against one model endpoint", r)
+
+# receipt: paired test, hub attestation.
+rc = v2("receipt", "")
+rc["properties"]["base"] = BASE2
+rc["properties"]["suite"] = SUITE2
+rc["properties"]["results"]["properties"]["baseline"]["description"] += ". " + NO_SPEED
+g = rc["properties"]["gate"]
+g["description"] = "Rule gate-consistent: passed = true needs the numbers to satisfy policy (the v0.1 rule) and, when present, the paired test."
+g["properties"]["paired"] = {
+    "type": "object",
+    "description": "B6: one-sided exact sign test over tasks scored by both runs. wins = candidate passed and baseline failed, losses = the reverse. "
+                   "p_value = P(X >= wins), X ~ Binomial(wins + losses, 1/2). Rule paired-pvalue: p_value matches that within 1e-9. "
+                   "Rule paired-gate: passed = true needs p_value <= alpha.",
+    "required": ["test", "wins", "losses", "ties", "p_value", "alpha"],
+    "additionalProperties": False,
+    "properties": {
+        "test": {"const": "sign-exact"},
+        "wins": {"type": "integer", "minimum": 0},
+        "losses": {"type": "integer", "minimum": 0},
+        "ties": {"type": "integer", "minimum": 0},
+        "p_value": {"type": "number", "minimum": 0, "maximum": 1},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5},
+    },
+}
+att = rc["properties"]["attestation"]
+att["allOf"] = [{"if": {"properties": {"level": {"const": "hub"}}}, "then": {"required": ["hub"]}}]
+att["properties"]["hub"] = {
+    "type": "object",
+    "description": "Hub attestation (CONTRACT.md 'Community sharing' and C). Required when level = 'hub'; such a receipt must also be signed. "
+                   "Rules: hub-hidden (role hidden needs suite.visibility hidden), reproduce-tolerance, reproduce-gate.",
+    "required": ["id", "role", "reproduced"],
+    "additionalProperties": False,
+    "properties": {
+        "id": {"type": "string", "description": "The hub's id, as in its hub.json"},
+        "role": {"enum": ["public", "hidden", "regression"]},
+        "channel": {"enum": ["canary", "beta", "stable"]},
+        "k": {"type": "number", "exclusiveMinimum": 0, "default": 2, "description": "B5: standard errors of tolerance"},
+        "reproduced": {
+            "type": "array",
+            "description": "Each author claim the hub compared. tolerance = max(k * sqrt(p (1 - p) / n), 1 / n) with p = measured (B5); "
+                           "agrees = |claimed - measured| <= tolerance. Any disagreement fails the gate.",
+            "items": {"type": "object", "required": ["claim", "metric", "claimed", "measured", "n", "tolerance", "agrees"], "additionalProperties": False,
+                      "properties": {
+                          "claim": {**H, "description": "Content hash of the author's receipt"},
+                          "metric": {"type": "string"},
+                          "claimed": {"type": "number"},
+                          "measured": {"type": "number", "minimum": 0, "maximum": 1},
+                          "n": {"type": "integer", "minimum": 1, "description": "Tasks behind measured"},
+                          "tolerance": {"type": "number", "minimum": 0},
+                          "agrees": {"type": "boolean"},
+                      }},
+        },
+    },
+}
+rc["allOf"] = [{"if": {"properties": {"attestation": {"properties": {"level": {"const": "hub"}}}}}, "then": {"required": ["signature"]}}]
+put("receipt", "receipt.json (soma.receipt/0.2): a gate decision comparing a candidate with its baseline", rc)
+
+print("wrote", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*.json")))

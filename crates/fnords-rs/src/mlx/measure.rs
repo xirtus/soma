@@ -44,6 +44,21 @@ impl Measure for MlxMeasure {
         }
         out.insert("bits_per_weight".into(), json!((m.bits_per_weight() * 1e4).round() / 1e4));
         out.insert("eval_split".into(), json!(split));
+        let held = super::heldout(ctx, &dir)?;
+        if !held.is_empty() {
+            if let Some(t) = &t {
+                if t.meta["heldout_fingerprint"].as_str() != Some(data::heldout_fingerprint(&held).as_str()) {
+                    return Err(anyhow!("{}: the teacher was not dumped on these data.heldout rows; re-run it", _plan.id));
+                }
+            }
+            let h = dwq::evaluate(&m, &Overrides::new(), &held, d.batch_size as usize, d.max_seq_length as usize, seed, t.as_ref(), "heldout")?;
+            out.insert("heldout_ppl".into(), json!(h.ppl));
+            out.insert("heldout_tokens".into(), json!(h.tokens));
+            if t.is_some() {
+                out.insert("heldout_kl".into(), json!(h.kl));
+                out.insert("heldout_top1_agreement".into(), json!(h.top1_agreement));
+            }
+        }
         Ok(out)
     }
 }

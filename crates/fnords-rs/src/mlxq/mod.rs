@@ -5,6 +5,8 @@
 pub mod affine;
 pub mod io;
 pub mod mixed;
+#[cfg(feature = "mlx")]
+pub mod mlxk;
 pub mod plan;
 
 /// Quantization params of one layer.

@@ -30,6 +30,11 @@ pub fn check(cfg: &ValidateGate, metrics: &mut Metrics, baseline: Option<&Metric
     if let (Some(b), Some(p)) = (baseline.and_then(|b| num(b, "ppl")), num(metrics, "ppl")) {
         metrics.insert("ppl_ratio".into(), json!(p / b));
     }
+    for (k, r) in [("heldout_ppl", "heldout_ppl_ratio"), ("code_nll", "code_nll_ratio")] {
+        if let (Some(b), Some(v)) = (baseline.and_then(|b| num(b, k)), num(metrics, k)) {
+            metrics.insert(r.into(), json!(v / b));
+        }
+    }
     let need = |name: &str, fails: &mut Vec<String>| {
         let v = num(metrics, name);
         if v.is_none() {
@@ -84,8 +89,17 @@ fn suite_metrics(m: &Metrics) -> Vec<(String, f64)> {
     m.iter().filter_map(|(k, v)| Some((k.strip_prefix("suite/")?.to_string(), v.as_f64()?))).collect()
 }
 
+/// False when every suite metric is 0 for the candidate and the baseline: the suite cannot tell
+/// them apart, so a pass on it means nothing (and no receipt is written from it).
+pub fn has_signal(metrics: &Metrics, baseline: Option<&Metrics>) -> bool {
+    suite_metrics(metrics).iter().chain(baseline.map(suite_metrics).unwrap_or_default().iter()).any(|(_, v)| *v > 0.0)
+}
+
 /// The contract's gate rule on `suite/...` metrics (higher is better).
 pub fn check_suite(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Metrics>) -> Vec<String> {
+    if !suite.run {
+        return check_code_nll(suite, metrics, baseline);
+    }
     let cand = suite_metrics(metrics);
     let get = |v: &[(String, f64)], k: &str| v.iter().find(|(n, _)| n == k).map(|x| x.1);
     let pm = &suite.primary_metric;
@@ -117,6 +131,22 @@ pub fn check_suite(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Met
     } else if suite.min_score.is_none() {
         fails.push("suite needs `min_score`, or a `baseline` gate that also ran the suite".into());
     }
+    fails.extend(check_code_nll(suite, metrics, baseline));
+    fails
+}
+
+/// `max_code_nll_ratio` (`check` adds the `code_nll_ratio` metric itself).
+pub fn check_code_nll(suite: &SuiteConfig, metrics: &Metrics, baseline: Option<&Metrics>) -> Vec<String> {
+    let mut fails = Vec::new();
+    if let Some(max) = suite.max_code_nll_ratio {
+        let nll = |m: &Metrics| m.get("code_nll").and_then(Value::as_f64);
+        match (nll(metrics), baseline.and_then(nll)) {
+            (None, _) => fails.push("code_nll was not measured".into()),
+            (_, None) => fails.push("max_code_nll_ratio needs a `baseline` gate that also measured code_nll".into()),
+            (Some(c), Some(b)) if c / b > max => fails.push(format!("code_nll_ratio {:.4} > max {max}", c / b)),
+            _ => {}
+        }
+    }
     fails
 }
 
@@ -138,7 +168,7 @@ pub fn run_eval_cmd(cmd: &[String], model: &str, adapter: Option<&str>) -> Resul
 
 /// The command that serves a model over an OpenAI-compatible API (see [`SuiteConfig::server`]).
 /// `FNORDS_SERVER` overrides it (whitespace-split, with `{model}`, `{port}`, `{adapter}`).
-pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u32) -> Result<Vec<String>> {
+pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u32, think: Option<bool>) -> Result<Vec<String>> {
     let sub = |a: &str| a.replace("{model}", model).replace("{port}", &port.to_string()).replace("{adapter}", adapter.unwrap_or(""));
     if let Ok(t) = std::env::var("FNORDS_SERVER") {
         return Ok(t.split_whitespace().map(sub).collect());
@@ -146,16 +176,25 @@ pub fn server_argv(server: &Server, model: &str, adapter: Option<&str>, port: u3
     match server {
         Server::Argv(a) => Ok(a.iter().map(|x| sub(x)).collect()),
         Server::Name(n) if n == "zebra" => {
-            if adapter.is_some() {
-                // Zebra mounts crafts per request (`crafts: [...]`), and the eval runner sends none.
-                bail!("server: zebra cannot serve a LoRA adapter for the eval suite yet; use mlx_lm");
-            }
             let bin = std::env::var("ZEBRA_BIN").unwrap_or_else(|_| "zebra".into());
-            Ok(vec![bin, "serve".into(), model.into(), "--port".into(), port.to_string()])
+            let mut v = vec![bin, "serve".into(), model.into()];
+            if think == Some(false) {
+                v.push("--no-think".into());
+            }
+            if let Some(a) = adapter {
+                // The eval runner names no crafts, so mount the adapter for every request.
+                v.extend(["--craft".into(), format!("recovery={a}"), "--mount".into(), "recovery".into()]);
+            }
+            v.extend(["--port".into(), port.to_string()]);
+            Ok(v)
         }
         Server::Name(_) => {
             let py = std::env::var("FNORDS_PYTHON").unwrap_or_else(|_| "python3".into());
-            let mut v: Vec<String> = [py.as_str(), "-m", "mlx_lm", "server", "--model", model, "--port", &port.to_string()].map(String::from).to_vec();
+            let mut v: Vec<String> = [py.as_str(), "-m", "mlx_lm", "server", "--model", model].map(String::from).to_vec();
+            if let Some(t) = think {
+                v.extend(["--chat-template-args".into(), format!("{{\"enable_thinking\": {t}}}")]);
+            }
+            v.extend(["--port".into(), port.to_string()]);
             if let Some(a) = adapter {
                 v.extend(["--adapter-path".to_string(), a.to_string()]);
             }
@@ -258,12 +297,20 @@ fn serve(argv: &[String], port: u32, startup: u32, log: &Path) -> Result<(Runnin
 pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &Path, seed: i64) -> Result<Metrics> {
     let _ = std::fs::remove_file(out);
     let cmd = suite_cmd(suite)?;
-    let server = server_argv(&suite.server, model, adapter, suite.port)?;
+    if suite.code_nll {
+        bail!("suite: code_nll is measured by the Python runner only for now (`fnords run`)");
+    }
+    let server = server_argv(&suite.server, model, adapter, suite.port, Some(suite.think))?;
+    // mlx_lm.server loads whatever model a request names, and applies --adapter-path only to the
+    // name "default_model": the model path would be scored without its adapter.
+    // (A custom `cmd` still gets the path in {model}.)
+    let preset = suite.server == Server::default() && suite.evals.is_some() && std::env::var("FNORDS_SERVER").is_err();
+    let name = if preset { "default_model" } else { model };
     let (srv, endpoint) = serve(&server, suite.port, suite.startup_seconds, &out.with_extension("server.log"))?;
     let outs = out.to_string_lossy();
     let argv: Vec<String> = cmd
         .iter()
-        .map(|a| a.replace("{endpoint}", &endpoint).replace("{model}", model).replace("{out}", &outs).replace("{seed}", &seed.to_string()))
+        .map(|a| a.replace("{endpoint}", &endpoint).replace("{model}", name).replace("{out}", &outs).replace("{seed}", &seed.to_string()))
         .collect();
     let res = Command::new(&argv[0]).args(&argv[1..]).stdin(Stdio::null()).output();
     drop(srv);
@@ -280,7 +327,23 @@ pub fn run_suite(suite: &SuiteConfig, model: &str, adapter: Option<&str>, out: &
     m.insert("suite_id".into(), report.pointer("/suite/id").cloned().unwrap_or(json!("")));
     m.insert("suite_hash".into(), report.pointer("/suite/hash").cloned().unwrap_or(json!("")));
     m.insert("eval_report_hash".into(), json!(content_hash(&report)?));
+    if let Some(b) = build_rate(&report) {
+        m.insert("suite/build_rate".into(), json!(b));
+    }
     Ok(m)
+}
+
+/// Share of tasks whose patch compiled (passed, or failed only on tests), from the soma eval
+/// runner's report: a finer signal than pass_rate for models that pass nothing.
+pub fn build_rate(report: &Value) -> Option<f64> {
+    let ext = report.pointer("/ext/soma_evals")?;
+    let total = ext.get("total").and_then(Value::as_f64).or_else(|| report.pointer("/suite/tasks").and_then(Value::as_f64))?;
+    let f = ext.get("failures")?;
+    if total <= 0.0 {
+        return None;
+    }
+    let built = ext.get("passed").and_then(Value::as_f64).unwrap_or(0.0) + f.get("test_failed").and_then(Value::as_f64).unwrap_or(0.0);
+    Some(built / total)
 }
 
 /// Bytes of `*.safetensors` directly in `dir`.
@@ -323,6 +386,9 @@ impl Stage for Gate {
             metrics.extend(run_eval_cmd(cmd, &model_s, adapter_s.as_deref())?);
         }
         if let Some(suite) = &cfg.suite {
+            if suite.code_nll {
+                bail!("suite: code_nll is measured by the Python runner only for now (`fnords run`)");
+            }
             let out = ctx.stage_dir(&plan.id)?.join("eval_report.json");
             metrics.extend(run_suite(suite, &model_s, adapter_s.as_deref(), &out, ctx.recipe.seed)?);
         }
@@ -335,9 +401,14 @@ impl Stage for Gate {
                 }
             }
             fails.extend(check_suite(suite, &metrics, baseline.as_ref()));
+            let signal = has_signal(&metrics, baseline.as_ref());
+            metrics.insert("suite_signal".into(), json!(signal));
+            if !signal && suite.run {
+                ctx.log(&format!("[warn] {}: every suite metric is 0 here and in the baseline; this gate says nothing about the suite", plan.id));
+            }
         }
         let mut result = json!({"metrics": metrics, "passed": fails.is_empty(), "failures": fails, "adapter": adapter_s});
-        if cfg.suite.is_some() {
+        if cfg.suite.as_ref().is_some_and(|s| s.run) {
             result["eval_report"] = json!(ctx.stage_dir(&plan.id)?.join("eval_report.json").to_string_lossy());
         }
         ctx.log(&format!("[gate] {}: {} {}", plan.id, if fails.is_empty() { "PASS" } else { "FAIL" }, serde_json::to_string(&metrics)?));
@@ -359,6 +430,22 @@ mod tests {
     }
 
     #[test]
+    fn code_nll_only_gate() {
+        assert!(suite("{evals: smoke, run: false}").is_err());
+        suite("{evals: smoke, run: false, code_nll: true}").unwrap();
+        let yaml = "name: t\nbase: b\ndata: {path: c.jsonl}\nstages:\n  - {stage: validate_gate, suite: {evals: smoke, run: false, code_nll: true, max_code_nll_ratio: 1.1}}\n";
+        let r = crate::Recipe::from_yaml(yaml).unwrap();
+        let crate::StageConfig::ValidateGate(g) = &r.stages[0] else { panic!() };
+        let s = g.suite.as_ref().unwrap();
+        let m = |v: f64| -> Metrics { [("code_nll".to_string(), json!(v))].into_iter().collect() };
+        assert!(check_suite(s, &m(0.21), Some(&m(0.2))).is_empty());
+        assert_eq!(check_suite(s, &m(0.3), Some(&m(0.2))), vec!["code_nll_ratio 1.5000 > max 1.1".to_string()]);
+        let mut cand = m(0.3);
+        check(g, &mut cand, Some(&m(0.2)));
+        assert!((cand["code_nll_ratio"].as_f64().unwrap() - 1.5).abs() < 1e-12);
+    }
+
+    #[test]
     fn suite_config_and_commands() {
         assert!(suite("{}").is_err());
         assert!(suite("{cmd: [x], evals: smoke}").is_err());
@@ -375,11 +462,19 @@ mod tests {
 
         std::env::remove_var("FNORDS_SERVER");
         let z = Server::Name("zebra".into());
-        assert_eq!(server_argv(&z, "m.gguf", None, 9).unwrap()[1..], ["serve", "m.gguf", "--port", "9"]);
-        assert!(server_argv(&z, "m.gguf", Some("a"), 9).is_err());
+        assert_eq!(server_argv(&z, "m.gguf", None, 9, None).unwrap()[1..], ["serve", "m.gguf", "--port", "9"]);
+        assert_eq!(
+            server_argv(&z, "m.gguf", Some("a"), 9, Some(false)).unwrap()[1..],
+            ["serve", "m.gguf", "--no-think", "--craft", "recovery=a", "--mount", "recovery", "--port", "9"]
+        );
         let a = Server::Argv(vec!["srv".into(), "{model}".into(), "{port}".into()]);
-        assert_eq!(server_argv(&a, "m", None, 9).unwrap(), ["srv", "m", "9"]);
-        let m = server_argv(&Server::default(), "m", Some("ad"), 9).unwrap();
+        assert_eq!(server_argv(&a, "m", None, 9, None).unwrap(), ["srv", "m", "9"]);
+        let zero: Metrics = serde_json::from_value(json!({"suite/pass_rate": 0.0, "ppl": 10.0})).unwrap();
+        let some: Metrics = serde_json::from_value(json!({"suite/pass_rate": 0.0, "suite/build_rate": 0.4})).unwrap();
+        assert!(!has_signal(&zero, Some(&zero)) && !has_signal(&zero, None));
+        assert!(has_signal(&zero, Some(&some)) && has_signal(&some, None));
+        let m = server_argv(&Server::default(), "m", Some("ad"), 9, Some(false)).unwrap();
         assert_eq!(m[m.len() - 2..], ["--adapter-path", "ad"]);
+        assert!(m.windows(2).any(|w| w == ["--chat-template-args", r#"{"enable_thinking": false}"#]));
     }
 }

@@ -1,0 +1,74 @@
+{
+ "config": {
+  "ckpt": "results/round7/queens_ebm_top2_best.pt",
+  "d": 16,
+  "sizes": "10,12,14,16",
+  "budgets": "48,96,192",
+  "n_test": 200,
+  "samples": 16,
+  "pool": "top2",
+  "out": "results/round7/queens_ebm_top2_eval.json"
+ },
+ "results": {
+  "10x10 | 48 steps": {
+   "single": 0.2542372941970825,
+   "energy_pick": 0.2542372941970825,
+   "verifier_pick": 0.2542372941970825
+  },
+  "10x10 | 96 steps": {
+   "single": 0.32203391194343567,
+   "energy_pick": 0.508474588394165,
+   "verifier_pick": 0.9378530979156494
+  },
+  "10x10 | 192 steps": {
+   "single": 0.3615819215774536,
+   "energy_pick": 0.3615819215774536,
+   "verifier_pick": 0.3615819215774536
+  },
+  "12x12 | 48 steps": {
+   "single": 0.07407407462596893,
+   "energy_pick": 0.07407407462596893,
+   "verifier_pick": 0.07407407462596893
+  },
+  "12x12 | 96 steps": {
+   "single": 0.14814814925193787,
+   "energy_pick": 0.2380952388048172,
+   "verifier_pick": 0.9947090148925781
+  },
+  "12x12 | 192 steps": {
+   "single": 0.2380952388048172,
+   "energy_pick": 0.2380952388048172,
+   "verifier_pick": 0.2380952388048172
+  },
+  "14x14 | 48 steps": {
+   "single": 0.10106383264064789,
+   "energy_pick": 0.10106383264064789,
+   "verifier_pick": 0.10106383264064789
+  },
+  "14x14 | 96 steps": {
+   "single": 0.23404255509376526,
+   "energy_pick": 0.22340425848960876,
+   "verifier_pick": 0.957446813583374
+  },
+  "14x14 | 192 steps": {
+   "single": 0.3085106313228607,
+   "energy_pick": 0.3085106313228607,
+   "verifier_pick": 0.3085106313228607
+  },
+  "16x16 | 48 steps": {
+   "single": 0.05670103058218956,
+   "energy_pick": 0.05670103058218956,
+   "verifier_pick": 0.05670103058218956
+  },
+  "16x16 | 96 steps": {
+   "single": 0.18041236698627472,
+   "energy_pick": 0.2525773048400879,
+   "verifier_pick": 0.9226804375648499
+  },
+  "16x16 | 192 steps": {
+   "single": 0.2680412232875824,
+   "energy_pick": 0.2680412232875824,
+   "verifier_pick": 0.2680412232875824
+  }
+ }
+}

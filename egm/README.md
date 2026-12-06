@@ -40,7 +40,12 @@ that inverse task. **Round 5 update:** on N-Queens, the first truly loopy
 graph, simple settling fails (0%) and a learned-energy version reaches only
 18% single-pass on 10x10 after 25 CPU minutes. **Round 6 update:** 90 minutes
 of training lifts that to 72% (97% with energy-picked best-of-16), but transfer
-to 16x16 stays at 4% against about 63% published. See Rounds 2-6 below.
+to 16x16 stays at 4% against about 63% published. **Round 7 update:** a line
+factor whose input does not grow with board size makes accuracy flat from 10x10
+to 16x16 (27% single pass, 92% best-of-16 with a verifier at 16x16), though its
+training is unstable. **Round 8 update:** a lower learning rate removes the
+instability; 16x16 is 35-43% single pass and 97% best-of-16 with a verifier,
+against about 63% single pass published. See Rounds 2-8 below.
 
 ## What is in the box
 
@@ -418,6 +423,68 @@ and a decaying learning rate. One seed. Evaluated on fresh puzzles with
   sizes, choosing the checkpoint by larger-board accuracy, and settling length
   that grows with N during training. Local learning on this model is still
   untested.
+
+## Round 7: fixing N-Queens size transfer (2026-12-06)
+
+Two changes to the round-6 model, one seed each. Fresh test puzzles;
+`queens_ebm_eval.py`; files in `results/round7/`.
+
+| model (single pass at 192 steps / best of 16 by energy / best of 16 with verifier, %) | 10x10 | 12x12 | 14x14 | 16x16 |
+|---|---|---|---|---|
+| sum pooling, trained on 10x10, 90 min (round 6) | 72 / 97 / 98 | 28 / 61 / 95 | 13 / 16 / 71 | 4 / 6 / 30 |
+| sum pooling, trained on 8-10, 90 min, checkpoint picked on 12x12 | 61 / 62 / 96 | 43 / 47 / 97 | 10 / 20 / 61 | 2 / 3 / 21 |
+| **top-2 pooling**, trained on 8-10, best checkpoint (about 10 min in) | 36 / 51 / 94 | 24 / 24 / 99 | 31 / 22 / 96 | 27 / 25 / 92 |
+
+- **Mixed-size training alone barely helps.** Training on 8x8, 9x9 and 10x10
+  and picking the checkpoint by held-out 12x12 accuracy lifts 12x12 from 28%
+  to 43% single pass, but 14x14 and 16x16 stay near 10% and 2%.
+- **The real problem was the line factor.** It fed the *sum* of its cells'
+  features into the energy network, and that sum grows with the length of the
+  line, so a 16-cell row drives the network outside anything it saw on 8-10
+  cell rows. Replacing the sum with the largest and second-largest value per
+  feature (`pool="top2"`, enough to tell "none", "one" and "more than one")
+  makes the factor's input range independent of N.
+- **With top-2 pooling accuracy is flat across board size:** 36 / 24 / 31 / 27%
+  single pass on 10 / 12 / 14 / 16, and 92-99% best-of-16 with a verifier at
+  every size including 16x16 (it was 30% there). 16x16 single pass went from
+  2-4% to 27%. The TRMP paper reports about 63% single pass at 16x16, and
+  near-perfect with a verifier.
+- **Training the top-2 model is unstable.** Held-out 12x12 accuracy peaked at
+  21% after about 10 minutes and then fell to 1-12% for the next 50; the run
+  was stopped at 60 minutes and the numbers above are that early checkpoint
+  (`queens_ebm_top2_train.log`). Checkpoint selection used 100 12x12 boards.
+  So single-pass accuracy is limited by optimisation, not yet by the design.
+- The energy-picked best-of-16 is much weaker than the verifier-picked one for
+  this checkpoint (25% vs 92% at 16x16): the energy is not yet a reliable
+  self-check for this model, unlike round 6 on 10x10.
+- Still backprop through descent; local learning untested here.
+
+## Round 8: stabilising the size-independent N-Queens model (2026-12-06)
+
+Same top-2 model and mixed 8-10 training as round 7, with the learning rate cut
+from 1e-3 to 3e-4, 60 CPU minutes, one seed per setting (`results/round8/`).
+
+| board | single, 96 steps | single, 192 | single, 384 | single, 768 | best of 16 by energy (96) | best of 16 with verifier (96) |
+|---|---|---|---|---|---|---|
+| 10x10 | 40 | 47 | 50 | 50 | 59 | 97 |
+| 12x12 | 21 | 30 |  |  | 25 | 97 |
+| 14x14 | 30 | 39 |  |  | 27 | 99 |
+| 16x16 | 22 | 35 | 40 | 43 | 27 | 97 |
+
+- **The collapse is gone.** Held-out 12x12 accuracy rose to about 21% and stayed
+  there for the full hour instead of falling to 1-2% (`top2_lr3e-4_train.log`).
+  Freezing the settling step size as well made training less steady, not more.
+- **16x16, never trained on, is now 35% single pass at 192 settling steps and 43%
+  at 768**, and 97% for best-of-16 with a verifier. Round 6 had 4% and 30%. The
+  TRMP paper reports about 63% single pass at 16x16.
+- **Accuracy is still flat across board size** (10x10 is not better than 16x16),
+  and still rises with settling length far beyond the 24 steps used in training.
+- **It plateaued.** An hour at the lower learning rate ends where ten minutes at
+  the higher one peaked, so stability was not what limits single-pass accuracy.
+  Candidates not yet tried: unrolling more settling steps during training,
+  restarts or noise schedules inside one pass, a larger model.
+- The lowest-energy sample is still a poor pick for this model (27% vs 97% with
+  a verifier at 16x16), so its energy is not a usable self-check yet.
 
 ## What this does and does not show
 

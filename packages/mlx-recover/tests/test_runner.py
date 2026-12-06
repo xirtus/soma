@@ -159,8 +159,10 @@ def test_suite_needs_cmd_or_evals_and_builds_the_runner_command(monkeypatch, tmp
     assert server_argv("mlx_lm", "m", "a", 9)[-4:] == ["--port", "9", "--adapter-path", "a"]
     monkeypatch.setenv("ZEBRA_BIN", "/opt/zebra")
     assert server_argv("zebra", "m.gguf", None, 9) == ["/opt/zebra", "serve", "m.gguf", "--port", "9"]
-    with pytest.raises(RuntimeError, match="zebra cannot serve a LoRA adapter"):
-        server_argv("zebra", "m.gguf", "adapter", 9)
+    assert server_argv("zebra", "m.gguf", "ad", 9, think=False) == [
+        "/opt/zebra", "serve", "m.gguf", "--no-think", "--craft", "recovery=ad", "--mount", "recovery", "--port", "9"]
+    m = server_argv("mlx_lm", "m", "a", 9, think=False)
+    assert m[m.index("--chat-template-args") + 1] == '{"enable_thinking": false}' and m[-2:] == ["--adapter-path", "a"]
     assert server_argv(["srv", "{model}", "{port}"], "m", None, 9) == ["srv", "m", "9"]
     monkeypatch.setenv("FNORDS_SERVER", "env-srv {port}")
     assert server_argv("mlx_lm", "m", None, 9) == ["env-srv", "9"]
@@ -168,3 +170,71 @@ def test_suite_needs_cmd_or_evals_and_builds_the_runner_command(monkeypatch, tmp
     monkeypatch.setenv("SOMA_EVALS", str(tmp_path))
     with pytest.raises(RuntimeError, match="SOMA_EVALS"):
         suite_cmd(s)
+
+
+def test_suite_signal_is_false_only_when_everything_scored_zero():
+    from mlx_recover.stages.validate_gate import has_signal
+
+    zero = {"suite/pass_rate": 0.0, "suite/pass_rate/bugfix": 0.0, "ppl": 10.0}
+    assert not has_signal(zero, zero)
+    assert not has_signal(zero, None)
+    assert has_signal(zero, {"suite/pass_rate": 0.1})
+    assert has_signal({"suite/pass_rate": 0.0, "suite/compile_rate": 0.4}, zero)
+
+
+def test_small_model_gate():
+    from mlx_recover.recipe import SuiteConfig, ValidateGate
+    from mlx_recover.stages.validate_gate import build_rate, check_suite
+
+    rep = {"suite": {"tasks": 21}, "ext": {"soma_evals": {"passed": 1, "total": 21,
+           "failures": {"test_failed": 5, "compile_error": 15}}}}
+    assert build_rate(rep) == {"suite/build_rate": 6 / 21}
+    assert build_rate({"metrics": {}}) == {}
+    with pytest.raises(ValueError, match="code_nll: true"):
+        SuiteConfig(evals="smoke", max_code_nll_ratio=1.2)
+    g = ValidateGate(stage="validate_gate", suite={"evals": "smoke", "code_nll": True, "max_code_nll_ratio": 1.2})
+    base = {"suite/pass_rate": 0.0, "suite/build_rate": 6 / 21, "code_nll": 0.171}
+    ok = {"suite/pass_rate": 0.0, "suite/build_rate": 6 / 21, "code_nll": 0.19}
+    assert check_suite(g, ok, base) == []
+    # The Fnords 0.6B smoke recipe as measured on the Mac: loss 1.34x and nothing builds.
+    bad = {"suite/pass_rate": 0.0, "suite/build_rate": 0.0, "code_nll": 0.229}
+    fails = check_suite(g, bad, base)
+    assert any("build_rate dropped" in f for f in fails) and any("code_nll_ratio" in f for f in fails)
+    assert check_suite(g, {"suite/pass_rate": 0.0, "suite/build_rate": 0.3}, base) == ["code_nll was not measured"]
+
+
+def test_code_nll_only_gate():
+    """`run: false`: no server, no tasks; the gate is the code_nll ratio alone."""
+    from mlx_recover.recipe import SuiteConfig, ValidateGate
+    from mlx_recover.stages.validate_gate import check_suite
+
+    with pytest.raises(ValueError, match="code_nll: true"):
+        SuiteConfig(evals="smoke", run=False)
+    g = ValidateGate(stage="validate_gate", suite={"evals": "smoke", "run": False, "code_nll": True, "max_code_nll_ratio": 1.1})
+    base = {"code_nll": 0.2}
+    m = {"code_nll": 0.21}
+    assert check_suite(g, m, base) == [] and m["code_nll_ratio"] == pytest.approx(1.05)
+    assert check_suite(g, {"code_nll": 0.3}, base) == ["code_nll_ratio 1.5000 > max 1.1"]
+    # Measured without a threshold: the ratio is still reported.
+    g2 = ValidateGate(stage="validate_gate", suite={"evals": "smoke", "run": False, "code_nll": True})
+    m2 = {"code_nll": 0.3}
+    assert check_suite(g2, m2, base) == [] and m2["code_nll_ratio"] == pytest.approx(1.5)
+
+
+def test_runner_builds_missing_calibration(tmp_path, monkeypatch):
+    """`data.calib` writes `data.path` before the first stage, and only when it is missing."""
+    from mlx_recover import runner
+    from mlx_recover.recipe import Recipe
+
+    docs = tmp_path / "docs.jsonl"
+    docs.write_text("".join(json.dumps({"source": s, "id": str(i), "text": "".join(f"fn f{i}_{j}() {{}}\n" for j in range(300))}) + "\n"
+                            for i, s in enumerate(["synth", "task", "synth", "task"])))
+    out = tmp_path / "calib.jsonl"
+    r = Recipe.model_validate({"name": "t", "base": "b", "data": {"path": str(out), "calib": {"kind": "code", "docs": str(docs), "max_rows": 12}},
+                               "stages": [{"stage": "teacher_dump"}]})
+    ctx = runner.run(r, workdir=tmp_path / "w", impls={"teacher_dump": lambda c, p: {}}, log=lambda s: None)
+    assert ctx.state["calib"]["rows"] == 12 and out.exists()
+    sha = ctx.state["calib"]["sha256"]
+    out.write_text(out.read_text().splitlines()[0] + "\n")
+    ctx = runner.run(r, workdir=tmp_path / "w", impls={"teacher_dump": lambda c, p: {}}, log=lambda s: None)
+    assert ctx.state["calib"]["sha256"] != sha  # existing file reused, and its hash recorded

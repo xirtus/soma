@@ -393,3 +393,44 @@ def test_gates_fall_back_to_valid_and_say_so_when_data_is_scarce(tiny, tmp_path)
     ctx = runner.run(r, workdir=tmp_path / "w", log=lambda s: None)
     assert ctx.result("validate_gate")["metrics"]["eval_split"] == "valid"
     assert "test" not in ctx.result("teacher_dump")["batches"]
+
+
+def test_code_nll_scores_reference_fixes(tiny):
+    """The suite's code_nll metric runs the reference-fix loss on the loaded model (tiny model, one task)."""
+    from mlx_recover import ops
+    from mlx_recover.stages import validate_gate
+
+    evals = validate_gate.find_soma_eval().parent
+    if not (evals / "reports" / "solution_nll.py").is_file():
+        pytest.skip("evals/reports/solution_nll.py not in this checkout")
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("nll_mod", evals / "reports" / "solution_nll.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    model, tok, _ = ops.load_model(tiny["model"])
+    tasks = mod.select_tasks(smoke=True)[:1]
+    res = mod.score(model, tok, tasks)
+    assert res["tokens"] > 0 and res["mean_nll"] > 0 and len(res["tasks"]) == 1
+
+
+def test_heldout_split_reports_kl_against_the_teacher(tiny, tmp_path):
+    """data.heldout: the teacher dump covers it and gates report heldout_kl / heldout_ppl."""
+    lines = Path(tiny["data"]).read_text().splitlines()
+    held = tmp_path / "held.jsonl"
+    held.write_text("\n".join(lines[-20:]) + "\n")
+    r = recipe(tiny, [{"stage": "teacher_dump", "top_k": 32}, {"stage": "validate_gate", "id": "g0"},
+                      {"stage": "quantize_mixed", "default_bits": 3, "group_size": 32},
+                      {"stage": "validate_gate", "id": "g1", "baseline": "g0"}],
+               heldout=str(held), num_samples=32, num_valid=8, num_test=8)
+    ctx = runner.run(r, workdir=tmp_path / "w", log=lambda s: None)
+    assert ctx.result("teacher_dump")["batches"]["heldout"] == 2
+    m0, m1 = ctx.result("g0")["metrics"], ctx.result("g1")["metrics"]
+    assert m0["heldout_kl"] < 1e-3 and m0["heldout_top1_agreement"] > 0.99
+    assert m1["heldout_kl"] > m0["heldout_kl"] and "heldout_ppl_ratio" in m1 and m1["heldout_tokens"] > 0
+    # A different heldout file is caught instead of scored against the wrong teacher rows.
+    held.write_text("\n".join(lines[:20]) + "\n")
+    r2 = recipe(tiny, [{"stage": "teacher_dump", "top_k": 32}, {"stage": "validate_gate", "id": "g2"}],
+                heldout=str(held), num_samples=32, num_valid=8, num_test=8)
+    with pytest.raises(RuntimeError, match="not dumped on these data.heldout rows"):
+        runner.run(r2, workdir=tmp_path / "w", log=lambda s: None)  # dump skipped (same digest), gate runs

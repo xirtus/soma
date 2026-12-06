@@ -1,0 +1,9 @@
+[
+ {
+  "sample": 0,
+  "pass": false,
+  "failure": "compile_error",
+  "reply": "```rust\npath=src/dav.rs\n```rust\n<<<<<<< SEARCH\npub fn parse_color(text: &str) -> Option<u32> {\n=======\npub fn parse_color(text: &str) -> Option<u32> {\n    let hex = text.trim().strip_prefix('#')?;\n    if hex.len() != 6 && hex.len() != 8 { return None; }\n    u32::from_str_radix(&hex[..6], 16).ok()\n>>>>>>> REPLACE\n```",
+  "log": "   Compiling sex-dav v0.1.0 (/private/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma-eval-f59k1c3p/crate)\nerror: expected `;`, found keyword `let`\n   --> src/dav.rs:126:44\n    |\n126 |     u32::from_str_radix(&hex[..6], 16).ok()\n    |                                            ^ help: add `;` here\n127 |     let hex = text.trim().strip_prefix('#')?;\n    |     --- unexpected token\n\nerror: could not compile `sex-dav` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `sex-dav` (lib test) due to 1 previous error\n"
+ }
+]

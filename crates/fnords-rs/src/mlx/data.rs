@@ -21,20 +21,7 @@ pub struct Splits {
 
 /// A Hub repo id (`Qwen/Qwen3-0.6B`) resolves to its cached snapshot; a path stays a path.
 pub fn resolve_model_path(p: &str) -> Result<PathBuf> {
-    let path = PathBuf::from(p);
-    if path.exists() {
-        return Ok(path);
-    }
-    let hub = std::env::var("HF_HUB_CACHE").map(PathBuf::from).unwrap_or_else(|_| {
-        let home = std::env::var("HF_HOME").map(PathBuf::from).unwrap_or_else(|_| {
-            PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache/huggingface")
-        });
-        home.join("hub")
-    });
-    let repo = hub.join(format!("models--{}", p.replace('/', "--")));
-    let rev = std::fs::read_to_string(repo.join("refs/main"))
-        .with_context(|| format!("{p} is neither a folder nor in the Hugging Face cache ({})", repo.display()))?;
-    Ok(repo.join("snapshots").join(rev.trim()))
+    crate::stage::resolve_model_path(p)
 }
 
 pub fn load_tokenizer(model: &Path) -> Result<tokenizers::Tokenizer> {
@@ -83,6 +70,47 @@ pub fn load_calibration(cfg: &DataConfig, tok: &tokenizers::Tokenizer, seed: i64
     let test = pick(n_valid..n_valid + n_test);
     let train = pick(n_valid + n_test..n_valid + n_test + cfg.num_samples as usize);
     Ok(Splits { train, valid, test })
+}
+
+/// `load_heldout`: the first `num_test` usable rows of `data.heldout` (whole batches), in file order.
+pub fn load_heldout(cfg: &DataConfig, tok: &tokenizers::Tokenizer) -> Result<Vec<Row>> {
+    let Some(path) = &cfg.heldout else { return Ok(vec![]) };
+    let mut rows: Vec<Row> = Vec::new();
+    let f = std::io::BufReader::new(std::fs::File::open(path).with_context(|| format!("data.heldout {path}"))?);
+    for line in f.lines() {
+        let line = line?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        let row: serde_json::Value = serde_json::from_str(&line)?;
+        let text = row.get("text").and_then(|t| t.as_str()).ok_or_else(|| anyhow!("data.heldout rows need `text` in Rust"))?;
+        let mut ids = tok.encode(text, true).map_err(|e| anyhow!("tokenize: {e}"))?.get_ids().to_vec();
+        ids.truncate(cfg.max_seq_length as usize);
+        if ids.len() >= 2 {
+            rows.push((ids, 0));
+        }
+        if rows.len() >= cfg.num_test as usize {
+            break;
+        }
+    }
+    let n = rows.len() - rows.len() % cfg.batch_size as usize;
+    rows.truncate(n);
+    if rows.is_empty() {
+        bail!("data.heldout {path} has fewer than {} usable rows", cfg.batch_size);
+    }
+    Ok(rows)
+}
+
+/// `heldout_fingerprint`: identifies the held-out rows a teacher dump covered.
+pub fn heldout_fingerprint(rows: &[Row]) -> String {
+    let mut h = Sha256::new();
+    for (toks, _) in rows {
+        for t in toks {
+            h.update((*t as i32).to_le_bytes());
+        }
+    }
+    let hex: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    hex[..16].to_string()
 }
 
 /// `fingerprint`: identifies the batches a teacher dump was computed on.

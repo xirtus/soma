@@ -64,7 +64,7 @@ impl Stage for QuantizeMixedStage {
             }
             None => None,
         };
-        let src = ctx.model_path(&plan.model);
+        let src = ctx.local_model_path(&plan.model)?;
         let dst = ctx.stage_dir(&plan.id)?;
         quantize_dir(cfg, &src, &dst, bit_plan)
     }

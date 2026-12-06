@@ -18,5 +18,8 @@ dev = ["pytest", "cryptography>=42", "tomli-w"]
 [project.scripts]
 soma-contract = "soma_contract.cli:main"
 
+[tool.setuptools]
+packages = ["soma_contract"]
+
 [tool.setuptools.package-data]
-soma_contract = ["schemas/*.json"]
+soma_contract = ["schemas/*.json", "schemas/v0.2/*.json"]
