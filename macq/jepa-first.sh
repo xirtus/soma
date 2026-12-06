@@ -109,7 +109,7 @@ run() {  # name, minutes, collect arguments...
     # Verifier logs name folders of this machine.
     [ -f "$MACQ_OUT/$name-run/rows.jsonl" ] && sed -i '' -e "s#$WORK#\$WORK#g" -e "s#$HOME#~#g" "$MACQ_OUT/$name-run/rows.jsonl"
     # The predictor file (about 3 MB) is kept only when it won.
-    grep -q '"verdict": "jepa beats logprob"' "$MACQ_OUT/$name.json" 2>/dev/null && cp "$WORK/$name-predictor.egm.safetensors" "$MACQ_OUT/"
+    grep -q '^ "verdict": "jepa beats logprob"' "$MACQ_OUT/$name.json" 2>/dev/null && cp "$WORK/$name-predictor.egm.safetensors" "$MACQ_OUT/"
     cat "$MACQ_OUT/$name.md" >> "$R" 2>/dev/null || echo "### $name: fit failed, see fit-$name.log" >> "$R"
   else
     echo "### $name: nothing collected, see collect-$name.log" >> "$R"
