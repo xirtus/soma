@@ -53,10 +53,12 @@ def test_toml_vectors():
 
 
 def test_organ_example_verifies():
-    doc = sc.verify_craft_dir(Path(__file__).parent.parent / "examples" / "struct-layout.craft", allow_draft=True)
+    doc = sc.verify_craft_dir(Path(__file__).parent.parent / "examples" / "struct-layout.craft")
     assert doc["kind"] == "organ"
-    with pytest.raises(sc.ContractError, match="draft"):
-        sc.verify_craft_dir(Path(__file__).parent.parent / "examples" / "struct-layout.craft")
+
+
+def test_frozen():
+    assert not sc.DRAFT_VERSIONS and sc.CONTRACT_VERSION == "0.2"
 
 
 def test_hub_vectors_are_really_signed():
