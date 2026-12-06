@@ -13,6 +13,7 @@ Rust ports of the Fnords `teacher_dump`, `recover_dwq` and `recover_lora` stages
 | `grads.rs` | `plan_bits` gradient pass (`DistillGrads`): distill-loss gradients at the low-bit weights, summed over `num_batches` |
 | `lora.rs` | selective LoRA (`recover_lora`): targets by bits + glob, mlx-lm init, Adam and dropout, optional CE term, shared start (`FNORDS_LORA_INIT`), unfused mlx-lm adapter output (Python `mlx_lm.load(adapter_path=)` loads it) |
 | `measure.rs` | `backend::Measure` for `validate_gate` (ppl, KL, top-1, bits/weight on the test split, else valid); with or without a LoRA adapter |
+| `chunk.rs` | chunked, checkpointed output head and checkpointed blocks for training; chunked evaluation |
 | `generate.rs` | the distillery's local teacher: chat template (minijinja), KV-cached generation, `mlx_lm` sampling (`argmax`, or seeded `categorical`); identical text to `mlx_lm.generate` on the tiny model (`scripts/distillery_teacher_parity.sh`) |
 | `dwq.rs` | `dwq_quantize` port (KL over teacher top-k, mlx Adam with bias correction), `evaluate` (ppl, KL, top-1) |
 
@@ -63,7 +64,12 @@ Notes
   differ from Python's for the same reason.
 - Rope types other than default, linear and llama3 (yarn, longrope) are refused instead of
   silently running unscaled.
-- `grad_checkpoint` is not implemented yet (warns and ignores). Chat rows (`messages`) and
+- Memory (`chunk.rs`): logits are made 256 tokens at a time (`FNORDS_LOGIT_CHUNK`), the head is
+  checkpointed per chunk and every block is checkpointed in training (`FNORDS_GRAD_CHECKPOINT=0`
+  turns blocks off; on regardless of the recipe's `grad_checkpoint`, but off while LoRA dropout
+  is above 0, because a recomputed block would draw a new mask). `teacher_dump` can run one
+  block at a time (`FNORDS_LAYERWISE=1|0|auto`, auto above `FNORDS_LAYERWISE_GB`, default 4).
+- Chat rows (`messages`) and
   `data.hf` are not supported yet.
 - mlx-sys is vendored and patched (`crates/third_party/mlx-sys`, see FNORDS-PATCHES.md): MLX 0.32.5
   instead of 0.32.2 (2x faster backward, now on par with Python), and Linux CPU builds work
