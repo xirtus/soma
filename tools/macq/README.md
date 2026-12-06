@@ -31,7 +31,7 @@ A job is a bash script with `# macq:` header lines (see `examples/`):
 | `repo` | none | git checkout to run in and push from (`~` ok) |
 | `branch` | none | PR branch that receives the results; empty = keep locally |
 | `results` | `docs/macq/<name>` | folder in the repo for the results |
-| `min_free_gib` | 5 | wait until this much memory is free before starting |
+| `min_free_gib` | 5 | wait until this much memory is free; if other jobs are pending, step aside after 30 min and retry 30 min later (`MACQ_DEFER_AFTER_MIN`, `MACQ_DEFER_FOR_MIN`) |
 | `timeout_min` | 180 | kill after this long |
 | `swap_storm_gib` | 4 | kill if swap use grows by this much during the run |
 | `thread` | | who is waiting for it (goes into the summary) |

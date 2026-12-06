@@ -27,6 +27,8 @@ GIB = 1024 ** 3
 POLL = float(os.environ.get("MACQ_POLL", "5"))
 IDLE_POLL = float(os.environ.get("MACQ_IDLE_POLL", "15"))
 MAX_ATTEMPTS = 2
+DEFER_AFTER = float(os.environ.get("MACQ_DEFER_AFTER_MIN", "30")) * 60
+DEFER_FOR = float(os.environ.get("MACQ_DEFER_FOR_MIN", "30")) * 60
 LOG_CAP = 2 * 1024 * 1024
 DEFAULTS = {
     "name": None,
@@ -219,7 +221,7 @@ def cmd_cancel(a):
 def cmd_retry(a):
     jid = find(a.id)
     st = load_state(jid)
-    st.update(status="pending", attempts=0, reason="")
+    st.update(status="pending", attempts=0, reason="", deferred_until=0)
     save_state(jid, st)
     print("requeued", jid)
 
@@ -269,14 +271,20 @@ class Lock:
         self.f.close()
 
 
-def wait_for_memory(min_free, on_wait=None, cancelled=None):
+TIMED_OUT = -1
+
+
+def wait_for_memory(min_free, on_wait=None, cancelled=None, max_wait=None):
     said = 0.0
+    t0 = time.time()
     while True:
         if cancelled and cancelled():
             return None
         avail, _ = mem()
         if avail >= min_free * GIB:
             return avail
+        if max_wait is not None and time.time() - t0 > max_wait:
+            return TIMED_OUT
         if time.time() - said > 300:
             log("waiting for %.1f GiB free (now %s)" % (min_free, gib(avail)))
             said = time.time()
@@ -475,8 +483,18 @@ def run_job(jid):
             return
         st["status"] = "waiting"
         save_state(jid, st)
-        if wait_for_memory(float(meta["min_free_gib"]), cancelled=cancelled) is None:
+        got = wait_for_memory(float(meta["min_free_gib"]), cancelled=cancelled,
+                              max_wait=DEFER_AFTER if others_pending(jid) else None)
+        if got is None:
             log("%s was cancelled while waiting" % jid)
+            return
+        if got == TIMED_OUT:
+            # don't let one big job hold the whole queue: step aside, retry later
+            avail, _ = mem()
+            st.update(status="pending", deferred_until=time.time() + DEFER_FOR,
+                      reason="deferred: needs %s GiB free, had %s" % (meta["min_free_gib"], gib(avail)))
+            save_state(jid, st)
+            log("%s %s" % (jid, st["reason"]))
             return
         st.update(status="running", attempts=st["attempts"] + 1, started=now(),
                   worker=os.getpid(), boot=boot_id(), reason="")
@@ -540,6 +558,14 @@ def recover():
             finish_push(jid, parse_job(p("queue", jid + ".sh")), st)
 
 
+def others_pending(jid):
+    for other in jobs():
+        st = load_state(other)
+        if other != jid and st and st["status"] == "pending":
+            return True
+    return False
+
+
 def cmd_run(a):
     ensure_dirs()
     other = worker_pid()
@@ -560,7 +586,7 @@ def cmd_run(a):
         if not os.path.exists(p("paused")):
             for jid in jobs():
                 st = load_state(jid)
-                if st and st["status"] == "pending":
+                if st and st["status"] == "pending" and st.get("deferred_until", 0) <= time.time():
                     nxt = jid
                     break
         if nxt:
