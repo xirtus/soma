@@ -254,9 +254,14 @@ impl ExpertProbe for MlxExpertProbe {
     fn probe(&self, ctx: &Context, model: &Path, num_batches: Option<u32>) -> Result<Vec<MoeLayer>> {
         super::limit_cache();
         let dir = data::resolve_model_path(&model.to_string_lossy())?;
+        let t0 = std::time::Instant::now();
         let m = Model::load(&dir)?;
+        let t_load = t0.elapsed().as_secs_f64();
         let s = super::calibration(ctx, &dir)?;
+        let t_data = t0.elapsed().as_secs_f64() - t_load;
         let d = &ctx.recipe.data;
-        measure(&m, &s.train, d.batch_size as usize, d.max_seq_length as usize, ctx.recipe.seed, num_batches.map(|n| n as usize))
+        let out = measure(&m, &s.train, d.batch_size as usize, d.max_seq_length as usize, ctx.recipe.seed, num_batches.map(|n| n as usize))?;
+        ctx.log(&format!("reap_prune: model load {t_load:.1}s, calibration data {t_data:.1}s, forward passes {:.1}s", t0.elapsed().as_secs_f64() - t_load - t_data));
+        Ok(out)
     }
 }
