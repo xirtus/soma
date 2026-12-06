@@ -1,0 +1,12 @@
+(version 1)
+; Profile for code a model wrote, run by cargo. Reads stay open (the toolchain needs them).
+; No network at all, and writes only below RW (the verification directory) and to a few devices.
+(allow default)
+(deny network*)
+(deny file-write*)
+(allow file-write* (subpath (param "RW")))
+(allow file-write*
+       (literal "/dev/null")
+       (literal "/dev/zero")
+       (literal "/dev/tty")
+       (literal "/dev/dtracehelper"))
