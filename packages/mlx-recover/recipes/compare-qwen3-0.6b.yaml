@@ -1,6 +1,6 @@
 # Does anything here beat plain 4-bit? One teacher dump, several branches, one table:
 #
-#   fnords calib ~/Projects --out runs/calib.jsonl --max-rows 1500
+#   fnords calib ~/Projects --skip 'Sex*/*' --skip 'sex*/*' --skip 'soma/*' --skip '*/evals/*' --out runs/calib.jsonl --max-rows 1500
 #   fnords run     recipes/compare-qwen3-0.6b.yaml
 #   fnords compare recipes/compare-qwen3-0.6b.yaml
 #
