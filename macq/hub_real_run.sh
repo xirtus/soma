@@ -139,7 +139,7 @@ if [ "$VERIFY" = 0 ]; then
       $EVAL gen "$fam" --seed 7001 --count "$NODE_N" --out "$WORK/node-tasks" > /dev/null
     done
     VERIFIER="$EVAL run --suite-dir $WORK/node-tasks --jobs 1 --max-tokens $MAX_TOKENS --temperature 0 --request-timeout 1800 --sandbox auto --endpoint {endpoint} --model {model} --seed {seed} --out {out}"
-    PORT=8097
+    PORT=$("$PY" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
     wait_up() { for _ in $(seq 150); do curl -sf "http://127.0.0.1:$PORT/v1/models" > /dev/null && return 0; sleep 2; done; return 1; }
     # shellcheck disable=SC2086
     "$ZEBRA" serve "$MODEL" --port $PORT --timeout 1800 $ZEBRA_ARGS > "$WORK/node-zebra-base.log" 2>&1 &
@@ -187,6 +187,7 @@ mkdir -p "$OUT/node-receipts"; cp "$WORK"/node.soma/crafts/*/receipts/*.json "$O
 } > "$OUT/hidden-rotation-retired.txt"
 "$PY" "$SOMA/macq/hub_real_summary.py" "$OUT" --verify "$VERIFY" --pull "$PULL" --node "$NODE" --nest "$NEST" --hub-sandbox "$HUB_SB" \
   --zebra "$("$ZEBRA" --version 2>/dev/null || echo zebra)" --base-id "$BASE_ID" --craft-hash "$CRAFT_HASH" >> "$OUT/RESULTS.md"
+"$PY" "$SOMA/macq/redact_paths.py" "$OUT" "$WORK=\$WORK" "$SOMA=\$SOMA" "$(dirname "$ZEBRA")=\$ZEBRA_BIN" "$BASE_DIR=\$BASE_DIR" "$MODEL=\$MODEL" "$HOME=~"
 say "verify=$VERIFY pull=$PULL node=$NODE"
 # A rejection is a result; only a run that could not decide fails the job.
 [ "$VERIFY" = 0 ] || grep -q '^REJECTED' "$OUT/submit-verify.txt"
