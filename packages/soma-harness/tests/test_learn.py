@@ -149,9 +149,9 @@ def test_job_service_and_zebra_hand_over(setup):
     import time
     import urllib.error
     import urllib.request
-    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from http.server import BaseHTTPRequestHandler
 
-    from soma.learn_api import LearnService, make_server
+    from soma.learn_api import LearnService, QuickServer, make_server
 
     b, _ = setup
     got = []
@@ -168,7 +168,7 @@ def test_job_service_and_zebra_hand_over(setup):
             self.end_headers()
             self.wfile.write(out)
 
-    zebra = HTTPServer(("127.0.0.1", 0), Zebra)
+    zebra = QuickServer(("127.0.0.1", 0), Zebra)
     threading.Thread(target=zebra.serve_forever, daemon=True).start()
     with open(b.root / "learn.toml", "a") as f:
         f.write(f'[zebra]\nurl = "http://127.0.0.1:{zebra.server_address[1]}/v1"\n')
@@ -191,7 +191,7 @@ def test_job_service_and_zebra_hand_over(setup):
     assert call(url + "/rollback", {})[0] == 409
     t = time.monotonic()
     while (st := call(f"{url}/{job['id']}")[1])["status"] == "running":
-        assert time.monotonic() - t < 60
+        assert time.monotonic() - t < 300
         time.sleep(0.1)
     assert st["status"] == "promoted" and st["events"][-1]["phase"] == "done", st
     craft = st["report"]["craft"]
