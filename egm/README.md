@@ -486,6 +486,77 @@ from 1e-3 to 3e-4, 60 CPU minutes, one seed per setting (`results/round8/`).
 - The lowest-energy sample is still a poor pick for this model (27% vs 97% with
   a verifier at 16x16), so its energy is not a usable self-check yet.
 
+## Round 9: Sudoku-hard against a published baseline (2026-12-06)
+
+First run on a public benchmark with published numbers. Data: the Palm et al.
+2018 "sudoku-hard" split (180k train / 18k valid / 18k test, 17 to 34 givens),
+which is the split Circular Predictive Coding (arXiv 2611.27610) reports on.
+Metric: all 81 cells right.
+
+Model (`egm/sudoku_ebm.py`): the same learned-factor-energy family as the
+N-Queens model. 81 cell states of width 32, three factor TYPES (row, column,
+box) with one Deep Sets energy network each, shared by the nine factors of
+that type, 81,838 parameters. Inference is descent on the energy from a random
+start. Training is backprop through 8 unrolled segments of 4 descent steps
+with a cross-entropy loss after each (not local learning), with Sudoku
+symmetry augmentation. One seed, 150 minutes on 4 CPU cores, 7,250 updates of
+batch 64 (about 2.6 passes over the training set). Checkpoint picked on 300
+validation puzzles.
+
+| Test set (whole-puzzle exact)                              | Score |
+|---|---|
+| EGM energy model, single pass, 64 settling steps, all 18,000   | 76.6% |
+| EGM energy model, single pass, 256 settling steps, all 18,000  | 82.8% |
+| EGM, 16 restarts, lowest energy wins, 256 steps, 1,800 subset  | 92.4% |
+| EGM, 16 restarts, rule checker picks, 256 steps, 1,800 subset  | 94.4% |
+| Circular PC (published), single view                           | 85.7% |
+| Circular PC (published), 1024 views                            | 99.3% |
+
+The 1,800 subset is the first 100 test puzzles for each givens count; single
+pass on that subset is 83.1%, so it is representative. The rule checker needs
+no answer key: it counts broken row/column/box/clue constraints.
+
+By number of givens (single pass 64 steps / single pass 256 steps / 16 restarts
+by energy / 16 restarts by rule checker):
+
+| Givens | 64 steps | 256 steps | energy pick | checker pick |
+|---|---|---|---|---|
+| 17 | 6% | 30% | 62% | 65% |
+| 18 | 18% | 39% | 73% | 77% |
+| 19 | 30% | 51% | 81% | 85% |
+| 20 | 50% | 64% | 84% | 88% |
+| 22 | 73% | 81% | 91% | 95% |
+| 24 | 85% | 89% | 98% | 99% |
+| 26 | 92% | 94% | 99% | 100% |
+| 30 | 99% | 99% | 99% | 100% |
+| 34 | 100% | 100% | 100% | 100% |
+
+What this shows, and what it does not:
+
+- The factor-energy model that struggled on N-Queens works well here with no
+  changes beyond the three factor types: 3 points under the published single
+  view number after 2.5 CPU hours, and still improving slowly when the run
+  stopped (validation 75% at 90 minutes, 77% at 125 minutes).
+- Unlike on N-Queens, the learned energy is a usable judge: picking the
+  lowest-energy restart recovers most of what the rule checker recovers
+  (92.4% vs 94.4%).
+- More settling helps the hard puzzles a lot (17 givens: 6% at 64 steps, 30%
+  at 256), although training only ever unrolled 32 steps.
+- It is **not** a win over Circular PC. Their single view is higher, their
+  model learns with EP (local learning) while this one uses backprop, and
+  16 restarts is not the same protocol as their 1024 views. The fair summary
+  is "same league on a laptop budget, trained the non-local way".
+- One seed. The 17 to 20 givens puzzles carry almost all of the remaining
+  error.
+
+Reproduce:
+
+    python sudoku_ebm_bench.py --data <sudoku-hard-palm> --minutes 150 --val-every 250 --n-val 300 --ckpt best.pt
+    python sudoku_ebm_eval.py best.pt --data <sudoku-hard-palm> --budgets 64,256
+    python sudoku_ebm_eval.py best.pt --data <sudoku-hard-palm> --budgets 256 --samples 16 --per-givens 100
+
+Raw output is in `results/round9/` (checkpoint `sudoku_best.pt` included).
+
 ## What this does and does not show
 
 - **The graph structure matters, the learning rule does not help (yet).** The
