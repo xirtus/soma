@@ -16,6 +16,7 @@ import numpy as np
 import torch
 
 from egm.nested import sample_nested
+from egm.tree_alm import alm_step
 from egm.tree import BiGRU, TreeEGM, flatten, seq_loss_and_correct, tokenize, tree_loss_and_correct
 
 SETS = {"16-48B depth<=1 (train dist)": dict(lo=16, hi=48, max_depth=1),
@@ -40,13 +41,17 @@ def run(name, seed, args, evalsets):
     for step in range(1, args.steps + 1):
         batch = [sample_nested(rng, **SETS["16-48B depth<=1 (train dist)"]) for _ in range(args.batch)]
         t0 = time.time()
-        loss, _ = lf(model, *prep(batch))
-        opt.zero_grad()
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
-        opt.step()
-        if hasattr(model, "cap"):
-            model.cap()
+        if "PC-ALM" in name:  # local learning: settle nodes and multipliers, no backprop through the graph
+            alm_step(model, opt, *prep(batch), steps=args.alm_steps, rho=args.alm_rho, alpha=args.alm_alpha,
+                     mom=args.alm_mom, eta_u=args.alm_eta_u, cap_outputs=args.cap_outputs)
+        else:
+            loss, _ = lf(model, *prep(batch))
+            opt.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+            opt.step()
+            if hasattr(model, "cap"):
+                model.cap(outputs=args.cap_outputs)
         train_sec += time.time() - t0
         if step % 100 == 0:
             acc = ev("16-48B depth<=1 (train dist)")
@@ -69,6 +74,14 @@ def main():
     ap.add_argument("--d", type=int, default=64)
     ap.add_argument("--m", type=int, default=16, help="soft field types a nested struct can present as")
     ap.add_argument("--n-eval", type=int, default=1000)
+    ap.add_argument("--only", default="Tree EGM (sweep),BiGRU (backprop)",
+                    help="comma list; add 'Tree EGM (PC-ALM)' for local learning")
+    ap.add_argument("--alm-steps", type=int, default=30)
+    ap.add_argument("--alm-rho", type=float, default=1.0)
+    ap.add_argument("--alm-alpha", type=float, default=1.0)
+    ap.add_argument("--alm-mom", type=float, default=0.0)
+    ap.add_argument("--alm-eta-u", type=float, default=1.0, help="step of summary nodes relative to state nodes")
+    ap.add_argument("--cap-outputs", action="store_true", help="spectral cap on output maps and END too")
     ap.add_argument("--out", default="results/round3/nested.json")
     args = ap.parse_args()
     torch.set_num_threads(1)
@@ -77,7 +90,7 @@ def main():
         er = np.random.default_rng(10_000 + seed)
         evalsets = {k: [[sample_nested(er, **kw) for _ in range(250)] for _ in range(args.n_eval // 250)]
                     for k, kw in SETS.items()}
-        out[seed] = {n: run(n, seed, args, evalsets) for n in ("Tree EGM (sweep)", "BiGRU (backprop)")}
+        out[seed] = {n: run(n, seed, args, evalsets) for n in args.only.split(",")}
         json.dump(dict(config=vars(args), seeds=out), open(args.out, "w"), indent=1)
 
 
