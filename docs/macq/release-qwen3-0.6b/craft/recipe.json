@@ -1,0 +1,140 @@
+{
+ "name": "release-qwen3-0.6b",
+ "base": "Qwen/Qwen3-0.6B",
+ "workdir": "runs/release-qwen3-0.6b",
+ "seed": 123,
+ "data": {
+  "path": null,
+  "calib": null,
+  "heldout": null,
+  "hf": "allenai/tulu-3-sft-mixture",
+  "hf_split": "train",
+  "num_samples": 512,
+  "num_valid": 32,
+  "num_test": 64,
+  "max_seq_length": 257,
+  "batch_size": 4
+ },
+ "stages": [
+  {
+   "id": "teacher_dump",
+   "input": "base",
+   "stage": "teacher_dump",
+   "top_k": 256,
+   "dtype": "float16"
+  },
+  {
+   "id": "gate_base",
+   "input": null,
+   "stage": "validate_gate",
+   "teacher": null,
+   "adapter": "auto",
+   "baseline": null,
+   "max_kl": null,
+   "min_top1_agreement": null,
+   "max_ppl": null,
+   "max_ppl_ratio": null,
+   "eval_cmd": null,
+   "suite": null,
+   "on_fail": "stop"
+  },
+  {
+   "id": "u4",
+   "input": "base",
+   "stage": "quantize_mixed",
+   "default_bits": 4,
+   "group_size": 64,
+   "rules": [],
+   "requantize": false,
+   "bit_plan": null
+  },
+  {
+   "id": "gate_u4",
+   "input": null,
+   "stage": "validate_gate",
+   "teacher": null,
+   "adapter": "auto",
+   "baseline": "gate_base",
+   "max_kl": null,
+   "min_top1_agreement": null,
+   "max_ppl": null,
+   "max_ppl_ratio": null,
+   "eval_cmd": null,
+   "suite": null,
+   "on_fail": "warn"
+  },
+  {
+   "id": "u4_dwq",
+   "input": null,
+   "stage": "recover_dwq",
+   "teacher": null,
+   "learning_rate": 1e-06,
+   "temperature": 2.0,
+   "grad_checkpoint": false
+  },
+  {
+   "id": "gate_u4_dwq",
+   "input": null,
+   "stage": "validate_gate",
+   "teacher": null,
+   "adapter": "auto",
+   "baseline": "gate_base",
+   "max_kl": null,
+   "min_top1_agreement": null,
+   "max_ppl": null,
+   "max_ppl_ratio": 1.15,
+   "eval_cmd": null,
+   "suite": null,
+   "on_fail": "stop"
+  },
+  {
+   "id": "u4_lora",
+   "input": "u4_dwq",
+   "stage": "recover_lora",
+   "teacher": null,
+   "max_bits": 4,
+   "match": [
+    "model.layers.*"
+   ],
+   "rank": 8,
+   "scale": 2.0,
+   "dropout": 0.0,
+   "epochs": 1,
+   "learning_rate": 2e-05,
+   "temperature": 2.0,
+   "ce_weight": 0.0,
+   "keep_if_worse": false
+  },
+  {
+   "id": "gate_final",
+   "input": "u4_dwq",
+   "stage": "validate_gate",
+   "teacher": null,
+   "adapter": "auto",
+   "baseline": "gate_base",
+   "max_kl": null,
+   "min_top1_agreement": null,
+   "max_ppl": null,
+   "max_ppl_ratio": 1.15,
+   "eval_cmd": null,
+   "suite": null,
+   "on_fail": "stop"
+  },
+  {
+   "id": "package",
+   "input": null,
+   "stage": "package",
+   "name": "qwen3-0.6b-recover",
+   "version": "0.1.0",
+   "license": "Apache-2.0",
+   "description": null,
+   "author": null,
+   "base_id": null,
+   "domains": [
+    "general"
+   ],
+   "out": null,
+   "allow_failed_gates": false
+  }
+ ]
+}
