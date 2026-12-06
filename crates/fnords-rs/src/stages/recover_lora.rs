@@ -7,6 +7,7 @@ use crate::recipe::StageConfig;
 use crate::stage::{Context, Plan, Stage};
 use anyhow::{anyhow, bail, Result};
 use serde_json::{json, Value};
+use std::path::Path;
 
 pub struct RecoverLora;
 
@@ -32,19 +33,23 @@ impl Stage for RecoverLora {
         if targets.iter().any(|t| t.ends_with("embed_tokens")) {
             bail!("recover_lora: the embedding is selected (<= {} bits) but LoRA on embeddings is not ported; exclude it with `match`", cfg.max_bits);
         }
-        if cfg.dropout != 0.0 {
-            bail!("recover_lora: dropout is not supported in the Rust backend yet");
-        }
         let (bs, ml) = (d.batch_size as usize, d.max_seq_length as usize);
         let none = Overrides::new();
         let _ = mlx_rs::memory::reset_peak_memory();
         let before = dwq::evaluate(&model, &none, &s.valid, bs, ml, seed, Some(&teacher), "valid")?;
         model.lora_scale = cfg.scale as f32;
-        let init = lora::init_params(&model, &targets, cfg.rank as i32, seed as u64)?;
+        let mut init = lora::init_params(&model, &targets, cfg.rank as i32, seed as u64)?;
+        // FNORDS_LORA_INIT=<adapters.safetensors layout>: start from saved matrices instead, so
+        // this run and a Python run (which honours the same variable) share a starting point.
+        let init_from = std::env::var("FNORDS_LORA_INIT").ok().filter(|v| !v.is_empty());
+        if let Some(f) = &init_from {
+            init = lora::load_init(Path::new(f), &init)?;
+            ctx.log(&format!("{}: LoRA start loaded from {f}", plan.id));
+        }
+        let dir = ctx.stage_dir(&plan.id)?;
+        lora::save(&init, &dir.join("adapter_init.safetensors"))?;
         let n_train: usize = init.iter().map(|(_, a)| a.size()).sum();
         let lcfg = lora::LoraConfig {
-            rank: cfg.rank as i32,
-            scale: cfg.scale as f32,
             epochs: cfg.epochs,
             learning_rate: cfg.learning_rate as f32,
             temperature: cfg.temperature as f32,
@@ -54,10 +59,28 @@ impl Stage for RecoverLora {
             seed,
         };
         let log = |m: &str| ctx.log(m);
-        let res = lora::train(&model, init, &s.train, &teacher, &lcfg, &log)?;
+        let peak_eval = mlx_rs::memory::peak_memory().unwrap_or(0);
+        model.lora_dropout = cfg.dropout as f32;
+        let res = lora::train(&model, init, &s.train, &teacher, &lcfg, &log);
+        model.lora_dropout = 0.0;
+        let res = res?;
+        // Per-step numbers, in the same file and schema as the Python stage writes.
+        let steps = res.losses.len();
+        let train_log = json!({
+            "backend": "rust-mlx",
+            "init_from": init_from,
+            "steps": steps,
+            "losses": res.losses,
+            "step_seconds": res.step_seconds,
+            "train_tokens": res.train_tokens,
+            "train_seconds": res.seconds,
+            "tokens_per_sec": if res.seconds > 0.0 { res.train_tokens as f64 / res.seconds } else { 0.0 },
+            "peak_memory_train_bytes": res.peak_memory_bytes,
+        });
+        teacher::write_json(&dir.join("train_log.json"), &train_log)?;
         let o: Overrides = res.params.iter().map(|(k, a)| (k.as_str(), a)).collect();
         let after = dwq::evaluate(&model, &o, &s.valid, bs, ml, seed, Some(&teacher), "valid")?;
-        let peak = mlx_rs::memory::peak_memory().unwrap_or(0) as f64 / 1e9;
+        let peak = mlx_rs::memory::peak_memory().unwrap_or(0).max(peak_eval).max(res.peak_memory_bytes as usize) as f64 / 1e9;
         let improved = after.kl < before.kl;
         let mut result = json!({
             "targets": targets.len(),
@@ -74,17 +97,12 @@ impl Stage for RecoverLora {
             ctx.log(&format!("[warn] {}: KL went {:.4} -> {:.4}; adapter discarded", plan.id, before.kl, after.kl));
             return Ok(result);
         }
-        let out = ctx.stage_dir(&plan.id)?.join("adapter");
+        let out = dir.join("adapter");
         std::fs::create_dir_all(&out)?;
-        Array_save(&res.params, &out.join("adapters.safetensors"))?;
+        lora::save(&res.params, &out.join("adapters.safetensors"))?;
         let lp = json!({"rank": cfg.rank, "scale": cfg.scale, "dropout": cfg.dropout, "keys": targets});
         teacher::write_json(&out.join("adapter_config.json"), &json!({"fine_tune_type": "lora", "num_layers": 0, "lora_parameters": lp}))?;
         result["adapter"] = json!(out.to_string_lossy());
         Ok(result)
     }
-}
-
-#[allow(non_snake_case)]
-fn Array_save(params: &[(String, mlx_rs::Array)], path: &std::path::Path) -> Result<()> {
-    mlx_rs::Array::save_safetensors(params.iter().map(|(k, a)| (k.as_str(), a)), None, path).map_err(|e| anyhow!("save adapter: {e}"))
 }

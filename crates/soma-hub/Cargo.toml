@@ -1,0 +1,18 @@
+[package]
+name = "soma-hub"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "Community craft hub v0: verify, re-evaluate in a sandbox, sign hub receipts, publish, and pull crafts behind the local gate"
+
+[dependencies]
+soma-core = { path = "../soma-core", features = ["std"] }
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "fast"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[[bin]]
+name = "soma-hub"
+path = "src/main.rs"
