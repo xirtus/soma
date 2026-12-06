@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.3/egm.schema.json",
+  "title": "soma.egm/0.3: the graph of an Equilibrium Graph Machine, stored in the metadata of its .egm.safetensors file",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task",
+    "topology",
+    "nodes",
+    "factors",
+    "settle",
+    "verifier",
+    "precision"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.egm/0.3"
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "What the graph models; a runtime uses it to pick its implementation, e.g. 'struct_layout'"
+    },
+    "topology": {
+      "type": "string",
+      "description": "How instances are wired: 'chain', 'tree', 'grid', 'general'"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Node types. Rule egm-ports: type names are unique.",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "space",
+          "dim"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "space": {
+            "enum": [
+              "real",
+              "categorical"
+            ]
+          },
+          "dim": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Vector size (real) or number of classes (categorical)"
+          },
+          "activation": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Factor types. A tensor's first axis runs over the 'count' instances of its factor type, so every place the type appears in a graph shares the same weights. Rule egm-ports: factor types are unique, every port's node is a declared node type, the first port (the source) reads no tensor and every later port names a weight, and no tensor is named twice.",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "count",
+          "energy",
+          "ports"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+          },
+          "index": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The vocabularies whose product numbers the instances"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "energy": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "description": "The energy function, by a name the runtime implements, e.g. 'pc_affine': 1/2 |x_port - W act(x_source) - b|^2 summed over the ports after the first"
+          },
+          "ports": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "node"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                },
+                "node": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}$"
+                },
+                "bias": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settle": {
+      "type": "object",
+      "description": "How a runtime reaches the energy minimum and searches free variables, by method names it implements. Data, never code; readers ignore keys they do not know."
+    },
+    "verifier": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "The hard rule checker the runtime owns. A file never ships one.",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "vocab": {
+      "type": "object",
+      "description": "The names behind categorical values and factor indexes"
+    },
+    "precision": {
+      "type": "object",
+      "required": [
+        "role",
+        "dtype"
+      ],
+      "additionalProperties": false,
+      "description": "master: the full-precision tensors training reads and writes. runtime: a smaller copy derived from a master, which it names.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "runtime"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "master"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "master",
+            "runtime"
+          ]
+        },
+        "dtype": {
+          "type": "string"
+        },
+        "master": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "File hash of the master this copy was derived from"
+        }
+      }
+    },
+    "train": {
+      "type": "object",
+      "description": "How the weights were learned, enough to continue: free-form, with 'history' as a list of training runs"
+    },
+    "receipt": {
+      "type": "object",
+      "description": "What the writer measured. A claim, like a self receipt.",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

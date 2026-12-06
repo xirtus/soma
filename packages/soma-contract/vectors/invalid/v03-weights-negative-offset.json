@@ -1,0 +1,51 @@
+{
+  "description": "offsets are byte positions",
+  "expect": "schema",
+  "allow_draft": true,
+  "doc": {
+    "schema": "soma.weights/0.3",
+    "base": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
+    "family": "blake3:60622a96125424534da0799606e0b6e16d091909137350d9fbc41e20b8ae6396",
+    "calibration": {
+      "data_hash": "blake3:065aa3ba5539a33f850fa4354cf9feb8c2f949a3220528d4e83793da8aa18924",
+      "tokens": 1280000,
+      "note": "public calibration set"
+    },
+    "tensors": [
+      {
+        "name": "model.layers.0.mlp.down_proj.weight",
+        "shard": "model.safetensors",
+        "offset": -1,
+        "size": 1024,
+        "hash": "blake3:dfa9cf1e4f348a70c6ee211a507f0eddb07478d8d35626060a15305d9e88cdc0",
+        "scheme": "affine",
+        "bits": 3,
+        "group": 64,
+        "master": "blake3:100c20c5fe75e6ab42db0c8bf7cfcbc4f72c997ed083f2585a2f5bea394f52de",
+        "sensitivity": 0.12,
+        "kl": 0.004
+      },
+      {
+        "name": "model.layers.0.mlp.down_proj.scales",
+        "shard": "model.safetensors",
+        "offset": 5120,
+        "size": 64,
+        "hash": "blake3:100c20c5fe75e6ab42db0c8bf7cfcbc4f72c997ed083f2585a2f5bea394f52de",
+        "scheme": "bf16",
+        "part_of": "model.layers.0.mlp.down_proj.weight"
+      },
+      {
+        "name": "lm_head.weight",
+        "shard": "model-00002-of-00002.safetensors",
+        "offset": 4096,
+        "size": 2048,
+        "hash": "blake3:dfa9cf1e4f348a70c6ee211a507f0eddb07478d8d35626060a15305d9e88cdc0",
+        "scheme": "bf16",
+        "master": "blake3:dfa9cf1e4f348a70c6ee211a507f0eddb07478d8d35626060a15305d9e88cdc0"
+      }
+    ]
+  },
+  "rules": [
+    "schema"
+  ]
+}

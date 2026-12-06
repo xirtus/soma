@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Soma shared contract v0.1 and v0.2
+# Soma shared contract v0.1 and v0.2 (and the v0.3 draft)
 
 This is the boundary every part of the project builds against: the Soma harness, Fnords
 (`packages/mlx-recover`), the eval suite (`evals/`, `data/`) and EGM (`egm/`). If your output
@@ -425,5 +425,70 @@ unless `method = "upstream"`, `absorbed` and `recipe_hash` for `merge` and `fuse
 
 Still not in 0.2: hub transport, key distribution, handbook schema, live fast-weights, world-model packaging.
 
-Proposed for 0.3 (not frozen, nothing above changes): weights inside `.soma`, `.egm.safetensors` organs and the
-per-tensor index, in `docs/soma-weights-v0.3-proposal.md`.
+---
+
+# v0.3 draft: weights inside `.soma`
+
+**Status: draft (Andreas approved the direction on 2026-12-06; not frozen).** Readers read 0.3 documents only
+when asked (`allow_draft=True`, `soma-contract --draft`, `soma_core::bundle::load_opts(.., true)`), writers keep
+writing 0.2, and nothing in 0.1 or 0.2 changes: the frozen schema files are byte-identical (a test pins them).
+Design, measurements and what is proven: `docs/soma-weights-v0.3-proposal.md`.
+
+- Schemas: `soma_contract/schemas/v0.3/`, generated from the 0.2 schemas plus the additions below.
+  New documents: `soma.egm/0.3`, `soma.weights/0.3`. Changed: `soma.{craft,epoch,base}/0.3`. Unchanged apart
+  from the version: `soma.{manifest,eval_report,receipt}/0.3`.
+- Vectors: `vectors/` names `v03-*` and the four new rule ids; Python and Rust agree on every one.
+
+## G. Organs as `.egm.safetensors`
+
+`[organ].format` may be `"egm-safetensors"` besides `"gguf"`. The weights file is then a plain safetensors file
+of full-precision tensors whose `__metadata__.egm` string is a `soma.egm/0.3` document: node types, factor types
+with their ports and the tensors each port reads, settling methods, the verifier id, vocabularies, precision,
+training history and the writer's own measurements. It is the file a trainer reads and writes, so an organ needs
+no export step, and standard tools (torch, MLX, the `safetensors` library) open its tensors as they are.
+
+- A tensor's first axis runs over the instances of its factor type, so weights are shared by every place the
+  type appears in a graph.
+- `settle` and `verifier` name things the runtime owns. A file never ships code (rule 2).
+- `precision.role = "master"` is the trainable full-precision file; `"runtime"` is a derived smaller copy and
+  must name its master's file hash.
+- Training does not mutate a published file: it writes a new file, so a new craft version and hash.
+- Reference writer and reader: `egm/egm/format.py`. Runtime: Zebra `StructOrgan::from_egm`.
+
+## H. The spine inside the bundle, and `weights.toml`
+
+- `[spine].path` (epoch): the folder of the spine's weights inside the bundle, relative to its root. Absent
+  means outside the bundle and found by hash, as before, which stays the default so bundles share one copy.
+  The folder is a standard model folder (safetensors shards, config, tokenizer); `[base].hash` is still its
+  tree hash, so crafts and receipts are unaffected.
+- `[[masters]]` (base.toml): where the full-precision release named by `family` can be fetched. A hint: what
+  is fetched must hash to `family`.
+- `weights.toml` (`soma.weights/0.3`), optional, beside the shards: one entry per tensor with its shard, byte
+  range, BLAKE3, storage scheme (`affine` bits and group, `bf16`, ...), the hash of the same tensor in the
+  masters, and what the quantizer measured for it (sensitivity, KL, calibration data hash). It lets a reader
+  verify tensors as they stream, share unchanged tensors between builds, and see what each tensor lost.
+- `kind = "predictor"` is reserved for a world model. It names a `[runtime]`; its own table is specified only
+  once the first experiment says what it needs.
+
+## Rules (v0.3 draft)
+
+| Rule | Document | Says |
+|---|---|---|
+| `organ-weights` | craft | as in 0.2, with the file ending following `organ.format` (`.gguf` or `.egm.safetensors`) |
+| `spine-path` | epoch | a packed spine's path is relative and stays inside the bundle |
+| `egm-ports` | egm | node and factor types are unique; every port's node is declared; the first port reads no tensor, later ports name a weight; no tensor is named twice |
+| `weights-unique` | weights | no tensor name twice |
+| `weights-ranges` | weights | byte ranges inside one shard do not overlap |
+
+## Open before 0.3 freezes
+
+- **Tree hash and side documents.** A2 says `base.toml` is excluded from a base's tree hash, but `tree_hash`
+  in both implementations hashes every non-dot file, `base.toml` included (the release tooling already works
+  around this by hashing the folder as published). `weights.toml` has the same problem. Either the hash
+  function excludes these two names, or both become dotfiles. Changing the function changes hashes of bases
+  that ship a `base.toml`, so this needs a decision, not a quiet fix.
+- A check that an organ file's metadata really parses as `soma.egm` belongs in `verify-craft` (it needs the
+  file, not only `craft.toml`); not written yet.
+- `<name>.soma.tar` as a transport form is described in the design doc and not specified here yet.
+- The `soma.egm` energy names (`pc_affine`, later `lora_delta`, a predictor energy) need a registry once a
+  second runtime implements them.
