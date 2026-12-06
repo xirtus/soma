@@ -172,6 +172,16 @@ def test_suite_needs_cmd_or_evals_and_builds_the_runner_command(monkeypatch, tmp
         suite_cmd(s)
 
 
+def test_suite_signal_is_false_only_when_everything_scored_zero():
+    from mlx_recover.stages.validate_gate import has_signal
+
+    zero = {"suite/pass_rate": 0.0, "suite/pass_rate/bugfix": 0.0, "ppl": 10.0}
+    assert not has_signal(zero, zero)
+    assert not has_signal(zero, None)
+    assert has_signal(zero, {"suite/pass_rate": 0.1})
+    assert has_signal({"suite/pass_rate": 0.0, "suite/compile_rate": 0.4}, zero)
+
+
 def test_small_model_gate():
     from mlx_recover.recipe import SuiteConfig, ValidateGate
     from mlx_recover.stages.validate_gate import build_rate, check_suite

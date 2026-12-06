@@ -5,7 +5,9 @@
 # Needs cargo and `pip install blake3`. Run from the repo (or set SOMA_EVALS=<repo>/evals):
 #   fnords run packages/mlx-recover/recipes/eval-gate-qwen3-0.6b.yaml
 # A 0.6B base scores near zero on these tasks, so here the gate mostly guards against regressions;
-# it needs a base that solves some tasks (3B+) to reward a recovery.
+# it needs a base that solves some tasks (3B+) to reward a recovery. Qwen3 also thinks by default and
+# can spend the whole 2048-token budget on it (no patch); recipes/eval-gate-llama3.2-3b-requant.yaml is
+# the one to run first.
 name: eval-gate-qwen3-0.6b
 base: Qwen/Qwen3-0.6B
 workdir: runs/eval-gate-qwen3-0.6b
@@ -20,6 +22,7 @@ data:
 
 stages:
   - {stage: teacher_dump, top_k: 1024}
+  # No baseline here, so the suite needs a floor; 0.0 records the score without judging it.
   - {stage: validate_gate, id: gate_base, suite: {evals: smoke, min_score: 0.0}}
   - stage: quantize_mixed
     default_bits: 4
