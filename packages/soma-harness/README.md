@@ -91,6 +91,63 @@ What it does not do yet: practice for failures that have no generator (they are 
 otherwise ignored), more than one nightly craft, and mounting through Zebra (the eval runner cannot send a
 per-request craft id, so the server must be started with the adapter).
 
+## Fine-tuning jobs on your own machine: `soma tune`
+
+Hand it a chat dataset and it trains a LoRA on the bundle's frozen base, scores a checkpoint on held-out rows at a
+fixed interval, and packages the checkpoint with the lowest validation loss as a `soma.craft/0.2`. It is the job
+workflow of hosted fine-tuning services, run locally, with a craft at the end instead of a hosted endpoint.
+
+```
+soma tune init -C my.soma --base-path ~/models/SomeModel-4bit --python ~/.venv-mlx/bin/python   # once: writes tune.toml
+soma tune estimate data.jsonl -C my.soma                      # rows, steps, checkpoints; time and memory once a job has run here
+soma tune run data.jsonl -C my.soma --name rust-help --set n_epochs=2 --set early_stopping_patience=3
+soma tune serve -C my.soma                                    # the same thing behind /v1/files and /v1/fine_tuning/jobs
+```
+
+`data.jsonl` holds one `{"messages": [{"role": "user", ...}, {"role": "assistant", ...}]}` object per line; only the
+last assistant answer of each row is learned. Rows are checked before any model loads, and errors name the row.
+
+Every setting is `auto` unless you set it (`--set KEY=VALUE`, or `hyperparameters` over HTTP):
+
+| Setting | Auto | Meaning |
+| --- | --- | --- |
+| `n_epochs` | 3 | passes over the training rows (capped by `max_steps`, auto 1000) |
+| `batch_size` | 1 up to 24 GB of RAM, else 4 | rows per step |
+| `learning_rate`, `learning_rate_multiplier` | 1e-4, 1 | the rate used is their product |
+| `lr_scheduler`, `warmup_ratio` | cosine, 0.05 | `cosine`, `linear`, `constant`, `constant_with_warmup` |
+| `weight_decay` | 0 | above 0 switches Adam to AdamW |
+| `eval_steps_per_epoch` | 4 | checkpoints (each one evaluated) per pass |
+| `checkpoint_steps` | from the line above | set it to fix the interval in steps instead |
+| `early_stopping_patience` | off | stop after this many evaluations without a new best |
+| `overlong_row_behavior` | drop | `error`, `drop` or `truncate` rows longer than `max_seq_length` (auto 2048 tokens) |
+| `lora_rank`, `lora_alpha`, `lora_dropout` | 8, strength 20, 0 | alpha on auto gives s = 20 in y = Wx + s·B(Ax) for either variant |
+| `lora_variant` | lora | `lora` (s = alpha/rank) or `rslora` (s = alpha/√rank); recorded in the craft |
+| `num_layers` | 8 | how many of the last blocks get adapters (-1: all) |
+
+When no validation file is given, a tenth of the rows (at least one) is held out. Checkpoints land every
+`checkpoint_steps` steps; the default trainer measures validation loss just before a step, so the checkpoint written
+after step N carries the loss measured at step N-1, and the job says so (`val_step`). `soma tune show JOB` lists them;
+`soma tune craft JOB --step N` packages a different one. Set `keep_checkpoints = "best"` in `tune.toml` on a small disk.
+
+A finished job is a candidate, not a promotion. The craft has hashes of its data and recipe but no receipt, and the
+bundle's live epoch is untouched. Validation loss picks a checkpoint; only a verifier says the model got better, so
+gate the craft with `soma promote` before it goes live.
+
+The HTTP service (`soma tune serve`, port 8092, localhost only, optional `SOMA_TUNE_API_KEY`) follows the common
+files and fine-tuning routes, so existing clients and GUIs can drive it: `POST /v1/files`, `POST /v1/fine_tuning/jobs`,
+`GET .../{id}`, `.../events`, `.../checkpoints`, `.../metrics`, `POST .../cancel`, `POST /v1/fine_tuning/jobs/estimate`.
+Jobs run one at a time, so a 16 GB machine never trains two models at once. `model` must be the bundle's base.
+
+The trainer is a command (`[train].command`); the default is `soma/trainers/mlx_lora.py`, a thin driver around mlx-lm
+that reads one JSON spec and reports JSON lines. Anything that follows the short contract at the top of that file can
+replace it.
+
+First real run (cloud CPU, `HuggingFaceTB/SmolLM2-135M-Instruct`, 60 made-up rows, 2 epochs, last 4 blocks): held-out
+loss 5.89 on the bare base, 0.28 at the best of nine checkpoints (step 104 of 108); the base answers the made-up
+question with prose and the craft answers in the trained form, though not yet with the right word. Ten minutes on four
+CPU cores. Not yet run on the Mac or on a 3B base, and `top_k_gating`, DoRA, and preference or reward-based methods
+are not there.
+
 ## Running on a small machine plus cloud
 
 The harness never loads weights itself, so it runs anywhere. What needs memory is the model server you point it at.
