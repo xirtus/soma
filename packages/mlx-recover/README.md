@@ -36,11 +36,22 @@ Measured with that recipe (Qwen3-0.6B, 16 GB MacBook, held-out test split, 1500 
 | planned 3/4-bit + DWQ + LoRA | 4.15 | 309 | 1.107 | 0.210 | 0.793 |
 | uniform 3-bit (group 32) + DWQ | 4.00 | 298 | 1.332 | 0.426 | 0.707 |
 | uniform 3-bit + DWQ | 3.50 | 261 | 1.597 | 0.613 | 0.655 |
+| uniform 4-bit + DWQ + LoRA | 4.84 | 361 | **1.031** | 0.104 | 0.850 |
+| planned 3/5-bit, embeddings at 4 + DWQ | 4.50 | 336 | 1.081 | 0.184 | 0.805 |
+| planned 3/4-bit, embeddings at 4 + DWQ | 4.13 | 308 | 1.150 | 0.258 | 0.772 |
+| planned 3/4-bit, embeddings at 4 + DWQ + LoRA | 4.26 | 318 | 1.107 | 0.221 | 0.789 |
 
-At 4.5 bits the measured plan still loses to plain 4-bit. Below 4.5 bits it wins clearly: at the
-same 298 MB the planned mix reaches 1.15 where uniform 3-bit reaches 1.33. Both plans put the tied
-embedding table (about a quarter of this model) at 3 bits; the "round 2" stages in the recipe pin
-it at 4 bits to test whether that is what costs the 4.5-bit plan.
+What this says for a model of this size:
+
+- At 4.5 bits the measured plan loses to plain 4-bit, and pinning the embedding table at 4 bits
+  does not change that (1.081 against 1.085). First-order sensitivity is not a good enough signal
+  to beat uniform 4-bit here.
+- Below 4.5 bits the plan wins clearly: at the same 298 MB the planned mix reaches 1.15 where
+  uniform 3-bit reaches 1.33.
+- The best quality is plain 4-bit + DWQ + an unfused LoRA on every quantized layer: 1.031 for
+  25 MB of adapter. Sizes with LoRA count the adapter.
+
+The second block of rows comes from the "round 2" stages (`docs/macq/fnords-compare-qwen3-0.6b-r2/`).
 
 ## Scope
 
