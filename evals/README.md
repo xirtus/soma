@@ -17,11 +17,11 @@ schema before it is written.
 
 ## What is in the suite
 
-`tasks/public/` holds 21 tasks today.
+`tasks/public/` holds 48 tasks today.
 
 | Source | Tasks | What they are |
 | --- | --- | --- |
-| Harvested from SexOS (`xirtus/Sex`) | 13 | Real fixes from the commit history: an LZ4 end-of-block rule, a filesystem dangling-name bug, PCI BAR placement, a shader compiler displacement overflow, parser panics found by fuzzing, and more. The parent commit is the broken code, the commit's own tests are the hidden verifier. |
+| Harvested from SexOS (`xirtus/Sex`) | 40 | Real fixes and small features from the commit history: an LZ4 end-of-block rule, a filesystem dangling-name bug, PCI BAR placement, a shader compiler displacement overflow, parser panics found by fuzzing, and more. The parent commit is the broken code, the commit's own tests are the hidden verifier. |
 | `struct-layout` generator | 4 | Reverse engineering: given a C struct and a hexdump, work out alignment, padding, packing and byte order, and write the parser. |
 | `frame` generator | 4 | Protocols: decode a length-prefixed, checksummed wire frame from a written spec and two captures. |
 
@@ -63,8 +63,8 @@ whole runner inside a throwaway VM or container.
 
 ## Small machines and small models
 
-`--smoke` keeps only tasks whose whole prompt is at most 12,000 characters (about 3,500 tokens): 13 of
-the 21 today, the 8 generated tasks plus the smaller real fixes. It is meant for a 16 GB laptop running
+`--smoke` keeps only tasks whose whole prompt is at most 12,000 characters (about 3,500 tokens): 21 of
+the 48 today, the 8 generated tasks plus the smaller real fixes. It is meant for a 16 GB laptop running
 a model of 4B parameters or less with an 8k context:
 
 ```
@@ -99,7 +99,8 @@ Anyone can train on what they can read. So:
 **Public split** (`tasks/public/`, in this repo). For development and for your own local gate. Assume
 every public task ends up in someone's training data. A public score is a claim, not proof.
 
-**Hidden split** (held by the hub, never in this repo). Same format, same runner:
+**Hidden split** (held by the hub, never in this repo; commitments are in `HIDDEN_ROTATIONS.md`). Same
+format, same runner:
 
 ```
 SOMA_EVALS_HIDDEN_DIR=/secure/rot-2027-01 evals/soma-eval run --split hidden --rotation 2027-01 ...
@@ -121,8 +122,8 @@ cannot be used to probe individual tasks.
    the published hash matches, re-run old reports, and the public suite grows.
 
 Limits worth knowing. Generator families can be learned as a skill even when instances are new; that
-is generalisation, and it is why harvested real fixes carry more weight. And 21 tasks is a small suite:
-one task is 4.8 points of pass rate, so a gate should ask for a clear margin, not one task's worth.
+is generalisation, and it is why harvested real fixes carry more weight. And 48 tasks is a small suite:
+one task is 2.1 points of pass rate, so a gate should ask for a clear margin, not one task's worth.
 
 ## Adding tasks
 
@@ -137,7 +138,15 @@ evals/soma-eval promote --repo ~/src/Sex --candidates data/candidates/sex.jsonl 
 `promote` keeps only commits that fail before and pass after on your machine. Then read each kept task
 and rewrite `prompt.md` by hand: say what is wrong as a user would observe it, give every fact the
 hidden tests rely on, and do not give the fix. Commit messages alone are rarely a fair prompt. Of 49
-SexOS candidates, 40 validated and 13 are in the public split with hand-written prompts.
+SexOS candidates, 40 validated and all 40 are in the public split with hand-written prompts.
+
+Check a new prompt with a blind solve: give someone (or a strong model) only `prompt.md` and the editable
+files, and run their patch against the hidden tests. If a careful solver fails, the prompt is missing a
+fact. Files the solver had to open to get it right belong in the task's `context` list. All 27 tasks
+added in December 2026 passed this check.
+
+Tasks from one crate are snapshots of the same code at different commits, so a later task's workspace
+can contain an earlier task's fix. That is one more reason a public score is a claim, not proof.
 
 From a generator: `evals/soma-eval gen struct-layout --seed 105 --out evals/tasks/public`.
 

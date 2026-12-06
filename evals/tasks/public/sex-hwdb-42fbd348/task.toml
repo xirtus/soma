@@ -1,0 +1,36 @@
+schema = "soma.eval.task/v0.1"
+id = "sex-hwdb-42fbd348"
+kind = "bugfix"
+title = "Intel cAVS audio reported as class 04:01 gets no sound lease"
+domains = ["rust"]
+editable = ["src/lib.rs", "src/manifest.rs"]
+context = []
+
+[verify]
+type = "cargo_test"
+timeout_s = 300
+expect_tests = [
+  "alienware_x17_r1_parts_are_named_and_owned",
+  "amd_display_engines_get_their_register_lease",
+  "any_nvme_ssd_is_driven_and_samsung_is_named",
+  "census_counts_the_qemu_gate_machine",
+  "every_service_has_one_manifest",
+  "first_slots_are_the_ones_drivers_read",
+  "saddle_takes_only_what_no_system_service_drives",
+  "the_nvidia_service_takes_only_nvidia_display_controllers",
+  "unclaimed_devices_stay_unleased",
+  "unknown_devices_fall_back_to_class_and_are_not_claimed",
+  "virtio_net_is_claimed_by_id_not_class",
+  "virtio_sound_is_claimed_by_id_not_class",
+  "vmd_raid_mode_is_a_warning_not_a_disk",
+  "x17_r1_parts_find_their_services",
+]
+
+[source]
+origin = "harvest"
+repo = "xirtus/Sex"
+commit = "42fbd348a74d64835b299c5b934e76c4cb55aca3"
+parent = "4a486266e4ece6afaf0e33d13bdeb97470e1777b"
+crate = "crates/sex-hwdb"
+license = "GPL-2.0-or-later OR MIT"
+fails_before = "test_failed"
