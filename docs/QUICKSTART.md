@@ -107,11 +107,27 @@ cargo build --release -p soma-hub
 ./target/release/soma-hub sign-craft $RUN/qwen3-0.6b-recover.craft --key ~/.soma/author.key
 ```
 
+## 7. Publish a build
+
+`fnords export` turns a finished run into two folders ready for Hugging Face: the 4-bit model with
+a model card that carries the measured table, and the craft pinned to that model as published.
+
+```sh
+fnords export recipes/release-qwen3-0.6b.yaml --repo-id YOU/Qwen3-0.6B-4bit-fnords --out publish
+hf upload YOU/Qwen3-0.6B-4bit-fnords       publish/Qwen3-0.6B-4bit-fnords
+hf upload YOU/Qwen3-0.6B-4bit-fnords-craft publish/Qwen3-0.6B-4bit-fnords-craft
+```
+
+A craft names its base by a hash over every file of the base folder, the model card included.
+That is why export writes the card first and only then pins the craft; a craft copied straight out
+of the run folder would not match the model once a README is added to it.
+
 ## What was actually run
 
-- Steps 1 to 3 with mlx-lm: on a 16 GB M5 MacBook, by the job in `macq/release-qwen3-0.6b.sh`;
-  its output is in `docs/macq/release-qwen3-0.6b/`.
-- The Zebra import and serve commands, and steps 4 to 6: on Linux, CPU only, on a short run of
-  the same recipe.
-- Not yet: a hub measuring a craft with a real model behind it, and a craft from this recipe
-  passing `soma promote`.
+- Steps 1 to 3 with mlx-lm on a 16 GB M5 MacBook: by the job in `macq/release-qwen3-0.6b.sh`.
+  Its output lands in `docs/macq/release-qwen3-0.6b/`.
+- `zebra import` and a chat with the result, and `soma init` / `soma status`: on Linux, CPU only,
+  with `mlx-community/Qwen3-0.6B-4bit`.
+- `fnords export`: in the test suite, on the tiny model.
+- Not yet: Zebra serving a craft made by this exact recipe, a hub measuring a craft with a real
+  model behind it, and a craft from this recipe passing `soma promote`.

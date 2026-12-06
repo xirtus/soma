@@ -158,6 +158,28 @@ def test_craft_bundle_conforms_to_contract(full_run):
     assert json.loads((work / "base.json").read_text())["hash"] == doc["base"]["hash"]
 
 
+def test_export_repins_the_craft_to_the_base_as_published(full_run, tmp_path):
+    import soma_contract as sc
+
+    from mlx_recover.export import export
+
+    ctx, res, work = full_run
+    rep = export(ctx.recipe, work, tmp_path, "someone/tiny-4bit")
+    model, craft_repo = tmp_path / "tiny-4bit", tmp_path / "tiny-4bit-craft"
+    card = (model / "README.md").read_text()
+    assert card.startswith("---\nlicense: apache-2.0\n") and "someone/tiny-4bit-craft" in card
+    assert "this model + the craft" in card and "float model (reference)" in card
+    # The card is part of the published base, so the base hash changed and the craft follows it.
+    published = sc.tree_hash(model)
+    assert published == rep["base_hash"] != sc.tree_hash(res["recover_dwq"]["model"])
+    doc = sc.verify_craft_dir(craft_repo / "tiny-recover.craft", base_hash=published)
+    assert doc["base"]["model_id"] == "someone/tiny-4bit"
+    assert sc.craft_hash(craft_repo / "tiny-recover.craft") == rep["craft"]["craft_hash"] != res["package"]["craft_hash"]
+    assert rep["craft"]["craft_hash"] in (craft_repo / "README.md").read_text()
+    # The run's own craft is untouched.
+    sc.verify_craft_dir(res["package"]["craft"], base_hash=sc.tree_hash(res["recover_dwq"]["model"]))
+
+
 def test_rerun_is_a_noop(full_run):
     ctx, _, work = full_run
     seen = []
