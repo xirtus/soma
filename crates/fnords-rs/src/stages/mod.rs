@@ -8,6 +8,7 @@ use crate::stage::Registry;
 pub mod gate;
 pub mod package;
 pub mod reap;
+pub mod rotate;
 pub mod plan_bits;
 pub mod quantize_mixed;
 #[cfg(feature = "mlx")]
@@ -25,6 +26,7 @@ pub fn registry() -> Registry {
     #[cfg(not(feature = "mlx"))]
     r.insert("reap_prune", reap::Reap::default());
     r.insert("quantize_mixed", quantize_mixed::QuantizeMixedStage);
+    r.insert("rotate", rotate::RotateStage);
     #[cfg(feature = "mlx")]
     {
         r.insert("teacher_dump", teacher_dump::TeacherDump);

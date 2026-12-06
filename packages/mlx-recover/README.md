@@ -69,6 +69,7 @@ adapter they produce can be gated and packaged here. Every stage is a thin layer
 | `quantize_mixed` | Quantizes with ordered per-layer rules (`match` glob or `re:` regex on the module path, `bits`, `group_size`, `skip`). First match wins. Writes `layer_bits.json`. |
 | `plan_bits` | Measures each layer's sensitivity against the teacher dump and spends a size budget (`target_bpw`) on the layers that gain most. `quantize_mixed: {bit_plan: <id>}` then uses it. |
 | `reap_prune` | REAP expert pruning for MoE models: saliency = mean of router probability times expert output norm over calibration tokens; the weakest experts and their router rows are removed. Works before or after quantization. |
+| `rotate` | Experimental, did not pay on Qwen3-0.6B (see `docs/fnords-rotation/`): folds RMSNorm scales into the next layers and rotates the residual stream and value heads by random Hadamard matrices, so the float model is unchanged and its weights are more uniform before `quantize_mixed`. Unties tied embeddings. |
 | `teacher_dump` | Runs the float teacher once and stores top-k logits per batch on disk (same layout as `mlx_lm.dwq --target-dir`), so teacher and student never share memory. |
 | `recover_dwq` | `mlx-lm` DWQ: tunes quantization scales and biases against the teacher dump. |
 | `recover_lora` | Trains LoRA only on layers at or below `max_bits`, against the teacher dump. Never fused: the base stays byte-identical and the adapter loads with stock `mlx_lm.load(model, adapter_path=...)`. |
