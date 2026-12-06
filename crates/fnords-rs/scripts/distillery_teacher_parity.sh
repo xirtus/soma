@@ -4,7 +4,7 @@
 # against the same local weights, with and without a chat template, then ask seeded samples directly;
 # every output must be identical.
 # Needs: pip install -e packages/soma-contract -e "packages/mlx-recover[soma]" plus mlx, mlx-lm,
-# tokenizers, transformers; and the `mlx` feature (on Linux run patch-mlx-sys-linux.sh first).
+# tokenizers, transformers; and the `mlx` feature (on Linux: apt install libopenblas-dev liblapack-dev liblapacke-dev cmake).
 # Usage: scripts/distillery_teacher_parity.sh [workdir]
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)

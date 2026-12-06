@@ -285,7 +285,7 @@ fn sealed_handbooks_are_byte_identical_to_python() {
 
 #[test]
 fn entry_commands_match_python() {
-    // Spawns commands, which inherit the working directory: hold the lock so no other test moves it meanwhile.
+    // Spawns shells: without the lock one can start in a test's temporary cwd as it is deleted.
     let _guard = CWD.lock().unwrap_or_else(|e| e.into_inner());
     for c in fixture().at("handbook").at("command").list() {
         let mut e = Entry::new("hda.corbsize.offset", c.at("value").clone(), "teacher_proposed");
@@ -424,8 +424,6 @@ fn seal_keeps_only_what_earned_its_level() {
 
 #[test]
 fn failed_verify_seals_nothing() {
-    // Spawns commands, which inherit the working directory: hold the lock so no other test moves it meanwhile.
-    let _guard = CWD.lock().unwrap_or_else(|e| e.into_inner());
     let tmp = tempfile::tempdir().unwrap();
     let out = tmp.path().join("h.handbook");
     let entry = || vec![Entry::new("k", Py::int(1), "source").at(Level::Verified)];
