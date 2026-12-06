@@ -1,0 +1,34 @@
+{
+ "config": {
+  "ckpt": "results/round8/top2_lr3e-4_best.pt",
+  "d": 16,
+  "sizes": "10,16",
+  "budgets": "384,768",
+  "n_test": 150,
+  "samples": 16,
+  "pool": "top2",
+  "out": "results/round8/top2_lr3e-4_eval_long.json"
+ },
+ "results": {
+  "10x10 | 384 steps": {
+   "single": 0.503496527671814,
+   "energy_pick": 0.503496527671814,
+   "verifier_pick": 0.503496527671814
+  },
+  "10x10 | 768 steps": {
+   "single": 0.4965035021305084,
+   "energy_pick": 0.4965035021305084,
+   "verifier_pick": 0.4965035021305084
+  },
+  "16x16 | 384 steps": {
+   "single": 0.4000000059604645,
+   "energy_pick": 0.4000000059604645,
+   "verifier_pick": 0.4000000059604645
+  },
+  "16x16 | 768 steps": {
+   "single": 0.4333333373069763,
+   "energy_pick": 0.4333333373069763,
+   "verifier_pick": 0.4333333373069763
+  }
+ }
+}

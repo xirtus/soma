@@ -59,8 +59,8 @@ adapter_args = "--adapter-path {{adapter}}"
 port = 8091
 model = "default_model"
 
-[train]   # {{base}} {{data}} {{out}} {{iters}} {{resume}} and every key of this table are filled in
-command = "{python} -m mlx_lm lora --train --model {{base}} --data {{data}} --adapter-path {{out}} --iters {{iters}} --batch-size {{batch_size}} --num-layers {{num_layers}} --learning-rate {{learning_rate}} --max-seq-length {{max_seq_length}} --mask-prompt --steps-per-eval 1000 --val-batches 1 {{resume}}"
+[train]   # {{base}} {{data}} {{out}} {{iters}} {{resume}} {{lora_config}} and every key of this table are filled in
+command = "{python} -m mlx_lm lora --train -c {{lora_config}} --model {{base}} --data {{data}} --adapter-path {{out}} --iters {{iters}} --batch-size {{batch_size}} --num-layers {{num_layers}} --learning-rate {{learning_rate}} --max-seq-length {{max_seq_length}} --mask-prompt --steps-per-eval 1000 --val-batches 1 {{resume}}"
 resume_args = "--resume-adapter-file {{adapter}}/adapters.safetensors"
 resume = false
 epochs = 3            # passes over tonight's rows; iters = epochs * rows / batch_size, within the bounds below
@@ -69,6 +69,13 @@ max_iters = 600
 batch_size = 1
 num_layers = 8
 learning_rate = 1e-4
+# LoRA on these modules of each of the last num_layers blocks, written to {{lora_config}} for the trainer.
+# The contract (v0.2, rule lora-targets) allows only q/k/v/o and gate/up/down projections; without explicit
+# keys mlx-lm adapts every linear layer, MoE routers and embeddings included, and the night fails.
+lora_keys = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj", "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+lora_rank = 8
+lora_scale = 20.0     # s in y = Wx + s*B(Ax); the craft records alpha = s * rank
+lora_dropout = 0.0
 max_seq_length = 2048
 
 [practice]
@@ -98,6 +105,27 @@ class SleepError(RuntimeError):
     pass
 
 
+STANDARD_LORA_KEYS = ("self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+                      "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj")
+
+
+def lora_targets(lora_parameters: dict) -> list[str]:
+    """The modules an adapter trained, from its adapter_config.json lora_parameters, checked against the
+    contract (v0.2 rule lora-targets): every one must be a q/k/v/o or gate/up/down projection."""
+    from soma_contract.rules import LORA_TARGETS
+
+    keys = lora_parameters.get("keys")
+    if not keys:
+        raise SleepError("the trainer's adapter_config.json names no LoRA keys, so mlx-lm adapted every linear layer "
+                         "(MoE routers and embeddings included), which a craft may not ship. Pass -c {lora_config} in "
+                         "[train].command; [train].lora_keys lists the modules")
+    bad = [k for k in keys if k.rsplit(".", 1)[-1] not in LORA_TARGETS]
+    if bad:
+        raise SleepError(f"the adapter targets {bad}; a craft may only adapt {', '.join(LORA_TARGETS)} "
+                         "(CONTRACT.md v0.2 F). Fix [train].lora_keys")
+    return list(keys)
+
+
 @dataclass
 class SleepConfig:
     evals_dir: str = ""
@@ -117,7 +145,8 @@ class SleepConfig:
         "serve": {"command": "", "adapter_args": "--adapter-path {adapter}", "port": 8091, "model": "default_model",
                   "ready_timeout_s": 600, "request_timeout_s": 1800},
         "train": {"command": "", "resume_args": "", "resume": False, "epochs": 3, "min_iters": 60, "max_iters": 600,
-                  "batch_size": 1, "num_layers": 8, "learning_rate": 1e-4, "max_seq_length": 2048, "timeout_s": 6 * 3600},
+                  "batch_size": 1, "num_layers": 8, "learning_rate": 1e-4, "max_seq_length": 2048, "timeout_s": 6 * 3600,
+                  "lora_keys": list(STANDARD_LORA_KEYS), "lora_rank": 8, "lora_scale": 20.0, "lora_dropout": 0.0},
         "practice": {"per_failure": 4, "max_tasks": 40, "attempts": 1, "temperature": 0.8, "use_reference": True,
                      "max_tokens": 1024, "sandbox": "auto"},
         "replay": {"ratio": 0.5},
@@ -439,8 +468,12 @@ class Sleep:
         out = night / "adapter"
         inc = self.incumbent_adapter() if t["resume"] else None
         resume = t["resume_args"].format(adapter=str(inc)) if inc else ""
+        lora_config = night / "lora.yaml"  # JSON is YAML; mlx_lm lora -c reads it
+        atomic_write(lora_config, json.dumps({"lora_parameters": {"keys": list(t["lora_keys"]), "rank": int(t["lora_rank"]),
+                                                                  "scale": float(t["lora_scale"]), "dropout": float(t["lora_dropout"])}}) + "\n")
         fill = {**{k: v for k, v in t.items() if k not in ("command", "resume_args", "resume")},
-                "base": self.cfg.base_path, "data": str(night / "data"), "out": str(out), "iters": iters, "resume": resume}
+                "base": self.cfg.base_path, "data": str(night / "data"), "out": str(out), "iters": iters, "resume": resume,
+                "lora_config": str(lora_config)}
         argv = []
         for a in shlex.split(t["command"]):
             if a == "{resume}":
@@ -470,13 +503,14 @@ class Sleep:
         ac = json.loads((adapter / "adapter_config.json").read_text())
         lp = ac.get("lora_parameters", {})
         rank = int(lp.get("rank", 8))
+        targets = lora_targets(lp)
         roles = {"adapters/adapters.safetensors": "weights", "adapters/adapter_config.json": "config"}
         doc = {
-            "schema": "soma.craft/0.1", "name": cfg.craft_name, "version": version, "kind": "lora",
+            "schema": "soma.craft/0.2", "name": cfg.craft_name, "version": version, "kind": "lora",
             "description": f"Nightly craft from {dataset['new_rows']} verified rows and {dataset['replay_rows']} replayed",
             "license": cfg.license, "created_at": now(), "base": base,
             "adapter": {"format": "mlx-lora", "rank": rank, "alpha": float(lp.get("scale", 1.0)) * rank,
-                        "target_modules": list(lp.get("keys") or ["default"]),
+                        "target_modules": targets,
                         "layers": f"last {ac.get('num_layers', cfg.train['num_layers'])}", "fused": False},
             "files": [dict(f, role=roles.get(f["path"], "doc")) for f in sc.build_craft_files(out)],
             "router": {"domains": list(cfg.domains), "exclusive_group": cfg.craft_name},

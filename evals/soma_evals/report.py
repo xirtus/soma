@@ -46,7 +46,9 @@ def build(suite, target, results, sandbox, started_at, finished_at, hide_tasks=F
         "started_at": started_at,
         "finished_at": finished_at,
         # Counts are here and not in `metrics`: a gate treats every metric as "must not drop".
-        "ext": {"soma_evals": {"passed": passed, "total": total, "failures": failures}},
+        # `sandbox_writes` ("workdir" or "anywhere") is here because the 0.1 schema fixes `sandbox`.
+        "ext": {"soma_evals": {"passed": passed, "total": total, "failures": failures,
+                               "sandbox_writes": sandbox.get("writes", "anywhere")}},
     }
     if not hide_tasks:  # hidden reports are published without per-task detail
         doc["tasks"] = [{"id": r["id"], "score": 1.0 if r["pass"] else 0.0, "hash": r["digest"], "kind": r["kind"],

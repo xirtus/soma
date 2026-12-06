@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v0.2/base.schema.json",
+  "title": "base.toml (soma.base/0.2): a base model's lineage, next to its weights and outside their tree hash",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "model_id",
+    "hash",
+    "family",
+    "method"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "method": {
+              "const": "upstream"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "parent"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "method": {
+            "enum": [
+              "merge",
+              "fuse"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absorbed",
+          "recipe_hash"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "method": {
+            "const": "quantize"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "absorbed"
+          ]
+        }
+      }
+    }
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.base/0.2"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "Tree hash of this base's weights (base.toml itself excluded)"
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "Tree hash of the upstream full-precision release this base was derived from (A1). Bases of one family can share crafts, each use backed by its own receipt."
+    },
+    "method": {
+      "enum": [
+        "upstream",
+        "merge",
+        "fuse",
+        "distill",
+        "retrain",
+        "quantize"
+      ],
+      "description": "upstream = an original release (no parent). quantize keeps the family and absorbs nothing."
+    },
+    "quantization": {
+      "type": "string"
+    },
+    "recipe_hash": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "BLAKE3-256 digest, lowercase hex"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string (not a TOML datetime)",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX identifier"
+    },
+    "parent": {
+      "type": "object",
+      "required": [
+        "model_id",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "description": "Rule base-parent: a base is not its own parent",
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "BLAKE3-256 digest, lowercase hex"
+        },
+        "family": {
+          "type": "string",
+          "pattern": "^blake3:[0-9a-f]{64}$",
+          "description": "Tree hash of the upstream full-precision release this base was derived from (A1). Bases of one family can share crafts, each use backed by its own receipt."
+        }
+      }
+    },
+    "absorbed": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every craft folded into the weights, with the hub receipts that qualified it. Rule absorbed-unique: no craft hash twice.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "hash",
+          "receipts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^blake3:[0-9a-f]{64}$",
+            "description": "BLAKE3-256 digest, lowercase hex"
+          },
+          "receipts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^blake3:[0-9a-f]{64}$",
+              "description": "BLAKE3-256 digest, lowercase hex"
+            }
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash (CONTRACT.md, Hashing and signing)",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

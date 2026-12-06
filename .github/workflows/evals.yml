@@ -1,0 +1,62 @@
+name: evals
+# The eval runner's own tests on Linux and macOS, with real cargo and the host's real sandbox
+# (evals/tests/test_sandbox.py): an answer that writes outside its verification directory or opens
+# a network connection is stopped (sandbox-exec on macOS, unshare + Landlock on Linux), the same
+# answer is shown to escape without a sandbox, and a normal task still passes inside it.
+on:
+  pull_request:
+    paths: ['evals/**', '.github/workflows/evals.yml']
+  push:
+    branches: [main]
+    paths: ['evals/**', '.github/workflows/evals.yml']
+defaults:
+  run:
+    working-directory: evals
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      # No full sandbox on the runner is a failure here, not a skip.
+      SOMA_EVAL_REQUIRE_SANDBOX: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install
+        run: pip install blake3 ./../packages/soma-contract
+      - name: Let unprivileged user namespaces through AppArmor (Ubuntu 24.04 runners)
+        if: runner.os == 'Linux'
+        run: unshare -rn true || sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Which sandbox
+        run: |
+          uname -a; cargo -V
+          python -c "import sys; sys.path.insert(0, '.'); from soma_evals import verify; print(verify.sandbox('auto'))"
+      - name: Sandbox tests
+        run: python -m unittest -v tests.test_sandbox
+      - name: Runner tests
+        run: python -m unittest discover -s tests
+      - name: A real task from the public suite verifies inside the sandbox
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, '.')
+          from pathlib import Path
+          from soma_evals import verify
+          from soma_evals.task import load_suite
+          sb = verify.sandbox('auto')
+          assert sb['writes'] == 'workdir' and not sb['network'], sb
+          tasks = [t for t in load_suite(Path('tasks/public')) if t.verify['type'] == 'cargo_test'][:3]
+          assert tasks
+          for t in tasks:
+              v = verify.verify(t, verify.solution_files(t), sandbox_cmd=sb['cmd'])
+              print(t.id, 'pass' if v['pass'] else v['failure'], f"{v['duration_s']}s")
+              assert v['pass'], v['log']
+              v = verify.verify(t, {}, sandbox_cmd=sb['cmd'])
+              assert not v['pass'], f'{t.id}: the unsolved workspace passed'
+          PY
