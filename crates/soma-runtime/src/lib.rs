@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Soma Online ("Awake") Runtime in Pure Rust.
+//!
+//! Eliminates Python GIL and FFI overhead from the live token generation loop:
+//! - [`pager`]: Lock-free `CraftPager` (LRU `.craft` memmap cache, cosine `router_trigger.vec`
+//!   routing, and `< 1 ms` atomic `manifest.toml` epoch flips/rollbacks).
+//! - [`clamp`]: `.handbook` hard-clamp logit masking (`-inf` forbidden barrier) + soft energy
+//!   boosts + `16 KB` EGM / Holographic organ query dispatch.
+//! - [`plasticity`]: Tier 3 `TitansFastWeightCortex` (surprise + momentum + decay) and
+//!   `RelationalGraph` tension tracking + append-only `surprise_replay.jsonl`.
+//! - [`critic`]: `ResidualStreamTap` (`h_mid` hook), Tier 1 `WorldModelCritic` (`< 0.3 ms`),
+//!   and `BestOfAutoRouter` adaptive compute early-exit.
+//! - [`server`]: Optional (`feature = "http"`) OpenAI-compatible HTTP/SSE server with live
+//!   epistemic telemetry and zero-downtime epoch hot-reload.
+
+pub mod clamp;
+pub mod critic;
+pub mod pager;
+pub mod plasticity;
+
+#[cfg(feature = "http")]
+pub mod server;
