@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v1.0/rsi_ledger.schema.json",
+  "title": "rsi_ledger (soma.rsi_ledger/1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "iteration",
+    "status",
+    "failure_mode_targeted",
+    "hypothesis",
+    "predicted_dev_delta",
+    "actual_dev_score",
+    "actual_locked_score",
+    "calibration_error",
+    "accepted",
+    "ts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.rsi_ledger/1.0"
+    },
+    "iteration": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic SIM RSI experiment iteration index"
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "error"
+      ],
+      "description": "Outcome of the dual-split RSI iteration"
+    },
+    "failure_mode_targeted": {
+      "type": "string",
+      "description": "Failure mode targeted by the proposed change"
+    },
+    "hypothesis": {
+      "type": "string",
+      "description": "Falsifiable hypothesis tested in this iteration"
+    },
+    "diff_summary": {
+      "type": "string",
+      "description": "Optional summary of workspace edits applied"
+    },
+    "predicted_dev_delta": {
+      "type": "number",
+      "description": "Critic-predicted delta on the dev split"
+    },
+    "actual_dev_score": {
+      "type": "number",
+      "description": "Observed score on the dev split"
+    },
+    "actual_dev_delta": {
+      "type": "number",
+      "description": "Optional observed delta on the dev split"
+    },
+    "actual_locked_score": {
+      "type": "number",
+      "description": "Observed score on the opaque locked anti-overfitting split"
+    },
+    "calibration_error": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Absolute difference between predicted and observed dev delta"
+    },
+    "accepted": {
+      "type": "boolean",
+      "description": "Whether the dual-split promotion gate accepted this iteration"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional human or verifier notes"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

@@ -34,6 +34,7 @@ pub mod epoch;
 pub mod experience;
 pub mod gate;
 pub mod handbook;
+pub mod lineage;
 pub mod pattern;
 pub mod promote;
 pub mod route;
