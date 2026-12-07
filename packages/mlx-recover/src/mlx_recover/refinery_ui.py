@@ -422,6 +422,243 @@ def verify_craft(craft_path_str: str) -> dict[str, Any]:
         return empty
 
 
+DEFAULT_TOKENIZER_SAMPLES: dict[str, str] = {
+    "rust": (
+        "fn sum_u32(xs: &[u32]) -> u32 {\n"
+        "    xs.iter().copied().fold(0u32, |acc, x| acc.wrapping_add(x))\n"
+        "}\n"
+    ),
+    "math": (
+        "Let f(x) = x^2 + 3x - 10. Solve f(x) = 0 => (x + 5)(x - 2) = 0, so x in {-5, 2}.\n"
+    ),
+    "blender_bpy": (
+        "import bpy\n"
+        "bpy.ops.mesh.primitive_cube_add(size=2.0, location=(1.0, 2.0, 0.5))\n"
+    ),
+}
+
+
+def _estimate_muon_adamw_savings(cfg: Any, total_params: int) -> dict[str, Any]:
+    """Compute analytical Muon+AdamW optimizer state breakdown for a SomaScratchConfig."""
+    d = int(cfg.hidden_size)
+    head_dim = int(cfg.head_dim)
+    kv_dim = int(cfg.num_key_value_heads) * head_dim
+
+    embed_params = int(cfg.vocab_size) * d
+    head_params = 0 if cfg.tie_word_embeddings else embed_params
+    norm_per_layer = 2 * d + (2 * head_dim if cfg.qk_norm else 0)
+    router_per_layer = d * int(cfg.num_experts) if cfg.is_moe else 0
+
+    adamw_params = embed_params + head_params + d + int(cfg.num_layers) * (norm_per_layer + router_per_layer)
+    muon_params = max(0, total_params - adamw_params)
+
+    # float32 optimizer state: Muon keeps 1 buffer (4 B/param), AdamW keeps 2 (8 B/param).
+    muon_state_bytes = 4 * muon_params
+    adamw_state_bytes = 8 * adamw_params
+    hybrid_state_bytes = muon_state_bytes + adamw_state_bytes
+    pure_adamw_state_bytes = 8 * total_params
+    saved_bytes = pure_adamw_state_bytes - hybrid_state_bytes
+    savings_pct = (100.0 * saved_bytes / pure_adamw_state_bytes) if pure_adamw_state_bytes > 0 else 0.0
+
+    mib = 1024.0 * 1024.0
+    return {
+        "muon_params": muon_params,
+        "adamw_params": adamw_params,
+        "total_params": total_params,
+        "muon_state_bytes": muon_state_bytes,
+        "adamw_state_bytes": adamw_state_bytes,
+        "hybrid_state_bytes": hybrid_state_bytes,
+        "pure_adamw_state_bytes": pure_adamw_state_bytes,
+        "saved_bytes": saved_bytes,
+        "muon_state_mb": round(muon_state_bytes / mib, 3),
+        "adamw_state_mb": round(adamw_state_bytes / mib, 3),
+        "hybrid_state_mb": round(hybrid_state_bytes / mib, 3),
+        "pure_adamw_state_mb": round(pure_adamw_state_bytes / mib, 3),
+        "saved_mb": round(saved_bytes / mib, 3),
+        "savings_pct": round(savings_pct, 2),
+    }
+
+
+def get_agency_presets() -> dict[str, Any]:
+    """Return scratch presets, fp16/4-bit memory footprints, ceiling fit, and Muon+AdamW savings."""
+    from .scratch_arch import PRESETS, estimate_config_params, estimate_memory_mb
+
+    sys_info = get_system_info()
+    wired_ceiling_gb = sys_info.get("recommended_wired_ceiling_gb")
+
+    presets: list[dict[str, Any]] = []
+    for name, cfg in PRESETS.items():
+        total_params, active_params = estimate_config_params(cfg)
+        fp16_mb = round(estimate_memory_mb(cfg, bytes_per_param=2.0), 3)
+        int4_mb = round(estimate_memory_mb(cfg, bytes_per_param=0.5), 3)
+        fp16_gb = round(fp16_mb / 1024.0, 4)
+        int4_gb = round(int4_mb / 1024.0, 4)
+
+        if wired_ceiling_gb is not None:
+            fits_fp16: Optional[bool] = fp16_gb <= float(wired_ceiling_gb)
+            fits_4bit: Optional[bool] = int4_gb <= float(wired_ceiling_gb)
+        else:
+            fits_fp16 = None
+            fits_4bit = None
+
+        opt_savings = _estimate_muon_adamw_savings(cfg, total_params)
+        presets.append(
+            {
+                "name": name,
+                "is_moe": cfg.is_moe,
+                "total_params": total_params,
+                "active_params": active_params,
+                "fp16_mb": fp16_mb,
+                "int4_mb": int4_mb,
+                "fp16_gb": fp16_gb,
+                "int4_gb": int4_gb,
+                "fits_wired_ceiling": fits_fp16,
+                "fits_wired_ceiling_fp16": fits_fp16,
+                "fits_wired_ceiling_4bit": fits_4bit,
+                "optimizer_savings": opt_savings,
+                "config": cfg.to_dict(),
+            }
+        )
+
+    avg_savings_pct = (
+        round(sum(p["optimizer_savings"]["savings_pct"] for p in presets) / len(presets), 2)
+        if presets
+        else 0.0
+    )
+    return {
+        "recommended_wired_ceiling_gb": wired_ceiling_gb,
+        "total_ram_gb": sys_info.get("total_ram_gb"),
+        "optimizer_summary": {
+            "strategy": "Muon+AdamW",
+            "muon_buffers": 1,
+            "adamw_buffers": 2,
+            "mean_savings_pct": avg_savings_pct,
+        },
+        "presets": presets,
+    }
+
+
+def get_agency_datasets(domain: Optional[str] = None) -> tuple[int, dict[str, Any]]:
+    """Return offline curated domain profiles and ranked dataset candidates."""
+    from dataclasses import asdict
+    from .dataset_scout import DOMAIN_PROFILES, DatasetScout
+
+    scout = DatasetScout()
+    available_domains = list(DOMAIN_PROFILES.keys())
+
+    def _profile_summary(key: str) -> dict[str, Any]:
+        prof = DOMAIN_PROFILES[key]
+        return {
+            "description": prof.get("description", ""),
+            "modalities": list(prof.get("modalities") or []),
+            "queries": list(prof.get("queries") or []),
+            "preferred_licenses": list(prof.get("preferred_licenses") or []),
+        }
+
+    if domain:
+        if domain not in DOMAIN_PROFILES:
+            return HTTPStatus.BAD_REQUEST, {
+                "error": f"unknown domain {domain!r}",
+                "available_domains": available_domains,
+            }
+        ranked = [asdict(c) for c in scout.scout_domain(domain, live_query=False)]
+        return HTTPStatus.OK, {
+            "domain": domain,
+            "domains": available_domains,
+            "profiles": {domain: _profile_summary(domain)},
+            "candidates": ranked,
+            "datasets_by_domain": {domain: ranked},
+        }
+
+    datasets_by_domain = {
+        key: [asdict(c) for c in scout.scout_domain(key, live_query=False)]
+        for key in available_domains
+    }
+    return HTTPStatus.OK, {
+        "domain": None,
+        "domains": available_domains,
+        "profiles": {key: _profile_summary(key) for key in available_domains},
+        "datasets_by_domain": datasets_by_domain,
+    }
+
+
+def run_tokenizer_bench(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    """Train a SomaBpeTokenizer on provided or default samples and benchmark compression."""
+    from .tokenizer_lab import SOMA_CONTROL_TOKENS, SomaBpeTokenizer
+
+    raw_samples = body.get("samples")
+    if raw_samples is None:
+        samples = dict(DEFAULT_TOKENIZER_SAMPLES)
+    else:
+        if not isinstance(raw_samples, dict) or not raw_samples:
+            return HTTPStatus.BAD_REQUEST, {
+                "error": "'samples' must be a non-empty mapping of domain -> text"
+            }
+        samples = {str(k): str(v) for k, v in raw_samples.items()}
+
+    raw_vocab = body.get("vocab_size", 512)
+    try:
+        vocab_size = int(raw_vocab)
+    except (TypeError, ValueError):
+        return HTTPStatus.BAD_REQUEST, {"error": "'vocab_size' must be an integer"}
+    min_vocab = 256 + len(SOMA_CONTROL_TOKENS)
+    vocab_size = max(min_vocab, min(4096, vocab_size))
+
+    tok = SomaBpeTokenizer.train_from_texts(list(samples.values()), vocab_size=vocab_size)
+    ratios = tok.benchmark_compression(samples)
+    return HTTPStatus.OK, {
+        "backend": tok.backend,
+        "vocab_size": tok.vocab_size,
+        "control_tokens": list(tok.control_tokens),
+        "chars_per_token": {k: round(float(v), 4) for k, v in ratios.items()},
+        "samples_used": list(samples.keys()),
+    }
+
+
+def eval_blender_script(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    """Evaluate a bpy script in HeadlessBlenderSandbox (defaulting to isolated dry-run)."""
+    from .blender_sandbox import HeadlessBlenderSandbox
+
+    script = body.get("script")
+    if not isinstance(script, str):
+        return HTTPStatus.BAD_REQUEST, {"error": "missing 'script' string field"}
+
+    raw_targets = body.get("target_objects", [])
+    if raw_targets is None:
+        target_objects: list[str] = []
+    elif isinstance(raw_targets, (list, tuple)):
+        target_objects = [str(item) for item in raw_targets]
+    else:
+        return HTTPStatus.BAD_REQUEST, {"error": "'target_objects' must be a list of strings"}
+
+    raw_dry = body.get("force_dry_run", True)
+    if not isinstance(raw_dry, bool):
+        return HTTPStatus.BAD_REQUEST, {"error": "'force_dry_run' must be a boolean"}
+
+    target_bbox_bounds = body.get("target_bbox_bounds")
+    sandbox = HeadlessBlenderSandbox()
+    result = sandbox.evaluate_script(
+        script,
+        target_objects=target_objects,
+        target_bbox_bounds=target_bbox_bounds,
+        force_dry_run=raw_dry,
+    )
+    return HTTPStatus.OK, {
+        "execution_ok": result.execution_ok,
+        "returncode": result.returncode,
+        "stdout": result.stdout,
+        "stderr": result.stderr,
+        "scene_graph": result.scene_graph.to_dict() if result.scene_graph is not None else None,
+        "scene_graph_reward": result.scene_graph_reward,
+        "bbox_reward": result.bbox_reward,
+        "visual_diff_reward": result.visual_diff_reward,
+        "total_reward": result.total_reward,
+        "duration_ms": result.duration_ms,
+        "mode": result.mode,
+        "blender_binary_found": sandbox.blender_bin is not None,
+    }
+
+
 INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -527,10 +764,11 @@ INDEX_HTML = r"""<!DOCTYPE html>
   label.ctrl { display: block; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
   label.ctrl span.val { float: right; color: var(--accent); font-family: var(--mono); font-weight: 600; }
   input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
-  input[type="text"], select {
+  input[type="text"], select, textarea {
     width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--bg-elev); color: var(--text); font-family: var(--mono); font-size: 13px;
   }
+  textarea { resize: vertical; font-size: 12px; line-height: 1.45; }
   button.btn {
     background: var(--accent); color: #090b10; border: none; border-radius: 8px;
     padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
@@ -579,6 +817,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
   <button data-tab="recipes">2. Recipes &amp; Planner</button>
   <button data-tab="runs">3. Live Forge Runs</button>
   <button data-tab="craft">4. Craft Verifier</button>
+  <button data-tab="agency">5. Model Agency</button>
 </nav>
 
 <main>
@@ -666,6 +905,73 @@ INDEX_HTML = r"""<!DOCTYPE html>
       </div>
     </div>
     <div id="craft-result"></div>
+  </section>
+
+  <!-- TAB 5: MODEL AGENCY -->
+  <section id="tab-agency" class="panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px; flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;">Scratch Presets &amp; Muon+AdamW Savings</h2>
+          <div id="agency-presets-meta" class="muted mono" style="font-size:12px; margin-top:4px;">Loading scratch presets...</div>
+        </div>
+        <button class="btn-ghost" onclick="loadAgencyPresets()">Refresh Presets</button>
+      </div>
+      <div id="agency-presets-table" class="muted">Loading...</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px; flex-wrap:wrap;">
+        <h2 style="margin:0;">Domain Dataset Scout</h2>
+        <div class="row" style="flex-wrap:wrap;">
+          <div id="agency-domain-buttons" class="chips" style="margin-top:0;"></div>
+          <button class="btn-ghost" onclick="loadAgencyDatasets(ACTIVE_AGENCY_DOMAIN)">Refresh</button>
+        </div>
+      </div>
+      <div id="agency-datasets-view" class="muted">Loading domain dataset profiles...</div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Tokenizer Lab Compression Benchmark</h2>
+        <label class="ctrl">Rust Sample
+          <textarea id="tok-rust" rows="3">fn sum_u32(xs: &amp;[u32]) -&gt; u32 {
+    xs.iter().copied().fold(0u32, |acc, x| acc.wrapping_add(x))
+}</textarea>
+        </label>
+        <label class="ctrl">Math Sample
+          <textarea id="tok-math" rows="2">Let f(x) = x^2 + 3x - 10. Solve f(x) = 0 =&gt; (x + 5)(x - 2) = 0, so x in {-5, 2}.</textarea>
+        </label>
+        <label class="ctrl">Blender bpy Sample
+          <textarea id="tok-bpy" rows="2">import bpy
+bpy.ops.mesh.primitive_cube_add(size=2.0, location=(1.0, 2.0, 0.5))</textarea>
+        </label>
+        <button class="btn" onclick="runTokenizerBench()">Run Tokenizer Benchmark</button>
+        <div id="tok-bench-result" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Isolated Headless Blender (bpy) Sandbox</h2>
+        <label class="ctrl">bpy Scene Script
+          <textarea id="bpy-script" rows="6">import bpy
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.mesh.primitive_cube_add(size=2.0, location=(1.0, 2.0, 0.5))
+bpy.ops.object.camera_add(location=(6.0, -6.0, 4.0))
+bpy.ops.object.light_add(type="POINT", location=(3.0, 3.0, 5.0))</textarea>
+        </label>
+        <label class="ctrl">Target Objects (comma-separated)
+          <input type="text" id="bpy-targets" value="Cube, Camera, LIGHT" />
+        </label>
+        <div class="row" style="justify-content:space-between; margin-bottom:12px; flex-wrap:wrap;">
+          <label style="font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="bpy-dry-run" checked />
+            Dry-run AST simulator (bounded, isolated)
+          </label>
+          <button class="btn" onclick="evalBlenderScript()">Evaluate bpy Script</button>
+        </div>
+        <div id="bpy-eval-result"></div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -899,9 +1205,210 @@ async function verifyCraft() {
   `;
 }
 
+let AGENCY_DATASETS_CACHE = null;
+let ACTIVE_AGENCY_DOMAIN = "blender_3d";
+
+function fmtParams(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + " B";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + " K";
+  return String(n);
+}
+
+async function loadAgencyPresets() {
+  const metaEl = document.getElementById("agency-presets-meta");
+  const tblEl = document.getElementById("agency-presets-table");
+  try {
+    const res = await fetch("/api/agency/presets");
+    const d = await res.json();
+    const ceilStr = d.recommended_wired_ceiling_gb != null ? d.recommended_wired_ceiling_gb + " GB" : "unknown";
+    metaEl.textContent = `Wired ceiling: ${ceilStr} · Optimizer: ${d.optimizer_summary.strategy} (mean ${d.optimizer_summary.savings_pct}% state savings)`;
+    tblEl.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Preset</th>
+            <th>Topology</th>
+            <th>Total Params</th>
+            <th>Active Params</th>
+            <th>FP16 MiB</th>
+            <th>4-bit MiB</th>
+            <th>Ceiling Fit</th>
+            <th>Muon+AdamW State Savings</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${d.presets.map(p => {
+            const fitBadge = p.fits_wired_ceiling_fp16 === null
+              ? '<span class="badge">UNKNOWN</span>'
+              : (p.fits_wired_ceiling_fp16
+                ? '<span class="badge ok">FITS FP16</span>'
+                : (p.fits_wired_ceiling_4bit
+                  ? '<span class="badge warn">FITS 4-BIT</span>'
+                  : '<span class="badge err">OVER CEILING</span>'));
+            const topo = p.is_moe
+              ? `<span class="badge">MoE ${p.config.num_experts}e/top${p.config.num_experts_per_tok}</span>`
+              : '<span class="badge ok">Dense</span>';
+            const opt = p.optimizer_savings;
+            return `
+              <tr>
+                <td class="mono"><strong>${esc(p.name)}</strong></td>
+                <td>${topo}</td>
+                <td class="mono">${fmtParams(p.total_params)}</td>
+                <td class="mono">${fmtParams(p.active_params)}</td>
+                <td class="mono">${fmtNum(p.fp16_mb, 1)}</td>
+                <td class="mono">${fmtNum(p.int4_mb, 1)}</td>
+                <td>${fitBadge}</td>
+                <td class="mono">${fmtNum(opt.hybrid_state_mb, 1)} vs ${fmtNum(opt.pure_adamw_state_mb, 1)} MiB (<span style="color:var(--green);">-${fmtNum(opt.savings_pct, 1)}%</span>)</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  } catch (err) {
+    tblEl.innerHTML = `<div class="badge err">Failed to load presets: ${esc(err)}</div>`;
+  }
+}
+
+function renderAgencyDomain(domain) {
+  ACTIVE_AGENCY_DOMAIN = domain;
+  if (!AGENCY_DATASETS_CACHE) return;
+  const btns = document.getElementById("agency-domain-buttons");
+  btns.innerHTML = AGENCY_DATASETS_CACHE.domains.map(dom => `
+    <button class="${dom === domain ? "btn" : "btn-ghost"}" style="padding:6px 10px;font-size:12px;" onclick="renderAgencyDomain('${esc(dom)}')">${esc(dom)}</button>
+  `).join("");
+
+  const prof = (AGENCY_DATASETS_CACHE.profiles || {})[domain] || {};
+  const cands = (AGENCY_DATASETS_CACHE.datasets_by_domain || {})[domain] || [];
+  const view = document.getElementById("agency-datasets-view");
+  view.innerHTML = `
+    <div style="margin-bottom:10px;">
+      <div style="font-size:13px; color:var(--text); margin-bottom:4px;">${esc(prof.description || "")}</div>
+      <div class="chips">
+        ${(prof.modalities || []).map(m => `<span class="badge">${esc(m)}</span>`).join("")}
+        ${(prof.preferred_licenses || []).map(l => `<span class="badge ok">${esc(l)}</span>`).join("")}
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Source</th><th>Dataset ID</th><th>Modality</th><th>License</th><th>Downloads</th><th>Score</th></tr></thead>
+      <tbody>
+        ${cands.map(c => `
+          <tr>
+            <td class="mono">${esc(c.source)}</td>
+            <td class="mono"><a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none;">${esc(c.dataset_id)}</a></td>
+            <td class="mono">${esc(c.modality)}</td>
+            <td class="mono">${esc(c.license)}</td>
+            <td class="mono">${Number(c.downloads || 0).toLocaleString()}</td>
+            <td class="mono"><strong>${fmtNum(c.score, 3)}</strong></td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+async function loadAgencyDatasets(selectedDomain) {
+  const view = document.getElementById("agency-datasets-view");
+  try {
+    const res = await fetch("/api/agency/datasets");
+    AGENCY_DATASETS_CACHE = await res.json();
+    const target = (selectedDomain && AGENCY_DATASETS_CACHE.domains.includes(selectedDomain))
+      ? selectedDomain
+      : (AGENCY_DATASETS_CACHE.domains[0] || "blender_3d");
+    renderAgencyDomain(target);
+  } catch (err) {
+    view.innerHTML = `<div class="badge err">Failed to load domain datasets: ${esc(err)}</div>`;
+  }
+}
+
+async function runTokenizerBench() {
+  const out = document.getElementById("tok-bench-result");
+  out.innerHTML = '<div class="muted">Training BPE &amp; benchmarking compression...</div>';
+  const samples = {
+    rust: document.getElementById("tok-rust").value,
+    math: document.getElementById("tok-math").value,
+    blender_bpy: document.getElementById("tok-bpy").value,
+  };
+  const res = await fetch("/api/agency/tokenizer/bench", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({samples}),
+  });
+  const d = await res.json();
+  if (!res.ok) {
+    out.innerHTML = `<div class="badge err">${esc(d.error || "Benchmark failed")}</div>`;
+    return;
+  }
+  const rows = Object.entries(d.chars_per_token || {}).map(([k, v]) => `
+    <tr><td class="mono">${esc(k)}</td><td class="mono"><strong>${fmtNum(v, 3)} chars/tok</strong></td></tr>
+  `).join("");
+  out.innerHTML = `
+    <div style="margin-bottom:8px;">
+      <span class="badge ok">backend: ${esc(d.backend)}</span>
+      <span class="badge">vocab: ${d.vocab_size}</span>
+      <span class="badge">${(d.control_tokens || []).length} control tokens</span>
+    </div>
+    <table><thead><tr><th>Sample</th><th>Compression</th></tr></thead><tbody>${rows}</tbody></table>
+  `;
+}
+
+async function evalBlenderScript() {
+  const out = document.getElementById("bpy-eval-result");
+  out.innerHTML = '<div class="muted">Evaluating bpy script...</div>';
+  const script = document.getElementById("bpy-script").value;
+  const targetObjects = document.getElementById("bpy-targets").value
+    .split(",").map(s => s.trim()).filter(Boolean);
+  const forceDryRun = document.getElementById("bpy-dry-run").checked;
+
+  const res = await fetch("/api/agency/blender/eval", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      script,
+      target_objects: targetObjects,
+      force_dry_run: forceDryRun,
+    }),
+  });
+  const d = await res.json();
+  if (!res.ok) {
+    out.innerHTML = `<div class="badge err">${esc(d.error || "Evaluation failed")}</div>`;
+    return;
+  }
+  const objs = (d.scene_graph && d.scene_graph.objects) ? d.scene_graph.objects : [];
+  out.innerHTML = `
+    <div class="chips" style="margin-bottom:8px;">
+      <span class="badge ${d.execution_ok ? "ok" : "err"}">${d.execution_ok ? "EXECUTION OK" : "BLOCKED / ERROR"}</span>
+      <span class="badge">${esc(d.mode)}</span>
+      <span class="badge">blender_bin: ${d.blender_binary_found ? "found" : "none"}</span>
+      <span class="badge">reward: ${fmtNum(d.total_reward, 3)}</span>
+      <span class="badge">sg: ${fmtNum(d.scene_graph_reward, 3)}</span>
+      <span class="badge">${fmtNum(d.duration_ms, 1)} ms</span>
+    </div>
+    ${d.stderr ? `<pre class="json" style="color:var(--red);">${esc(d.stderr)}</pre>` : ""}
+    ${objs.length ? `
+      <table>
+        <thead><tr><th>Object</th><th>Type</th><th>Location</th><th>Material</th></tr></thead>
+        <tbody>
+          ${objs.map(o => `
+            <tr>
+              <td class="mono">${esc(o.name)}</td>
+              <td class="mono">${esc(o.obj_type)}</td>
+              <td class="mono">[${(o.location || []).map(x => Number(x).toFixed(2)).join(", ")}]</td>
+              <td class="mono">${esc(o.material || "—")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    ` : '<div class="muted">No scene objects produced.</div>'}
+  `;
+}
+
 loadSystem();
 loadRecipes();
 loadRuns();
+loadAgencyPresets();
+loadAgencyDatasets("blender_3d");
 </script>
 </body>
 </html>
@@ -983,36 +1490,75 @@ class _RefineryHandler(BaseHTTPRequestHandler):
             self._send_json(status, payload)
             return
 
-        self._send_json(HTTPStatus.NOT_FOUND, {"error": f"not found: {path}"})
-
-    def do_POST(self) -> None:
-        parsed = urlparse(self.path)
-        if parsed.path != "/api/verify-craft":
-            self._send_json(HTTPStatus.NOT_FOUND, {"error": f"not found: {parsed.path}"})
+        if path == "/api/agency/presets":
+            self._send_json(HTTPStatus.OK, get_agency_presets())
             return
 
+        if path == "/api/agency/datasets":
+            qs = parse_qs(parsed.query)
+            domain = (qs.get("domain") or [None])[0]
+            status, payload = get_agency_datasets(domain)
+            self._send_json(status, payload)
+            return
+
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": f"not found: {path}"})
+
+    def _read_json_body(self, *, max_bytes: int = 262144) -> Optional[dict[str, Any]]:
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "invalid Content-Length"})
-            return
-        if length < 0 or length > 65536:
-            self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"ok": False, "error": "request body too large"})
-            return
+            return None
+        if length < 0 or length > max_bytes:
+            self._send_json(
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                {"ok": False, "error": "request body too large"},
+            )
+            return None
 
         raw_body = self.rfile.read(length) if length > 0 else b"{}"
         try:
             body = json.loads(raw_body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": f"invalid JSON: {exc}"})
+            return None
+
+        if not isinstance(body, dict):
+            self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "JSON body must be an object"})
+            return None
+        return body
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/verify-craft":
+            body = self._read_json_body(max_bytes=65536)
+            if body is None:
+                return
+            if not body.get("path"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "missing 'path' field"})
+                return
+            self._send_json(HTTPStatus.OK, verify_craft(str(body["path"])))
             return
 
-        if not isinstance(body, dict) or not body.get("path"):
-            self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "missing 'path' field"})
+        if path == "/api/agency/tokenizer/bench":
+            body = self._read_json_body()
+            if body is None:
+                return
+            status, payload = run_tokenizer_bench(body)
+            self._send_json(status, payload)
             return
 
-        result = verify_craft(str(body["path"]))
-        self._send_json(HTTPStatus.OK, result)
+        if path == "/api/agency/blender/eval":
+            body = self._read_json_body()
+            if body is None:
+                return
+            status, payload = eval_blender_script(body)
+            self._send_json(status, payload)
+            return
+
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": f"not found: {path}"})
 
 
 def make_server(
