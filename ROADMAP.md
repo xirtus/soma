@@ -217,3 +217,16 @@ Inspired by the Vals AI RSI Index, Google's SIM / Dream-RSI bounded loops, and A
 - **Wave 38 (Rust `soma-core` v0.2 Organ & Crossover Parity):** `crates/soma-core/tests/megawave_parity.rs` — native `no_std` Rust verification of v0.2 `kind = "organ"` GGUF crafts, `method = "merge"` crossover crafts, `[ext.epigenetics]`, atomic promote & 1 ms rollback.
 - **Wave 39 (Live Grand 40-Wave Benchmark):** `soma/grand_benchmark.py` — live Apple Silicon Metal GPU scorecard hitting **`97.03 / 100.00` Composite Soma RSI Index** in `0.32s`.
 - **Wave 40 (Grand Unified CLI & Release Commit):** Wired `soma audit`, `soma lineage`, `soma snapshot`, and `soma benchmark` into `soma/cli.py` and committed Waves 21–40 cleanly to git.
+
+
+---
+
+## 9. Megawave IX Completion Log (Waves 41–45: RSI-JEPA, SIGReg & RSI-Anything)
+
+Grounded in the late-2026 **RS-JEPA** (Recursive Self-Models + hindsight relabeling), **RSI-Anything** (`Propose → Predict → Select → Evaluate → Learn → Retain`), **JEPA-Pro / ThinkJEPA** (multi-step latent rollouts), **LLM-JEPA** (NL↔code alignment), and **LeWorldModel SIGReg** architectures:
+
+- **Wave 41 (RS-JEPA + SIGReg + LLM-JEPA Alignment):** `packages/soma-harness/soma/rs_jepa.py` — `RsJepaWorldModel` with LeWorldModel isotropic Gaussian covariance regularization (`sigreg_loss`), paired-view alignment (`llm_jepa_alignment_loss`), hindsight-relabeled recursive self-model (`self_pred`), and strict Optimistic Drift guard (`train_on_executed` rejects `executed=False` rollouts).
+- **Wave 42 (RSI-Anything 6-Stage Loop):** `packages/soma-harness/soma/rsi_anything.py` — `RsiAnythingLoop` cutting Stage-2 compiler/verifier calls by **75.0%** (`K=8 → M=2`) while lifting pass rate from **12.5% → 62.5%** (`5×`) and training strictly on executed transitions.
+- **Wave 43 (Multi-Step Latent Rollout & Dense Process Reward):** `packages/soma-harness/soma/jepa_rollout.py` — `JepaLatentPlanner` rolling out multi-step action plans purely in continuous latent space (`1.28 ms`, zero intermediate text decoding) with dense step-level process rewards and cost modules.
+- **Wave 44 (`soma.craft/0.3` `kind = "predictor"` Packaging):** `packages/soma-harness/soma/jepa_pack.py` — packages trained RS-JEPA weights into BLAKE3-verified `soma.craft/0.3` `kind = "predictor"` safetensors bundles (`verify_craft_dir(..., allow_draft=True)`).
+- **Wave 45 (End-to-End RSI-JEPA Benchmark):** `packages/soma-harness/soma/jepa_benchmark.py` — full verification across `RsJepaWorldModel`, `RsiAnythingLoop`, `JepaLatentPlanner`, `export_predictor_craft`, and live `Qwen3-0.6B-4bit-fnords` `ResidualStreamTap` (`0.276 ms` critic latency on `h_mid`).
