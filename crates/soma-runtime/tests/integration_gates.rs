@@ -37,7 +37,7 @@ use std::time::Duration;
 #[cfg(feature = "http")]
 use serde_json::{json, Value as JsonValue};
 #[cfg(feature = "http")]
-use soma_runtime::server::{GenerateFn, SomaRuntimeServer};
+use soma_runtime::server::{GenerateFn, MessageBlock, SomaRuntimeServer, TraceRecord};
 
 fn write_atomic(path: &Path, content: &str) {
     let tmp = path.with_extension("toml.tmp");
@@ -268,14 +268,32 @@ fn send_http_on_stream(
     path: &str,
     body: Option<&str>,
 ) -> HttpTestResponse {
+    send_http_on_stream_with_headers(reader, writer, method, path, &[], body)
+}
+
+#[cfg(feature = "http")]
+fn send_http_on_stream_with_headers(
+    reader: &mut BufReader<TcpStream>,
+    writer: &mut TcpStream,
+    method: &str,
+    path: &str,
+    extra_headers: &[(&str, &str)],
+    body: Option<&str>,
+) -> HttpTestResponse {
     let payload = body.unwrap_or("");
+    let mut extra = String::new();
+    for (k, v) in extra_headers {
+        extra.push_str(&format!("{k}: {v}\r\n"));
+    }
     let req = if body.is_some() {
         format!(
-            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: keep-alive\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
+            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: keep-alive\r\n{extra}Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{payload}",
             payload.len()
         )
     } else {
-        format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: keep-alive\r\n\r\n")
+        format!(
+            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: keep-alive\r\n{extra}\r\n"
+        )
     };
     writer
         .write_all(req.as_bytes())
@@ -499,6 +517,152 @@ fn gate_live_http_hot_reload_without_dropping_connections() {
     assert_eq!(chat1.status, 200);
     let chat1_json: JsonValue = serde_json::from_slice(&chat1.body).expect("parse chat1 JSON");
     assert_eq!(chat1_json["soma_telemetry"]["epoch_id"], "epoch_0001");
+
+    handle.stop();
+}
+
+#[cfg(feature = "http")]
+#[test]
+fn gate_mmsp_interleaved_thinking_and_trace_id() {
+    let dir = TempDir::new().expect("tempdir");
+    let root = dir.path();
+
+    write_epoch_toml(root, 0, "craft_mmsp", &format!("blake3:{:064x}", 7));
+    write_manifest(root, 0);
+
+    let pager = Arc::new(CraftPager::open(root, 4).expect("open pager"));
+    let clamper = Arc::new(Mutex::new(HandbookClamper::from_rules(
+        vec![],
+        vec![],
+        b"mmsp-handbook",
+    )));
+    let tap = Arc::new(Mutex::new(LiveResidualTap::with_dim(8, 32)));
+    let graph = Arc::new(Mutex::new(RelationalGraph::new()));
+    let router = BestOfAutoRouter::new();
+    let gen_fn: GenerateFn =
+        Arc::new(|_prompt, _idx| "<|think|>checking invariants</|think|>final answer".to_string());
+
+    let server = Arc::new(SomaRuntimeServer::new(
+        pager, clamper, tap, graph, router, gen_fn,
+    ));
+    let handle = server.start("127.0.0.1:0").expect("start HTTP server");
+
+    let stream = TcpStream::connect(handle.addr).expect("connect stream");
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .expect("set read timeout");
+    let mut writer = stream.try_clone().expect("clone stream");
+    let mut reader = BufReader::new(stream);
+
+    let chat_req = json!({
+        "model": "soma-runtime-rs",
+        "messages": [{"role": "user", "content": "prove invariance"}],
+        "best_of": 1
+    })
+    .to_string();
+
+    let resp = send_http_on_stream_with_headers(
+        &mut reader,
+        &mut writer,
+        "POST",
+        "/v1/chat/completions",
+        &[("X-Trace-Id", "trace-mmsp-42")],
+        Some(&chat_req),
+    );
+    assert_eq!(resp.status, 200);
+    assert_eq!(
+        resp.headers.get("x-trace-id").map(String::as_str),
+        Some("trace-mmsp-42")
+    );
+
+    let resp_json: JsonValue = serde_json::from_slice(&resp.body).expect("parse chat JSON");
+    let msg = &resp_json["choices"][0]["message"];
+    assert_eq!(msg["content"], "final answer");
+    assert_eq!(msg["trace_id"], "trace-mmsp-42");
+
+    let blocks: Vec<MessageBlock> =
+        serde_json::from_value(msg["content_blocks"].clone()).expect("parse content_blocks");
+    assert_eq!(
+        blocks,
+        vec![
+            MessageBlock::Thinking {
+                thinking: "checking invariants".to_string(),
+                signature: None,
+            },
+            MessageBlock::Text {
+                text: "final answer".to_string(),
+            },
+        ]
+    );
+
+    // Verify /v1/soma/events includes trace-mmsp-42 in the emitted RuntimeEvent payload.
+    let mut sse_stream = TcpStream::connect(handle.addr).expect("connect SSE stream");
+    sse_stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .expect("set SSE timeout");
+    sse_stream
+        .write_all(b"GET /v1/soma/events?max_events=1 HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+        .expect("write SSE request");
+    sse_stream.flush().expect("flush SSE request");
+    let mut sse_raw = String::new();
+    sse_stream
+        .read_to_string(&mut sse_raw)
+        .expect("read SSE response");
+    assert!(sse_raw.contains("event: chat_completion"));
+    assert!(sse_raw.contains("trace-mmsp-42"));
+
+    // Verify <bundle_root>/experience/traces.jsonl recorded the compact MMSP trace.
+    let traces_path = root.join("experience").join("traces.jsonl");
+    assert!(traces_path.is_file(), "experience/traces.jsonl must exist");
+    let traces_raw = fs::read_to_string(&traces_path).expect("read traces.jsonl");
+    let lines: Vec<&str> = traces_raw.lines().collect();
+    assert_eq!(lines.len(), 1);
+    let recorded: TraceRecord = serde_json::from_str(lines[0]).expect("parse TraceRecord");
+    assert_eq!(recorded.trace_id, "trace-mmsp-42");
+    assert_eq!(recorded.epoch_id, "epoch_0000");
+    assert_eq!(recorded.prompt_hash, hash_bytes(b"prove invariance"));
+    assert_eq!(recorded.blocks, blocks);
+    assert!(recorded.budget_used >= 1);
+
+    // Verify POST /v1/soma/verdict propagates trace_id from JSON body and auto-generation on absence.
+    let verdict_req = json!({
+        "prompt": "prove invariance",
+        "passed": true,
+        "trace_id": "trace-verdict-99"
+    })
+    .to_string();
+    let verdict_resp = send_http_on_stream(
+        &mut reader,
+        &mut writer,
+        "POST",
+        "/v1/soma/verdict",
+        Some(&verdict_req),
+    );
+    assert_eq!(verdict_resp.status, 200);
+    assert_eq!(
+        verdict_resp.headers.get("x-trace-id").map(String::as_str),
+        Some("trace-verdict-99")
+    );
+    let verdict_json: JsonValue =
+        serde_json::from_slice(&verdict_resp.body).expect("parse verdict JSON");
+    assert_eq!(verdict_json["trace_id"], "trace-verdict-99");
+
+    let auto_resp = send_http_on_stream(
+        &mut reader,
+        &mut writer,
+        "POST",
+        "/v1/chat/completions",
+        Some(&chat_req),
+    );
+    assert_eq!(auto_resp.status, 200);
+    let auto_tid = auto_resp
+        .headers
+        .get("x-trace-id")
+        .expect("auto-generated X-Trace-Id header");
+    assert!(
+        auto_tid.starts_with("trace_epoch_0000_"),
+        "expected generated trace_<epoch>_<seq>, got {auto_tid}"
+    );
 
     handle.stop();
 }

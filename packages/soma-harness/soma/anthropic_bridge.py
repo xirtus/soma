@@ -19,13 +19,15 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from .util import atomic_write, file_lock, now
+from .util import append_jsonl, atomic_write, file_lock, now
 
 BUDGET_LEDGER_SCHEMA = "soma.anthropic_budget/0.1"
+TRACE_RECORD_SCHEMA = "soma.mmsp_trace/0.1"
 DEFAULT_MONTHLY_CAP_USD = 200.0
 DEFAULT_MODEL = "claude-sonnet-4-5"
 DEFAULT_BASE_URL = "https://api.anthropic.com"
@@ -50,6 +52,200 @@ MODEL_PRICING_PER_MTOK: dict[str, tuple[float, float]] = {
 
 _MONTH_KEY_RE = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])$")
 _CUSTOM_ID_SAFE_RE = re.compile(r"[^a-zA-Z0-9_-]+")
+_THINK_TAG_RE = re.compile(
+    r"<\|think\|>(.*?)</\|think\|>|<think>(.*?)</think>",
+    re.DOTALL,
+)
+
+
+def parse_interleaved_think_blocks(text: str) -> list[dict[str, Any]]:
+    """Parse ``<|think|>...</|think|>`` and ``<think>...</think>`` tags into canonical blocks.
+
+    Returns an ordered list of ``{"type": "thinking", "thinking": ...}`` and
+    ``{"type": "text", "text": ...}`` dicts preserving interleaved structure.
+    """
+    if not text:
+        return []
+    blocks: list[dict[str, Any]] = []
+    pos = 0
+    for match in _THINK_TAG_RE.finditer(text):
+        pre = text[pos : match.start()].strip()
+        if pre:
+            blocks.append({"type": "text", "text": pre})
+        thought_raw = match.group(1) if match.group(1) is not None else (match.group(2) or "")
+        thought = thought_raw.strip()
+        if thought:
+            blocks.append({"type": "thinking", "thinking": thought})
+        pos = match.end()
+    tail = text[pos:].strip()
+    if tail:
+        blocks.append({"type": "text", "text": tail})
+    return blocks
+
+
+def canonical_blocks_to_anthropic(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Convert canonical MMSP blocks into Anthropic Messages API content blocks.
+
+    Preserves ``thinking`` blocks and their ``signature`` fields as well as
+    ``text``, ``tool_call`` (mapped to ``tool_use``), and ``tool_result`` blocks
+    across multi-step tool handoffs.
+    """
+    converted: list[dict[str, Any]] = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            raise ValueError("each canonical block must be a dict")
+        btype = block.get("type")
+        if btype == "thinking":
+            out_block: dict[str, Any] = {
+                "type": "thinking",
+                "thinking": str(block.get("thinking", block.get("text", ""))),
+            }
+            if "signature" in block and block["signature"] is not None:
+                out_block["signature"] = str(block["signature"])
+            converted.append(out_block)
+        elif btype == "redacted_thinking":
+            converted.append(
+                {
+                    "type": "redacted_thinking",
+                    "data": str(block.get("data", "")),
+                }
+            )
+        elif btype == "text":
+            converted.append(
+                {
+                    "type": "text",
+                    "text": str(block.get("text", "")),
+                }
+            )
+        elif btype in ("tool_call", "tool_use"):
+            raw_input = block.get("input")
+            if raw_input is None and "arguments" in block:
+                raw_input = block["arguments"]
+            if isinstance(raw_input, str):
+                try:
+                    parsed_input: Any = json.loads(raw_input) if raw_input.strip() else {}
+                except json.JSONDecodeError:
+                    parsed_input = {"raw": raw_input}
+            elif isinstance(raw_input, dict):
+                parsed_input = dict(raw_input)
+            elif raw_input is None:
+                parsed_input = {}
+            else:
+                parsed_input = raw_input
+            converted.append(
+                {
+                    "type": "tool_use",
+                    "id": str(block.get("id", "")),
+                    "name": str(block.get("name", "")),
+                    "input": parsed_input,
+                }
+            )
+        elif btype == "tool_result":
+            raw_content = block.get("content", "")
+            if isinstance(raw_content, list):
+                converted_content: Any = [
+                    canonical_blocks_to_anthropic([item])[0]
+                    if isinstance(item, dict) and "type" in item
+                    else item
+                    for item in raw_content
+                ]
+            else:
+                converted_content = raw_content
+            out_result: dict[str, Any] = {
+                "type": "tool_result",
+                "tool_use_id": str(block.get("tool_use_id", block.get("tool_call_id", ""))),
+                "content": converted_content,
+            }
+            if "is_error" in block:
+                out_result["is_error"] = bool(block["is_error"])
+            converted.append(out_result)
+        else:
+            converted.append(dict(block))
+    return converted
+
+
+def anthropic_response_to_canonical(resp: dict[str, Any]) -> dict[str, Any]:
+    """Extract canonical MMSP ``content_blocks``, ``visible_text``, and ``thinking_text``
+    from an Anthropic Messages API response.
+    """
+    raw_content = resp.get("content", [])
+    content_blocks: list[dict[str, Any]] = []
+    visible_parts: list[str] = []
+    thinking_parts: list[str] = []
+
+    if isinstance(raw_content, str):
+        for sub in parse_interleaved_think_blocks(raw_content):
+            content_blocks.append(sub)
+            if sub["type"] == "thinking":
+                thinking_parts.append(sub["thinking"])
+            elif sub["type"] == "text":
+                visible_parts.append(sub["text"])
+    elif isinstance(raw_content, list):
+        for block in raw_content:
+            if not isinstance(block, dict):
+                continue
+            btype = block.get("type")
+            if btype == "thinking":
+                thinking_val = str(block.get("thinking", ""))
+                canon_thinking: dict[str, Any] = {
+                    "type": "thinking",
+                    "thinking": thinking_val,
+                }
+                if "signature" in block and block["signature"] is not None:
+                    canon_thinking["signature"] = str(block["signature"])
+                content_blocks.append(canon_thinking)
+                if thinking_val:
+                    thinking_parts.append(thinking_val)
+            elif btype == "text":
+                raw_text = str(block.get("text", ""))
+                if "<|think|>" in raw_text or "<think>" in raw_text:
+                    for sub in parse_interleaved_think_blocks(raw_text):
+                        content_blocks.append(sub)
+                        if sub["type"] == "thinking":
+                            thinking_parts.append(sub["thinking"])
+                        elif sub["type"] == "text":
+                            visible_parts.append(sub["text"])
+                else:
+                    content_blocks.append({"type": "text", "text": raw_text})
+                    visible_parts.append(raw_text)
+            elif btype in ("tool_use", "tool_call"):
+                raw_input = block.get("input")
+                tool_input = (
+                    dict(raw_input)
+                    if isinstance(raw_input, dict)
+                    else (raw_input if raw_input is not None else {})
+                )
+                content_blocks.append(
+                    {
+                        "type": "tool_call",
+                        "id": str(block.get("id", "")),
+                        "name": str(block.get("name", "")),
+                        "input": tool_input,
+                    }
+                )
+            elif btype == "tool_result":
+                canon_res: dict[str, Any] = {
+                    "type": "tool_result",
+                    "tool_use_id": str(block.get("tool_use_id", block.get("tool_call_id", ""))),
+                    "content": block.get("content", ""),
+                }
+                if "is_error" in block:
+                    canon_res["is_error"] = bool(block["is_error"])
+                content_blocks.append(canon_res)
+            else:
+                content_blocks.append(dict(block))
+
+    usage = dict(resp["usage"]) if isinstance(resp.get("usage"), dict) else {}
+    return {
+        "id": resp.get("id"),
+        "model": resp.get("model"),
+        "role": resp.get("role", "assistant"),
+        "stop_reason": resp.get("stop_reason"),
+        "content_blocks": content_blocks,
+        "visible_text": "".join(visible_parts),
+        "thinking_text": "\n".join(p for p in thinking_parts if p),
+        "usage": usage,
+    }
 
 
 class AnthropicBridgeError(RuntimeError):
@@ -459,6 +655,121 @@ class AnthropicCloudClient:
             self.budget_guard.record_usage(used_model, in_tok, out_tok, is_batch=False)
         return resp
 
+    def messages_create(
+        self,
+        prompt: str | None = None,
+        *,
+        messages: list[dict[str, Any]] | None = None,
+        system: str = "",
+        model: str = DEFAULT_MODEL,
+        max_tokens: int = 2048,
+        temperature: float | None = None,
+        tools: list[dict[str, Any]] | None = None,
+        thinking: dict[str, Any] | None = None,
+        extra_params: dict[str, Any] | None = None,
+        trace_id: str | None = None,
+        trace_log_path: Path | str | None = None,
+    ) -> dict[str, Any]:
+        """Call ``POST /v1/messages`` with MMSP canonical block support and JSONL tracing.
+
+        Supports either a single ``prompt`` string or multi-turn ``messages`` containing
+        ``content`` or canonical ``content_blocks`` (preserving ``thinking`` + ``signature``,
+        ``text``, ``tool_call``, and ``tool_result`` blocks). Appends a zero-DB JSONL trace
+        record to ``trace_log_path`` when provided without logging API keys or headers.
+        """
+        if prompt is not None and messages is not None:
+            raise ValueError("pass either 'prompt' or 'messages', not both")
+        if prompt is None and not messages:
+            raise ValueError("either 'prompt' or 'messages' must be provided")
+
+        if prompt is not None:
+            api_messages: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
+        else:
+            api_messages = []
+            for msg in messages or []:
+                if not isinstance(msg, dict):
+                    raise ValueError("each message must be a dict")
+                role = str(msg.get("role", "user"))
+                if msg.get("content_blocks") is not None:
+                    content: Any = canonical_blocks_to_anthropic(msg["content_blocks"])
+                elif isinstance(msg.get("content"), list):
+                    content = canonical_blocks_to_anthropic(msg["content"])
+                else:
+                    content = msg.get("content", "")
+                api_messages.append({"role": role, "content": content})
+
+        if self.budget_guard is not None:
+            content_chars = sum(
+                len(m["content"])
+                if isinstance(m["content"], str)
+                else len(json.dumps(m["content"], ensure_ascii=False))
+                for m in api_messages
+            )
+            est_in = max(1, (len(system) + content_chars) // 4)
+            est_usd = estimate_cost_usd(model, est_in, max_tokens, is_batch=False)
+            self.budget_guard.check_can_spend(est_usd)
+
+        body: dict[str, Any] = {
+            "model": model,
+            "max_tokens": int(max_tokens),
+            "messages": api_messages,
+        }
+        if system:
+            body["system"] = system
+        if temperature is not None:
+            body["temperature"] = float(temperature)
+        if tools is not None:
+            body["tools"] = tools
+        if thinking is not None:
+            body["thinking"] = thinking
+        if extra_params:
+            body.update(extra_params)
+
+        resp = self._request_json("POST", "/v1/messages", payload=body)
+        usage = dict(resp["usage"]) if isinstance(resp.get("usage"), dict) else {}
+        in_tok = int(usage.get("input_tokens", 0) or 0)
+        out_tok = int(usage.get("output_tokens", 0) or 0)
+        used_model = str(resp.get("model") or model)
+        cost_usd = estimate_cost_usd(used_model, in_tok, out_tok, is_batch=False)
+
+        if self.budget_guard is not None:
+            self.budget_guard.record_usage(used_model, in_tok, out_tok, is_batch=False)
+
+        resolved_trace_id = (
+            trace_id.strip()
+            if isinstance(trace_id, str) and trace_id.strip()
+            else f"trace_{uuid.uuid4().hex[:12]}"
+        )
+        canonical = anthropic_response_to_canonical(resp)
+        canonical_blocks = canonical["content_blocks"]
+
+        if trace_log_path is not None:
+            trace_dest = Path(trace_log_path)
+            trace_dest.parent.mkdir(parents=True, exist_ok=True)
+            trace_record = {
+                "schema": TRACE_RECORD_SCHEMA,
+                "ts": now(),
+                "trace_id": resolved_trace_id,
+                "model": used_model,
+                "provider": "anthropic",
+                "blocks": canonical_blocks,
+                "usage": {
+                    **usage,
+                    "input_tokens": in_tok,
+                    "output_tokens": out_tok,
+                },
+                "cost_usd": cost_usd,
+            }
+            append_jsonl(trace_dest, trace_record)
+
+        result = dict(resp)
+        result["trace_id"] = resolved_trace_id
+        result["canonical_blocks"] = canonical_blocks
+        result["visible_text"] = canonical["visible_text"]
+        result["thinking_text"] = canonical["thinking_text"]
+        result["cost_usd"] = cost_usd
+        return result
+
     def submit_batch(self, requests: list[dict[str, Any]]) -> dict[str, Any]:
         """Submit a 50%-off batch job to ``POST /v1/messages/batches``."""
         if not requests:
@@ -752,11 +1063,15 @@ __all__ = [
     "DEFAULT_MONTHLY_CAP_USD",
     "MODEL_PRICING_PER_MTOK",
     "MonthlyBudgetGuard",
+    "TRACE_RECORD_SCHEMA",
+    "anthropic_response_to_canonical",
     "build_bobbin_shader_batch",
     "build_build_triage_batch",
     "build_content_pipeline_batch",
     "build_kaleidoscope_compat_batch",
+    "canonical_blocks_to_anthropic",
     "estimate_cost_usd",
+    "parse_interleaved_think_blocks",
     "resolve_model_pricing",
     "write_batch_jsonl",
 ]
