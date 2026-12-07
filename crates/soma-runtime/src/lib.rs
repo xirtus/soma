@@ -15,7 +15,9 @@
 //! - [`server`]: Optional (`feature = "http"`) OpenAI-compatible HTTP/SSE server with live
 //!   epistemic telemetry and zero-downtime epoch hot-reload.
 
+pub mod bicameral;
 pub mod clamp;
+pub mod corral_herdr;
 pub mod critic;
 pub mod cuda_backend;
 pub mod curvature;
