@@ -1586,6 +1586,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "soma-runtime"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "memmap2",
+ "safetensors",
+ "serde",
+ "serde_json",
+ "soma-core",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
 name = "spki"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

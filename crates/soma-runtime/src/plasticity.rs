@@ -1,0 +1,465 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Tier 3 Online Plasticity: `TitansFastWeightCortex`, `RelationalGraph`, and
+//! append-only `surprise_replay.jsonl` emission.
+//!
+//! Pure Rust implementation designed for deterministic, bounded-latency
+//! mid-session adaptation and post-KV relational tension tracking.
+
+use std::collections::{BTreeMap, HashSet};
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+use std::path::Path;
+
+use anyhow::Context;
+use serde::{Deserialize, Serialize};
+
+/// Default surprise threshold gating Titans fast-weight updates.
+pub const DEFAULT_SURPRISE_THRESHOLD: f32 = 0.35;
+/// Default momentum decay factor (`eta`).
+pub const DEFAULT_ETA: f32 = 0.85;
+/// Default fast-weight update step size (`theta`).
+pub const DEFAULT_THETA: f32 = 0.15;
+/// Default weight decay factor (`alpha_decay`).
+pub const DEFAULT_ALPHA_DECAY: f32 = 0.02;
+
+/// Titans-style surprise-gated associative fast-weight cortex for residual-stream modulation.
+///
+/// Maintains a `dim x dim` fast-weight matrix `M` and momentum buffer `S`.
+/// Modulation applies `h_mid + M @ h_mid` with a single output allocation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TitansFastWeightCortex {
+    pub dim: usize,
+    pub fast_weights: Vec<f32>,
+    pub momentum: Vec<f32>,
+    pub eta: f32,
+    pub theta: f32,
+    pub alpha_decay: f32,
+    pub surprise_threshold: f32,
+    pub updates_applied: u64,
+}
+
+impl TitansFastWeightCortex {
+    /// Construct a zero-initialized `TitansFastWeightCortex` for hidden dimension `dim`.
+    pub fn new(dim: usize) -> Self {
+        let len = dim.saturating_mul(dim);
+        Self {
+            dim,
+            fast_weights: vec![0.0; len],
+            momentum: vec![0.0; len],
+            eta: DEFAULT_ETA,
+            theta: DEFAULT_THETA,
+            alpha_decay: DEFAULT_ALPHA_DECAY,
+            surprise_threshold: DEFAULT_SURPRISE_THRESHOLD,
+            updates_applied: 0,
+        }
+    }
+
+    /// Apply residual-stream fast-weight modulation: `h_mid + fast_weights @ h_mid`.
+    ///
+    /// Performs zero heap allocations beyond the returned output vector.
+    /// If `h_mid.len() != self.dim`, returns an unmodified copy of `h_mid`.
+    #[inline]
+    pub fn modulate(&self, h_mid: &[f32]) -> Vec<f32> {
+        if self.dim == 0
+            || h_mid.len() != self.dim
+            || self.fast_weights.len() != self.dim.saturating_mul(self.dim)
+        {
+            return h_mid.to_vec();
+        }
+
+        let dim = self.dim;
+        let mut out = Vec::with_capacity(dim);
+        for (i, &h_i) in h_mid.iter().enumerate() {
+            let row = &self.fast_weights[i * dim..(i + 1) * dim];
+            let mut acc = 0.0_f32;
+            for (&w, &x) in row.iter().zip(h_mid.iter()) {
+                acc += w * x;
+            }
+            out.push(h_i + acc);
+        }
+        out
+    }
+
+    /// Apply a surprise-gated Titans associative update when `surprise >= self.surprise_threshold`.
+    ///
+    /// Computes the outer-product gradient `grad = (M @ k - v) ⊗ k` and updates:
+    /// - `S_t = eta * S_{t-1} - theta * grad`
+    /// - `M_t = (1 - alpha_decay) * M_{t-1} + S_t`
+    ///
+    /// Returns `true` if the update was applied, or `false` if gated out or dimensions mismatch.
+    pub fn update_from_surprise(&mut self, key: &[f32], value: &[f32], surprise: f32) -> bool {
+        if !surprise.is_finite()
+            || surprise < self.surprise_threshold
+            || self.dim == 0
+            || key.len() != self.dim
+            || value.len() != self.dim
+        {
+            return false;
+        }
+
+        let dim = self.dim;
+        let expected_len = dim.saturating_mul(dim);
+        if self.fast_weights.len() != expected_len || self.momentum.len() != expected_len {
+            return false;
+        }
+
+        let retain = 1.0_f32 - self.alpha_decay;
+        for (i, &v_i) in value.iter().enumerate() {
+            let row_start = i * dim;
+            let row_end = row_start + dim;
+
+            let mut mk_i = 0.0_f32;
+            for (&m_ij, &k_j) in self.fast_weights[row_start..row_end].iter().zip(key.iter()) {
+                mk_i += m_ij * k_j;
+            }
+            let err_i = mk_i - v_i;
+
+            let m_row = &mut self.fast_weights[row_start..row_end];
+            let s_row = &mut self.momentum[row_start..row_end];
+            for ((m_ij, s_ij), &k_j) in m_row.iter_mut().zip(s_row.iter_mut()).zip(key.iter()) {
+                let grad_ij = err_i * k_j;
+                let s_new = self.eta * *s_ij - self.theta * grad_ij;
+                *s_ij = s_new;
+                *m_ij = retain * *m_ij + s_new;
+            }
+        }
+
+        self.updates_applied = self.updates_applied.saturating_add(1);
+        true
+    }
+
+    /// Return the Frobenius norm `||fast_weights||_F`.
+    pub fn norm_frob(&self) -> f32 {
+        self.fast_weights
+            .iter()
+            .map(|&w| w * w)
+            .sum::<f32>()
+            .sqrt()
+    }
+
+    /// Reset fast weights, momentum, and update counter for a fresh session.
+    pub fn reset(&mut self) {
+        self.fast_weights.fill(0.0);
+        self.momentum.fill(0.0);
+        self.updates_applied = 0;
+    }
+}
+
+/// Typed node in the post-KV [`RelationalGraph`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RelationalNode {
+    pub id: String,
+    pub kind: String,
+    pub label: String,
+}
+
+/// Directed weighted edge in the post-KV [`RelationalGraph`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RelationalEdge {
+    pub src: String,
+    pub dst: String,
+    pub rel: String,
+    pub weight: f32,
+}
+
+/// Post-KV relational working-memory graph tracking entities, hypotheses, and violations.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct RelationalGraph {
+    nodes: BTreeMap<String, RelationalNode>,
+    edges: Vec<RelationalEdge>,
+    resolved_nodes: HashSet<String>,
+}
+
+impl RelationalGraph {
+    /// Create an empty `RelationalGraph`.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Insert or update a typed node in the graph.
+    pub fn add_node(
+        &mut self,
+        id: impl Into<String>,
+        kind: impl Into<String>,
+        label: impl Into<String>,
+    ) {
+        let id = id.into();
+        let kind = kind.into();
+        let label = label.into();
+        self.nodes
+            .insert(id.clone(), RelationalNode { id, kind, label });
+    }
+
+    /// Insert or update a directed weighted edge `(src, dst, rel)` in the graph.
+    pub fn add_edge(
+        &mut self,
+        src: impl Into<String>,
+        dst: impl Into<String>,
+        rel: impl Into<String>,
+        weight: f32,
+    ) {
+        let src = src.into();
+        let dst = dst.into();
+        let rel = rel.into();
+        let weight = if weight.is_finite() {
+            weight.max(0.0)
+        } else {
+            0.0
+        };
+
+        if let Some(existing) = self
+            .edges
+            .iter_mut()
+            .find(|e| e.src == src && e.dst == dst && e.rel == rel)
+        {
+            existing.weight = weight;
+        } else {
+            self.edges.push(RelationalEdge {
+                src,
+                dst,
+                rel,
+                weight,
+            });
+        }
+    }
+
+    /// Mark a node (such as a hypothesis) as resolved so it no longer adds tension.
+    pub fn resolve_node(&mut self, id: &str) {
+        self.resolved_nodes.insert(id.to_owned());
+    }
+
+    /// Compute total unresolved tension energy across `"violates"` edges and open hypotheses.
+    ///
+    /// Each `"violates"` edge contributes `edge.weight`. Each `"hypothesis"` node not
+    /// explicitly resolved via [`Self::resolve_node`] and lacking a `"verified_by"`
+    /// edge contributes `1.0`.
+    pub fn tension_energy(&self) -> f32 {
+        let mut energy = 0.0_f32;
+        let mut verified_ids: HashSet<&str> = HashSet::new();
+
+        for edge in &self.edges {
+            if edge.rel == "violates" {
+                energy += edge.weight.max(0.0);
+            } else if edge.rel == "verified_by" {
+                verified_ids.insert(edge.src.as_str());
+                verified_ids.insert(edge.dst.as_str());
+            }
+        }
+
+        for node in self.nodes.values() {
+            if node.kind == "hypothesis"
+                && !self.resolved_nodes.contains(&node.id)
+                && !verified_ids.contains(node.id.as_str())
+            {
+                energy += 1.0;
+            }
+        }
+
+        energy
+    }
+
+    /// Return the number of distinct nodes in the graph.
+    pub fn node_count(&self) -> usize {
+        self.nodes.len()
+    }
+
+    /// Return the number of directed edges in the graph.
+    pub fn edge_count(&self) -> usize {
+        self.edges.len()
+    }
+
+    /// Look up a node by identifier.
+    pub fn get_node(&self, id: &str) -> Option<&RelationalNode> {
+        self.nodes.get(id)
+    }
+
+    /// Return a slice of all edges in insertion order.
+    pub fn edges(&self) -> &[RelationalEdge] {
+        &self.edges
+    }
+}
+
+/// Serializable salient surprise episode emitted for offline `soma sleep` consolidation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SurpriseEvent {
+    pub timestamp_ms: u64,
+    pub prompt_hash: String,
+    pub surprise: f32,
+    pub tension: f32,
+    pub summary: String,
+}
+
+/// Append a single JSON line describing `event` to `path` (creating parent dirs if needed).
+///
+/// Designed for `<bundle>/plasticity/surprise_replay.jsonl` consumption by offline `soma sleep`.
+pub fn append_surprise_replay(path: &Path, event: &SurpriseEvent) -> anyhow::Result<()> {
+    let target = if path.is_dir() {
+        path.join("surprise_replay.jsonl")
+    } else {
+        path.to_path_buf()
+    };
+
+    if let Some(parent) = target.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent).with_context(|| {
+                format!(
+                    "failed to create surprise replay parent directory {}",
+                    parent.display()
+                )
+            })?;
+        }
+    }
+
+    let mut line = serde_json::to_string(event).context("failed to serialize SurpriseEvent")?;
+    line.push('\n');
+
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&target)
+        .with_context(|| format!("failed to open surprise replay file {}", target.display()))?;
+    file.write_all(line.as_bytes())
+        .with_context(|| format!("failed to append surprise event to {}", target.display()))?;
+    file.flush()
+        .with_context(|| format!("failed to flush surprise replay file {}", target.display()))?;
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader};
+
+    #[test]
+    fn titans_surprise_gating_respects_threshold() {
+        let mut cortex = TitansFastWeightCortex::new(4);
+        let key = [1.0, 0.0, 0.0, 0.0];
+        let val = [0.0, 1.0, 0.0, 0.0];
+
+        assert!(!cortex.update_from_surprise(&key, &val, 0.20));
+        assert_eq!(cortex.updates_applied, 0);
+        assert_eq!(cortex.norm_frob(), 0.0);
+
+        let modulated = cortex.modulate(&key);
+        assert_eq!(modulated, key);
+
+        assert!(cortex.update_from_surprise(&key, &val, 0.35));
+        assert_eq!(cortex.updates_applied, 1);
+        assert!(cortex.norm_frob() > 0.0);
+    }
+
+    #[test]
+    fn titans_associative_recall_improves_after_high_surprise_updates() {
+        let dim = 8;
+        let mut cortex = TitansFastWeightCortex::new(dim);
+
+        let mut key = vec![0.0_f32; dim];
+        key[0] = 0.6;
+        key[1] = 0.8; // unit norm: 0.36 + 0.64 = 1.0
+
+        let mut value = vec![0.0_f32; dim];
+        value[2] = 0.5;
+        value[3] = -0.5;
+        value[4] = std::f32::consts::FRAC_1_SQRT_2;
+
+        let initial_mod = cortex.modulate(&key);
+        let initial_delta: f32 = initial_mod
+            .iter()
+            .zip(&key)
+            .zip(&value)
+            .map(|((&m, &k), &v)| {
+                let recall = m - k;
+                (recall - v) * (recall - v)
+            })
+            .sum();
+
+        for _ in 0..8 {
+            assert!(cortex.update_from_surprise(&key, &value, 0.80));
+        }
+        assert_eq!(cortex.updates_applied, 8);
+
+        let after_mod = cortex.modulate(&key);
+        let after_delta: f32 = after_mod
+            .iter()
+            .zip(&key)
+            .zip(&value)
+            .map(|((&m, &k), &v)| {
+                let recall = m - k;
+                (recall - v) * (recall - v)
+            })
+            .sum();
+
+        assert!(
+            after_delta < initial_delta * 0.25,
+            "expected recall error to drop significantly: initial={initial_delta}, after={after_delta}"
+        );
+
+        cortex.reset();
+        assert_eq!(cortex.updates_applied, 0);
+        assert_eq!(cortex.norm_frob(), 0.0);
+    }
+
+    #[test]
+    fn relational_graph_tension_tracks_violations_and_open_hypotheses() {
+        let mut graph = RelationalGraph::new();
+        assert_eq!(graph.node_count(), 0);
+        assert_eq!(graph.edge_count(), 0);
+        assert_eq!(graph.tension_energy(), 0.0);
+
+        graph.add_node("fn_a", "entity", "fn_a");
+        graph.add_node("inv_1", "invariant", "no_overflow");
+        graph.add_edge("fn_a", "inv_1", "depends_on", 1.0);
+        assert_eq!(graph.node_count(), 2);
+        assert_eq!(graph.edge_count(), 1);
+        assert_eq!(graph.tension_energy(), 0.0);
+
+        graph.add_node("hyp_1", "hypothesis", "bounds check might be missing");
+        graph.add_edge("fn_a", "inv_1", "violates", 0.75);
+        assert!((graph.tension_energy() - 1.75).abs() < 1e-6);
+
+        graph.add_node("hyp_2", "hypothesis", "unaligned DMA buffer");
+        assert!((graph.tension_energy() - 2.75).abs() < 1e-6);
+
+        // Resolving hyp_1 via verified_by edge and hyp_2 directly drops hypothesis tension.
+        graph.add_edge("hyp_1", "test_1", "verified_by", 1.0);
+        graph.resolve_node("hyp_2");
+        assert!((graph.tension_energy() - 0.75).abs() < 1e-6);
+    }
+
+    #[test]
+    fn surprise_replay_append_round_trip() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let replay_path = dir.path().join("plasticity").join("surprise_replay.jsonl");
+
+        let e1 = SurpriseEvent {
+            timestamp_ms: 1_700_000_000_001,
+            prompt_hash: "blake3:aaaa1111".to_owned(),
+            surprise: 0.72,
+            tension: 1.5,
+            summary: "register clobber on ISR path".to_owned(),
+        };
+        let e2 = SurpriseEvent {
+            timestamp_ms: 1_700_000_000_002,
+            prompt_hash: "blake3:bbbb2222".to_owned(),
+            surprise: 0.91,
+            tension: 2.25,
+            summary: "stack guard invariant violated".to_owned(),
+        };
+
+        append_surprise_replay(&replay_path, &e1).expect("append e1");
+        append_surprise_replay(&replay_path, &e2).expect("append e2");
+
+        let file = fs::File::open(&replay_path).expect("open replay");
+        let lines: Vec<String> = BufReader::new(file)
+            .lines()
+            .collect::<Result<Vec<_>, _>>()
+            .expect("read lines");
+        assert_eq!(lines.len(), 2);
+
+        let d1: SurpriseEvent = serde_json::from_str(&lines[0]).expect("parse e1");
+        let d2: SurpriseEvent = serde_json::from_str(&lines[1]).expect("parse e2");
+        assert_eq!(d1, e1);
+        assert_eq!(d2, e2);
+    }
+}
