@@ -39,6 +39,7 @@ pub mod pattern;
 pub mod promote;
 pub mod route;
 pub mod sig;
+pub mod strata_pager;
 pub mod toml;
 pub mod value;
 pub mod verifier;
