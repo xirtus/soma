@@ -26,7 +26,7 @@ Frontier LLMs burn **80–90% of their weights** acting as a lossy encyclopedia,
 - **Exact facts never waste neural weights:** ABI layouts, hardware registers, and codebase symbols live in BLAKE3-verified `.handbook` tables and clamp directly onto reasoning as infinite-energy barriers ($E_{\text{hard}} = \infty$).
 - **Capabilities travel like pull requests:** Improvements are small unfused weight deltas (`.craft`) and tiny relational energy solvers (`kind = "organ"`), pinned to an exact base hash and gated by deterministic verifiers (compilers, hidden tests, QEMU hardware probes).
 - **Relativity over raw weight bloat:** Holographic Superposition Equilibrium Graph Machines (EGM) pack **1,500+ relational triples into 16 KB** (`609.5×` compression) with `97.7–100%` settled recall on Apple Silicon Metal GPU.
-- **1 ms atomic rollback:** Every permanent upgrade flips `manifest.toml` atomically to a new immutable epoch. Any regression reverts in one millisecond.
+- **1 ms atomic & reversible rollback:** Every permanent upgrade flips `manifest.toml` atomically to a new immutable epoch. Because mutations are isolated in staging and **100% reversible in 1 millisecond**, Soma can explore bold, high-variance hypotheses aggressively without risking the live organism.
 
 ---
 
@@ -87,6 +87,47 @@ flowchart LR
     SIM -->|"Overfit or Crash"| RB["Atomic Rollback<br/>(Logged to REPORT.md)"]
     CR -->|"Atomic Flip"| EP["7. New Epoch +<br/>ApexLM REPORT.md"]
     EP --> W
+```
+
+---
+
+## How Tier 1 (RSI-JEPA World-Model Critic) Works With the LLM
+
+Standard LLMs generate tokens blindly without simulating consequences before running slow tools (`cargo test`, Ghidra, QEMU). **Tier 1 (RSI-JEPA)** acts as the organism's **sub-millisecond mental wind tunnel**, working directly alongside the Tier 0 LLM Spine in four stages:
+
+1. **Dual-Mode Latent Encoding (`critic.py` / `mlx_neural.py` / `mlx_hooks.py`):**
+   - **Text mode (`WorldModelCritic` / `MlxWorldModelCritic`):** Encodes `(prompt, candidate_patch, handbook_hits)` into `(z_ctx, z_act)` in `~0.09 ms`.
+   - **Residual-stream mode (`ResidualStreamTap`):** Taps the LLM's actual mid-layer hidden state `h_mid` (`(B, T, D)`) live inside `mlx_lm` (verified on `Qwen3-0.6B` & `Qwen3-1.7B` in **`0.257–0.287 ms`**) and predicts the latent outcome `P(z_ctx, z_act) -> z_outcome` directly from the Spine's internal state.
+2. **Pre-Execution Simulation & `best_of="auto"` (`server_v2.py` / `epistemic_stream.py`):**
+   - Predicts `pass_prob`, `failure_mode` (`clean`, `compile_error`, `test_failed`, `timeout`, `invariant_violation`), and `epistemic_surprise` (out-of-distribution Mahalanobis/cosine distance).
+   - If candidate #1 has high `pass_prob` and low `epistemic_surprise`, `AdaptiveComputeGovernor` **early-exits in 1 pass**. If uncertain or touching a high-tension `RelationalGraph` node, it escalates to Best-of-N and prunes doomed candidates before paying for a single compiler or QEMU boot.
+3. **Offline Dream-RSI Pre-Screening (`dream_rsi.py`):**
+   - Before spending GPU minutes on a training run, `DreamRsiScreener` replays saved failure/win trajectories through the Critic in `<50 ms` to reject regressive dataset or prompt mutations offline.
+4. **Reality Calibration (`soma sleep` & `rsi_index.py`):**
+   - Every real compiler/QEMU verdict computes actual surprise `|passed - pass_prob|` (feeding Tier 3 Titans fast-weights), and `soma sleep` + `JudgeHarnessOptimizer` recalibrate the Critic against ground-truth verdicts to maximize Cohen's $\kappa$ on locked held-out splits.
+
+```mermaid
+sequenceDiagram
+    participant U as User / IDE / Daemon
+    participant LLM as Tier 0 LLM Spine (MLX)
+    participant JEPA as Tier 1 RSI-JEPA Critic
+    participant T3 as Tier 3 Fast-Weights & Graph
+    participant VER as Reality (cargo / QEMU / Tests)
+
+    U->>LLM: Prompt / Task
+    LLM-->>JEPA: Candidate #1 + mid-layer hidden state h_mid
+    JEPA->>JEPA: Predict P(z_ctx, z_act) -> pass_prob, failure_mode, surprise
+    alt High confidence & calm RelationalGraph
+        JEPA-->>U: Early-exit (1 pass, <0.3 ms critic overhead)
+    else Low pass_prob, high surprise, or high-tension node
+        JEPA->>LLM: Escalate to Best-of-N candidates
+        LLM-->>JEPA: Candidates 2..N
+        JEPA-->>U: Return highest-utility candidate (pruned before compile)
+    end
+    U->>VER: Run deterministic verifier
+    VER-->>JEPA: Ground-truth verdict (pass / fail + error_log)
+    JEPA->>T3: Surprise signal updates Titans fast-weights & RelationalGraph
+    Note over JEPA,VER: Overnight soma sleep calibrates JEPA on (predicted, actual) pairs
 ```
 
 ---
