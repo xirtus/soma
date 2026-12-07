@@ -32,6 +32,7 @@ pub mod review_queue;
 pub mod steering;
 pub mod stigmergy;
 pub mod swarm_batcher;
+pub mod system2_search;
 pub mod tree_pruner;
 
 #[cfg(feature = "http")]
