@@ -18,8 +18,11 @@
 pub mod clamp;
 pub mod critic;
 pub mod curvature;
+pub mod fsm_clamp;
+pub mod homeostasis;
 pub mod pager;
 pub mod plasticity;
+pub mod tree_pruner;
 
 #[cfg(feature = "http")]
 pub mod server;
