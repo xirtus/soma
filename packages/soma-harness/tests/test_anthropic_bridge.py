@@ -15,11 +15,14 @@ from soma.anthropic_bridge import (
     AnthropicCloudClient,
     BudgetExceededError,
     MonthlyBudgetGuard,
+    anthropic_response_to_canonical,
     build_bobbin_shader_batch,
     build_build_triage_batch,
     build_content_pipeline_batch,
     build_kaleidoscope_compat_batch,
+    canonical_blocks_to_anthropic,
     estimate_cost_usd,
+    parse_interleaved_think_blocks,
     write_batch_jsonl,
 )
 
@@ -328,6 +331,256 @@ def test_cloud_client_against_mock_http_server(
         with pytest.raises(AnthropicAPIError) as exc_info:
             err_client.poll_batch("does-not-exist")
         assert exc_info.value.status_code == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_parse_interleaved_think_blocks() -> None:
+    raw = (
+        "<|think|>inspect LDG offset limits</|think|>\n"
+        "Checking register file.\n"
+        "<think>confirm sm_86 alignment</think>"
+        "Use 64-bit aligned loads."
+    )
+    blocks = parse_interleaved_think_blocks(raw)
+    assert blocks == [
+        {"type": "thinking", "thinking": "inspect LDG offset limits"},
+        {"type": "text", "text": "Checking register file."},
+        {"type": "thinking", "thinking": "confirm sm_86 alignment"},
+        {"type": "text", "text": "Use 64-bit aligned loads."},
+    ]
+    assert parse_interleaved_think_blocks("plain answer") == [
+        {"type": "text", "text": "plain answer"}
+    ]
+    assert parse_interleaved_think_blocks("") == []
+
+
+def test_canonical_and_anthropic_blocks_roundtrip_preserves_thinking_signatures() -> None:
+    anthropic_resp = {
+        "id": "msg_interleaved_01",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-sonnet-4-5",
+        "stop_reason": "tool_use",
+        "content": [
+            {
+                "type": "thinking",
+                "thinking": "First check the shader IR.",
+                "signature": "sig_alpha_123",
+            },
+            {"type": "text", "text": "Inspecting kernel IR."},
+            {
+                "type": "tool_use",
+                "id": "toolu_01",
+                "name": "read_ir",
+                "input": {"kernel": "saxpy"},
+            },
+            {
+                "type": "thinking",
+                "thinking": "Now verify register pressure.",
+                "signature": "sig_beta_456",
+            },
+        ],
+        "usage": {"input_tokens": 120, "output_tokens": 80},
+    }
+
+    canonical = anthropic_response_to_canonical(anthropic_resp)
+    assert canonical["visible_text"] == "Inspecting kernel IR."
+    assert canonical["thinking_text"] == "First check the shader IR.\nNow verify register pressure."
+    assert canonical["content_blocks"] == [
+        {
+            "type": "thinking",
+            "thinking": "First check the shader IR.",
+            "signature": "sig_alpha_123",
+        },
+        {"type": "text", "text": "Inspecting kernel IR."},
+        {
+            "type": "tool_call",
+            "id": "toolu_01",
+            "name": "read_ir",
+            "input": {"kernel": "saxpy"},
+        },
+        {
+            "type": "thinking",
+            "thinking": "Now verify register pressure.",
+            "signature": "sig_beta_456",
+        },
+    ]
+
+    # Handoff back to Anthropic Messages API must keep thinking + signature + tool_use + tool_result
+    reconstructed_assistant = canonical_blocks_to_anthropic(canonical["content_blocks"])
+    assert reconstructed_assistant == anthropic_resp["content"]
+
+    tool_result_blocks = canonical_blocks_to_anthropic(
+        [
+            {
+                "type": "tool_result",
+                "tool_use_id": "toolu_01",
+                "content": "LDG.E.64 R2, [R4+0x10]",
+                "is_error": False,
+            }
+        ]
+    )
+    assert tool_result_blocks == [
+        {
+            "type": "tool_result",
+            "tool_use_id": "toolu_01",
+            "content": "LDG.E.64 R2, [R4+0x10]",
+            "is_error": False,
+        }
+    ]
+
+    # Local Zebra/Soma text with <|think|> tags maps to the same canonical grammar
+    local_style_resp = {
+        "id": "msg_local_01",
+        "model": "zebra-local",
+        "content": [
+            {
+                "type": "text",
+                "text": "<|think|>local reasoning</|think|>Local answer.",
+            }
+        ],
+    }
+    local_canon = anthropic_response_to_canonical(local_style_resp)
+    assert local_canon["visible_text"] == "Local answer."
+    assert local_canon["thinking_text"] == "local reasoning"
+    assert local_canon["content_blocks"] == [
+        {"type": "thinking", "thinking": "local reasoning"},
+        {"type": "text", "text": "Local answer."},
+    ]
+
+
+def test_messages_create_trace_id_and_jsonl_zero_secret_leakage(tmp_path: Path) -> None:
+    captured_bodies: list[dict] = []
+
+    class TraceMockHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args) -> None:  # noqa: A002
+            return
+
+        def do_POST(self) -> None:  # noqa: N802
+            length = int(self.headers.get("content-length", "0"))
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            captured_bodies.append(body)
+            payload = {
+                "id": "msg_trace_01",
+                "type": "message",
+                "role": "assistant",
+                "model": body["model"],
+                "stop_reason": "end_turn",
+                "content": [
+                    {
+                        "type": "thinking",
+                        "thinking": "Verify trace propagation.",
+                        "signature": "sig_trace_999",
+                    },
+                    {"type": "text", "text": "Trace complete."},
+                ],
+                "usage": {"input_tokens": 2_000, "output_tokens": 1_000},
+            }
+            raw = json.dumps(payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), TraceMockHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    secret_key = "sk-ant-super-secret-do-not-log"
+    trace_log = tmp_path / "traces" / "mmsp_trace.jsonl"
+    try:
+        guard = MonthlyBudgetGuard(
+            tmp_path / "trace_budget.json",
+            monthly_cap_usd=200.0,
+            clock=lambda: datetime(2026, 12, 7, tzinfo=timezone.utc),
+        )
+        client = AnthropicCloudClient(
+            api_key=secret_key,
+            base_url=f"http://127.0.0.1:{server.server_port}",
+            budget_guard=guard,
+        )
+
+        # 1. Auto-generated trace_id with multi-turn content_blocks handoff
+        res1 = client.messages_create(
+            messages=[
+                {"role": "user", "content": "Run IR check"},
+                {
+                    "role": "assistant",
+                    "content_blocks": [
+                        {
+                            "type": "thinking",
+                            "thinking": "Prior thought",
+                            "signature": "sig_prior_01",
+                        },
+                        {
+                            "type": "tool_call",
+                            "id": "toolu_prev",
+                            "name": "read_ir",
+                            "input": {"path": "saxpy.ir"},
+                        },
+                    ],
+                },
+                {
+                    "role": "user",
+                    "content_blocks": [
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": "toolu_prev",
+                            "content": "ok",
+                        }
+                    ],
+                },
+            ],
+            model="claude-sonnet-4-5",
+            trace_log_path=trace_log,
+        )
+        assert res1["trace_id"].startswith("trace_")
+        assert len(res1["trace_id"]) == len("trace_") + 12
+        assert res1["canonical_blocks"] == [
+            {
+                "type": "thinking",
+                "thinking": "Verify trace propagation.",
+                "signature": "sig_trace_999",
+            },
+            {"type": "text", "text": "Trace complete."},
+        ]
+        # Verify thinking + signature + tool_use were preserved in outbound HTTP body
+        assert captured_bodies[0]["messages"][1]["content"] == [
+            {"type": "thinking", "thinking": "Prior thought", "signature": "sig_prior_01"},
+            {
+                "type": "tool_use",
+                "id": "toolu_prev",
+                "name": "read_ir",
+                "input": {"path": "saxpy.ir"},
+            },
+        ]
+
+        # 2. Explicit trace_id
+        res2 = client.messages_create(
+            "Follow-up check",
+            trace_id="trace_custom_42",
+            trace_log_path=trace_log,
+        )
+        assert res2["trace_id"] == "trace_custom_42"
+
+        raw_log = trace_log.read_text(encoding="utf-8")
+        assert secret_key not in raw_log
+        assert "x-api-key" not in raw_log.lower()
+        assert "headers" not in raw_log.lower()
+
+        rows = [json.loads(line) for line in raw_log.splitlines() if line.strip()]
+        assert len(rows) == 2
+        expected_cost = estimate_cost_usd("claude-sonnet-4-5", 2_000, 1_000, is_batch=False)
+        assert rows[0]["trace_id"] == res1["trace_id"]
+        assert rows[0]["model"] == "claude-sonnet-4-5"
+        assert rows[0]["provider"] == "anthropic"
+        assert rows[0]["blocks"] == res1["canonical_blocks"]
+        assert rows[0]["usage"] == {"input_tokens": 2_000, "output_tokens": 1_000}
+        assert rows[0]["cost_usd"] == pytest.approx(expected_cost)
+        assert rows[1]["trace_id"] == "trace_custom_42"
     finally:
         server.shutdown()
         server.server_close()

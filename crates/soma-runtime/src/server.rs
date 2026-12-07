@@ -33,6 +33,111 @@ const SSE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(15);
 /// Pluggable local inference callback invoked during candidate generation.
 pub type GenerateFn = Arc<dyn Fn(&str, usize) -> String + Send + Sync>;
 
+/// Structured MMSP-compatible content block for interleaved reasoning and tool use.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum MessageBlock {
+    Thinking {
+        thinking: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        signature: Option<String>,
+    },
+    Text {
+        text: String,
+    },
+    ToolCall {
+        id: String,
+        name: String,
+        input: serde_json::Value,
+    },
+    ToolResult {
+        tool_call_id: String,
+        content: String,
+        is_error: bool,
+    },
+}
+
+/// Compact JSONL trace record appended to `<bundle_root>/experience/traces.jsonl`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TraceRecord {
+    pub trace_id: String,
+    pub epoch_id: String,
+    pub prompt_hash: String,
+    pub blocks: Vec<MessageBlock>,
+    pub budget_used: usize,
+    pub pass_prob: f32,
+    pub epistemic_surprise: f32,
+}
+
+/// Parse `<|think|>...</|think|>` and `<think>...</think>` spans into interleaved
+/// [`MessageBlock::Thinking`] and [`MessageBlock::Text`] blocks without dropping text
+/// when tags are absent or unclosed.
+pub fn parse_interleaved_blocks(raw: &str) -> Vec<MessageBlock> {
+    const OPEN_TAGS: [(&str, &str); 2] = [("<|think|>", "</|think|>"), ("<think>", "</think>")];
+
+    let mut blocks: Vec<MessageBlock> = Vec::new();
+    let mut cursor = 0usize;
+
+    while cursor < raw.len() {
+        let rest = &raw[cursor..];
+        let next_open = OPEN_TAGS
+            .iter()
+            .filter_map(|&(open, close)| rest.find(open).map(|pos| (pos, open, close)))
+            .min_by_key(|&(pos, _, _)| pos);
+
+        match next_open {
+            None => {
+                push_text_block(&mut blocks, rest);
+                break;
+            }
+            Some((rel_pos, open_tag, close_tag)) => {
+                let open_start = cursor + rel_pos;
+                let open_end = open_start + open_tag.len();
+                if let Some(close_rel) = raw[open_end..].find(close_tag) {
+                    if open_start > cursor {
+                        push_text_block(&mut blocks, &raw[cursor..open_start]);
+                    }
+                    let thinking = &raw[open_end..open_end + close_rel];
+                    blocks.push(MessageBlock::Thinking {
+                        thinking: thinking.to_string(),
+                        signature: None,
+                    });
+                    cursor = open_end + close_rel + close_tag.len();
+                } else {
+                    // Unclosed opening tag: preserve literal text and continue scanning.
+                    push_text_block(&mut blocks, &raw[cursor..open_end]);
+                    cursor = open_end;
+                }
+            }
+        }
+    }
+
+    blocks
+}
+
+fn push_text_block(blocks: &mut Vec<MessageBlock>, segment: &str) {
+    if segment.is_empty() {
+        return;
+    }
+    if let Some(MessageBlock::Text { text }) = blocks.last_mut() {
+        text.push_str(segment);
+    } else {
+        blocks.push(MessageBlock::Text {
+            text: segment.to_string(),
+        });
+    }
+}
+
+fn visible_text_from_blocks(blocks: &[MessageBlock]) -> String {
+    let mut out = String::new();
+    for block in blocks {
+        if let MessageBlock::Text { text } = block {
+            out.push_str(text);
+        }
+    }
+    out
+}
+
 /// Structured telemetry frame emitted onto the `/v1/soma/events` SSE stream.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RuntimeEvent {
@@ -90,6 +195,7 @@ pub struct SomaRuntimeServer {
     pub generate_fn: GenerateFn,
     pub shutdown: Arc<AtomicBool>,
     next_seq: AtomicU64,
+    trace_write_lock: Mutex<()>,
 }
 
 impl SomaRuntimeServer {
@@ -112,6 +218,7 @@ impl SomaRuntimeServer {
             generate_fn,
             shutdown: Arc::new(AtomicBool::new(false)),
             next_seq: AtomicU64::new(1),
+            trace_write_lock: Mutex::new(()),
         }
     }
 
@@ -206,7 +313,7 @@ impl SomaRuntimeServer {
                             "type": "invalid_request_error"
                         }
                     });
-                    let _ = write_json_response(&mut writer, 400, "Bad Request", &body, true);
+                    let _ = write_json_response(&mut writer, 400, "Bad Request", &body, &[], true);
                     break;
                 }
             };
@@ -228,6 +335,7 @@ impl SomaRuntimeServer {
                     "No Content",
                     "text/plain; charset=utf-8",
                     b"",
+                    &[],
                     client_wants_close,
                 );
                 if client_wants_close {
@@ -245,10 +353,19 @@ impl SomaRuntimeServer {
             }
 
             let close = client_wants_close;
-            let outcome = self.dispatch_json_route(&req.method, path, &req.body);
+            let outcome = self.dispatch_json_route(&req.method, path, &req.headers, &req.body);
             match outcome {
-                Ok((status, reason, payload)) => {
-                    if write_json_response(&mut writer, status, reason, &payload, close).is_err() {
+                Ok(resp) => {
+                    if write_json_response(
+                        &mut writer,
+                        resp.status,
+                        resp.reason,
+                        &resp.payload,
+                        &resp.extra_headers,
+                        close,
+                    )
+                    .is_err()
+                    {
                         break;
                     }
                 }
@@ -256,7 +373,7 @@ impl SomaRuntimeServer {
                     let payload = json!({
                         "error": { "message": msg, "type": "invalid_request_error" }
                     });
-                    if write_json_response(&mut writer, 400, "Bad Request", &payload, close)
+                    if write_json_response(&mut writer, 400, "Bad Request", &payload, &[], close)
                         .is_err()
                     {
                         break;
@@ -266,7 +383,8 @@ impl SomaRuntimeServer {
                     let payload = json!({
                         "error": { "message": msg, "type": "not_found" }
                     });
-                    if write_json_response(&mut writer, 404, "Not Found", &payload, close).is_err()
+                    if write_json_response(&mut writer, 404, "Not Found", &payload, &[], close)
+                        .is_err()
                     {
                         break;
                     }
@@ -280,6 +398,7 @@ impl SomaRuntimeServer {
                         500,
                         "Internal Server Error",
                         &payload,
+                        &[],
                         close,
                     )
                     .is_err()
@@ -299,16 +418,56 @@ impl SomaRuntimeServer {
         &self,
         method: &str,
         path: &str,
+        headers: &HashMap<String, String>,
         body: &[u8],
-    ) -> std::result::Result<(u16, &'static str, JsonValue), HttpError> {
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
         match (method, path) {
             ("GET", "/health") => self.handle_health(),
             ("GET", "/v1/models") => self.handle_models(),
             ("GET", "/v1/soma/state") => self.handle_state(),
-            ("POST", "/v1/chat/completions") => self.handle_chat_completions(body),
-            ("POST", "/v1/soma/verdict") => self.handle_verdict(body),
+            ("POST", "/v1/chat/completions") => self.handle_chat_completions(headers, body),
+            ("POST", "/v1/soma/verdict") => self.handle_verdict(headers, body),
             _ => Err(HttpError::NotFound(format!("unknown route: {method} {path}"))),
         }
+    }
+
+    fn resolve_trace_id(
+        &self,
+        obj: &serde_json::Map<String, JsonValue>,
+        headers: &HashMap<String, String>,
+        epoch_id: &str,
+    ) -> std::result::Result<String, HttpError> {
+        let body_trace_id = match obj.get("trace_id") {
+            None | Some(JsonValue::Null) => None,
+            Some(JsonValue::String(s)) => {
+                let trimmed = s.trim();
+                if trimmed.is_empty() {
+                    None
+                } else {
+                    Some(trimmed.to_string())
+                }
+            }
+            Some(_) => {
+                return Err(HttpError::BadRequest(
+                    "`trace_id` must be a string if provided".into(),
+                ));
+            }
+        };
+
+        if let Some(tid) = body_trace_id {
+            return Ok(tid);
+        }
+
+        if let Some(tid) = headers
+            .get("x-trace-id")
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+        {
+            return Ok(tid.to_string());
+        }
+
+        let seq = self.next_seq.fetch_add(1, Ordering::SeqCst);
+        Ok(format!("trace_{epoch_id}_{seq}"))
     }
 
     fn reload_if_changed_with_event(&self) -> Result<bool> {
@@ -345,22 +504,18 @@ impl SomaRuntimeServer {
         event
     }
 
-    fn handle_health(&self) -> std::result::Result<(u16, &'static str, JsonValue), HttpError> {
+    fn handle_health(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
         self.reload_if_changed_with_event()
             .map_err(|e| HttpError::Internal(e.to_string()))?;
         let epoch = self.pager.active_epoch();
-        Ok((
-            200,
-            "OK",
-            json!({
-                "status": "ok",
-                "epoch": epoch.epoch_id,
-                "runtime": "soma-runtime-rs",
-            }),
-        ))
+        Ok(JsonRouteResponse::ok(json!({
+            "status": "ok",
+            "epoch": epoch.epoch_id,
+            "runtime": "soma-runtime-rs",
+        })))
     }
 
-    fn handle_models(&self) -> std::result::Result<(u16, &'static str, JsonValue), HttpError> {
+    fn handle_models(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
         self.reload_if_changed_with_event()
             .map_err(|e| HttpError::Internal(e.to_string()))?;
         let epoch = self.pager.active_epoch();
@@ -376,26 +531,22 @@ impl SomaRuntimeServer {
             })
             .collect();
 
-        Ok((
-            200,
-            "OK",
-            json!({
-                "object": "list",
-                "data": [
-                    {
-                        "id": "soma-runtime-rs",
-                        "object": "model",
-                        "owned_by": "soma",
-                        "epoch_id": epoch.epoch_id,
-                        "spine_hash": epoch.spine_hash,
-                        "crafts": crafts,
-                    }
-                ]
-            }),
-        ))
+        Ok(JsonRouteResponse::ok(json!({
+            "object": "list",
+            "data": [
+                {
+                    "id": "soma-runtime-rs",
+                    "object": "model",
+                    "owned_by": "soma",
+                    "epoch_id": epoch.epoch_id,
+                    "spine_hash": epoch.spine_hash,
+                    "crafts": crafts,
+                }
+            ]
+        })))
     }
 
-    fn handle_state(&self) -> std::result::Result<(u16, &'static str, JsonValue), HttpError> {
+    fn handle_state(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
         self.reload_if_changed_with_event()
             .map_err(|e| HttpError::Internal(e.to_string()))?;
         let epoch = self.pager.active_epoch();
@@ -429,36 +580,33 @@ impl SomaRuntimeServer {
             })
             .collect();
 
-        Ok((
-            200,
-            "OK",
-            json!({
-                "epoch_id": epoch.epoch_id,
-                "manifest_hash": epoch.manifest_hash,
-                "spine_hash": epoch.spine_hash,
-                "crafts": crafts,
-                "flip_count": flip_count,
-                "last_flip_us": last_flip_us,
-                "clamp_telemetry": {
-                    "steps_processed": clamp_tel.steps_processed,
-                    "hard_clamps_applied": clamp_tel.hard_clamps_applied,
-                    "soft_boosts_applied": clamp_tel.soft_boosts_applied,
-                    "organ_queries": clamp_tel.organ_queries,
-                    "handbook_hash": handbook_hash,
-                },
-                "titans_updates": titans_updates,
-                "tension_energy": tension_energy,
-                "critic_seen": critic_seen,
-                "graph_nodes": graph_nodes,
-                "graph_edges": graph_edges,
-            }),
-        ))
+        Ok(JsonRouteResponse::ok(json!({
+            "epoch_id": epoch.epoch_id,
+            "manifest_hash": epoch.manifest_hash,
+            "spine_hash": epoch.spine_hash,
+            "crafts": crafts,
+            "flip_count": flip_count,
+            "last_flip_us": last_flip_us,
+            "clamp_telemetry": {
+                "steps_processed": clamp_tel.steps_processed,
+                "hard_clamps_applied": clamp_tel.hard_clamps_applied,
+                "soft_boosts_applied": clamp_tel.soft_boosts_applied,
+                "organ_queries": clamp_tel.organ_queries,
+                "handbook_hash": handbook_hash,
+            },
+            "titans_updates": titans_updates,
+            "tension_energy": tension_energy,
+            "critic_seen": critic_seen,
+            "graph_nodes": graph_nodes,
+            "graph_edges": graph_edges,
+        })))
     }
 
     fn handle_chat_completions(
         &self,
+        headers: &HashMap<String, String>,
         body: &[u8],
-    ) -> std::result::Result<(u16, &'static str, JsonValue), HttpError> {
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
         let req: JsonValue = serde_json::from_slice(body)
             .map_err(|e| HttpError::BadRequest(format!("malformed JSON body: {e}")))?;
         let obj = req
@@ -476,6 +624,7 @@ impl SomaRuntimeServer {
         self.reload_if_changed_with_event()
             .map_err(|e| HttpError::Internal(e.to_string()))?;
         let epoch = self.pager.active_epoch();
+        let trace_id = self.resolve_trace_id(obj, headers, &epoch.epoch_id)?;
 
         let dim = {
             let tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
@@ -542,12 +691,33 @@ impl SomaRuntimeServer {
             .cloned()
             .ok_or_else(|| HttpError::Internal("candidate selection produced no output".into()))?;
 
+        let content_blocks = parse_interleaved_blocks(&best_text);
+        let visible_content = visible_text_from_blocks(&content_blocks);
+        let prompt_hash = hash_bytes(prompt.as_bytes());
         let prompt_tokens = estimate_tokens(&prompt);
         let completion_tokens = estimate_tokens(&best_text);
+
+        let traces_path = self
+            .pager
+            .bundle_root()
+            .join("experience")
+            .join("traces.jsonl");
+        let trace_record = TraceRecord {
+            trace_id: trace_id.clone(),
+            epoch_id: epoch.epoch_id.clone(),
+            prompt_hash,
+            blocks: content_blocks.clone(),
+            budget_used: budget,
+            pass_prob: best_pred.pass_prob,
+            epistemic_surprise: best_pred.epistemic_surprise,
+        };
+        append_trace_record(&traces_path, &trace_record, &self.trace_write_lock)
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
 
         let event = self.emit_event(
             "chat_completion",
             json!({
+                "trace_id": trace_id,
                 "epoch_id": epoch.epoch_id,
                 "budget_used": budget,
                 "pass_prob": best_pred.pass_prob,
@@ -557,9 +727,7 @@ impl SomaRuntimeServer {
             }),
         );
 
-        Ok((
-            200,
-            "OK",
+        Ok(JsonRouteResponse::with_trace(
             json!({
                 "id": format!("chatcmpl-{}", event.seq),
                 "object": "chat.completion",
@@ -570,7 +738,9 @@ impl SomaRuntimeServer {
                         "index": 0,
                         "message": {
                             "role": "assistant",
-                            "content": best_text,
+                            "content": visible_content,
+                            "content_blocks": content_blocks,
+                            "trace_id": trace_id,
                         },
                         "finish_reason": "stop",
                     }
@@ -581,6 +751,7 @@ impl SomaRuntimeServer {
                     "total_tokens": prompt_tokens + completion_tokens,
                 },
                 "soma_telemetry": {
+                    "trace_id": trace_id,
                     "epoch_id": epoch.epoch_id,
                     "manifest_hash": epoch.manifest_hash,
                     "budget_used": budget,
@@ -590,18 +761,23 @@ impl SomaRuntimeServer {
                     "routed_crafts": routed_crafts,
                 }
             }),
+            trace_id,
         ))
     }
 
     fn handle_verdict(
         &self,
+        headers: &HashMap<String, String>,
         body: &[u8],
-    ) -> std::result::Result<(u16, &'static str, JsonValue), HttpError> {
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
         let req: JsonValue = serde_json::from_slice(body)
             .map_err(|e| HttpError::BadRequest(format!("malformed JSON body: {e}")))?;
         let obj = req
             .as_object()
             .ok_or_else(|| HttpError::BadRequest("JSON body must be an object".to_string()))?;
+
+        let epoch = self.pager.active_epoch();
+        let trace_id = self.resolve_trace_id(obj, headers, &epoch.epoch_id)?;
 
         let passed = obj
             .get("passed")
@@ -726,6 +902,7 @@ impl SomaRuntimeServer {
         let event = self.emit_event(
             "verdict",
             json!({
+                "trace_id": trace_id,
                 "prompt_hash": prompt_hash,
                 "passed": passed,
                 "failure_mode": failure_mode,
@@ -737,12 +914,11 @@ impl SomaRuntimeServer {
             }),
         );
 
-        Ok((
-            200,
-            "OK",
+        Ok(JsonRouteResponse::with_trace(
             json!({
                 "recorded": true,
                 "ok": true,
+                "trace_id": trace_id,
                 "event_seq": event.seq,
                 "prompt_hash": prompt_hash,
                 "passed": passed,
@@ -753,6 +929,7 @@ impl SomaRuntimeServer {
                 "critic_seen": critic_seen,
                 "tension_energy": tension_energy,
             }),
+            trace_id,
         ))
     }
 
@@ -859,6 +1036,33 @@ enum HttpError {
     Internal(String),
 }
 
+struct JsonRouteResponse {
+    status: u16,
+    reason: &'static str,
+    payload: JsonValue,
+    extra_headers: Vec<(&'static str, String)>,
+}
+
+impl JsonRouteResponse {
+    fn ok(payload: JsonValue) -> Self {
+        Self {
+            status: 200,
+            reason: "OK",
+            payload,
+            extra_headers: Vec::new(),
+        }
+    }
+
+    fn with_trace(payload: JsonValue, trace_id: String) -> Self {
+        Self {
+            status: 200,
+            reason: "OK",
+            payload,
+            extra_headers: vec![("X-Trace-Id", trace_id)],
+        }
+    }
+}
+
 struct HttpRequest {
     method: String,
     target: String,
@@ -959,6 +1163,7 @@ fn write_json_response(
     status: u16,
     reason: &str,
     payload: &JsonValue,
+    extra_headers: &[(&str, String)],
     close: bool,
 ) -> std::io::Result<()> {
     let body = serde_json::to_vec(payload).unwrap_or_else(|_| b"{}".to_vec());
@@ -968,6 +1173,7 @@ fn write_json_response(
         reason,
         "application/json; charset=utf-8",
         &body,
+        extra_headers,
         close,
     )
 }
@@ -978,18 +1184,54 @@ fn write_bytes_response(
     reason: &str,
     content_type: &str,
     body: &[u8],
+    extra_headers: &[(&str, String)],
     close: bool,
 ) -> std::io::Result<()> {
     let conn = if close { "close" } else { "keep-alive" };
-    let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: {conn}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type, Authorization\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n\r\n",
+    let mut head = format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: {conn}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type, Authorization, X-Trace-Id\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n",
         body.len()
     );
+    for (name, value) in extra_headers {
+        // Strip CR/LF to keep HTTP header framing bounded and valid.
+        let clean_val: String = value.chars().filter(|&c| c != '\r' && c != '\n').collect();
+        head.push_str(&format!("{name}: {clean_val}\r\n"));
+    }
+    head.push_str("\r\n");
     writer.write_all(head.as_bytes())?;
     if !body.is_empty() {
         writer.write_all(body)?;
     }
     writer.flush()
+}
+
+fn append_trace_record(
+    path: &std::path::Path,
+    record: &TraceRecord,
+    lock: &Mutex<()>,
+) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent).with_context(|| {
+                format!("failed to create trace directory {}", parent.display())
+            })?;
+        }
+    }
+
+    let mut line = serde_json::to_string(record).context("failed to serialize TraceRecord")?;
+    line.push('\n');
+
+    let _guard = lock.lock().unwrap_or_else(|p| p.into_inner());
+    let mut file = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .with_context(|| format!("failed to open trace file {}", path.display()))?;
+    file.write_all(line.as_bytes())
+        .with_context(|| format!("failed to append trace record to {}", path.display()))?;
+    file.flush()
+        .with_context(|| format!("failed to flush trace file {}", path.display()))?;
+    Ok(())
 }
 
 fn write_sse_frame(writer: &mut TcpStream, ev: &RuntimeEvent) -> std::io::Result<()> {
@@ -1114,4 +1356,91 @@ fn now_ms() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_interleaved_blocks_handles_both_tag_styles_and_unclosed() {
+        assert!(parse_interleaved_blocks("").is_empty());
+
+        assert_eq!(
+            parse_interleaved_blocks("plain visible text"),
+            vec![MessageBlock::Text {
+                text: "plain visible text".to_string()
+            }]
+        );
+
+        let interleaved = parse_interleaved_blocks(
+            "<|think|>checking invariants</|think|>step 1 <think>verify bounds</think>done",
+        );
+        assert_eq!(
+            interleaved,
+            vec![
+                MessageBlock::Thinking {
+                    thinking: "checking invariants".to_string(),
+                    signature: None,
+                },
+                MessageBlock::Text {
+                    text: "step 1 ".to_string(),
+                },
+                MessageBlock::Thinking {
+                    thinking: "verify bounds".to_string(),
+                    signature: None,
+                },
+                MessageBlock::Text {
+                    text: "done".to_string(),
+                },
+            ]
+        );
+        assert_eq!(visible_text_from_blocks(&interleaved), "step 1 done");
+
+        let unclosed = parse_interleaved_blocks("prefix <|think|>still reasoning");
+        assert_eq!(
+            unclosed,
+            vec![MessageBlock::Text {
+                text: "prefix <|think|>still reasoning".to_string(),
+            }]
+        );
+        assert_eq!(
+            visible_text_from_blocks(&unclosed),
+            "prefix <|think|>still reasoning"
+        );
+    }
+
+    #[test]
+    fn message_block_serde_tags_match_mmsp_schema() {
+        let blocks = vec![
+            MessageBlock::Thinking {
+                thinking: "check".to_string(),
+                signature: None,
+            },
+            MessageBlock::Text {
+                text: "ok".to_string(),
+            },
+            MessageBlock::ToolCall {
+                id: "tc_1".to_string(),
+                name: "cargo_test".to_string(),
+                input: json!({"pkg": "soma-runtime"}),
+            },
+            MessageBlock::ToolResult {
+                tool_call_id: "tc_1".to_string(),
+                content: "passed".to_string(),
+                is_error: false,
+            },
+        ];
+
+        let serialized = serde_json::to_value(&blocks).expect("serialize blocks");
+        assert_eq!(serialized[0]["type"], "thinking");
+        assert!(serialized[0].get("signature").is_none());
+        assert_eq!(serialized[1]["type"], "text");
+        assert_eq!(serialized[2]["type"], "tool_call");
+        assert_eq!(serialized[3]["type"], "tool_result");
+
+        let roundtrip: Vec<MessageBlock> =
+            serde_json::from_value(serialized).expect("deserialize blocks");
+        assert_eq!(roundtrip, blocks);
+    }
 }
