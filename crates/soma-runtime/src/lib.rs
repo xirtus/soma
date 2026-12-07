@@ -22,6 +22,7 @@ pub mod curvature;
 pub mod fsm_clamp;
 pub mod hierarchical_egm;
 pub mod homeostasis;
+pub mod kernel_ir;
 pub mod pager;
 pub mod plasticity;
 pub mod steering;
