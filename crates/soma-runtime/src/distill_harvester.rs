@@ -153,8 +153,111 @@ impl McpFlightRecorder {
     }
 }
 
+/// Structured git commit trailers extracted from a commit message body.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommitTrailers {
+    pub invariant: Option<String>,
+    pub rejected: Option<String>,
+    pub root_cause: Option<String>,
+    pub verify: Option<String>,
+}
+
+/// Extract `Invariant:`, `Rejected:`, `Root-Cause:`, and `Verify:` git commit
+/// trailers from a commit message in pure Rust.
+pub fn parse_commit_trailers(commit_message: &str) -> CommitTrailers {
+    #[derive(Copy, Clone, PartialEq, Eq)]
+    enum TrailerKey {
+        Invariant,
+        Rejected,
+        RootCause,
+        Verify,
+    }
+
+    let mut trailers = CommitTrailers::default();
+    let mut active_key: Option<TrailerKey> = None;
+
+    for raw_line in commit_message.lines() {
+        let trimmed_start = raw_line.trim_start();
+        if trimmed_start.is_empty() {
+            active_key = None;
+            continue;
+        }
+
+        let matched = match_trailer_line(trimmed_start);
+        if let Some((key_name, value)) = matched {
+            let key = match key_name {
+                "invariant" => TrailerKey::Invariant,
+                "rejected" => TrailerKey::Rejected,
+                "root-cause" => TrailerKey::RootCause,
+                "verify" => TrailerKey::Verify,
+                _ => {
+                    active_key = None;
+                    continue;
+                }
+            };
+            active_key = Some(key);
+            if !value.is_empty() {
+                let slot = match key {
+                    TrailerKey::Invariant => &mut trailers.invariant,
+                    TrailerKey::Rejected => &mut trailers.rejected,
+                    TrailerKey::RootCause => &mut trailers.root_cause,
+                    TrailerKey::Verify => &mut trailers.verify,
+                };
+                append_joined_line(slot, value, "\n");
+            }
+            continue;
+        }
+
+        // Support git-style indented continuation lines for the active trailer.
+        if raw_line.starts_with(' ') || raw_line.starts_with('\t') {
+            if let Some(key) = active_key {
+                let cont = raw_line.trim();
+                if !cont.is_empty() {
+                    let slot = match key {
+                        TrailerKey::Invariant => &mut trailers.invariant,
+                        TrailerKey::Rejected => &mut trailers.rejected,
+                        TrailerKey::RootCause => &mut trailers.root_cause,
+                        TrailerKey::Verify => &mut trailers.verify,
+                    };
+                    append_joined_line(slot, cont, " ");
+                }
+            }
+        } else {
+            active_key = None;
+        }
+    }
+
+    trailers
+}
+
+fn match_trailer_line(trimmed_start: &str) -> Option<(&'static str, &str)> {
+    let lower = trimmed_start.to_ascii_lowercase();
+    for (prefix, canonical) in [
+        ("invariant:", "invariant"),
+        ("rejected:", "rejected"),
+        ("root-cause:", "root-cause"),
+        ("verify:", "verify"),
+    ] {
+        if lower.starts_with(prefix) {
+            return Some((canonical, trimmed_start[prefix.len()..].trim()));
+        }
+    }
+    None
+}
+
+fn append_joined_line(slot: &mut Option<String>, addition: &str, sep: &str) {
+    match slot {
+        Some(existing) if !existing.is_empty() => {
+            existing.push_str(sep);
+            existing.push_str(addition);
+        }
+        _ => *slot = Some(addition.to_string()),
+    }
+}
+
 /// Read-only git history miner that extracts `fix:` / `fix(` / `bugfix` commits
-/// into [`CounterfactualRepairPair`] records.
+/// and trailer-tagged commits (`Invariant:` / `Root-Cause:`) into
+/// [`CounterfactualRepairPair`] records.
 pub struct GitDiffInvariantMiner;
 
 impl GitDiffInvariantMiner {
@@ -210,7 +313,8 @@ impl GitDiffInvariantMiner {
     }
 
     /// Execute read-only `git -C <repo> log` and `git -C <repo> show` to mine up to
-    /// `max_commits` commits matching `fix:`, `fix(`, or `bugfix`.
+    /// `max_commits` commits matching `fix:`, `fix(`, `bugfix`, or carrying
+    /// `Invariant:` / `Root-Cause:` commit trailers.
     ///
     /// Returns an empty `Vec` gracefully if `repo_path` is missing, not a git
     /// repository, or contains no reachable commits.
@@ -226,7 +330,7 @@ impl GitDiffInvariantMiner {
         let log_out = Command::new("git")
             .arg("-C")
             .arg(repo_path)
-            .args(["log", "-n", &scan_limit, "--format=%H\t%s"])
+            .args(["log", "-n", &scan_limit, "--format=%H%x1f%B%x1e"])
             .output()
             .with_context(|| format!("failed to invoke git log on {}", repo_path.display()))?;
 
@@ -237,21 +341,32 @@ impl GitDiffInvariantMiner {
         let stdout = String::from_utf8_lossy(&log_out.stdout);
         let mut pairs = Vec::new();
 
-        for entry in stdout.lines() {
+        for raw_record in stdout.split('\x1e') {
             if pairs.len() >= max_commits {
                 break;
             }
-            let Some((sha, subject)) = entry.split_once('\t') else {
+            let record = raw_record.trim();
+            if record.is_empty() {
+                continue;
+            }
+            let Some((raw_sha, raw_body)) = record.split_once('\x1f') else {
                 continue;
             };
-            if !is_fix_commit_subject(subject) {
+            let sha = raw_sha.trim();
+            let full_message = raw_body.trim();
+            let subject = full_message.lines().next().unwrap_or("").trim();
+
+            let trailers = parse_commit_trailers(full_message);
+            let has_tagged_trailers =
+                trailers.invariant.is_some() || trailers.root_cause.is_some();
+            if !is_fix_commit_subject(subject) && !has_tagged_trailers {
                 continue;
             }
 
             let show_out = Command::new("git")
                 .arg("-C")
                 .arg(repo_path)
-                .args(["show", "--format=", "--patch", "--unified=3", sha.trim()])
+                .args(["show", "--format=", "--patch", "--unified=3", sha])
                 .output()
                 .with_context(|| {
                     format!("failed to invoke git show {sha} on {}", repo_path.display())
@@ -262,15 +377,61 @@ impl GitDiffInvariantMiner {
             }
 
             let diff_text = String::from_utf8_lossy(&show_out.stdout);
-            let pair = Self::parse_diff_text_to_pair(sha.trim(), subject.trim(), &diff_text);
+            let mut pair = Self::parse_diff_text_to_pair(sha, subject, &diff_text);
             if pair.broken_state.is_empty() && pair.verified_fix.is_empty() {
                 continue;
             }
+            apply_commit_trailers_to_pair(&mut pair, &trailers);
             pairs.push(pair);
         }
 
         Ok(pairs)
     }
+}
+
+fn apply_commit_trailers_to_pair(pair: &mut CounterfactualRepairPair, trailers: &CommitTrailers) {
+    let mut err_lines = Vec::new();
+    if !pair.error_trace.trim().is_empty() {
+        err_lines.push(pair.error_trace.trim().to_string());
+    }
+    let mut broken_lines = Vec::new();
+    if !pair.broken_state.trim().is_empty() {
+        broken_lines.push(pair.broken_state.clone());
+    }
+
+    let mut changed = false;
+    if let Some(ref inv) = trailers.invariant {
+        err_lines.push(format!("Invariant: {inv}"));
+        changed = true;
+    }
+    if let Some(ref rej) = trailers.rejected {
+        err_lines.push(format!("Rejected: {rej}"));
+        broken_lines.push(format!("Rejected: {rej}"));
+        changed = true;
+    }
+    if let Some(ref rc) = trailers.root_cause {
+        broken_lines.push(format!("Root-Cause: {rc}"));
+        changed = true;
+    }
+    if let Some(ref ver) = trailers.verify {
+        err_lines.push(format!("Verify: {ver}"));
+        changed = true;
+    }
+
+    if !changed {
+        return;
+    }
+
+    pair.error_trace = err_lines.join("\n");
+    pair.broken_state = broken_lines.join("\n");
+    pair.digest = compute_pair_digest(
+        &pair.source_kind,
+        &pair.domain,
+        &pair.broken_state,
+        &pair.error_trace,
+        &pair.verified_fix,
+        &pair.skeleton_fix,
+    );
 }
 
 /// Structured System-2 reasoning ledger block emitted under `<trace>...</trace>`.
@@ -431,7 +592,7 @@ pub fn decision_ledger_to_pairs(transcript: &str, domain: &str) -> Vec<Counterfa
 fn parse_decision_events(transcript: &str) -> Vec<LedgerEvent> {
     const TRACE_OPEN: &str = "<trace>";
     const TRACE_CLOSE: &str = "</trace>";
-    const REPAIR_OPEN: &str = "<repair>";
+    const REPAIR_PREFIX: &str = "<repair";
     const REPAIR_CLOSE: &str = "</repair>";
 
     let mut events = Vec::new();
@@ -440,7 +601,7 @@ fn parse_decision_events(transcript: &str) -> Vec<LedgerEvent> {
     while cursor < transcript.len() {
         let rest = &transcript[cursor..];
         let next_trace = rest.find(TRACE_OPEN).map(|off| cursor + off);
-        let next_repair = rest.find(REPAIR_OPEN).map(|off| cursor + off);
+        let next_repair = find_next_repair_tag(rest).map(|off| cursor + off);
 
         let next_is_trace = match (next_trace, next_repair) {
             (None, None) => break,
@@ -461,13 +622,47 @@ fn parse_decision_events(transcript: &str) -> Vec<LedgerEvent> {
             }
         } else {
             let r_pos = next_repair.expect("repair position must exist");
-            let body_start = r_pos + REPAIR_OPEN.len();
-            if let Some(close_rel) = transcript[body_start..].find(REPAIR_CLOSE) {
-                let body = &transcript[body_start..body_start + close_rel];
-                events.push(LedgerEvent::Repair(parse_repair_block(body)));
-                cursor = body_start + close_rel + REPAIR_CLOSE.len();
+            let after_prefix = r_pos + REPAIR_PREFIX.len();
+            if transcript[after_prefix..].starts_with('>') {
+                let body_start = after_prefix + 1;
+                if let Some(close_rel) = transcript[body_start..].find(REPAIR_CLOSE) {
+                    let body = &transcript[body_start..body_start + close_rel];
+                    events.push(LedgerEvent::Repair(parse_repair_block(body)));
+                    cursor = body_start + close_rel + REPAIR_CLOSE.len();
+                } else {
+                    cursor = body_start;
+                }
+            } else if let Some((end_rel, is_self_closing)) =
+                scan_tag_end(&transcript[after_prefix..])
+            {
+                let tag_end = after_prefix + end_rel;
+                let attr_slice = &transcript[after_prefix..tag_end];
+                let attr_block = parse_repair_attrs(attr_slice);
+                if is_self_closing {
+                    events.push(LedgerEvent::Repair(attr_block));
+                    cursor = tag_end + 1;
+                } else {
+                    let body_start = tag_end + 1;
+                    if let Some(close_rel) = transcript[body_start..].find(REPAIR_CLOSE) {
+                        let body = &transcript[body_start..body_start + close_rel];
+                        let mut merged = parse_repair_block(body);
+                        if merged.error_signature.is_empty() {
+                            merged.error_signature = attr_block.error_signature;
+                        }
+                        if merged.root_cause.is_empty() {
+                            merged.root_cause = attr_block.root_cause;
+                        }
+                        if merged.delta.is_empty() {
+                            merged.delta = attr_block.delta;
+                        }
+                        events.push(LedgerEvent::Repair(merged));
+                        cursor = body_start + close_rel + REPAIR_CLOSE.len();
+                    } else {
+                        cursor = body_start;
+                    }
+                }
             } else {
-                cursor = body_start;
+                cursor = after_prefix;
             }
         }
     }
@@ -475,14 +670,340 @@ fn parse_decision_events(transcript: &str) -> Vec<LedgerEvent> {
     events
 }
 
-fn parse_trace_block(body: &str) -> TraceBlock {
-    TraceBlock {
-        goal: extract_inner_tag(body, "goal"),
-        constraints: extract_inner_tag(body, "constraints"),
-        hypotheses: extract_hypotheses(body),
-        plan: extract_inner_tag(body, "plan"),
-        verify_cmd: extract_inner_tag(body, "verify_cmd"),
+fn find_next_repair_tag(text: &str) -> Option<usize> {
+    const PREFIX: &str = "<repair";
+    let mut offset = 0usize;
+    while let Some(rel) = text[offset..].find(PREFIX) {
+        let pos = offset + rel;
+        let after = pos + PREFIX.len();
+        if let Some(next_b) = text.as_bytes().get(after).copied() {
+            if next_b == b'>' || next_b == b'/' || next_b.is_ascii_whitespace() {
+                return Some(pos);
+            }
+        }
+        offset = after;
     }
+    None
+}
+
+fn scan_tag_end(rest: &str) -> Option<(usize, bool)> {
+    let bytes = rest.as_bytes();
+    let mut i = 0usize;
+    let mut in_quote: Option<u8> = None;
+
+    while i < bytes.len() {
+        let b = bytes[i];
+        if let Some(q) = in_quote {
+            if b == b'\\' && i + 1 < bytes.len() {
+                i += 2;
+                continue;
+            }
+            if b == q {
+                in_quote = None;
+            }
+        } else if b == b'"' || b == b'\'' {
+            in_quote = Some(b);
+        } else if b == b'>' {
+            let is_self_closing = rest[..i].trim_end().ends_with('/');
+            return Some((i, is_self_closing));
+        }
+        i += 1;
+    }
+
+    None
+}
+
+fn parse_repair_attrs(attr_str: &str) -> RepairBlock {
+    let trimmed_attrs = attr_str.trim_end();
+    let attr_str = trimmed_attrs.strip_suffix('/').unwrap_or(trimmed_attrs);
+    let bytes = attr_str.as_bytes();
+    let mut block = RepairBlock::default();
+    let mut i = 0usize;
+
+    while i < bytes.len() {
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i >= bytes.len() {
+            break;
+        }
+
+        let key_start = i;
+        while i < bytes.len() && !bytes[i].is_ascii_whitespace() && bytes[i] != b'=' {
+            i += 1;
+        }
+        let key = attr_str[key_start..i].trim().to_ascii_lowercase();
+        if key.is_empty() {
+            i += 1;
+            continue;
+        }
+
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i >= bytes.len() || bytes[i] != b'=' {
+            continue;
+        }
+        i += 1;
+
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i >= bytes.len() {
+            break;
+        }
+
+        let val = if bytes[i] == b'"' || bytes[i] == b'\'' {
+            let quote = bytes[i];
+            i += 1;
+            let mut out = String::new();
+            while i < bytes.len() {
+                let b = bytes[i];
+                if b == b'\\' && i + 1 < bytes.len() {
+                    let next = bytes[i + 1];
+                    if next == quote || next == b'\\' {
+                        out.push(next as char);
+                        i += 2;
+                        continue;
+                    }
+                }
+                if b == quote {
+                    i += 1;
+                    break;
+                }
+                let ch = attr_str[i..].chars().next().expect("valid utf8 boundary");
+                out.push(ch);
+                i += ch.len_utf8();
+            }
+            out.trim().to_string()
+        } else {
+            let val_start = i;
+            while i < bytes.len() && !bytes[i].is_ascii_whitespace() {
+                i += 1;
+            }
+            attr_str[val_start..i].trim().to_string()
+        };
+
+        match key.as_str() {
+            "error" | "error_signature" => block.error_signature = val,
+            "cause" | "root_cause" => block.root_cause = val,
+            "fix" | "delta" => block.delta = val,
+            _ => {}
+        }
+    }
+
+    block
+}
+
+fn parse_trace_block(body: &str) -> TraceBlock {
+    let mut goal = extract_inner_tag(body, "goal");
+    let mut constraints = extract_inner_tag(body, "constraints");
+    let mut hypotheses = extract_hypotheses(body);
+    let mut plan = extract_inner_tag(body, "plan");
+    let mut verify_cmd = extract_inner_tag(body, "verify_cmd");
+    if verify_cmd.is_empty() {
+        verify_cmd = extract_inner_tag(body, "verify");
+    }
+
+    let kv_source = strip_xml_child_tags(
+        body,
+        &[
+            "goal",
+            "constraints",
+            "hypotheses",
+            "hypothesis",
+            "plan",
+            "verify_cmd",
+            "verify",
+        ],
+    );
+    let kv = parse_trace_kv_lines(&kv_source);
+
+    if goal.is_empty() {
+        goal = kv.goal;
+    }
+    if constraints.is_empty() {
+        constraints = kv.constraints;
+    }
+    if plan.is_empty() {
+        plan = kv.plan;
+    }
+    if verify_cmd.is_empty() {
+        verify_cmd = kv.verify_cmd;
+    }
+    hypotheses.extend(kv.hypotheses);
+
+    TraceBlock {
+        goal,
+        constraints,
+        hypotheses,
+        plan,
+        verify_cmd,
+    }
+}
+
+#[derive(Default)]
+struct TraceKvFields {
+    goal: String,
+    constraints: String,
+    hypotheses: Vec<String>,
+    plan: String,
+    verify_cmd: String,
+}
+
+fn strip_xml_child_tags(body: &str, tags: &[&str]) -> String {
+    let mut current = body.to_string();
+    for tag in tags {
+        let open = format!("<{tag}>");
+        let close = format!("</{tag}>");
+        let mut stripped = String::with_capacity(current.len());
+        let mut cursor = 0usize;
+        while let Some(start_rel) = current[cursor..].find(&open) {
+            let start = cursor + start_rel;
+            stripped.push_str(&current[cursor..start]);
+            let content_start = start + open.len();
+            if let Some(end_rel) = current[content_start..].find(&close) {
+                stripped.push('\n');
+                cursor = content_start + end_rel + close.len();
+            } else {
+                stripped.push_str(&current[start..]);
+                cursor = current.len();
+                break;
+            }
+        }
+        if cursor < current.len() {
+            stripped.push_str(&current[cursor..]);
+        }
+        current = stripped;
+    }
+    current
+}
+
+fn parse_trace_kv_lines(text: &str) -> TraceKvFields {
+    #[derive(Copy, Clone, PartialEq, Eq)]
+    enum ActiveField {
+        Goal,
+        Constraints,
+        Rejected,
+        Hypotheses,
+        Plan,
+        Verify,
+    }
+
+    let mut goal_lines: Vec<String> = Vec::new();
+    let mut constraint_lines: Vec<String> = Vec::new();
+    let mut plan_lines: Vec<String> = Vec::new();
+    let mut verify_lines: Vec<String> = Vec::new();
+    let mut hypothesis_items: Vec<String> = Vec::new();
+    let mut rejected_items: Vec<String> = Vec::new();
+    let mut active: Option<ActiveField> = None;
+
+    for raw_line in text.lines() {
+        let trimmed = raw_line.trim();
+        if trimmed.is_empty() {
+            active = None;
+            continue;
+        }
+
+        let candidate = trimmed
+            .strip_prefix("- ")
+            .or_else(|| trimmed.strip_prefix("* "))
+            .map(str::trim_start)
+            .unwrap_or(trimmed);
+
+        if let Some((field_key, val)) = match_trace_kv_prefix(candidate) {
+            let field = match field_key {
+                "goal" => ActiveField::Goal,
+                "constraints" => ActiveField::Constraints,
+                "rejected" => ActiveField::Rejected,
+                "hypotheses" => ActiveField::Hypotheses,
+                "plan" => ActiveField::Plan,
+                "verify" => ActiveField::Verify,
+                _ => {
+                    active = None;
+                    continue;
+                }
+            };
+            active = Some(field);
+            match field {
+                ActiveField::Goal if !val.is_empty() => goal_lines.push(val.to_string()),
+                ActiveField::Constraints if !val.is_empty() => {
+                    constraint_lines.push(val.to_string());
+                }
+                ActiveField::Rejected => {
+                    rejected_items.push(val.to_string());
+                }
+                ActiveField::Hypotheses if !val.is_empty() => {
+                    hypothesis_items.push(val.to_string());
+                }
+                ActiveField::Plan if !val.is_empty() => plan_lines.push(val.to_string()),
+                ActiveField::Verify if !val.is_empty() => verify_lines.push(val.to_string()),
+                _ => {}
+            }
+            continue;
+        }
+
+        if let Some(field) = active {
+            match field {
+                ActiveField::Goal => goal_lines.push(trimmed.to_string()),
+                ActiveField::Constraints => constraint_lines.push(trimmed.to_string()),
+                ActiveField::Rejected => {
+                    if let Some(last) = rejected_items.last_mut() {
+                        if last.is_empty() {
+                            *last = trimmed.to_string();
+                        } else {
+                            last.push(' ');
+                            last.push_str(trimmed);
+                        }
+                    }
+                }
+                ActiveField::Hypotheses => {
+                    let s = strip_list_marker(trimmed);
+                    if !s.is_empty() {
+                        hypothesis_items.push(s.to_string());
+                    }
+                }
+                ActiveField::Plan => plan_lines.push(trimmed.to_string()),
+                ActiveField::Verify => verify_lines.push(trimmed.to_string()),
+            }
+        }
+    }
+
+    let mut combined_hypotheses = hypothesis_items;
+    for rej in rejected_items {
+        let clean = rej.trim();
+        if !clean.is_empty() {
+            combined_hypotheses.push(format!("[REJECTED] {clean}"));
+        }
+    }
+
+    TraceKvFields {
+        goal: goal_lines.join("\n"),
+        constraints: constraint_lines.join("\n"),
+        hypotheses: combined_hypotheses,
+        plan: plan_lines.join("\n"),
+        verify_cmd: verify_lines.join("\n"),
+    }
+}
+
+fn match_trace_kv_prefix(line: &str) -> Option<(&'static str, &str)> {
+    let lower = line.to_ascii_lowercase();
+    for (prefix, canonical) in [
+        ("goal:", "goal"),
+        ("constraints:", "constraints"),
+        ("constraint:", "constraints"),
+        ("rejected:", "rejected"),
+        ("hypotheses:", "hypotheses"),
+        ("hypothesis:", "hypotheses"),
+        ("plan:", "plan"),
+        ("verify_cmd:", "verify"),
+        ("verify:", "verify"),
+    ] {
+        if lower.starts_with(prefix) {
+            return Some((canonical, line[prefix.len()..].trim()));
+        }
+    }
+    None
 }
 
 fn parse_repair_block(body: &str) -> RepairBlock {
@@ -1334,5 +1855,174 @@ pub unsafe fn read_reg(ptr: *const RegBlock) -> u32 {
         assert!(trace_pair.verified_fix.contains("pub fn get_u32"));
         assert!(trace_pair.digest.starts_with("blake3:"));
         assert_eq!(trace_pair.digest.len(), "blake3:".len() + 64);
+    }
+
+    #[test]
+    fn parse_decision_ledger_supports_compact_kv_trace_and_self_closing_repair() {
+        let transcript = r#"
+<repair_log>ignore this non-repair tag</repair_log>
+<trace>
+goal: Enforce bounded ring buffer indexing
+constraints: idx < cap; atomic head update
+rejected: unchecked modulo masks zero-capacity division
+verify: cargo test -p soma-runtime
+</trace>
+<repair cause="capacity == 0 caused modulo panic" fix="pub fn next_idx(i: usize, cap: usize) -> usize { i.checked_rem(cap).unwrap_or(0) }" />
+<trace>
+goal: Guard zero denominator
+constraints: den > 0.0
+rejected: returning 0.0 silently hides caller NaN
+rejected: panicking aborts bounded pipeline
+plan: pub fn ratio(n: f32, d: f32) -> f32 { n / d.max(1.0) }
+verify: cargo test -p soma-runtime
+</trace>
+<repair error="error[E0308]: den > 0 check failed" cause="den -> 0.0 not clamped" fix="pub fn ratio(n: f32, d: f32) -> f32 { n / d.max(1.0) }" />
+"#;
+
+        let ledger = parse_decision_ledger(transcript);
+        assert_eq!(ledger.traces.len(), 2);
+        assert_eq!(ledger.repairs.len(), 2);
+
+        let t0 = &ledger.traces[0];
+        assert_eq!(t0.goal, "Enforce bounded ring buffer indexing");
+        assert_eq!(t0.constraints, "idx < cap; atomic head update");
+        assert_eq!(
+            t0.hypotheses,
+            vec!["[REJECTED] unchecked modulo masks zero-capacity division"]
+        );
+        assert_eq!(t0.verify_cmd, "cargo test -p soma-runtime");
+
+        let r0 = &ledger.repairs[0];
+        assert_eq!(r0.error_signature, "");
+        assert_eq!(r0.root_cause, "capacity == 0 caused modulo panic");
+        assert_eq!(
+            r0.delta,
+            "pub fn next_idx(i: usize, cap: usize) -> usize { i.checked_rem(cap).unwrap_or(0) }"
+        );
+
+        let t1 = &ledger.traces[1];
+        assert_eq!(
+            t1.hypotheses,
+            vec![
+                "[REJECTED] returning 0.0 silently hides caller NaN",
+                "[REJECTED] panicking aborts bounded pipeline",
+            ]
+        );
+        assert_eq!(
+            t1.plan,
+            "pub fn ratio(n: f32, d: f32) -> f32 { n / d.max(1.0) }"
+        );
+
+        let r1 = &ledger.repairs[1];
+        assert_eq!(r1.error_signature, "error[E0308]: den > 0 check failed");
+        assert_eq!(r1.root_cause, "den -> 0.0 not clamped");
+        assert_eq!(
+            r1.delta,
+            "pub fn ratio(n: f32, d: f32) -> f32 { n / d.max(1.0) }"
+        );
+
+        let pairs = decision_ledger_to_pairs(transcript, "rust");
+        assert_eq!(pairs.len(), 2);
+        assert_eq!(pairs[0].source_kind, "decision_repair");
+        assert!(pairs[0].error_trace.contains("Enforce bounded ring buffer indexing"));
+        assert!(pairs[1].error_trace.contains("error[E0308]: den > 0 check failed"));
+        assert!(pairs[1].digest.starts_with("blake3:"));
+    }
+
+    #[test]
+    fn parse_commit_trailers_and_miner_extract_tagged_feat_commits_from_temp_repo() {
+        let msg = "\
+feat: enforce bounded slot capacity
+
+Added saturating clamp for incoming batch size.
+
+Invariant: batch_len <= MAX_BATCH_SLOTS
+Rejected: silent truncation drops caller frames without status
+Root-Cause: unbounded slice copy overflowed staging ring
+Verify: cargo test -p soma-runtime
+";
+        let trailers = parse_commit_trailers(msg);
+        assert_eq!(
+            trailers.invariant.as_deref(),
+            Some("batch_len <= MAX_BATCH_SLOTS")
+        );
+        assert_eq!(
+            trailers.rejected.as_deref(),
+            Some("silent truncation drops caller frames without status")
+        );
+        assert_eq!(
+            trailers.root_cause.as_deref(),
+            Some("unbounded slice copy overflowed staging ring")
+        );
+        assert_eq!(
+            trailers.verify.as_deref(),
+            Some("cargo test -p soma-runtime")
+        );
+
+        let tmp = TempDir::new().expect("create tempdir");
+        let repo_dir = tmp.path().join("trailer_repo");
+        fs::create_dir_all(&repo_dir).expect("create repo dir");
+
+        let run_git = |args: &[&str]| {
+            let out = Command::new("git")
+                .arg("-C")
+                .arg(&repo_dir)
+                .args(args)
+                .output()
+                .expect("run git");
+            assert!(
+                out.status.success(),
+                "git {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+        };
+
+        run_git(&["init"]);
+        run_git(&["config", "user.name", "Soma Test"]);
+        run_git(&["config", "user.email", "soma-test@example.com"]);
+
+        let file_path = repo_dir.join("slots.rs");
+        fs::write(&file_path, "pub const MAX_SLOTS: usize = 16;\n")
+            .expect("write initial file");
+        run_git(&["add", "slots.rs"]);
+        run_git(&["commit", "-m", "chore: seed constants"]);
+
+        fs::write(
+            &file_path,
+            "pub const MAX_SLOTS: usize = 16;\npub fn clamp_slots(n: usize) -> usize { n.min(MAX_SLOTS) }\n",
+        )
+        .expect("write feat commit file");
+        run_git(&["add", "slots.rs"]);
+        run_git(&[
+            "commit",
+            "-m",
+            "feat: enforce bounded slot capacity",
+            "-m",
+            "Invariant: result <= MAX_SLOTS\nRejected: wrapping_rem loses monotonicity\nRoot-Cause: caller supplied unbounded count\nVerify: cargo test -p soma-runtime",
+        ]);
+
+        let mined = GitDiffInvariantMiner::mine_fix_commits(&repo_dir, 10)
+            .expect("mine_fix_commits should succeed");
+        assert_eq!(mined.len(), 1);
+
+        let pair = &mined[0];
+        assert_eq!(pair.source_kind, "git_commit");
+        assert_eq!(pair.domain, "rust");
+        assert!(pair.error_trace.contains("feat: enforce bounded slot capacity"));
+        assert!(pair.error_trace.contains("Invariant: result <= MAX_SLOTS"));
+        assert!(pair
+            .error_trace
+            .contains("Rejected: wrapping_rem loses monotonicity"));
+        assert!(pair.error_trace.contains("Verify: cargo test -p soma-runtime"));
+        assert!(pair
+            .broken_state
+            .contains("Root-Cause: caller supplied unbounded count"));
+        assert!(pair
+            .broken_state
+            .contains("Rejected: wrapping_rem loses monotonicity"));
+        assert!(pair.verified_fix.contains("clamp_slots"));
+        assert!(pair.digest.starts_with("blake3:"));
+        assert_eq!(pair.digest.len(), "blake3:".len() + 64);
     }
 }
