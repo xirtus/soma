@@ -32,6 +32,7 @@ pub mod blake3;
 pub mod bundle;
 pub mod capsule;
 pub mod contract;
+pub mod egm_port;
 pub mod epoch;
 pub mod experience;
 pub mod gate;

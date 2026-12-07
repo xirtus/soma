@@ -19,6 +19,7 @@ pub mod clamp;
 pub mod critic;
 pub mod cuda_backend;
 pub mod curvature;
+pub mod egm_rnn;
 pub mod fsm_clamp;
 pub mod hierarchical_egm;
 pub mod homeostasis;
