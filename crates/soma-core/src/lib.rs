@@ -30,6 +30,7 @@ extern crate alloc;
 pub mod backend;
 pub mod blake3;
 pub mod bundle;
+pub mod capsule;
 pub mod contract;
 pub mod epoch;
 pub mod experience;
