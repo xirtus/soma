@@ -718,9 +718,10 @@ mod tests {
 
         timings_us.sort_by(|a, b| a.total_cmp(b));
         let median_us = timings_us[timings_us.len() / 2];
+        let budget_us = if cfg!(debug_assertions) { 2500.0 } else { 500.0 };
         assert!(
-            median_us < 500.0,
-            "hot_rotated_step median latency {median_us:.1} us exceeded 500 us budget"
+            median_us < budget_us,
+            "hot_rotated_step median latency {median_us:.1} us exceeded {budget_us} us budget"
         );
 
         let final_loss = loss_fn(&w);

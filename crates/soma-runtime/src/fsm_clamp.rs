@@ -874,9 +874,10 @@ mod tests {
         }
         let elapsed = start.elapsed();
         let per_call_us = elapsed.as_secs_f64() * 1_000_000.0 / (iters as f64);
+        let budget_us = if cfg!(debug_assertions) { 500.0 } else { 100.0 };
         assert!(
-            per_call_us < 100.0,
-            "EgmResidualProjector::project_steering took {per_call_us:.2} us (expected < 100 us)"
+            per_call_us < budget_us,
+            "EgmResidualProjector::project_steering took {per_call_us:.2} us (expected < {budget_us} us)"
         );
 
         // Empty organ produces zero steering vector.

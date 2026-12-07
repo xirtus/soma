@@ -26,6 +26,7 @@ pub mod homeostasis;
 pub mod kernel_ir;
 pub mod pager;
 pub mod plasticity;
+pub mod review_queue;
 pub mod steering;
 pub mod stigmergy;
 pub mod swarm_batcher;

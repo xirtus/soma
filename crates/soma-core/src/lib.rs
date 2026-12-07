@@ -39,6 +39,7 @@ pub mod gate;
 pub mod handbook;
 pub mod lineage;
 pub mod pattern;
+pub mod policy;
 pub mod promote;
 pub mod route;
 pub mod sig;
