@@ -10,11 +10,14 @@
 //!   `RelationalGraph` tension tracking + append-only `surprise_replay.jsonl`.
 //! - [`critic`]: `ResidualStreamTap` (`h_mid` hook), Tier 1 `WorldModelCritic` (`< 0.3 ms`),
 //!   and `BestOfAutoRouter` adaptive compute early-exit.
+//! - [`curvature`]: Pageable frozen-`Q` curvature eigenbasis (`PageableCurvatureState`),
+//!   rank-1 FOAM hot-path rotated-Adam, and curvature-prioritized VRAM slice ranking.
 //! - [`server`]: Optional (`feature = "http"`) OpenAI-compatible HTTP/SSE server with live
 //!   epistemic telemetry and zero-downtime epoch hot-reload.
 
 pub mod clamp;
 pub mod critic;
+pub mod curvature;
 pub mod pager;
 pub mod plasticity;
 
