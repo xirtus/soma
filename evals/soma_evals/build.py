@@ -17,14 +17,31 @@ def _arr(xs):
 
 def task_toml(spec):
     v = spec["verify"]
+    timeout_s = v.get("timeout_s", 180)
+    timeout_lit = str(int(timeout_s)) if isinstance(timeout_s, int) or float(timeout_s).is_integer() else repr(float(timeout_s))
     lines = [f"schema = {_s(TASK_SCHEMA)}", f"id = {_s(spec['id'])}", f"kind = {_s(spec['kind'])}",
              f"title = {_s(spec['title'])}", f"domains = {_arr(spec.get('domains', []))}",
              f"editable = {_arr(spec['editable'])}", f"context = {_arr(spec.get('context', []))}", "",
-             "[verify]", f"type = {_s(v['type'])}", f"timeout_s = {int(v.get('timeout_s', 180))}"]
+             "[verify]", f"type = {_s(v['type'])}", f"timeout_s = {timeout_lit}"]
     if v.get("cargo_args"):
         lines.append(f"cargo_args = {_arr(v['cargo_args'])}")
     if v.get("expect_tests"):
         lines.append("expect_tests = [\n" + "".join(f"  {_s(t)},\n" for t in v["expect_tests"]) + "]")
+    if v.get("build_cmd"):
+        bc = v["build_cmd"]
+        lines.append(f"build_cmd = {_s(bc) if isinstance(bc, str) else _arr(bc)}")
+    if v.get("qemu_bin"):
+        lines.append(f"qemu_bin = {_s(v['qemu_bin'])}")
+    if "qemu_args" in v:
+        lines.append(f"qemu_args = {_arr(v['qemu_args'])}")
+    if v.get("image"):
+        lines.append(f"image = {_s(v['image'])}")
+    if "expect_serial" in v:
+        lines.append(f"expect_serial = {_arr(v['expect_serial'])}")
+    if "forbid_serial" in v:
+        lines.append(f"forbid_serial = {_arr(v['forbid_serial'])}")
+    if "require_exit_zero" in v:
+        lines.append(f"require_exit_zero = {'true' if v['require_exit_zero'] else 'false'}")
     if v.get("append"):
         lines += ["", "[verify.append]"] + [f"{_s(k)} = {_s(x)}" for k, x in sorted(v["append"].items())]
     if spec.get("source"):
