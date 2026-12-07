@@ -42,7 +42,9 @@ use soma_core::bundle::hash_string;
 use soma_core::capsule::CAPSULE_SCHEMA;
 
 use crate::corral_herdr::EpochFileLock;
-use crate::distill_harvester::{skeletonize_trace, GitDiffInvariantMiner};
+use crate::distill_harvester::{
+    decision_ledger_to_pairs, skeletonize_trace, GitDiffInvariantMiner,
+};
 use crate::reality_verifiers::RealityVerifierRegistry;
 
 /// Number of `f32` elements in a `16 KB` EGM holographic superposition cartridge.
@@ -1348,15 +1350,23 @@ pub fn run_distill_campaign(
 
 fn harvest_candidates(source_path: &Path) -> Result<Vec<RawCandidateTrace>> {
     if source_path.is_file() {
+        if is_decision_ledger_transcript_path(source_path) {
+            return harvest_transcript_file(source_path);
+        }
         return harvest_jsonl_file(source_path);
     }
 
     let mut traces = Vec::new();
     let mut jsonl_files = Vec::new();
-    collect_jsonl_files(source_path, &mut jsonl_files)?;
+    let mut transcript_files = Vec::new();
+    collect_harvest_files(source_path, &mut jsonl_files, &mut transcript_files)?;
     jsonl_files.sort();
+    transcript_files.sort();
     for file in jsonl_files {
         traces.extend(harvest_jsonl_file(&file)?);
+    }
+    for file in transcript_files {
+        traces.extend(harvest_transcript_file(&file)?);
     }
 
     let git_pairs = GitDiffInvariantMiner::mine_fix_commits(source_path, DEFAULT_GIT_HARVEST_LIMIT)?;
@@ -1390,22 +1400,133 @@ fn harvest_candidates(source_path: &Path) -> Result<Vec<RawCandidateTrace>> {
     Ok(traces)
 }
 
-fn collect_jsonl_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+fn is_decision_ledger_transcript_path(path: &Path) -> bool {
+    path.extension()
+        .and_then(|s| s.to_str())
+        .is_some_and(|ext| matches!(ext.to_ascii_lowercase().as_str(), "log" | "md" | "txt"))
+}
+
+fn collect_harvest_files(
+    dir: &Path,
+    jsonl_out: &mut Vec<PathBuf>,
+    transcript_out: &mut Vec<PathBuf>,
+) -> Result<()> {
     for entry in fs::read_dir(dir)
         .with_context(|| format!("failed to read directory {}", dir.display()))?
     {
         let entry = entry?;
         let path = entry.path();
         if path.is_dir() {
-            if path.file_name().and_then(|s| s.to_str()) == Some(".git") {
+            let dir_name = path.file_name().and_then(|s| s.to_str());
+            if matches!(dir_name, Some(".git") | Some("target")) {
                 continue;
             }
-            collect_jsonl_files(&path, out)?;
+            collect_harvest_files(&path, jsonl_out, transcript_out)?;
         } else if path.extension().and_then(|s| s.to_str()) == Some("jsonl") {
-            out.push(path);
+            jsonl_out.push(path);
+        } else if is_decision_ledger_transcript_path(&path) {
+            transcript_out.push(path);
         }
     }
     Ok(())
+}
+
+fn harvest_transcript_file(path: &Path) -> Result<Vec<RawCandidateTrace>> {
+    let bytes = fs::read(path)
+        .with_context(|| format!("failed to read transcript file {}", path.display()))?;
+    let content = String::from_utf8_lossy(&bytes);
+    if !content.contains("<trace>") && !content.contains("<repair>") {
+        return Ok(Vec::new());
+    }
+
+    let pairs = decision_ledger_to_pairs(&content, "");
+    let mut out = Vec::with_capacity(pairs.len());
+    for pair in pairs {
+        let task_id = pair.pair_id.clone();
+        let prompt = if pair.error_trace.trim().is_empty() {
+            format!("Distill decision ledger {task_id}")
+        } else {
+            pair.error_trace.clone()
+        };
+        let code = strip_markdown_code_fence(&pair.verified_fix);
+        let failed_attempts = if pair.broken_state.trim().is_empty() {
+            Vec::new()
+        } else {
+            vec![pair.broken_state.clone()]
+        };
+        let invariants = extract_ledger_invariants(
+            &pair.error_trace,
+            &pair.broken_state,
+            &pair.source_kind,
+        );
+
+        out.push(RawCandidateTrace {
+            task_id,
+            source_kind: pair.source_kind,
+            prompt,
+            code,
+            failed_attempts,
+            domain: pair.domain,
+            invariants,
+        });
+    }
+    Ok(out)
+}
+
+fn extract_ledger_invariants(
+    error_trace: &str,
+    broken_state: &str,
+    source_kind: &str,
+) -> Vec<String> {
+    let mut invariants = Vec::new();
+    let mut seen = BTreeSet::new();
+
+    if let Some(after_constraints) = error_trace.split("constraints:").nth(1) {
+        let block = after_constraints
+            .split("\nverify_cmd:")
+            .next()
+            .unwrap_or(after_constraints);
+        for raw_line in block.lines() {
+            let mut trimmed = raw_line.trim();
+            for prefix in ["- ", "* ", "• "] {
+                if let Some(rest) = trimmed.strip_prefix(prefix) {
+                    trimmed = rest.trim();
+                    break;
+                }
+            }
+            if !trimmed.is_empty() {
+                let entry = format!("constraint: {trimmed}");
+                if seen.insert(entry.clone()) {
+                    invariants.push(entry);
+                }
+            }
+        }
+    }
+
+    if source_kind == "decision_repair" && !broken_state.trim().is_empty() {
+        let compact: String = broken_state.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !compact.is_empty() {
+            let entry = format!("root_cause: {compact}");
+            if seen.insert(entry.clone()) {
+                invariants.push(entry);
+            }
+        }
+    }
+
+    invariants
+}
+
+fn strip_markdown_code_fence(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if let Some(rest) = trimmed.strip_prefix("```") {
+        if let Some(nl_idx) = rest.find('\n') {
+            let body = &rest[nl_idx + 1..];
+            if let Some(stripped) = body.trim_end().strip_suffix("```") {
+                return stripped.trim().to_string();
+            }
+        }
+    }
+    trimmed.to_string()
 }
 
 fn harvest_jsonl_file(path: &Path) -> Result<Vec<RawCandidateTrace>> {
@@ -2218,5 +2339,90 @@ bm.free()
         assert_eq!(loaded.len(), 1);
         assert_eq!(loaded[0].organ_name, "egm_custom_disk");
         assert_eq!(loaded[0].blake3_hash, disk_hash);
+    }
+
+    #[test]
+    fn run_distill_campaign_harvests_decision_ledger_log_and_crystallizes() {
+        let tmp = tempfile::tempdir().expect("tempdir creation should succeed");
+        let log_path = tmp.path().join("session.log");
+        let out_dir = tmp.path().join("ledger_out");
+
+        let session_log = "\
+[session] starting autonomous repair loop
+<trace>
+  <goal>Read hardware status register with deterministic C ABI layout</goal>
+  <constraints>
+    #[repr(C)] ABI layout required on register struct
+    must use core::ptr::read_volatile
+  </constraints>
+  <hypotheses>
+    1. Non-volatile deref allows compiler caching
+    2. Missing #[repr(C)] permits field reordering
+  </hypotheses>
+  <plan>Define #[repr(C)] struct and read via read_volatile</plan>
+  <verify_cmd>rustc --crate-type lib --emit=metadata</verify_cmd>
+</trace>
+<repair>
+  <error_signature>ABI invariant violation: missing #[repr(C)] attribute</error_signature>
+  <root_cause>Plain pointer dereference on non-repr(C) struct</root_cause>
+  <delta>
+#[repr(C)]
+pub struct RegBlock {
+    pub val: u32,
+}
+
+pub unsafe fn read_reg(ptr: *const RegBlock) -> u32 {
+    core::ptr::read_volatile(&(*ptr).val)
+}
+  </delta>
+</repair>
+";
+        fs::write(&log_path, session_log).expect("write session.log");
+
+        let report = run_distill_campaign(
+            &log_path,
+            "cargo",
+            "egm_rust_systems",
+            &out_dir,
+            None,
+        )
+        .expect("run_distill_campaign on .log decision ledger should succeed");
+
+        assert!(report.crystallized);
+        assert_eq!(report.harvested_count, 1);
+        assert_eq!(report.passing_count, 1);
+        assert_eq!(report.rejected_count, 0);
+        assert_eq!(report.egm_tensor_bytes, 16384);
+        assert_eq!(report.distill_rows, 1);
+
+        let egm_path = report.egm_path.expect("egm_path must be emitted");
+        assert!(egm_path.is_file());
+        let vec = DomainOrganRouter::load_egm_vector(&egm_path).expect("load 16 KB vector");
+        assert_eq!(vec.len(), 4096);
+
+        let distill_path = report
+            .distill_jsonl_path
+            .expect("distill_70_30.jsonl must be emitted");
+        assert!(distill_path.is_file());
+        let rows = read_jsonl_values(&distill_path).expect("parse distill_70_30.jsonl");
+        assert_eq!(rows.len(), 1);
+        let row = &rows[0];
+        assert_eq!(
+            row.get("source_kind").and_then(Value::as_str),
+            Some("decision_repair")
+        );
+        let invariants: Vec<&str> = row
+            .get("invariants")
+            .and_then(Value::as_array)
+            .expect("invariants array")
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert!(invariants
+            .iter()
+            .any(|inv| inv.contains("#[repr(C)] ABI layout required")));
+        assert!(invariants
+            .iter()
+            .any(|inv| inv.contains("Plain pointer dereference on non-repr(C) struct")));
     }
 }

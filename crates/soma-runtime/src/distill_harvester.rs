@@ -273,6 +273,297 @@ impl GitDiffInvariantMiner {
     }
 }
 
+/// Structured System-2 reasoning ledger block emitted under `<trace>...</trace>`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TraceBlock {
+    pub goal: String,
+    pub constraints: String,
+    pub hypotheses: Vec<String>,
+    pub plan: String,
+    pub verify_cmd: String,
+}
+
+/// Structured counterfactual repair block emitted under `<repair>...</repair>`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RepairBlock {
+    pub error_signature: String,
+    pub root_cause: String,
+    pub delta: String,
+}
+
+/// Parsed `<trace>` and `<repair>` decision ledger extracted from a transcript.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DecisionLedger {
+    pub traces: Vec<TraceBlock>,
+    pub repairs: Vec<RepairBlock>,
+}
+
+#[derive(Debug, Clone)]
+enum LedgerEvent {
+    Trace(TraceBlock),
+    Repair(RepairBlock),
+}
+
+/// Extract all `<trace>...</trace>` and `<repair>...</repair>` blocks and their
+/// inner XML-like fields from a raw session transcript in pure Rust.
+pub fn parse_decision_ledger(transcript: &str) -> DecisionLedger {
+    let events = parse_decision_events(transcript);
+    let mut ledger = DecisionLedger::default();
+    for event in events {
+        match event {
+            LedgerEvent::Trace(trace) => ledger.traces.push(trace),
+            LedgerEvent::Repair(repair) => ledger.repairs.push(repair),
+        }
+    }
+    ledger
+}
+
+/// Convert `<repair>` blocks (paired with their preceding `<trace>` constraints/goal
+/// when present) and standalone `<trace>` blocks (with `<constraints>` and `<plan>`)
+/// into BLAKE3-addressed [`CounterfactualRepairPair`] records.
+pub fn decision_ledger_to_pairs(transcript: &str, domain: &str) -> Vec<CounterfactualRepairPair> {
+    let events = parse_decision_events(transcript);
+    let resolved_domain = domain.trim().to_string();
+    let mut pairs = Vec::new();
+    let mut last_trace: Option<&TraceBlock> = None;
+
+    for (idx, event) in events.iter().enumerate() {
+        match event {
+            LedgerEvent::Trace(trace) => {
+                last_trace = Some(trace);
+                let followed_by_repair = matches!(events.get(idx + 1), Some(LedgerEvent::Repair(_)));
+                if !followed_by_repair
+                    && !trace.constraints.trim().is_empty()
+                    && !trace.plan.trim().is_empty()
+                {
+                    let mut ctx_parts = Vec::new();
+                    if !trace.goal.is_empty() {
+                        ctx_parts.push(format!("goal: {}", trace.goal));
+                    }
+                    ctx_parts.push(format!("constraints: {}", trace.constraints));
+                    if !trace.verify_cmd.is_empty() {
+                        ctx_parts.push(format!("verify_cmd: {}", trace.verify_cmd));
+                    }
+                    let error_trace = ctx_parts.join("\n");
+                    let broken_state = String::new();
+                    let verified_fix = trace.plan.clone();
+                    let (skeleton_fix, compression_ratio) = skeletonize_trace(&verified_fix);
+                    let source_kind = "decision_trace";
+                    let digest = compute_pair_digest(
+                        source_kind,
+                        &resolved_domain,
+                        &broken_state,
+                        &error_trace,
+                        &verified_fix,
+                        &skeleton_fix,
+                    );
+                    let short_hex = digest.strip_prefix("blake3:").unwrap_or(&digest);
+                    let prefix_len = short_hex.len().min(16);
+                    let pair_id = format!("trace:{}", &short_hex[..prefix_len]);
+
+                    pairs.push(CounterfactualRepairPair {
+                        pair_id,
+                        source_kind: source_kind.to_string(),
+                        domain: resolved_domain.clone(),
+                        broken_state,
+                        error_trace,
+                        verified_fix,
+                        skeleton_fix,
+                        compression_ratio,
+                        digest,
+                    });
+                }
+            }
+            LedgerEvent::Repair(repair) => {
+                if repair.error_signature.trim().is_empty()
+                    && repair.root_cause.trim().is_empty()
+                    && repair.delta.trim().is_empty()
+                {
+                    continue;
+                }
+                let broken_state = repair.root_cause.clone();
+                let mut err_parts = Vec::new();
+                if !repair.error_signature.is_empty() {
+                    err_parts.push(repair.error_signature.clone());
+                }
+                if let Some(trace) = last_trace {
+                    if !trace.goal.is_empty() {
+                        err_parts.push(format!("goal: {}", trace.goal));
+                    }
+                    if !trace.constraints.is_empty() {
+                        err_parts.push(format!("constraints: {}", trace.constraints));
+                    }
+                }
+                let error_trace = err_parts.join("\n");
+                let verified_fix = repair.delta.clone();
+                let (skeleton_fix, compression_ratio) = skeletonize_trace(&verified_fix);
+                let source_kind = "decision_repair";
+                let digest = compute_pair_digest(
+                    source_kind,
+                    &resolved_domain,
+                    &broken_state,
+                    &error_trace,
+                    &verified_fix,
+                    &skeleton_fix,
+                );
+                let short_hex = digest.strip_prefix("blake3:").unwrap_or(&digest);
+                let prefix_len = short_hex.len().min(16);
+                let pair_id = format!("repair:{}", &short_hex[..prefix_len]);
+
+                pairs.push(CounterfactualRepairPair {
+                    pair_id,
+                    source_kind: source_kind.to_string(),
+                    domain: resolved_domain.clone(),
+                    broken_state,
+                    error_trace,
+                    verified_fix,
+                    skeleton_fix,
+                    compression_ratio,
+                    digest,
+                });
+            }
+        }
+    }
+
+    pairs
+}
+
+fn parse_decision_events(transcript: &str) -> Vec<LedgerEvent> {
+    const TRACE_OPEN: &str = "<trace>";
+    const TRACE_CLOSE: &str = "</trace>";
+    const REPAIR_OPEN: &str = "<repair>";
+    const REPAIR_CLOSE: &str = "</repair>";
+
+    let mut events = Vec::new();
+    let mut cursor = 0usize;
+
+    while cursor < transcript.len() {
+        let rest = &transcript[cursor..];
+        let next_trace = rest.find(TRACE_OPEN).map(|off| cursor + off);
+        let next_repair = rest.find(REPAIR_OPEN).map(|off| cursor + off);
+
+        let next_is_trace = match (next_trace, next_repair) {
+            (None, None) => break,
+            (Some(_), None) => true,
+            (None, Some(_)) => false,
+            (Some(t_pos), Some(r_pos)) => t_pos < r_pos,
+        };
+
+        if next_is_trace {
+            let t_pos = next_trace.expect("trace position must exist");
+            let body_start = t_pos + TRACE_OPEN.len();
+            if let Some(close_rel) = transcript[body_start..].find(TRACE_CLOSE) {
+                let body = &transcript[body_start..body_start + close_rel];
+                events.push(LedgerEvent::Trace(parse_trace_block(body)));
+                cursor = body_start + close_rel + TRACE_CLOSE.len();
+            } else {
+                cursor = body_start;
+            }
+        } else {
+            let r_pos = next_repair.expect("repair position must exist");
+            let body_start = r_pos + REPAIR_OPEN.len();
+            if let Some(close_rel) = transcript[body_start..].find(REPAIR_CLOSE) {
+                let body = &transcript[body_start..body_start + close_rel];
+                events.push(LedgerEvent::Repair(parse_repair_block(body)));
+                cursor = body_start + close_rel + REPAIR_CLOSE.len();
+            } else {
+                cursor = body_start;
+            }
+        }
+    }
+
+    events
+}
+
+fn parse_trace_block(body: &str) -> TraceBlock {
+    TraceBlock {
+        goal: extract_inner_tag(body, "goal"),
+        constraints: extract_inner_tag(body, "constraints"),
+        hypotheses: extract_hypotheses(body),
+        plan: extract_inner_tag(body, "plan"),
+        verify_cmd: extract_inner_tag(body, "verify_cmd"),
+    }
+}
+
+fn parse_repair_block(body: &str) -> RepairBlock {
+    RepairBlock {
+        error_signature: extract_inner_tag(body, "error_signature"),
+        root_cause: extract_inner_tag(body, "root_cause"),
+        delta: extract_inner_tag(body, "delta"),
+    }
+}
+
+fn extract_inner_tag(block: &str, tag: &str) -> String {
+    let open = format!("<{tag}>");
+    let close = format!("</{tag}>");
+    let Some(start_rel) = block.find(&open) else {
+        return String::new();
+    };
+    let content_start = start_rel + open.len();
+    let Some(end_rel) = block[content_start..].find(&close) else {
+        return String::new();
+    };
+    block[content_start..content_start + end_rel]
+        .trim()
+        .to_string()
+}
+
+fn extract_repeated_inner_tag(text: &str, tag: &str) -> Vec<String> {
+    let open = format!("<{tag}>");
+    let close = format!("</{tag}>");
+    let mut out = Vec::new();
+    let mut cursor = 0usize;
+    while let Some(start_rel) = text[cursor..].find(&open) {
+        let content_start = cursor + start_rel + open.len();
+        let Some(end_rel) = text[content_start..].find(&close) else {
+            break;
+        };
+        let val = text[content_start..content_start + end_rel].trim();
+        if !val.is_empty() {
+            out.push(val.to_string());
+        }
+        cursor = content_start + end_rel + close.len();
+    }
+    out
+}
+
+fn extract_hypotheses(body: &str) -> Vec<String> {
+    let raw = extract_inner_tag(body, "hypotheses");
+    let sub_tags = extract_repeated_inner_tag(if raw.is_empty() { body } else { &raw }, "hypothesis");
+    if !sub_tags.is_empty() {
+        return sub_tags;
+    }
+    if raw.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for line in raw.lines() {
+        let stripped = strip_list_marker(line.trim());
+        if !stripped.is_empty() {
+            out.push(stripped.to_string());
+        }
+    }
+    out
+}
+
+fn strip_list_marker(line: &str) -> &str {
+    let trimmed = line.trim();
+    for prefix in ["- [ ] ", "- [x] ", "- [X] ", "- ", "* ", "• "] {
+        if let Some(rest) = trimmed.strip_prefix(prefix) {
+            return rest.trim();
+        }
+    }
+    let bytes = trimmed.as_bytes();
+    let mut digits = 0usize;
+    while digits < bytes.len() && bytes[digits].is_ascii_digit() {
+        digits += 1;
+    }
+    if digits > 0 && digits < bytes.len() && matches!(bytes[digits], b'.' | b')') {
+        return trimmed[digits + 1..].trim();
+    }
+    trimmed
+}
+
 /// Compress a raw trace or patch into its minimal deterministic skeleton.
 ///
 /// Strips:
@@ -882,5 +1173,166 @@ timeout = 30
         assert!(pair.skeleton_fix.contains("num / den.max(1.0)"));
         assert!(pair.digest.starts_with("blake3:"));
         assert_eq!(pair.digest.len(), "blake3:".len() + 64);
+    }
+
+    #[test]
+    fn parse_decision_ledger_extracts_trace_repair_and_multi_hypotheses() {
+        let transcript = "\
+assistant: Starting bounded repair session.
+<trace>
+  <goal>Guard zero denominator and enforce #[repr(C)] layout</goal>
+  <constraints>
+    den > 0.0
+    #[repr(C)] ABI layout required
+  </constraints>
+  <hypotheses>
+    1. Division by zero returns Inf/NaN when den == 0.0
+    - Missing #[repr(C)] causes non-deterministic struct padding
+    * Unchecked pointer cast breaks alignment
+  </hypotheses>
+  <plan>Clamp denominator with den.max(1.0)</plan>
+  <verify_cmd>cargo test -p soma-runtime</verify_cmd>
+</trace>
+<repair>
+  <error_signature>error[E0308]: mismatched types in Result<u32, ()></error_signature>
+  <root_cause>Direct division without denominator floor and missing #[repr(C)]</root_cause>
+  <delta>
+// Sure! Let me apply the fix:
+#[repr(C)]
+pub struct RatioPair { pub num: f32, pub den: f32 }
+pub fn bounded_ratio(pair: RatioPair) -> f32 {
+    pair.num / pair.den.max(1.0)
+}
+  </delta>
+</repair>
+<trace>
+  <goal>Verify subtag hypothesis parsing</goal>
+  <constraints>bounded_index < len</constraints>
+  <hypotheses>
+    <hypothesis>Index may equal slice length</hypothesis>
+    <hypothesis>Use get(idx) instead of unchecked indexing</hypothesis>
+  </hypotheses>
+  <plan>pub fn at_or_zero(xs: &[u32], idx: usize) -> u32 { xs.get(idx).copied().unwrap_or(0) }</plan>
+  <verify_cmd>cargo test</verify_cmd>
+</trace>
+";
+
+        let ledger = parse_decision_ledger(transcript);
+        assert_eq!(ledger.traces.len(), 2);
+        assert_eq!(ledger.repairs.len(), 1);
+
+        let t0 = &ledger.traces[0];
+        assert_eq!(t0.goal, "Guard zero denominator and enforce #[repr(C)] layout");
+        assert!(t0.constraints.contains("den > 0.0"));
+        assert!(t0.constraints.contains("#[repr(C)] ABI layout required"));
+        assert_eq!(
+            t0.hypotheses,
+            vec![
+                "Division by zero returns Inf/NaN when den == 0.0",
+                "Missing #[repr(C)] causes non-deterministic struct padding",
+                "Unchecked pointer cast breaks alignment",
+            ]
+        );
+        assert_eq!(t0.plan, "Clamp denominator with den.max(1.0)");
+        assert_eq!(t0.verify_cmd, "cargo test -p soma-runtime");
+
+        let r0 = &ledger.repairs[0];
+        assert_eq!(
+            r0.error_signature,
+            "error[E0308]: mismatched types in Result<u32, ()>"
+        );
+        assert_eq!(
+            r0.root_cause,
+            "Direct division without denominator floor and missing #[repr(C)]"
+        );
+        assert!(r0.delta.contains("pub struct RatioPair"));
+        assert!(r0.delta.contains("-> f32"));
+
+        let t1 = &ledger.traces[1];
+        assert_eq!(
+            t1.hypotheses,
+            vec![
+                "Index may equal slice length",
+                "Use get(idx) instead of unchecked indexing",
+            ]
+        );
+    }
+
+    #[test]
+    fn decision_ledger_to_pairs_converts_repairs_and_standalone_traces_with_blake3() {
+        let transcript = "\
+<trace>
+  <goal>Fix volatile MMIO register read</goal>
+  <constraints>
+    #[repr(C)] struct required
+    use core::ptr::read_volatile
+  </constraints>
+  <hypotheses>
+    1. Non-volatile read can be optimized out by LLVM
+  </hypotheses>
+  <plan>Initial draft without #[repr(C)]</plan>
+  <verify_cmd>cargo check</verify_cmd>
+</trace>
+<repair>
+  <error_signature>ABI invariant violation: missing #[repr(C)]</error_signature>
+  <root_cause>Register struct lacked #[repr(C)] and used plain deref</root_cause>
+  <delta>
+// Sure! Applying repair:
+#[repr(C)]
+pub struct RegBlock { pub val: u32 }
+pub unsafe fn read_reg(ptr: *const RegBlock) -> u32 {
+    core::ptr::read_volatile(&(*ptr).val)
+}
+  </delta>
+</repair>
+<trace>
+  <goal>Provide bounded index helper</goal>
+  <constraints>no panic on out-of-bounds index</constraints>
+  <hypotheses>
+    - slice::get returns Option<&T>
+    - unwrap_or(0) avoids panic
+  </hypotheses>
+  <plan>pub fn get_u32(buf: &[u32], idx: usize) -> u32 { buf.get(idx).copied().unwrap_or(0) }</plan>
+  <verify_cmd>cargo test</verify_cmd>
+</trace>
+<trace>
+  <goal>Incomplete trace missing constraints</goal>
+  <plan>pub fn noop() {}</plan>
+</trace>
+";
+
+        let pairs = decision_ledger_to_pairs(transcript, "rust");
+        assert_eq!(pairs.len(), 2);
+
+        let repair_pair = &pairs[0];
+        assert_eq!(repair_pair.source_kind, "decision_repair");
+        assert_eq!(repair_pair.domain, "rust");
+        assert!(repair_pair.pair_id.starts_with("repair:"));
+        assert_eq!(
+            repair_pair.broken_state,
+            "Register struct lacked #[repr(C)] and used plain deref"
+        );
+        assert!(repair_pair
+            .error_trace
+            .contains("ABI invariant violation: missing #[repr(C)]"));
+        assert!(repair_pair.error_trace.contains("Fix volatile MMIO register read"));
+        assert!(repair_pair.error_trace.contains("#[repr(C)] struct required"));
+        assert!(repair_pair.verified_fix.contains("read_volatile"));
+        assert!(!repair_pair.skeleton_fix.contains("Sure!"));
+        assert!(repair_pair.skeleton_fix.contains("read_volatile"));
+        assert!(repair_pair.digest.starts_with("blake3:"));
+        assert_eq!(repair_pair.digest.len(), "blake3:".len() + 64);
+
+        let trace_pair = &pairs[1];
+        assert_eq!(trace_pair.source_kind, "decision_trace");
+        assert_eq!(trace_pair.domain, "rust");
+        assert!(trace_pair.pair_id.starts_with("trace:"));
+        assert!(trace_pair.broken_state.is_empty());
+        assert!(trace_pair
+            .error_trace
+            .contains("no panic on out-of-bounds index"));
+        assert!(trace_pair.verified_fix.contains("pub fn get_u32"));
+        assert!(trace_pair.digest.starts_with("blake3:"));
+        assert_eq!(trace_pair.digest.len(), "blake3:".len() + 64);
     }
 }
