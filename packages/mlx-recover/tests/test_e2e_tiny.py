@@ -146,8 +146,12 @@ def test_craft_bundle_conforms_to_contract(full_run):
     _, res, work = full_run
     craft = Path(res["package"]["craft"])
     doc = sc.verify_craft_dir(craft, base_hash=sc.tree_hash(res["recover_dwq"]["model"]))
+    assert doc["schema"] == "soma.craft/0.2"
     assert doc["kind"] == "lora" and doc["adapter"]["fused"] is False
     assert doc["adapter"]["alpha"] == 40.0  # scale 10 * rank 4
+    # Contract v0.2, rule lora-targets: full module paths, each ending in one of the seven projections.
+    assert doc["adapter"]["target_modules"] and all(m.startswith("model.layers.") for m in doc["adapter"]["target_modules"])
+    sc.validate(doc, "craft")
     assert {f["path"] for f in doc["files"]} == {
         "adapters/adapters.safetensors",
         "adapters/adapter_config.json",
@@ -156,6 +160,28 @@ def test_craft_bundle_conforms_to_contract(full_run):
     assert [g["id"] for g in doc["ext"]["fnords"]["gates"]] == ["gate_base", "gate_pruned", "gate_quant", "gate_final"]
     assert doc["ext"]["fnords"]["stages"]["reap_prune"]["experts_after"] == 6
     assert json.loads((work / "base.json").read_text())["hash"] == doc["base"]["hash"]
+
+
+def test_export_repins_the_craft_to_the_base_as_published(full_run, tmp_path):
+    import soma_contract as sc
+
+    from mlx_recover.export import export
+
+    ctx, res, work = full_run
+    rep = export(ctx.recipe, work, tmp_path, "someone/tiny-4bit")
+    model, craft_repo = tmp_path / "tiny-4bit", tmp_path / "tiny-4bit-craft"
+    card = (model / "README.md").read_text()
+    assert card.startswith("---\nlicense: apache-2.0\n") and "someone/tiny-4bit-craft" in card
+    assert "this model + the craft" in card and "float model (reference)" in card
+    # The card is part of the published base, so the base hash changed and the craft follows it.
+    published = sc.tree_hash(model)
+    assert published == rep["base_hash"] != sc.tree_hash(res["recover_dwq"]["model"])
+    doc = sc.verify_craft_dir(craft_repo / "tiny-recover.craft", base_hash=published)
+    assert doc["base"]["model_id"] == "someone/tiny-4bit"
+    assert sc.craft_hash(craft_repo / "tiny-recover.craft") == rep["craft"]["craft_hash"] != res["package"]["craft_hash"]
+    assert rep["craft"]["craft_hash"] in (craft_repo / "README.md").read_text()
+    # The run's own craft is untouched.
+    sc.verify_craft_dir(res["package"]["craft"], base_hash=sc.tree_hash(res["recover_dwq"]["model"]))
 
 
 def test_rerun_is_a_noop(full_run):

@@ -109,6 +109,15 @@ def _ui(args) -> int:
     )
 
 
+def _export(args) -> int:
+    from .export import export
+
+    recipe = load_recipe(args.recipe)
+    workdir = Path(args.workdir or recipe.workdir or f"runs/{recipe.name}")
+    print(json.dumps(export(recipe, workdir, Path(args.out), args.repo_id, args.craft_repo_id), indent=1))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="fnords", description="Declarative MLX model refinery.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -147,7 +156,6 @@ def main(argv=None) -> int:
     c.add_argument("--chat-share", type=float, default=0.25)
     c.add_argument("--seed", type=int, default=0)
     c.set_defaults(fn=_calib)
-
     u = sub.add_parser("ui", help="launch Fnord's Model Refinery local web studio")
     u.add_argument("--host", default="127.0.0.1", help="bind host (default: 127.0.0.1)")
     u.add_argument("--port", type=int, default=7890, help="bind port (default: 7890)")
@@ -155,6 +163,13 @@ def main(argv=None) -> int:
     u.add_argument("--runs-dir", help="directory containing run workdirs with state.json")
     u.set_defaults(fn=_ui)
 
+    x = sub.add_parser("export", help="write publishable folders: the quantized base with a model card, and its craft re-pinned to it")
+    x.add_argument("recipe")
+    x.add_argument("--workdir")
+    x.add_argument("--out", required=True, help="where the two folders go")
+    x.add_argument("--repo-id", required=True, help="the id the base will be published under, e.g. you/Qwen3-0.6B-4bit-fnords")
+    x.add_argument("--craft-repo-id", help="default: <repo-id>-craft")
+    x.set_defaults(fn=_export)
     args = ap.parse_args(argv)
     return args.fn(args)
 

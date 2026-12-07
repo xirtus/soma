@@ -231,7 +231,14 @@ def ensure_calibration(recipe: Recipe, state: dict, log: Callable[[str], None] =
     if f.exists():
         import hashlib
 
-        state.setdefault("calib", {})["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
+        sha = hashlib.sha256(f.read_bytes()).hexdigest()
+        calib = state.setdefault("calib", {})
+        if calib.get("sha256") not in (None, sha) and state.get("stages"):
+            # Stage digests cover the recipe, not the bytes of the calibration file. Different
+            # rows make every earlier result stale, so none of it may be skipped or read as done.
+            log(f"[calib] {f} changed since the last run: all stages run again")
+            state["stages"] = {}
+        calib["sha256"] = sha
 
 
 def _get_impl(kind: str) -> Callable:

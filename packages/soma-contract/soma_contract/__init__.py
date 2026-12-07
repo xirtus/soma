@@ -12,6 +12,7 @@ from .core import (
     hash_bytes,
     hash_file,
     tree_hash,
+    base_hash,
     list_files,
     load,
     validate,

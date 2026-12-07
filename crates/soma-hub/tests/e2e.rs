@@ -41,7 +41,7 @@ except OSError:
 json.dump({"schema": "soma.eval_report/0.1",
   "suite": {"id": "toy", "version": "0.1.0", "hash": "blake3:" + "ab" * 32, "visibility": "public", "tasks": 40},
   "target": {"model": "default", "sampling": {"temperature": 0.0, "seed": 0, "max_tokens": 64, "samples": 1}},
-  "environment": {"runner": "toy"}, "metrics": {"pass_rate": p, "general_pass_rate": 0.8},
+  "environment": {"runner": "toy", "sandbox": {"kind": "toy-inner", "network": False}}, "metrics": {"pass_rate": p, "general_pass_rate": 0.8},
   "tasks": [], "ext": {"reached_host": reached},
   "started_at": "2026-12-05T00:00:00Z", "finished_at": "2026-12-05T00:00:01Z"}, open(out, "w"))
 "#;
@@ -81,9 +81,14 @@ fn write(p: &Path, s: impl AsRef<[u8]>) {
 
 /// A craft folder with one weights file; returns its hash.
 fn make_craft(dir: &Path, base: &str, version: &str, weights: &[u8], claim: Option<f64>) -> String {
+    make_craft_as(dir, "0.1", "q_proj", base, version, weights, claim)
+}
+
+/// The same for a given contract version and LoRA target.
+fn make_craft_as(dir: &Path, contract: &str, target: &str, base: &str, version: &str, weights: &[u8], claim: Option<f64>) -> String {
     write(&dir.join("adapters/adapters.safetensors"), weights);
     let toml = format!(
-        "schema = \"soma.craft/0.1\"\nname = \"toy\"\nversion = \"{version}\"\nkind = \"lora\"\ndescription = \"toy craft for rust tests\"\nlicense = \"Apache-2.0\"\ncreated_at = \"2026-12-05T00:00:00Z\"\n\n[base]\nmodel_id = \"toy/base\"\nhash = \"{base}\"\n\n[adapter]\nformat = \"mlx-lora\"\nrank = 8\nalpha = 16.0\ntarget_modules = [\"q_proj\"]\nlayers = \"all\"\nfused = false\n\n[[files]]\npath = \"adapters/adapters.safetensors\"\nsize = {}\nhash = \"{}\"\nrole = \"weights\"\n\n[router]\ndomains = [\"rust\"]\nkeywords = [\"no_std\"]\n",
+        "schema = \"soma.craft/{contract}\"\nname = \"toy\"\nversion = \"{version}\"\nkind = \"lora\"\ndescription = \"toy craft for rust tests\"\nlicense = \"Apache-2.0\"\ncreated_at = \"2026-12-05T00:00:00Z\"\n\n[base]\nmodel_id = \"toy/base\"\nhash = \"{base}\"\n\n[adapter]\nformat = \"mlx-lora\"\nrank = 8\nalpha = 16.0\ntarget_modules = [\"{target}\"]\nlayers = \"all\"\nfused = false\n\n[[files]]\npath = \"adapters/adapters.safetensors\"\nsize = {}\nhash = \"{}\"\nrole = \"weights\"\n\n[router]\ndomains = [\"rust\"]\nkeywords = [\"no_std\"]\n",
         weights.len(),
         hash_bytes(weights)
     );
@@ -218,10 +223,43 @@ fn hub_end_to_end() {
     assert!(!o.status.success() && text.contains("REJECTED") && text.contains("author claimed"), "{text}");
     assert!(!t.join(format!("hub/public/crafts/{}", &liar[7..])).exists());
 
+    // Contract v0.2 crafts (what the nightly loop and Fnords write) go the same way.
+    let v2 = make_craft_as(&t.join("v2.craft"), "0.2", "model.layers.3.self_attn.q_proj", &base, "0.3.0", b"v0.2 weights", None);
+    let signed = ok(&["sign-craft", &p("v2.craft"), "--key", &p("author.key")]);
+    assert!(signed.starts_with(&v2), "signing must not change a 0.2 craft's hash");
+    let out = ok(&["submit", &p("hub"), &p("v2.craft"), "--verify"]);
+    assert!(out.contains("VERIFIED"), "{out}");
+    let st = parse_json(&std::fs::read_to_string(t.join(format!("hub/public/crafts/{}/state.json", &v2[7..]))).unwrap()).unwrap();
+    assert_eq!(soma_hub::str_at(&st, &["schema"]), "soma.craft/0.2");
+    let r = parse_json(&std::fs::read_to_string(t.join(format!("hub/public/crafts/{}/craft/receipts/hub-toy.json", &v2[7..]))).unwrap()).unwrap();
+    soma_hub::pull::check_receipt(&r, &v2, &base, std::slice::from_ref(&hub_pk)).unwrap();
+    // The hub hashed the folder it served before it signed for that base.
+    assert_eq!(soma_hub::str_at(&r, &["ext", "hub", "base_check"]), "tree-hash");
+    // The verifier's own sandbox report survives beside the hub's.
+    assert_eq!(soma_hub::str_at(&r, &["ext", "hub", "verifier_sandbox", "kind"]), "toy-inner");
+    let o = ok(&["pull", &p("hub"), "toy@0.3.0", "--bundle", &p("node.soma"), "--trust", &hub_pk, "--channel", "canary"]);
+    assert!(o.contains("staging/pulled/toy@0.3.0.craft"), "{o}");
+    soma_core::bundle::verify_craft(&Dir::new(t.join("node.soma/staging/pulled/toy@0.3.0.craft")), ".", &v2, &base).unwrap();
+
+    // A 0.2 craft that breaks a contract rule is refused when signing and at intake;
+    // a version this hub does not read is refused by name.
+    make_craft_as(&t.join("head.craft"), "0.2", "lm_head", &base, "0.4.0", b"head weights", None);
+    fails(&["sign-craft", &p("head.craft"), "--key", &p("author.key")], "lora-targets");
+    fails(&["submit", &p("hub"), &p("head.craft")], "lora-targets");
+    make_craft_as(&t.join("future.craft"), "0.9", "q_proj", &base, "0.5.0", b"future weights", None);
+    fails(&["submit", &p("hub"), &p("future.craft")], "this hub reads soma.craft/0.1 and soma.craft/0.2");
+
     // Revocation: signed, and pull and sync refuse it.
     ok(&["revoke", &p("hub"), &good, "--reason", "test"]);
     fails(&["pull", &p("hub"), &good, "--into", &p("node3"), "--trust", &hub_pk, "--channel", "canary"], "revoked");
     fails(&["submit", &p("hub"), &p("toy.craft")], "revoked");
+
+    // Base weights that are not the base hub.toml names: no measurement, no receipt.
+    let drift = make_craft_as(&t.join("drift.craft"), "0.2", "q_proj", &base, "0.6.0", b"drift weights", None);
+    ok(&["sign-craft", &p("drift.craft"), "--key", &p("author.key")]);
+    write(&t.join("base/model.safetensors"), b"other base weights");
+    fails(&["submit", &p("hub"), &p("drift.craft"), "--verify"], "hub.toml says");
+    assert!(!t.join(format!("hub/public/crafts/{}", &drift[7..])).exists());
 
     let _ = std::fs::remove_dir_all(&t);
 }

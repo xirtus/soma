@@ -10,6 +10,11 @@ fnords run    recipes/granite-1b-a400m-reap.yaml   # run; finished stages are sk
 fnords status recipes/granite-1b-a400m-reap.yaml -v  # per-stage status and metrics
 ```
 
+`recipes/release-qwen3-0.6b.yaml` and `release-qwen3-1.7b.yaml` are the default recipe on public inputs
+only; start from those ([quickstart](../../docs/QUICKSTART.md)). `fnords export <recipe> --repo-id YOU/NAME --out DIR`
+writes a finished run as two publishable folders: the quantized base with a model card, and the craft
+re-pinned to the base as published (the card is part of the base's tree hash).
+
 Other commands: `fnords calib <dirs> --out calib.jsonl` builds calibration text from your own
 repositories (nothing leaves the machine), and `fnords compare <recipe>` prints one row per gate
 (size, perplexity ratio, KL, agreement, peak memory) so branches of a recipe can be judged
@@ -73,6 +78,12 @@ target is below 4.5 bits per weight. Perplexity ratio is not task quality (KL an
 a gap); gate on a task suite before trusting a build. Scoring the float model itself peaked at
 12.7 GB here, the quantized stages at 6.5 to 7.2 GB.
 
+Caveat on both tables: calibration came from every repository on the machine, including the
+sources the coding eval tasks are drawn from. The perplexity comparison is against the teacher on
+a held-out split, so the ranking stands, but a code-loss gate on those builds is not meaningful.
+Keep eval sources out of calibration with `fnords calib <dirs> --skip '<glob>'`; the 1.7B run is
+being repeated that way (`macq/fnords-compare-qwen3-1.7b-clean.sh`, which also audits the result).
+
 ## Scope
 
 Fnords does the model surgery that general fine-tuning tools do not: per-layer mixed-bit MLX
@@ -93,7 +104,7 @@ adapter they produce can be gated and packaged here. Every stage is a thin layer
 | `recover_dwq` | `mlx-lm` DWQ: tunes quantization scales and biases against the teacher dump. |
 | `recover_lora` | Trains LoRA only on layers at or below `max_bits`, against the teacher dump. Never fused: the base stays byte-identical and the adapter loads with stock `mlx_lm.load(model, adapter_path=...)`. |
 | `validate_gate` | Measures perplexity, KL and top-1 agreement with the teacher on a held-out split. `suite:` serves the model and runs a task suite under the shared verifier contract (see below). Missing a threshold stops the run. |
-| `package` | Writes `<name>.craft/` (soma.craft/0.1) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. When that gate ran the eval suite against a baseline gate that also ran it, writes a self-attested `receipts/<suite>.self.json` naming both reports' hashes. |
+| `package` | Writes `<name>.craft/` (soma.craft/0.2) with the adapter, the recipe and all stage metrics, and `base.json` with the tree hash of the quantized base. Refuses unless a gate passed on exactly the model and adapter being shipped. When that gate ran the eval suite against a baseline gate that also ran it, writes a self-attested `receipts/<suite>.self.json` naming both reports' hashes. |
 
 ### Gating on the coding eval suite
 

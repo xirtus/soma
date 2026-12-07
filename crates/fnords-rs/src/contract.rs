@@ -40,7 +40,14 @@ fn split(p: &Path) -> (Dir, String) {
     (Dir::new(parent), p.file_name().unwrap().to_string_lossy().into_owned())
 }
 
-/// Tree hash of a folder (base models).
+/// `[base].hash` of a base model folder: its tree hash without base.toml and weights.toml,
+/// the documents that describe the folder (contract A2).
+pub fn base_hash(dir: &Path) -> Result<String> {
+    let (fs, name) = split(dir);
+    bundle::base_hash(&fs, &name).map_err(|e| anyhow!(e))
+}
+
+/// Tree hash of a folder (handbooks).
 pub fn tree_hash(dir: &Path) -> Result<String> {
     let (fs, name) = split(dir);
     bundle::tree_hash(&fs, &name).map_err(|e| anyhow!(e))

@@ -132,9 +132,7 @@ pub fn sign_craft_toml(path: &Path, key: &SigningKey) -> Result<String, String> 
         }
     }
     let doc = soma_core::toml::parse(&kept).map_err(|e| format!("{}: {e}", path.display()))?;
-    if crate::str_at(&doc, &["schema"]) != "soma.craft/0.1" {
-        return Err(format!("{}: not a soma.craft/0.1 document", path.display()));
-    }
+    crate::check_craft_doc(&doc).map_err(|e| format!("{}: {e}", path.display()))?;
     let sig = signature_table(&doc, key)?;
     let body = soma_core::toml::write(&sig)?;
     let out = format!("{}\n[signature]\n{body}", kept.trim_end());
@@ -144,6 +142,8 @@ pub fn sign_craft_toml(path: &Path, key: &SigningKey) -> Result<String, String> 
         return Err("signing changed the craft hash; not writing".into());
     }
     verify(&back)?;
+    // A 0.2 craft must still pass the contract with its signature in place.
+    crate::check_craft_doc(&back).map_err(|e| format!("{}: signed: {e}", path.display()))?;
     crate::write_atomic(path, out.as_bytes())?;
     content_hash(&doc)
 }

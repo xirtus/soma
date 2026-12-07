@@ -2,7 +2,7 @@
 # 4-bit + DWQ + LoRA won and measured bit plans only paid off below 4.5 bits per weight. Does that
 # hold at 1.7B? Needs Qwen/Qwen3-1.7B (about 3.4 GB) in the Hugging Face cache.
 #
-#   fnords calib ~/Projects --out runs/calib.jsonl --max-rows 1500
+#   fnords calib ~/Projects --skip 'Sex*/*' --skip 'sex*/*' --skip 'soma/*' --skip '*/evals/*' --out runs/calib.jsonl --max-rows 1500
 #   fnords run     recipes/compare-qwen3-1.7b.yaml
 #   fnords compare recipes/compare-qwen3-1.7b.yaml
 name: compare-qwen3-1.7b
