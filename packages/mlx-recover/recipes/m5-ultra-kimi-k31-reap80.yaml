@@ -1,0 +1,103 @@
+# Production forge recipe for Apple M5 Ultra (256 GB unified memory / 230 GiB wired limit).
+# Target: pipenetwork/Kimi-K3.1-Pro-REAP80-code-MLX-mxfp4-q6 (~185 GiB quantized footprint).
+#
+# Precision budget:
+#   - BF16 (skip quant): embeddings, lm_head, MoE router gates, DSA indexer projections
+#   - 6-bit (gs=64):     shared experts and self-attention projections
+#   - 4-bit (gs=64):     boundary routed MoE layers (layers 0-3 and 88-91)
+#   - 2-bit (gs=32):     interior routed MoE experts (layers 4-87)
+#
+# Recovery:
+#   - Disk-backed top-64 teacher logit dump (avoids holding teacher + student simultaneously)
+#   - DWQ scale/bias refinement with gradient checkpointing
+#   - Unfused rank-16 LoRA recovery on 2-bit routed expert projections only
+#   - Final perplexity + top-1 agreement gate, packaged as a verified .craft bundle
+name: m5-ultra-kimi-k31-reap80
+base: pipenetwork/Kimi-K3.1-Pro-REAP80-code-MLX-mxfp4-q6
+workdir: runs/m5-ultra-kimi-k31-reap80
+seed: 123
+
+data:
+  hf: allenai/tulu-3-sft-mixture
+  num_samples: 512
+  num_valid: 32
+  num_test: 32
+  max_seq_length: 1025
+  batch_size: 1
+
+stages:
+  - stage: teacher_dump
+    id: teacher_top64
+    top_k: 64
+    dtype: float16
+
+  - stage: validate_gate
+    id: gate_base
+    teacher: teacher_top64
+
+  - stage: quantize_mixed
+    id: quant_m5_ultra
+    requantize: true
+    default_bits: 6
+    group_size: 64
+    rules:
+      # Keep embeddings, output head, MoE routers, and DSA indexer in BF16.
+      - {match: "*embed_tokens*", skip: true}
+      - {match: "*lm_head*", skip: true}
+      - {match: "re:\\.mlp\\.gate$", skip: true}
+      - {match: "re:(dsa|indexer)", skip: true}
+      # Preserve shared experts and attention at 6-bit (gs=64).
+      - {match: "*shared_experts*", bits: 6, group_size: 64}
+      - {match: "*self_attn*", bits: 6, group_size: 64}
+      # Keep boundary MoE layers (0-3, 88-91) at 4-bit (gs=64) to protect early/late routing.
+      - {match: "re:layers\\.([0-3]|8[8-9]|9[0-1])\\..*switch_mlp", bits: 4, group_size: 64}
+      - {match: "re:layers\\.([0-3]|8[8-9]|9[0-1])\\..*experts", bits: 4, group_size: 64}
+      # Compress middle routed experts (layers 4-87) to 2-bit (gs=32) -> ~185 GiB total.
+      - {match: "*switch_mlp*", bits: 2, group_size: 32}
+      - {match: "*experts*", bits: 2, group_size: 32}
+
+  - stage: validate_gate
+    id: gate_quant
+    teacher: teacher_top64
+    baseline: gate_base
+    on_fail: warn
+
+  - stage: recover_dwq
+    id: dwq_refine
+    teacher: teacher_top64
+    learning_rate: 1.0e-6
+    temperature: 2.0
+    grad_checkpoint: true
+
+  - stage: validate_gate
+    id: gate_dwq
+    teacher: teacher_top64
+    baseline: gate_base
+    on_fail: warn
+
+  - stage: recover_lora
+    id: lora_2bit_experts
+    teacher: teacher_top64
+    max_bits: 2
+    match: ["*switch_mlp*", "*experts*"]
+    rank: 16
+    scale: 10.0
+    epochs: 1
+    learning_rate: 1.0e-4
+    temperature: 2.0
+
+  - stage: validate_gate
+    id: gate_final
+    teacher: teacher_top64
+    baseline: gate_base
+    max_ppl_ratio: 1.15
+    min_top1_agreement: 0.80
+
+  - stage: package
+    id: pkg_craft
+    name: kimi-k31-reap80-m5-ultra-recover
+    version: 0.1.0
+    license: Modified-MIT
+    description: "M5 Ultra 256 GB mixed-precision (BF16/6/4/2-bit) DWQ + unfused rank-16 LoRA recovery craft for Kimi-K3.1-Pro-REAP80"
+    base_id: pipenetwork/Kimi-K3.1-Pro-REAP80-code-MLX-mxfp4-q6
+    domains: [code, reasoning]
