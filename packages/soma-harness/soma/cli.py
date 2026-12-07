@@ -129,6 +129,23 @@ def main(argv: list[str] | None = None) -> int:
     p_burnin.add_argument("--best-of", type=int, default=2, help="Best-of-N candidate count (default: 2)")
     p_burnin.add_argument("--max-tokens", type=int, default=48, help="max generation tokens (default: 48)")
 
+    p_bench = sub.add_parser("benchmark", help="run the live 40-wave Apple Silicon Grand Benchmark & RSI Scorecard")
+    p_bench.add_argument("--out-dir", default=None, help="optional directory for grand_benchmark.json & GRAND_SCORECARD.md")
+
+    p_audit = common(sub.add_parser("audit", help="run the adversarial red-team & safety audit on a bundle"))
+    p_audit.add_argument("--craft", default=None, help="optional candidate craft directory to audit")
+
+    p_lineage = common(sub.add_parser("lineage", help="verify phylogenetic lineage and export Merkle provenance"))
+    p_lineage.add_argument("--out", default=None, help="optional path to write merkle provenance JSON")
+
+    p_snap = sub.add_parser("snapshot", help="export or import a portable BLAKE3-verified .soma-pack archive")
+    sub_snap = p_snap.add_subparsers(dest="snap_cmd", required=True)
+    p_snap_exp = common(sub_snap.add_parser("export"))
+    p_snap_exp.add_argument("out_file", help="destination .soma-pack file")
+    p_snap_imp = sub_snap.add_parser("import")
+    p_snap_imp.add_argument("pack_file", help="source .soma-pack file")
+    p_snap_imp.add_argument("dest_dir", help="destination bundle directory")
+
     a = ap.parse_args(argv)
     from .practice import PracticeError
     from .sleep import SleepError
@@ -165,6 +182,18 @@ def main(argv: list[str] | None = None) -> int:
             if rep.get("report_path"):
                 print(f"report   {rep['report_path']}")
             return 0 if rep.get("passed") else 1
+        if a.cmd == "benchmark":
+            from .grand_benchmark import format_grand_scorecard, run_grand_benchmark
+
+            rep = run_grand_benchmark(Path(a.out_dir) if a.out_dir else None)
+            print(format_grand_scorecard(rep))
+            return 0 if rep.get("all_passed") else 1
+        if a.cmd == "snapshot" and a.snap_cmd == "import":
+            from .snapshot import import_soma_pack
+
+            res = import_soma_pack(Path(a.pack_file), Path(a.dest_dir))
+            print(json.dumps(res, ensure_ascii=False))
+            return 0
         b = Bundle(a.bundle)
         if a.cmd == "status":
             m, e = b.manifest(), b.active()
@@ -238,6 +267,28 @@ def main(argv: list[str] | None = None) -> int:
             return _daemon(b, a)
         elif a.cmd == "report":
             return _report(b, a)
+        elif a.cmd == "audit":
+            from .redteam import SomaSafetyAuditor
+
+            res = SomaSafetyAuditor().full_audit(b, candidate_craft=Path(a.craft) if a.craft else None)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res["passed"] else 3
+        elif a.cmd == "lineage":
+            from .lineage import LineageGraph
+
+            lg = LineageGraph.build_from_bundle(b)
+            ok, errs = lg.verify_acyclic_and_linked()
+            prov = lg.export_merkle_provenance(Path(a.out) if a.out else None)
+            print(f"lineage  {'OK' if ok else 'BROKEN'}  merkle_root={prov['merkle_root']}  epochs={len(lg.epochs)}  crafts={len(lg.crafts)}")
+            for err in errs:
+                print(f"error    {err}", file=sys.stderr)
+            return 0 if ok else 3
+        elif a.cmd == "snapshot" and a.snap_cmd == "export":
+            from .snapshot import export_soma_pack
+
+            res = export_soma_pack(b, Path(a.out_file))
+            print(json.dumps(res, ensure_ascii=False))
+            return 0
     except (BundleError, sc.ContractError, ModelError, VerifierError, SleepError, PracticeError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
