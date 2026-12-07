@@ -31,6 +31,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,472 @@ _SCOPE_MAP = {
 }
 
 _TAILOR_PROVIDER_KEYS = ("claude", "codex", "gemini", "antigravity", "deepseek")
+
+ANTHROPIC_CONSOLE_KEYS_URL = "https://console.anthropic.com/settings/keys"
+LEELOO_PAIR_UI_PATH = "/v1/networks/ui"
+
+# Pure-Python ISO/IEC 18004 QR Code (Model 2, Byte mode, Versions 1..10, ECC L/M)
+# Tuple: (total_codewords, ec_cw_per_block, g1_blocks, g1_data_cw, g2_blocks, g2_data_cw)
+_QR_VERSION_SPECS: dict[tuple[int, str], tuple[int, int, int, int, int, int]] = {
+    (1, "L"): (26, 7, 1, 19, 0, 0),
+    (1, "M"): (26, 10, 1, 16, 0, 0),
+    (2, "L"): (44, 10, 1, 34, 0, 0),
+    (2, "M"): (44, 16, 1, 28, 0, 0),
+    (3, "L"): (70, 15, 1, 55, 0, 0),
+    (3, "M"): (70, 26, 1, 44, 0, 0),
+    (4, "L"): (100, 20, 1, 80, 0, 0),
+    (4, "M"): (100, 18, 2, 32, 0, 0),
+    (5, "L"): (134, 26, 1, 108, 0, 0),
+    (5, "M"): (134, 24, 2, 43, 0, 0),
+    (6, "L"): (172, 18, 2, 68, 0, 0),
+    (6, "M"): (172, 16, 4, 27, 0, 0),
+    (7, "L"): (196, 20, 2, 78, 0, 0),
+    (7, "M"): (196, 18, 4, 31, 0, 0),
+    (8, "L"): (242, 24, 2, 97, 0, 0),
+    (8, "M"): (242, 22, 2, 38, 2, 39),
+    (9, "L"): (292, 30, 2, 116, 0, 0),
+    (9, "M"): (292, 22, 3, 36, 2, 37),
+    (10, "L"): (346, 18, 2, 68, 2, 69),
+    (10, "M"): (346, 26, 4, 43, 1, 44),
+}
+
+_QR_ALIGNMENT_POSITIONS: dict[int, tuple[int, ...]] = {
+    1: (),
+    2: (6, 18),
+    3: (6, 22),
+    4: (6, 26),
+    5: (6, 30),
+    6: (6, 34),
+    7: (6, 22, 38),
+    8: (6, 24, 42),
+    9: (6, 26, 46),
+    10: (6, 28, 50),
+}
+
+_QR_ECC_FORMAT_BITS = {"L": 1, "M": 0}
+
+
+def _init_gf256() -> tuple[list[int], list[int]]:
+    exp_tbl = [0] * 512
+    log_tbl = [0] * 256
+    val = 1
+    for i in range(255):
+        exp_tbl[i] = val
+        log_tbl[val] = i
+        val <<= 1
+        if val & 0x100:
+            val ^= 0x11D
+    for i in range(255, 512):
+        exp_tbl[i] = exp_tbl[i - 255]
+    return exp_tbl, log_tbl
+
+
+_GF_EXP, _GF_LOG = _init_gf256()
+
+
+def _gf_mul(a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return 0
+    return _GF_EXP[_GF_LOG[a] + _GF_LOG[b]]
+
+
+def _rs_remainder(data: list[int], ec_len: int) -> list[int]:
+    gen = [1]
+    for i in range(ec_len):
+        root = _GF_EXP[i]
+        nxt = [0] * (len(gen) + 1)
+        for j, coef in enumerate(gen):
+            nxt[j] ^= coef
+            nxt[j + 1] ^= _gf_mul(coef, root)
+        gen = nxt
+
+    msg = list(data) + [0] * ec_len
+    for i in range(len(data)):
+        coef = msg[i]
+        if coef != 0:
+            for j in range(1, len(gen)):
+                msg[i + j] ^= _gf_mul(gen[j], coef)
+    return msg[len(data) :]
+
+
+def _qr_format_bits(ecc: str, mask_id: int) -> int:
+    data = (_QR_ECC_FORMAT_BITS[ecc] << 3) | mask_id
+    rem = data << 10
+    while rem.bit_length() >= 11:
+        rem ^= 0x537 << (rem.bit_length() - 11)
+    return ((data << 10) | rem) ^ 0x5412
+
+
+def _qr_version_bits(version: int) -> int:
+    rem = version << 12
+    while rem.bit_length() >= 13:
+        rem ^= 0x1F25 << (rem.bit_length() - 13)
+    return (version << 12) | rem
+
+
+def _qr_mask_bit(mask_id: int, r: int, c: int) -> bool:
+    if mask_id == 0:
+        return (r + c) % 2 == 0
+    if mask_id == 1:
+        return r % 2 == 0
+    if mask_id == 2:
+        return c % 3 == 0
+    if mask_id == 3:
+        return (r + c) % 3 == 0
+    if mask_id == 4:
+        return ((r // 2) + (c // 3)) % 2 == 0
+    if mask_id == 5:
+        return (r * c) % 2 + (r * c) % 3 == 0
+    if mask_id == 6:
+        return ((r * c) % 2 + (r * c) % 3) % 2 == 0
+    return ((r + c) % 2 + (r * c) % 3) % 2 == 0
+
+
+def _qr_penalty_score(mat: list[list[bool]]) -> int:
+    n = len(mat)
+    score = 0
+
+    # N1: 5+ consecutive same-color modules in rows and columns
+    for r in range(n):
+        run_len = 1
+        for c in range(1, n):
+            if mat[r][c] == mat[r][c - 1]:
+                run_len += 1
+            else:
+                if run_len >= 5:
+                    score += 3 + (run_len - 5)
+                run_len = 1
+        if run_len >= 5:
+            score += 3 + (run_len - 5)
+
+    for c in range(n):
+        run_len = 1
+        for r in range(1, n):
+            if mat[r][c] == mat[r - 1][c]:
+                run_len += 1
+            else:
+                if run_len >= 5:
+                    score += 3 + (run_len - 5)
+                run_len = 1
+        if run_len >= 5:
+            score += 3 + (run_len - 5)
+
+    # N2: 2x2 same-color blocks
+    for r in range(n - 1):
+        for c in range(n - 1):
+            v = mat[r][c]
+            if mat[r][c + 1] == v and mat[r + 1][c] == v and mat[r + 1][c + 1] == v:
+                score += 3
+
+    # N3: finder-like 1:1:3:1:1 patterns with 4-module light margin
+    pat_a = (True, False, True, True, True, False, True, False, False, False, False)
+    pat_b = (False, False, False, False, True, False, True, True, True, False, True)
+    for r in range(n):
+        row = mat[r]
+        for c in range(n - 10):
+            seg = tuple(row[c : c + 11])
+            if seg == pat_a or seg == pat_b:
+                score += 40
+    for c in range(n):
+        col = [mat[r][c] for r in range(n)]
+        for r in range(n - 10):
+            seg = tuple(col[r : r + 11])
+            if seg == pat_a or seg == pat_b:
+                score += 40
+
+    # N4: dark module balance relative to 50%
+    dark = sum(1 for r in range(n) for c in range(n) if mat[r][c])
+    percent = (dark * 100) / (n * n)
+    prev_step = int(abs(percent - 50.0) // 5.0)
+    score += prev_step * 10
+    return score
+
+
+def encode_qr_matrix(data: str | bytes, *, ecc: str = "M") -> list[list[bool]]:
+    """Encode ``data`` into a standard QR code boolean matrix (versions 1..10, byte mode).
+
+    Returns an ``N x N`` list of booleans where ``True`` is a dark module and
+    ``False`` is a light module. Pure-Python with zero external dependencies.
+    """
+    if ecc not in _QR_ECC_FORMAT_BITS:
+        raise ValueError(f"Unsupported QR ECC level {ecc!r}; expected 'L' or 'M'")
+    payload = data.encode("utf-8") if isinstance(data, str) else bytes(data)
+
+    # Select lowest version 1..10 at requested ECC (falling back from M to L if needed).
+    selected: tuple[int, str, tuple[int, int, int, int, int, int]] | None = None
+    ecc_candidates = (ecc, "L") if ecc == "M" else (ecc,)
+    for cand_ecc in ecc_candidates:
+        for version in range(1, 11):
+            spec = _QR_VERSION_SPECS[(version, cand_ecc)]
+            total_data_cw = spec[2] * spec[3] + spec[4] * spec[5]
+            count_bits = 8 if version <= 9 else 16
+            header_bits = 4 + count_bits
+            if header_bits + len(payload) * 8 <= total_data_cw * 8:
+                selected = (version, cand_ecc, spec)
+                break
+        if selected is not None:
+            break
+
+    if selected is None:
+        raise ValueError(
+            f"QR payload ({len(payload)} bytes) exceeds version 10 capacity (271 bytes)"
+        )
+
+    version, active_ecc, (total_cw, ec_cw, g1_blocks, g1_data_cw, g2_blocks, g2_data_cw) = selected
+    total_data_cw = g1_blocks * g1_data_cw + g2_blocks * g2_data_cw
+    count_bits = 8 if version <= 9 else 16
+
+    # Build byte-mode bit stream: mode=0100, length, data bytes, terminator, byte pad, 0xEC/0x11
+    bits: list[int] = [0, 1, 0, 0]
+    for shift in range(count_bits - 1, -1, -1):
+        bits.append((len(payload) >> shift) & 1)
+    for byte in payload:
+        for shift in range(7, -1, -1):
+            bits.append((byte >> shift) & 1)
+
+    max_data_bits = total_data_cw * 8
+    terminator_len = min(4, max_data_bits - len(bits))
+    bits.extend([0] * terminator_len)
+    while len(bits) % 8 != 0:
+        bits.append(0)
+
+    data_cw: list[int] = []
+    for i in range(0, len(bits), 8):
+        val = 0
+        for b in bits[i : i + 8]:
+            val = (val << 1) | b
+        data_cw.append(val)
+
+    pad_bytes = (0xEC, 0x11)
+    pad_idx = 0
+    while len(data_cw) < total_data_cw:
+        data_cw.append(pad_bytes[pad_idx % 2])
+        pad_idx += 1
+
+    # Split into RS blocks and compute EC codewords
+    data_blocks: list[list[int]] = []
+    ec_blocks: list[list[int]] = []
+    offset = 0
+    for _ in range(g1_blocks):
+        blk = data_cw[offset : offset + g1_data_cw]
+        offset += g1_data_cw
+        data_blocks.append(blk)
+        ec_blocks.append(_rs_remainder(blk, ec_cw))
+    for _ in range(g2_blocks):
+        blk = data_cw[offset : offset + g2_data_cw]
+        offset += g2_data_cw
+        data_blocks.append(blk)
+        ec_blocks.append(_rs_remainder(blk, ec_cw))
+
+    # Interleave data then EC codewords
+    final_cw: list[int] = []
+    max_data_len = max(len(b) for b in data_blocks)
+    for col_idx in range(max_data_len):
+        for blk in data_blocks:
+            if col_idx < len(blk):
+                final_cw.append(blk[col_idx])
+    for col_idx in range(ec_cw):
+        for blk in ec_blocks:
+            final_cw.append(blk[col_idx])
+
+    stream_bits: list[int] = []
+    for cw in final_cw:
+        for shift in range(7, -1, -1):
+            stream_bits.append((cw >> shift) & 1)
+
+    # Construct N x N matrix with function patterns
+    n = 17 + 4 * version
+    base = [[False] * n for _ in range(n)]
+    reserved = [[False] * n for _ in range(n)]
+
+    def place_finder(r0: int, c0: int) -> None:
+        for dr in range(-1, 8):
+            for dc in range(-1, 8):
+                rr, cc = r0 + dr, c0 + dc
+                if not (0 <= rr < n and 0 <= cc < n):
+                    continue
+                reserved[rr][cc] = True
+                if 0 <= dr <= 6 and 0 <= dc <= 6:
+                    is_dark = (
+                        dr in (0, 6)
+                        or dc in (0, 6)
+                        or (2 <= dr <= 4 and 2 <= dc <= 4)
+                    )
+                    base[rr][cc] = is_dark
+                else:
+                    base[rr][cc] = False
+
+    place_finder(0, 0)
+    place_finder(0, n - 7)
+    place_finder(n - 7, 0)
+
+    # Timing patterns
+    for i in range(8, n - 8):
+        dark = i % 2 == 0
+        base[6][i] = dark
+        reserved[6][i] = True
+        base[i][6] = dark
+        reserved[i][6] = True
+
+    # Dark module
+    base[4 * version + 9][8] = True
+    reserved[4 * version + 9][8] = True
+
+    # Reserve format info modules
+    for i in range(9):
+        reserved[8][i] = True
+        reserved[i][8] = True
+    for i in range(8):
+        reserved[8][n - 1 - i] = True
+        reserved[n - 1 - i][8] = True
+
+    # Alignment patterns
+    align_pos = _QR_ALIGNMENT_POSITIONS[version]
+    for r in align_pos:
+        for c in align_pos:
+            if (r < 9 and c < 9) or (r < 9 and c > n - 10) or (r > n - 10 and c < 9):
+                continue
+            for dr in range(-2, 3):
+                for dc in range(-2, 3):
+                    reserved[r + dr][c + dc] = True
+                    base[r + dr][c + dc] = max(abs(dr), abs(dc)) != 1
+
+    # Version info for versions >= 7
+    if version >= 7:
+        vbits = _qr_version_bits(version)
+        for i in range(18):
+            bit = bool((vbits >> i) & 1)
+            r_bl, c_bl = n - 11 + (i % 3), i // 3
+            r_tr, c_tr = i // 3, n - 11 + (i % 3)
+            base[r_bl][c_bl] = bit
+            reserved[r_bl][c_bl] = True
+            base[r_tr][c_tr] = bit
+            reserved[r_tr][c_tr] = True
+
+    # Place data + EC bits in zig-zag order
+    bit_idx = 0
+    col = n - 1
+    going_up = True
+    while col > 0:
+        if col == 6:
+            col -= 1
+        rows = range(n - 1, -1, -1) if going_up else range(n)
+        for row in rows:
+            for dc in (0, 1):
+                c = col - dc
+                if not reserved[row][c]:
+                    if bit_idx < len(stream_bits):
+                        base[row][c] = bool(stream_bits[bit_idx])
+                        bit_idx += 1
+                    else:
+                        base[row][c] = False
+        going_up = not going_up
+        col -= 2
+
+    # Evaluate all 8 masks and choose lowest penalty
+    best_mat: list[list[bool]] | None = None
+    best_score = 1 << 60
+    for mask_id in range(8):
+        cand = [row[:] for row in base]
+        for r in range(n):
+            for c in range(n):
+                if not reserved[r][c] and _qr_mask_bit(mask_id, r, c):
+                    cand[r][c] = not cand[r][c]
+
+        fmt = _qr_format_bits(active_ecc, mask_id)
+        for i in range(6):
+            bit = bool((fmt >> (14 - i)) & 1)
+            cand[8][i] = bit
+            cand[n - 1 - i][8] = bit
+        cand[8][7] = bool((fmt >> 8) & 1)
+        cand[n - 7][8] = bool((fmt >> 8) & 1)
+        cand[8][8] = bool((fmt >> 7) & 1)
+        cand[8][n - 8] = bool((fmt >> 7) & 1)
+        cand[7][8] = bool((fmt >> 6) & 1)
+        cand[8][n - 7] = bool((fmt >> 6) & 1)
+        for i in range(6):
+            bit = bool((fmt >> (5 - i)) & 1)
+            cand[5 - i][8] = bit
+            cand[8][n - 6 + i] = bit
+
+        score = _qr_penalty_score(cand)
+        if score < best_score:
+            best_score = score
+            best_mat = cand
+
+    assert best_mat is not None
+    return best_mat
+
+
+def render_qr_terminal(
+    url: str,
+    *,
+    ecc: str = "M",
+    quiet_zone: int = 4,
+    invert: bool = False,
+) -> str:
+    """Render ``url`` as a scannable Unicode half-block QR code for terminal display.
+
+    Uses ``▀``, ``▄``, ``█``, and `` `` to pack two module rows per terminal line.
+    By default (``invert=False``), light modules render as ``█`` and dark modules as
+    `` `` so dark-mode terminals display a crisp black-on-white QR code framed by a
+    bright quiet zone. Set ``invert=True`` for light-background terminals.
+    """
+    if quiet_zone < 0:
+        raise ValueError("quiet_zone must be non-negative")
+    matrix = encode_qr_matrix(url, ecc=ecc)
+    n = len(matrix)
+    padded_width = n + 2 * quiet_zone
+
+    padded: list[list[bool]] = []
+    for _ in range(quiet_zone):
+        padded.append([False] * padded_width)
+    for row in matrix:
+        padded.append([False] * quiet_zone + row + [False] * quiet_zone)
+    for _ in range(quiet_zone):
+        padded.append([False] * padded_width)
+
+    lines: list[str] = []
+    for r in range(0, len(padded), 2):
+        top_row = padded[r]
+        bot_row = padded[r + 1] if r + 1 < len(padded) else [False] * padded_width
+        chars: list[str] = []
+        for c in range(padded_width):
+            top_on = top_row[c] if invert else not top_row[c]
+            bot_on = bot_row[c] if invert else not bot_row[c]
+            if top_on and bot_on:
+                chars.append("█")
+            elif top_on and not bot_on:
+                chars.append("▀")
+            elif not top_on and bot_on:
+                chars.append("▄")
+            else:
+                chars.append(" ")
+        lines.append("".join(chars))
+    return "\n".join(lines)
+
+
+def open_browser_url(url: str, *, enabled: bool = True) -> bool:
+    """Best-effort browser launch via ``webbrowser.open``; never crashes on headless hosts."""
+    if not enabled or not url:
+        return False
+    try:
+        return bool(webbrowser.open(url))
+    except Exception:
+        return False
+
+
+def resolve_verification_url(server: str, pair_resp: dict[str, Any]) -> str | None:
+    """Extract or construct the Leeloo Multipass pairing approval URL."""
+    for key in ("verificationUrl", "approveUrl", "verification_url", "approve_url"):
+        val = pair_resp.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    code = pair_resp.get("userCode") or pair_resp.get("pair_code")
+    if isinstance(code, str) and code.strip():
+        base = server.strip().rstrip("/")
+        return f"{base}{LEELOO_PAIR_UI_PATH}?pair={urllib.parse.quote(code.strip())}"
+    return None
 
 
 class MultipassSyncError(RuntimeError):
@@ -362,6 +829,7 @@ class MultipassVaultClient:
         self.base_url = cleaned
         self.device_token = device_token
         self.timeout = float(timeout)
+        self._pending_pairings: dict[str, dict[str, Any]] = {}
 
     def _request_json(
         self,
@@ -432,6 +900,18 @@ class MultipassVaultClient:
 
         if "poll_token" not in out and out.get("pairingId") and out.get("pollSecret"):
             out["poll_token"] = f"{out['pairingId']}:{out['pollSecret']}"
+
+        verification_url = resolve_verification_url(self.base_url, out)
+        if verification_url:
+            out.setdefault("verificationUrl", verification_url)
+
+        poll_token = out.get("poll_token")
+        if isinstance(poll_token, str) and poll_token:
+            self._pending_pairings[poll_token] = {
+                "pair_code": pair_code,
+                "verificationUrl": verification_url,
+                "intervalSeconds": out.get("intervalSeconds"),
+            }
         return out
 
     def pair_poll(self, poll_token: str, *, poll_secret: str | None = None) -> dict:
@@ -466,9 +946,35 @@ class MultipassVaultClient:
         poll_token: str,
         *,
         timeout_seconds: float = 300.0,
-        poll_interval: float = 3.0,
+        poll_interval: float | None = None,
+        show_qr: bool = True,
+        open_browser: bool = True,
+        verification_url: str | None = None,
+        pair_code: str | None = None,
     ) -> dict:
-        """Poll ``pair_poll`` until approved or ``timeout_seconds`` elapses."""
+        """Display QR/URL, open browser if enabled, and poll until approved or timed out."""
+        pending_meta = self._pending_pairings.pop(poll_token, {})
+        resolved_code = pair_code or pending_meta.get("pair_code")
+        resolved_url = verification_url or pending_meta.get("verificationUrl")
+        if not resolved_url and resolved_code:
+            resolved_url = resolve_verification_url(
+                self.base_url, {"pair_code": resolved_code}
+            )
+
+        if resolved_code:
+            print(f"Pair code: {resolved_code}")
+        if resolved_url:
+            print(f"Approve at: {resolved_url}")
+            if show_qr:
+                print(render_qr_terminal(resolved_url))
+            if open_browser:
+                open_browser_url(resolved_url, enabled=True)
+
+        interval = (
+            float(poll_interval)
+            if poll_interval is not None
+            else float(pending_meta.get("intervalSeconds") or 3.0)
+        )
         deadline = time.monotonic() + timeout_seconds
         while True:
             res = self.pair_poll(poll_token)
@@ -476,7 +982,7 @@ class MultipassVaultClient:
                 return res
             if time.monotonic() >= deadline:
                 raise MultipassSyncError("Timed out waiting for pairing code approval")
-            time.sleep(max(0.25, poll_interval))
+            time.sleep(max(0.01, interval))
 
     def _require_device_token(self) -> str:
         if not self.device_token or not self.device_token.startswith("mpd_"):
@@ -700,6 +1206,140 @@ def bootstrap_machine_from_vault(
     }
 
 
+def _read_json_dict(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def _find_existing_anthropic_key(tailor_creds_path: Path) -> str | None:
+    env_key = _clean_secret_str(os.environ.get("ANTHROPIC_API_KEY"))
+    if env_key:
+        return env_key
+    creds = _read_json_dict(tailor_creds_path)
+    return _extract_nested_str(
+        creds,
+        ("claude", "api_key"),
+        ("anthropic", "api_key"),
+    )
+
+
+def _merge_vault_payloads(existing: dict[str, Any], updates: dict[str, Any]) -> dict[str, Any]:
+    merged: dict[str, Any] = dict(existing)
+    for key, val in updates.items():
+        if isinstance(val, dict) and isinstance(merged.get(key), dict):
+            merged[key] = _merge_vault_payloads(merged[key], val)
+        else:
+            merged[key] = val
+    return merged
+
+
+def _build_setup_bundle(anthropic_key: str, tailor_creds_path: Path) -> dict[str, Any]:
+    bundle: dict[str, Any] = {
+        "anthropic": {"api_key": anthropic_key},
+    }
+    existing_tailor = _read_json_dict(tailor_creds_path)
+    if existing_tailor:
+        claude_block = (
+            dict(existing_tailor.get("claude"))
+            if isinstance(existing_tailor.get("claude"), dict)
+            else {}
+        )
+        claude_block["api_key"] = anthropic_key
+        existing_tailor["claude"] = claude_block
+        bundle["tailor"] = existing_tailor
+
+    vegavis_key = _clean_secret_str(os.environ.get("VEGAVIS_API_KEY"))
+    if vegavis_key:
+        bundle["vegavis"] = {"api_key": vegavis_key}
+
+    soma_cfg: dict[str, Any] = {}
+    soma_hub_url = _clean_secret_str(os.environ.get("SOMA_HUB_URL"))
+    if soma_hub_url:
+        soma_cfg["hub_url"] = soma_hub_url
+    raw_cap = _clean_secret_str(os.environ.get("SOMA_MONTHLY_CAP_USD"))
+    if raw_cap is not None:
+        try:
+            cap_val = float(raw_cap)
+        except ValueError:
+            cap_val = -1.0
+        if cap_val >= 0:
+            soma_cfg["monthly_cap_usd"] = cap_val
+    if soma_cfg:
+        bundle["soma"] = soma_cfg
+    return bundle
+
+
+def _add_common_pairing_args(subparser: argparse.ArgumentParser) -> None:
+    subparser.add_argument("--server", required=True, help="Leeloo Multipass base URL")
+    subparser.add_argument(
+        "--device-name",
+        default=socket.gethostname(),
+        help="Human-readable name for this Mac (default: hostname)",
+    )
+    subparser.add_argument(
+        "--device-token",
+        default=os.environ.get("MULTIPASS_DEVICE_TOKEN"),
+        help="Existing mpd_... token (skips interactive pairing if provided)",
+    )
+    subparser.add_argument(
+        "--token-out",
+        type=Path,
+        default=None,
+        help="Optional path to persist the mpd_... device token (mode 0600)",
+    )
+    subparser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Do not automatically open verification/console URLs in the browser",
+    )
+    subparser.add_argument(
+        "--no-qr",
+        action="store_true",
+        help="Do not print the pairing QR code in the terminal",
+    )
+    subparser.add_argument(
+        "--poll-interval",
+        type=float,
+        default=None,
+        help="Optional pairing poll interval in seconds",
+    )
+
+
+def _pair_client_if_needed(
+    client: MultipassVaultClient,
+    *,
+    device_name: str,
+    scope: str,
+    show_qr: bool,
+    open_browser: bool,
+    token_out: Path | None,
+    poll_interval: float | None = None,
+) -> None:
+    if client.device_token:
+        return
+    started = client.pair_start(device_name, scope=scope)
+    client.pair_wait(
+        started["poll_token"],
+        poll_interval=poll_interval,
+        show_qr=show_qr,
+        open_browser=open_browser,
+    )
+    print("Device paired successfully.")
+    if token_out and client.device_token:
+        _write_private_file(token_out, client.device_token + "\n")
+
+
+def _read_passphrase() -> str:
+    return os.environ.get("MULTIPASS_VAULT_PASSPHRASE") or getpass.getpass(
+        "Multipass E2EE vault passphrase: "
+    )
+
+
 def _build_cli_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m soma.multipass_sync",
@@ -707,21 +1347,29 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_setup = sub.add_parser(
+        "setup",
+        help="One-step onboarding: obtain Anthropic key if needed, pair via QR/browser, seed E2EE vault, and materialize local config.",
+    )
+    _add_common_pairing_args(p_setup)
+    p_setup.add_argument(
+        "--tailor-creds",
+        type=Path,
+        default=Path.home() / ".config" / "tailor" / "credentials.json",
+        help="Destination Tailor credentials.json path",
+    )
+    p_setup.add_argument(
+        "--env-out",
+        type=Path,
+        default=Path.home() / ".soma" / "multipass.env",
+        help="Destination shell env file (mode 0600)",
+    )
+
     p_boot = sub.add_parser(
         "bootstrap",
-        help="Pair a new Mac via short code, pull E2EE vault, and materialize credentials.",
+        help="Pair a new Mac via QR/browser/short code, pull E2EE vault, and materialize credentials.",
     )
-    p_boot.add_argument("--server", required=True, help="Leeloo Multipass base URL")
-    p_boot.add_argument(
-        "--device-name",
-        default=socket.gethostname(),
-        help="Human-readable name for this Mac (default: hostname)",
-    )
-    p_boot.add_argument(
-        "--device-token",
-        default=os.environ.get("MULTIPASS_DEVICE_TOKEN"),
-        help="Existing mpd_... token (skips interactive pairing if provided)",
-    )
+    _add_common_pairing_args(p_boot)
     p_boot.add_argument(
         "--tailor-creds",
         type=Path,
@@ -734,23 +1382,12 @@ def _build_cli_parser() -> argparse.ArgumentParser:
         default=Path.home() / ".soma" / "multipass.env",
         help="Destination shell env file (mode 0600)",
     )
-    p_boot.add_argument(
-        "--token-out",
-        type=Path,
-        default=None,
-        help="Optional path to persist the mpd_... device token (mode 0600)",
-    )
 
     p_push = sub.add_parser(
         "push",
         help="Encrypt a local JSON bundle client-side and upload to /v1/media-sync.",
     )
-    p_push.add_argument("--server", required=True, help="Leeloo Multipass base URL")
-    p_push.add_argument(
-        "--device-token",
-        default=os.environ.get("MULTIPASS_DEVICE_TOKEN"),
-        help="Paired mpd_... device token (or MULTIPASS_DEVICE_TOKEN env var)",
-    )
+    _add_common_pairing_args(p_push)
     p_push.add_argument(
         "--bundle",
         type=Path,
@@ -770,21 +1407,67 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_cli_parser()
     args = parser.parse_args(argv)
     client = MultipassVaultClient(args.server, device_token=args.device_token)
+    show_qr = not getattr(args, "no_qr", False)
+    open_browser = not getattr(args, "no_browser", False)
+    poll_interval = getattr(args, "poll_interval", None)
+
+    if args.command == "setup":
+        anthropic_key = _find_existing_anthropic_key(args.tailor_creds)
+        if not anthropic_key:
+            open_browser_url(ANTHROPIC_CONSOLE_KEYS_URL, enabled=open_browser)
+            print(
+                f"Paste your Anthropic API key from {ANTHROPIC_CONSOLE_KEYS_URL}:"
+            )
+            anthropic_key = _clean_secret_str(getpass.getpass("ANTHROPIC_API_KEY: "))
+            if not anthropic_key:
+                raise MultipassSyncError(
+                    "A non-empty Anthropic API key is required for setup"
+                )
+
+        bundle = _build_setup_bundle(anthropic_key, args.tailor_creds)
+        _pair_client_if_needed(
+            client,
+            device_name=args.device_name,
+            scope="read_write",
+            show_qr=show_qr,
+            open_browser=open_browser,
+            token_out=args.token_out,
+            poll_interval=poll_interval,
+        )
+        passphrase = _read_passphrase()
+        existing_payload, current_rev = client.pull_vault(passphrase)
+        merged_bundle = (
+            _merge_vault_payloads(existing_payload, bundle)
+            if existing_payload
+            else bundle
+        )
+        push_res = client.push_vault(
+            merged_bundle, passphrase, expected_revision=current_rev
+        )
+        summary = bootstrap_machine_from_vault(
+            merged_bundle,
+            tailor_creds_path=args.tailor_creds,
+            env_out_path=args.env_out,
+        )
+        print(
+            json.dumps(
+                {"revision": push_res.get("revision", current_rev + 1), **summary},
+                indent=2,
+            )
+        )
+        return 0
 
     if args.command == "bootstrap":
-        if not client.device_token:
-            started = client.pair_start(args.device_name, scope="read")
-            print(f"Pair code: {started.get('pair_code')}")
-            if started.get("verificationUrl"):
-                print(f"Approve at: {started['verificationUrl']}")
-            client.pair_wait(started["poll_token"])
-            print("Device paired successfully.")
-            if args.token_out and client.device_token:
-                _write_private_file(args.token_out, client.device_token + "\n")
-
-        passphrase = os.environ.get("MULTIPASS_VAULT_PASSPHRASE") or getpass.getpass(
-            "Multipass E2EE vault passphrase: "
+        _pair_client_if_needed(
+            client,
+            device_name=args.device_name,
+            scope="read",
+            show_qr=show_qr,
+            open_browser=open_browser,
+            token_out=args.token_out,
+            poll_interval=poll_interval,
         )
+        passphrase = _read_passphrase()
         payload, revision = client.pull_vault(passphrase)
         summary = bootstrap_machine_from_vault(
             payload,
@@ -800,10 +1483,17 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "push":
-        payload = json.loads(args.bundle.read_text(encoding="utf-8"))
-        passphrase = os.environ.get("MULTIPASS_VAULT_PASSPHRASE") or getpass.getpass(
-            "Multipass E2EE vault passphrase: "
+        _pair_client_if_needed(
+            client,
+            device_name=args.device_name,
+            scope="read_write",
+            show_qr=show_qr,
+            open_browser=open_browser,
+            token_out=args.token_out,
+            poll_interval=poll_interval,
         )
+        payload = json.loads(args.bundle.read_text(encoding="utf-8"))
+        passphrase = _read_passphrase()
         res = client.push_vault(
             payload, passphrase, expected_revision=args.expected_revision
         )

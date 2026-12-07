@@ -2,13 +2,57 @@
 
 Sync your **Anthropic**, **Tailor**, **Vegavis**, and **Soma** credentials across Macs (for example, from your primary workstation to a brand-new M5 Ultra or laptop) with **zero plaintext secrets on the server**.
 
-All encryption happens locally using Leeloo Multipass's `/v1/media-sync` wire format (`e2ee-aes-256-gcm` with `PBKDF2-SHA256`, `210,000` iterations, 12-byte random IV, and `leeloo-multipass:media-sync:v1` AAD). The server only sees opaque ciphertext and issues scoped `mpd_...` device tokens via short-code pairing.
+All encryption happens locally using Leeloo Multipass's `/v1/media-sync` wire format (`e2ee-aes-256-gcm` with `PBKDF2-SHA256`, `210,000` iterations, 12-byte random IV, and `leeloo-multipass:media-sync:v1` AAD). The server only sees opaque ciphertext and issues scoped `mpd_...` device tokens via short-code device pairing (`/v1/networks/ui?pair=...`).
 
 ---
 
-## 1. Store Your Credentials Once (Primary Mac)
+## 1. Zero-Friction One-Command Setup (Primary Mac)
 
-Create a temporary local bundle file (never commit it, and delete it after pushing):
+Run `soma.multipass_sync setup` on your primary Mac — no manual JSON editing or URL hunting required:
+
+```zsh
+PYTHONPATH=/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-contract:/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-harness \
+  /Users/xmacbookm5/Projects/soma/soma-sleep/.venv-sleep/bin/python -m soma.multipass_sync setup \
+  --server https://passport.example \
+  --token-out ~/.soma/multipass_device_token
+```
+
+What `setup` does automatically:
+1. Checks `ANTHROPIC_API_KEY` and `~/.config/tailor/credentials.json`. If missing, pops open `https://console.anthropic.com/settings/keys` in your browser and reads your key silently via `getpass` (never echoed or logged).
+2. Starts Leeloo Multipass pairing, prints a crisp **Unicode terminal QR code** (scan with your phone) alongside the short code and clickable approval URL, and automatically pops open the approval page in your default browser.
+3. Encrypts your local Anthropic/Tailor/Vegavis/Soma bundle client-side and pushes it to the E2EE vault (`/v1/media-sync`).
+4. Materializes `~/.config/tailor/credentials.json` (`0600`) and `~/.soma/multipass.env` (`0600`).
+
+> Use `--no-browser` and/or `--no-qr` on headless or SSH sessions to disable browser pop-ups or terminal QR output.
+
+---
+
+## 2. Bootstrap a New Mac (e.g., M5 Ultra) in One Command
+
+Run `soma.multipass_sync bootstrap` on the new Mac. It renders the **terminal QR code** (scan from your phone) and pops open the Passport approval URL in your browser (unless `--no-browser` / `--no-qr` is passed), waits for approval, pulls and decrypts the E2EE vault locally, and writes:
+
+- `~/.config/tailor/credentials.json` (`0600`) for Tailor (`claude.api_key`, `codex`, `proxy`, etc.)
+- `~/.soma/multipass.env` (`0600`) exporting `ANTHROPIC_API_KEY`, `VEGAVIS_API_KEY`, `SOMA_HUB_URL`, and `SOMA_MONTHLY_CAP_USD`
+
+```zsh
+PYTHONPATH=/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-contract:/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-harness \
+  /Users/xmacbookm5/Projects/soma/soma-sleep/.venv-sleep/bin/python -m soma.multipass_sync bootstrap \
+  --server https://passport.example \
+  --device-name "Mac-M5-Ultra" \
+  --token-out ~/.soma/multipass_device_token
+```
+
+Load the environment into your shell (or source `~/.soma/multipass.env` from `~/.zshrc`):
+
+```zsh
+source ~/.soma/multipass.env
+```
+
+---
+
+## 3. Manual Bundle Push (Optional)
+
+If you prefer pushing a custom JSON bundle (never commit it, and delete it after pushing):
 
 ```json
 {
@@ -33,23 +77,7 @@ Create a temporary local bundle file (never commit it, and delete it after pushi
 }
 ```
 
-Pair your primary Mac (with `read_write` scope) and encrypt/upload the bundle client-side:
-
-```python
-from pathlib import Path
-import json
-from soma.multipass_sync import MultipassVaultClient
-
-client = MultipassVaultClient("https://passport.example")
-pair = client.pair_start("Mac-Studio-Primary", scope="read_write")
-print("Approve code in Passport UI:", pair["pair_code"])
-client.pair_wait(pair["poll_token"])  # stores mpd_... on client
-
-bundle = json.loads(Path("bundle.json").read_text(encoding="utf-8"))
-client.push_vault(bundle, passphrase="YOUR-STRONG-E2EE-PASSPHRASE", expected_revision=0)
-```
-
-Or via CLI once you have an `mpd_...` token:
+Push via CLI (pairs interactively via QR + browser pop-up if `--device-token` / `MULTIPASS_DEVICE_TOKEN` is omitted; supports `--no-browser` and `--no-qr`):
 
 ```zsh
 PYTHONPATH=/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-contract:/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-harness \
@@ -63,30 +91,7 @@ Delete `./bundle.json` once uploaded.
 
 ---
 
-## 2. Bootstrap a New Mac (e.g., M5 Ultra) in One Command
-
-Run `soma.multipass_sync bootstrap` on the new Mac. It requests a short 8-character pairing code (`POST /v1/media-sync/pair/start`), waits for you to approve it in your Passport browser session, pulls the encrypted vault (`GET /v1/media-sync`), decrypts it locally with your E2EE passphrase, and writes:
-
-- `~/.config/tailor/credentials.json` (`0600`) for Tailor (`claude.api_key`, `codex`, `proxy`, etc.)
-- `~/.soma/multipass.env` (`0600`) exporting `ANTHROPIC_API_KEY`, `VEGAVIS_API_KEY`, `SOMA_HUB_URL`, and `SOMA_MONTHLY_CAP_USD`
-
-```zsh
-PYTHONPATH=/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-contract:/Users/xmacbookm5/Projects/soma/macq-src/packages/soma-harness \
-  /Users/xmacbookm5/Projects/soma/soma-sleep/.venv-sleep/bin/python -m soma.multipass_sync bootstrap \
-  --server https://passport.example \
-  --device-name "Mac-M5-Ultra" \
-  --token-out ~/.soma/multipass_device_token
-```
-
-Load the environment into your shell (or source `~/.soma/multipass.env` from `~/.zshrc`):
-
-```zsh
-source ~/.soma/multipass.env
-```
-
----
-
-## 3. Programmatic Bootstrap & Rotation
+## 4. Programmatic Bootstrap & Rotation
 
 ```python
 from pathlib import Path

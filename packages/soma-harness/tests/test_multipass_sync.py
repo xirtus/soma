@@ -9,9 +9,11 @@ import re
 import secrets
 import stat
 import threading
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from cryptography.hazmat.primitives import hashes
@@ -19,6 +21,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from soma.multipass_sync import (
+    ANTHROPIC_CONSOLE_KEYS_URL,
     MEDIA_SYNC_E2EE_AAD,
     MEDIA_SYNC_V2_E2EE_AAD,
     MEDIA_SYNC_V2_KEYSLOT_AAD,
@@ -28,7 +31,12 @@ from soma.multipass_sync import (
     MultipassVaultClient,
     bootstrap_machine_from_vault,
     decrypt_e2ee_envelope,
+    encode_qr_matrix,
     encrypt_e2ee_envelope,
+    main as multipass_main,
+    open_browser_url,
+    render_qr_terminal,
+    resolve_verification_url,
 )
 
 _B64URL_UNPADDED_RE = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -502,6 +510,323 @@ def test_full_pair_push_pull_and_bootstrap_machine(tmp_path: Path) -> None:
         assert "export VEGAVIS_API_KEY=vgv-supersecret-vegavis-key" in env_text
         assert "export SOMA_HUB_URL=https://soma-hub.lan:9443" in env_text
         assert "export SOMA_MONTHLY_CAP_USD=175.00" in env_text
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def _decode_terminal_qr_to_dark_grid(rendered: str) -> list[list[bool]]:
+    """Decode default (invert=False) half-block QR output into a boolean dark-module grid."""
+    lines = rendered.splitlines()
+    grid: list[list[bool]] = []
+    for line in lines:
+        top_row: list[bool] = []
+        bot_row: list[bool] = []
+        for ch in line:
+            if ch == "█":
+                top_row.append(False)
+                bot_row.append(False)
+            elif ch == "▀":
+                top_row.append(False)
+                bot_row.append(True)
+            elif ch == "▄":
+                top_row.append(True)
+                bot_row.append(False)
+            elif ch == " ":
+                top_row.append(True)
+                bot_row.append(True)
+            else:
+                raise AssertionError(f"Unexpected character in QR output: {ch!r}")
+        grid.append(top_row)
+        grid.append(bot_row)
+    return grid
+
+
+def _assert_finder_at(grid: list[list[bool]], r0: int, c0: int) -> None:
+    for dr in range(7):
+        for dc in range(7):
+            expected_dark = (
+                dr in (0, 6)
+                or dc in (0, 6)
+                or (2 <= dr <= 4 and 2 <= dc <= 4)
+            )
+            assert grid[r0 + dr][c0 + dc] is expected_dark, f"Finder mismatch at ({r0+dr},{c0+dc})"
+
+
+def test_render_qr_terminal_deterministic_and_valid_finder_dimensions() -> None:
+    url = "https://multipass.example/pair?code=ABCD-1234"
+    out1 = render_qr_terminal(url)
+    out2 = render_qr_terminal(url)
+
+    assert out1
+    assert out1 == out2
+    assert set(out1) <= {"▀", "▄", "█", " ", "\n"}
+
+    lines = out1.splitlines()
+    widths = {len(line) for line in lines}
+    assert len(widths) == 1
+    width = next(iter(widths))
+
+    matrix = encode_qr_matrix(url)
+    n = len(matrix)
+    # Version 4 (43-byte URL at ECC M) => 33x33 modules; with quiet_zone=4 => 41x41 => 21 lines.
+    assert n == 33
+    assert width == n + 8 == 41
+    assert len(lines) == (n + 8 + 1) // 2 == 21
+
+    grid = _decode_terminal_qr_to_dark_grid(out1)
+    # 4-module quiet zone around all sides; 7x7 finder patterns at TL, TR, BL.
+    _assert_finder_at(grid, 4, 4)
+    _assert_finder_at(grid, 4, 4 + n - 7)
+    _assert_finder_at(grid, 4 + n - 7, 4)
+    # Top quiet zone must be all light modules.
+    for r in range(4):
+        assert all(not cell for cell in grid[r])
+
+    # Version 1..10 scaling check (up to 271 bytes with ECC M->L fallback).
+    long_url = "https://multipass.example/v1/networks/ui?pair=ABCD-1234&pad=" + ("x" * 180)
+    long_mat = encode_qr_matrix(long_url)
+    assert 21 <= len(long_mat) <= 57
+    assert len(long_mat) == len(long_mat[0])
+
+
+def test_browser_popup_helper_and_no_browser_flag(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    mock_open = MagicMock(return_value=True)
+    monkeypatch.setattr("soma.multipass_sync.webbrowser.open", mock_open)
+
+    approval_url = "https://multipass.example/v1/networks/ui?pair=ABCD-1234"
+    assert open_browser_url(approval_url, enabled=True) is True
+    assert open_browser_url(ANTHROPIC_CONSOLE_KEYS_URL, enabled=True) is True
+    assert mock_open.call_count == 2
+    mock_open.assert_any_call(approval_url)
+    mock_open.assert_any_call(ANTHROPIC_CONSOLE_KEYS_URL)
+
+    # Disabled (--no-browser) never calls webbrowser.open.
+    mock_open.reset_mock()
+    assert open_browser_url(approval_url, enabled=False) is False
+    mock_open.assert_not_called()
+
+    # Headless/SSH errors from webbrowser.open are swallowed cleanly.
+    def _boom(_url: str) -> bool:
+        raise RuntimeError("No DISPLAY available")
+
+    monkeypatch.setattr("soma.multipass_sync.webbrowser.open", _boom)
+    assert open_browser_url(approval_url, enabled=True) is False
+
+    # resolve_verification_url handles explicit field and fallback construction.
+    assert (
+        resolve_verification_url(
+            "https://multipass.example",
+            {"verificationUrl": "https://multipass.example/v1/networks/ui?pair=WXYZ-9999"},
+        )
+        == "https://multipass.example/v1/networks/ui?pair=WXYZ-9999"
+    )
+    assert (
+        resolve_verification_url(
+            "https://multipass.example/",
+            {"pair_code": "WXYZ-9999"},
+        )
+        == "https://multipass.example/v1/networks/ui?pair=WXYZ-9999"
+    )
+
+    # pair_wait respects show_qr / open_browser and --no-browser / --no-qr via CLI bootstrap.
+    server, state, base_url = _start_mock_multipass_server()
+    try:
+        # Seed vault first.
+        writer = MultipassVaultClient(base_url)
+        s0 = writer.pair_start("Seeder", scope="read_write")
+        state.approve_code(s0["pair_code"])
+        writer.pair_poll(s0["poll_token"])
+        writer.push_vault(
+            {"anthropic": {"api_key": "sk-ant-seeded-secret"}},
+            "vault-pass-123",
+            expected_revision=0,
+        )
+
+        # CLI bootstrap with --no-browser --no-qr must not call webbrowser.open or emit QR blocks.
+        monkeypatch.setattr("soma.multipass_sync.webbrowser.open", mock_open)
+        mock_open.reset_mock()
+
+        def _delayed_approve() -> None:
+            import time
+
+            time.sleep(0.05)
+            with state.lock:
+                codes = list(state.codes.keys())
+            for c in codes:
+                state.approve_code(c)
+
+        t = threading.Thread(target=_delayed_approve, daemon=True)
+        t.start()
+        monkeypatch.setenv("MULTIPASS_VAULT_PASSPHRASE", "vault-pass-123")
+        rc = multipass_main(
+            [
+                "bootstrap",
+                "--server",
+                base_url,
+                "--device-name",
+                "Headless-Mac",
+                "--tailor-creds",
+                str(Path("/tmp") / f"tailor-nobrowser-{os.getpid()}.json"),
+                "--env-out",
+                str(Path("/tmp") / f"multipass-nobrowser-{os.getpid()}.env"),
+                "--no-browser",
+                "--no-qr",
+                "--poll-interval",
+                "0.05",
+            ]
+        )
+        t.join(timeout=2.0)
+        assert rc == 0
+        mock_open.assert_not_called()
+        out = capsys.readouterr().out
+        assert "Approve at:" in out
+        assert "█" not in out
+        assert "sk-ant-seeded-secret" not in out
+    finally:
+        for p in (
+            Path("/tmp") / f"tailor-nobrowser-{os.getpid()}.json",
+            Path("/tmp") / f"multipass-nobrowser-{os.getpid()}.env",
+        ):
+            if p.exists():
+                p.unlink()
+        server.shutdown()
+        server.server_close()
+
+
+def test_setup_wizard_e2e_seeds_vault_and_materializes_credentials(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    server, state, base_url = _start_mock_multipass_server()
+    try:
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.delenv("MULTIPASS_VAULT_PASSPHRASE", raising=False)
+        monkeypatch.delenv("MULTIPASS_DEVICE_TOKEN", raising=False)
+
+        secret_api_key = "sk-ant-api03-setup-wizard-secret-xyz"
+        secret_passphrase = "correct-horse-setup-passphrase"
+        opened_urls: list[str] = []
+
+        def _fake_browser_open(url: str) -> bool:
+            opened_urls.append(url)
+            parsed = urllib.parse.urlparse(url)
+            pair_vals = urllib.parse.parse_qs(parsed.query).get("pair")
+            if pair_vals:
+                state.approve_code(pair_vals[0])
+            return True
+
+        prompts = iter([secret_api_key, secret_passphrase])
+        monkeypatch.setattr("soma.multipass_sync.webbrowser.open", _fake_browser_open)
+        monkeypatch.setattr("soma.multipass_sync.getpass.getpass", lambda _p="": next(prompts))
+
+        tailor_creds = tmp_path / ".config" / "tailor" / "credentials.json"
+        env_out = tmp_path / ".soma" / "multipass.env"
+        token_out = tmp_path / ".soma" / "multipass_device_token"
+
+        rc = multipass_main(
+            [
+                "setup",
+                "--server",
+                base_url,
+                "--device-name",
+                "Brand-New-M5",
+                "--tailor-creds",
+                str(tailor_creds),
+                "--env-out",
+                str(env_out),
+                "--token-out",
+                str(token_out),
+                "--poll-interval",
+                "0.02",
+            ]
+        )
+        assert rc == 0
+
+        # Opened Anthropic Console keys page first, then Leeloo Multipass approval URL.
+        assert len(opened_urls) == 2
+        assert opened_urls[0] == ANTHROPIC_CONSOLE_KEYS_URL
+        assert "/v1/networks/ui?pair=" in opened_urls[1]
+
+        # Output includes QR code, short code, and approval URL, but NEVER any secret.
+        stdout = capsys.readouterr().out
+        assert "Pair code:" in stdout
+        assert "Approve at:" in stdout
+        assert "█" in stdout
+        assert secret_api_key not in stdout
+        assert secret_passphrase not in stdout
+        assert "mpd_" not in stdout
+
+        # Vault on server was seeded as E2EE ciphertext with no plaintext secret.
+        assert state.revision == 1
+        assert state.vault is not None
+        assert secret_api_key not in state.raw_put_bodies[-1]
+        decrypted = decrypt_e2ee_envelope(state.vault, secret_passphrase)
+        assert decrypted["anthropic"]["api_key"] == secret_api_key
+
+        # Local files materialized with 0600 permissions.
+        if os.name == "posix":
+            assert stat.S_IMODE(tailor_creds.stat().st_mode) == 0o600
+            assert stat.S_IMODE(env_out.stat().st_mode) == 0o600
+            assert stat.S_IMODE(token_out.stat().st_mode) == 0o600
+
+        creds_doc = json.loads(tailor_creds.read_text(encoding="utf-8"))
+        assert creds_doc["claude"]["api_key"] == secret_api_key
+        assert f"export ANTHROPIC_API_KEY={secret_api_key}" in env_out.read_text(encoding="utf-8")
+
+        # Re-running setup when key already exists in tailor_creds skips Anthropic Console & key prompt.
+        opened_urls.clear()
+        prompts2 = iter([secret_passphrase])
+        monkeypatch.setattr("soma.multipass_sync.getpass.getpass", lambda _p="": next(prompts2))
+        rc2 = multipass_main(
+            [
+                "setup",
+                "--server",
+                base_url,
+                "--device-name",
+                "Brand-New-M5-ReRun",
+                "--tailor-creds",
+                str(tailor_creds),
+                "--env-out",
+                str(env_out),
+                "--poll-interval",
+                "0.02",
+            ]
+        )
+        assert rc2 == 0
+        assert len(opened_urls) == 1
+        assert "/v1/networks/ui?pair=" in opened_urls[0]
+        assert ANTHROPIC_CONSOLE_KEYS_URL not in opened_urls
+        assert state.revision == 2
+        capsys.readouterr()
+
+        # Verify push CLI also accepts --no-browser and --no-qr.
+        bundle_path = tmp_path / "bundle.json"
+        bundle_path.write_text(json.dumps({"anthropic": {"api_key": "sk-ant-pushed"}}), encoding="utf-8")
+        opened_urls.clear()
+        monkeypatch.setenv("MULTIPASS_VAULT_PASSPHRASE", secret_passphrase)
+        saved_token = token_out.read_text(encoding="utf-8").strip()
+        rc3 = multipass_main(
+            [
+                "push",
+                "--server",
+                base_url,
+                "--device-token",
+                saved_token,
+                "--bundle",
+                str(bundle_path),
+                "--expected-revision",
+                "2",
+                "--no-browser",
+                "--no-qr",
+            ]
+        )
+        assert rc3 == 0
+        assert state.revision == 3
+        assert opened_urls == []
     finally:
         server.shutdown()
         server.server_close()
