@@ -24,6 +24,7 @@ pub mod hierarchical_egm;
 pub mod homeostasis;
 pub mod pager;
 pub mod plasticity;
+pub mod steering;
 pub mod stigmergy;
 pub mod swarm_batcher;
 pub mod tree_pruner;
