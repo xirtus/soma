@@ -28,6 +28,39 @@ Two finer, non-gating views:
   runner's answer format, after the runner's own prompt. A compressed model's ratio to its teacher
   says how much worse it predicts a correct fix, even when neither writes one.
 
+## Does a compressed model still write what its teacher writes? (`divergence.py`)
+
+Perplexity and loss average over text the model did not write. The Qwen3-0.6B gate showed the cost: a
+compressed model within 1.05x of its teacher on both, while none of its patches built. `divergence.py`
+looks at the model's own output instead: both models answer 60 held-out prompts (`divergence_prompts.jsonl`:
+code, tool calls, arithmetic, summaries, eight languages; written for this, used for no calibration or
+training) greedily for 32 tokens, and it reports how often and how long they agree.
+
+```
+python evals/reports/divergence.py record  --endpoint http://127.0.0.1:8080/v1 --model NAME --label bf16 --out ref.json
+python evals/reports/divergence.py compare --endpoint http://127.0.0.1:8080/v1 --model NAME --label 4bit --ref ref.json --out div.json --min-prefix 0.5
+```
+
+`match` is the share of prompts whose 32 tokens are all identical, `prefix` the mean share of tokens that
+agree before the first difference, `first_token` the share whose first token agrees. Two phases, one server
+at a time. It needs no model that can solve a task. Exit code 3 when below `--min-match` / `--min-prefix`.
+
+First numbers (`cloud-smollm2-135m-divergence/`, 2026-12-06): `HuggingFaceTB/SmolLM2-135M-Instruct` under
+`mlx_lm.server` on cloud CPU, against its own bf16 weights, plain `mlx_lm convert -q` with no recovery.
+mlx_lm.server returned no token list, so agreement is counted in words and punctuation marks.
+
+| model | size | match | prefix | first token | median first difference |
+|---|---|---|---|---|---|
+| bf16 again (same server) | 260 MB | 1.000 | 1.000 | 1.000 | |
+| 8-bit | 140 MB | 0.617 | 0.797 | 0.967 | piece 14 |
+| 4-bit | 76 MB | 0.033 | 0.219 | 0.617 | piece 4 |
+
+Read it for what it is: one tiny model, one backend. The same weights twice agree fully on one server, but
+8-bit, which nobody would call broken, already parts ways on 38% of prompts, usually late. So `match` is
+strict and the number to watch is `prefix` against a measured floor (the same model on the other backend,
+or 8-bit), not against 1.0. A 3-bit run was cut off and is not measured. Not yet run on the Fnords
+outputs or wired into the Fnords gate; whether `prefix` tracks build rate is the open question.
+
 ## How the GGUFs were made
 
 - Qwen3-0.6B: `macq/hf_qwen3_to_gguf.py` on the Hugging Face folder (bf16 kept as BF16, norms F32).
@@ -48,6 +81,9 @@ Two finer, non-gating views:
 | Llama 3.2 3B Instruct 4-bit, 4096 tokens | Mac Metal | 21 | 1 | 5 | 68/73 | |
 | Qwen3-0.6B bf16, 4096 tokens, mlx_lm (gate_base) | Mac Metal | 21 | 0 | 6 | | 0.1711 |
 | Qwen3-0.6B Fnords u4 + DWQ + LoRA (4.84 bpw, 361 MB), mlx_lm (gate_final) | Mac Metal | 21 | 0 | 0 | | 1.047x |
+| Qwen3-1.7B bf16, 4096 tokens, mlx_lm (teacher) | Mac Metal | 21 | 0 | 9 | | 0.2612 |
+| Qwen3-1.7B Fnords u4 + DWQ + LoRA (4.84 bpw), mlx_lm | Mac Metal | 21 | 1 | 6 | | 0.895x |
+| Qwen3-1.7B Fnords planned 3/4-bit + DWQ + LoRA (4.15 bpw), mlx_lm | Mac Metal | 21 | 0 | 5 | | 1.011x |
 
 Fnords vs its teacher: loss on the reference fixes is 1.34x per token (1.06x in perplexity; worst
 on struct-layout, about 2x), but its answers fall apart: 13 of 21 are broken search/replace blocks
@@ -64,3 +100,17 @@ KL 0.109, top-1 0.846) and its loss on the reference fixes is only 1.047x the te
 its 21 patches compile (17 compile errors) where the teacher's 6 do. Unlike the 3-bit recipe it still
 writes patches. The gate fails it on `build_rate dropped by 0.286 (max 0.05)`: perplexity and loss
 alone would have passed it.
+
+Same gate on Qwen3-1.7B 2026-12-06 (`mac-qwen3-1.7b-gate/`, job `macq/e2-gate-qwen3-1.7b.sh`, models
+reused from the `fnords-compare-qwen3-1.7b` run, 36 min, peak RSS 3.7 GiB): both candidates FAIL on
+build rate (teacher 9/21 build; u4 + DWQ + LoRA 6/21, dropped 0.143; planned 3/4-bit 5/21, dropped
+0.190), and both pass the loss limit. The u4 candidate passes one task (sex-hid-touch-b2290f70) that
+the teacher fails. Unlike at 0.6B, the lost builds are mostly patch-format failures, not broken code:
+compile errors are 10 and 11 against the teacher's 11, while the candidates add 3 `apply_failed` each,
+plus 2 `bad_path` (u4) or 2 `no_patch` (3/4-bit). Outcomes flip on 17 of 21 tasks between the three
+models, so a 0.05 build-rate margin is 1 task of 21 and well inside run-to-run noise at this size;
+the full suite or several seeds are needed before this gate can tell good from bad 1.7B crafts.
+Caution on the loss column: the u4 candidate's loss on the reference fixes is below the teacher's
+(0.895x). The compare run calibrated on `fnords calib ~/Projects`, which on the Mac likely includes
+the SexOS sources and this repo's tasks, so DWQ/LoRA may have seen the fixed code. Until calibration
+excludes eval sources, read code loss for these models as contaminated.

@@ -103,7 +103,7 @@ fn organ_example_craft_verifies() {
     let base = doc.at(&["base", "hash"]).unwrap().str().unwrap();
     verify_craft_opts(&fs, "struct-layout.craft", &hash, base, true).unwrap();
     verify_craft(&fs, "struct-layout.craft", &hash, base).unwrap();
-    assert!(contract::DRAFT_VERSIONS.is_empty(), "0.2 is frozen");
+    assert_eq!(contract::DRAFT_VERSIONS, ["0.3"], "0.1 and 0.2 are frozen; 0.3 is a draft");
 }
 
 #[test]

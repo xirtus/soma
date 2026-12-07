@@ -86,6 +86,18 @@ float32 tolerances; `EGM_MLX_DEVICE=cpu` keeps the strict float64 checks.
 At d=64 numpy on a laptop CPU is already fast enough, so MLX is not needed at
 this scale; the benchmarks have only been run on numpy.
 
+### One file that trains and runs (`.egm.safetensors`)
+
+`egm/format.py` writes the struct-layout EGM as a plain safetensors file with the graph (node
+types, factor types and ports, settling, verifier id, vocabulary) in its metadata. Zebra runs
+that file directly (`zebra serve --organ struct_layout=FILE.egm.safetensors`) and
+`load_struct_egm` reads it back into the trainer, so there is no export step.
+`learn_in_place.py FILE --repr packed` teaches a running organ a new rule in its file: on the
+organ Zebra ships, `repr(packed)` and `repr(packed(2))` go from 0% to 100% of unseen 64-128 byte
+structs in 60 steps each (under half a second), with every `repr(C)` tensor row bit-identical.
+As in experiment 2 below, that is hard routing to new factor types, not a property of the
+learning rule. Design and limits: `docs/soma-weights-v0.3-proposal.md`.
+
 ## The task
 
 A struct is a list of fields drawn from `u8, u16, u32, u64, [u8;3], [u8;5],
@@ -556,6 +568,62 @@ Reproduce:
     python sudoku_ebm_eval.py best.pt --data <sudoku-hard-palm> --budgets 256 --samples 16 --per-givens 100
 
 Raw output is in `results/round9/` (checkpoint `sudoku_best.pt` included).
+
+## Round 10: local learning on the tree (PC-ALM), a negative result (2026-12-06)
+
+Round 3's tree EGM was trained with autograd. This round ports the round 2
+local rule (PC-ALM, arXiv 2605.31022) to it: `egm/tree_alm.py`. Free nodes are
+every state node and every nested struct's summary node; each FIELD / NEST /
+END factor gets a multiplier; a settling step is one dual step per factor and
+one gradient step per node, all in parallel; a factor's weight update uses
+only quantities on its own ports. No gradient passes through a node from one
+factor to another.
+
+The rule is correct: at the free equilibrium all residuals are zero, and the
+update converges to the backprop gradient with more settling (cosine 0.99 at
+30 steps and 0.9998 at 300 on a fresh model; `tests/test_tree_alm.py`).
+
+Same benchmark as round 3 (`nested_bench.py --m 32 --steps 6000`, whole-struct
+exact, 3 seeds, mean [min-max]):
+
+| Tree EGM trained with | 16-48B depth<=1 (train dist) | 64-128B depth<=1 | 64-128B depth=2 (unseen) | train time |
+|---|---|---|---|---|
+| backprop (round 3) | 98.8 [98.4-99.1] | 92.2 [89.6-95.2] | 85.0 [78.1-90.3] | 4 min |
+| PC-ALM, 30 settling steps | 96.5 [95.0-98.5] | 75.2 [63.8-88.4] | 46.2 [38.9-55.9] | 74 min |
+| PC-ALM, 10 settling steps (1 seed) | 84.5 | 41.5 | 25.8 | 28 min |
+| backprop, cap on output maps too | 98.1 [97.6-98.5] | 84.9 [83.6-87.3] | 73.6 [71.9-75.3] | 5 min |
+| PC-ALM 30 steps, cap on output maps too, summary-node step x0.1, momentum 0.5 | 90.1 [87.3-94.3] | 57.6 [49.6-69.7] | 42.3 [39.3-44.7] | 74 min |
+| BiGRU, backprop (round 3, for reference) | 99.1 | 91.4 | 42.3 | 3 min |
+
+- **Local learning learns the training distribution (96.5%) but loses the
+  generalisation that made the tree model interesting**: unseen nesting depth
+  drops from 85% to 46%, level with the BiGRU, and it costs about 17x the
+  wall clock.
+- **Why.** As on the chain, settling gets harder as training goes on. On a
+  model trained for 1,500 steps, 30 settling steps give an update only 0.6 to
+  0.8 aligned with the true gradient, and more steps can make it worse: the
+  nested-struct summary nodes go unstable at the step size that suits the
+  state nodes (the mixture over soft field types is much stiffer in the
+  summary than the chain bound assumes).
+- **The fix that looked right in the gradient check did not help end to end.**
+  Capping the output maps and giving summary nodes a 10x smaller step kept the
+  update 0.9 to 0.95 aligned with backprop on a trained model, but the trained
+  result is worse (90 / 58 / 42). The extra cap alone costs backprop about 11
+  points on unseen depth, so part of the loss is capacity, and the gradient
+  check was made on a backprop-trained model, not along the PC-ALM trajectory.
+  Treat that check as a poor predictor.
+- On the chain (round 2) PC-ALM plus a cap got within 4 points of backprop.
+  The tree is where that stops being true with this recipe. Not tried: more
+  settling steps late in training, node updates in dependency order (which is
+  the sweep, i.e. backprop), per-node preconditioning, more seeds of each fix.
+
+Reproduce:
+
+    python nested_bench.py --m 32 --steps 6000 --only "Tree EGM (PC-ALM)" --alm-steps 30
+    python nested_bench.py --m 32 --steps 6000 --only "Tree EGM (PC-ALM)" --alm-steps 30 --alm-mom 0.5 --alm-eta-u 0.1 --cap-outputs
+    python nested_bench.py --m 32 --steps 6000 --only "Tree EGM (sweep)" --cap-outputs
+
+Raw output is in `results/round10/`.
 
 ## What this does and does not show
 

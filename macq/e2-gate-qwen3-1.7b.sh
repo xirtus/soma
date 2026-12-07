@@ -17,7 +17,7 @@ ROOT="$PWD"
 RUNS="$HOME/Projects/soma/fnords-runs/compare-qwen3-1.7b/stages"
 [ -f "$RUNS/../state.json" ] || { echo "no fnords-compare-qwen3-1.7b output at $RUNS; run that job first"; ls "$RUNS" 2>&1; exit 1; }
 WORK="${TMPDIR:-/tmp}/macq-e2h"; rm -rf "$WORK"; mkdir -p "$WORK"
-cleanup() { git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true; }
+cleanup() { git -C "$ROOT" worktree remove --force "$WORK/soma" 2>/dev/null || true; rm -rf "$WORK"; }
 trap cleanup EXIT
 git fetch -q origin claude/project-thread-c7630k
 git worktree add -f --detach "$WORK/soma" FETCH_HEAD

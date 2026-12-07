@@ -10,8 +10,11 @@ pub struct Base {
     pub model_id: String,
     pub hash: String,
     pub quantization: String,
-    /// The weights folder, as the serve command loads it.
+    /// The weights folder or file, as the serve command loads it.
     pub path: PathBuf,
+    /// The folder `hash` is the tree hash of, when `path` is a converted copy of it
+    /// (a Zebra import of an MLX folder, say). The hub checks it before measuring.
+    pub source: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -113,6 +116,7 @@ impl Config {
                 hash,
                 quantization: str_at(b, &["quantization"]).to_string(),
                 path: rel(root, str_at(b, &["path"])),
+                source: opt_path(b, "source"),
             });
         }
         let mut suites = Vec::new();
@@ -182,8 +186,8 @@ reproduce_k = 2.0             # claimed score must be within k standard errors o
 # How to serve a base, bare or with crafts mounted. {crafts} expands to craft_arg once
 # per craft (not at all for the baseline). The hub waits for ready_path to answer 200.
 [serve]
-command = "zebra serve --model {base_path} --port {port} {crafts}"
-craft_arg = "--craft {craft_hash}={craft_dir}"
+command = "zebra serve {base_path} --port {port} --timeout 1800 {crafts}"
+craft_arg = "--craft {craft_hash}={craft_dir} --mount {craft_hash}"   # load it, and mount it for every request
 ready_path = "/v1/models"
 startup_timeout_s = 600
 model = "default"
@@ -192,7 +196,8 @@ model = "default"
 model_id = "meta-llama/Llama-3.2-3B-Instruct-mlx-4bit"
 hash = "blake3:0000000000000000000000000000000000000000000000000000000000000000"   # soma-contract hash <dir>
 quantization = "mlx-4bit"
-path = "/path/to/llama32-3b-mlx4"
+path = "/path/to/llama32-3b-mlx4.gguf"    # what the serve command loads (here: `zebra import` of the MLX folder)
+source = "/path/to/llama32-3b-mlx4"       # the folder `hash` names; checked before every measurement
 
 # The verifier command contract: {endpoint} {model} {out} {seed}; exit 0 = report written.
 [[suites]]

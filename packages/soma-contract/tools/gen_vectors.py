@@ -146,7 +146,7 @@ vec("v02-epoch-compatible", "valid", ep2, "craft mounted on a compatible base, w
 
 # ------------------------------------------------------------------ refused versions
 vec("v02-read-without-draft", "valid", lora2, "0.2 is frozen: read without allow_draft", allow_draft=False)
-vec("version-unknown", "version", {**manifest, "schema": "soma.manifest/0.3"}, "unknown version")
+vec("version-unknown", "version", {**manifest, "schema": "soma.manifest/0.9"}, "unknown version")
 vec("version-base-in-v01", "version", {**base_merge, "schema": "soma.base/0.1"}, "base.toml does not exist in 0.1")
 
 # ------------------------------------------------------------------ schema errors
@@ -194,6 +194,92 @@ vec("hub-hidden", "hub-hidden", sc.sign(with_(hub, "attestation.hub.role", "hidd
 vec("reproduce-tolerance", "reproduce-tolerance", sc.sign(with_(hub, "attestation.hub.reproduced.0.tolerance", 0.5), HUB_KEY), "made-up tolerance")
 vec("reproduce-agrees", "reproduce-tolerance", sc.sign(with_(hub_fail, "attestation.hub.reproduced.0.agrees", True), HUB_KEY), "agrees contradicts the numbers")
 vec("reproduce-gate", "reproduce-gate", sc.sign(with_(hub_fail, "gate.passed", True), HUB_KEY), "passed although a claim did not reproduce")
+
+# ------------------------------------------------------------------ v0.3 draft: weights inside .soma
+def v3(doc, **changes):
+    d = copy.deepcopy(doc)
+    d["schema"] = d["schema"].rsplit("/", 1)[0] + "/0.3"
+    d.update(changes)
+    return d
+
+
+# The graph egm/egm/format.py writes for the struct-layout organ (Zebra assets/organs/struct_layout.egm.safetensors).
+egm = {
+    "schema": "soma.egm/0.3",
+    "task": "struct_layout",
+    "topology": "chain",
+    "nodes": [
+        {"type": "STATE", "space": "real", "dim": 64, "activation": "tanh"},
+        {"type": "PAD", "space": "categorical", "dim": 8, "unit": "bytes"},
+        {"type": "TAIL", "space": "categorical", "dim": 8, "unit": "bytes"},
+        {"type": "ALIGN", "space": "categorical", "dim": 4, "unit": "log2 bytes"},
+    ],
+    "factors": [
+        {"type": "FIELD", "index": ["repr", "field_type"], "count": 24, "energy": "pc_affine",
+         "ports": [{"name": "prev", "node": "STATE"}, {"name": "next", "node": "STATE", "weight": "W", "bias": "b"},
+                   {"name": "pad", "node": "PAD", "weight": "V", "bias": "c"}]},
+        {"type": "END", "index": ["repr"], "count": 3, "energy": "pc_affine",
+         "ports": [{"name": "state", "node": "STATE"}, {"name": "tail", "node": "TAIL", "weight": "Vt", "bias": "ct"},
+                   {"name": "align", "node": "ALIGN", "weight": "Va", "bias": "ca"}]},
+    ],
+    "settle": {"hidden": "sweep", "free": "coordinate_descent", "restarts": 3, "rounds": 4},
+    "verifier": {"id": "repr_c_layout"},
+    "vocab": {"field_type": {"names": ["u8", "u16"], "sizes": [1, 2], "aligns": [1, 2]}, "repr": {"names": ["C"], "align_caps": [8]}},
+    "precision": {"role": "master", "dtype": "F32"},
+    "train": {"history": [{"rule": "sweep", "steps": 3000, "data": "repr(C) only, 16-32B"}]},
+    "receipt": {"forward_exact_64_128": 0.886},
+}
+vec("v03-egm-struct-layout", "valid", egm, "graph document of the struct-layout organ (metadata of its .egm.safetensors file)")
+vec("v03-egm-runtime-copy", "valid", with_(egm, "precision", {"role": "runtime", "dtype": "F16", "master": BF16}), "a smaller runtime copy names its master")
+organ3 = v3(organ)
+organ3["organ"] = {**organ["organ"], "format": "egm-safetensors", "weights": "organ/struct_layout.egm.safetensors"}
+organ3["files"] = [{**organ["files"][0], "path": "organ/struct_layout.egm.safetensors"}]
+vec("v03-craft-organ-egm", "valid", organ3, "organ craft whose weights are the trainable .egm.safetensors file")
+vec("v03-craft-organ-gguf", "valid", v3(organ), "GGUF organs stay valid in 0.3")
+pred = v3(lora2, kind="predictor", runtime={"id": "soma-predictor", "version": "0"})
+del pred["adapter"]
+vec("v03-craft-predictor", "valid", pred, "the reserved world-model kind: names a runtime, nothing else specified yet")
+ep3 = v3(ep2)
+ep3["spine"] = {**ep3["spine"], "path": "weights/example-base-mlx-4bit"}
+vec("v03-epoch-packed-spine", "valid", ep3, "the spine's weights are packed inside the bundle")
+vec("v03-base-masters", "valid", v3({"schema": "soma.base/0.2", "model_id": "example/base-model-mlx-4bit", "hash": craft["base"]["hash"], "family": FAMILY,
+                                     "method": "quantize", "quantization": "mlx-mixed-3-4", "parent": {"model_id": "example/base-model", "hash": BF16}},
+                                    masters=[{"uri": "hf://example/base-model", "revision": "main"}]),
+    "a quantized base says where its full-precision masters can be fetched")
+T1, T2 = sc.hash_bytes(b"tensor one bytes"), sc.hash_bytes(b"tensor two bytes")
+weights = {
+    "schema": "soma.weights/0.3",
+    "base": craft["base"]["hash"],
+    "family": FAMILY,
+    "calibration": {"data_hash": RECIPE, "tokens": 1280000, "note": "public calibration set"},
+    "tensors": [
+        {"name": "model.layers.0.mlp.down_proj.weight", "shard": "model.safetensors", "offset": 4096, "size": 1024, "hash": T1,
+         "scheme": "affine", "bits": 3, "group": 64, "master": T2, "sensitivity": 0.12, "kl": 0.004},
+        {"name": "model.layers.0.mlp.down_proj.scales", "shard": "model.safetensors", "offset": 5120, "size": 64, "hash": T2,
+         "scheme": "bf16", "part_of": "model.layers.0.mlp.down_proj.weight"},
+        {"name": "lm_head.weight", "shard": "model-00002-of-00002.safetensors", "offset": 4096, "size": 2048, "hash": T1, "scheme": "bf16", "master": T1},
+    ],
+}
+vec("v03-weights-index", "valid", weights, "weights.toml: per-tensor index with scheme, hashes and what the quantizer measured")
+vec("v03-unread-without-draft", "version", organ3, "0.3 is a draft: refused unless the caller allows drafts", allow_draft=False)
+vec("version-egm-in-v02", "version", {**egm, "schema": "soma.egm/0.2"}, "soma.egm does not exist in 0.2")
+vec("v02-organ-egm-format", "schema", with_(organ, "organ.format", "egm-safetensors"), "a 0.2 organ is GGUF only; .egm.safetensors needs 0.3")
+vec("v03-predictor-no-runtime", "schema", with_(pred, "runtime", DEL), "a predictor names its runtime")
+vec("v03-egm-runtime-no-master", "schema", with_(egm, "precision", {"role": "runtime", "dtype": "F16"}), "a runtime copy must name its master")
+vec("v03-egm-one-port", "schema", with_(egm, "factors.0.ports", egm["factors"][0]["ports"][:1]), "a factor has a source and at least one more port")
+vec("v03-egm-code", "schema", {**egm, "code": "import os"}, "unknown top-level key: a graph document is closed")
+vec("v03-weights-negative-offset", "schema", with_(weights, "tensors.0.offset", -1), "offsets are byte positions")
+vec("v03-organ-weights-ext", "organ-weights", with_(organ3, "organ.format", "gguf"), "format gguf with an .egm.safetensors file")
+vec("v03-organ-weights-ext-egm", "organ-weights", with_(v3(organ), "organ.format", "egm-safetensors"), "format egm-safetensors with a .gguf file")
+vec("spine-path", "spine-path", with_(ep3, "spine.path", "../outside"), "a packed spine stays inside the bundle")
+vec("spine-path-absolute", "spine-path", with_(ep3, "spine.path", "/models/base"), "a packed spine path is relative")
+vec("egm-ports-unknown-node", "egm-ports", with_(egm, "factors.0.ports.2.node", "PADDING"), "a port on an undeclared node type")
+vec("egm-ports-shared-tensor", "egm-ports", with_(egm, "factors.1.ports.1.weight", "W"), "two ports naming one tensor")
+vec("egm-ports-source-weight", "egm-ports", with_(egm, "factors.0.ports.0", {"name": "prev", "node": "STATE", "weight": "W0"}), "the source port reads no tensor")
+vec("egm-ports-no-weight", "egm-ports", with_(egm, "factors.0.ports.2", {"name": "pad", "node": "PAD"}), "a later port without a weight")
+vec("egm-ports-duplicate-type", "egm-ports", with_(egm, "nodes", egm["nodes"] + [egm["nodes"][1]]), "a node type declared twice")
+vec("weights-unique", "weights-unique", with_(weights, "tensors.2.name", weights["tensors"][0]["name"]), "one tensor name twice")
+vec("weights-ranges", "weights-ranges", with_(weights, "tensors.1.offset", 5000), "two tensors overlapping in one shard")
 
 # ------------------------------------------------------------------ write
 if OUT.exists():

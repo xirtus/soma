@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""soma-contract validate <file>... | hash <file-or-dir> | craft-files <dir> | verify-craft <dir>
+"""soma-contract validate <file>... | hash [--tree] <file-or-dir> | craft-files <dir> | verify-craft <dir>
 
---draft also reads draft contract versions (none at the moment) in validate, hash and verify-craft."""
+hash <dir> gives a base model folder's [base].hash: the tree hash without base.toml and weights.toml, the
+documents that describe the folder. hash --tree <dir> hashes every file (handbooks).
+--draft also reads draft contract versions (0.3 at the moment) in validate, hash and verify-craft."""
 from __future__ import annotations
 
 import json
@@ -16,8 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     if len(a) < 2:
         print(__doc__)
         return 2
-    draft = "--draft" in a
-    a = [x for x in a if x != "--draft"]
+    draft, whole = "--draft" in a, "--tree" in a
+    a = [x for x in a if x not in ("--draft", "--tree")]
     if len(a) < 2:
         print(__doc__)
         return 2
@@ -32,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
             if p.is_file() and p.suffix in (".toml", ".json"):
                 print(core.content_hash(core.load(p, allow_draft=draft)))
             else:
-                print(core.tree_hash(p))
+                print(core.tree_hash(p) if whole else core.base_hash(p))
         elif cmd == "craft-files":
             print(json.dumps(core.build_craft_files(args[0]), indent=2))
         elif cmd == "verify-craft":

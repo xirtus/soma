@@ -1,4 +1,4 @@
-"""Emit a `<name>.craft/` bundle (soma.craft/0.1, see CONTRACT.md at the repo root).
+"""Emit a `<name>.craft/` bundle (soma.craft/0.2, see CONTRACT.md at the repo root).
 
 A craft is the unfused adapter pinned to the exact quantized base it was trained on. The quantized
 base itself is not a craft: this stage reports its tree hash in `base.json` so it can be published
@@ -42,6 +42,22 @@ def _gate_check(ctx, plan, adapter_path) -> tuple[list[dict], str | None]:
             "add a validate_gate as the last stage before package"
         )
     return gates, covered
+
+
+def craft_targets(keys: list[str]) -> list[str]:
+    """The adapter's modules, checked against contract v0.2 rule `lora-targets`: a craft may adapt
+    only the seven projections, so every runtime can serve it (Zebra refuses anything else)."""
+    from ..recipe import CRAFT_LORA_TARGETS, non_projection
+
+    bad = non_projection(keys)
+    if bad:
+        more = f" and {len(bad) - 4} more" if len(bad) > 4 else ""
+        raise ValueError(
+            f"package: the adapter targets {bad[:4]}{more}; a soma.craft/0.2 may only adapt "
+            f"{', '.join(CRAFT_LORA_TARGETS)} (CONTRACT.md v0.2 F). Keep recover_lora on the transformer "
+            'blocks, e.g. `match: ["*_proj"]`, and run it again'
+        )
+    return list(keys)
 
 
 def _self_receipt(ctx, gate_id: str, doc: dict, craft_hash: str) -> dict | None:
@@ -99,7 +115,7 @@ def run(ctx, plan) -> dict:
     )
     base = {
         "model_id": cfg.base_id or f"local/{recipe.name}-{plan.model}",
-        "hash": sc.tree_hash(model_dir),
+        "hash": sc.base_hash(model_dir),
         "quantization": f"mlx-mixed-{bpw:.2f}bpw" if bpw else "mlx",
     }
     base_report = {**base, "path": str(model_dir), "upstream": recipe.base, "has_craft": bool(adapter_path)}
@@ -117,6 +133,7 @@ def run(ctx, plan) -> dict:
     (out / "recipe.json").write_text(json.dumps(recipe_doc, indent=1))
 
     lora = json.loads((out / "adapters" / "adapter_config.json").read_text())["lora_parameters"]
+    targets = craft_targets(lora["keys"])
     roles = {"adapters/adapters.safetensors": "weights", "adapters/adapter_config.json": "config"}
     files = [dict(f, role=roles.get(f["path"], "doc")) for f in sc.build_craft_files(out)]
     per_stage = {
@@ -125,7 +142,7 @@ def run(ctx, plan) -> dict:
         if p.id in stages and p.stage.stage not in ("validate_gate", "package")
     }
     doc = {
-        "schema": "soma.craft/0.1",
+        "schema": "soma.craft/0.2",
         "name": cfg.name,
         "version": cfg.version,
         "kind": "lora",
@@ -138,7 +155,7 @@ def run(ctx, plan) -> dict:
             "rank": lora["rank"],
             # mlx-lm multiplies the update by `scale`; alpha is the PEFT-style equivalent.
             "alpha": float(lora["scale"] * lora["rank"]),
-            "target_modules": lora["keys"],
+            "target_modules": targets,
             "layers": "selective",
             "fused": False,
         },

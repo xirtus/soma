@@ -1,0 +1,131 @@
+{
+  "description": "a factor has a source and at least one more port",
+  "expect": "schema",
+  "allow_draft": true,
+  "doc": {
+    "schema": "soma.egm/0.3",
+    "task": "struct_layout",
+    "topology": "chain",
+    "nodes": [
+      {
+        "type": "STATE",
+        "space": "real",
+        "dim": 64,
+        "activation": "tanh"
+      },
+      {
+        "type": "PAD",
+        "space": "categorical",
+        "dim": 8,
+        "unit": "bytes"
+      },
+      {
+        "type": "TAIL",
+        "space": "categorical",
+        "dim": 8,
+        "unit": "bytes"
+      },
+      {
+        "type": "ALIGN",
+        "space": "categorical",
+        "dim": 4,
+        "unit": "log2 bytes"
+      }
+    ],
+    "factors": [
+      {
+        "type": "FIELD",
+        "index": [
+          "repr",
+          "field_type"
+        ],
+        "count": 24,
+        "energy": "pc_affine",
+        "ports": [
+          {
+            "name": "prev",
+            "node": "STATE"
+          }
+        ]
+      },
+      {
+        "type": "END",
+        "index": [
+          "repr"
+        ],
+        "count": 3,
+        "energy": "pc_affine",
+        "ports": [
+          {
+            "name": "state",
+            "node": "STATE"
+          },
+          {
+            "name": "tail",
+            "node": "TAIL",
+            "weight": "Vt",
+            "bias": "ct"
+          },
+          {
+            "name": "align",
+            "node": "ALIGN",
+            "weight": "Va",
+            "bias": "ca"
+          }
+        ]
+      }
+    ],
+    "settle": {
+      "hidden": "sweep",
+      "free": "coordinate_descent",
+      "restarts": 3,
+      "rounds": 4
+    },
+    "verifier": {
+      "id": "repr_c_layout"
+    },
+    "vocab": {
+      "field_type": {
+        "names": [
+          "u8",
+          "u16"
+        ],
+        "sizes": [
+          1,
+          2
+        ],
+        "aligns": [
+          1,
+          2
+        ]
+      },
+      "repr": {
+        "names": [
+          "C"
+        ],
+        "align_caps": [
+          8
+        ]
+      }
+    },
+    "precision": {
+      "role": "master",
+      "dtype": "F32"
+    },
+    "train": {
+      "history": [
+        {
+          "rule": "sweep",
+          "steps": 3000,
+          "data": "repr(C) only, 16-32B"
+        }
+      ]
+    },
+    "receipt": {
+      "forward_exact_64_128": 0.886
+    }
+  },
+  "rules": [
+    "schema"
+  ]
+}

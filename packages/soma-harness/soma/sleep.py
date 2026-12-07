@@ -466,73 +466,24 @@ class Sleep:
     # ---- phase 4: train and package
 
     def train(self, night: Path, n_train: int) -> tuple[Path, dict]:
-        t = self.cfg.train
-        iters = max(int(t["min_iters"]), min(int(t["max_iters"]), int(t["epochs"]) * n_train // max(1, int(t["batch_size"]))))
-        out = night / "adapter"
-        inc = self.incumbent_adapter() if t["resume"] else None
-        resume = t["resume_args"].format(adapter=str(inc)) if inc else ""
-        lora_config = night / "lora.yaml"  # JSON is YAML; mlx_lm lora -c reads it
-        atomic_write(lora_config, json.dumps({"lora_parameters": {"keys": list(t["lora_keys"]), "rank": int(t["lora_rank"]),
-                                                                  "scale": float(t["lora_scale"]), "dropout": float(t["lora_dropout"])}}) + "\n")
-        fill = {**{k: v for k, v in t.items() if k not in ("command", "resume_args", "resume")},
-                "base": self.cfg.base_path, "data": str(night / "data"), "out": str(out), "iters": iters, "resume": resume,
-                "lora_config": str(lora_config)}
-        argv = []
-        for a in shlex.split(t["command"]):
-            if a == "{resume}":
-                argv += shlex.split(resume)
-            else:
-                argv.append(a.format(**fill))
-        t0 = time.monotonic()
-        with open(night / "train.log", "ab") as log:
-            try:
-                p = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=t["timeout_s"])
-            except (OSError, subprocess.TimeoutExpired) as e:
-                raise SleepError(f"training did not complete: {e}") from e
-        if p.returncode != 0:
-            raise SleepError(f"the trainer exited with code {p.returncode}; see {night / 'train.log'}")
-        if not (out / "adapters.safetensors").is_file() or not (out / "adapter_config.json").is_file():
-            raise SleepError("the trainer wrote no adapters.safetensors and adapter_config.json")
-        return out, {"iters": iters, "seconds": round(time.monotonic() - t0, 1), "resumed_from": str(inc) if inc else None}
+        return run_trainer(self.cfg.train, self.cfg.base_path, night, n_train,
+                           resume_adapter=self.incumbent_adapter() if self.cfg.train["resume"] else None)
 
     def package(self, night: Path, adapter: Path, version: str, dataset: dict, train_info: dict) -> Path:
         cfg = self.cfg
-        base = self.bundle.active()["spine"]
-        out = night / f"{cfg.craft_name}.craft"
-        shutil.rmtree(out, ignore_errors=True)
-        (out / "adapters").mkdir(parents=True)
-        for f in ("adapters.safetensors", "adapter_config.json"):
-            shutil.copy(adapter / f, out / "adapters" / f)
-        ac = json.loads((adapter / "adapter_config.json").read_text())
-        lp = ac.get("lora_parameters", {})
-        rank = int(lp.get("rank", 8))
-        targets = lora_targets(lp)
-        roles = {"adapters/adapters.safetensors": "weights", "adapters/adapter_config.json": "config"}
-        doc = {
-            "schema": "soma.craft/0.2", "name": cfg.craft_name, "version": version, "kind": "lora",
-            "description": f"Nightly craft from {dataset['new_rows']} verified rows and {dataset['replay_rows']} replayed",
-            "license": cfg.license, "created_at": now(), "base": base,
-            "adapter": {"format": "mlx-lora", "rank": rank, "alpha": float(lp.get("scale", 1.0)) * rank,
-                        "target_modules": targets,
-                        "layers": f"last {ac.get('num_layers', cfg.train['num_layers'])}", "fused": False},
-            "files": [dict(f, role=roles.get(f["path"], "doc")) for f in sc.build_craft_files(out)],
-            "router": {"domains": list(cfg.domains), "exclusive_group": cfg.craft_name},
-            "provenance": {"method": "soma-sleep-sft", "tool": f"soma-harness {_VERSION}",
-                           "data": "this bundle's verified experience and generated practice tasks (not included)"},
-            "ext": {"soma_sleep": {"sources": dataset["sources"], "train_rows": dataset["train_rows"],
-                                   "iters": train_info["iters"]}},
-        }
         inc = self.incumbent()
-        if inc and train_info.get("resumed_from"):
-            doc["provenance"]["parents"] = [{"name": inc["name"], "version": inc["version"], "hash": inc["hash"]}]
-        try:
-            sc.validate(doc, "craft")
-        except sc.ContractError:
-            doc["adapter"].pop("layers", None)
-            sc.validate(doc, "craft")
-        (out / "craft.toml").write_text(tomli_w.dumps(doc))
-        sc.verify_craft_dir(out, base_hash=base["hash"])
-        return out
+        parents = ([{"name": inc["name"], "version": inc["version"], "hash": inc["hash"]}]
+                   if inc and train_info.get("resumed_from") else None)
+        return package_lora_craft(
+            night / f"{cfg.craft_name}.craft", adapter, name=cfg.craft_name, version=version,
+            description=f"Nightly craft from {dataset['new_rows']} verified rows and {dataset['replay_rows']} replayed",
+            license=cfg.license, base=self.bundle.active()["spine"],
+            router={"domains": list(cfg.domains), "exclusive_group": cfg.craft_name},
+            provenance={"method": "soma-sleep-sft", "tool": f"soma-harness {_VERSION}",
+                        "data": "this bundle's verified experience and generated practice tasks (not included)"},
+            ext={"soma_sleep": {"sources": dataset["sources"], "train_rows": dataset["train_rows"],
+                                "iters": train_info["iters"]}},
+            parents=parents, default_layers=cfg.train["num_layers"])
 
     # ---- phase 5: gate
 
@@ -756,6 +707,77 @@ def curiosity_order_failures(bundle_root: str | Path, fail_counts: dict[str, int
     return [(cat, int(cnt)) for cat, cnt in ranked]
 
 
+# ---------------------------------------------------------------- trainer and craft packaging (shared with `soma learn`)
+
+def run_trainer(t: dict, base_path: str, work: Path, n_train: int, *, resume_adapter: Path | None = None) -> tuple[Path, dict]:
+    """Run the `[train]` command on `work/data` and return (adapter directory, info). Writes `work/lora.yaml`
+    and `work/train.log`."""
+    iters = max(int(t["min_iters"]), min(int(t["max_iters"]), int(t["epochs"]) * n_train // max(1, int(t["batch_size"]))))
+    out = work / "adapter"
+    inc = resume_adapter
+    resume = t["resume_args"].format(adapter=str(inc)) if inc else ""
+    lora_config = work / "lora.yaml"  # JSON is YAML; mlx_lm lora -c reads it
+    atomic_write(lora_config, json.dumps({"lora_parameters": {"keys": list(t["lora_keys"]), "rank": int(t["lora_rank"]),
+                                                              "scale": float(t["lora_scale"]), "dropout": float(t["lora_dropout"])}}) + "\n")
+    fill = {**{k: v for k, v in t.items() if k not in ("command", "resume_args", "resume")},
+            "base": base_path, "data": str(work / "data"), "out": str(out), "iters": iters, "resume": resume,
+            "lora_config": str(lora_config)}
+    argv = []
+    for a in shlex.split(t["command"]):
+        if a == "{resume}":
+            argv += shlex.split(resume)
+        else:
+            argv.append(a.format(**fill))
+    t0 = time.monotonic()
+    with open(work / "train.log", "ab") as log:
+        try:
+            p = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=t["timeout_s"])
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise SleepError(f"training did not complete: {e}") from e
+    if p.returncode != 0:
+        raise SleepError(f"the trainer exited with code {p.returncode}; see {work / 'train.log'}")
+    if not (out / "adapters.safetensors").is_file() or not (out / "adapter_config.json").is_file():
+        raise SleepError("the trainer wrote no adapters.safetensors and adapter_config.json")
+    return out, {"iters": iters, "seconds": round(time.monotonic() - t0, 1), "resumed_from": str(inc) if inc else None}
+
+
+def package_lora_craft(out: Path, adapter: Path, *, name: str, version: str, description: str, license: str, base: dict,
+                       router: dict, provenance: dict, ext: dict, parents: list | None = None,
+                       default_layers: int = 8) -> Path:
+    """Wrap an mlx-lm adapter directory as a verified `soma.craft/0.2` pinned to `base`."""
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "adapters").mkdir(parents=True)
+    for f in ("adapters.safetensors", "adapter_config.json"):
+        shutil.copy(adapter / f, out / "adapters" / f)
+    ac = json.loads((adapter / "adapter_config.json").read_text())
+    lp = ac.get("lora_parameters", {})
+    rank = int(lp.get("rank", 8))
+    targets = lora_targets(lp)
+    roles = {"adapters/adapters.safetensors": "weights", "adapters/adapter_config.json": "config"}
+    doc = {
+        "schema": "soma.craft/0.2", "name": name, "version": version, "kind": "lora",
+        "description": description,
+        "license": license, "created_at": now(), "base": base,
+        "adapter": {"format": "mlx-lora", "rank": rank, "alpha": float(lp.get("scale", 1.0)) * rank,
+                    "target_modules": targets,
+                    "layers": f"last {ac.get('num_layers', default_layers)}", "fused": False},
+        "files": [dict(f, role=roles.get(f["path"], "doc")) for f in sc.build_craft_files(out)],
+        "router": router,
+        "provenance": dict(provenance),
+        "ext": ext,
+    }
+    if parents:
+        doc["provenance"]["parents"] = parents
+    try:
+        sc.validate(doc, "craft")
+    except sc.ContractError:
+        doc["adapter"].pop("layers", None)
+        sc.validate(doc, "craft")
+    (out / "craft.toml").write_text(tomli_w.dumps(doc))
+    sc.verify_craft_dir(out, base_hash=base["hash"])
+    return out
+
+
 def _row(messages: list, *, source: str, category: str, task: str | None = None, turn: str | None = None) -> dict:
     row = {"id": sc.hash_bytes(sc.canonical_json(messages))[7:31], "source": source, "category": category, "messages": messages}
     if task:
@@ -776,5 +798,6 @@ def _by_category(rep: dict, cats: dict) -> dict:
 
 __all__ = [
     "Sleep", "SleepConfig", "SleepError", "Server", "PracticeError",
-    "write_default_config", "calibrate_critic_from_experience", "curiosity_order_failures",
+    "write_default_config", "run_trainer", "package_lora_craft",
+    "calibrate_critic_from_experience", "curiosity_order_failures",
 ]
