@@ -1313,9 +1313,10 @@ mod tests {
             easy_out.egm_energy,
             initial_energy
         );
+        let budget_us = if cfg!(debug_assertions) { 2500 } else { 500 };
         assert!(
-            easy_out.latency_us < 500,
-            "expected < 500 us, got {} us",
+            easy_out.latency_us < budget_us,
+            "expected < {budget_us} us, got {} us",
             easy_out.latency_us
         );
 
