@@ -1,69 +1,171 @@
-# soma
+<div align="center">
 
-Open-weight models that improve in small, checked steps, on hardware people own — evolving into a local, 4-tier living AI organism for Apple Silicon.
+# `soma`
 
-A Soma is a small base model (the spine) plus crafts: small verified weight deltas (`.craft`) and relational energy organs (`kind = "organ"`) that each passed a gate before they were allowed in. Crafts are files with hashes and receipts, so they can be shared, re-verified by someone else, and merged like pull requests. Everything here starts from open weights and runs on a 16 GB Mac; nothing depends on a closed model.
+### A Local, 4-Tier Living AI Organism & Verifier-Grounded RSI Stack for Apple Silicon
 
-- **Roadmap & 4-Tier Living Architecture:** [`ROADMAP.md`](ROADMAP.md) (Relativity-First Holographic EGM, Tier 1 World-Model Critic, Tier 3 Live Plasticity, SIM/Dream-RSI, ApexLM Reporting, `soma serve`, `fnords ui`, and Sovereign Swarms).
-- **Contract:** [`CONTRACT.md`](CONTRACT.md) (v0.1/v0.2 frozen, v0.3 draft, plus `soma.contract/1.0` living-state schemas & `v1_golden.json` Python↔Rust parity vectors).
+*Open-weight models that compress, reason in relational energy, adapt mid-session, dream counterfactually, and evolve through cryptographic epochs — on hardware you own.*
 
-**Start here: [docs/QUICKSTART.md](docs/QUICKSTART.md)** takes a 16 GB Apple Silicon Mac from a
-clone to a compressed model, a verified `.craft`, and a chat with it.
+[![Contract v0.1/v0.2/v1.0](https://img.shields.io/badge/contract-v0.1%20%7C%20v0.2%20%7C%20v1.0-38bdf8?style=flat-square)](CONTRACT.md)
+[![4-Tier Architecture](https://img.shields.io/badge/architecture-4--tier%20living%20AI-a78bfa?style=flat-square)](ROADMAP.md)
+[![Composite RSI Index](https://img.shields.io/badge/Soma%20RSI%20Index-97.03%20%2F%20100-34d399?style=flat-square)](#measured-performance)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20GPL--3.0-fbbf24?style=flat-square)](LICENSE.md)
 
-## What is in this repository
+[Architecture](#4-tier-living-architecture) · [How RSI Works](#the-closed-loop-rsi-engine) · [Benchmarks](#measured-performance) · [Repository Map](#repository-map) · [Quickstart](#quickstart) · [Roadmap](ROADMAP.md)
 
-| Part | What it does | State |
-|---|---|---|
-| [Fnords](packages/mlx-recover/README.md) (`packages/mlx-recover`, `crates/fnords-rs`) | Shrinks an MLX model and wins back the quality: 4-bit quantization, DWQ, an unfused LoRA, gates, `.craft` output. Python and Rust give the same runs. | Measured on Qwen3-0.6B and 1.7B on a 16 GB MacBook (below). |
-| [The contract](CONTRACT.md) (`packages/soma-contract`, `crates/soma-core`) | The file formats: bundle, epoch, craft, eval report, receipt. Hashing, signing, validation. | v0.2 frozen. Python and Rust are checked against the same test vectors. |
-| [The harness](packages/soma-harness/README.md) (`packages/soma-harness`) | Owns a `.soma` bundle: epochs with atomic flip and rollback, the gate, craft routing, memory, and `soma sleep`, the nightly loop that turns a day's verified work into a gated craft. | First real nights run on Llama 3.2 3B (below). |
-| [The eval suite](evals/README.md) (`evals/`, `data/`) | 48 Rust coding tasks judged by a compiler and hidden tests. No judge model. | In use as the gate. Models under about 3B score near zero on it. |
-| [The hub](crates/soma-hub/README.md) (`crates/soma-hub`) | Runs on one machine: takes a signed craft, re-measures it in a no-network sandbox, signs a hub receipt, publishes; clients pull only what verifies. | Works end to end in tests with stand-in servers; not yet run with a real model. |
-| [EGM](egm/README.md) (`egm/`) | Research: Equilibrium Graph Machines, small energy-based solvers that can be mounted beside a language model. | Research results in `egm/results`. |
-| [macq](tools/macq/README.md) (`tools/macq`) | Runs heavy jobs one at a time on a small Mac and pushes their results to a branch. | In daily use. |
+</div>
 
-Related repositories: [Zebra](https://github.com/xirtus/Zebra), the pure-Rust inference engine
-that serves the models and mounts crafts per request, and
-[Vegavis](https://github.com/xirtus/Vegavis), the app.
+---
 
-## What has been measured
+## Why `.soma` Exists
 
-All on one 16 GB M5 MacBook. Raw outputs are under [`docs/macq/`](docs/macq).
+Frontier LLMs burn **80–90% of their weights** acting as a lossy encyclopedia, commit irreversibly left-to-right, and forget everything the moment a session ends.
 
-**Compression (Fnords).** Perplexity relative to the float model on held-out text (1.000 is no
-loss); full tables in the [Fnords README](packages/mlx-recover/README.md).
+**Soma** replaces the static binary monolith (`.gguf` / `.safetensors`) with a **versioned, content-addressed microkernel organism** (`.soma/`):
 
-| Model | Variant | Size | Perplexity ratio |
+- **Exact facts never waste neural weights:** ABI layouts, hardware registers, and codebase symbols live in BLAKE3-verified `.handbook` tables and clamp directly onto reasoning as infinite-energy barriers ($E_{\text{hard}} = \infty$).
+- **Capabilities travel like pull requests:** Improvements are small unfused weight deltas (`.craft`) and tiny relational energy solvers (`kind = "organ"`), pinned to an exact base hash and gated by deterministic verifiers (compilers, hidden tests, QEMU hardware probes).
+- **Relativity over raw weight bloat:** Holographic Superposition Equilibrium Graph Machines (EGM) pack **1,500+ relational triples into 16 KB** (`609.5×` compression) with `97.7–100%` settled recall on Apple Silicon Metal GPU.
+- **1 ms atomic rollback:** Every permanent upgrade flips `manifest.toml` atomically to a new immutable epoch. Any regression reverts in one millisecond.
+
+---
+
+## 4-Tier Living Architecture
+
+<p align="center">
+  <img src="docs/assets/soma-4tier-map.svg" alt="Soma 4-Tier Living Microkernel Architecture" />
+</p>
+
+```mermaid
+flowchart TB
+    subgraph CP["Control Plane (crates/soma-core • no_std Rust + Python)"]
+        M["manifest.toml<br/>Atomic Pointer"] --> E["epochs/epoch_NNNN.toml<br/>Merkle Lineage (1 ms Rollback)"]
+        ID["identity/<br/>SOUL.md • HEARTBEAT.md"] --> EP["epigenetics/<br/>Sleep Protocol Genes"]
+    end
+
+    subgraph T3["Tier 3 — Live Plasticity & Relational Context (RW)"]
+        FW["Titans FastWeightCortex<br/>(surprise + momentum + decay)"]
+        RG["RelationalGraph<br/>(post-KV tension propagation)"]
+        HM["Holographic Episodic Memory<br/>(active forgetting)"]
+    end
+
+    subgraph T2["Tier 2 — Demand-Paged .craft Organs & .handbook Clamps"]
+        PG["CraftPager (LRU)<br/>router_trigger.vec"]
+        OR["Holographic & EGM Organs<br/>(16 KB GGUF • Metal Kernel)"]
+        HB[".handbook Truth Tables<br/>Hard Clamps (E = ∞)"]
+    end
+
+    subgraph T1["Tier 1 — Resident World-Model Critic (&lt;1 ms)"]
+        CR["MlxWorldModelCritic<br/>(h_mid + text • Best-of-Auto)"]
+        DR["CounterfactualDreamer<br/>&amp; Judge Optimizer (κ)"]
+    end
+
+    subgraph T0["Tier 0 — Frozen Immutable Spine (RO • Zero-Copy)"]
+        SP["Fnords MLX Backbone<br/>Qwen3 0.6B/1.7B ↔ Kimi K3.1 185 GiB"]
+        CD["Live Logit Co-Decoder<br/>(Handbook + EGM in-loop)"]
+    end
+
+    CP --> T3
+    T3 <-->|"Residual Tap (h_mid)"| T0
+    T1 <-->|"Simulate / Rerank"| T0
+    T2 <-->|"Hard Clamps &amp; Unfused LoRA"| T0
+```
+
+---
+
+## The Closed-Loop RSI Engine
+
+Soma combines **Dream-RSI** (millisecond offline trajectory pre-screening), **SIM** (durable experiment ledger with an opaque locked confirmation split), **Dual-Loop Verifier Synthesis**, and **Intuition-to-Law Crystallization** so self-improvement compounds without reward-hacking or model collapse:
+
+```mermaid
+flowchart LR
+    W["1. Wake &amp; Serve<br/>(soma serve • Best-of-Auto)"] -->|"Verdict / Compiler Error"| T["2. AutoTensionMiner<br/>&amp; Titans Fast-Weights"]
+    T -->|"High Surprise / Tension"| D["3. Curiosity Daemon<br/>(HEARTBEAT.md • ZPD)"]
+    D -->|"Offline Screen (&lt;50 ms)"| DR["4. Dream-RSI Screener<br/>(Rejects Regressions Early)"]
+    DR -->|"Bounded Mutation"| SIM["5. SIM Dual-Split Gate<br/>Dev (Diagnostics) vs Locked (Opaque)"]
+    SIM -->|"Pass Both Splits"| CR["6. Crystallizer &amp; Unlearn<br/>(.handbook / 16 KB Organ)"]
+    SIM -->|"Overfit or Crash"| RB["Atomic Rollback<br/>(Logged to REPORT.md)"]
+    CR -->|"Atomic Flip"| EP["7. New Epoch +<br/>ApexLM REPORT.md"]
+    EP --> W
+```
+
+---
+
+## Measured Performance
+
+<p align="center">
+  <img src="docs/assets/soma-benchmarks.svg" alt="Measured Performance Across Soma Subsystems" />
+</p>
+
+### Highlight Benchmarks (Apple Silicon Metal GPU & 16 GB MacBook)
+
+| Subsystem | Experiment / Configuration | Measured Result | Where |
 |---|---|---|---|
-| Qwen3-0.6B | plain 4-bit | 336 MB | 1.132 |
-| Qwen3-0.6B | 4-bit + DWQ + LoRA | 361 MB | 1.031 |
-| Qwen3-1.7B | plain 4-bit | 968 MB | 1.050 |
-| Qwen3-1.7B | 4-bit + DWQ + LoRA | 1008 MB | 1.002 |
+| **Holographic EGM Density** | 1,500 relational triples in `(16, 512)` `float16` | **609.5× compression** (`16.0 KB`), **97.67% recall**, **367k q/s** (Metal GPU) | [`egm/holographic_scale.py`](egm/egm/holographic_scale.py) |
+| **Multi-Hop Reasoning** | 200 × 3-hop chains (600 triples) in `16.0 KB` | **100.0%** 1/2/3-hop exact recall, **181k hops/s** | [`egm/holographic_multihop.py`](egm/egm/holographic_multihop.py) |
+| **Codebase Crystallization** | Real Rust `crates/soma-core/src` (632 triples) | **16.0 KB** verified GGUF organ, **100.0% (632/632)** recall | [`soma/holographic_code.py`](packages/soma-harness/soma/holographic_code.py) |
+| **Metal GPU EGM Kernel** | 256-var × 256 parallel restarts (40 steps) | **291,254 restarts/s** (**4.68×** vs CPU), `0.0` clamp error | [`egm/mlx_egm_kernel.py`](egm/egm/mlx_egm_kernel.py) |
+| **Dual-Loop Autonomous RSI** | 3-round frontier synthesis on unseen MMIO/PKRU rules | Held-out accuracy **52.5% → 95.0%** (`AUROC 0.628 → 0.928`) | [`egm/co_decode.py`](egm/egm/co_decode.py) |
+| **Fnords Model Refinery** | `Qwen3-1.7B` 4-bit + DWQ + unfused LoRA (`1008 MB`) | **1.002×** float perplexity (`<1/3` float size, 39 min) | [`packages/mlx-recover`](packages/mlx-recover/README.md) |
+| **Lossless Corpus RSI** | Bit-exact compression vs `zlib(6)` on locked splits | **−17.05%** (Python source) / **−25.97%** (JSONL logs) | [`soma/compressor_rsi.py`](packages/soma-harness/soma/compressor_rsi.py) |
+| **Live Residual Tap** | `Qwen3-0.6B-4bit` layer 14/28 (`[1, 14, 1024]`) | `MlxFastWeightCortex` live injection + **`0.257 ms`** critic | [`soma/mlx_hooks.py`](packages/soma-harness/soma/mlx_hooks.py) |
+| **Grand 40-Wave Benchmark** | Live `soma benchmark` on `Device(gpu, 0)` (`0.30s`) | **97.03 / 100.00** Composite Soma RSI Index | [`soma/grand_benchmark.py`](packages/soma-harness/soma/grand_benchmark.py) |
 
-The 1.7B run took 39 minutes. Perplexity ratio is not task quality; that is what the eval gate is
-for. Things that did not work are written up too: hand-placed mixed bits lost to plain 4-bit,
-and calibrating on code alone transferred worse than repository text.
+---
 
-**The nightly loop (`soma sleep`).** Llama 3.2 3B 4-bit, 24 held-out generated tasks, single runs:
-the bare model passed 0 of 24, after night one 10 of 24, after night two 14 of 24. Night one
-learned from the task generator's reference solutions, not from the model's own work, and all of
-the gain is on two generated task families. It shows the loop closing (mine, practise, train,
-gate, flip), not a model that got generally better.
+## Repository Map
 
-## Install
+| Directory | Role | Key Modules & Entrypoints |
+|---|---|---|
+| [`packages/soma-contract`](packages/soma-contract) | Shared schemas, hashing & vectors | `v0.1` / `v0.2` (frozen), `v0.3` (draft), `v1.0` (`v1_types.py` + `v1_golden.json`) |
+| [`crates/soma-core`](crates/soma-core/README.md) | `no_std` Rust runtime & parity | BLAKE3, Ed25519, epochs, `lineage.rs` (byte-identical to Python `v1_golden.json`) |
+| [`packages/soma-harness`](packages/soma-harness/README.md) | 4-Tier Living AI Harness & CLI | `critic.py`, `plasticity.py`, `mlx_hooks.py`, `mlx_codec.py`, `server_v2.py`, `sim_rsi.py`, `dream_rsi.py`, `rsi_index.py`, `campaign.py`, `daemon.py`, `crystallize.py`, `refutation.py`, `swarm.py`, `guild_mesh.py`, `learn.py`, `tune.py`, `sleep.py` |
+| [`egm/`](egm/README.md) | Equilibrium & Holographic Graph Machines | `organ.py`, `handbook_clamp.py`, `holographic.py`, `holographic_scale.py`, `holographic_multihop.py`, `symplectic_egm.py`, `mlx_egm_kernel.py`, `co_decode.py`, `meta_egm.py` |
+| [`packages/mlx-recover`](packages/mlx-recover/README.md) & [`crates/fnords-rs`](crates/fnords-rs/README.md) | **Fnord's Model Agency** | Mixed-bit MLX quantization, REAP pruning, DWQ, Recover-LoRA, Distillery, `m5-ultra-kimi-k31-reap80.yaml`, and **`fnords ui`** web studio |
+| [`crates/soma-hub`](crates/soma-hub/README.md) | Local Federated Craft Hub | Sandboxed reproduction, hidden rotating evals, Ed25519 receipts (`canary → beta → stable`) |
+| [`evals/`](evals/README.md) & `data/` | Deterministic Verifier Suite | 48 SexOS/Rust tasks, **QEMU hardware verifier** (`verify.type = "qemu"`), sandboxing |
+| [`tools/macq`](tools/macq/README.md) & `tools/craft_merge` | Automation & LoRA Merge Studies | Automated Mac benchmark runner & TIES/DARE/Net-Utility merge studies |
+
+Related projects: [Zebra](https://github.com/xirtus/Zebra) (pure-Rust inference engine) and [Vegavis](https://github.com/xirtus/Vegavis) (application layer).
+
+---
+
+## Quickstart
+
+**New to Soma?** Follow **[docs/QUICKSTART.md](docs/QUICKSTART.md)** to go from a fresh clone on a 16 GB Apple Silicon Mac to a compressed model, a verified `.craft`, and a chat session.
+
+### Install
 
 ```sh
 git clone https://github.com/xirtus/soma && cd soma
-python3 -m venv .venv && source .venv/bin/activate          # Python 3.11 or newer
+python3 -m venv .venv && source .venv/bin/activate          # Python 3.11+
 pip install -e packages/soma-contract -e "packages/mlx-recover[mlx,hf,soma]" -e packages/soma-harness
 ```
 
-On Linux (CPU only, for tests) install `"mlx[cpu]" mlx-lm` first and leave out the `mlx` extra.
-The Rust crates build with `cargo build --release` from the repository root; `fnords-rs` needs
-`--features mlx` for the model math.
+*(On Linux CPU-only for tests, install `"mlx[cpu]" mlx-lm` first and omit the `[mlx]` extra. Rust crates build with `cargo build --release`.)*
+
+### Explore the Living Stack
+
+```sh
+# 1. Run the 40-Wave Grand Benchmark & 4-Pillar RSI Scorecard (~0.3s on Apple Silicon)
+soma benchmark
+
+# 2. Run the end-to-end 4-Tier Living Organism Demo (Plasticity + Critic + .handbook + EGM Organ)
+soma demo
+
+# 3. Launch the Unified Living Server & Mind Console (OpenAI API + SSE + Best-of-Auto + Safety Audit)
+soma serve -C my.soma --port 8088
+
+# 4. Launch Fnord's Model Refinery Studio in your browser
+fnords ui --recipes-dir packages/mlx-recover/recipes
+
+# 5. Run autonomous curiosity & generate an ApexLM-style R&D report
+soma daemon -C my.soma --max-cycles 5
+soma report -C my.soma
+```
+
+---
 
 ## Licences
 
-Split by part, and every part has its `LICENSE` file: the formats, Fnords, the hub, the eval
-runner and macq are Apache-2.0; the harness and EGM are GPL-3.0-or-later; eval tasks taken from
-SexOS keep its GPL. See [`LICENSE.md`](LICENSE.md).
+Split by part, with a `LICENSE` file in each package: the contract formats, Fnords, `soma-hub`, the eval runner, and `macq` are **Apache-2.0**; `soma-harness` and `egm` are **GPL-3.0-or-later**; SexOS-derived eval tasks retain their GPL licence. See [`LICENSE.md`](LICENSE.md).

@@ -34,7 +34,7 @@ jobs:
       - name: Install
         run: |
           pip install -e ../packages/soma-contract
-          pip install numpy pytest safetensors ${{ matrix.mlx && format('"{0}"', matrix.mlx) || '' }}
+          pip install numpy pytest safetensors tomli-w ${{ matrix.mlx && format('"{0}"', matrix.mlx) || '' }}
           pip install torch ${{ runner.os == 'Linux' && '--index-url https://download.pytorch.org/whl/cpu' || '' }}
       - name: Tests
         run: python -m pytest -q tests
