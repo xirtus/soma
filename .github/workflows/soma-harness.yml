@@ -46,7 +46,7 @@ jobs:
       - name: Install soma-contract and the harness
         run: |
           pip install -e "packages/soma-contract[dev]" -e "packages/soma-harness[dev]"
-          pip install ${{ runner.os == 'Linux' && '"mlx[cpu]"' || 'mlx' }} pyyaml
+          pip install ${{ runner.os == 'Linux' && '"mlx[cpu]"' || 'mlx' }} pyyaml pydantic
       - name: soma-contract tests
         run: python -m pytest -q packages/soma-contract/tests
       - name: Harness tests

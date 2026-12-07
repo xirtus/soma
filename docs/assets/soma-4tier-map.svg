@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="100%" height="auto">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#121722"/>
+    </linearGradient>
+    <linearGradient id="t3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2e1065" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="t2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0c4a6e" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="t1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#064e3b" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="t0" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#451a03" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="460" rx="14" fill="url(#bg)" stroke="#263147" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#e6edf7" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="20" font-weight="700">.soma 4-Tier Living Microkernel Architecture</text>
+  <text x="32" y="58" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">CONTENT-ADDRESSED (BLAKE3)  •  ATOMIC EPOCH FLIPS (1 ms ROLLBACK)  •  ZERO-COPY UNIFIED RAM</text>
+
+  <!-- Control Plane Left -->
+  <rect x="28" y="80" width="215" height="352" rx="10" fill="#151b28" stroke="#334155" stroke-width="1.2"/>
+  <text x="44" y="106" fill="#38bdf8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">CONTROL PLANE</text>
+  <rect x="42" y="120" width="187" height="58" rx="7" fill="#0f1420" stroke="#263147"/>
+  <text x="54" y="142" fill="#e6edf7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">manifest.toml</text>
+  <text x="54" y="160" fill="#93a4bf" font-family="sans-serif" font-size="11">Atomic active epoch pointer</text>
+
+  <rect x="42" y="188" width="187" height="66" rx="7" fill="#0f1420" stroke="#263147"/>
+  <text x="54" y="210" fill="#a78bfa" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">epochs/ + lineage</text>
+  <text x="54" y="228" fill="#93a4bf" font-family="sans-serif" font-size="11">Append-only Merkle chain</text>
+  <text x="54" y="243" fill="#34d399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">1 ms rollback • Ed25519 signed</text>
+
+  <rect x="42" y="264" width="187" height="72" rx="7" fill="#0f1420" stroke="#263147"/>
+  <text x="54" y="286" fill="#fbbf24" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">identity/ (Soul)</text>
+  <text x="54" y="304" fill="#93a4bf" font-family="sans-serif" font-size="11">SOUL.md • HEARTBEAT.md</text>
+  <text x="54" y="320" fill="#93a4bf" font-family="sans-serif" font-size="11">Epigenetics &amp; Policy gates</text>
+
+  <rect x="42" y="346" width="187" height="72" rx="7" fill="#0f1420" stroke="#263147"/>
+  <text x="54" y="368" fill="#fb7185" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">RSI &amp; Verifier Bus</text>
+  <text x="54" y="386" fill="#93a4bf" font-family="sans-serif" font-size="11">SIM Dual-Split • Dream-RSI</text>
+  <text x="54" y="402" fill="#93a4bf" font-family="sans-serif" font-size="11">cargo • QEMU • Red-Team</text>
+
+  <!-- Tier 3 -->
+  <rect x="262" y="80" width="670" height="80" rx="10" fill="url(#t3)" stroke="#a78bfa" stroke-width="1.3"/>
+  <text x="280" y="106" fill="#c4b5fd" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">TIER 3 — LIVE PLASTICITY &amp; RELATIONAL CONTEXT (RW IN-SESSION)</text>
+  <text x="280" y="128" fill="#e6edf7" font-family="sans-serif" font-size="13">Titans FastWeightCortex (surprise + momentum + decay)  •  Residual-Stream Injection (h_mid)</text>
+  <text x="280" y="147" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">RelationalGraph (post-KV tension)  •  Orthogonal Unlearning  •  Holographic Episodic Memory</text>
+  <rect x="815" y="96" width="100" height="24" rx="12" fill="#1e1b4b" stroke="#a78bfa"/>
+  <text x="865" y="112" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">10–500 MB</text>
+
+  <!-- Tier 2 -->
+  <rect x="262" y="170" width="670" height="86" rx="10" fill="url(#t2)" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="280" y="196" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">TIER 2 — DEMAND-PAGED .CRAFT ORGANS &amp; .HANDBOOK CLAMPS (LRU)</text>
+  <text x="280" y="218" fill="#e6edf7" font-family="sans-serif" font-size="13">Unfused LoRA Adapters  •  Holographic EGM Organs (16 KB / 1,500+ triples)  •  .handbook Truth Tables</text>
+  <text x="280" y="238" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Hard Energy Clamps (E = ∞ on violation)  •  router_trigger.vec Cosine Routing  •  SVD Crossover</text>
+  <rect x="815" y="186" width="100" height="24" rx="12" fill="#0c4a6e" stroke="#38bdf8"/>
+  <text x="865" y="202" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">2–4 GB Hot</text>
+
+  <!-- Tier 1 -->
+  <rect x="262" y="266" width="670" height="78" rx="10" fill="url(#t1)" stroke="#34d399" stroke-width="1.3"/>
+  <text x="280" y="292" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">TIER 1 — RESIDENT WORLD-MODEL CRITIC (RSI-JEPA / &lt;1 ms)</text>
+  <text x="280" y="314" fill="#e6edf7" font-family="sans-serif" font-size="13">MlxWorldModelCritic (text + h_mid)  •  Adaptive Compute (best_of="auto")  •  Counterfactual Dreaming</text>
+  <text x="280" y="332" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Pre-execution failure prediction  •  Judge-Harness Cohen's κ Optimizer  •  Search-to-Weight RSI</text>
+  <rect x="815" y="282" width="100" height="24" rx="12" fill="#064e3b" stroke="#34d399"/>
+  <text x="865" y="298" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">~0.1–2 GB</text>
+
+  <!-- Tier 0 -->
+  <rect x="262" y="354" width="670" height="78" rx="10" fill="url(#t0)" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="280" y="380" fill="#fde68a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">TIER 0 — FROZEN IMMUTABLE SPINE (RO / ZERO-COPY SHARED)</text>
+  <text x="280" y="402" fill="#e6edf7" font-family="sans-serif" font-size="13">Fnords-Forged MLX Backbone (Qwen3 0.6B/1.7B on 16 GB Mac  →  Kimi K3.1 185 GiB on M5 Ultra)</text>
+  <text x="280" y="420" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">BLAKE3 Verified  •  Shared across SovereignSwarm Peers  •  Live EGM Logit Co-Decoding</text>
+  <rect x="815" y="370" width="100" height="24" rx="12" fill="#451a03" stroke="#fbbf24"/>
+  <text x="865" y="386" text-anchor="middle" fill="#fde68a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">1–185 GiB</text>
+</svg>
