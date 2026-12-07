@@ -27,6 +27,7 @@
 
 extern crate alloc;
 
+pub mod backend;
 pub mod blake3;
 pub mod bundle;
 pub mod contract;
