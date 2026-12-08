@@ -20,6 +20,7 @@ import json
 import math
 import os
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -27,6 +28,7 @@ import mlx.core as mx
 import mlx.nn as nn
 import mlx.optimizers as optim
 import numpy as np
+from mlx.utils import tree_flatten
 from safetensors.numpy import save_file
 
 from .lora_to_organ import (
@@ -38,11 +40,23 @@ from .lora_to_organ import (
     encode_triple_vsa,
 )
 
+LOBE_FORMAT = "soma.lobe/1.0"
+LOBE_TEMPORAL_FORECASTER_KIND = "temporal_forecaster"
+
 __all__ = [
+    "LOBE_FORMAT",
+    "LOBE_TEMPORAL_FORECASTER_KIND",
     "LeJepaEncoder",
     "LeJepaPredictor",
     "LeJepaWorldModel",
     "LeJepaNoEmaTrainer",
+    "MultiHorizonLeJepaWorldModel",
+    "MultiHorizonTrainMetrics",
+    "MultiHorizonLeJepaTrainer",
+    "MlxPatchQuantileForecaster",
+    "QuantileTrainMetrics",
+    "MlxPatchQuantileTrainer",
+    "pinball_loss",
     "sketched_epps_pulley_sigreg",
     "distill_attention_graph_to_16kb_egm",
     "extract_logit_lens_surprise",
@@ -629,3 +643,758 @@ def extract_logit_lens_surprise(
 
     jsd = 0.5 * (kl_pm + kl_qm) / math.log(2.0)
     return mx.clip(jsd, 0.0, 1.0)
+
+
+def _as_mx_float32(arr: mx.array | np.ndarray) -> mx.array:
+    """Convert an MLX array or NumPy array into a ``float32`` MLX array."""
+    if isinstance(arr, mx.array):
+        return arr.astype(mx.float32)
+    return mx.array(np.asarray(arr, dtype=np.float32), dtype=mx.float32)
+
+
+def _resolve_num_heads(dim: int, requested: int) -> int:
+    """Pick the largest head count ``<= requested`` that evenly divides ``dim``."""
+    target = max(1, min(int(dim), int(requested)))
+    for h in range(target, 0, -1):
+        if dim % h == 0:
+            return h
+    return 1
+
+
+def _sinusoidal_pos_encoding(seq_len: int, dim: int) -> mx.array:
+    """Build deterministic ``(1, seq_len, dim)`` float32 sinusoidal encodings."""
+    if seq_len < 1 or dim < 1:
+        raise ValueError(f"seq_len and dim must be >= 1, got {seq_len}, {dim}")
+    positions = np.arange(seq_len, dtype=np.float32)[:, None]
+    half_dim = (dim + 1) // 2
+    denom = max(1, half_dim)
+    freqs = np.exp(-math.log(10000.0) * np.arange(half_dim, dtype=np.float32) / float(denom))
+    angles = positions * freqs[None, :]
+    emb = np.zeros((seq_len, dim), dtype=np.float32)
+    sin_vals = np.sin(angles)
+    cos_vals = np.cos(angles)
+    emb[:, 0::2] = sin_vals[:, : emb[:, 0::2].shape[1]]
+    if dim > 1:
+        emb[:, 1::2] = cos_vals[:, : emb[:, 1::2].shape[1]]
+    return mx.array(emb[None, :, :], dtype=mx.float32)
+
+
+def _validate_lobe_name(name: str) -> str:
+    """Validate and normalize a ``.lobe`` cartridge stem."""
+    clean = name.strip()
+    if not clean or clean in {".", ".."} or "/" in clean or "\\" in clean or ".." in clean:
+        raise ValueError(f"Invalid lobe name: {name!r}")
+    return clean
+
+
+class MultiHorizonLeJepaWorldModel(nn.Module):
+    """EMA-free single-encoder multi-horizon masked-patch LeJEPA world model."""
+
+    has_ema_copy: bool = False
+
+    def __init__(
+        self,
+        in_dim: int,
+        latent_dim: int = 64,
+        action_dim: int | None = None,
+        *,
+        hidden_dim: int | None = None,
+        pred_hidden_dim: int | None = None,
+        num_heads: int = 4,
+    ) -> None:
+        super().__init__()
+        if in_dim < 1 or latent_dim < 1:
+            raise ValueError(f"in_dim and latent_dim must be >= 1, got {in_dim}, {latent_dim}")
+        self.in_dim = int(in_dim)
+        self.latent_dim = int(latent_dim)
+        self.action_dim = int(action_dim if action_dim is not None else self.latent_dim)
+        if self.action_dim < 1:
+            raise ValueError(f"action_dim must be >= 1, got {self.action_dim}")
+        self.hidden_dim = int(hidden_dim or max(self.in_dim, self.latent_dim))
+        self.pred_hidden_dim = int(pred_hidden_dim or (2 * self.latent_dim))
+        self.num_heads = _resolve_num_heads(self.latent_dim, int(num_heads))
+        self.has_ema_copy = False
+
+        # Strictly single shared online encoder (zero lagging EMA twin).
+        self.encoder = LeJepaEncoder(self.in_dim, self.latent_dim, hidden_dim=self.hidden_dim)
+
+        # Multi-horizon masked-patch predictor components.
+        self.mask_token = mx.random.normal((1, 1, self.latent_dim), dtype=mx.float32) * 0.02
+        self.ctx_pos_proj = nn.Linear(self.latent_dim, self.latent_dim)
+        self.fut_pos_proj = nn.Linear(self.latent_dim, self.latent_dim)
+        self.act_proj = nn.Linear(self.action_dim, self.latent_dim)
+
+        self.ctx_norm = nn.LayerNorm(self.latent_dim)
+        self.q_norm = nn.LayerNorm(self.latent_dim)
+        self.cross_attn = nn.MultiHeadAttention(self.latent_dim, self.num_heads)
+        self.self_norm = nn.LayerNorm(self.latent_dim)
+        self.self_attn = nn.MultiHeadAttention(self.latent_dim, self.num_heads)
+        self.ffn_norm = nn.LayerNorm(self.latent_dim)
+        self.ffn_in = nn.Linear(self.latent_dim, self.pred_hidden_dim)
+        self.ffn_out = nn.Linear(self.pred_hidden_dim, self.latent_dim)
+        self.head = nn.Linear(self.latent_dim, self.latent_dim)
+
+    def encode_patches(self, h_patches: mx.array | np.ndarray) -> mx.array:
+        """Map teacher ``h_mid`` patches ``(B, T, D_in)`` or ``(B, D_in)`` into latent space."""
+        x = _as_mx_float32(h_patches)
+        if x.ndim == 2:
+            if int(x.shape[-1]) != self.in_dim:
+                raise ValueError(f"Expected feature dim {self.in_dim}, got {x.shape[-1]}")
+            return self.encoder(x)
+        if x.ndim != 3:
+            raise ValueError(f"Expected 2D (B, D_in) or 3D (B, T, D_in), got shape {x.shape}")
+        b, t, d = x.shape
+        if int(d) != self.in_dim:
+            raise ValueError(f"Expected feature dim {self.in_dim}, got {d}")
+        z = self.encoder(x.reshape(int(b) * int(t), int(d)))
+        return z.reshape(int(b), int(t), self.latent_dim)
+
+    def encode(self, h_patches: mx.array | np.ndarray) -> mx.array:
+        """Alias for :meth:`encode_patches`."""
+        return self.encode_patches(h_patches)
+
+    def predict_horizon(
+        self,
+        z_ctx: mx.array | np.ndarray,
+        actions: mx.array | np.ndarray,
+    ) -> mx.array:
+        """Predict all ``K`` future masked latent patches ``(B, K, D_latent)`` in one pass."""
+        zc = _as_mx_float32(z_ctx)
+        act = _as_mx_float32(actions)
+        if zc.ndim == 2:
+            zc = zc[:, None, :]
+        if act.ndim == 2:
+            act = act[:, None, :]
+        if zc.ndim != 3:
+            raise ValueError(f"Expected z_ctx shape (B, T_ctx, D_latent), got {zc.shape}")
+        if act.ndim != 3:
+            raise ValueError(f"Expected actions shape (B, K, D_act), got {act.shape}")
+
+        batch_size, t_ctx, z_dim = int(zc.shape[0]), int(zc.shape[1]), int(zc.shape[2])
+        act_batch, k_steps, act_dim = int(act.shape[0]), int(act.shape[1]), int(act.shape[2])
+        if batch_size != act_batch:
+            raise ValueError(f"Batch mismatch: z_ctx={batch_size}, actions={act_batch}")
+        if z_dim != self.latent_dim:
+            raise ValueError(f"Expected latent_dim={self.latent_dim}, got {z_dim}")
+        if act_dim != self.action_dim:
+            raise ValueError(f"Expected action_dim={self.action_dim}, got {act_dim}")
+        if t_ctx < 1 or k_steps < 1:
+            raise ValueError(f"t_ctx and horizon K must be >= 1, got {t_ctx}, {k_steps}")
+
+        ctx_pe = _sinusoidal_pos_encoding(t_ctx, self.latent_dim)
+        ctx_h = self.ctx_norm(zc + self.ctx_pos_proj(ctx_pe))
+
+        fut_pe = _sinusoidal_pos_encoding(k_steps, self.latent_dim)
+        queries = self.q_norm(
+            self.mask_token + self.fut_pos_proj(fut_pe) + self.act_proj(act)
+        )
+
+        h = queries + self.cross_attn(queries, ctx_h, ctx_h)
+        causal_mask = mx.triu(mx.full((k_steps, k_steps), -1e9, dtype=mx.float32), k=1)
+        h_self = self.self_norm(h)
+        h = h + self.self_attn(h_self, h_self, h_self, mask=causal_mask)
+
+        h_ffn = self.ffn_norm(h)
+        h = h + self.ffn_out(nn.silu(self.ffn_in(h_ffn)))
+
+        z_anchor = zc[:, -1:, :]
+        return z_anchor + self.head(h)
+
+    def __call__(
+        self,
+        h_ctx: mx.array | np.ndarray,
+        actions: mx.array | np.ndarray,
+    ) -> tuple[mx.array, mx.array]:
+        z_ctx = self.encode_patches(h_ctx)
+        z_pred = self.predict_horizon(z_ctx, actions)
+        return z_ctx, z_pred
+
+
+@dataclass
+class MultiHorizonTrainMetrics:
+    """Metrics returned by :meth:`MultiHorizonLeJepaTrainer.train`."""
+
+    steps: int
+    initial_loss: float
+    final_loss: float
+    final_sigreg: float
+    horizon_k: int
+    has_ema_copy: bool = False
+    initial_pred_loss: float = 0.0
+    final_pred_loss: float = 0.0
+    latent_std: float = 0.0
+
+
+class MultiHorizonLeJepaTrainer:
+    """EMA-free multi-horizon LeJEPA trainer with sketched Epps-Pulley SIGReg."""
+
+    has_ema_copy: bool = False
+
+    def __init__(
+        self,
+        model: MultiHorizonLeJepaWorldModel,
+        *,
+        lr: float = 1e-3,
+        lambda_sigreg: float = 15.0,
+        sigreg_num_slices: int = 32,
+        sigreg_t_max: float = 3.0,
+        sigreg_num_t: int = 17,
+        max_grad_norm: float = 1.0,
+        seed: int | None = 0,
+    ) -> None:
+        if getattr(model, "has_ema_copy", False):
+            raise ValueError("MultiHorizonLeJepaTrainer requires an EMA-free model")
+        if max_grad_norm < 0.0:
+            raise ValueError(f"max_grad_norm must be >= 0.0, got {max_grad_norm}")
+        self.model = model
+        self.has_ema_copy = False
+        self.lambda_sigreg = float(lambda_sigreg)
+        self.sigreg_num_slices = int(sigreg_num_slices)
+        self.sigreg_t_max = float(sigreg_t_max)
+        self.sigreg_num_t = int(sigreg_num_t)
+        self.max_grad_norm = float(max_grad_norm)
+        self.seed = seed
+        self.optimizer = optim.AdamW(learning_rate=float(lr), weight_decay=1e-4)
+        self._step = 0
+        self._loss_and_grad = nn.value_and_grad(self.model, self._loss_fn)
+
+    def _loss_fn(
+        self,
+        model: MultiHorizonLeJepaWorldModel,
+        h_seq: mx.array,
+        actions: mx.array,
+        step_seed: int | None,
+    ) -> tuple[mx.array, tuple[mx.array, mx.array, mx.array, mx.array]]:
+        h = _as_mx_float32(h_seq)
+        act = _as_mx_float32(actions)
+        if h.ndim != 3:
+            raise ValueError(f"Expected h_seq shape (B, T_ctx + K, D_in), got {h.shape}")
+        if act.ndim != 3:
+            raise ValueError(f"Expected actions shape (B, K, D_act), got {act.shape}")
+        if int(h.shape[0]) != int(act.shape[0]):
+            raise ValueError(f"Batch mismatch: h_seq={h.shape[0]}, actions={act.shape[0]}")
+
+        k_steps = int(act.shape[1])
+        t_total = int(h.shape[1])
+        t_ctx = t_total - k_steps
+        if t_ctx < 1 or k_steps < 1:
+            raise ValueError(
+                f"h_seq length ({t_total}) must exceed action horizon ({k_steps}) by >= 1"
+            )
+
+        z_all = model.encode_patches(h)
+        z_ctx = z_all[:, :t_ctx, :]
+        z_future = z_all[:, t_ctx:, :]
+
+        z_pred = model.predict_horizon(z_ctx, act)
+        pred_loss = mx.mean((z_pred - z_future) ** 2)
+
+        z_flat = mx.concatenate(
+            [
+                z_all.reshape(-1, model.latent_dim),
+                z_pred.reshape(-1, model.latent_dim),
+            ],
+            axis=0,
+        )
+        sigreg_val = sketched_epps_pulley_sigreg(
+            z_flat,
+            num_slices=self.sigreg_num_slices,
+            t_max=self.sigreg_t_max,
+            num_t=self.sigreg_num_t,
+            seed=step_seed,
+        )
+        total_loss = pred_loss + self.lambda_sigreg * sigreg_val
+        return total_loss, (pred_loss, sigreg_val, z_all, z_pred)
+
+    def train_step(
+        self,
+        h_seq: mx.array | np.ndarray,
+        actions: mx.array | np.ndarray,
+    ) -> dict[str, Any]:
+        """Run one EMA-free multi-horizon rollout optimization step."""
+        h_mx = _as_mx_float32(h_seq)
+        act_mx = _as_mx_float32(actions)
+        step_seed = None if self.seed is None else int(self.seed) + self._step * 11
+        (total_loss, aux), grads = self._loss_and_grad(
+            self.model,
+            h_mx,
+            act_mx,
+            step_seed,
+        )
+        pred_loss, sigreg_val, z_all, _ = aux
+
+        if self.max_grad_norm > 0.0:
+            grads, _ = optim.clip_grad_norm(grads, max_norm=self.max_grad_norm)
+
+        self.optimizer.update(self.model, grads)
+
+        z_flat = z_all.reshape(-1, self.model.latent_dim)
+        z_centered = z_flat - mx.mean(z_flat, axis=0, keepdims=True)
+        latent_std = mx.mean(mx.sqrt(mx.mean(z_centered * z_centered, axis=0) + 1e-8))
+
+        mx.eval(
+            self.model.parameters(),
+            self.optimizer.state,
+            total_loss,
+            pred_loss,
+            sigreg_val,
+            latent_std,
+        )
+        self._step += 1
+
+        return {
+            "step": self._step,
+            "total_loss": float(total_loss.item()),
+            "pred_loss": float(pred_loss.item()),
+            "sigreg_loss": float(sigreg_val.item()),
+            "latent_std": float(latent_std.item()),
+            "horizon_k": int(act_mx.shape[1]),
+            "has_ema_copy": False,
+        }
+
+    def train(
+        self,
+        h_seq: mx.array | np.ndarray,
+        actions: mx.array | np.ndarray,
+        *,
+        steps: int = 20,
+    ) -> MultiHorizonTrainMetrics:
+        """Train across ``steps`` iterations and return :class:`MultiHorizonTrainMetrics`."""
+        if steps < 1:
+            raise ValueError(f"steps must be >= 1, got {steps}")
+        h_mx = _as_mx_float32(h_seq)
+        act_mx = _as_mx_float32(actions)
+
+        first: dict[str, Any] | None = None
+        last: dict[str, Any] | None = None
+        for _ in range(int(steps)):
+            step_metrics = self.train_step(h_mx, act_mx)
+            if first is None:
+                first = step_metrics
+            last = step_metrics
+
+        assert first is not None and last is not None
+        return MultiHorizonTrainMetrics(
+            steps=int(steps),
+            initial_loss=float(first["total_loss"]),
+            final_loss=float(last["total_loss"]),
+            final_sigreg=float(last["sigreg_loss"]),
+            horizon_k=int(last["horizon_k"]),
+            has_ema_copy=False,
+            initial_pred_loss=float(first["pred_loss"]),
+            final_pred_loss=float(last["pred_loss"]),
+            latent_std=float(last["latent_std"]),
+        )
+
+    def filter_noisy_latent_sequence(
+        self,
+        h_seq: mx.array | np.ndarray,
+        actions: mx.array | np.ndarray,
+    ) -> mx.array:
+        """Predict denoised future latent patches from noisy trajectory observations.
+
+        Accepts either full ``(B, T_ctx + K, D_in)`` trajectories (slicing the
+        first ``T_ctx`` steps as context) or context-only ``(B, T_ctx, D_in)``
+        when ``T_ctx <= K``.
+        """
+        h_mx = _as_mx_float32(h_seq)
+        act_mx = _as_mx_float32(actions)
+        if h_mx.ndim != 3:
+            raise ValueError(f"Expected h_seq shape (B, T, D_in), got {h_mx.shape}")
+        if act_mx.ndim != 3:
+            raise ValueError(f"Expected actions shape (B, K, D_act), got {act_mx.shape}")
+
+        t_total = int(h_mx.shape[1])
+        k_steps = int(act_mx.shape[1])
+        t_ctx = t_total - k_steps if t_total > k_steps else t_total
+        h_ctx = h_mx[:, :t_ctx, :]
+        z_ctx = self.model.encode_patches(h_ctx)
+        z_pred = self.model.predict_horizon(z_ctx, act_mx)
+        mx.eval(z_pred)
+        return z_pred
+
+
+def pinball_loss(
+    y_true: mx.array | np.ndarray,
+    p10: mx.array | np.ndarray,
+    p50: mx.array | np.ndarray,
+    p90: mx.array | np.ndarray,
+    *,
+    quantiles: tuple[float, float, float] = (0.1, 0.5, 0.9),
+) -> tuple[mx.array, tuple[mx.array, mx.array, mx.array]]:
+    """Compute quantile pinball loss across ``(q10, q50, q90)`` predictions."""
+    y = _as_mx_float32(y_true)
+    preds = (_as_mx_float32(p10), _as_mx_float32(p50), _as_mx_float32(p90))
+    per_q: list[mx.array] = []
+    for q, y_hat in zip(quantiles, preds):
+        if y.shape != y_hat.shape:
+            raise ValueError(f"Target shape {y.shape} must match quantile prediction shape {y_hat.shape}")
+        err = y - y_hat
+        loss_q = mx.mean(mx.maximum(float(q) * err, (float(q) - 1.0) * err))
+        per_q.append(loss_q)
+    total = (per_q[0] + per_q[1] + per_q[2]) / 3.0
+    return total, (per_q[0], per_q[1], per_q[2])
+
+
+class MlxPatchQuantileForecaster(nn.Module):
+    """Compact TimesFM-style patched quantile forecaster emitting monotonic (p10, p50, p90)."""
+
+    def __init__(
+        self,
+        patch_len: int = 8,
+        num_patches: int = 4,
+        horizon: int = 4,
+        covariate_dim: int = 4,
+        hidden_dim: int = 64,
+        *,
+        num_heads: int = 4,
+        num_layers: int = 2,
+    ) -> None:
+        super().__init__()
+        if patch_len < 1 or num_patches < 1 or horizon < 1 or hidden_dim < 1:
+            raise ValueError(
+                "patch_len, num_patches, horizon, and hidden_dim must all be >= 1"
+            )
+        if covariate_dim < 0:
+            raise ValueError(f"covariate_dim must be >= 0, got {covariate_dim}")
+        if num_layers < 1:
+            raise ValueError(f"num_layers must be >= 1, got {num_layers}")
+
+        self.patch_len = int(patch_len)
+        self.num_patches = int(num_patches)
+        self.context_len = self.patch_len * self.num_patches
+        self.horizon = int(horizon)
+        self.covariate_dim = int(covariate_dim)
+        self.hidden_dim = int(hidden_dim)
+        self.num_heads = _resolve_num_heads(self.hidden_dim, int(num_heads))
+        self.num_layers = int(num_layers)
+
+        self.patch_embed = nn.Linear(self.patch_len, self.hidden_dim)
+        self.patch_pos_proj = nn.Linear(self.hidden_dim, self.hidden_dim)
+
+        self.blocks: list[dict[str, nn.Module]] = []
+        for _ in range(self.num_layers):
+            self.blocks.append(
+                {
+                    "norm1": nn.LayerNorm(self.hidden_dim),
+                    "attn": nn.MultiHeadAttention(self.hidden_dim, self.num_heads),
+                    "norm2": nn.LayerNorm(self.hidden_dim),
+                    "ffn_in": nn.Linear(self.hidden_dim, 2 * self.hidden_dim),
+                    "ffn_out": nn.Linear(2 * self.hidden_dim, self.hidden_dim),
+                }
+            )
+
+        self.horizon_pos_proj = nn.Linear(self.hidden_dim, self.hidden_dim)
+        if self.covariate_dim > 0:
+            self.cov_proj = nn.Linear(self.covariate_dim, self.hidden_dim)
+        self.fut_norm = nn.LayerNorm(self.hidden_dim)
+        self.horizon_cross_attn = nn.MultiHeadAttention(self.hidden_dim, self.num_heads)
+        self.fut_ffn_norm = nn.LayerNorm(self.hidden_dim)
+        self.fut_ffn_in = nn.Linear(self.hidden_dim, 2 * self.hidden_dim)
+        self.fut_ffn_out = nn.Linear(2 * self.hidden_dim, self.hidden_dim)
+        self.out_norm = nn.LayerNorm(self.hidden_dim)
+        self.quantile_head = nn.Linear(self.hidden_dim, 3)
+
+    def _reshape_patches(self, history: mx.array | np.ndarray) -> mx.array:
+        x = _as_mx_float32(history)
+        if x.ndim == 2:
+            b, total_len = int(x.shape[0]), int(x.shape[1])
+            if total_len != self.context_len:
+                raise ValueError(
+                    f"Expected history length {self.context_len} "
+                    f"(num_patches={self.num_patches} * patch_len={self.patch_len}), got {total_len}"
+                )
+            return x.reshape(b, self.num_patches, self.patch_len)
+        if x.ndim == 3:
+            if int(x.shape[1]) == self.num_patches and int(x.shape[2]) == self.patch_len:
+                return x
+            if int(x.shape[1]) == self.context_len and int(x.shape[2]) == 1:
+                return x.reshape(int(x.shape[0]), self.num_patches, self.patch_len)
+        raise ValueError(
+            f"Expected history shape (B, {self.context_len}) or "
+            f"(B, {self.num_patches}, {self.patch_len}), got {x.shape}"
+        )
+
+    def _reshape_covariates(
+        self,
+        future_covariates: mx.array | np.ndarray | None,
+        batch_size: int,
+    ) -> mx.array | None:
+        if self.covariate_dim == 0:
+            return None
+        if future_covariates is None:
+            return mx.zeros((batch_size, self.horizon, self.covariate_dim), dtype=mx.float32)
+        cov = _as_mx_float32(future_covariates)
+        if cov.ndim == 2:
+            if int(cov.shape[0]) != batch_size or int(cov.shape[1]) != self.covariate_dim:
+                raise ValueError(
+                    f"Expected covariates shape ({batch_size}, {self.covariate_dim}), got {cov.shape}"
+                )
+            return mx.broadcast_to(
+                cov[:, None, :],
+                (batch_size, self.horizon, self.covariate_dim),
+            )
+        if cov.ndim == 3:
+            if (
+                int(cov.shape[0]) != batch_size
+                or int(cov.shape[1]) != self.horizon
+                or int(cov.shape[2]) != self.covariate_dim
+            ):
+                raise ValueError(
+                    f"Expected covariates shape ({batch_size}, {self.horizon}, {self.covariate_dim}), "
+                    f"got {cov.shape}"
+                )
+            return cov
+        raise ValueError(f"Expected 2D or 3D future_covariates, got shape {cov.shape}")
+
+    def __call__(
+        self,
+        history: mx.array | np.ndarray,
+        future_covariates: mx.array | np.ndarray | None = None,
+    ) -> tuple[mx.array, mx.array, mx.array]:
+        """Forecast strictly monotonic ``(p10, p50, p90)`` each with shape ``(B, horizon)``."""
+        patches = self._reshape_patches(history)
+        batch_size = int(patches.shape[0])
+        cov_3d = self._reshape_covariates(future_covariates, batch_size)
+
+        patch_pe = _sinusoidal_pos_encoding(self.num_patches, self.hidden_dim)
+        h = self.patch_embed(patches) + self.patch_pos_proj(patch_pe)
+
+        causal_mask = mx.triu(
+            mx.full((self.num_patches, self.num_patches), -1e9, dtype=mx.float32),
+            k=1,
+        )
+        for blk in self.blocks:
+            h_n = blk["norm1"](h)
+            h = h + blk["attn"](h_n, h_n, h_n, mask=causal_mask)
+            h_f = blk["norm2"](h)
+            h = h + blk["ffn_out"](nn.silu(blk["ffn_in"](h_f)))
+
+        ctx_last = h[:, -1:, :]
+        fut_pe = _sinusoidal_pos_encoding(self.horizon, self.hidden_dim)
+        fut_q = ctx_last + self.horizon_pos_proj(fut_pe)
+        if cov_3d is not None:
+            fut_q = fut_q + self.cov_proj(cov_3d)
+        fut_q = self.fut_norm(fut_q)
+
+        h_fut = fut_q + self.horizon_cross_attn(fut_q, h, h)
+        h_fut = h_fut + self.fut_ffn_out(nn.silu(self.fut_ffn_in(self.fut_ffn_norm(h_fut))))
+
+        raw = self.quantile_head(self.out_norm(h_fut))
+        p50 = raw[..., 0]
+        d_lo = raw[..., 1]
+        d_hi = raw[..., 2]
+        p10 = p50 - nn.softplus(d_lo)
+        p90 = p50 + nn.softplus(d_hi)
+        return p10, p50, p90
+
+    def export_lobe(self, name: str, out_root: str | Path) -> Path:
+        """Export forecaster weights + manifest to ``<out_root>/<name>.lobe/``."""
+        clean_name = _validate_lobe_name(name)
+        lobe_dir = Path(out_root) / f"{clean_name}.lobe"
+        lobe_dir.mkdir(parents=True, exist_ok=True)
+        weights_path = lobe_dir / "forecaster.safetensors"
+        manifest_path = lobe_dir / "lobe.json"
+
+        flat_params = tree_flatten(self.parameters())
+        np_tensors: dict[str, np.ndarray] = {}
+        for key, arr in flat_params:
+            arr_f32 = arr.astype(mx.float32)
+            mx.eval(arr_f32)
+            np_tensors[str(key)] = np.ascontiguousarray(np.asarray(arr_f32, dtype=np.float32))
+
+        st_metadata = {
+            "format": LOBE_FORMAT,
+            "kind": LOBE_TEMPORAL_FORECASTER_KIND,
+            "name": clean_name,
+            "patch_len": str(self.patch_len),
+            "num_patches": str(self.num_patches),
+            "horizon": str(self.horizon),
+            "covariate_dim": str(self.covariate_dim),
+            "hidden_dim": str(self.hidden_dim),
+        }
+        _atomic_save_safetensors(np_tensors, weights_path, metadata=st_metadata)
+        digests = _file_digests(weights_path)
+
+        manifest: dict[str, Any] = {
+            "format": LOBE_FORMAT,
+            "kind": LOBE_TEMPORAL_FORECASTER_KIND,
+            "name": clean_name,
+            "weights_file": weights_path.name,
+            "sha256": digests["sha256"],
+            "digest_sha256": digests["sha256"],
+            "forecaster_sha256": digests["sha256"],
+            "blake2b": digests["blake2b"],
+            "quantiles": [0.1, 0.5, 0.9],
+            "dims": {
+                "patch_len": self.patch_len,
+                "num_patches": self.num_patches,
+                "context_len": self.context_len,
+                "horizon": self.horizon,
+                "covariate_dim": self.covariate_dim,
+                "hidden_dim": self.hidden_dim,
+                "num_heads": self.num_heads,
+                "num_layers": self.num_layers,
+            },
+            "tensor_shapes": {k: list(v.shape) for k, v in np_tensors.items()},
+        }
+        _atomic_write_text(
+            manifest_path,
+            json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+        )
+        return lobe_dir
+
+
+@dataclass
+class QuantileTrainMetrics:
+    """Metrics produced by :meth:`MlxPatchQuantileTrainer.train`."""
+
+    steps: int
+    initial_loss: float
+    final_loss: float
+    final_p10_loss: float
+    final_p50_loss: float
+    final_p90_loss: float
+    monotonic_ok: bool
+
+
+class MlxPatchQuantileTrainer:
+    """Offline pinball-loss trainer and ``.lobe`` exporter for :class:`MlxPatchQuantileForecaster`."""
+
+    def __init__(
+        self,
+        model: MlxPatchQuantileForecaster,
+        *,
+        lr: float = 1e-3,
+        weight_decay: float = 1e-4,
+        max_grad_norm: float = 1.0,
+        quantiles: tuple[float, float, float] = (0.1, 0.5, 0.9),
+    ) -> None:
+        if max_grad_norm < 0.0:
+            raise ValueError(f"max_grad_norm must be >= 0.0, got {max_grad_norm}")
+        self.model = model
+        self.max_grad_norm = float(max_grad_norm)
+        self.quantiles = (float(quantiles[0]), float(quantiles[1]), float(quantiles[2]))
+        self.optimizer = optim.AdamW(learning_rate=float(lr), weight_decay=float(weight_decay))
+        self._step = 0
+        self._loss_and_grad = nn.value_and_grad(self.model, self._loss_fn)
+
+    def _loss_fn(
+        self,
+        model: MlxPatchQuantileForecaster,
+        history: mx.array,
+        future_covariates: mx.array | None,
+        target_future: mx.array,
+    ) -> tuple[mx.array, tuple[mx.array, mx.array, mx.array, mx.array, mx.array, mx.array]]:
+        p10, p50, p90 = model(history, future_covariates)
+        total_loss, (q10_loss, q50_loss, q90_loss) = pinball_loss(
+            target_future,
+            p10,
+            p50,
+            p90,
+            quantiles=self.quantiles,
+        )
+        return total_loss, (q10_loss, q50_loss, q90_loss, p10, p50, p90)
+
+    def train_step(
+        self,
+        history: mx.array | np.ndarray,
+        future_covariates: mx.array | np.ndarray | None,
+        target_future: mx.array | np.ndarray,
+    ) -> dict[str, Any]:
+        """Run one pinball-loss optimization step over rolling telemetry + covariates."""
+        h_mx = _as_mx_float32(history)
+        cov_mx = None if future_covariates is None else _as_mx_float32(future_covariates)
+        y_mx = _as_mx_float32(target_future)
+
+        (total_loss, aux), grads = self._loss_and_grad(self.model, h_mx, cov_mx, y_mx)
+        q10_loss, q50_loss, q90_loss, p10, p50, p90 = aux
+
+        if self.max_grad_norm > 0.0:
+            grads, _ = optim.clip_grad_norm(grads, max_norm=self.max_grad_norm)
+
+        self.optimizer.update(self.model, grads)
+        monotonic_ok = mx.all((p10 <= p50) & (p50 <= p90))
+
+        mx.eval(
+            self.model.parameters(),
+            self.optimizer.state,
+            total_loss,
+            q10_loss,
+            q50_loss,
+            q90_loss,
+            monotonic_ok,
+        )
+        self._step += 1
+
+        return {
+            "step": self._step,
+            "pinball_loss": float(total_loss.item()),
+            "p10_loss": float(q10_loss.item()),
+            "p50_loss": float(q50_loss.item()),
+            "p90_loss": float(q90_loss.item()),
+            "monotonic_ok": bool(monotonic_ok.item()),
+        }
+
+    def train(
+        self,
+        history: mx.array | np.ndarray,
+        future_covariates: mx.array | np.ndarray | None,
+        target_future: mx.array | np.ndarray,
+        *,
+        steps: int = 40,
+        batch_size: int | None = None,
+    ) -> QuantileTrainMetrics:
+        """Train across ``steps`` iterations with optional mini-batch slicing."""
+        if steps < 1:
+            raise ValueError(f"steps must be >= 1, got {steps}")
+
+        h_mx = _as_mx_float32(history)
+        cov_mx = None if future_covariates is None else _as_mx_float32(future_covariates)
+        y_mx = _as_mx_float32(target_future)
+
+        total_rows = int(h_mx.shape[0])
+        if total_rows < 1:
+            raise ValueError("history must contain at least one sample")
+        eff_bs = total_rows if batch_size is None else max(1, min(int(batch_size), total_rows))
+
+        first: dict[str, Any] | None = None
+        last: dict[str, Any] | None = None
+        for idx in range(int(steps)):
+            if eff_bs == total_rows:
+                hb, cb, yb = h_mx, cov_mx, y_mx
+            else:
+                start = (idx * eff_bs) % total_rows
+                end = start + eff_bs
+                if end <= total_rows:
+                    hb = h_mx[start:end]
+                    cb = None if cov_mx is None else cov_mx[start:end]
+                    yb = y_mx[start:end]
+                else:
+                    wrap = end - total_rows
+                    hb = mx.concatenate([h_mx[start:], h_mx[:wrap]], axis=0)
+                    cb = (
+                        None
+                        if cov_mx is None
+                        else mx.concatenate([cov_mx[start:], cov_mx[:wrap]], axis=0)
+                    )
+                    yb = mx.concatenate([y_mx[start:], y_mx[:wrap]], axis=0)
+            step_metrics = self.train_step(hb, cb, yb)
+            if first is None:
+                first = step_metrics
+            last = step_metrics
+
+        assert first is not None and last is not None
+        return QuantileTrainMetrics(
+            steps=int(steps),
+            initial_loss=float(first["pinball_loss"]),
+            final_loss=float(last["pinball_loss"]),
+            final_p10_loss=float(last["p10_loss"]),
+            final_p50_loss=float(last["p50_loss"]),
+            final_p90_loss=float(last["p90_loss"]),
+            monotonic_ok=bool(last["monotonic_ok"]),
+        )
+
+    def export_lobe(self, name: str, out_root: str | Path) -> Path:
+        """Write ``<out_root>/<name>.lobe/forecaster.safetensors`` + ``lobe.json``."""
+        return self.model.export_lobe(name, out_root)
