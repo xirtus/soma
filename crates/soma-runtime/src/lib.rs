@@ -17,6 +17,7 @@
 
 pub mod bicameral;
 pub mod clamp;
+pub mod continuum_memory;
 pub mod corral_herdr;
 pub mod critic;
 pub mod cuda_backend;
