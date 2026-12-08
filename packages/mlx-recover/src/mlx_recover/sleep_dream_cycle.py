@@ -52,11 +52,25 @@ from .context_sleep_distill import (
 from .inplace_ttt import InPlaceDownProjHook
 from .mlx_muon import MuonAdamWHybrid
 
+try:
+    import blake3 as _blake3
+except ImportError:  # pragma: no cover - optional fallback when blake3 package is absent
+    _blake3 = None
+
 _MANIFEST_FORMAT = "soma.craft.slots/0.1"
+_LOBE_FORMAT = "soma.lobe/1.0"
+
+
+def _file_blake3(path: Path) -> str:
+    """Compute BLAKE3 (or BLAKE2b-256 fallback) hex digest over exact bytes of ``path``."""
+    data = path.read_bytes()
+    if _blake3 is not None:
+        return _blake3.blake3(data).hexdigest()
+    return hashlib.blake2b(data, digest_size=32).hexdigest()
 
 
 class SlotFreezeError(RuntimeError):
-    """Raised fail-closed when a frozen ``.craft`` slot drifts or is overwritten."""
+    """Raised fail-closed when a frozen ``.craft`` or ``.lobe`` slot drifts or is overwritten."""
 
 
 def _validate_domain_name(domain: str) -> str:
@@ -169,9 +183,10 @@ def _dtype_from_name(dtype_name: str) -> mx.Dtype:
 class DynamicCraftSlotAllocator:
     """Disk-backed, hot-swappable ``LowRankCraftExpansion`` slot allocator.
 
-    Allocates domain-keyed ``.craft.safetensors`` slots under ``slots_dir`` with
-    a SHA-256 manifest, eliminating fixed spare-expert exhaustion while keeping
-    Tier-0 Spine weights and all previously consolidated slots strictly frozen.
+    Allocates domain-keyed ``.craft.safetensors`` or ``.lobe`` cartridge slots
+    under ``slots_dir`` with a SHA-256 manifest, eliminating fixed spare-expert
+    exhaustion while keeping Tier-0 Spine weights and all previously
+    consolidated slots strictly frozen.
     """
 
     def __init__(
@@ -181,12 +196,18 @@ class DynamicCraftSlotAllocator:
         manifest_name: str = "manifest.json",
         scale: float = 1.0,
         dtype: mx.Dtype = mx.float32,
+        slot_format: str = "craft",
     ) -> None:
+        if slot_format not in {"craft", "lobe"}:
+            raise ValueError(
+                f"slot_format must be 'craft' or 'lobe', got {slot_format!r}"
+            )
         self.slots_dir = Path(slots_dir)
         self.slots_dir.mkdir(parents=True, exist_ok=True)
         self.manifest_path = self.slots_dir / manifest_name
         self.scale = float(scale)
         self.dtype = dtype
+        self.slot_format = slot_format
 
         self._manifest: dict[str, Any] = {"format": _MANIFEST_FORMAT, "slots": {}}
         # In-memory immutable record of (file_sha256, tensor_sha256) to detect any
@@ -206,10 +227,44 @@ class DynamicCraftSlotAllocator:
                 )
             self.verify_older_slots_frozen()
 
-    def slot_path(self, domain: str) -> Path:
-        """Return the canonical ``<slots_dir>/<domain>.craft.safetensors`` path."""
+    def lobe_dir(self, domain: str) -> Path:
+        """Return the canonical ``<slots_dir>/<domain>.lobe`` cartridge directory."""
         dom = _validate_domain_name(domain)
+        return self.slots_dir / f"{dom}.lobe"
+
+    def slot_path(self, domain: str) -> Path:
+        """Return the canonical slot tensor path for ``self.slot_format``."""
+        dom = _validate_domain_name(domain)
+        if self.slot_format == "lobe":
+            return self.slots_dir / f"{dom}.lobe" / "adapter.safetensors"
         return self.slots_dir / f"{dom}.craft.safetensors"
+
+    def _resolve_disk_slot(self, dom: str) -> tuple[Path, dict[str, Any] | None] | None:
+        """Resolve an existing ``.lobe`` or legacy ``.craft`` slot on disk for ``dom``."""
+        manifest_entry = self._manifest["slots"].get(dom)
+        if manifest_entry is not None:
+            path = self.slots_dir / str(manifest_entry["filename"])
+            if path.exists():
+                return path, dict(manifest_entry)
+            return None
+
+        lobe_adapter = self.slots_dir / f"{dom}.lobe" / "adapter.safetensors"
+        if lobe_adapter.exists():
+            lobe_meta: dict[str, Any] | None = None
+            lobe_json = lobe_adapter.parent / "lobe.json"
+            if lobe_json.exists():
+                lobe_meta = json.loads(lobe_json.read_text(encoding="utf-8"))
+            return lobe_adapter, lobe_meta
+
+        flat_lobe = self.slots_dir / f"{dom}.lobe.safetensors"
+        if flat_lobe.exists():
+            return flat_lobe, None
+
+        legacy_craft = self.slots_dir / f"{dom}.craft.safetensors"
+        if legacy_craft.exists():
+            return legacy_craft, None
+
+        return None
 
     def list_domains(self) -> list[str]:
         """Return sorted list of consolidated domain names in the manifest."""
@@ -254,6 +309,16 @@ class DynamicCraftSlotAllocator:
                     f"expected {expected_file_sha}, got {actual_file_sha}"
                 )
 
+            lobe_json = path.parent / "lobe.json"
+            if path.name == "adapter.safetensors" and lobe_json.exists():
+                lobe_meta = json.loads(lobe_json.read_text(encoding="utf-8"))
+                recorded_sha = lobe_meta.get("adapter_sha256") or lobe_meta.get("digest_sha256")
+                if recorded_sha is not None and recorded_sha != expected_file_sha:
+                    raise SlotFreezeError(
+                        f"lobe.json digest drift detected for frozen slot {dom!r}: "
+                        f"expected {expected_file_sha}, got {recorded_sha}"
+                    )
+
             loaded_np = load_safetensors(str(path))
             dtype_name = str(disk_entry.get("dtype", "float32"))
             a_arr = _numpy_to_mx_from_safetensors(loaded_np["A"], dtype_name)
@@ -266,6 +331,67 @@ class DynamicCraftSlotAllocator:
                 )
 
         return True
+
+    def _load_slot_from_file(
+        self,
+        dom: str,
+        path: Path,
+        meta: dict[str, Any] | None,
+        *,
+        expected_dims: tuple[int, int, int] | None = None,
+    ) -> LowRankCraftExpansion:
+        loaded_np = load_safetensors(str(path))
+        if "A" not in loaded_np or "B" not in loaded_np:
+            raise ValueError(f"Slot file {path} missing required 'A' and 'B' tensors")
+
+        a_np = loaded_np["A"]
+        b_np = loaded_np["B"]
+        inferred_d_model = int(a_np.shape[0])
+        inferred_rank = int(a_np.shape[1])
+        inferred_vocab = int(b_np.shape[1])
+
+        if meta is not None and "d_model" in meta and "vocab_size" in meta and "rank" in meta:
+            d_model = int(meta["d_model"])
+            vocab_size = int(meta["vocab_size"])
+            rank = int(meta["rank"])
+        else:
+            d_model = inferred_d_model
+            vocab_size = inferred_vocab
+            rank = inferred_rank
+
+        if expected_dims is not None and (d_model, vocab_size, rank) != expected_dims:
+            raise ValueError(
+                f"Existing slot {dom!r} has dims "
+                f"(d_model={d_model}, vocab_size={vocab_size}, rank={rank}), "
+                f"cannot load as {expected_dims}"
+            )
+
+        dtype_name = "float32"
+        if meta is not None:
+            if isinstance(meta.get("dtype"), str):
+                dtype_name = str(meta["dtype"])
+            elif isinstance(meta.get("dtypes"), dict) and isinstance(meta["dtypes"].get("A"), str):
+                dtype_name = str(meta["dtypes"]["A"])
+        elif a_np.dtype == np.float16:
+            dtype_name = "float16"
+
+        dtype = _dtype_from_name(dtype_name)
+        scale = float(meta.get("scale", self.scale)) if meta is not None else self.scale
+        slot = LowRankCraftExpansion(
+            hidden_size=d_model,
+            vocab_size=vocab_size,
+            rank=rank,
+            scale=scale,
+            dtype=dtype,
+        )
+        slot.load_craft_weights(
+            {
+                "A": _numpy_to_mx_from_safetensors(a_np, dtype_name),
+                "B": _numpy_to_mx_from_safetensors(b_np, dtype_name),
+            }
+        )
+        mx.eval(slot.A, slot.B)
+        return slot
 
     def allocate_or_load_slot(
         self,
@@ -284,35 +410,23 @@ class DynamicCraftSlotAllocator:
         existing = self._manifest["slots"].get(dom)
         if existing is not None:
             self.verify_older_slots_frozen()
-            if (
-                int(existing["d_model"]) != int(d_model)
-                or int(existing["vocab_size"]) != int(vocab_size)
-                or int(existing["rank"]) != int(rank)
-            ):
-                raise ValueError(
-                    f"Existing slot {dom!r} has dims "
-                    f"(d_model={existing['d_model']}, vocab_size={existing['vocab_size']}, rank={existing['rank']}), "
-                    f"cannot load as ({d_model}, {vocab_size}, {rank})"
-                )
             path = self.slots_dir / str(existing["filename"])
-            loaded_np = load_safetensors(str(path))
-            dtype_name = str(existing.get("dtype", "float32"))
-            dtype = _dtype_from_name(dtype_name)
-            slot = LowRankCraftExpansion(
-                hidden_size=int(d_model),
-                vocab_size=int(vocab_size),
-                rank=int(rank),
-                scale=float(existing.get("scale", self.scale)),
-                dtype=dtype,
+            return self._load_slot_from_file(
+                dom,
+                path,
+                existing,
+                expected_dims=(int(d_model), int(vocab_size), int(rank)),
             )
-            slot.load_craft_weights(
-                {
-                    "A": _numpy_to_mx_from_safetensors(loaded_np["A"], dtype_name),
-                    "B": _numpy_to_mx_from_safetensors(loaded_np["B"], dtype_name),
-                }
+
+        resolved = self._resolve_disk_slot(dom)
+        if resolved is not None:
+            path, meta = resolved
+            return self._load_slot_from_file(
+                dom,
+                path,
+                meta,
+                expected_dims=(int(d_model), int(vocab_size), int(rank)),
             )
-            mx.eval(slot.A, slot.B)
-            return slot
 
         slot = LowRankCraftExpansion(
             hidden_size=int(d_model),
@@ -325,17 +439,22 @@ class DynamicCraftSlotAllocator:
         return slot
 
     def load_slot(self, domain: str) -> LowRankCraftExpansion:
-        """Hot-load an already-consolidated domain slot using manifest dimensions."""
+        """Hot-load an already-consolidated ``.lobe`` or legacy ``.craft`` domain slot."""
         dom = _validate_domain_name(domain)
         existing = self._manifest["slots"].get(dom)
-        if existing is None:
+        if existing is not None:
+            return self.allocate_or_load_slot(
+                dom,
+                d_model=int(existing["d_model"]),
+                vocab_size=int(existing["vocab_size"]),
+                rank=int(existing["rank"]),
+            )
+
+        resolved = self._resolve_disk_slot(dom)
+        if resolved is None:
             raise KeyError(f"Unknown consolidated domain slot: {dom!r}")
-        return self.allocate_or_load_slot(
-            dom,
-            d_model=int(existing["d_model"]),
-            vocab_size=int(existing["vocab_size"]),
-            rank=int(existing["rank"]),
-        )
+        path, meta = resolved
+        return self._load_slot_from_file(dom, path, meta)
 
     def save_slot(
         self,
@@ -343,8 +462,9 @@ class DynamicCraftSlotAllocator:
         slot: LowRankCraftExpansion,
         *,
         allow_overwrite: bool = False,
+        engram_ids: Sequence[str] | None = None,
     ) -> Path:
-        """Persist ``slot`` atomically to ``<slots_dir>/<domain>.craft.safetensors``."""
+        """Persist ``slot`` atomically using ``self.slot_format`` (``.lobe`` or ``.craft``)."""
         dom = _validate_domain_name(domain)
         if not isinstance(slot, LowRankCraftExpansion):
             raise TypeError(
@@ -374,13 +494,42 @@ class DynamicCraftSlotAllocator:
             "dtype": dtype_name,
             "tensor_sha256": tensor_sha,
         }
+        if self.slot_format == "lobe":
+            st_metadata["format"] = _LOBE_FORMAT
+
         _atomic_save_safetensors({"A": a_np, "B": b_np}, path, metadata=st_metadata)
         file_sha = _file_sha256(path)
+        file_blake3 = _file_blake3(path)
 
+        if self.slot_format == "lobe":
+            lobe_manifest = {
+                "format": _LOBE_FORMAT,
+                "domain": dom,
+                "adapter_file": path.name,
+                "adapter_sha256": file_sha,
+                "adapter_blake3": file_blake3,
+                "digest_sha256": file_sha,
+                "digest_blake3": file_blake3,
+                "tensor_sha256": tensor_sha,
+                "d_model": int(slot.hidden_size),
+                "vocab_size": int(slot.vocab_size),
+                "rank": int(slot.rank),
+                "scale": float(slot.scale),
+                "dtype": dtype_name,
+                "engram_ids": [str(eid) for eid in (engram_ids or ())],
+            }
+            _atomic_write_bytes(
+                path.parent / "lobe.json",
+                (json.dumps(lobe_manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+            )
+
+        rel_filename = path.relative_to(self.slots_dir).as_posix()
         self._manifest["slots"][dom] = {
             "domain": dom,
-            "filename": path.name,
+            "filename": rel_filename,
+            "format": _LOBE_FORMAT if self.slot_format == "lobe" else "soma.craft/0.1",
             "sha256": file_sha,
+            "blake3": file_blake3,
             "tensor_sha256": tensor_sha,
             "d_model": int(slot.hidden_size),
             "vocab_size": int(slot.vocab_size),
@@ -395,6 +544,32 @@ class DynamicCraftSlotAllocator:
         )
         _atomic_write_bytes(self.manifest_path, manifest_bytes)
         return path
+
+
+class DynamicQlolaSlotManager(DynamicCraftSlotAllocator):
+    """Disk-backed QLoRA slot manager emitting ``.lobe`` cartridges by default.
+
+    Persists slots as ``<slots_dir>/<domain>.lobe/adapter.safetensors`` +
+    ``lobe.json`` (``format = "soma.lobe/1.0"``) while seamlessly verifying and
+    loading both ``.lobe`` cartridges and legacy ``.craft.safetensors`` files.
+    """
+
+    def __init__(
+        self,
+        slots_dir: str | Path,
+        *,
+        manifest_name: str = "manifest.json",
+        scale: float = 1.0,
+        dtype: mx.Dtype = mx.float32,
+        slot_format: str = "lobe",
+    ) -> None:
+        super().__init__(
+            slots_dir,
+            manifest_name=manifest_name,
+            scale=scale,
+            dtype=dtype,
+            slot_format=slot_format,
+        )
 
 
 def apply_slot_logits(
@@ -1038,6 +1213,7 @@ __all__ = [
     "DreamCandidate",
     "DreamGradientUtilityFilter",
     "DynamicCraftSlotAllocator",
+    "DynamicQlolaSlotManager",
     "SleepStageOrchestrator",
     "SlotFreezeError",
     "apply_slot_logits",
