@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Lock-free `CraftPager`: bounded LRU `.craft` zero-copy `memmap2` cache,
-//! cosine `router_trigger.vec` routing, and `< 1 ms` atomic `manifest.toml`
-//! epoch hot-reloads and rollbacks.
+//! Lock-free `CraftPager` / `LobePager`: bounded LRU `.lobe` (primary) and
+//! legacy `.craft` zero-copy `memmap2` cache, cosine `router_trigger.vec`
+//! routing, and `< 1 ms` atomic `manifest.toml` epoch hot-reloads and rollbacks.
 
 use anyhow::{anyhow, bail, Context, Result};
 use memmap2::Mmap;
@@ -26,7 +26,8 @@ pub struct LiveEpochState {
     pub loaded_at_ns: u64,
 }
 
-/// Metadata and optional cosine routing trigger for a single `.craft` in an epoch.
+/// Metadata and optional cosine routing trigger for a single `.lobe` or legacy
+/// `.craft` cartridge in an epoch.
 #[derive(Clone, Debug)]
 pub struct CraftDescriptor {
     pub name: String,
@@ -36,6 +37,12 @@ pub struct CraftDescriptor {
     pub trigger_vec: Option<Vec<f32>>,
     pub adapter_files: Vec<PathBuf>,
 }
+
+/// Primary `.lobe` alias for [`CraftDescriptor`].
+pub type LobeDescriptor = CraftDescriptor;
+
+/// Primary `.lobe` alias for [`CraftPager`].
+pub type LobePager = CraftPager;
 
 /// Zero-copy memory-mapped `.safetensors` adapter with validated tensor index.
 #[derive(Debug)]
@@ -340,6 +347,11 @@ fn parse_epoch_state(
         .to_string();
 
     let mut crafts = Vec::new();
+    if let Some(lobe_entries) = epoch_doc.get("lobes").and_then(|c| c.as_array()) {
+        for entry in lobe_entries {
+            crafts.push(parse_craft_descriptor(bundle_root, entry)?);
+        }
+    }
     if let Some(craft_entries) = epoch_doc.get("crafts").and_then(|c| c.as_array()) {
         for entry in craft_entries {
             crafts.push(parse_craft_descriptor(bundle_root, entry)?);
@@ -414,27 +426,63 @@ fn epoch_ref_to_path(bundle_root: &Path, val: &TomlValue) -> Result<(String, Pat
     bail!("manifest epoch value must be an integer or string")
 }
 
+fn resolve_lobe_or_craft_dir(bundle_root: &Path, name: &str) -> PathBuf {
+    let candidates = [
+        bundle_root.join(format!("lobes/{name}.lobe")),
+        bundle_root.join(format!("crafts/{name}.lobe")),
+        bundle_root.join(format!("{name}.lobe")),
+        bundle_root.join(format!("crafts/{name}.craft")),
+        bundle_root.join(format!("lobes/{name}.craft")),
+        bundle_root.join(format!("{name}.craft")),
+    ];
+    for cand in candidates {
+        if cand.is_dir() {
+            return cand;
+        }
+    }
+    // Default to `.lobe` as primary extension when neither directory exists yet.
+    bundle_root.join(format!("lobes/{name}.lobe"))
+}
+
 fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<CraftDescriptor> {
     let name = entry
         .get("name")
         .and_then(|v| v.as_str())
-        .ok_or_else(|| anyhow!("craft entry missing `name`"))?
+        .ok_or_else(|| anyhow!("lobe/craft entry missing `name`"))?
         .to_string();
 
-    let rel_dir = entry
-        .get("path")
-        .and_then(|v| v.as_str())
-        .map(|s| s.to_string())
-        .unwrap_or_else(|| format!("crafts/{name}.craft"));
-    let craft_dir = bundle_root.join(&rel_dir);
+    let craft_dir = if let Some(rel_dir) = entry.get("path").and_then(|v| v.as_str()) {
+        bundle_root.join(rel_dir)
+    } else {
+        resolve_lobe_or_craft_dir(bundle_root, &name)
+    };
 
+    let lobe_toml_path = craft_dir.join("lobe.toml");
     let craft_toml_path = craft_dir.join("craft.toml");
-    let craft_doc: Option<TomlValue> = if craft_toml_path.is_file() {
-        let raw = fs::read_to_string(&craft_toml_path)
-            .with_context(|| format!("failed to read {}", craft_toml_path.display()))?;
+    let meta_toml_path = if lobe_toml_path.is_file() {
+        lobe_toml_path
+    } else {
+        craft_toml_path
+    };
+
+    let craft_doc: Option<TomlValue> = if meta_toml_path.is_file() {
+        let raw = fs::read_to_string(&meta_toml_path)
+            .with_context(|| format!("failed to read {}", meta_toml_path.display()))?;
         Some(
             toml::from_str(&raw)
-                .with_context(|| format!("failed to parse {}", craft_toml_path.display()))?,
+                .with_context(|| format!("failed to parse {}", meta_toml_path.display()))?,
+        )
+    } else {
+        None
+    };
+
+    let lobe_json_path = craft_dir.join("lobe.json");
+    let lobe_json: Option<serde_json::Value> = if lobe_json_path.is_file() {
+        let raw = fs::read_to_string(&lobe_json_path)
+            .with_context(|| format!("failed to read {}", lobe_json_path.display()))?;
+        Some(
+            serde_json::from_str(&raw)
+                .with_context(|| format!("failed to parse {}", lobe_json_path.display()))?,
         )
     } else {
         None
@@ -449,16 +497,35 @@ fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<Craft
                 .and_then(|d| d.get("version"))
                 .and_then(|v| v.as_str())
         })
+        .or_else(|| {
+            lobe_json
+                .as_ref()
+                .and_then(|j| j.get("format"))
+                .and_then(|v| v.as_str())
+        })
         .unwrap_or("0.0.0")
         .to_string();
 
     let craft_hash = entry
         .get("hash")
+        .or_else(|| entry.get("lobe_hash"))
         .or_else(|| entry.get("craft_hash"))
         .and_then(|v| v.as_str())
         .map(|s| s.to_string())
         .unwrap_or_else(|| {
-            if let Ok(bytes) = fs::read(&craft_toml_path) {
+            if let Ok(bytes) = fs::read(&meta_toml_path) {
+                hash_string(&blake3::hash(&bytes))
+            } else if let Some(egm_b3) = lobe_json
+                .as_ref()
+                .and_then(|j| j.get("egm_blake3"))
+                .and_then(|v| v.as_str())
+            {
+                if egm_b3.starts_with("blake3:") {
+                    egm_b3.to_string()
+                } else {
+                    format!("blake3:{egm_b3}")
+                }
+            } else if let Ok(bytes) = fs::read(&lobe_json_path) {
                 hash_string(&blake3::hash(&bytes))
             } else {
                 hash_string(&blake3::hash(format!("{name}@{version}").as_bytes()))
@@ -804,5 +871,116 @@ hash = "blake3:cccc"
         );
 
         assert!(pager.rollback_epoch().is_err());
+    }
+
+    #[test]
+    fn lobe_primary_extension_and_legacy_craft_compat() {
+        use crate::engram::{EngramBank, EngramRecord, EGM_ENGRAM_TENSOR_NAME};
+
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join("epochs")).unwrap();
+        fs::create_dir_all(root.join("lobes")).unwrap();
+        fs::create_dir_all(root.join("crafts/legacy.craft/adapters")).unwrap();
+
+        // Export a real .lobe cartridge under lobes/rust_engram.lobe.
+        let mut bank = EngramBank::new();
+        bank.ingest_or_merge(EngramRecord::new(
+            "rust_engram",
+            "lifetime_elision",
+            "returned reference tied to input lifetime",
+            "elide_single_input_lifetime",
+            Some("use_static_lifetime".to_string()),
+            "span:lobe1",
+            0.75,
+            0.25,
+        ));
+        let summary = bank
+            .export_lobe_cartridge("rust_engram", &root.join("lobes"))
+            .unwrap();
+        write_f32_le_vec(
+            &summary.lobe_dir.join("router_trigger.vec"),
+            &[1.0, 0.0, 0.0],
+        );
+
+        // Also test a .lobe placed under crafts/math_lobe.lobe (preferred over .craft).
+        let math_lobe_dir = root.join("crafts/math_lobe.lobe");
+        fs::create_dir_all(&math_lobe_dir).unwrap();
+        write_test_safetensors(&math_lobe_dir.join("egm.safetensors"), EGM_ENGRAM_TENSOR_NAME, &[1.0; 4096]);
+        write_f32_le_vec(&math_lobe_dir.join("router_trigger.vec"), &[0.6, 0.8, 0.0]);
+
+        // Legacy .craft alongside .lobe cartridges.
+        write_test_safetensors(
+            &root.join("crafts/legacy.craft/adapters/lora.safetensors"),
+            "lora_w",
+            &[2.0, 3.0],
+        );
+        fs::write(
+            root.join("crafts/legacy.craft/craft.toml"),
+            "name = \"legacy\"\nversion = \"0.9.0\"\n",
+        )
+        .unwrap();
+        write_f32_le_vec(
+            &root.join("crafts/legacy.craft/router_trigger.vec"),
+            &[0.0, 1.0, 0.0],
+        );
+
+        fs::write(root.join("manifest.toml"), "[active]\nepoch = \"e_lobe\"\n").unwrap();
+        fs::write(
+            root.join("epochs/e_lobe.toml"),
+            r#"
+spine_hash = "blake3:2222"
+
+[[lobes]]
+name = "rust_engram"
+
+[[crafts]]
+name = "math_lobe"
+
+[[crafts]]
+name = "legacy"
+"#,
+        )
+        .unwrap();
+
+        let pager = LobePager::open(root, 4).unwrap();
+        let state = pager.active_epoch();
+        assert_eq!(state.crafts.len(), 3);
+
+        let rust_desc = state.crafts.iter().find(|c| c.name == "rust_engram").unwrap();
+        assert!(rust_desc.path.ends_with("lobes/rust_engram.lobe"));
+        assert_eq!(rust_desc.version, "soma.lobe/1.0");
+        assert_eq!(
+            rust_desc.craft_hash,
+            format!("blake3:{}", summary.egm_blake3)
+        );
+        assert!(rust_desc
+            .adapter_files
+            .iter()
+            .any(|p| p.ends_with("egm.safetensors")));
+
+        let math_desc = state.crafts.iter().find(|c| c.name == "math_lobe").unwrap();
+        assert!(math_desc.path.ends_with("crafts/math_lobe.lobe"));
+
+        let legacy_desc = state.crafts.iter().find(|c| c.name == "legacy").unwrap();
+        assert!(legacy_desc.path.ends_with("crafts/legacy.craft"));
+        assert_eq!(legacy_desc.version, "0.9.0");
+
+        // Route prompt and zero-copy mmap load the .lobe egm.safetensors.
+        let picks = pager.route_prompt(&[1.0, 0.0, 0.0], 2);
+        assert_eq!(picks[0].0.name, "rust_engram");
+        let mapped_lobe = pager
+            .load_adapter(&picks[0].0.craft_hash, &picks[0].0.adapter_files[0])
+            .unwrap();
+        let st = SafeTensors::deserialize(&mapped_lobe.mmap).unwrap();
+        let tensor = st.tensor(EGM_ENGRAM_TENSOR_NAME).unwrap();
+        assert_eq!(tensor.shape(), &[4096]);
+        assert_eq!(tensor.data().len(), 16_384);
+
+        // Zero-copy mmap load also works for legacy .craft adapter.
+        let mapped_legacy = pager
+            .load_adapter(&legacy_desc.craft_hash, &legacy_desc.adapter_files[0])
+            .unwrap();
+        assert_eq!(mapped_legacy.tensor_names, vec!["lora_w".to_string()]);
     }
 }

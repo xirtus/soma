@@ -25,6 +25,7 @@ pub mod curvature;
 pub mod distill_factory;
 pub mod distill_harvester;
 pub mod egm_rnn;
+pub mod engram;
 pub mod fsm_clamp;
 pub mod hierarchical_egm;
 pub mod homeostasis;
