@@ -58,31 +58,34 @@ What this says for a model of this size:
 
 The second block of rows comes from the "round 2" stages (`docs/macq/fnords-compare-qwen3-0.6b-r2/`).
 
-The same comparison on Qwen3-1.7B (`recipes/compare-qwen3-1.7b.yaml`, 39 minutes on the same
-MacBook, raw output in `docs/macq/fnords-compare-qwen3-1.7b/`) gives the same ranking, with every
-gap smaller:
+The same comparison on Qwen3-1.7B (`recipes/compare-qwen3-1.7b.yaml`, 36 minutes on the same
+MacBook, one process per stage, calibration without the eval sources; raw output in
+`docs/macq/fnords-compare-qwen3-1.7b-clean/`) gives the same ranking, with every gap smaller:
 
 | Variant | bits/weight | MB | ppl ratio | KL | top-1 |
 |---|---|---|---|---|---|
-| uniform 4-bit | 4.50 | 968 | 1.050 | 0.159 | 0.830 |
-| uniform 4-bit + DWQ | 4.50 | 968 | 1.022 | 0.103 | 0.866 |
-| uniform 4-bit + DWQ + LoRA | 4.69 | 1008 | **1.002** | 0.086 | 0.878 |
-| planned 3/5-bit + DWQ | 4.50 | 968 | 1.052 | 0.154 | 0.841 |
-| planned 3/4-bit + DWQ | 4.00 | 860 | 1.105 | 0.219 | 0.807 |
-| planned 3/4-bit + DWQ + LoRA | 4.08 | 878 | 1.055 | 0.179 | 0.830 |
-| uniform 3-bit (group 32) + DWQ | 4.00 | 861 | 1.233 | 0.339 | 0.768 |
+| uniform 4-bit | 4.50 | 968 | 1.057 | 0.162 | 0.823 |
+| uniform 4-bit + DWQ | 4.50 | 968 | 1.015 | 0.106 | 0.866 |
+| uniform 4-bit + DWQ + LoRA | 4.69 | 1008 | **1.004** | 0.089 | 0.875 |
+| planned 3/5-bit + DWQ | 4.50 | 968 | 1.056 | 0.153 | 0.842 |
+| planned 3/4-bit + DWQ | 4.00 | 860 | 1.112 | 0.218 | 0.810 |
+| planned 3/4-bit + DWQ + LoRA | 4.08 | 879 | 1.062 | 0.177 | 0.832 |
+| uniform 3-bit (group 32) + DWQ | 4.00 | 861 | 1.215 | 0.356 | 0.762 |
 
 So the default recipe is uniform 4-bit, then DWQ, then an unfused LoRA: on 1.7B that is within
-0.2% of the float model's perplexity at under a third of its size. Use `plan_bits` only when the
-target is below 4.5 bits per weight. Perplexity ratio is not task quality (KL and top-1 still show
-a gap); gate on a task suite before trusting a build. Scoring the float model itself peaked at
-12.7 GB here, the quantized stages at 6.5 to 7.2 GB.
+0.4% of the float model's perplexity at under a third of its size. Use `plan_bits` only when the
+target is below 4.5 bits per weight. Scoring the float model peaked at 12.7 GB, the quantized
+stages at 6.5 to 7.2 GB.
 
-Caveat on both tables: calibration came from every repository on the machine, including the
-sources the coding eval tasks are drawn from. The perplexity comparison is against the teacher on
-a held-out split, so the ranking stands, but a code-loss gate on those builds is not meaningful.
-Keep eval sources out of calibration with `fnords calib <dirs> --skip '<glob>'`; the 1.7B run is
-being repeated that way (`macq/fnords-compare-qwen3-1.7b-clean.sh`, which also audits the result).
+Perplexity is not task quality. On the coding eval gate (thinking off, 21 smoke tasks) these clean
+1.7B builds still fail on build rate: the float teacher builds 0.429 of the tasks, 4-bit + DWQ +
+LoRA 0.333, and the planned 4.0-bit build + LoRA 0.095. Gate on a task suite before trusting a build.
+
+The Qwen3-0.6B tables above calibrated on every repository on the machine, including the sources
+the eval tasks come from. Their perplexity ranking stands (it is measured against the teacher on a
+held-out split), but do not gate code loss on such builds. Keep eval sources out of calibration
+with `fnords calib <dirs> --skip '<glob>'`, as `macq/fnords-compare-qwen3-1.7b-clean.sh` does and
+audits.
 
 ## Scope
 
