@@ -1,0 +1,16 @@
+   Compiling mlx-sys v0.7.0 (/Users/xmacbookm5/Projects/soma/reap-src/crates/third_party/mlx-sys)
+   Compiling soma-core v0.1.0 (/Users/xmacbookm5/Projects/soma/reap-src/crates/soma-core)
+   Compiling mlx-rs v0.34.0
+   Compiling fnords-rs v0.1.0 (/Users/xmacbookm5/Projects/soma/reap-src/crates/fnords-rs)
+warning: variable does not need to be mutable
+   --> crates/fnords-rs/examples/mlx_dwq.rs:123:13
+    |
+123 |         let mut args_of = |p: &[Array]| { let mut v = p.to_vec(); v.extend([x.clone(), tl.clone(), ids.clone(), mask.clone()]); v };
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `fnords-rs` (example "mlx_dwq") generated 1 warning (run `cargo fix --example "mlx_dwq" -p fnords-rs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 40s

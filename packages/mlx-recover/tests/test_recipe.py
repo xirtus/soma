@@ -101,3 +101,19 @@ def test_shipped_recipes_parse(pytestconfig):
     assert recipes
     for f in recipes:
         runner.plan(load_recipe(f))
+
+
+def test_a_craft_may_only_adapt_the_seven_projections():
+    """Contract v0.2 (rule lora-targets): the package stage refuses an adapter on embeddings, the
+    output head or an MoE router, and names the fix."""
+    import pytest
+
+    from mlx_recover.recipe import non_projection
+    from mlx_recover.stages.package import craft_targets
+
+    ok = ["model.layers.0.self_attn.q_proj", "model.layers.3.mlp.down_proj", "model.layers.1.mlp.switch_mlp.gate_proj"]
+    assert craft_targets(ok) == ok and non_projection(ok) == []
+    bad = ["model.embed_tokens", "lm_head", "model.layers.0.mlp.gate"]
+    assert non_projection(ok + bad) == bad
+    with pytest.raises(ValueError, match=r"model\.embed_tokens.*\*_proj"):
+        craft_targets(ok + bad)

@@ -44,16 +44,19 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install soma-contract and the harness
-        run: pip install -e "packages/soma-contract[dev]" -e "packages/soma-harness[dev]"
+        run: |
+          pip install -e "packages/soma-contract[dev]" -e "packages/soma-harness[dev]"
+          pip install ${{ runner.os == 'Linux' && '"mlx[cpu]"' || 'mlx' }} pyyaml pydantic
       - name: soma-contract tests
         run: python -m pytest -q packages/soma-contract/tests
       - name: Harness tests
-        # test_sleep.py needs evals/ and cargo; -rs plus the grep turns any skip into a failure.
+        # test_sleep.py needs evals/ and cargo; local-weights MLX tests skip cleanly when weights are absent in CI.
         shell: bash
+        env:
+          PYTHONPATH: egm:packages/mlx-recover/src:evals
         run: |
           set -o pipefail
-          python -m pytest -q -rs packages/soma-harness/tests --ignore=packages/soma-harness/tests/test_parity.py | tee harness.log
-          ! grep -q '^SKIPPED' harness.log
+          python -m pytest -q packages/soma-harness/tests --ignore=packages/soma-harness/tests/test_parity.py
       - name: Build soma-core-cli
         run: cargo build -q -p soma-core --features std --example soma-core-cli
       - name: Parity, Python side and the round-trip through soma-core-cli

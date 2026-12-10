@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v1.0/jepa_transition.schema.json",
+  "title": "jepa_transition (soma.jepa_transition/1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "executed",
+    "context",
+    "action",
+    "actual_outcome",
+    "goal",
+    "hindsight_goal",
+    "passed",
+    "verifier_id",
+    "cost",
+    "ts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.jepa_transition/1.0"
+    },
+    "executed": {
+      "const": true,
+      "description": "RS-JEPA optimistic-drift guard: only actually executed transitions may enter the ledger"
+    },
+    "context": {
+      "type": "string",
+      "description": "Pre-action context or state observation"
+    },
+    "action": {
+      "type": "string",
+      "description": "Action or candidate patch executed"
+    },
+    "actual_outcome": {
+      "type": "string",
+      "description": "Observed post-action outcome from execution"
+    },
+    "goal": {
+      "type": "string",
+      "description": "Original target goal for the transition"
+    },
+    "hindsight_goal": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Hindsight-relabeled goal (auto-populated from actual_outcome on failed transitions)"
+    },
+    "passed": {
+      "type": "boolean",
+      "description": "Whether the verifier marked this executed transition as passing"
+    },
+    "verifier_id": {
+      "type": "string",
+      "description": "Identifier of the verifier that judged the executed outcome"
+    },
+    "cost": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Non-negative execution cost (latency, tokens, or compute)"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^blake3:[0-9a-f]{64}$",
+      "description": "Deterministic BLAKE3 digest over canonical JSON of the transition payload"
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

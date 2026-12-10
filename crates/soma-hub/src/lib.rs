@@ -63,6 +63,17 @@ pub fn remove(v: &mut Value, key: &str) {
 }
 
 /// The hex digits of a `blake3:` hash (used as folder names).
+/// A craft.toml this hub reads: `soma.craft/0.1`, or `soma.craft/0.2` that passes
+/// the frozen contract's schema and rules (`lora-targets` and the rest).
+pub fn check_craft_doc(doc: &Value) -> Result<(), String> {
+    match str_at(doc, &["schema"]) {
+        "soma.craft/0.1" => Ok(()),
+        "soma.craft/0.2" => soma_core::contract::validate(doc, false).map(|_| ()),
+        "" => Err("no schema field".into()),
+        other => Err(format!("schema is {other}; this hub reads soma.craft/0.1 and soma.craft/0.2")),
+    }
+}
+
 pub fn hex_of(hash: &str) -> Result<&str, String> {
     match hash.strip_prefix("blake3:") {
         Some(h) if h.len() == 64 && h.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) => Ok(h),

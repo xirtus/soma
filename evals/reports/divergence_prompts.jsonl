@@ -1,0 +1,60 @@
+{"id": "d00", "messages": [{"role": "user", "content": "Write a Rust function that returns the largest element of a slice of i32, or None if it is empty."}]}
+{"id": "d01", "messages": [{"role": "user", "content": "Explain in two sentences what a mutex is."}]}
+{"id": "d02", "messages": [{"role": "user", "content": "Fix this Rust: `let v = vec![1, 2, 3]; let s: i32 = v.iter().sum; println!(\"{}\", s);`"}]}
+{"id": "d03", "messages": [{"role": "user", "content": "What does `#![no_std]` change in a Rust crate?"}]}
+{"id": "d04", "messages": [{"role": "user", "content": "Write a shell one-liner that counts the lines of every .rs file under src/."}]}
+{"id": "d05", "messages": [{"role": "user", "content": "Write a Python function that checks whether a string is a palindrome, ignoring case and spaces."}]}
+{"id": "d06", "messages": [{"role": "user", "content": "What is the difference between a process and a thread?"}]}
+{"id": "d07", "messages": [{"role": "user", "content": "Write a C struct for a 2D point and a function that returns the distance between two points."}]}
+{"id": "d08", "messages": [{"role": "user", "content": "In Rust, what is the size in bytes of `struct S { a: u8, b: u32, c: u16 }` with the default layout rules of repr(C)?"}]}
+{"id": "d09", "messages": [{"role": "user", "content": "Write a SQL query that returns the three customers with the highest total order value."}]}
+{"id": "d10", "messages": [{"role": "user", "content": "Give a unified diff that renames the variable `cnt` to `count` in: `let cnt = 0; cnt += 1;`"}]}
+{"id": "d11", "messages": [{"role": "user", "content": "What does the `?` operator do in Rust?"}]}
+{"id": "d12", "messages": [{"role": "user", "content": "Write a Rust enum for the states of a TCP connection and a function that says whether data may be sent."}]}
+{"id": "d13", "messages": [{"role": "user", "content": "Explain what a page table is, to someone who knows what an array is."}]}
+{"id": "d14", "messages": [{"role": "user", "content": "Write a JSON object describing a book with a title, an author, and a list of two tags."}]}
+{"id": "d15", "messages": [{"role": "user", "content": "Call the tool `read_file` with the path `/etc/hostname`. Answer with JSON only: {\"tool\": ..., \"arguments\": {...}}."}]}
+{"id": "d16", "messages": [{"role": "user", "content": "What is 17 times 23? Answer with the number only."}]}
+{"id": "d17", "messages": [{"role": "user", "content": "A train leaves at 14:35 and arrives at 17:10. How many minutes does the trip take?"}]}
+{"id": "d18", "messages": [{"role": "user", "content": "What is the derivative of x^3 * sin(x)?"}]}
+{"id": "d19", "messages": [{"role": "user", "content": "List the prime numbers between 40 and 60."}]}
+{"id": "d20", "messages": [{"role": "user", "content": "If a rectangle is 7 cm by 12 cm, what are its area and perimeter?"}]}
+{"id": "d21", "messages": [{"role": "user", "content": "Solve for x: 3x + 7 = 2x - 5."}]}
+{"id": "d22", "messages": [{"role": "user", "content": "What is the binary representation of 202?"}]}
+{"id": "d23", "messages": [{"role": "user", "content": "How many bits are needed to address 4096 distinct bytes?"}]}
+{"id": "d24", "messages": [{"role": "user", "content": "Convert 0x1F4 to decimal."}]}
+{"id": "d25", "messages": [{"role": "user", "content": "Sort these numbers from smallest to largest: 42, 7, 19, 3, 88, 21."}]}
+{"id": "d26", "messages": [{"role": "user", "content": "Summarize in one sentence: The interrupt handler saves the registers, acknowledges the device, wakes the waiting task, and restores the registers before returning."}]}
+{"id": "d27", "messages": [{"role": "user", "content": "Rewrite this sentence to be shorter: \"In the event that the file is not able to be opened, the program will make an attempt to try again.\""}]}
+{"id": "d28", "messages": [{"role": "user", "content": "Translate to German: \"The kernel maps the file into memory.\""}]}
+{"id": "d29", "messages": [{"role": "user", "content": "Translate to Spanish: \"Please restart the service after changing the configuration.\""}]}
+{"id": "d30", "messages": [{"role": "user", "content": "Translate to French: \"The test failed because the buffer was too small.\""}]}
+{"id": "d31", "messages": [{"role": "user", "content": "Antworte auf Deutsch: Was ist ein Betriebssystem?"}]}
+{"id": "d32", "messages": [{"role": "user", "content": "Responde en español: ¿Qué es una función recursiva?"}]}
+{"id": "d33", "messages": [{"role": "user", "content": "日本語で答えてください。コンパイラとは何ですか。"}]}
+{"id": "d34", "messages": [{"role": "user", "content": "用中文回答：什么是哈希表？"}]}
+{"id": "d35", "messages": [{"role": "user", "content": "Ответь по-русски: что такое указатель?"}]}
+{"id": "d36", "messages": [{"role": "user", "content": "Write a haiku about a compiler error."}]}
+{"id": "d37", "messages": [{"role": "user", "content": "Give three reasons to write tests before fixing a bug."}]}
+{"id": "d38", "messages": [{"role": "user", "content": "What is the capital of Australia, and on which river does it lie?"}]}
+{"id": "d39", "messages": [{"role": "user", "content": "Name the planets of the solar system in order from the sun."}]}
+{"id": "d40", "messages": [{"role": "user", "content": "Who wrote \"The Art of Computer Programming\"?"}]}
+{"id": "d41", "messages": [{"role": "user", "content": "What does HTTP status 404 mean?"}]}
+{"id": "d42", "messages": [{"role": "user", "content": "What is the difference between RAM and disk storage?"}]}
+{"id": "d43", "messages": [{"role": "user", "content": "Explain what a LoRA adapter is in two sentences."}]}
+{"id": "d44", "messages": [{"role": "user", "content": "Why is quantizing a neural network to fewer bits useful, and what can go wrong?"}]}
+{"id": "d45", "messages": [{"role": "user", "content": "Write a commit message for a change that fixes an off-by-one error in a ring buffer."}]}
+{"id": "d46", "messages": [{"role": "user", "content": "Write a regular expression that matches an IPv4 address."}]}
+{"id": "d47", "messages": [{"role": "user", "content": "Write a Makefile rule that builds `main` from `main.c` and `util.c`."}]}
+{"id": "d48", "messages": [{"role": "user", "content": "Write a Rust test that checks `add(2, 3) == 5`."}]}
+{"id": "d49", "messages": [{"role": "user", "content": "What is wrong with this C code: `char *s = malloc(4); strcpy(s, \"hello\");`?"}]}
+{"id": "d50", "messages": [{"role": "user", "content": "Write a TOML file with a table `server` holding a host and a port."}]}
+{"id": "d51", "messages": [{"role": "user", "content": "Describe the steps to bisect a regression with git."}]}
+{"id": "d52", "messages": [{"role": "user", "content": "Given the list [3, 1, 4, 1, 5, 9, 2, 6], what is the median?"}]}
+{"id": "d53", "messages": [{"role": "user", "content": "Write a function in Rust that reverses the words of a sentence."}]}
+{"id": "d54", "messages": [{"role": "user", "content": "What is a race condition? Give a one-line example."}]}
+{"id": "d55", "messages": [{"role": "user", "content": "Explain the difference between `&str` and `String` in Rust."}]}
+{"id": "d56", "messages": [{"role": "user", "content": "Write a Python list comprehension that keeps the even squares of the numbers 1 to 20."}]}
+{"id": "d57", "messages": [{"role": "user", "content": "What does `git rebase --onto` do?"}]}
+{"id": "d58", "messages": [{"role": "user", "content": "Write the first five lines of a README for a tool that compresses language models."}]}
+{"id": "d59", "messages": [{"role": "user", "content": "You have 3 red and 5 blue marbles. You draw two without replacement. What is the probability that both are blue?"}]}

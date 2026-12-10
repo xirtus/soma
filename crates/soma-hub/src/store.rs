@@ -145,9 +145,7 @@ impl Hub {
         let toml_path = src.join("craft.toml");
         let text = std::fs::read_to_string(&toml_path).map_err(|e| format!("{}: {e}", toml_path.display()))?;
         let doc = soma_core::toml::parse(&text).map_err(|e| format!("{}: {e}", toml_path.display()))?;
-        if str_at(&doc, &["schema"]) != "soma.craft/0.1" {
-            return Err("craft.toml: schema is not soma.craft/0.1".into());
-        }
+        crate::check_craft_doc(&doc).map_err(|e| format!("craft.toml: {e}"))?;
         let hash = content_hash(&doc)?;
         let author = match sign::verify(&doc) {
             Ok(k) => k,
@@ -162,7 +160,11 @@ impl Hub {
         }
         let base_hash = str_at(&doc, &["base", "hash"]).to_string();
         if self.cfg.base(&base_hash).is_none() {
-            return Err(format!("built for base {base_hash}, which this hub does not host"));
+            // v0.2 A1: a compatible base is a claim, and needs its own receipt measured on
+            // that base. This hub measures on base.hash only.
+            let also = doc.get("compatible").and_then(|c| c.arr()).unwrap_or(&[]).iter().any(|c| self.cfg.base(str_at(c, &["hash"])).is_some());
+            let hint = if also { " (it lists a base this hub hosts under [[compatible]], but this hub only measures on base.hash)" } else { "" };
+            return Err(format!("built for base {base_hash}, which this hub does not host{hint}"));
         }
         verify_craft(&Dir::new(src), ".", &hash, &base_hash).map_err(|e| format!("intake: {e}"))?;
         let pdir = self.private_dir(&hash)?;
@@ -193,6 +195,7 @@ impl Hub {
         let t = now();
         let st = obj(vec![
             ("hash", s(hash.clone())),
+            ("schema", s(str_at(&doc, &["schema"]))),
             ("name", s(str_at(&doc, &["name"]))),
             ("version", s(str_at(&doc, &["version"]))),
             ("kind", s(str_at(&doc, &["kind"]))),
@@ -296,7 +299,7 @@ pub fn push_event(st: &mut Value, at: &str, what: &str, detail: &str) {
 
 /// What the public index says about a craft (no private paths).
 pub fn public_state(st: &Value) -> Value {
-    let keep = ["hash", "name", "version", "kind", "description", "license", "base", "domains", "keywords", "author_key", "status", "channel", "channel_since", "receipts", "reasons", "events"];
+    let keep = ["hash", "schema", "name", "version", "kind", "description", "license", "base", "domains", "keywords", "author_key", "status", "channel", "channel_since", "receipts", "reasons", "events"];
     match st {
         Value::Obj(o) => Value::Obj(o.iter().filter(|(k, _)| keep.contains(&k.as_str())).cloned().collect()),
         v => v.clone(),

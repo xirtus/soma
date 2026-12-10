@@ -41,6 +41,17 @@ def run(ctx, plan) -> dict:
         ctx.log(f"[warn] {plan.id}: no quantized layers at or below {cfg.max_bits} bits; nothing to train")
         return {"adapter": None, "targets": 0}
 
+    # Fail before training, not at the package stage hours later: a craft may only adapt the
+    # seven projections (contract v0.2), and uniform low-bit models quantize the embedding too.
+    from ..recipe import non_projection
+
+    bad = non_projection(targets)
+    if bad and any(p.stage.stage == "package" for p in ctx.plans):
+        raise ValueError(
+            f"{plan.id}: LoRA would go on {bad[:4]}, which a craft may not adapt (CONTRACT.md v0.2 F). "
+            'Add `match: ["*_proj"]` to this stage, or drop the package stage'
+        )
+
     before = ops.evaluate(model, valid, data_cfg, seed, teacher)
 
     # Full module paths as keys: mlx-lm applies them at the model level, which is what lets the
