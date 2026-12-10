@@ -1,0 +1,23 @@
+[package]
+name = "soma-runtime"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "Soma online awake runtime in Rust: CraftPager, HandbookClamper, Titans FastWeightCortex, WorldModelCritic, and OpenAI-compatible HTTP/SSE server"
+
+[features]
+default = ["http"]
+http = []
+
+[dependencies]
+soma-core = { path = "../soma-core", features = ["std"] }
+anyhow = "1"
+memmap2 = "0.9"
+safetensors = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"

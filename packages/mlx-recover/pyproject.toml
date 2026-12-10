@@ -15,7 +15,7 @@ dependencies = ["pyyaml>=6", "pydantic>=2.6", "numpy"]
 # Apple Silicon gets the Metal backend. On Linux use `pip install "mlx[cpu]"` for CPU-only tests.
 mlx = ["mlx>=0.30", "mlx-lm>=0.32"]
 hf = ["datasets"]
-# The `package` stage writes soma.craft/0.1 bundles. soma-contract lives in ../soma-contract.
+# The `package` stage writes soma.craft/0.2 bundles. soma-contract lives in ../soma-contract.
 soma = ["soma-contract>=0.1", "tomli-w"]
 dev = ["pytest", "tokenizers", "transformers"]
 

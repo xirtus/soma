@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="100%" height="auto">
+  <defs>
+    <linearGradient id="bgb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#131926"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="360" rx="14" fill="url(#bgb)" stroke="#263147" stroke-width="1.5"/>
+
+  <text x="32" y="38" fill="#e6edf7" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="19" font-weight="700">Measured Performance Across Soma Subsystems (Apple Silicon)</text>
+  <text x="32" y="57" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">LIVE VERIFIED BENCHMARKS  •  COMPOSITE 40-WAVE SOMA RSI INDEX: 97.03 / 100.00</text>
+
+  <!-- KPI Cards -->
+  <rect x="32" y="76" width="212" height="74" rx="9" fill="#161d2d" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="46" y="98" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">HOLOGRAPHIC EGM DENSITY</text>
+  <text x="46" y="124" fill="#38bdf8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="22" font-weight="700">609.5x</text>
+  <text x="46" y="140" fill="#cbd5e1" font-family="sans-serif" font-size="11">1,500 triples in 16 KB (97.7% recall)</text>
+
+  <rect x="260" y="76" width="212" height="74" rx="9" fill="#161d2d" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="274" y="98" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">3-HOP COMPOSITIONAL RECALL</text>
+  <text x="274" y="124" fill="#34d399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="22" font-weight="700">100.0%</text>
+  <text x="274" y="140" fill="#cbd5e1" font-family="sans-serif" font-size="11">181k hops/s • 16 KB soma-core organ</text>
+
+  <rect x="488" y="76" width="212" height="74" rx="9" fill="#161d2d" stroke="#a78bfa" stroke-opacity="0.5"/>
+  <text x="502" y="98" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">METAL GPU PARALLEL EGM</text>
+  <text x="502" y="124" fill="#a78bfa" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="22" font-weight="700">291k /s</text>
+  <text x="502" y="140" fill="#cbd5e1" font-family="sans-serif" font-size="11">4.68x vs CPU • 0.0e+00 clamp err</text>
+
+  <rect x="716" y="76" width="212" height="74" rx="9" fill="#161d2d" stroke="#fbbf24" stroke-opacity="0.5"/>
+  <text x="730" y="98" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">COMPOSITE RSI INDEX</text>
+  <text x="730" y="124" fill="#fbbf24" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="22" font-weight="700">97.03</text>
+  <text x="730" y="140" fill="#cbd5e1" font-family="sans-serif" font-size="11">0.30s live grand benchmark</text>
+
+  <!-- Horizontal Bars: 4-Pillar RSI Index + Key Gains -->
+  <text x="32" y="182" fill="#e6edf7" font-family="sans-serif" font-size="13" font-weight="700">4-Pillar Soma RSI Index (Reference-Anchored Log Scale, 0–100)</text>
+
+  <!-- Bar 1 -->
+  <text x="32" y="210" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">post_training_craft</text>
+  <rect x="230" y="197" width="600" height="16" rx="8" fill="#1e293b"/>
+  <rect x="230" y="197" width="577" height="16" rx="8" fill="#38bdf8"/>
+  <text x="844" y="210" fill="#38bdf8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">96.20</text>
+
+  <!-- Bar 2 -->
+  <text x="32" y="242" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">judge_harness</text>
+  <rect x="230" y="229" width="600" height="16" rx="8" fill="#1e293b"/>
+  <rect x="230" y="229" width="571" height="16" rx="8" fill="#a78bfa"/>
+  <text x="844" y="242" fill="#a78bfa" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">95.16</text>
+
+  <!-- Bar 3 -->
+  <text x="32" y="274" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">holographic_compression</text>
+  <rect x="230" y="261" width="600" height="16" rx="8" fill="#1e293b"/>
+  <rect x="230" y="261" width="600" height="16" rx="8" fill="#34d399"/>
+  <text x="844" y="274" fill="#34d399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">100.00</text>
+
+  <!-- Bar 4 -->
+  <text x="32" y="306" fill="#cbd5e1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">epistemic_autonomy</text>
+  <rect x="230" y="293" width="600" height="16" rx="8" fill="#1e293b"/>
+  <rect x="230" y="293" width="581" height="16" rx="8" fill="#fbbf24"/>
+  <text x="844" y="306" fill="#fbbf24" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">96.78</text>
+
+  <text x="32" y="340" fill="#93a4bf" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Fnords Qwen3-1.7B 4b+DWQ+LoRA: 1.002x float ppl  •  Dual-Loop RSI: 52.5% → 95.0% acc  •  Lossless Corpus: −25.97% vs zlib</text>
+</svg>

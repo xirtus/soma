@@ -35,7 +35,7 @@ fnords() { python -m mlx_recover.cli "$@"; }
 # The teacher dump is tied to the exact calibration rows, so an existing calib file is reused:
 # finished stages are skipped and only new branches of the recipe run.
 if [ ! -s "$WORK/calib.jsonl" ]; then
-  fnords calib "$HOME/Projects" --out "$WORK/calib.jsonl" --max-rows 1500 > "$MACQ_OUT/calib_summary.json" || exit 1
+  fnords calib "$HOME/Projects" --skip 'Sex*/*' --skip 'sex*/*' --skip 'soma/*' --skip '*/evals/*' --out "$WORK/calib.jsonl" --max-rows 1500 > "$MACQ_OUT/calib_summary.json" || exit 1
 fi
 mkdir -p runs && ln -sf "$WORK/calib.jsonl" runs/calib.jsonl
 

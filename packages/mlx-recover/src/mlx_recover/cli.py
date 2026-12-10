@@ -98,6 +98,17 @@ def _compare(args) -> int:
     return 0
 
 
+def _ui(args) -> int:
+    from .refinery_ui import serve
+
+    return serve(
+        host=args.host,
+        port=args.port,
+        recipes_dir=args.recipes_dir,
+        runs_dir=args.runs_dir,
+    )
+
+
 def _export(args) -> int:
     from .export import export
 
@@ -145,6 +156,13 @@ def main(argv=None) -> int:
     c.add_argument("--chat-share", type=float, default=0.25)
     c.add_argument("--seed", type=int, default=0)
     c.set_defaults(fn=_calib)
+    u = sub.add_parser("ui", help="launch Fnord's Model Refinery local web studio")
+    u.add_argument("--host", default="127.0.0.1", help="bind host (default: 127.0.0.1)")
+    u.add_argument("--port", type=int, default=7890, help="bind port (default: 7890)")
+    u.add_argument("--recipes-dir", help="directory containing recipe *.yaml files")
+    u.add_argument("--runs-dir", help="directory containing run workdirs with state.json")
+    u.set_defaults(fn=_ui)
+
     x = sub.add_parser("export", help="write publishable folders: the quantized base with a model card, and its craft re-pinned to it")
     x.add_argument("recipe")
     x.add_argument("--workdir")

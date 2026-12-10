@@ -38,8 +38,10 @@ import soma_contract as sc
 
 from . import __version__ as _VERSION
 from .bundle import Bundle
+from .critic import WorldModelCritic
 from .models import Endpoint, ModelRouter
 from .orchestrator import Soma
+from .plasticity import PlasticityStore
 from .practice import PracticeError, TaskRunner, category, derive_seed, load_evals, reference_reply
 from .util import append_jsonl, atomic_write, file_lock, now, read_jsonl
 from .verify import CommandVerifier
@@ -386,8 +388,9 @@ class Sleep:
 
     def plan_practice(self, night: Path, failures: dict, hold: dict, night_id: str) -> tuple[list, dict]:
         p = self.cfg.practice
-        fams = [c for c in sorted(failures) if c in self.ev.families.FAMILIES]
-        no_generator = {c: len(v) for c, v in failures.items() if c not in fams}
+        fams_raw = {c: len(failures[c]) for c in sorted(failures) if c in self.ev.families.FAMILIES}
+        fams = [c for c, _ in curiosity_order_failures(self.bundle.root, fams_raw)]
+        no_generator = {c: len(v) for c, v in failures.items() if c not in fams_raw}
         want = {c: len(failures[c]) * int(p["per_failure"]) for c in fams}
         while sum(want.values()) > int(p["max_tasks"]):  # trim the largest category first
             big = max(want, key=lambda c: (want[c], c))
@@ -594,6 +597,9 @@ class Sleep:
         # The rows are verified whatever the gate says about this adapter: keep them for replay.
         for r in fresh:
             append_jsonl(self.root / "pool.jsonl", r)
+        critic_metrics = calibrate_critic_from_experience(self.bundle.root, fresh)
+        if critic_metrics["n_samples"] > 0:
+            report["critic"] = critic_metrics
         craft = self.package(night, adapter, f"0.{state['nights'] + 1}.0", ds, tinfo)
         if stop_after == "train":
             return done("stopped", "after train")
@@ -634,6 +640,71 @@ class Sleep:
         atomic_write(self.root / "incumbent.json", json.dumps({"craft": ref["hash"], "report": cand_rep}, indent=2) + "\n")
         return done("promoted", f"{metric} {base_rep['metrics'][metric]:.3f} -> {cand_rep['metrics'][metric]:.3f}, "
                                 f"now at epoch {res.epoch['epoch']}")
+
+
+def calibrate_critic_from_experience(bundle_root: str | Path, rows: list[dict], *, epochs: int = 15) -> dict:
+    """Load (or create) the bundle's WorldModelCritic, calibrate on mined rows + surprise replay, and save."""
+    root = Path(bundle_root)
+    world_dir = root / "world_model"
+    critic = (
+        WorldModelCritic.load(world_dir)
+        if (world_dir / "critic.npz").is_file() and (world_dir / "world.toml").is_file()
+        else WorldModelCritic()
+    )
+
+    examples: list[dict] = []
+    for r in rows or ():
+        if "prompt" in r and ("response" in r or "candidate" in r):
+            examples.append({
+                "prompt": str(r.get("prompt") or ""),
+                "candidate": str(r.get("candidate") if "candidate" in r else (r.get("response") or "")),
+                "passed": bool(r.get("passed", True)),
+                "failure_mode": str(r.get("failure_mode") or ""),
+                "handbook_hits": int(r.get("handbook_hits", 0) or 0),
+            })
+        elif "messages" in r:
+            msgs = r["messages"]
+            user_msg = next((m.get("content", "") for m in reversed(msgs) if m.get("role") == "user"), "")
+            asst_msg = next((m.get("content", "") for m in reversed(msgs) if m.get("role") == "assistant"), "")
+            if user_msg or asst_msg:
+                examples.append({
+                    "prompt": str(user_msg),
+                    "candidate": str(asst_msg),
+                    "passed": bool(r.get("passed", True)),
+                    "failure_mode": str(r.get("failure_mode") or ""),
+                })
+
+    replay_path = root / "plasticity" / "surprise_replay.jsonl"
+    if replay_path.is_file():
+        for ep in read_jsonl(replay_path):
+            examples.append({
+                "prompt": str(ep.get("prompt") or ""),
+                "candidate": str(ep.get("response") or ""),
+                "passed": bool(ep.get("passed", False)),
+                "failure_mode": str(ep.get("failure_mode") or ""),
+            })
+
+    if not examples:
+        return {"loss_before": 0.0, "loss_after": 0.0, "accuracy": 0.0, "n_samples": 0}
+
+    metrics = critic.calibrate(examples, epochs=epochs)
+    critic.save(world_dir)
+    return metrics
+
+
+def curiosity_order_failures(bundle_root: str | Path, fail_counts: dict[str, int]) -> list[tuple[str, int]]:
+    """Blend failure counts with PlasticityStore curiosity priorities so highest-surprise blind spots go first."""
+    if not fail_counts:
+        return []
+    root = Path(bundle_root)
+    priorities: dict[str, float] = {}
+    if (root / "plasticity" / "surprise_replay.jsonl").is_file():
+        priorities = dict(PlasticityStore.load(root / "plasticity").curiosity_priorities())
+    ranked = sorted(
+        fail_counts.items(),
+        key=lambda item: (-(float(item[1]) + 2.0 * float(priorities.get(item[0], 0.0))), -item[1], item[0]),
+    )
+    return [(cat, int(cnt)) for cat, cnt in ranked]
 
 
 # ---------------------------------------------------------------- trainer and craft packaging (shared with `soma learn`)
@@ -707,7 +778,6 @@ def package_lora_craft(out: Path, adapter: Path, *, name: str, version: str, des
     return out
 
 
-
 def _row(messages: list, *, source: str, category: str, task: str | None = None, turn: str | None = None) -> dict:
     row = {"id": sc.hash_bytes(sc.canonical_json(messages))[7:31], "source": source, "category": category, "messages": messages}
     if task:
@@ -726,5 +796,8 @@ def _by_category(rep: dict, cats: dict) -> dict:
     return {c: {"passed": p, "total": n} for c, (p, n) in sorted(out.items())}
 
 
-__all__ = ["Sleep", "SleepConfig", "SleepError", "Server", "PracticeError", "write_default_config", "run_trainer",
-           "package_lora_craft"]
+__all__ = [
+    "Sleep", "SleepConfig", "SleepError", "Server", "PracticeError",
+    "write_default_config", "run_trainer", "package_lora_craft",
+    "calibrate_critic_from_experience", "curiosity_order_failures",
+]

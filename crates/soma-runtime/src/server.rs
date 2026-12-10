@@ -1,0 +1,1446 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Zero-dependency multithreaded HTTP/1.1 + SSE server for the Soma online runtime.
+//!
+//! Powered purely by `std::net::{TcpListener, TcpStream}` and `std::thread` so the
+//! live inference loop runs in deterministic Rust with zero Python GIL overhead.
+
+use std::collections::HashMap;
+use std::io::{BufRead, BufReader, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use anyhow::{anyhow, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value as JsonValue};
+use soma_core::blake3;
+use soma_core::bundle::hash_bytes;
+
+use crate::clamp::HandbookClamper;
+use crate::critic::{BestOfAutoRouter, FailureMode, LiveResidualTap, ResidualStreamTap};
+use crate::pager::CraftPager;
+use crate::plasticity::{append_surprise_replay, RelationalGraph, SurpriseEvent};
+
+const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
+const MAX_EVENT_HISTORY: usize = 512;
+const DEFAULT_EMBED_DIM: usize = 64;
+const KEEP_ALIVE_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
+const SOCKET_POLL_TIMEOUT: Duration = Duration::from_millis(200);
+const SSE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(15);
+
+/// Pluggable local inference callback invoked during candidate generation.
+pub type GenerateFn = Arc<dyn Fn(&str, usize) -> String + Send + Sync>;
+
+/// Structured MMSP-compatible content block for interleaved reasoning and tool use.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum MessageBlock {
+    Thinking {
+        thinking: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        signature: Option<String>,
+    },
+    Text {
+        text: String,
+    },
+    ToolCall {
+        id: String,
+        name: String,
+        input: serde_json::Value,
+    },
+    ToolResult {
+        tool_call_id: String,
+        content: String,
+        is_error: bool,
+    },
+}
+
+/// Compact JSONL trace record appended to `<bundle_root>/experience/traces.jsonl`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TraceRecord {
+    pub trace_id: String,
+    pub epoch_id: String,
+    pub prompt_hash: String,
+    pub blocks: Vec<MessageBlock>,
+    pub budget_used: usize,
+    pub pass_prob: f32,
+    pub epistemic_surprise: f32,
+}
+
+/// Parse `<|think|>...</|think|>` and `<think>...</think>` spans into interleaved
+/// [`MessageBlock::Thinking`] and [`MessageBlock::Text`] blocks without dropping text
+/// when tags are absent or unclosed.
+pub fn parse_interleaved_blocks(raw: &str) -> Vec<MessageBlock> {
+    const OPEN_TAGS: [(&str, &str); 2] = [("<|think|>", "</|think|>"), ("<think>", "</think>")];
+
+    let mut blocks: Vec<MessageBlock> = Vec::new();
+    let mut cursor = 0usize;
+
+    while cursor < raw.len() {
+        let rest = &raw[cursor..];
+        let next_open = OPEN_TAGS
+            .iter()
+            .filter_map(|&(open, close)| rest.find(open).map(|pos| (pos, open, close)))
+            .min_by_key(|&(pos, _, _)| pos);
+
+        match next_open {
+            None => {
+                push_text_block(&mut blocks, rest);
+                break;
+            }
+            Some((rel_pos, open_tag, close_tag)) => {
+                let open_start = cursor + rel_pos;
+                let open_end = open_start + open_tag.len();
+                if let Some(close_rel) = raw[open_end..].find(close_tag) {
+                    if open_start > cursor {
+                        push_text_block(&mut blocks, &raw[cursor..open_start]);
+                    }
+                    let thinking = &raw[open_end..open_end + close_rel];
+                    blocks.push(MessageBlock::Thinking {
+                        thinking: thinking.to_string(),
+                        signature: None,
+                    });
+                    cursor = open_end + close_rel + close_tag.len();
+                } else {
+                    // Unclosed opening tag: preserve literal text and continue scanning.
+                    push_text_block(&mut blocks, &raw[cursor..open_end]);
+                    cursor = open_end;
+                }
+            }
+        }
+    }
+
+    blocks
+}
+
+fn push_text_block(blocks: &mut Vec<MessageBlock>, segment: &str) {
+    if segment.is_empty() {
+        return;
+    }
+    if let Some(MessageBlock::Text { text }) = blocks.last_mut() {
+        text.push_str(segment);
+    } else {
+        blocks.push(MessageBlock::Text {
+            text: segment.to_string(),
+        });
+    }
+}
+
+fn visible_text_from_blocks(blocks: &[MessageBlock]) -> String {
+    let mut out = String::new();
+    for block in blocks {
+        if let MessageBlock::Text { text } = block {
+            out.push_str(text);
+        }
+    }
+    out
+}
+
+/// Structured telemetry frame emitted onto the `/v1/soma/events` SSE stream.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RuntimeEvent {
+    pub seq: u64,
+    pub event_type: String,
+    pub payload: JsonValue,
+}
+
+/// Handle returned by [`SomaRuntimeServer::start`] for address discovery and graceful shutdown.
+pub struct ServerHandle {
+    pub addr: SocketAddr,
+    shutdown: Arc<AtomicBool>,
+    accept_thread: Mutex<Option<thread::JoinHandle<()>>>,
+}
+
+impl ServerHandle {
+    /// Signal the server loop to stop, wake the listener, and wait for the accept thread to exit.
+    pub fn stop(&self) {
+        self.shutdown.store(true, Ordering::SeqCst);
+        let wake_addr = if self.addr.ip().is_unspecified() {
+            if self.addr.is_ipv4() {
+                SocketAddr::from(([127, 0, 0, 1], self.addr.port()))
+            } else {
+                SocketAddr::from(([0, 0, 0, 0, 0, 0, 0, 1], self.addr.port()))
+            }
+        } else {
+            self.addr
+        };
+        let _ = TcpStream::connect_timeout(&wake_addr, Duration::from_millis(200));
+        if let Some(handle) = self
+            .accept_thread
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .take()
+        {
+            let _ = handle.join();
+        }
+    }
+}
+
+impl Drop for ServerHandle {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// Zero-dependency multithreaded HTTP/1.1 + SSE server hosting all 4 Soma runtime tiers.
+pub struct SomaRuntimeServer {
+    pub pager: Arc<CraftPager>,
+    pub clamper: Arc<Mutex<HandbookClamper>>,
+    pub tap: Arc<Mutex<LiveResidualTap>>,
+    pub graph: Arc<Mutex<RelationalGraph>>,
+    pub router: BestOfAutoRouter,
+    pub events: Arc<Mutex<Vec<RuntimeEvent>>>,
+    pub generate_fn: GenerateFn,
+    pub shutdown: Arc<AtomicBool>,
+    next_seq: AtomicU64,
+    trace_write_lock: Mutex<()>,
+}
+
+impl SomaRuntimeServer {
+    /// Construct a new [`SomaRuntimeServer`] wiring all four runtime tiers.
+    pub fn new(
+        pager: Arc<CraftPager>,
+        clamper: Arc<Mutex<HandbookClamper>>,
+        tap: Arc<Mutex<LiveResidualTap>>,
+        graph: Arc<Mutex<RelationalGraph>>,
+        router: BestOfAutoRouter,
+        generate_fn: GenerateFn,
+    ) -> Self {
+        Self {
+            pager,
+            clamper,
+            tap,
+            graph,
+            router,
+            events: Arc::new(Mutex::new(Vec::new())),
+            generate_fn,
+            shutdown: Arc::new(AtomicBool::new(false)),
+            next_seq: AtomicU64::new(1),
+            trace_write_lock: Mutex::new(()),
+        }
+    }
+
+    /// Bind `bind_addr`, spawn the background accept loop, and return a [`ServerHandle`].
+    pub fn start(self: Arc<Self>, bind_addr: &str) -> Result<ServerHandle> {
+        self.shutdown.store(false, Ordering::SeqCst);
+        let listener = TcpListener::bind(bind_addr)
+            .with_context(|| format!("failed to bind SomaRuntimeServer on {bind_addr}"))?;
+        let addr = listener
+            .local_addr()
+            .context("failed to inspect bound local address")?;
+
+        let srv = Arc::clone(&self);
+        let shutdown = Arc::clone(&self.shutdown);
+        let accept_thread = thread::Builder::new()
+            .name("soma-runtime-http-accept".to_string())
+            .spawn(move || srv.accept_loop(listener))
+            .context("failed to spawn HTTP accept thread")?;
+
+        Ok(ServerHandle {
+            addr,
+            shutdown,
+            accept_thread: Mutex::new(Some(accept_thread)),
+        })
+    }
+
+    fn accept_loop(self: Arc<Self>, listener: TcpListener) {
+        while !self.shutdown.load(Ordering::SeqCst) {
+            match listener.accept() {
+                Ok((stream, _peer)) => {
+                    if self.shutdown.load(Ordering::SeqCst) {
+                        break;
+                    }
+                    let srv = Arc::clone(&self);
+                    let _ = thread::Builder::new()
+                        .name("soma-runtime-http-conn".to_string())
+                        .spawn(move || srv.handle_connection(stream));
+                }
+                Err(err) => {
+                    if self.shutdown.load(Ordering::SeqCst) {
+                        break;
+                    }
+                    if err.kind() == std::io::ErrorKind::Interrupted {
+                        continue;
+                    }
+                    thread::sleep(Duration::from_millis(5));
+                }
+            }
+        }
+    }
+
+    fn handle_connection(self: Arc<Self>, stream: TcpStream) {
+        let _ = stream.set_nodelay(true);
+        let _ = stream.set_read_timeout(Some(SOCKET_POLL_TIMEOUT));
+        let mut writer = match stream.try_clone() {
+            Ok(s) => s,
+            Err(_) => return,
+        };
+        let mut reader = BufReader::new(stream);
+        let mut idle_since = Instant::now();
+
+        loop {
+            if self.shutdown.load(Ordering::Acquire) {
+                break;
+            }
+
+            // Peek for the first byte of the next HTTP request without losing buffered bytes on timeout.
+            match reader.fill_buf() {
+                Ok([]) => break, // Clean EOF from client.
+                Ok(_) => {
+                    idle_since = Instant::now();
+                }
+                Err(err)
+                    if err.kind() == std::io::ErrorKind::WouldBlock
+                        || err.kind() == std::io::ErrorKind::TimedOut =>
+                {
+                    if idle_since.elapsed() >= KEEP_ALIVE_IDLE_TIMEOUT {
+                        break;
+                    }
+                    continue;
+                }
+                Err(_) => break,
+            }
+
+            let req = match read_http_request(&mut reader) {
+                Ok(Some(req)) => req,
+                Ok(None) => break,
+                Err(err) => {
+                    let body = json!({
+                        "error": {
+                            "message": err.to_string(),
+                            "type": "invalid_request_error"
+                        }
+                    });
+                    let _ = write_json_response(&mut writer, 400, "Bad Request", &body, &[], true);
+                    break;
+                }
+            };
+
+            let client_wants_close = req
+                .headers
+                .get("connection")
+                .is_some_and(|v| v.eq_ignore_ascii_case("close"))
+                || (req.version == "HTTP/1.0"
+                    && !req
+                        .headers
+                        .get("connection")
+                        .is_some_and(|v| v.eq_ignore_ascii_case("keep-alive")));
+
+            if req.method == "OPTIONS" {
+                let _ = write_bytes_response(
+                    &mut writer,
+                    204,
+                    "No Content",
+                    "text/plain; charset=utf-8",
+                    b"",
+                    &[],
+                    client_wants_close,
+                );
+                if client_wants_close {
+                    break;
+                }
+                continue;
+            }
+
+            let (path, query_str) = split_target(&req.target);
+
+            if req.method == "GET" && path == "/v1/soma/events" {
+                let query = parse_query(query_str);
+                self.handle_sse_events(&mut writer, &query);
+                break;
+            }
+
+            let close = client_wants_close;
+            let outcome = self.dispatch_json_route(&req.method, path, &req.headers, &req.body);
+            match outcome {
+                Ok(resp) => {
+                    if write_json_response(
+                        &mut writer,
+                        resp.status,
+                        resp.reason,
+                        &resp.payload,
+                        &resp.extra_headers,
+                        close,
+                    )
+                    .is_err()
+                    {
+                        break;
+                    }
+                }
+                Err(HttpError::BadRequest(msg)) => {
+                    let payload = json!({
+                        "error": { "message": msg, "type": "invalid_request_error" }
+                    });
+                    if write_json_response(&mut writer, 400, "Bad Request", &payload, &[], close)
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+                Err(HttpError::NotFound(msg)) => {
+                    let payload = json!({
+                        "error": { "message": msg, "type": "not_found" }
+                    });
+                    if write_json_response(&mut writer, 404, "Not Found", &payload, &[], close)
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
+                Err(HttpError::Internal(msg)) => {
+                    let payload = json!({
+                        "error": { "message": msg, "type": "server_error" }
+                    });
+                    if write_json_response(
+                        &mut writer,
+                        500,
+                        "Internal Server Error",
+                        &payload,
+                        &[],
+                        close,
+                    )
+                    .is_err()
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if close {
+                break;
+            }
+        }
+    }
+
+    fn dispatch_json_route(
+        &self,
+        method: &str,
+        path: &str,
+        headers: &HashMap<String, String>,
+        body: &[u8],
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
+        match (method, path) {
+            ("GET", "/health") => self.handle_health(),
+            ("GET", "/v1/models") => self.handle_models(),
+            ("GET", "/v1/soma/state") => self.handle_state(),
+            ("POST", "/v1/chat/completions") => self.handle_chat_completions(headers, body),
+            ("POST", "/v1/soma/verdict") => self.handle_verdict(headers, body),
+            _ => Err(HttpError::NotFound(format!("unknown route: {method} {path}"))),
+        }
+    }
+
+    fn resolve_trace_id(
+        &self,
+        obj: &serde_json::Map<String, JsonValue>,
+        headers: &HashMap<String, String>,
+        epoch_id: &str,
+    ) -> std::result::Result<String, HttpError> {
+        let body_trace_id = match obj.get("trace_id") {
+            None | Some(JsonValue::Null) => None,
+            Some(JsonValue::String(s)) => {
+                let trimmed = s.trim();
+                if trimmed.is_empty() {
+                    None
+                } else {
+                    Some(trimmed.to_string())
+                }
+            }
+            Some(_) => {
+                return Err(HttpError::BadRequest(
+                    "`trace_id` must be a string if provided".into(),
+                ));
+            }
+        };
+
+        if let Some(tid) = body_trace_id {
+            return Ok(tid);
+        }
+
+        if let Some(tid) = headers
+            .get("x-trace-id")
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+        {
+            return Ok(tid.to_string());
+        }
+
+        let seq = self.next_seq.fetch_add(1, Ordering::SeqCst);
+        Ok(format!("trace_{epoch_id}_{seq}"))
+    }
+
+    fn reload_if_changed_with_event(&self) -> Result<bool> {
+        let changed = self.pager.reload_if_changed()?;
+        if changed {
+            let epoch = self.pager.active_epoch();
+            self.emit_event(
+                "epoch_flip",
+                json!({
+                    "epoch_id": epoch.epoch_id,
+                    "manifest_hash": epoch.manifest_hash,
+                    "spine_hash": epoch.spine_hash,
+                    "flip_count": self.pager.flip_count(),
+                    "last_flip_us": self.pager.last_flip_us(),
+                }),
+            );
+        }
+        Ok(changed)
+    }
+
+    fn emit_event(&self, event_type: &str, payload: JsonValue) -> RuntimeEvent {
+        let seq = self.next_seq.fetch_add(1, Ordering::SeqCst);
+        let event = RuntimeEvent {
+            seq,
+            event_type: event_type.to_string(),
+            payload,
+        };
+        let mut events = self.events.lock().unwrap_or_else(|p| p.into_inner());
+        if events.len() >= MAX_EVENT_HISTORY {
+            let excess = events.len() + 1 - MAX_EVENT_HISTORY;
+            events.drain(0..excess);
+        }
+        events.push(event.clone());
+        event
+    }
+
+    fn handle_health(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
+        self.reload_if_changed_with_event()
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
+        let epoch = self.pager.active_epoch();
+        Ok(JsonRouteResponse::ok(json!({
+            "status": "ok",
+            "epoch": epoch.epoch_id,
+            "runtime": "soma-runtime-rs",
+        })))
+    }
+
+    fn handle_models(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
+        self.reload_if_changed_with_event()
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
+        let epoch = self.pager.active_epoch();
+        let crafts: Vec<JsonValue> = epoch
+            .crafts
+            .iter()
+            .map(|c| {
+                json!({
+                    "name": c.name,
+                    "version": c.version,
+                    "hash": c.craft_hash,
+                })
+            })
+            .collect();
+
+        Ok(JsonRouteResponse::ok(json!({
+            "object": "list",
+            "data": [
+                {
+                    "id": "soma-runtime-rs",
+                    "object": "model",
+                    "owned_by": "soma",
+                    "epoch_id": epoch.epoch_id,
+                    "spine_hash": epoch.spine_hash,
+                    "crafts": crafts,
+                }
+            ]
+        })))
+    }
+
+    fn handle_state(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
+        self.reload_if_changed_with_event()
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
+        let epoch = self.pager.active_epoch();
+        let flip_count = self.pager.flip_count();
+        let last_flip_us = self.pager.last_flip_us();
+
+        let (clamp_tel, handbook_hash) = {
+            let clamper = self.clamper.lock().unwrap_or_else(|p| p.into_inner());
+            (clamper.telemetry, clamper.handbook_hash.clone())
+        };
+
+        let (titans_updates, critic_seen) = {
+            let tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
+            (tap.cortex.updates_applied, tap.critic.seen_count)
+        };
+
+        let (tension_energy, graph_nodes, graph_edges) = {
+            let graph = self.graph.lock().unwrap_or_else(|p| p.into_inner());
+            (graph.tension_energy(), graph.node_count(), graph.edge_count())
+        };
+
+        let crafts: Vec<JsonValue> = epoch
+            .crafts
+            .iter()
+            .map(|c| {
+                json!({
+                    "name": c.name,
+                    "version": c.version,
+                    "hash": c.craft_hash,
+                })
+            })
+            .collect();
+
+        Ok(JsonRouteResponse::ok(json!({
+            "epoch_id": epoch.epoch_id,
+            "manifest_hash": epoch.manifest_hash,
+            "spine_hash": epoch.spine_hash,
+            "crafts": crafts,
+            "flip_count": flip_count,
+            "last_flip_us": last_flip_us,
+            "clamp_telemetry": {
+                "steps_processed": clamp_tel.steps_processed,
+                "hard_clamps_applied": clamp_tel.hard_clamps_applied,
+                "soft_boosts_applied": clamp_tel.soft_boosts_applied,
+                "organ_queries": clamp_tel.organ_queries,
+                "handbook_hash": handbook_hash,
+            },
+            "titans_updates": titans_updates,
+            "tension_energy": tension_energy,
+            "critic_seen": critic_seen,
+            "graph_nodes": graph_nodes,
+            "graph_edges": graph_edges,
+        })))
+    }
+
+    fn handle_chat_completions(
+        &self,
+        headers: &HashMap<String, String>,
+        body: &[u8],
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
+        let req: JsonValue = serde_json::from_slice(body)
+            .map_err(|e| HttpError::BadRequest(format!("malformed JSON body: {e}")))?;
+        let obj = req
+            .as_object()
+            .ok_or_else(|| HttpError::BadRequest("JSON body must be an object".to_string()))?;
+
+        let prompt = extract_prompt_from_chat_request(obj)?;
+        let requested_model = obj
+            .get("model")
+            .and_then(|v| v.as_str())
+            .unwrap_or("soma-runtime-rs")
+            .to_string();
+
+        // Automatically detect atomic manifest.toml swaps before running inference.
+        self.reload_if_changed_with_event()
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
+        let epoch = self.pager.active_epoch();
+        let trace_id = self.resolve_trace_id(obj, headers, &epoch.epoch_id)?;
+
+        let dim = {
+            let tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
+            if tap.critic.dim > 0 {
+                tap.critic.dim
+            } else {
+                DEFAULT_EMBED_DIM
+            }
+        };
+        let prompt_vec = deterministic_embed(&prompt, dim);
+        let routed = self.pager.route_prompt(&prompt_vec, 4);
+        let routed_crafts: Vec<String> = routed.into_iter().map(|(c, _)| c.name).collect();
+
+        let tap_signal = {
+            let mut tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
+            tap.on_hidden_state(&prompt_vec)
+        };
+
+        let budget = match obj.get("best_of") {
+            Some(JsonValue::Number(num)) => {
+                let n = num.as_u64().ok_or_else(|| {
+                    HttpError::BadRequest("`best_of` must be `'auto'` or a positive integer".into())
+                })?;
+                if n == 0 {
+                    return Err(HttpError::BadRequest(
+                        "`best_of` must be `'auto'` or a positive integer".into(),
+                    ));
+                }
+                (n as usize).min(self.router.max_candidates.max(1))
+            }
+            Some(JsonValue::String(s)) if s.trim().eq_ignore_ascii_case("auto") => {
+                self.router.decide_budget(&tap_signal.prediction)
+            }
+            Some(_) => {
+                return Err(HttpError::BadRequest(
+                    "`best_of` must be `'auto'` or a positive integer".into(),
+                ));
+            }
+            None => self.router.decide_budget(&tap_signal.prediction),
+        }
+        .max(1);
+
+        // Execute candidate generation callbacks outside any locks.
+        let mut raw_candidates = Vec::with_capacity(budget);
+        for idx in 0..budget {
+            raw_candidates.push((self.generate_fn)(&prompt, idx));
+        }
+
+        let scored: Vec<(String, crate::critic::CriticPrediction)> = {
+            let mut tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
+            raw_candidates
+                .into_iter()
+                .map(|cand_text| {
+                    let cand_vec = deterministic_embed(&format!("{prompt}\n{cand_text}"), dim);
+                    let sig = tap.on_hidden_state(&cand_vec);
+                    (cand_text, sig.prediction)
+                })
+                .collect()
+        };
+
+        let (best_text, best_pred) = self
+            .router
+            .select_best(&scored)
+            .cloned()
+            .ok_or_else(|| HttpError::Internal("candidate selection produced no output".into()))?;
+
+        let content_blocks = parse_interleaved_blocks(&best_text);
+        let visible_content = visible_text_from_blocks(&content_blocks);
+        let prompt_hash = hash_bytes(prompt.as_bytes());
+        let prompt_tokens = estimate_tokens(&prompt);
+        let completion_tokens = estimate_tokens(&best_text);
+
+        let traces_path = self
+            .pager
+            .bundle_root()
+            .join("experience")
+            .join("traces.jsonl");
+        let trace_record = TraceRecord {
+            trace_id: trace_id.clone(),
+            epoch_id: epoch.epoch_id.clone(),
+            prompt_hash,
+            blocks: content_blocks.clone(),
+            budget_used: budget,
+            pass_prob: best_pred.pass_prob,
+            epistemic_surprise: best_pred.epistemic_surprise,
+        };
+        append_trace_record(&traces_path, &trace_record, &self.trace_write_lock)
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
+
+        let event = self.emit_event(
+            "chat_completion",
+            json!({
+                "trace_id": trace_id,
+                "epoch_id": epoch.epoch_id,
+                "budget_used": budget,
+                "pass_prob": best_pred.pass_prob,
+                "epistemic_surprise": best_pred.epistemic_surprise,
+                "failure_mode": best_pred.failure_mode,
+                "routed_crafts": routed_crafts,
+            }),
+        );
+
+        Ok(JsonRouteResponse::with_trace(
+            json!({
+                "id": format!("chatcmpl-{}", event.seq),
+                "object": "chat.completion",
+                "created": now_secs(),
+                "model": requested_model,
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": visible_content,
+                            "content_blocks": content_blocks,
+                            "trace_id": trace_id,
+                        },
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": prompt_tokens,
+                    "completion_tokens": completion_tokens,
+                    "total_tokens": prompt_tokens + completion_tokens,
+                },
+                "soma_telemetry": {
+                    "trace_id": trace_id,
+                    "epoch_id": epoch.epoch_id,
+                    "manifest_hash": epoch.manifest_hash,
+                    "budget_used": budget,
+                    "pass_prob": best_pred.pass_prob,
+                    "epistemic_surprise": best_pred.epistemic_surprise,
+                    "failure_mode": best_pred.failure_mode,
+                    "routed_crafts": routed_crafts,
+                }
+            }),
+            trace_id,
+        ))
+    }
+
+    fn handle_verdict(
+        &self,
+        headers: &HashMap<String, String>,
+        body: &[u8],
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
+        let req: JsonValue = serde_json::from_slice(body)
+            .map_err(|e| HttpError::BadRequest(format!("malformed JSON body: {e}")))?;
+        let obj = req
+            .as_object()
+            .ok_or_else(|| HttpError::BadRequest("JSON body must be an object".to_string()))?;
+
+        let epoch = self.pager.active_epoch();
+        let trace_id = self.resolve_trace_id(obj, headers, &epoch.epoch_id)?;
+
+        let passed = obj
+            .get("passed")
+            .and_then(|v| v.as_bool())
+            .ok_or_else(|| HttpError::BadRequest("`passed` (bool) is required".to_string()))?;
+
+        let prompt = obj
+            .get("prompt")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+
+        let failure_mode = match obj.get("failure_mode") {
+            None | Some(JsonValue::Null) => {
+                if passed {
+                    FailureMode::Clean
+                } else {
+                    FailureMode::TestFailed
+                }
+            }
+            Some(JsonValue::String(s)) if s.trim().is_empty() => {
+                if passed {
+                    FailureMode::Clean
+                } else {
+                    FailureMode::TestFailed
+                }
+            }
+            Some(val) => serde_json::from_value::<FailureMode>(val.clone()).map_err(|_| {
+                HttpError::BadRequest(
+                    "`failure_mode` must be one of clean, compile_error, test_failed, timeout, invariant_violation".into(),
+                )
+            })?,
+        };
+
+        let surprise = match obj.get("surprise") {
+            Some(v) => {
+                let s = v.as_f64().ok_or_else(|| {
+                    HttpError::BadRequest("`surprise` must be a finite number".into())
+                })? as f32;
+                if !s.is_finite() {
+                    return Err(HttpError::BadRequest(
+                        "`surprise` must be a finite number".into(),
+                    ));
+                }
+                s.max(0.0)
+            }
+            None => {
+                if passed {
+                    0.1
+                } else {
+                    0.85
+                }
+            }
+        };
+
+        let lr = obj
+            .get("lr")
+            .and_then(|v| v.as_f64())
+            .map(|v| v as f32)
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(0.2);
+
+        let prompt_hash = hash_bytes(prompt.as_bytes());
+
+        let (titans_updated, titans_updates, critic_seen) = {
+            let mut tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
+            let dim = if tap.critic.dim > 0 {
+                tap.critic.dim
+            } else {
+                DEFAULT_EMBED_DIM
+            };
+            let h_mid = deterministic_embed(&prompt, dim);
+            tap.critic.observe_outcome(&h_mid, passed, failure_mode, lr);
+
+            let target: Vec<f32> = if passed {
+                h_mid.clone()
+            } else {
+                h_mid.iter().map(|&x| -x).collect()
+            };
+            let updated = tap.cortex.update_from_surprise(&h_mid, &target, surprise);
+            (
+                updated,
+                tap.cortex.updates_applied,
+                tap.critic.seen_count,
+            )
+        };
+
+        let tension_energy = {
+            let mut graph = self.graph.lock().unwrap_or_else(|p| p.into_inner());
+            if passed {
+                graph.resolve_node(&prompt_hash);
+            } else {
+                let mode_label = serde_json::to_string(&failure_mode)
+                    .unwrap_or_else(|_| "\"test_failed\"".to_string());
+                let mode_clean = mode_label.trim_matches('"');
+                graph.add_node(prompt_hash.clone(), "hypothesis", mode_clean);
+                graph.add_edge(
+                    prompt_hash.clone(),
+                    format!("invariant:{mode_clean}"),
+                    "violates",
+                    surprise,
+                );
+            }
+            graph.tension_energy()
+        };
+
+        let replay_path = self
+            .pager
+            .bundle_root()
+            .join("plasticity")
+            .join("surprise_replay.jsonl");
+        let replay_event = SurpriseEvent {
+            timestamp_ms: now_ms(),
+            prompt_hash: prompt_hash.clone(),
+            surprise,
+            tension: tension_energy,
+            summary: format!("passed={passed} mode={failure_mode:?}"),
+        };
+        append_surprise_replay(&replay_path, &replay_event)
+            .map_err(|e| HttpError::Internal(e.to_string()))?;
+
+        let event = self.emit_event(
+            "verdict",
+            json!({
+                "trace_id": trace_id,
+                "prompt_hash": prompt_hash,
+                "passed": passed,
+                "failure_mode": failure_mode,
+                "surprise": surprise,
+                "titans_updated": titans_updated,
+                "titans_updates": titans_updates,
+                "critic_seen": critic_seen,
+                "tension_energy": tension_energy,
+            }),
+        );
+
+        Ok(JsonRouteResponse::with_trace(
+            json!({
+                "recorded": true,
+                "ok": true,
+                "trace_id": trace_id,
+                "event_seq": event.seq,
+                "prompt_hash": prompt_hash,
+                "passed": passed,
+                "failure_mode": failure_mode,
+                "surprise": surprise,
+                "titans_updated": titans_updated,
+                "titans_updates": titans_updates,
+                "critic_seen": critic_seen,
+                "tension_energy": tension_energy,
+            }),
+            trace_id,
+        ))
+    }
+
+    fn handle_sse_events(&self, writer: &mut TcpStream, query: &HashMap<String, String>) {
+        let replay_limit = query
+            .get("replay")
+            .and_then(|v| v.parse::<usize>().ok());
+        let max_events = query
+            .get("max_events")
+            .and_then(|v| v.parse::<usize>().ok())
+            .filter(|&n| n > 0);
+
+        let headers = concat!(
+            "HTTP/1.1 200 OK\r\n",
+            "Content-Type: text/event-stream\r\n",
+            "Cache-Control: no-cache\r\n",
+            "Connection: close\r\n",
+            "Access-Control-Allow-Origin: *\r\n",
+            "\r\n"
+        );
+        if writer.write_all(headers.as_bytes()).is_err() || writer.flush().is_err() {
+            return;
+        }
+
+        let initial_events: Vec<RuntimeEvent> = {
+            let guard = self.events.lock().unwrap_or_else(|p| p.into_inner());
+            match replay_limit {
+                Some(0) => Vec::new(),
+                Some(n) => {
+                    let start = guard.len().saturating_sub(n);
+                    guard[start..].to_vec()
+                }
+                None => guard.clone(),
+            }
+        };
+
+        let mut last_seq_sent = {
+            let guard = self.events.lock().unwrap_or_else(|p| p.into_inner());
+            if replay_limit == Some(0) {
+                guard.last().map(|e| e.seq).unwrap_or(0)
+            } else {
+                0
+            }
+        };
+
+        let mut sent = 0usize;
+        let mut last_write = Instant::now();
+
+        for ev in initial_events {
+            if write_sse_frame(writer, &ev).is_err() {
+                return;
+            }
+            last_seq_sent = ev.seq;
+            sent += 1;
+            last_write = Instant::now();
+            if max_events.is_some_and(|limit| sent >= limit) {
+                return;
+            }
+        }
+
+        while !self.shutdown.load(Ordering::Acquire) {
+            if max_events.is_some_and(|limit| sent >= limit) {
+                break;
+            }
+
+            let pending: Vec<RuntimeEvent> = {
+                let guard = self.events.lock().unwrap_or_else(|p| p.into_inner());
+                guard
+                    .iter()
+                    .filter(|ev| ev.seq > last_seq_sent)
+                    .cloned()
+                    .collect()
+            };
+
+            if pending.is_empty() {
+                if last_write.elapsed() >= SSE_HEARTBEAT_INTERVAL {
+                    if writer.write_all(b": keepalive\n\n").is_err() || writer.flush().is_err() {
+                        break;
+                    }
+                    last_write = Instant::now();
+                }
+                thread::sleep(Duration::from_millis(25));
+                continue;
+            }
+
+            for ev in pending {
+                if write_sse_frame(writer, &ev).is_err() {
+                    return;
+                }
+                last_seq_sent = ev.seq;
+                sent += 1;
+                last_write = Instant::now();
+                if max_events.is_some_and(|limit| sent >= limit) {
+                    return;
+                }
+            }
+        }
+    }
+}
+
+enum HttpError {
+    BadRequest(String),
+    NotFound(String),
+    Internal(String),
+}
+
+struct JsonRouteResponse {
+    status: u16,
+    reason: &'static str,
+    payload: JsonValue,
+    extra_headers: Vec<(&'static str, String)>,
+}
+
+impl JsonRouteResponse {
+    fn ok(payload: JsonValue) -> Self {
+        Self {
+            status: 200,
+            reason: "OK",
+            payload,
+            extra_headers: Vec::new(),
+        }
+    }
+
+    fn with_trace(payload: JsonValue, trace_id: String) -> Self {
+        Self {
+            status: 200,
+            reason: "OK",
+            payload,
+            extra_headers: vec![("X-Trace-Id", trace_id)],
+        }
+    }
+}
+
+struct HttpRequest {
+    method: String,
+    target: String,
+    version: String,
+    headers: HashMap<String, String>,
+    body: Vec<u8>,
+}
+
+fn read_http_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> {
+    let mut request_line = String::new();
+    let n = reader.read_line(&mut request_line)?;
+    if n == 0 {
+        return Ok(None);
+    }
+    let trimmed = request_line.trim_end_matches(['\r', '\n']);
+    if trimmed.is_empty() {
+        return Err(anyhow!("empty HTTP request line"));
+    }
+
+    let mut parts = trimmed.split_whitespace();
+    let method = parts
+        .next()
+        .ok_or_else(|| anyhow!("missing HTTP method"))?
+        .to_ascii_uppercase();
+    let target = parts
+        .next()
+        .ok_or_else(|| anyhow!("missing HTTP target"))?
+        .to_string();
+    let version = parts.next().unwrap_or("HTTP/1.1").to_string();
+
+    let mut headers = HashMap::new();
+    loop {
+        let mut line = String::new();
+        let read = reader.read_line(&mut line)?;
+        if read == 0 {
+            break;
+        }
+        let line = line.trim_end_matches(['\r', '\n']);
+        if line.is_empty() {
+            break;
+        }
+        if let Some((name, val)) = line.split_once(':') {
+            headers.insert(name.trim().to_ascii_lowercase(), val.trim().to_string());
+        }
+    }
+
+    let content_len = match headers.get("content-length") {
+        Some(raw) => raw
+            .parse::<usize>()
+            .map_err(|_| anyhow!("invalid Content-Length header"))?,
+        None => 0,
+    };
+    if content_len > MAX_BODY_BYTES {
+        return Err(anyhow!("request body exceeds maximum allowed size"));
+    }
+
+    let mut body = vec![0u8; content_len];
+    if content_len > 0 {
+        reader.read_exact(&mut body)?;
+    }
+
+    Ok(Some(HttpRequest {
+        method,
+        target,
+        version,
+        headers,
+        body,
+    }))
+}
+
+fn split_target(target: &str) -> (&str, &str) {
+    match target.split_once('?') {
+        Some((path, query)) => (path, query),
+        None => (target, ""),
+    }
+}
+
+fn parse_query(query: &str) -> HashMap<String, String> {
+    let mut map = HashMap::new();
+    if query.is_empty() {
+        return map;
+    }
+    for pair in query.split('&') {
+        if pair.is_empty() {
+            continue;
+        }
+        if let Some((k, v)) = pair.split_once('=') {
+            map.insert(k.to_string(), v.to_string());
+        } else {
+            map.insert(pair.to_string(), String::new());
+        }
+    }
+    map
+}
+
+fn write_json_response(
+    writer: &mut TcpStream,
+    status: u16,
+    reason: &str,
+    payload: &JsonValue,
+    extra_headers: &[(&str, String)],
+    close: bool,
+) -> std::io::Result<()> {
+    let body = serde_json::to_vec(payload).unwrap_or_else(|_| b"{}".to_vec());
+    write_bytes_response(
+        writer,
+        status,
+        reason,
+        "application/json; charset=utf-8",
+        &body,
+        extra_headers,
+        close,
+    )
+}
+
+fn write_bytes_response(
+    writer: &mut TcpStream,
+    status: u16,
+    reason: &str,
+    content_type: &str,
+    body: &[u8],
+    extra_headers: &[(&str, String)],
+    close: bool,
+) -> std::io::Result<()> {
+    let conn = if close { "close" } else { "keep-alive" };
+    let mut head = format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: {conn}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type, Authorization, X-Trace-Id\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n",
+        body.len()
+    );
+    for (name, value) in extra_headers {
+        // Strip CR/LF to keep HTTP header framing bounded and valid.
+        let clean_val: String = value.chars().filter(|&c| c != '\r' && c != '\n').collect();
+        head.push_str(&format!("{name}: {clean_val}\r\n"));
+    }
+    head.push_str("\r\n");
+    writer.write_all(head.as_bytes())?;
+    if !body.is_empty() {
+        writer.write_all(body)?;
+    }
+    writer.flush()
+}
+
+fn append_trace_record(
+    path: &std::path::Path,
+    record: &TraceRecord,
+    lock: &Mutex<()>,
+) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent).with_context(|| {
+                format!("failed to create trace directory {}", parent.display())
+            })?;
+        }
+    }
+
+    let mut line = serde_json::to_string(record).context("failed to serialize TraceRecord")?;
+    line.push('\n');
+
+    let _guard = lock.lock().unwrap_or_else(|p| p.into_inner());
+    let mut file = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .with_context(|| format!("failed to open trace file {}", path.display()))?;
+    file.write_all(line.as_bytes())
+        .with_context(|| format!("failed to append trace record to {}", path.display()))?;
+    file.flush()
+        .with_context(|| format!("failed to flush trace file {}", path.display()))?;
+    Ok(())
+}
+
+fn write_sse_frame(writer: &mut TcpStream, ev: &RuntimeEvent) -> std::io::Result<()> {
+    let data = serde_json::to_string(ev).unwrap_or_else(|_| "{}".to_string());
+    let frame = format!("id: {}\nevent: {}\ndata: {}\n\n", ev.seq, ev.event_type, data);
+    writer.write_all(frame.as_bytes())?;
+    writer.flush()
+}
+
+fn extract_prompt_from_chat_request(
+    obj: &serde_json::Map<String, JsonValue>,
+) -> std::result::Result<String, HttpError> {
+    if let Some(messages) = obj.get("messages").and_then(|v| v.as_array()) {
+        if messages.is_empty() {
+            return Err(HttpError::BadRequest(
+                "`messages` must be a non-empty list".into(),
+            ));
+        }
+        let mut last_user = None;
+        let mut last_any = None;
+        for msg in messages {
+            let Some(m) = msg.as_object() else {
+                continue;
+            };
+            let role = m.get("role").and_then(|v| v.as_str()).unwrap_or("user");
+            let content = match m.get("content") {
+                Some(JsonValue::String(s)) => s.clone(),
+                Some(JsonValue::Array(parts)) => parts
+                    .iter()
+                    .filter_map(|p| {
+                        p.as_object()
+                            .filter(|po| po.get("type").and_then(|t| t.as_str()) == Some("text"))
+                            .and_then(|po| po.get("text").and_then(|t| t.as_str()))
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+                _ => String::new(),
+            };
+            if !content.trim().is_empty() {
+                if role == "user" {
+                    last_user = Some(content.clone());
+                }
+                last_any = Some(content);
+            }
+        }
+        if let Some(p) = last_user.or(last_any) {
+            return Ok(p);
+        }
+        return Err(HttpError::BadRequest(
+            "`messages` must contain at least one non-empty message".into(),
+        ));
+    }
+
+    if let Some(prompt) = obj.get("prompt").and_then(|v| v.as_str()) {
+        if !prompt.trim().is_empty() {
+            return Ok(prompt.to_string());
+        }
+    }
+
+    Err(HttpError::BadRequest(
+        "`messages` must be a non-empty list of message objects".into(),
+    ))
+}
+
+/// Deterministically project `text` into a unit-normalized `f32` embedding vector of length `dim`.
+pub fn deterministic_embed(text: &str, dim: usize) -> Vec<f32> {
+    if dim == 0 {
+        return Vec::new();
+    }
+    let mut vec = vec![0.0_f32; dim];
+    let mut block_idx: u32 = 0;
+    let mut offset = 0usize;
+    while offset < dim {
+        let mut input = Vec::with_capacity(4 + text.len());
+        input.extend_from_slice(&block_idx.to_le_bytes());
+        input.extend_from_slice(text.as_bytes());
+        let digest = blake3::hash(&input);
+        for chunk in digest.chunks_exact(2) {
+            if offset >= dim {
+                break;
+            }
+            let raw = i16::from_le_bytes([chunk[0], chunk[1]]);
+            vec[offset] = (raw as f32) / 32768.0;
+            offset += 1;
+        }
+        block_idx = block_idx.wrapping_add(1);
+    }
+
+    let norm_sq: f64 = vec.iter().map(|&x| (x as f64) * (x as f64)).sum();
+    let norm = norm_sq.sqrt();
+    if norm > 0.0 && norm.is_finite() {
+        let inv = (1.0 / norm) as f32;
+        for v in &mut vec {
+            *v *= inv;
+        }
+    } else {
+        vec[0] = 1.0;
+    }
+    vec
+}
+
+#[inline]
+fn estimate_tokens(text: &str) -> usize {
+    if text.is_empty() {
+        0
+    } else {
+        ((text.len() + 3) / 4).max(1)
+    }
+}
+
+#[inline]
+fn now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+#[inline]
+fn now_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_interleaved_blocks_handles_both_tag_styles_and_unclosed() {
+        assert!(parse_interleaved_blocks("").is_empty());
+
+        assert_eq!(
+            parse_interleaved_blocks("plain visible text"),
+            vec![MessageBlock::Text {
+                text: "plain visible text".to_string()
+            }]
+        );
+
+        let interleaved = parse_interleaved_blocks(
+            "<|think|>checking invariants</|think|>step 1 <think>verify bounds</think>done",
+        );
+        assert_eq!(
+            interleaved,
+            vec![
+                MessageBlock::Thinking {
+                    thinking: "checking invariants".to_string(),
+                    signature: None,
+                },
+                MessageBlock::Text {
+                    text: "step 1 ".to_string(),
+                },
+                MessageBlock::Thinking {
+                    thinking: "verify bounds".to_string(),
+                    signature: None,
+                },
+                MessageBlock::Text {
+                    text: "done".to_string(),
+                },
+            ]
+        );
+        assert_eq!(visible_text_from_blocks(&interleaved), "step 1 done");
+
+        let unclosed = parse_interleaved_blocks("prefix <|think|>still reasoning");
+        assert_eq!(
+            unclosed,
+            vec![MessageBlock::Text {
+                text: "prefix <|think|>still reasoning".to_string(),
+            }]
+        );
+        assert_eq!(
+            visible_text_from_blocks(&unclosed),
+            "prefix <|think|>still reasoning"
+        );
+    }
+
+    #[test]
+    fn message_block_serde_tags_match_mmsp_schema() {
+        let blocks = vec![
+            MessageBlock::Thinking {
+                thinking: "check".to_string(),
+                signature: None,
+            },
+            MessageBlock::Text {
+                text: "ok".to_string(),
+            },
+            MessageBlock::ToolCall {
+                id: "tc_1".to_string(),
+                name: "cargo_test".to_string(),
+                input: json!({"pkg": "soma-runtime"}),
+            },
+            MessageBlock::ToolResult {
+                tool_call_id: "tc_1".to_string(),
+                content: "passed".to_string(),
+                is_error: false,
+            },
+        ];
+
+        let serialized = serde_json::to_value(&blocks).expect("serialize blocks");
+        assert_eq!(serialized[0]["type"], "thinking");
+        assert!(serialized[0].get("signature").is_none());
+        assert_eq!(serialized[1]["type"], "text");
+        assert_eq!(serialized[2]["type"], "tool_call");
+        assert_eq!(serialized[3]["type"], "tool_result");
+
+        let roundtrip: Vec<MessageBlock> =
+            serde_json::from_value(serialized).expect("deserialize blocks");
+        assert_eq!(roundtrip, blocks);
+    }
+}

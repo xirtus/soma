@@ -69,3 +69,20 @@ fn recipe_builds_missing_calibration() {
     assert!(Recipe::from_yaml("name: t\nbase: b\ndata: {path: x, calib: {kind: repos}}\nstages: []\n").is_err());
     assert!(Recipe::from_yaml("name: t\nbase: b\ndata: {path: x, calib: {kind: code, mix: {synth: 1, repo: 1}}}\nstages: []\n").is_err());
 }
+
+#[test]
+fn changed_calibration_file_drops_earlier_stages() {
+    use fnords::{runner, Recipe};
+    let tmp = tempfile::tempdir().unwrap();
+    let calib = tmp.path().join("calib.jsonl");
+    std::fs::write(&calib, "{\"text\": \"one\"}\n").unwrap();
+    let r = Recipe::from_yaml(&format!("name: t\nbase: b\ndata:\n  path: {}\nstages:\n  - {{stage: teacher_dump}}\n", calib.display())).unwrap();
+    let mut state = serde_json::json!({"stages": {}});
+    runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
+    state["stages"]["teacher_dump"] = serde_json::json!({"status": "done"});
+    runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
+    assert_eq!(state["stages"]["teacher_dump"]["status"], "done"); // same bytes: kept
+    std::fs::write(&calib, "{\"text\": \"two\"}\n").unwrap();
+    runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
+    assert!(state["stages"].as_object().unwrap().is_empty());
+}

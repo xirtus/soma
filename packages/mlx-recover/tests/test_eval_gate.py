@@ -37,7 +37,7 @@ def _recipe(tiny, port):
             {"stage": "teacher_dump", "top_k": 16},
             {"stage": "validate_gate", "id": "gate_base", "suite": {**suite, "min_score": 0.5}},
             {"stage": "quantize_mixed", "id": "quantize", "default_bits": 4, "group_size": 32},
-            {"stage": "recover_lora", "rank": 4, "epochs": 1, "max_bits": 4, "keep_if_worse": True},
+            {"stage": "recover_lora", "rank": 4, "epochs": 1, "max_bits": 4, "keep_if_worse": True, "match": ["*_proj"]},
             {"stage": "validate_gate", "id": "gate_final", "baseline": "gate_base", "suite": suite},
             {"stage": "package", "name": "tiny-eval", "license": "Apache-2.0"},
         ],

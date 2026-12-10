@@ -2,7 +2,10 @@
 """Resolve the crafts of an epoch to verified directories, and pick which to mount for a prompt."""
 from __future__ import annotations
 
+import json
+import math
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,12 +55,41 @@ def load_crafts(bundle: Bundle, epoch: dict | None = None, *, verify: bool = Tru
 _WORD = re.compile(r"[A-Za-z0-9_#+.:-]+")
 
 
+def load_trigger_vec(craft: MountedCraft) -> list[float] | None:
+    """Load `router.trigger_vec` (JSON float list) relative to `craft.path`, if present."""
+    rel = craft.doc.get("router", {}).get("trigger_vec")
+    if not rel:
+        return None
+    p = craft.path / rel
+    if not p.is_file():
+        return None
+    try:
+        data = json.loads(p.read_text("utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, list) or not data:
+        return None
+    try:
+        return [float(x) for x in data]
+    except (TypeError, ValueError):
+        return None
+
+
+def _cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
+    dot = sum(float(x) * float(y) for x, y in zip(a, b))
+    na = math.sqrt(sum(float(x) * float(x) for x in a))
+    nb = math.sqrt(sum(float(y) * float(y) for y in b))
+    if na <= 0.0 or nb <= 0.0:
+        return 0.0
+    return dot / (na * nb)
+
+
 class CraftRouter:
-    """Hard routing by keywords and domains.
+    """Hard routing by keywords, domains, and optional embedding trigger vectors.
 
     `always` crafts are always selected. An `on_demand` craft is selected when the prompt hits one of
-    its keywords or domains. Within an exclusive group only the best-scoring craft is kept.
-    Embedding triggers (`router.trigger_vec`) are not used in v0.1.
+    its keywords, domains, or positive cosine similarity against `router.trigger_vec` when `prompt_vec`
+    is supplied. Within an exclusive group only the best-scoring craft is kept.
     """
 
     def __init__(self, crafts: list[MountedCraft], *, max_on_demand: int = 4):
@@ -65,7 +97,13 @@ class CraftRouter:
         self.max_on_demand = max_on_demand
 
     @staticmethod
-    def score(craft: MountedCraft, prompt: str, domains: set[str]) -> float:
+    def score(
+        craft: MountedCraft,
+        prompt: str,
+        domains: set[str],
+        *,
+        prompt_vec: list[float] | None = None,
+    ) -> float:
         r = craft.doc.get("router", {})
         text = prompt.lower()
         words = {w.lower() for w in _WORD.findall(prompt)}
@@ -77,16 +115,28 @@ class CraftRouter:
         for d in r.get("domains", []):
             if d.lower() in domains or d.lower() in words:
                 s += 2.0
+        if prompt_vec is not None:
+            tvec = load_trigger_vec(craft)
+            if tvec is not None and len(tvec) == len(prompt_vec):
+                cos = _cosine_similarity(prompt_vec, tvec)
+                if cos > 0.0:
+                    s += cos * 2.0
         return s
 
-    def select(self, prompt: str, domains: set[str] | list[str] = ()) -> list[MountedCraft]:
+    def select(
+        self,
+        prompt: str,
+        domains: set[str] | list[str] = (),
+        *,
+        prompt_vec: list[float] | None = None,
+    ) -> list[MountedCraft]:
         doms = {d.lower() for d in domains}
         scored = []
         for c in self.crafts:
             if c.mount == "always":
                 scored.append((float("inf"), c))
             else:
-                s = self.score(c, prompt, doms)
+                s = self.score(c, prompt, doms, prompt_vec=prompt_vec)
                 if s > 0:
                     scored.append((s, c))
         scored.sort(key=lambda t: (-t[0], t[1].name))
