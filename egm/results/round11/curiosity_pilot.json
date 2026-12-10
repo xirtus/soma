@@ -1,0 +1,52 @@
+{
+ "config": {
+  "ckpt": "results/round9/sudoku_best.pt",
+  "data": "/mnt/project-files/egm/data/sudoku-hard-palm",
+  "givens": "17,18,19,20",
+  "per_givens": 50,
+  "steps": 128,
+  "samples": 8,
+  "etas": "0,0.5,2,8",
+  "where": "all,broken",
+  "threads": 1,
+  "out": "results/round11/curiosity_pilot.json"
+ },
+ "n": 200,
+ "results": {
+  "eta=0.0 all": {
+   "solved": 0.6800000071525574,
+   "mean_restarts": 3.865000009536743,
+   "sec": 45.09904074668884
+  },
+  "eta=0.5 all": {
+   "solved": 0.45500001311302185,
+   "mean_restarts": 4.900000095367432,
+   "sec": 58.98000931739807
+  },
+  "eta=0.5 broken": {
+   "solved": 0.4950000047683716,
+   "mean_restarts": 4.755000114440918,
+   "sec": 58.18536734580994
+  },
+  "eta=2.0 all": {
+   "solved": 0.4399999976158142,
+   "mean_restarts": 4.920000076293945,
+   "sec": 63.15115308761597
+  },
+  "eta=2.0 broken": {
+   "solved": 0.4399999976158142,
+   "mean_restarts": 4.920000076293945,
+   "sec": 63.456435441970825
+  },
+  "eta=8.0 all": {
+   "solved": 0.4399999976158142,
+   "mean_restarts": 4.920000076293945,
+   "sec": 61.7812135219574
+  },
+  "eta=8.0 broken": {
+   "solved": 0.4399999976158142,
+   "mean_restarts": 4.920000076293945,
+   "sec": 57.78100299835205
+  }
+ }
+}
