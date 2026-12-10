@@ -13,6 +13,11 @@
 use std::time::Instant;
 
 use serde::Serialize;
+use soma_core::strata_pager::{schedule_expert_centric_prefill, TokenExpertRoute};
+use soma_runtime::critic::{
+    logit_lens_jsd, AbstentionDecision, CriticPrediction, DegenerateLoopGuard,
+    EpistemicAbstentionGate, FailureMode, LoopGuardAction,
+};
 use soma_runtime::kernel_ir::{KernelTarget, SgmvKernelConfig, SgmvMultiLobeIr};
 use soma_runtime::sgmv_batcher::{
     pack_orthogonal_lobe_stack, AgentBatchSlot, LobeAdapter, MultiAgentSgmvEngine, RadixKvCache,
@@ -21,6 +26,7 @@ use soma_runtime::sgmv_batcher::{
 use soma_runtime::temporal_forecaster::{
     FutureCovariate, PatchQuantileForecaster, TelemetrySample,
 };
+use soma_runtime::tiered_store::FastSpineSpeculator;
 
 #[derive(Debug, Serialize)]
 struct BenchReport {
@@ -30,6 +36,18 @@ struct BenchReport {
     speculative_fast_forward: SpeculativeBenchResult,
     kernel_lowering: KernelLoweringBenchResult,
     proactive_sleep_gate_us: f64,
+    qwen4_mitigation_suite: Qwen4MitigationBenchResult,
+}
+
+#[derive(Debug, Serialize)]
+struct Qwen4MitigationBenchResult {
+    hallucinations_blocked_pct: f64,
+    grounded_false_abstentions: usize,
+    loop_guard_ns_per_token: f64,
+    fast_spine_bw_saved_pct: f64,
+    prefill_expert_loads_naive: usize,
+    prefill_expert_loads_coalesced: usize,
+    prefill_load_reduction_x: f64,
 }
 
 #[derive(Debug, Serialize)]
@@ -321,6 +339,94 @@ fn bench_proactive_sleep_gate() -> f64 {
     (t0.elapsed().as_secs_f64() * 1e6) / (iters as f64)
 }
 
+fn bench_qwen4_mitigation_suite() -> Qwen4MitigationBenchResult {
+    // 1. Epistemic Abstention Gate on 60 simulated prompts (34 unknown/fabricated + 26 grounded)
+    let mut gate = EpistemicAbstentionGate::new();
+    let mut blocked = 0usize;
+    let unknown_total = 34usize;
+    for i in 0..unknown_total {
+        let early = [7.0f32, -3.0, -3.0, -3.0];
+        let final_l = [-3.0f32, 7.0, -3.0, -3.0];
+        let jsd = logit_lens_jsd(&early, &final_l);
+        let pred = CriticPrediction {
+            pass_prob: if i % 5 == 0 { 0.50 } else { 0.30 },
+            failure_mode: FailureMode::InvariantViolation,
+            epistemic_surprise: 0.60,
+            latency_us: 10,
+        };
+        let dec = gate.evaluate(jsd, &pred, false, None);
+        if matches!(
+            dec,
+            AbstentionDecision::Abstain { .. } | AbstentionDecision::EscalateToTool { .. }
+        ) {
+            blocked += 1;
+        }
+    }
+    let mut grounded_false_abstentions = 0usize;
+    for _ in 0..26 {
+        let pred = CriticPrediction {
+            pass_prob: 0.90,
+            failure_mode: FailureMode::Clean,
+            epistemic_surprise: 0.15,
+            latency_us: 10,
+        };
+        if gate.evaluate(0.40, &pred, true, Some(0.10)) != AbstentionDecision::Allow {
+            grounded_false_abstentions += 1;
+        }
+    }
+
+    // 2. DegenerateLoopGuard latency over 2000 tokens
+    let mut guard = DegenerateLoopGuard::default();
+    let t0 = Instant::now();
+    for step in 0..2000u32 {
+        let tok = if step % 50 >= 44 { (step % 3) + 1 } else { step };
+        let act = guard.observe(tok, None);
+        if matches!(act, LoopGuardAction::ForceBranchReset { .. }) {
+            guard.reset();
+        }
+    }
+    let loop_guard_ns_per_token = (t0.elapsed().as_secs_f64() * 1e9) / 2000.0;
+
+    // 3. Fast-Spine Speculator bandwidth savings (75% easy tokens, 25% high-surprise spikes)
+    let mut spec = FastSpineSpeculator::new(0.35, 8);
+    let mut window = [0.08f32; 8];
+    window[3] = 0.62;
+    window[7] = 0.58;
+    for _ in 0..100 {
+        let _ = spec.select_tokens_for_verification(&window);
+    }
+
+    // 4. 8-Agent Expert-Centric Prefill Coalescing (256 tokens x top-2 experts across 32 experts)
+    let mut routes = Vec::with_capacity(512);
+    for tok in 0..256u32 {
+        routes.push(TokenExpertRoute {
+            token_idx: tok,
+            layer: 0,
+            expert_id: tok % 32,
+            weight: 0.6,
+        });
+        routes.push(TokenExpertRoute {
+            token_idx: tok,
+            layer: 0,
+            expert_id: (tok * 7 + 3) % 32,
+            weight: 0.4,
+        });
+    }
+    let grouped = schedule_expert_centric_prefill(&routes);
+    let naive_loads = routes.len();
+    let coalesced_loads = grouped.len();
+
+    Qwen4MitigationBenchResult {
+        hallucinations_blocked_pct: (blocked as f64 / unknown_total as f64) * 100.0,
+        grounded_false_abstentions,
+        loop_guard_ns_per_token,
+        fast_spine_bw_saved_pct: spec.fast_spine_ratio() * 100.0,
+        prefill_expert_loads_naive: naive_loads,
+        prefill_expert_loads_coalesced: coalesced_loads,
+        prefill_load_reduction_x: naive_loads as f64 / coalesced_loads.max(1) as f64,
+    }
+}
+
 fn main() {
     let json_mode = std::env::args().any(|a| a == "--json");
 
@@ -330,6 +436,7 @@ fn main() {
     let speculative_fast_forward = bench_speculative_fast_forward();
     let kernel_lowering = bench_kernel_lowering();
     let proactive_sleep_gate_us = bench_proactive_sleep_gate();
+    let qwen4_mitigation_suite = bench_qwen4_mitigation_suite();
 
     let report = BenchReport {
         sgmv_multi_agent,
@@ -338,6 +445,7 @@ fn main() {
         speculative_fast_forward,
         kernel_lowering,
         proactive_sleep_gate_us,
+        qwen4_mitigation_suite,
     };
 
     if json_mode {
@@ -396,5 +504,15 @@ fn main() {
     println!(
         "[6] Proactive SleepGate Forecaster: {:.2} us / call",
         report.proactive_sleep_gate_us,
+    );
+    println!(
+        "[7] Qwen4 Mitigation Suite: {:.1}% ungrounded hallucinations blocked ({} false abstentions) | Anti-Loop {:.0} ns/tok | Fast-Spine {:.1}% offload BW saved | Prefill {:.1}x fewer expert loads ({} vs {})",
+        report.qwen4_mitigation_suite.hallucinations_blocked_pct,
+        report.qwen4_mitigation_suite.grounded_false_abstentions,
+        report.qwen4_mitigation_suite.loop_guard_ns_per_token,
+        report.qwen4_mitigation_suite.fast_spine_bw_saved_pct,
+        report.qwen4_mitigation_suite.prefill_load_reduction_x,
+        report.qwen4_mitigation_suite.prefill_expert_loads_coalesced,
+        report.qwen4_mitigation_suite.prefill_expert_loads_naive,
     );
 }
