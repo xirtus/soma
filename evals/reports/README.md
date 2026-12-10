@@ -51,6 +51,8 @@ Two finer, non-gating views:
 | Qwen3-1.7B bf16, 4096 tokens, mlx_lm (teacher) | Mac Metal | 21 | 0 | 9 | | 0.2612 |
 | Qwen3-1.7B Fnords u4 + DWQ + LoRA (4.84 bpw), mlx_lm | Mac Metal | 21 | 1 | 6 | | 0.895x |
 | Qwen3-1.7B Fnords planned 3/4-bit + DWQ + LoRA (4.15 bpw), mlx_lm | Mac Metal | 21 | 0 | 5 | | 1.011x |
+| Qwen3-1.7B Fnords u4 + DWQ + LoRA, clean calibration, mlx_lm | Mac Metal | 21 | 2 | 7 | | 0.874x |
+| Qwen3-1.7B Fnords planned 3/4-bit + DWQ + LoRA, clean calibration, mlx_lm | Mac Metal | 21 | 0 | 2 | | 0.865x |
 
 Fnords vs its teacher: loss on the reference fixes is 1.34x per token (1.06x in perplexity; worst
 on struct-layout, about 2x), but its answers fall apart: 13 of 21 are broken search/replace blocks
@@ -81,3 +83,14 @@ Caution on the loss column: the u4 candidate's loss on the reference fixes is be
 (0.895x). The compare run calibrated on `fnords calib ~/Projects`, which on the Mac likely includes
 the SexOS sources and this repo's tasks, so DWQ/LoRA may have seen the fixed code. Until calibration
 excludes eval sources, read code loss for these models as contaminated.
+
+Clean rerun 2026-12-06 (`mac-qwen3-1.7b-gate-clean/`, job `macq/e2-gate-qwen3-1.7b-clean.sh`): the
+compare run was rebuilt with `fnords calib --skip 'Sex*/*' 'sex*/*' 'soma/*' '*/evals/*'` (leak audit
+in `docs/macq/fnords-compare-qwen3-1.7b-clean`), and the job refuses stages older than that rebuild.
+The teacher's numbers repeat exactly (0/21, 9 build, 0.2612). Both candidates still FAIL on build rate:
+u4 + DWQ + LoRA builds 7/21 (drop 0.095) but passes 2 tasks (denim-4f111b7b, sex-hid-touch-b2290f70)
+the teacher fails; planned 3/4-bit builds 2/21 (drop 0.333, 13 compile errors). The loss on the
+reference fixes stays below the teacher's for both (0.874x, 0.865x) with the eval sources removed, so
+the earlier "contaminated" reading was wrong or incomplete: calibrating on the same author's other Rust
+code lowers loss on these fixes by itself. And the lowest-loss model is the one that builds least, so
+at 1.7B code loss does not predict working patches; build rate and pass rate are the signals to gate on.
