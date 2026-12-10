@@ -1,0 +1,32 @@
+{
+ "config": {
+  "ckpt": "results/round9/sudoku_best.pt",
+  "data": "/mnt/project-files/egm/data/sudoku-hard-palm",
+  "givens": "17,18,19,20,21,22",
+  "per_givens": 200,
+  "steps": 128,
+  "samples": 8,
+  "etas": "0,0.005,0.02",
+  "where": "all",
+  "threads": 2,
+  "out": "results/round11/curiosity_1200.json"
+ },
+ "n": 1200,
+ "results": {
+  "eta=0.0 all": {
+   "solved": 0.7666666507720947,
+   "mean_restarts": 3.1508333683013916,
+   "sec": 179.4154098033905
+  },
+  "eta=0.005 all": {
+   "solved": 0.7749999761581421,
+   "mean_restarts": 3.122499942779541,
+   "sec": 175.51578521728516
+  },
+  "eta=0.02 all": {
+   "solved": 0.7741666436195374,
+   "mean_restarts": 3.259166717529297,
+   "sec": 187.03672552108765
+  }
+ }
+}
