@@ -27,17 +27,23 @@
 
 extern crate alloc;
 
+pub mod backend;
 pub mod blake3;
 pub mod bundle;
+pub mod capsule;
 pub mod contract;
+pub mod egm_port;
 pub mod epoch;
 pub mod experience;
 pub mod gate;
 pub mod handbook;
+pub mod lineage;
 pub mod pattern;
+pub mod policy;
 pub mod promote;
 pub mod route;
 pub mod sig;
+pub mod strata_pager;
 pub mod toml;
 pub mod value;
 pub mod verifier;

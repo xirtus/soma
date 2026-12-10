@@ -1,0 +1,348 @@
+{
+  "version": "1.0",
+  "valid": {
+    "world_model": {
+      "kind": "world_model",
+      "doc": {
+        "schema": "soma.world_model/1.0",
+        "backend": "mlx",
+        "feat_dim": 64,
+        "latent_dim": 32,
+        "weights_sha256": "2cde7cc37a9272359ba570cdec677148fb7f1c403e3d1aa407f67b9769dd68e4",
+        "calibration_runs": 12,
+        "calibration_samples": 480,
+        "created_at": "2026-12-07T00:00:00Z"
+      },
+      "canonical_json": "{\"backend\":\"mlx\",\"calibration_runs\":12,\"calibration_samples\":480,\"created_at\":\"2026-12-07T00:00:00Z\",\"feat_dim\":64,\"latent_dim\":32,\"schema\":\"soma.world_model/1.0\",\"weights_sha256\":\"2cde7cc37a9272359ba570cdec677148fb7f1c403e3d1aa407f67b9769dd68e4\"}",
+      "content_hash": "blake3:1b81fb22693c4e807d01b5574d291753fd6b4ed232fb367041c3c47294d5e5e8"
+    },
+    "epigenetics": {
+      "kind": "epigenetics",
+      "doc": {
+        "schema": "soma.epigenetics/1.0",
+        "genes": {
+          "replay_ratio": 0.25,
+          "surprise_threshold": 0.5,
+          "counterfactual_ratio": 0.2,
+          "best_of_n": 4,
+          "lora_lr": 0.0001,
+          "egm_steps": 32
+        },
+        "fitness_gain_per_min": 0.0145,
+        "epoch": 3,
+        "updated_at": "2026-12-07T00:05:00Z"
+      },
+      "canonical_json": "{\"epoch\":3,\"fitness_gain_per_min\":0.0145,\"genes\":{\"best_of_n\":4,\"counterfactual_ratio\":0.2,\"egm_steps\":32,\"lora_lr\":0.0001,\"replay_ratio\":0.25,\"surprise_threshold\":0.5},\"schema\":\"soma.epigenetics/1.0\",\"updated_at\":\"2026-12-07T00:05:00Z\"}",
+      "content_hash": "blake3:de4a8b3e920c2c0ca206624e072d5d01baf6b13edb7742b41969da66dee73e19"
+    },
+    "rsi_ledger": {
+      "kind": "rsi_ledger",
+      "doc": {
+        "schema": "soma.rsi_ledger/1.0",
+        "iteration": 7,
+        "status": "accepted",
+        "failure_mode_targeted": "tool_call_argument_truncation",
+        "hypothesis": "Increase JSON schema constraint weighting during nightly replay",
+        "predicted_dev_delta": 0.045,
+        "actual_dev_score": 0.892,
+        "actual_locked_score": 0.884,
+        "calibration_error": 0.006,
+        "accepted": true,
+        "ts": "2026-12-07T00:10:00Z"
+      },
+      "canonical_json": "{\"accepted\":true,\"actual_dev_score\":0.892,\"actual_locked_score\":0.884,\"calibration_error\":0.006,\"failure_mode_targeted\":\"tool_call_argument_truncation\",\"hypothesis\":\"Increase JSON schema constraint weighting during nightly replay\",\"iteration\":7,\"predicted_dev_delta\":0.045,\"schema\":\"soma.rsi_ledger/1.0\",\"status\":\"accepted\",\"ts\":\"2026-12-07T00:10:00Z\"}",
+      "content_hash": "blake3:b5e43205eacbdb7ee77ac219b427ac152dcb9679cbbee85524235fab69dc3a17"
+    },
+    "lineage": {
+      "kind": "lineage",
+      "doc": {
+        "schema": "soma.lineage/1.0",
+        "bundle": "soma-alpha",
+        "spine_hash": "blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917",
+        "active_epoch": 2,
+        "epochs": [
+          {
+            "epoch": 0,
+            "hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660",
+            "parent": null,
+            "parent_hash": null
+          },
+          {
+            "epoch": 1,
+            "hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee",
+            "parent": 0,
+            "parent_hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660"
+          },
+          {
+            "epoch": 2,
+            "hash": "blake3:d77bbc7e6fe59df6b9400a68f9074c6a9b505d1f80320836a14e6af91094889d",
+            "parent": 1,
+            "parent_hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee"
+          }
+        ],
+        "crafts": [
+          {
+            "name": "rust-nostd",
+            "version": "0.1.0",
+            "hash": "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd",
+            "parents": []
+          },
+          {
+            "name": "rust-nostd",
+            "version": "0.2.0",
+            "hash": "blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f",
+            "parents": [
+              "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd"
+            ]
+          }
+        ],
+        "merkle_root": "blake3:82f10d6ccbf73f459c034db0226fecf9febcc637d049a1b2c8036f2c968ee11f"
+      },
+      "canonical_json": "{\"active_epoch\":2,\"bundle\":\"soma-alpha\",\"crafts\":[{\"hash\":\"blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd\",\"name\":\"rust-nostd\",\"parents\":[],\"version\":\"0.1.0\"},{\"hash\":\"blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f\",\"name\":\"rust-nostd\",\"parents\":[\"blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd\"],\"version\":\"0.2.0\"}],\"epochs\":[{\"epoch\":0,\"hash\":\"blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660\",\"parent\":null,\"parent_hash\":null},{\"epoch\":1,\"hash\":\"blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee\",\"parent\":0,\"parent_hash\":\"blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660\"},{\"epoch\":2,\"hash\":\"blake3:d77bbc7e6fe59df6b9400a68f9074c6a9b505d1f80320836a14e6af91094889d\",\"parent\":1,\"parent_hash\":\"blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee\"}],\"merkle_root\":\"blake3:82f10d6ccbf73f459c034db0226fecf9febcc637d049a1b2c8036f2c968ee11f\",\"schema\":\"soma.lineage/1.0\",\"spine_hash\":\"blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917\"}",
+      "content_hash": "blake3:4d7e08375e59a2f0d3113b45c16afa07e07d53d5c84e19ff1b4fe14a45db36f6",
+      "merkle_payload_canonical_json": "{\"active_epoch\":2,\"bundle\":\"soma-alpha\",\"crafts\":[{\"hash\":\"blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd\",\"name\":\"rust-nostd\",\"parents\":[],\"version\":\"0.1.0\"},{\"hash\":\"blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f\",\"name\":\"rust-nostd\",\"parents\":[\"blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd\"],\"version\":\"0.2.0\"}],\"epochs\":[{\"epoch\":0,\"hash\":\"blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660\",\"parent\":null,\"parent_hash\":null},{\"epoch\":1,\"hash\":\"blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee\",\"parent\":0,\"parent_hash\":\"blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660\"},{\"epoch\":2,\"hash\":\"blake3:d77bbc7e6fe59df6b9400a68f9074c6a9b505d1f80320836a14e6af91094889d\",\"parent\":1,\"parent_hash\":\"blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee\"}],\"spine_hash\":\"blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917\"}",
+      "merkle_root": "blake3:82f10d6ccbf73f459c034db0226fecf9febcc637d049a1b2c8036f2c968ee11f"
+    }
+  },
+  "invalid": [
+    {
+      "name": "bad_schema_version",
+      "kind": "world_model",
+      "error_kind": "bad_schema_version",
+      "doc": {
+        "schema": "soma.world_model/0.9",
+        "backend": "mlx",
+        "feat_dim": 64,
+        "latent_dim": 32,
+        "weights_sha256": "2cde7cc37a9272359ba570cdec677148fb7f1c403e3d1aa407f67b9769dd68e4",
+        "calibration_runs": 12,
+        "calibration_samples": 480,
+        "created_at": "2026-12-07T00:00:00Z"
+      }
+    },
+    {
+      "name": "missing_required_field",
+      "kind": "rsi_ledger",
+      "error_kind": "missing_required_field",
+      "doc": {
+        "schema": "soma.rsi_ledger/1.0",
+        "iteration": 7,
+        "status": "accepted",
+        "failure_mode_targeted": "tool_call_argument_truncation",
+        "predicted_dev_delta": 0.045,
+        "actual_dev_score": 0.892,
+        "actual_locked_score": 0.884,
+        "calibration_error": 0.006,
+        "accepted": true,
+        "ts": "2026-12-07T00:10:00Z"
+      }
+    },
+    {
+      "name": "epigenetics_gene_out_of_bounds",
+      "kind": "epigenetics",
+      "error_kind": "gene_out_of_bounds",
+      "doc": {
+        "schema": "soma.epigenetics/1.0",
+        "genes": {
+          "replay_ratio": 0.99,
+          "surprise_threshold": 0.5,
+          "counterfactual_ratio": 0.2,
+          "best_of_n": 4,
+          "lora_lr": 0.0001,
+          "egm_steps": 32
+        },
+        "fitness_gain_per_min": 0.0145,
+        "epoch": 3,
+        "updated_at": "2026-12-07T00:05:00Z"
+      }
+    },
+    {
+      "name": "lineage_broken_parent_hash",
+      "kind": "lineage",
+      "error_kind": "lineage_broken_parent_hash",
+      "doc": {
+        "schema": "soma.lineage/1.0",
+        "bundle": "soma-alpha",
+        "spine_hash": "blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917",
+        "active_epoch": 2,
+        "epochs": [
+          {
+            "epoch": 0,
+            "hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660",
+            "parent": null,
+            "parent_hash": null
+          },
+          {
+            "epoch": 1,
+            "hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee",
+            "parent": 0,
+            "parent_hash": "blake3:6eacf0c9f2f6b033cd99c63c34ce3f118a0a9606f84b52b492cb1347dfd1f3a3"
+          },
+          {
+            "epoch": 2,
+            "hash": "blake3:d77bbc7e6fe59df6b9400a68f9074c6a9b505d1f80320836a14e6af91094889d",
+            "parent": 1,
+            "parent_hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee"
+          }
+        ],
+        "crafts": [
+          {
+            "name": "rust-nostd",
+            "version": "0.1.0",
+            "hash": "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd",
+            "parents": []
+          },
+          {
+            "name": "rust-nostd",
+            "version": "0.2.0",
+            "hash": "blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f",
+            "parents": [
+              "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd"
+            ]
+          }
+        ],
+        "merkle_root": "blake3:52ffac2c51c978b2ca17d205b67a75e47575f02660d4a2bc918c80fe29309f4c"
+      }
+    },
+    {
+      "name": "lineage_cycle",
+      "kind": "lineage",
+      "error_kind": "lineage_cycle",
+      "doc": {
+        "schema": "soma.lineage/1.0",
+        "bundle": "soma-alpha",
+        "spine_hash": "blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917",
+        "active_epoch": 1,
+        "epochs": [
+          {
+            "epoch": 0,
+            "hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660",
+            "parent": 1,
+            "parent_hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee"
+          },
+          {
+            "epoch": 1,
+            "hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee",
+            "parent": 0,
+            "parent_hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660"
+          }
+        ],
+        "crafts": [
+          {
+            "name": "rust-nostd",
+            "version": "0.1.0",
+            "hash": "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd",
+            "parents": []
+          },
+          {
+            "name": "rust-nostd",
+            "version": "0.2.0",
+            "hash": "blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f",
+            "parents": [
+              "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd"
+            ]
+          }
+        ],
+        "merkle_root": "blake3:1c6a7eb80ea5cb533a8078d3b3c01bc1dad01a75374b3bafbb3d98d140519017"
+      }
+    },
+    {
+      "name": "lineage_craft_cycle",
+      "kind": "lineage",
+      "error_kind": "lineage_cycle",
+      "doc": {
+        "schema": "soma.lineage/1.0",
+        "bundle": "soma-alpha",
+        "spine_hash": "blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917",
+        "active_epoch": 2,
+        "epochs": [
+          {
+            "epoch": 0,
+            "hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660",
+            "parent": null,
+            "parent_hash": null
+          },
+          {
+            "epoch": 1,
+            "hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee",
+            "parent": 0,
+            "parent_hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660"
+          },
+          {
+            "epoch": 2,
+            "hash": "blake3:d77bbc7e6fe59df6b9400a68f9074c6a9b505d1f80320836a14e6af91094889d",
+            "parent": 1,
+            "parent_hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee"
+          }
+        ],
+        "crafts": [
+          {
+            "name": "rust-nostd",
+            "version": "0.1.0",
+            "hash": "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd",
+            "parents": [
+              "blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f"
+            ]
+          },
+          {
+            "name": "rust-nostd",
+            "version": "0.2.0",
+            "hash": "blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f",
+            "parents": [
+              "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd"
+            ]
+          }
+        ],
+        "merkle_root": "blake3:bb037af508e3e0426df18a5a83da63cc836c82205628e7f38c22028b299fafb2"
+      }
+    },
+    {
+      "name": "lineage_merkle_root_mismatch",
+      "kind": "lineage",
+      "error_kind": "lineage_merkle_root_mismatch",
+      "doc": {
+        "schema": "soma.lineage/1.0",
+        "bundle": "soma-alpha",
+        "spine_hash": "blake3:b85ffb18a3d87042bc640910c9b42243a9a4adc507d7fdb2993ee26607cd1917",
+        "active_epoch": 2,
+        "epochs": [
+          {
+            "epoch": 0,
+            "hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660",
+            "parent": null,
+            "parent_hash": null
+          },
+          {
+            "epoch": 1,
+            "hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee",
+            "parent": 0,
+            "parent_hash": "blake3:42755c97ffaa84d6f55f72a5452da83f9092be0a8be49cf8cd735677ff0b0660"
+          },
+          {
+            "epoch": 2,
+            "hash": "blake3:d77bbc7e6fe59df6b9400a68f9074c6a9b505d1f80320836a14e6af91094889d",
+            "parent": 1,
+            "parent_hash": "blake3:cb6a037fdd91e2278beb1210322e9c07f2a9f043cfa79fa5a4283ebad23da2ee"
+          }
+        ],
+        "crafts": [
+          {
+            "name": "rust-nostd",
+            "version": "0.1.0",
+            "hash": "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd",
+            "parents": []
+          },
+          {
+            "name": "rust-nostd",
+            "version": "0.2.0",
+            "hash": "blake3:63999ef9149090e98d5d5bc2f972f64e6d26cebe857c3d8f453b093a00d53a5f",
+            "parents": [
+              "blake3:6c3b7258aed53ab8d7293261fd8cde3989f771afc765683ad3e39510563d6ebd"
+            ]
+          }
+        ],
+        "merkle_root": "blake3:faeb3aecab6887b3c269243b5ba42a28f32d8fd6ceb5947ac2cf15dfedfe59ce"
+      }
+    }
+  ]
+}

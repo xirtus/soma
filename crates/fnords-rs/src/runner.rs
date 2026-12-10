@@ -141,6 +141,14 @@ pub fn ensure_calibration(recipe: &Recipe, state: &mut Value, log: &dyn Fn(&str)
         if !state["calib"].is_object() {
             state["calib"] = json!({});
         }
+        // Stage digests cover the recipe, not the bytes of the calibration file. Different rows
+        // make every earlier result stale, so none of it may be skipped or read as done.
+        let before = state["calib"]["sha256"].as_str().map(str::to_owned);
+        let has_stages = state["stages"].as_object().is_some_and(|m| !m.is_empty());
+        if before.is_some_and(|b| b != sha) && has_stages {
+            log(&format!("[calib] {path} changed since the last run: all stages run again"));
+            state["stages"] = json!({});
+        }
         state["calib"]["sha256"] = json!(sha);
     }
     Ok(())

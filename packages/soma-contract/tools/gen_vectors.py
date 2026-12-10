@@ -295,4 +295,6 @@ for name, v in VECTORS:
         v["rules"] = sorted({r for r, _, _ in sc.check(v["doc"], allow_draft=v["allow_draft"])[1]})
     (OUT / sub / f"{name}.json").write_text(json.dumps(v, indent=2, ensure_ascii=False) + "\n")
 shutil.copy(ORGAN_DIR / "craft.toml", OUT / "valid" / "v02-craft-organ.toml")
+from soma_contract.v1_types import write_v1_golden_vectors  # noqa: E402
+write_v1_golden_vectors(OUT / "v1_golden.json")
 print(f"wrote {len(VECTORS)} vectors ({sum(v['expect'] == 'valid' for _, v in VECTORS)} valid) and {ORGAN_DIR.relative_to(ROOT)}")

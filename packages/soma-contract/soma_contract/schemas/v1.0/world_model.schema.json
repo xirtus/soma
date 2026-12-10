@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xirtus/soma/contract/v1.0/world_model.schema.json",
+  "title": "world_model (soma.world_model/1.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "backend",
+    "feat_dim",
+    "latent_dim",
+    "weights_sha256",
+    "calibration_runs",
+    "calibration_samples",
+    "created_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soma.world_model/1.0"
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Execution backend of the Tier 1 world-model critic (e.g. 'mlx', 'numpy', 'candle')"
+    },
+    "feat_dim": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Input feature dimensionality"
+    },
+    "latent_dim": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Latent JEPA representation dimensionality"
+    },
+    "hidden_dim": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Optional hidden layer width"
+    },
+    "weights_sha256": {
+      "type": "string",
+      "pattern": "^(sha256:)?[0-9a-f]{64}$",
+      "description": "SHA-256 hex digest of the serialized critic weights file"
+    },
+    "calibration_runs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of completed calibration runs"
+    },
+    "calibration_samples": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Cumulative number of calibration samples observed"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 UTC timestamp, as a string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "signature": {
+      "type": "object",
+      "description": "Ed25519 signature over the document's content hash",
+      "required": [
+        "alg",
+        "public_key",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^ed25519:[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    },
+    "ext": {
+      "type": "object",
+      "description": "Free-form extension table. Readers ignore keys they do not know. Covered by the content hash."
+    }
+  }
+}

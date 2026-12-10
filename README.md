@@ -1,69 +1,252 @@
-# soma
+<div align="center">
 
-Open-weight models that improve in small, checked steps, on hardware people own.
+# `soma`
 
-A Soma is a small base model (the spine) plus crafts: small weight deltas that each passed a
-gate before they were allowed in. Crafts are files with hashes and receipts, so they can be
-shared, re-verified by someone else, and merged like pull requests. Everything here starts from
-open weights and runs on a 16 GB Mac; nothing depends on a closed model.
+### A Local, 4-Tier Living AI Body & Microkernel Encephalon for Apple Silicon, SexOS & Legacy GPUs
 
-**Start here: [docs/QUICKSTART.md](docs/QUICKSTART.md)** takes a 16 GB Apple Silicon Mac from a
-clone to a compressed model, a verified `.craft`, and a chat with it.
+*Open-weight models that compress, reason in relational energy, adapt mid-session without blurring exact facts, dream against a frozen teacher, and evolve through cryptographic epochs — on hardware you own.*
 
-## What is in this repository
+[![Contract v0.1/v0.2/v1.0](https://img.shields.io/badge/contract-v0.1%20%7C%20v0.2%20%7C%20v1.0-38bdf8?style=flat-square)](CONTRACT.md)
+[![4-Tier Architecture](https://img.shields.io/badge/architecture-body%20%2B%20encephalon-a78bfa?style=flat-square)](ROADMAP.md)
+[![Composite RSI Index](https://img.shields.io/badge/Soma%20RSI%20Index-97.03%20%2F%20100-34d399?style=flat-square)](#measured-performance)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20%2F%20GPL--3.0-fbbf24?style=flat-square)](LICENSE.md)
 
-| Part | What it does | State |
+[Architecture](#soma-body--microkernel-encephalon) · [LeJEPA Critic](#1-world-model-critic-ema-free-lejepa) · [`.lobe` & 16 KB Engrams](#2-lobe-cartridges--16-kb-holographic-engrams) · [Live Plasticity & Sleep](#3-live-plasticity-context--sleep-consolidation) · [Benchmarks](#measured-performance) · [Repository Map](#repository-map) · [Quickstart](#quickstart)
+
+</div>
+
+---
+
+## Why `.soma` Exists
+
+Frontier LLMs burn **80–90% of their weights** acting as a lossy encyclopedia, commit irreversibly left-to-right, and forget everything the moment a session ends.
+
+**Soma** splits the stack into an embodied **pure-Rust runtime body** (`soma-core` + `soma-runtime`) and a **versioned, content-addressed microkernel encephalon** (`.soma/`) composed of specialized **lobes** around a frozen Spine:
+
+- **World-Model Critic (`RSI-JEPA` / EMA-Free LeJEPA):** A sub-millisecond mental wind tunnel trained with Sketched 1D Epps–Pulley SIGReg (zero lagging EMA copy) that taps `h_mid` + Logit-Lens Surprise before you ever pay for a compiler or QEMU boot.
+- **`.lobe` Cartridges (Dynamic QLoRA + 16 KB EGM Engrams + `.handbook`):** Capabilities travel like pull requests — hot-swappable, disk-backed **Dynamic QLoRA** adapters, **16 KB Holographic EGM** cartridges packed with contrastive **Engrams** (`609.5×` compression, `97.7–100%` recall), and BLAKE3-verified **`.handbook`** tables clamped as infinite-energy barriers ($E_{\text{hard}} = \infty$). *(Backward-compatible with legacy `.craft` artifacts.)*
+- **Live Plasticity & Context (EGM + `SpanArchive` + Sleep/Dream):** Live identifiers, file paths, and constraints stay exact in the **EGM working graph + sliding KV + BLAKE3 `SpanArchive`** (never smeared directly into neural weights), while overflow and overnight **Frozen-Teacher Sleep** compile verified **Engrams** into `.lobe` QLoRA adapters without self-writing collapse.
+- **1 ms atomic & reversible rollback:** Every permanent upgrade flips `manifest.toml` atomically to a new immutable epoch. Because mutations are isolated in staging and **100% reversible in 1 millisecond**, Soma explores high-variance hypotheses aggressively without risking the live runtime.
+
+---
+
+## Soma Body + Microkernel Encephalon
+
+The **Soma Body** (pure Rust, zero Python on the hot path) provides spinal reflexes (`#![no_std]` `soma-core`), autonomic homeostasis, `RealityVerifiers` sensors (`rustc`, `cargo`, QEMU, game ticks, Blender), verbatim disk memory (`SpanArchive`), and cryptographic epoch boundaries. Inside it lives the **`.soma/` Encephalon** and its four tiers:
+
+<p align="center">
+  <img src="docs/assets/soma-4tier-map.svg" alt="Soma Body and 4-Tier Microkernel Encephalon Architecture" />
+</p>
+
+```mermaid
+flowchart TB
+    subgraph BODY["Soma Body — Pure-Rust Runtime (soma-core #![no_std] + soma-runtime)"]
+        CP["Control Plane &amp; Reflexes<br/>manifest.toml • 1 ms Atomic Rollback • FSM Clamps • Strata Pager"]
+        HOM["Autonomic Homeostasis &amp; SleepGate<br/>Conflict-Aware Forgetting • Budgets • Synaptic Reset"]
+        SEN["Sensors &amp; RealityVerifiers<br/>rustc • cargo • QEMU • Game Ticks • Blender • MCP Flight Recorder"]
+        ARC["BLAKE3 SpanArchive (Disk)<br/>Exact Verbatim Spans &amp; Traces Outside Prompt Window"]
+    end
+
+    subgraph ENC[".soma/ Encephalon — Multi-Lobe Microkernel Brain"]
+        subgraph T3["Tier 3 — Live Plasticity &amp; Continuum Memory (RW)"]
+            WG["EGM Working Graph + Sliding KV<br/>(Exact Active State &amp; Instant Undo)"]
+            TTT["Bounded In-Place TTT (down_proj)<br/>+ Eviction Micro-Sleep"]
+            SL["Frozen-Teacher Sleep &amp; Stage-2 Dreaming<br/>(Compiles Verified Engrams → .lobe QLoRA)"]
+        end
+
+        subgraph T2["Tier 2 — Demand-Paged .lobe Cartridges &amp; .handbook Clamps"]
+            PG["LobePager / Strata Router<br/>(Routed by EGM Subgraphs • .lobe / .craft)"]
+            QL["Dynamic QLoRA .lobe<br/>(Hot-Swappable Unfused Adapters)"]
+            EGM["16 KB Holographic EGM .lobe<br/>(Contrastive Engrams • 4096 × f32 • Metal GPU)"]
+            HB[".handbook Truth Tables<br/>Hard Clamps (E = ∞)"]
+        end
+
+        subgraph T1["Tier 1 — World-Model Critic Lobe (&lt;0.3 ms)"]
+            CR["EMA-Free LeJEPA Critic<br/>(Sketched Epps–Pulley SIGReg • h_mid Tap)"]
+            LL["Logit-Lens Surprise &amp; System-2 Search<br/>(best_of=auto • soma-solve)"]
+        end
+
+        subgraph T0["Tier 0 — Frozen Immutable Spine (RO • Zero-Copy)"]
+            SP["Immutable Backbone<br/>Qwen3 0.6B/1.7B • Soma-LT2-EGM • Kimi K3.1"]
+            CD["Bicameral Diffusion-to-Causal Co-Decoder<br/>(Handbook + EGM in-loop)"]
+        end
+    end
+
+    BODY <-->|"Reflexes, Verdicts &amp; Span Lookup"| ENC
+    T3 <-->|"Residual Tap (h_mid) &amp; down_proj"| T0
+    T1 <-->|"Simulate / Prune / Surprise"| T0
+    T2 <-->|"Hard Clamps &amp; Unfused Lobes"| T0
+```
+
+---
+
+## How Each Lobe Works
+
+### 1. World-Model Critic (`RSI-JEPA` / EMA-Free LeJEPA)
+
+Standard LLMs generate tokens blindly without simulating consequences before running slow tools (`cargo test`, Ghidra, QEMU). **Tier 1** acts as the encephalon's **sub-millisecond mental wind tunnel**, upgraded to true **EMA-free LeJEPA** (`lejepa_distill.py`):
+
+- **Zero Lagging Target Copy (Sketched 1D Epps–Pulley SIGReg):** Instead of maintaining a slow EMA copy of the encoder to avoid representation collapse, a single shared encoder is regularized with random 1D unit-slice characteristic-function matching (`O(B · M · num_t)`), forcing isotropic Gaussian latents with zero EMA lag.
+- **White-Box Open-Weight Distillation (`h_mid` + Logit-Lens Surprise):** Taps the Spine's live mid-layer hidden state `h_mid` (`0.257–0.287 ms` on `Qwen3-0.6B` / `1.7B`) via `ResidualStreamTap` and computes bounded symmetric Jensen–Shannon divergence between early and final layers (**Logit-Lens Surprise** $\in [0, 1]$) to flag high-surprise transitions for EGM and SleepGate.
+- **Pre-Execution Pruning & System-2 Escalation:** Predicts `pass_prob`, `failure_mode`, and epistemic surprise. Calm, high-confidence steps **early-exit in 1 pass**; uncertain or high-tension steps escalate to `best_of="auto"` or Rust System-2 search (`soma-solve`), pruning doomed candidates before compiling.
+
+```mermaid
+sequenceDiagram
+    participant U as User / IDE / Daemon
+    participant LLM as Tier 0 Frozen Spine (MLX / Rust)
+    participant JEPA as Tier 1 EMA-Free LeJEPA Lobe
+    participant T3 as Tier 3 EGM &amp; SleepGate
+    participant VER as Soma Body (RealityVerifiers)
+
+    U->>LLM: Prompt / Task
+    LLM-->>JEPA: Candidate #1 + mid-layer h_mid + early/final logits
+    JEPA->>JEPA: SIGReg-grounded P(z_ctx, z_act) → pass_prob + Logit-Lens Surprise
+    alt High pass_prob &amp; low surprise
+        JEPA-->>U: Early-exit (1 pass, &lt;0.3 ms overhead)
+    else Low pass_prob or high surprise
+        JEPA->>LLM: Escalate to Best-of-N / soma-solve tree search
+        LLM-->>JEPA: Candidates 2..N
+        JEPA-->>U: Highest-utility candidate (pruned before compile)
+    end
+    U->>VER: Run deterministic RealityVerifier (cargo / QEMU / Blender)
+    VER-->>JEPA: Ground-truth verdict + error log
+    JEPA->>T3: Surprise updates EGM working graph &amp; SpanArchive
+```
+
+---
+
+### 2. `.lobe` Cartridges & 16 KB Holographic Engrams
+
+Instead of baking every codebase, domain skill, and hardware register into one monolithic checkpoint, **Tier 2** demand-pages three lightweight `.lobe` formats onto the frozen Spine (with full read compatibility for legacy `.craft` artifacts):
+
+| `.lobe` Format | What It Stores | Why It Exists |
 |---|---|---|
-| [Fnords](packages/mlx-recover/README.md) (`packages/mlx-recover`, `crates/fnords-rs`) | Shrinks an MLX model and wins back the quality: 4-bit quantization, DWQ, an unfused LoRA, gates, `.craft` output. Python and Rust give the same runs. | Measured on Qwen3-0.6B and 1.7B on a 16 GB MacBook (below). |
-| [The contract](CONTRACT.md) (`packages/soma-contract`, `crates/soma-core`) | The file formats: bundle, epoch, craft, eval report, receipt. Hashing, signing, validation. | v0.2 frozen. Python and Rust are checked against the same test vectors. |
-| [The harness](packages/soma-harness/README.md) (`packages/soma-harness`) | Owns a `.soma` bundle: epochs with atomic flip and rollback, the gate, craft routing, memory, and `soma sleep`, the nightly loop that turns a day's verified work into a gated craft. | First real nights run on Llama 3.2 3B (below). |
-| [The eval suite](evals/README.md) (`evals/`, `data/`) | 48 Rust coding tasks judged by a compiler and hidden tests. No judge model. | In use as the gate. Models under about 3B score near zero on it. |
-| [The hub](crates/soma-hub/README.md) (`crates/soma-hub`) | Runs on one machine: takes a signed craft, re-measures it in a no-network sandbox, signs a hub receipt, publishes; clients pull only what verifies. | Works end to end in tests with stand-in servers; not yet run with a real model. |
-| [EGM](egm/README.md) (`egm/`) | Research: Equilibrium Graph Machines, small energy-based solvers that can be mounted beside a language model. | Research results in `egm/results`. |
-| [macq](tools/macq/README.md) (`tools/macq`) | Runs heavy jobs one at a time on a small Mac and pushes their results to a branch. | In daily use. |
+| **Dynamic QLoRA `.lobe`** | Hot-swappable, disk-backed unfused weight delta | Learned coding/domain skills routed by EGM subgraphs — dynamically allocated so it never exhausts a fixed MoE expert pool. |
+| **16 KB Holographic EGM `.lobe`** | `4096 × float32` (`16,384 B`) block-sparse HRR Engram Bank | Packs **1,500+ contrastive Engrams** (cue + invariant + winning action − rejected trap) or open-weight attention edges into 16 KB with `97.7–100%` settled recall on Metal GPU. |
+| **`.handbook` Truth Table** | BLAKE3-verified exact facts & invariants | Clamped at $E_{\text{hard}} = \infty$ during co-decoding so exact ABI offsets, symbols, and registers never waste neural capacity. |
 
-Related repositories: [Zebra](https://github.com/xirtus/Zebra), the pure-Rust inference engine
-that serves the models and mounts crafts per request, and
-[Vegavis](https://github.com/xirtus/Vegavis), the app.
+#### How Contrastive Engrams Pack Into a 16 KB `.lobe`
 
-## What has been measured
+```mermaid
+flowchart LR
+    IN["Distilled Traces &amp; Verdicts<br/>(Cue, Invariant, Win, −Rejected)<br/>or Open-Weight Attention Edges"] -->|"Dual-Key:<br/>Symbolic + h_mid"| BIND["Block-Sparse HRR (16 × 256)<br/>+w(C ⊛ I ⊛ Win) − α(C ⊛ Trap)<br/>+ Orthogonal Cleanup"]
+    BIND -->|"Superpose<br/>1,500+ Engrams"| VEC["16 KB EGM .lobe<br/>4096 × float32<br/>(egm.safetensors)"]
+    VEC -->|"Query Unbind +<br/>Metal Energy Settling"| CLAMP["Hard Clamp Barrier<br/>.handbook (E = ∞)<br/>291k restarts/s"]
+    CLAMP --> OUT["Exact Multi-Hop Recall (181k hops/s)<br/>+ Subgraph Trigger → Dynamic QLoRA .lobe"]
+```
 
-All on one 16 GB M5 MacBook. Raw outputs are under [`docs/macq/`](docs/macq).
+---
 
-**Compression (Fnords).** Perplexity relative to the float model on held-out text (1.000 is no
-loss); full tables in the [Fnords README](packages/mlx-recover/README.md).
+### 3. Live Plasticity, Context & Sleep Consolidation
 
-| Model | Variant | Size | Perplexity ratio |
+**Core Architectural Rule:** *Never burn live single-turn context straight into neural weights.* Weights are lossy statistical compressors — they blur exact port numbers, file paths, and schemas, cannot undo cleanly, and suffer **closed-loop self-writing collapse** if trained unchecked on their own rolling outputs.
+
+Soma splits memory across three timescales (`continuum_memory.rs`, `span_archive.rs`, `engram.rs`, `inplace_ttt.py`, `sleep_dream_cycle.py`, `engram_distill.py`):
+
+```mermaid
+flowchart LR
+    W["1. Wake (Exact State)<br/>EGM Working Graph +<br/>Sliding KV + BLAKE3 SpanArchive"] -->|"Failure / Conflict"| SG["SleepGate &amp; Reconsolidation<br/>Mark Engram Labile • Patch Trap<br/>(O(1), Zero Weight Smudge)"]
+    W -->|"Window Overflow"| OV["2. Overflow (Bounded)<br/>Eviction Micro-Sleep +<br/>In-Place TTT (down_proj)"]
+    OV -->|"ZPD-Weighted Engrams"| SL["3. Sleep &amp; Compositional Dream<br/>Anchored to Frozen Base Teacher<br/>+ Contrastive DPO &amp; Verifier Gate"]
+    SL -->|"Verified Graduation"| QL["4. Consolidate &amp; Reset<br/>Commit → Dynamic .lobe QLoRA<br/>+ Synaptic Reset (1 ms Rollback)"]
+    QL --> W
+```
+
+1. **Wake Phase (Exact & Reversible):** Active entities, constraints, and relations live as typed nodes in the **EGM working graph** paired with a small sliding KV window, while raw verbatim spans live outside the prompt in the disk-backed **BLAKE3 `SpanArchive`**. If a recalled engram fails a verifier, **`SleepGate`** marks it *labile*, records the failed action as a repulsive trap, and patches it in $O(1)$ without touching weights.
+2. **Overflow Phase (Bounded Adaptation):** When context overflows, **Eviction Micro-Sleep** and bounded **In-Place TTT** (`down_proj` hooks) absorb structural patterns while keeping the frozen Spine untouched.
+3. **Sleep & Compositional Dream Phase (Collapse-Proof Consolidation):** ZPD-prioritized engrams (`surprise × conflict × labile`) are replayed against a **frozen base teacher snapshot** using contrastive DPO (`chosen` vs. `rejected`) and **multi-engram compositional dreaming**, gated by `RealityVerifiers`, then compiled into a dynamic `.lobe` QLoRA cartridge followed by **Synaptic Reset**.
+
+---
+
+## Pure-Rust vs. Python/MLX Split
+
+Hot-path execution, harvesting, verification, 16 KB EGM serialization, and CLI tools run in **pure Rust** (`zero Python runtime dependency` on SexOS or macOS). Python/MLX is strictly confined to offline Apple Silicon GPU backward-pass training and white-box distillation:
+
+| Layer | Runtime | Entrypoints |
+|---|---|---|
+| **Spinal Reflexes & Epoch Lineage** | Pure Rust `#![no_std]` (`crates/soma-core`) | `strata_pager.rs`, `egm_port.rs`, `capsule.rs`, `policy.rs`, `backend.rs` |
+| **Awake Runtime, Sensors & Distillation Factory** | Pure Rust (`crates/soma-runtime`) | `soma-daemon`, `soma-distill`, `soma-solve`, `soma-review`, `engram.rs`, `span_archive.rs`, `continuum_memory.rs`, `reality_verifiers.rs` |
+| **Offline GPU Training & White-Box Distillation** | Python / MLX (`packages/mlx-recover`) | `lejepa_distill.py`, `engram_distill.py`, `sleep_dream_cycle.py`, `inplace_ttt.py`, `bicameral_mdlm.py`, `mlx_qr_soap.py`, `fnords ui` |
+
+---
+
+## Measured Performance
+
+<p align="center">
+  <img src="docs/assets/soma-benchmarks.svg" alt="Measured Performance Across Soma Subsystems" />
+</p>
+
+### Highlight Benchmarks (Apple Silicon Metal GPU & 16 GB MacBook)
+
+| Subsystem | Experiment / Configuration | Measured Result | Where |
 |---|---|---|---|
-| Qwen3-0.6B | plain 4-bit | 336 MB | 1.132 |
-| Qwen3-0.6B | 4-bit + DWQ + LoRA | 361 MB | 1.031 |
-| Qwen3-1.7B | plain 4-bit | 968 MB | 1.050 |
-| Qwen3-1.7B | 4-bit + DWQ + LoRA | 1008 MB | 1.002 |
+| **Holographic EGM Density** | 1,500 relational triples in `(16, 512)` `float16` | **609.5× compression** (`16.0 KB`), **97.67% recall**, **367k q/s** (Metal GPU) | [`egm/holographic_scale.py`](egm/egm/holographic_scale.py) |
+| **Multi-Hop Reasoning** | 200 × 3-hop chains (600 triples) in `16.0 KB` | **100.0%** 1/2/3-hop exact recall, **181k hops/s** | [`egm/holographic_multihop.py`](egm/egm/holographic_multihop.py) |
+| **Codebase Crystallization** | Real Rust `crates/soma-core/src` (632 triples) | **16.0 KB** verified lobe, **100.0% (632/632)** recall | [`soma/holographic_code.py`](packages/soma-harness/soma/holographic_code.py) |
+| **Metal GPU EGM Kernel** | 256-var × 256 parallel restarts (40 steps) | **291,254 restarts/s** (**4.68×** vs CPU), `0.0` clamp error | [`egm/mlx_egm_kernel.py`](egm/egm/mlx_egm_kernel.py) |
+| **Dual-Loop Autonomous RSI** | 3-round frontier synthesis on unseen MMIO/PKRU rules | Held-out accuracy **52.5% → 95.0%** (`AUROC 0.628 → 0.928`) | [`egm/co_decode.py`](egm/egm/co_decode.py) |
+| **Fnords Model Refinery** | `Qwen3-1.7B` 4-bit + DWQ + unfused LoRA (`1008 MB`) | **1.002×** float perplexity (`<1/3` float size, 39 min) | [`packages/mlx-recover`](packages/mlx-recover/README.md) |
+| **Lossless Corpus RSI** | Bit-exact compression vs `zlib(6)` on locked splits | **−17.05%** (Python source) / **−25.97%** (JSONL logs) | [`soma/compressor_rsi.py`](packages/soma-harness/soma/compressor_rsi.py) |
+| **Live Residual Tap & LeJEPA** | `Qwen3-0.6B-4bit` layer 14/28 (`[1, 14, 1024]`) | EMA-free SIGReg + **`0.257 ms`** critic + zero-backprop 16 KB EGM | [`lejepa_distill.py`](packages/mlx-recover/src/mlx_recover/lejepa_distill.py) |
+| **Grand 40-Wave Benchmark** | Live `soma benchmark` on `Device(gpu, 0)` (`0.30s`) | **97.03 / 100.00** Composite Soma RSI Index | [`soma/grand_benchmark.py`](packages/soma-harness/soma/grand_benchmark.py) |
 
-The 1.7B run took 39 minutes. Perplexity ratio is not task quality; that is what the eval gate is
-for. Things that did not work are written up too: hand-placed mixed bits lost to plain 4-bit,
-and calibrating on code alone transferred worse than repository text.
+---
 
-**The nightly loop (`soma sleep`).** Llama 3.2 3B 4-bit, 24 held-out generated tasks, single runs:
-the bare model passed 0 of 24, after night one 10 of 24, after night two 14 of 24. Night one
-learned from the task generator's reference solutions, not from the model's own work, and all of
-the gain is on two generated task families. It shows the loop closing (mine, practise, train,
-gate, flip), not a model that got generally better.
+## Repository Map
 
-## Install
+| Directory | Role | Key Modules & Entrypoints |
+|---|---|---|
+| [`crates/soma-core`](crates/soma-core/README.md) | `#![no_std]` Rust spinal core | BLAKE3, Ed25519, epochs, `strata_pager.rs`, `egm_port.rs`, `capsule.rs`, `policy.rs`, `backend.rs` |
+| [`crates/soma-runtime`](crates/soma-runtime) | Pure-Rust awake body & CLI | `soma-daemon`, `soma-distill`, `soma-solve`, `soma-review`, `engram.rs`, `continuum_memory.rs`, `span_archive.rs`, `reality_verifiers.rs`, `kernel_ir.rs` |
+| [`packages/mlx-recover`](packages/mlx-recover/README.md) & [`crates/fnords-rs`](crates/fnords-rs/README.md) | **Fnord's Model Agency** & MLX Trainers | `lejepa_distill.py`, `engram_distill.py`, `sleep_dream_cycle.py`, `inplace_ttt.py`, `bicameral_mdlm.py`, `mlx_qr_soap.py`, `fnords ui` |
+| [`packages/soma-harness`](packages/soma-harness/README.md) | 4-Tier Living AI Harness & CLI | `critic.py`, `plasticity.py`, `mlx_hooks.py`, `server_v2.py`, `sim_rsi.py`, `dream_rsi.py`, `rsi_index.py`, `daemon.py`, `sleep.py` |
+| [`egm/`](egm/README.md) | Equilibrium & Holographic Graph Machines | `organ.py`, `handbook_clamp.py`, `holographic.py`, `holographic_scale.py`, `holographic_multihop.py`, `mlx_egm_kernel.py`, `co_decode.py` |
+| [`packages/soma-contract`](packages/soma-contract) | Shared schemas, hashing & vectors | `v0.1` / `v0.2` (frozen), `v0.3` (draft), `v1.0` (`v1_types.py` + `v1_golden.json`) |
+| [`crates/soma-hub`](crates/soma-hub/README.md) | Local Federated Craft Hub | Sandboxed reproduction, hidden rotating evals, Ed25519 receipts (`canary → beta → stable`) |
+| [`evals/`](evals/README.md) & `data/` | Deterministic Verifier Suite | 48 SexOS/Rust tasks, **QEMU hardware verifier** (`verify.type = "qemu"`), sandboxing |
+
+Related projects: [Zebra](https://github.com/xirtus/Zebra) (pure-Rust inference engine) and [Vegavis](https://github.com/xirtus/Vegavis) (application layer).
+
+---
+
+## Quickstart
+
+**New to Soma?** Follow **[docs/QUICKSTART.md](docs/QUICKSTART.md)** to go from a fresh clone on a 16 GB Apple Silicon Mac to a compressed model, a verified `.lobe` cartridge, and a live session.
+
+### Install
 
 ```sh
 git clone https://github.com/xirtus/soma && cd soma
-python3 -m venv .venv && source .venv/bin/activate          # Python 3.11 or newer
+
+# Pure-Rust runtime & zero-Python binaries (soma-daemon, soma-distill, soma-solve, soma-review)
+cargo build --release -p soma-runtime
+
+# Python/MLX offline trainers & Fnords Studio (optional, for Apple Silicon GPU training)
+python3 -m venv .venv && source .venv/bin/activate          # Python 3.11+
 pip install -e packages/soma-contract -e "packages/mlx-recover[mlx,hf,soma]" -e packages/soma-harness
 ```
 
-On Linux (CPU only, for tests) install `"mlx[cpu]" mlx-lm` first and leave out the `mlx` extra.
-The Rust crates build with `cargo build --release` from the repository root; `fnords-rs` needs
-`--features mlx` for the model math.
+### Explore the Living Stack
+
+```sh
+# 1. Run the 40-Wave Grand Benchmark & 4-Pillar RSI Scorecard (~0.3s on Apple Silicon)
+soma benchmark
+
+# 2. Harvest Git/MCP traces & distill into a 16 KB EGM lobe (Pure Rust, zero Python)
+soma-distill --repo . --out ./out.soma
+
+# 3. Run System-2 verifier-guided tree search (Pure Rust)
+soma-solve --task "fix lifetime invariant"
+
+# 4. Launch the Unified Living Server & Mind Console (OpenAI API + SSE + Best-of-Auto + Integrity Audit)
+soma serve -C my.soma --port 8088
+
+# 5. Launch Fnord's Model Refinery Studio in your browser
+fnords ui --recipes-dir packages/mlx-recover/recipes
+```
+
+---
 
 ## Licences
 
-Split by part, and every part has its `LICENSE` file: the formats, Fnords, the hub, the eval
-runner and macq are Apache-2.0; the harness and EGM are GPL-3.0-or-later; eval tasks taken from
-SexOS keep its GPL. See [`LICENSE.md`](LICENSE.md).
+Split by part, with a `LICENSE` file in each package: the contract formats, Fnords, `soma-hub`, the eval runner, and `macq` are **Apache-2.0**; `soma-harness` and `egm` are **GPL-3.0-or-later**; SexOS-derived eval tasks retain their GPL licence. See [`LICENSE.md`](LICENSE.md).

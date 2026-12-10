@@ -28,7 +28,7 @@ Nodes (SOURCE is a hub folder, its public/ folder, or http://host:port):
   soma-hub sync <SOURCE> --bundle B.soma --trust KEY...   live crafts the hub has revoked
 
 After `pull --bundle`, the craft sits in B.soma/staging/pulled/; your own gate decides:
-  soma -C B.soma promote B.soma/staging/pulled/<name>@<version>.craft --verifier ... --candidate ...
+  soma promote -C B.soma B.soma/staging/pulled/<name>@<version>.craft --verifier ... --candidate ...
 ";
 
 struct Args {
@@ -193,7 +193,7 @@ fn main_() -> Result<i32, String> {
             let dest = pull(&src, want, &opt)?;
             println!("staged {}", dest.display());
             if let Some(b) = &opt.bundle {
-                println!("not live yet. Your own gate decides:\n  soma -C {} promote {} --verifier '<eval command>' --candidate <url serving base + craft>", b.display(), dest.display());
+                println!("not live yet. Your own gate decides:\n  soma promote -C {} {} --verifier '<eval command>' --candidate <url serving base + craft>", b.display(), dest.display());
             }
             Ok(0)
         }
@@ -208,7 +208,7 @@ fn main_() -> Result<i32, String> {
             for (n, h, why) in &bad {
                 println!("REVOKED live craft {n} {h}: {why}");
             }
-            println!("roll back or promote an epoch without them (soma -C {} rollback)", bundle.display());
+            println!("roll back or promote an epoch without them (soma rollback -C {})", bundle.display());
             Ok(3)
         }
         "-h" | "--help" | "help" => {

@@ -303,3 +303,85 @@ def test_cli_init_run_list(tmp_path, capsys, monkeypatch):
     assert main(["tune", "list", "-C", str(b.root)]) == 0
     assert "succeeded" in capsys.readouterr().out
     assert main(["tune", "run", str(data), "-C", str(b.root), "--set", "bogus=1"]) == 1
+
+
+# ---- reward jobs
+
+GRPO = Path(__file__).parent / "stubs" / "fake_grpo_trainer.py"
+TOY = Path(__file__).parent / "stubs" / "toy_reward.py"
+
+
+def one_word_tasks(n, start=0):
+    return [{"id": f"t{i}", "messages": [{"role": "user", "content": f"Answer with one lowercase word: {'abcdefghijklmnopqrstuvwxyz'[i % 26]}word"}]} for i in range(start, start + n)]
+
+
+@pytest.fixture
+def rtune(tune):
+    tune.cfg.train["reward_command"] = f"{{python}} {GRPO} {{spec}}"
+    return tune
+
+
+def test_reward_job_reinforces_and_packages_the_best_checkpoint(rtune):
+    cmd = [sys.executable, str(TOY), "{rollouts}", "{rewards}"]
+    job = rtune.create_reward_job(one_word_tasks(20), cmd, hyperparameters={"steps": 12, "checkpoint_steps": 3, "group_size": 4}, suffix="brief")
+    assert job["method"]["type"] == "reward" and (job["train_rows"], job["valid_rows"]) == (18, 2) and job["auto_holdout"]
+    spec = rtune.trainer_spec(job)
+    assert spec["reward_cmd"] == cmd and spec["group_size"] == 4 and spec["lora_scale"] == 20.0
+    held = {json.loads(x)["id"] for x in Path(spec["val_tasks"]).read_text().splitlines()}
+    trained = {json.loads(x)["id"] for x in Path(spec["tasks"]).read_text().splitlines()}
+    assert not held & trained
+    job = rtune.run_job(job["id"])
+    assert job["status"] == "succeeded", job["error"]
+    assert job["baseline_val_reward"] < 0.1 and job["best_val_reward"] == 1.0
+    ck = rtune.checkpoints(job["id"])
+    assert [c["step"] for c in ck] == [3, 6, 9, 12] and all(c["val_step"] == c["step"] for c in ck)
+    best = next(c for c in ck if c["best"])
+    assert best["val_loss"] == 0.0 and best["step"] == min(c["step"] for c in ck if c["val_loss"] == 0.0)  # earliest of the ties
+    doc = sc.verify_craft_dir(Path(job["craft"]), base_hash=BASE["hash"])
+    assert doc["name"] == "brief" and doc["provenance"]["method"] == "lora-grpo" and "reward command" in doc["provenance"]["data"]
+    assert doc["ext"]["soma_tune"]["val_reward"] == 1.0
+    msgs = [e["message"] for e in rtune.events(job["id"])]
+    assert any("validation reward 1.0000, 2/2 solved" in m for m in msgs) and any("mean reward" in m for m in msgs)
+    assert any("Best checkpoint" in m and "validation reward 1.0000 (before training:" in m for m in msgs)
+    assert rtune.bundle.active()["epoch"] == 0
+
+
+def test_reward_job_validation(rtune):
+    cmd = [sys.executable, str(TOY), "{rollouts}", "{rewards}"]
+    with pytest.raises(TuneError, match=r"must contain \{rollouts\} and \{rewards\}"):
+        rtune.create_reward_job(one_word_tasks(4), [sys.executable, str(TOY)])
+    with pytest.raises(TuneError, match="the last message must be the user's"):
+        rtune.create_reward_job([{"id": "a", "messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a"}]}] * 2, cmd)
+    with pytest.raises(TuneError, match="used twice"):
+        rtune.create_reward_job(one_word_tasks(2) + one_word_tasks(1), cmd)
+    with pytest.raises(TuneError, match="must not be training tasks"):
+        rtune.create_reward_job(one_word_tasks(4), cmd, val_tasks=one_word_tasks(1))
+    with pytest.raises(TuneError, match="group_size"):
+        rtune.create_reward_job(one_word_tasks(4), cmd, hyperparameters={"group_size": 1})
+    with pytest.raises(TuneError, match="unknown settings: n_epochs"):
+        rtune.create_reward_job(one_word_tasks(4), cmd, hyperparameters={"n_epochs": 2})
+    job = rtune.create_reward_job(one_word_tasks(4), cmd, val_tasks=one_word_tasks(2, start=10), hyperparameters={"steps": 2})
+    assert (job["train_rows"], job["valid_rows"], job["settings"]["checkpoint_steps"]) == (4, 2, 2)
+
+
+def test_a_failing_reward_command_fails_the_job(rtune):
+    job = rtune.create_reward_job(one_word_tasks(4), [sys.executable, "-c", "import sys; sys.exit(5)", "{rollouts}", "{rewards}"],
+                                  hyperparameters={"steps": 2})
+    job = rtune.run_job(job["id"])
+    assert job["status"] == "failed" and job["error"]["code"] == "trainer_failed" and job["craft"] is None
+
+
+def test_cli_reward_with_a_task_file(tmp_path, capsys):
+    b = Bundle.init(tmp_path / "t.soma", name="t", base=BASE)
+    assert main(["tune", "init", "-C", str(b.root), "--base-path", str(tmp_path / "base")]) == 0
+    cfg = (b.root / "tune.toml").read_text() + f'reward_command = "{{python}} {GRPO} {{spec}}"\n'
+    (b.root / "tune.toml").write_text(cfg)
+    tasks = tmp_path / "tasks.jsonl"
+    tasks.write_text("".join(json.dumps(t) + "\n" for t in one_word_tasks(12)))
+    capsys.readouterr()
+    assert main(["tune", "reward", str(tasks), "-C", str(b.root), "--reward-cmd", f"{sys.executable} {TOY} {{rollouts}} {{rewards}}",
+                 "--name", "brief", "--set", "steps=8", "--set", "checkpoint_steps=4"]) == 0
+    out = capsys.readouterr().out
+    assert "validation reward" in out and "brief.craft" in out
+    assert main(["tune", "reward", str(tasks), "-C", str(b.root)]) == 1          # no reward command
+    assert main(["tune", "reward", "-C", str(b.root)]) == 1                      # neither tasks nor --gen
