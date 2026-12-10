@@ -169,3 +169,89 @@ def evaluate(model, clue, ans, steps, samples=1, batch=500, seed=0):
         tot["verifier_pick"] += (pv == a).all(1).sum().item()
         tot["cell"] += (first == a).float().mean(1).sum().item()
     return {k: v / len(clue) for k, v in tot.items()}
+
+
+@torch.no_grad()
+def solve_restarts(model, clue, steps, samples, eta=0.0, where="all", seed=0):
+    """Restarts driven by the rule checker, with an optional curiosity term.
+
+    A puzzle stops as soon as one settled answer passes the checker (so compute
+    is only spent where constraints are still broken).  For the others, restart
+    i settles on   E(z) + eta * overlap(z, earlier rejected answers),
+    where overlap is the decoder's probability of reproducing a rejected
+    answer's digit, summed over cells (where='all') or only over the cells that
+    sat in a broken row/column/box of that answer (where='broken').
+    eta=0 is plain independent restarts.
+
+    -> best prediction by the checker [B,81], restarts used per puzzle [B]."""
+    gen = torch.Generator().manual_seed(seed)
+    B = clue.shape[0]
+    best = torch.zeros(B, 81, dtype=torch.long)
+    best_v = torch.full((B,), 10 ** 6)
+    used = torch.zeros(B, dtype=torch.long)
+    open_ = torch.ones(B, dtype=torch.bool)
+    rejected = torch.zeros(B, 81, 9)  # per cell: how often each digit was in a rejected answer
+    for i in range(samples):
+        idx = torch.nonzero(open_)[:, 0]
+        if len(idx) == 0:
+            break
+        c, rej = clue[idx], rejected[idx]
+        z = torch.randn(len(idx), 81, model.d, generator=gen)
+        with torch.enable_grad():
+            for _ in range(steps):
+                z = model.norm(z).requires_grad_(True)
+                e = model.energy(z, c).sum()
+                if eta and i:
+                    e = e + eta * (torch.softmax(model.dec(z), -1) * rej).sum() / i
+                (g,) = torch.autograd.grad(e, z)
+                z = model.norm(z - model.alpha * g).detach()
+        pred = model.decode(z)
+        v = violations(pred, c)
+        better = v < best_v[idx]
+        best[idx[better]], best_v[idx[better]] = pred[better], v[better]
+        used[idx] += 1
+        open_[idx[v == 0]] = False
+        bad = v > 0
+        if eta and bad.any():
+            oh = F.one_hot(pred[bad] - 1, 9).float() * (c[bad] == 0)[:, :, None]
+            if where == "broken":
+                oh = oh * broken_cells(pred[bad], c[bad])[:, :, None]
+            rejected[idx[bad]] += oh
+    return best, used
+
+
+def broken_cells(pred, clue):
+    """[B,81] bool: cell lies in a row/column/box that does not hold nine different digits."""
+    onehot = F.one_hot(pred.long() - 1, 9)
+    out = torch.zeros(pred.shape, dtype=torch.bool)
+    for t in range(3):
+        bad = (onehot[:, GROUPS[t]].sum(2) != 1).any(2)  # [B, 9 groups]
+        out |= bad[:, :, None].expand(-1, -1, 9).reshape(len(pred), 81).gather(1, GROUPS[t].reshape(1, 81).argsort(1).expand(len(pred), -1))
+    return out
+
+
+def contrastive_step(model, opt, clue, K=4, steps=32, noise=0.05, weight=1.0):
+    """Verifier-shaped energy.  Settle each puzzle K times with noise (no
+    gradient), let the rule checker count broken constraints for each settled
+    answer, then for every pair of answers to the same puzzle where one breaks
+    fewer constraints than the other, push the better one's energy below the
+    worse one's:   loss = softplus(E(better) - E(worse)).
+    Uses only the checker, never the answer key.  -> (loss, pairs used)."""
+    B = clue.shape[0]
+    c = clue.repeat_interleave(K, 0)
+    with torch.no_grad():
+        z = torch.randn(B * K, 81, model.d)
+        with torch.enable_grad():
+            z = model.descend(z, c, steps, noise).detach()
+        v = violations(model.decode(z), c).view(B, K)
+    e = model.energy(z, c).view(B, K)
+    better = v[:, :, None] < v[:, None, :]  # [B,K,K]: answer i breaks fewer constraints than answer j
+    n = int(better.sum())
+    if n == 0:
+        return 0.0, 0
+    loss = weight * (F.softplus(e[:, :, None] - e[:, None, :]) * better).sum() / n
+    opt.zero_grad()
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+    return loss.item(), n

@@ -625,6 +625,56 @@ Reproduce:
 
 Raw output is in `results/round10/`.
 
+## Round 11: trying to get past 85.7% on Sudoku-hard (2026-12-06, stopped early)
+
+Follow-ups on the round 9 model (82.8% single pass, 94.4% with 16 restarts and
+the rule checker). Nothing here beat round 9; the session ended before the
+second seed finished. All numbers are on validation or test subsets as stated.
+
+| Experiment | Result |
+|---|---|
+| Longer settling at test time, round 9 model, 1,800 test subset | 83.1% at 256 steps, 83.4% at 512: saturated |
+| Second seed from scratch (2 threads, cut off at 3 of 5 hours, lr still high) | 74% validation, on the same curve as seed 0; not test-scored |
+| Continue seed 0 with a 48-step unroll, lr 3e-4 | fell from 77% to 72% validation, stopped |
+| Same, lr 1e-4 | 74%, stopped |
+| Plain fine-tune of seed 0, lr 5e-5 (control) | 76 to 77% single, 84% lowest-energy of 8, 85% checker pick of 8 |
+| Verifier-shaped contrastive step, same step size as the supervised step | 72% single, 79% energy pick: hurts |
+| Verifier-shaped contrastive step at 0.1x step size | 75% single, 83% energy pick: no gain over control |
+| Large batch (192) fine-tune, cut off after 15 minutes | 77%, no change yet |
+| Curiosity on restarts, 1,200 test puzzles with 17 to 22 givens, 8 restarts | plain 76.7%, eta 0.005 77.5%, eta 0.02 77.4%: inside noise |
+| Curiosity on restarts, strong (eta 0.5 to 8), 200 hardest | 44 to 50% vs 68% plain: hurts badly |
+
+- **Verifier-shaped contrastive energy** (`contrastive_step` in
+  `egm/sudoku_ebm.py`): settle each puzzle 4 times with noise, count broken
+  constraints with the rule checker, and rank the energies of the answers
+  accordingly (softplus of the energy difference). It uses only the checker,
+  no answer key. In 30 to 50 minute fine-tunes it did not improve single pass
+  or lowest-energy pick. Only short fine-tunes on a converged model were
+  tried, not training with it from scratch.
+- **Curiosity on restarts** (`solve_restarts`): restarts stop per puzzle as
+  soon as the checker passes (mean 3.1 of 8 restarts used on hard puzzles),
+  and later restarts are pushed away from digits of rejected answers. A
+  rejected answer is about 95% right, so a strong push moves the model away
+  from mostly correct digits; a weak push is harmless and not measurably
+  useful.
+- **What moved the number in round 9 was the learning-rate decay** (62% to
+  77% validation as lr fell). Restarting at a higher rate loses that, so
+  resuming must use a low rate. The open question is whether the plateau is
+  gradient noise (test: large batch, was cut off) or capacity (test: wider
+  model, not run).
+
+Papers Andreas listed on 2026-12-06, checked: Equilibrium Propagation (arXiv
+1602.05179), Holomorphic EP (2209.00530, Laborieux and Zenke, MIT-licensed JAX
+code), Sequence Learning Using EP (2209.09626, Bal and Sengupta), Deep
+Equilibrium Models (1909.01377), TorchDEQ (2310.18605) are all real.
+Holomorphic EP removes the bias of finite nudges; the tree failure in round 10
+was settling stability under PC-ALM, which has no nudge, so it is not an
+obvious fix for that. Implicit differentiation at the fixed point (DEQ) is the
+more relevant idea for the Sudoku energy, as a replacement for unrolled
+backprop; not tried.
+
+Raw output is in `results/round11/`.
+
 ## What this does and does not show
 
 - **The graph structure matters, the learning rule does not help (yet).** The
