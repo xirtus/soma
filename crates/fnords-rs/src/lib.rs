@@ -18,7 +18,9 @@ pub mod backend;
 pub mod mlxq;
 pub mod stages;
 pub mod contract;
+pub mod decentralize;
 pub mod distillery;
+pub mod svd_split;
 pub mod receipt;
 #[cfg(feature = "mlx")]
 pub mod mlx;

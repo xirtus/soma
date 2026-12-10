@@ -92,6 +92,70 @@ impl LobeAdapter {
         }
     }
 
+    /// Load a grafted SVD delta tensor pair (`{stem}.lora_a`, `{stem}.lora_b`) from
+    /// a `soma.lobe/1.0` cartridge produced by `fnords extract-delta` (`delta.safetensors`),
+    /// transposing `[out, r]` / `[r, in]` into SGMV layout `a: [in_dim, rank]`, `b: [rank, out_dim]`.
+    pub fn load_from_delta_lobe(
+        lobe_dir: &std::path::Path,
+        tensor_stem: &str,
+        scale: f32,
+    ) -> anyhow::Result<Self> {
+        use safetensors::tensor::Dtype;
+        use safetensors::SafeTensors;
+
+        let path = lobe_dir.join("delta.safetensors");
+        let raw = std::fs::read(&path)?;
+        let st = SafeTensors::deserialize(&raw)?;
+
+        let va = st.tensor(&format!("{tensor_stem}.lora_a"))?;
+        let vb = st.tensor(&format!("{tensor_stem}.lora_b"))?;
+        if va.shape().len() != 2 || vb.shape().len() != 2 {
+            anyhow::bail!("delta tensors must be 2D");
+        }
+        let out_dim = va.shape()[0];
+        let rank = va.shape()[1];
+        let in_dim = vb.shape()[1];
+        if vb.shape()[0] != rank {
+            anyhow::bail!("rank mismatch between lora_a ({rank}) and lora_b ({})", vb.shape()[0]);
+        }
+
+        let decode = |data: &[u8], dt: Dtype| -> anyhow::Result<Vec<f32>> {
+            match dt {
+                Dtype::F32 => Ok(data
+                    .chunks_exact(4)
+                    .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+                    .collect()),
+                Dtype::BF16 => Ok(data
+                    .chunks_exact(2)
+                    .map(|c| {
+                        let bits = (u16::from_le_bytes([c[0], c[1]]) as u32) << 16;
+                        f32::from_bits(bits)
+                    })
+                    .collect()),
+                other => anyhow::bail!("unsupported delta dtype {other:?}"),
+            }
+        };
+
+        let a_mat = decode(va.data(), va.dtype())?; // [out_dim, rank]
+        let b_mat = decode(vb.data(), vb.dtype())?; // [rank, in_dim]
+
+        // Transpose B -> [in_dim, rank] and A -> [rank, out_dim] for row-vector SGMV `x @ a @ b`.
+        let mut a_sgmv = vec![0.0f32; in_dim * rank];
+        for r in 0..rank {
+            for i in 0..in_dim {
+                a_sgmv[i * rank + r] = b_mat[r * in_dim + i];
+            }
+        }
+        let mut b_sgmv = vec![0.0f32; rank * out_dim];
+        for o in 0..out_dim {
+            for r in 0..rank {
+                b_sgmv[r * out_dim + o] = a_mat[o * rank + r];
+            }
+        }
+
+        Ok(Self::new(tensor_stem, in_dim, out_dim, rank, a_sgmv, b_sgmv, scale, None))
+    }
+
     /// Apply this `.lobe` adapter to a single hidden vector `x` (`in_dim` -> `out_dim`).
     pub fn apply_single(&self, x: &[f32]) -> Vec<f32> {
         let mut out = vec![0.0_f32; self.out_dim];

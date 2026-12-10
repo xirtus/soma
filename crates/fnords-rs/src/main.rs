@@ -116,6 +116,75 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Qwen4-style weight decentralizer: split a safetensors model into VRAM spine, Host RAM offload, and 4 KiB NVMe .lobe cartridges
+    Decentralize {
+        /// Path to source HuggingFace/MLX checkpoint directory containing .safetensors
+        model: PathBuf,
+        /// Output directory for vram_spine/, ram_offload/, nvme_lobes/, and decentralize.toml (required unless --dry-run)
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Optional VRAM budget in MiB for Tier 0 (active spine)
+        #[arg(long)]
+        vram_budget_mb: Option<u64>,
+        /// Optional Host RAM budget in MiB for Tier 1 (lookup tables + warm experts)
+        #[arg(long)]
+        ram_budget_mb: Option<u64>,
+        /// Override number of hot MoE experts per layer kept in VRAM
+        #[arg(long)]
+        hot_experts: Option<usize>,
+        /// Override number of warm MoE experts per layer kept in Host RAM
+        #[arg(long)]
+        warm_experts: Option<usize>,
+        /// Keep static lookup tables (embed_tokens / PLE / n-gram) in VRAM instead of offloading to Host RAM
+        #[arg(long)]
+        keep_lookups_in_vram: bool,
+        /// Fraction (0.0..=1.0) of deepest dense MLP layers to offload from VRAM
+        #[arg(long, default_value_t = 0.0)]
+        offload_dense_mlp_ratio: f64,
+        /// Optional Randomized SVD rank to split dense 2D MLP weights into Tier-0 low-rank VRAM cores + offloaded residuals
+        #[arg(long)]
+        svd_rank: Option<usize>,
+        /// Bit-width for offloaded SVD residuals: 4 (Q4_GROUP64), 8 (Q8_ROW), or 16 (native FP)
+        #[arg(long, default_value_t = 4)]
+        svd_residual_bits: u8,
+        /// Optional REAP saliency JSON mapping layer_id -> [score_per_expert]
+        #[arg(long)]
+        saliency: Option<PathBuf>,
+        /// Plan and print VRAM/RAM/NVMe split without writing files
+        #[arg(long)]
+        dry_run: bool,
+        /// Print machine-readable JSON output
+        #[arg(long)]
+        json: bool,
+    },
+    /// Cross-model lobe grafting: extract ΔW = W_target - W_base via Randomized SVD into a portable .lobe cartridge
+    ExtractDelta {
+        /// Base checkpoint directory (Tier-0 frozen spine)
+        #[arg(long)]
+        base: PathBuf,
+        /// Specialized/fine-tuned checkpoint directory to extract capability from
+        #[arg(long)]
+        target: PathBuf,
+        /// Output .lobe directory (writes delta.safetensors + lobe.json)
+        #[arg(long)]
+        out: PathBuf,
+        /// Target SVD rank for each extracted ΔW matrix
+        #[arg(long, default_value_t = 16)]
+        rank: usize,
+        /// Skip tensors whose Frobenius delta norm is below this threshold
+        #[arg(long, default_value_t = 1e-4)]
+        min_delta_norm: f64,
+    },
+    /// Surgical unlearning / fact patching: mask a specific cold (layer, expert) cluster in a decentralized bundle
+    PatchLobe {
+        /// Path to decentralized bundle directory containing decentralize.toml
+        #[arg(long)]
+        bundle: PathBuf,
+        #[arg(long)]
+        layer: usize,
+        #[arg(long)]
+        expert: usize,
+    },
 }
 
 fn status_of(e: Option<&Value>, digest: &str) -> String {
@@ -283,6 +352,70 @@ fn real_main() -> Result<u8> {
             }
             let k = prune_model(&model, &out, &blocks, &kept, n)?;
             println!("{} MoE layers: {n} -> {k} experts, written to {}", blocks.len(), out.display());
+            Ok(0)
+        }
+        Cmd::Decentralize {
+            model,
+            out,
+            vram_budget_mb,
+            ram_budget_mb,
+            hot_experts,
+            warm_experts,
+            keep_lookups_in_vram,
+            offload_dense_mlp_ratio,
+            svd_rank,
+            svd_residual_bits,
+            saliency,
+            dry_run,
+            json: as_json,
+        } => {
+            use fnords::decentralize::*;
+            let expert_saliency = match saliency {
+                Some(ref p) => load_saliency_file(p)?,
+                None => std::collections::HashMap::new(),
+            };
+            let cfg = DecentralizeConfig {
+                vram_budget_mb,
+                ram_budget_mb,
+                hot_experts_per_layer: hot_experts,
+                warm_experts_per_layer: warm_experts,
+                offload_lookup_tables: !keep_lookups_in_vram,
+                offload_dense_mlp_ratio,
+                svd_rank,
+                svd_residual_bits,
+                expert_saliency,
+            };
+            if dry_run {
+                let plan = plan_decentralization(&model, &cfg)?;
+                if as_json {
+                    println!("{}", serde_json::to_string_pretty(&plan)?);
+                } else {
+                    print!("{}", format_plan_summary(&plan));
+                }
+                return Ok(0);
+            }
+            let out_dir = out.context("--out <dir> is required unless --dry-run is set")?;
+            let (plan, manifest) = decentralize_model(&model, &out_dir, &cfg)?;
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&json!({ "plan": plan, "manifest": manifest }))?);
+            } else {
+                print!("{}", format_plan_summary(&plan));
+                println!(
+                    "\nWrote decentralized bundle to {} ({} NVMe .lobe cartridges, manifest: decentralize.toml)",
+                    out_dir.display(),
+                    manifest.nvme_lobes.len()
+                );
+            }
+            Ok(0)
+        }
+        Cmd::ExtractDelta { base, target, out, rank, min_delta_norm } => {
+            let report = fnords::svd_split::extract_delta_lobe(&base, &target, &out, rank, min_delta_norm)?;
+            println!("{}", serde_json::to_string_pretty(&report)?);
+            Ok(0)
+        }
+        Cmd::PatchLobe { bundle, layer, expert } => {
+            let n = fnords::decentralize::patch_lobe_mask_expert(&bundle, layer, expert)?;
+            println!("Masked {n} block(s) for layer {layer}, expert {expert} in {} (re-hashed atomically)", bundle.display());
             Ok(0)
         }
     }
