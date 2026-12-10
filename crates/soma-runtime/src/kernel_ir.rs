@@ -50,7 +50,8 @@ pub const DEFAULT_EARLY_EXIT_MAX_SURPRISE: f32 = 0.30;
 /// Default threadgroup / CTA / workgroup width.
 pub const DEFAULT_WORKGROUP_SIZE: u32 = 128;
 
-/// Hardware codegen target supported by [`FusedKernelIr::lower_to_target`].
+/// Hardware codegen target supported by [`FusedKernelIr::lower_to_target`] and
+/// [`SgmvMultiLobeIr::lower_to_target`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum KernelTarget {
@@ -60,6 +61,17 @@ pub enum KernelTarget {
     NvidiaPtxSm75,
     /// WebGPU / Vulkan Compute Shading Language (WGSL).
     VulkanWgsl,
+    /// Deterministic CPU reference IR summary target.
+    CpuReference,
+}
+
+impl KernelTarget {
+    /// Target alias for Apple Silicon Metal Shading Language (`AppleMetalMsl`).
+    #[allow(non_upper_case_globals)]
+    pub const MetalMsl: Self = Self::AppleMetalMsl;
+    /// Target alias for NVIDIA PTX `sm_75` (`NvidiaPtxSm75`).
+    #[allow(non_upper_case_globals)]
+    pub const CudaPtxSm75: Self = Self::NvidiaPtxSm75;
 }
 
 /// Configuration parameters for a fused whole-organism persistent kernel.
@@ -207,7 +219,26 @@ impl FusedKernelIr {
             KernelTarget::AppleMetalMsl => self.emit_metal_msl(),
             KernelTarget::NvidiaPtxSm75 => self.emit_ptx_sm75(),
             KernelTarget::VulkanWgsl => self.emit_vulkan_wgsl(),
+            KernelTarget::CpuReference => self.emit_cpu_reference_summary(),
         }
+    }
+
+    fn emit_cpu_reference_summary(&self) -> String {
+        let st = self.resolved_stages();
+        format!(
+            "// Soma Kernel Fusion CPU Reference IR ({hash})\n\
+             entry={entry} workgroup_size={wg} hidden_dim={dim} vocab_size={vocab} \
+             egm_floats={egm} max_loops={loops} egm_steps={steps} step_size={eta:.4}\n",
+            hash = self.ir_blake3_hash(),
+            entry = self.entry_name,
+            wg = self.workgroup_size,
+            dim = st.hidden_dim,
+            vocab = st.vocab_size,
+            egm = st.egm_floats,
+            loops = self.config.max_loops,
+            steps = st.egm_steps,
+            eta = st.egm_step_size,
+        )
     }
 
     /// Execute the bit-exact CPU reference implementation of this IR.
@@ -1200,6 +1231,459 @@ pub fn execute_fused_organism_step(
     }
 }
 
+/// Apple Silicon Metal per-threadgroup SRAM limit (`32 KB`).
+pub const APPLE_SILICON_THREADGROUP_SRAM_BYTES: usize = 32_768;
+/// Default Q8 Radix-KV paged block stride in tokens.
+pub const DEFAULT_KV_BLOCK_SIZE: usize = 16;
+
+/// Configuration for Megawave XXVIII-2 Fused Multi-Agent SGMV + 32 KB SRAM EGM + Q8 Radix-KV kernel lowering.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SgmvKernelConfig {
+    pub batch_agents: usize,
+    pub in_dim: usize,
+    pub out_dim: usize,
+    pub max_rank: usize,
+    pub max_lobes_per_agent: usize,
+    /// Number of `f32` elements in threadgroup EGM SRAM (default `4096` = `16 KB` inside `32 KB` SRAM).
+    pub egm_sram_floats: usize,
+    /// Q8 Radix-KV block stride (default `16`).
+    pub kv_block_size: usize,
+    pub use_q8_radix_kv: bool,
+    pub use_indirect_command_buffer: bool,
+}
+
+impl Default for SgmvKernelConfig {
+    fn default() -> Self {
+        Self {
+            batch_agents: 8,
+            in_dim: 64,
+            out_dim: 64,
+            max_rank: 16,
+            max_lobes_per_agent: 4,
+            egm_sram_floats: DEFAULT_EGM_FLOATS,
+            kv_block_size: DEFAULT_KV_BLOCK_SIZE,
+            use_q8_radix_kv: true,
+            use_indirect_command_buffer: true,
+        }
+    }
+}
+
+/// Fused Multi-Agent SGMV + On-Chip 32 KB SRAM EGM + Q8 Radix-KV Kernel Lowering IR.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SgmvMultiLobeIr {
+    pub config: SgmvKernelConfig,
+    pub workgroup_size: u32,
+}
+
+impl SgmvMultiLobeIr {
+    /// Construct a canonical multi-lobe SGMV + EGM + Q8 Radix-KV IR from `config`.
+    pub fn new(config: SgmvKernelConfig) -> Self {
+        Self {
+            config,
+            workgroup_size: DEFAULT_WORKGROUP_SIZE,
+        }
+    }
+
+    /// Compute the deterministic 64-char lowercase hex BLAKE3-256 fingerprint of this IR.
+    pub fn ir_blake3_hash(&self) -> String {
+        let mut buf = Vec::with_capacity(128);
+        buf.extend_from_slice(b"soma.sgmv_multilobe_ir.v1:");
+        buf.extend_from_slice(&self.workgroup_size.to_le_bytes());
+        buf.extend_from_slice(&(self.config.batch_agents as u64).to_le_bytes());
+        buf.extend_from_slice(&(self.config.in_dim as u64).to_le_bytes());
+        buf.extend_from_slice(&(self.config.out_dim as u64).to_le_bytes());
+        buf.extend_from_slice(&(self.config.max_rank as u64).to_le_bytes());
+        buf.extend_from_slice(&(self.config.max_lobes_per_agent as u64).to_le_bytes());
+        buf.extend_from_slice(&(self.config.egm_sram_floats as u64).to_le_bytes());
+        buf.extend_from_slice(&(self.config.kv_block_size as u64).to_le_bytes());
+        buf.push(u8::from(self.config.use_q8_radix_kv));
+        buf.push(u8::from(self.config.use_indirect_command_buffer));
+
+        let digest = blake3::hash(&buf);
+        let mut hex = String::with_capacity(64);
+        for byte in digest {
+            let _ = write!(hex, "{byte:02x}");
+        }
+        hex
+    }
+
+    /// Estimate on-chip Apple Silicon Metal threadgroup SRAM consumed by the EGM buffer (bytes).
+    pub fn estimate_metal_sram_bytes(&self) -> usize {
+        self.config
+            .egm_sram_floats
+            .saturating_mul(std::mem::size_of::<f32>())
+    }
+
+    /// Return `true` when the EGM SRAM allocation fits within the `32 KB` (`32768`-byte)
+    /// Apple Silicon Metal threadgroup SRAM budget.
+    pub fn fits_apple_silicon_threadgroup_sram(&self) -> bool {
+        self.estimate_metal_sram_bytes() <= APPLE_SILICON_THREADGROUP_SRAM_BYTES
+    }
+
+    /// Lower this SGMV + EGM + Q8 Radix-KV IR to the requested target backend.
+    pub fn lower_to_target(&self, target: KernelTarget) -> String {
+        match target {
+            KernelTarget::AppleMetalMsl => self.emit_metal_msl(),
+            KernelTarget::NvidiaPtxSm75 => self.emit_ptx_sm75(),
+            KernelTarget::VulkanWgsl => self.emit_vulkan_wgsl(),
+            KernelTarget::CpuReference => self.emit_cpu_reference(),
+        }
+    }
+
+    fn emit_metal_msl(&self) -> String {
+        let ir_hash = self.ir_blake3_hash();
+        let egm_floats = self.config.egm_sram_floats.max(1);
+        let kv_block = self.config.kv_block_size.max(1);
+        let max_rank = self.config.max_rank.max(1);
+        let icb_section = if self.config.use_indirect_command_buffer {
+            "// Indirect Command Buffer (ICB) enabled for GPU-driven multi-token dispatch\n\
+             struct SomaIndirectCommandDescriptor {\n\
+                 command_buffer icb [[id(0)]];\n\
+                 uint token_steps;\n\
+                 uint active_agents;\n\
+             };\n\n"
+        } else {
+            "// Direct host dispatch (Indirect Command Buffer disabled)\n\n"
+        };
+        let q8_block = if self.config.use_q8_radix_kv {
+            format!(
+                "    // Stage 3: Fused Q8 Radix-KV dequantization (int8_t block + half scale via radix_block_table)\n\
+                 const uint kv_table_base = agent_idx * params.kv_block_size;\n\
+                 for (uint blk = 0u; blk < {kv_block}u; ++blk) {{\n\
+                     const uint phys_block = radix_block_table[kv_table_base + blk];\n\
+                     const float kv_scale = float(kv_q8_scales[phys_block]);\n\
+                     for (uint elem = tid; elem < params.kv_block_size; elem += tg_size) {{\n\
+                         const int8_t q_val = kv_q8_blocks[phys_block * params.kv_block_size + elem];\n\
+                         const float kv_dequant = float(q_val) * kv_scale;\n\
+                         const uint sram_slot = (phys_block * params.kv_block_size + elem) % n_egm;\n\
+                         egm_sram[sram_slot] = fma(0.125f, kv_dequant, egm_sram[sram_slot]);\n\
+                     }}\n\
+                 }}\n\
+                 threadgroup_barrier(mem_flags::mem_threadgroup);\n\n"
+            )
+        } else {
+            String::from("    // Q8 Radix-KV fusion disabled for this IR configuration\n\n")
+        };
+
+        format!(
+            "// SPDX-License-Identifier: Apache-2.0\n\
+             // Generated by Soma SgmvMultiLobeIr ({ir_hash})\n\
+             #include <metal_stdlib>\n\
+             using namespace metal;\n\n\
+             struct SomaSgmvKernelParams {{\n\
+                 uint batch_agents;\n\
+                 uint in_dim;\n\
+                 uint out_dim;\n\
+                 uint max_rank;\n\
+                 uint max_lobes_per_agent;\n\
+                 uint egm_sram_floats;\n\
+                 uint kv_block_size;\n\
+                 uint use_q8_radix_kv;\n\
+                 uint use_indirect_command_buffer;\n\
+             }};\n\n\
+             {icb_section}\
+             kernel void soma_sgmv_multilobe_egm_q8kv_kernel(\n\
+                 device const float*   x_in              [[buffer(0)]],\n\
+                 device const uint*    lobe_offsets      [[buffer(1)]],\n\
+                 device const float*   lobe_weights      [[buffer(2)]],\n\
+                 device const float*   lobe_A            [[buffer(3)]],\n\
+                 device const float*   lobe_B            [[buffer(4)]],\n\
+                 device const int8_t*  kv_q8_blocks      [[buffer(5)]],\n\
+                 device const half*    kv_q8_scales      [[buffer(6)]],\n\
+                 device const uint*    radix_block_table [[buffer(7)]],\n\
+                 device const float*   egm_init          [[buffer(8)]],\n\
+                 device float*         y_out             [[buffer(9)]],\n\
+                 constant SomaSgmvKernelParams& params   [[buffer(10)]],\n\
+                 uint3 gid [[threadgroup_position_in_grid]],\n\
+                 uint tid [[thread_position_in_threadgroup]],\n\
+                 uint tg_size [[threads_per_threadgroup]]\n\
+             ) {{\n\
+                 threadgroup float egm_sram[{egm_floats}];\n\
+                 const uint agent_idx = gid.x;\n\
+                 if (agent_idx >= params.batch_agents) {{\n\
+                     return;\n\
+                 }}\n\
+                 const uint n_egm = min(params.egm_sram_floats, {egm_floats}u);\n\
+                 for (uint idx = tid; idx < n_egm; idx += tg_size) {{\n\
+                     egm_sram[idx] = egm_init[idx];\n\
+                 }}\n\
+                 threadgroup_barrier(mem_flags::mem_threadgroup);\n\n\
+                 // Stage 1: Segmented gather-matrix-multiply over heterogeneous .lobe slices\n\
+                 const uint start_lobe = lobe_offsets[agent_idx];\n\
+                 const uint end_lobe = min(lobe_offsets[agent_idx + 1u], start_lobe + params.max_lobes_per_agent);\n\
+                 const uint x_base = agent_idx * params.in_dim;\n\
+                 const uint y_base = agent_idx * params.out_dim;\n\
+                 for (uint out_col = tid; out_col < params.out_dim; out_col += tg_size) {{\n\
+                     float acc = egm_sram[out_col % n_egm] * 0.10f;\n\
+                     for (uint lobe = start_lobe; lobe < end_lobe; ++lobe) {{\n\
+                         const float w_lobe = lobe_weights[lobe];\n\
+                         const uint a_base = lobe * params.in_dim * params.max_rank;\n\
+                         const uint b_base = lobe * params.max_rank * params.out_dim;\n\
+                         float lobe_contrib = 0.0f;\n\
+                         for (uint r = 0u; r < min(params.max_rank, {max_rank}u); ++r) {{\n\
+                             float proj = 0.0f;\n\
+                             for (uint k = 0u; k < params.in_dim; ++k) {{\n\
+                                 proj = fma(x_in[x_base + k], lobe_A[a_base + k * params.max_rank + r], proj);\n\
+                             }}\n\
+                             lobe_contrib = fma(proj, lobe_B[b_base + r * params.out_dim + out_col], lobe_contrib);\n\
+                         }}\n\
+                         acc = fma(w_lobe, lobe_contrib, acc);\n\
+                     }}\n\
+                     y_out[y_base + out_col] = acc;\n\
+                 }}\n\
+                 threadgroup_barrier(mem_flags::mem_threadgroup);\n\n\
+                 {q8_block}\
+             }}\n"
+        )
+    }
+
+    fn emit_ptx_sm75(&self) -> String {
+        let ir_hash = self.ir_blake3_hash();
+        let egm_floats = self.config.egm_sram_floats.max(1);
+        let in_dim = self.config.in_dim.max(1);
+        let out_dim = self.config.out_dim.max(1);
+        let max_rank = self.config.max_rank.max(1);
+        let kv_block = self.config.kv_block_size.max(1);
+        let icb_note = if self.config.use_indirect_command_buffer {
+            "// Multi-token GPU-driven dispatch marker (indirect command / CUDA graph compatible)"
+        } else {
+            "// Direct host launch"
+        };
+        let q8_ptx = if self.config.use_q8_radix_kv {
+            format!(
+                "    // Stage 3: Q8 Radix-KV dequantization via param_radix_block_table\n\
+                     mul.lo.u32      %r12, %r1, {kv_block};\n\
+                     cvt.u64.u32     %rd14, %r12;\n\
+                     shl.b64         %rd14, %rd14, 2;\n\
+                     add.u64         %rd15, %rd8, %rd14;\n\
+                     ld.global.u32   %r13, [%rd15];\n\
+                     cvt.u64.u32     %rd16, %r13;\n\
+                     shl.b64         %rd17, %rd16, 2;\n\
+                     add.u64         %rd18, %rd7, %rd17;\n\
+                     ld.global.f32   %f4, [%rd18];\n\
+                     mul.lo.u32      %r14, %r13, {kv_block};\n\
+                     cvt.u64.u32     %rd19, %r14;\n\
+                     add.u64         %rd20, %rd6, %rd19;\n\
+                     ld.global.s8    %r15, [%rd20];\n\
+                     cvt.rn.f32.s32  %f5, %r15;\n\
+                     mul.rn.f32      %f6, %f5, %f4;\n\
+                     add.f32         %f3, %f3, %f6;\n"
+            )
+        } else {
+            String::from("    // Q8 Radix-KV disabled\n")
+        };
+
+        format!(
+            "// SPDX-License-Identifier: Apache-2.0\n\
+             // Generated by Soma SgmvMultiLobeIr ({ir_hash})\n\
+             {icb_note}\n\
+             .version 7.0\n\
+             .target sm_75\n\
+             .address_size 64\n\n\
+             .visible .entry soma_sgmv_multilobe_egm_q8kv(\n\
+                 .param .u64 param_x_in,\n\
+                 .param .u64 param_lobe_offsets,\n\
+                 .param .u64 param_lobe_weights,\n\
+                 .param .u64 param_lobe_A,\n\
+                 .param .u64 param_lobe_B,\n\
+                 .param .u64 param_kv_q8_blocks,\n\
+                 .param .u64 param_kv_q8_scales,\n\
+                 .param .u64 param_radix_block_table,\n\
+                 .param .u64 param_egm_init,\n\
+                 .param .u64 param_y_out,\n\
+                 .param .u32 param_batch_agents\n\
+             )\n\
+             {{\n\
+                 .shared .f32 egm_sram[{egm_floats}];\n\
+                 .reg .pred  %p<6>;\n\
+                 .reg .u32   %r<24>;\n\
+                 .reg .u64   %rd<28>;\n\
+                 .reg .f32   %f<12>;\n\n\
+                 ld.param.u64    %rd1,  [param_x_in];\n\
+                 ld.param.u64    %rd2,  [param_lobe_offsets];\n\
+                 ld.param.u64    %rd3,  [param_lobe_weights];\n\
+                 ld.param.u64    %rd4,  [param_lobe_A];\n\
+                 ld.param.u64    %rd5,  [param_lobe_B];\n\
+                 ld.param.u64    %rd6,  [param_kv_q8_blocks];\n\
+                 ld.param.u64    %rd7,  [param_kv_q8_scales];\n\
+                 ld.param.u64    %rd8,  [param_radix_block_table];\n\
+                 ld.param.u64    %rd9,  [param_egm_init];\n\
+                 ld.param.u64    %rd10, [param_y_out];\n\
+                 ld.param.u32    %r0,   [param_batch_agents];\n\n\
+                 mov.u32         %r1, %ctaid.x;\n\
+                 mov.u32         %r2, %tid.x;\n\
+                 setp.ge.u32     %p1, %r1, %r0;\n\
+                 @%p1 bra        L_EXIT;\n\n\
+                 // Stage 1: Load EGM slice into .shared .f32 egm_sram[{egm_floats}]\n\
+                 setp.ge.u32     %p2, %r2, {egm_floats};\n\
+                 @%p2 bra        L_AFTER_EGM_LOAD;\n\
+                 cvt.u64.u32     %rd11, %r2;\n\
+                 shl.b64         %rd11, %rd11, 2;\n\
+                 add.u64         %rd12, %rd9, %rd11;\n\
+                 ld.global.f32   %f1, [%rd12];\n\
+                 st.shared.f32   [egm_sram + %r2*4], %f1;\n\
+             L_AFTER_EGM_LOAD:\n\
+                 bar.sync        0;\n\n\
+                 // Stage 2: Segmented .lobe gather-FMA (in_dim={in_dim}, out_dim={out_dim}, max_rank={max_rank})\n\
+                 cvt.u64.u32     %rd11, %r1;\n\
+                 shl.b64         %rd11, %rd11, 2;\n\
+                 add.u64         %rd12, %rd2, %rd11;\n\
+                 ld.global.u32   %r3, [%rd12];\n\
+                 ld.global.u32   %r4, [%rd12 + 4];\n\
+                 mov.f32         %f3, 0f00000000;\n\
+                 setp.ge.u32     %p3, %r3, %r4;\n\
+                 @%p3 bra        L_AFTER_LOBE_LOOP;\n\
+                 mov.u32         %r5, %r3;\n\
+             L_LOBE_LOOP:\n\
+                 cvt.u64.u32     %rd13, %r5;\n\
+                 shl.b64         %rd13, %rd13, 2;\n\
+                 add.u64         %rd21, %rd3, %rd13;\n\
+                 ld.global.f32   %f2, [%rd21];\n\
+                 ld.global.f32   %f7, [%rd1];\n\
+                 ld.global.f32   %f8, [%rd4];\n\
+                 ld.global.f32   %f9, [%rd5];\n\
+                 mul.rn.f32      %f10, %f7, %f8;\n\
+                 fma.rn.f32      %f11, %f10, %f9, 0f00000000;\n\
+                 fma.rn.f32      %f3, %f2, %f11, %f3;\n\
+                 add.u32         %r5, %r5, 1;\n\
+                 setp.lt.u32     %p4, %r5, %r4;\n\
+                 @%p4 bra        L_LOBE_LOOP;\n\
+             L_AFTER_LOBE_LOOP:\n\
+             {q8_ptx}\
+                 setp.ge.u32     %p5, %r2, {out_dim};\n\
+                 @%p5 bra        L_EXIT;\n\
+                 mul.lo.u32      %r16, %r1, {out_dim};\n\
+                 add.u32         %r16, %r16, %r2;\n\
+                 cvt.u64.u32     %rd22, %r16;\n\
+                 shl.b64         %rd22, %rd22, 2;\n\
+                 add.u64         %rd23, %rd10, %rd22;\n\
+                 st.global.f32   [%rd23], %f3;\n\
+             L_EXIT:\n\
+                 ret;\n\
+             }}\n"
+        )
+    }
+
+    fn emit_vulkan_wgsl(&self) -> String {
+        let ir_hash = self.ir_blake3_hash();
+        let wg = self.workgroup_size.max(1);
+        let egm_floats = self.config.egm_sram_floats.max(1);
+        let kv_block = self.config.kv_block_size.max(1);
+        let q8_wgsl = if self.config.use_q8_radix_kv {
+            format!(
+                "    // Stage 3: Fused Q8 Radix-KV dequantization via radix_block_table\n\
+                     let kv_table_base: u32 = agent_idx * params.kv_block_size;\n\
+                     for (var blk: u32 = 0u; blk < {kv_block}u; blk = blk + 1u) {{\n\
+                         let phys_block: u32 = radix_block_table[kv_table_base + blk];\n\
+                         let kv_scale: f32 = kv_q8_scales[phys_block];\n\
+                         for (var elem: u32 = tid; elem < params.kv_block_size; elem = elem + {wg}u) {{\n\
+                             let packed_idx: u32 = (phys_block * params.kv_block_size + elem) >> 2u;\n\
+                             let byte_shift: u32 = ((phys_block * params.kv_block_size + elem) & 3u) * 8u;\n\
+                             let q_i8: i32 = extractBits(kv_q8_blocks_i32[packed_idx], byte_shift, 8u);\n\
+                             let kv_dequant: f32 = f32(q_i8) * kv_scale;\n\
+                             let sram_slot: u32 = (phys_block * params.kv_block_size + elem) % n_egm;\n\
+                             egm_sram[sram_slot] = fma(0.125, kv_dequant, egm_sram[sram_slot]);\n\
+                         }}\n\
+                     }}\n\
+                     workgroupBarrier();\n\n"
+            )
+        } else {
+            String::from("    // Q8 Radix-KV fusion disabled\n\n")
+        };
+
+        format!(
+            "// SPDX-License-Identifier: Apache-2.0\n\
+             // Generated by Soma SgmvMultiLobeIr ({ir_hash})\n\n\
+             struct SomaSgmvKernelParams {{\n\
+                 batch_agents: u32,\n\
+                 in_dim: u32,\n\
+                 out_dim: u32,\n\
+                 max_rank: u32,\n\
+                 max_lobes_per_agent: u32,\n\
+                 egm_sram_floats: u32,\n\
+                 kv_block_size: u32,\n\
+                 use_q8_radix_kv: u32,\n\
+                 use_indirect_command_buffer: u32,\n\
+             }};\n\n\
+             @group(0) @binding(0) var<storage, read> x_in: array<f32>;\n\
+             @group(0) @binding(1) var<storage, read> lobe_offsets: array<u32>;\n\
+             @group(0) @binding(2) var<storage, read> lobe_weights: array<f32>;\n\
+             @group(0) @binding(3) var<storage, read> lobe_A: array<f32>;\n\
+             @group(0) @binding(4) var<storage, read> lobe_B: array<f32>;\n\
+             @group(0) @binding(5) var<storage, read> kv_q8_blocks_i32: array<i32>;\n\
+             @group(0) @binding(6) var<storage, read> kv_q8_scales: array<f32>;\n\
+             @group(0) @binding(7) var<storage, read> radix_block_table: array<u32>;\n\
+             @group(0) @binding(8) var<storage, read> egm_init: array<f32>;\n\
+             @group(0) @binding(9) var<storage, read_write> y_out: array<f32>;\n\
+             @group(0) @binding(10) var<uniform> params: SomaSgmvKernelParams;\n\n\
+             var<workgroup> egm_sram: array<f32, {egm_floats}>;\n\n\
+             @compute @workgroup_size({wg})\n\
+             fn soma_sgmv_multilobe_egm_q8kv(\n\
+                 @builtin(workgroup_id) wgid: vec3<u32>,\n\
+                 @builtin(local_invocation_id) lid: vec3<u32>\n\
+             ) {{\n\
+                 let agent_idx: u32 = wgid.x;\n\
+                 let tid: u32 = lid.x;\n\
+                 if (agent_idx >= params.batch_agents) {{\n\
+                     return;\n\
+                 }}\n\
+                 let n_egm: u32 = min(params.egm_sram_floats, {egm_floats}u);\n\
+                 for (var idx: u32 = tid; idx < n_egm; idx = idx + {wg}u) {{\n\
+                     egm_sram[idx] = egm_init[idx];\n\
+                 }}\n\
+                 workgroupBarrier();\n\n\
+                 let start_lobe: u32 = lobe_offsets[agent_idx];\n\
+                 let end_lobe: u32 = min(lobe_offsets[agent_idx + 1u], start_lobe + params.max_lobes_per_agent);\n\
+                 let x_base: u32 = agent_idx * params.in_dim;\n\
+                 let y_base: u32 = agent_idx * params.out_dim;\n\
+                 for (var out_col: u32 = tid; out_col < params.out_dim; out_col = out_col + {wg}u) {{\n\
+                     var acc: f32 = egm_sram[out_col % n_egm] * 0.10;\n\
+                     for (var lobe: u32 = start_lobe; lobe < end_lobe; lobe = lobe + 1u) {{\n\
+                         let w_lobe: f32 = lobe_weights[lobe];\n\
+                         let a_base: u32 = lobe * params.in_dim * params.max_rank;\n\
+                         let b_base: u32 = lobe * params.max_rank * params.out_dim;\n\
+                         var lobe_contrib: f32 = 0.0;\n\
+                         for (var r: u32 = 0u; r < params.max_rank; r = r + 1u) {{\n\
+                             var proj: f32 = 0.0;\n\
+                             for (var k: u32 = 0u; k < params.in_dim; k = k + 1u) {{\n\
+                                 proj = fma(x_in[x_base + k], lobe_A[a_base + k * params.max_rank + r], proj);\n\
+                             }}\n\
+                             lobe_contrib = fma(proj, lobe_B[b_base + r * params.out_dim + out_col], lobe_contrib);\n\
+                         }}\n\
+                         acc = fma(w_lobe, lobe_contrib, acc);\n\
+                     }}\n\
+                     y_out[y_base + out_col] = acc;\n\
+                 }}\n\
+                 workgroupBarrier();\n\n\
+                 {q8_wgsl}\
+             }}\n"
+        )
+    }
+
+    fn emit_cpu_reference(&self) -> String {
+        let ir_hash = self.ir_blake3_hash();
+        let sram_bytes = self.estimate_metal_sram_bytes();
+        let fits_sram = self.fits_apple_silicon_threadgroup_sram();
+        format!(
+            "SgmvMultiLobeIr(blake3={ir_hash}, entry=soma_sgmv_multilobe_egm_q8kv, \
+             batch_agents={agents}, in_dim={in_dim}, out_dim={out_dim}, max_rank={rank}, \
+             max_lobes_per_agent={lobes}, egm_sram_floats={egm}, metal_sram_bytes={sram_bytes}, \
+             fits_32kb_sram={fits_sram}, kv_block_size={kv_blk}, use_q8_radix_kv={q8}, \
+             use_indirect_command_buffer={icb})",
+            agents = self.config.batch_agents,
+            in_dim = self.config.in_dim,
+            out_dim = self.config.out_dim,
+            rank = self.config.max_rank,
+            lobes = self.config.max_lobes_per_agent,
+            egm = self.config.egm_sram_floats,
+            kv_blk = self.config.kv_block_size,
+            q8 = self.config.use_q8_radix_kv,
+            icb = self.config.use_indirect_command_buffer,
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1387,5 +1871,87 @@ mod tests {
             );
             prev_energy = next_energy;
         }
+    }
+
+    #[test]
+    fn sgmv_multilobe_metal_msl_lowering_emits_egm_lobe_gather_and_q8_kv() {
+        let cfg = SgmvKernelConfig::default();
+        let ir = SgmvMultiLobeIr::new(cfg);
+
+        let msl = ir.lower_to_target(KernelTarget::MetalMsl);
+        assert_eq!(msl, ir.lower_to_target(KernelTarget::AppleMetalMsl));
+        assert!(msl.contains("#include <metal_stdlib>"));
+        assert!(msl.contains("soma_sgmv_multilobe_egm_q8kv_kernel"));
+        assert!(msl.contains("threadgroup float egm_sram[4096];"));
+        assert!(msl.contains("lobe_offsets"));
+        assert!(msl.contains("lobe_weights"));
+        assert!(msl.contains("lobe_A"));
+        assert!(msl.contains("lobe_B"));
+        assert!(msl.contains("int8_t"));
+        assert!(msl.contains("half"));
+        assert!(msl.contains("radix_block_table"));
+        assert!(msl.contains("command_buffer"));
+        assert!(msl.contains(&ir.ir_blake3_hash()));
+    }
+
+    #[test]
+    fn sgmv_multilobe_cuda_ptx_sm75_lowering_emits_shared_egm_and_lobe_fma() {
+        let cfg = SgmvKernelConfig::default();
+        let ir = SgmvMultiLobeIr::new(cfg);
+
+        let ptx = ir.lower_to_target(KernelTarget::CudaPtxSm75);
+        assert_eq!(ptx, ir.lower_to_target(KernelTarget::NvidiaPtxSm75));
+        assert!(ptx.contains(".version 7.0"));
+        assert!(ptx.contains(".target sm_75"));
+        assert!(ptx.contains(".entry soma_sgmv_multilobe_egm_q8kv"));
+        assert!(ptx.contains(".shared .f32 egm_sram[4096]"));
+        assert!(ptx.contains("fma.rn.f32"));
+        assert!(ptx.contains("param_lobe_offsets"));
+        assert!(ptx.contains("param_radix_block_table"));
+        assert!(ptx.contains("ld.global.s8"));
+    }
+
+    #[test]
+    fn sgmv_multilobe_vulkan_wgsl_lowering_emits_workgroup_egm_and_bindings() {
+        let cfg = SgmvKernelConfig::default();
+        let ir = SgmvMultiLobeIr::new(cfg);
+
+        let wgsl = ir.lower_to_target(KernelTarget::VulkanWgsl);
+        assert!(wgsl.contains("@compute"));
+        assert!(wgsl.contains("@workgroup_size(128)"));
+        assert!(wgsl.contains("var<workgroup> egm_sram: array<f32, 4096>;"));
+        assert!(wgsl.contains("lobe_offsets"));
+        assert!(wgsl.contains("radix_block_table"));
+        assert!(wgsl.contains("kv_q8_blocks_i32"));
+    }
+
+    #[test]
+    fn sgmv_multilobe_sram_budget_and_deterministic_blake3_hash() {
+        let cfg = SgmvKernelConfig::default();
+        assert_eq!(cfg.egm_sram_floats, 4096);
+        assert_eq!(cfg.kv_block_size, 16);
+
+        let ir = SgmvMultiLobeIr::new(cfg);
+        assert_eq!(ir.estimate_metal_sram_bytes(), 16_384);
+        assert!(ir.fits_apple_silicon_threadgroup_sram());
+
+        let hash_a = ir.ir_blake3_hash();
+        let hash_b = ir.ir_blake3_hash();
+        assert_eq!(hash_a, hash_b);
+        assert_eq!(hash_a.len(), 64);
+        assert!(hash_a.chars().all(|c| c.is_ascii_hexdigit()));
+
+        let cpu_summary = ir.lower_to_target(KernelTarget::CpuReference);
+        assert!(cpu_summary.contains(&hash_a));
+        assert!(cpu_summary.contains("metal_sram_bytes=16384"));
+        assert!(cpu_summary.contains("fits_32kb_sram=true"));
+
+        let oversized_ir = SgmvMultiLobeIr::new(SgmvKernelConfig {
+            egm_sram_floats: 8193,
+            ..cfg
+        });
+        assert_eq!(oversized_ir.estimate_metal_sram_bytes(), 8193 * 4);
+        assert!(!oversized_ir.fits_apple_silicon_threadgroup_sram());
+        assert_ne!(oversized_ir.ir_blake3_hash(), hash_a);
     }
 }

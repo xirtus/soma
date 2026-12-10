@@ -34,6 +34,7 @@ pub mod pager;
 pub mod plasticity;
 pub mod reality_verifiers;
 pub mod review_queue;
+pub mod sgmv_batcher;
 pub mod span_archive;
 pub mod steering;
 pub mod stigmergy;
