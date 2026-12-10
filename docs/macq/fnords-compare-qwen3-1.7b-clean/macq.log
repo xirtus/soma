@@ -1,1 +1,267 @@
-Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1436.30it/s]
+[run ] teacher_dump (teacher_dump) on model=base
+[skip] teacher_dump (unchanged)
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 13.422772407531738, "tokens": 15995, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 0.0}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[run ] u4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.501 bits per weight.
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[run ] gate_u4 (validate_gate) on model=u4
+[gate] gate_u4: PASS {"ppl": 14.19252872467041, "tokens": 15995, "kl": 0.1621265008919833, "top1_agreement": 0.823319787433573, "bits_per_weight": 4.5008, "eval_split": "test", "weights_mb": 968.1, "ppl_ratio": 1.0573470437975057}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[run ] u4_dwq (recover_dwq) on model=u4
+dwq: it=20 loss=0.0869 peak_memory_gb=6.62
+dwq: it=40 loss=0.0774 peak_memory_gb=6.62
+dwq: it=60 loss=0.0680 peak_memory_gb=6.62
+dwq: it=80 loss=0.0571 peak_memory_gb=6.62
+dwq: it=100 loss=0.0511 peak_memory_gb=6.62
+dwq: it=120 loss=0.0510 peak_memory_gb=6.62
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[run ] gate_u4_dwq (validate_gate) on model=u4_dwq
+[gate] gate_u4_dwq: PASS {"ppl": 13.625860214233398, "tokens": 15995, "kl": 0.10577887385738906, "top1_agreement": 0.8659581119099719, "bits_per_weight": 4.5008, "eval_split": "test", "weights_mb": 968.1, "ppl_ratio": 1.0151300938834145}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[run ] u4_lora (recover_lora) on model=u4_dwq
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[run ] gate_u4_lora (validate_gate) on model=u4_dwq
+[gate] gate_u4_lora: PASS {"ppl": 13.482525825500488, "tokens": 15995, "kl": 0.08869692115867164, "top1_agreement": 0.87527352297593, "bits_per_weight": 4.6858, "eval_split": "test", "weights_mb": 1007.9, "ppl_ratio": 1.0044516450219496}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[run ] plan_45 (plan_bits) on model=base
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[run ] p45 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.500 bits per weight.
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[run ] p45_dwq (recover_dwq) on model=p45
+dwq: it=20 loss=0.1275 peak_memory_gb=6.62
+dwq: it=40 loss=0.1065 peak_memory_gb=6.62
+dwq: it=60 loss=0.0950 peak_memory_gb=6.62
+dwq: it=80 loss=0.0875 peak_memory_gb=6.62
+dwq: it=100 loss=0.0789 peak_memory_gb=6.62
+dwq: it=120 loss=0.0756 peak_memory_gb=6.62
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[run ] gate_p45_dwq (validate_gate) on model=p45_dwq
+[gate] gate_p45_dwq: PASS {"ppl": 14.172513961791992, "tokens": 15995, "kl": 0.15256537729294906, "top1_agreement": 0.8423257267896218, "bits_per_weight": 4.5004, "eval_split": "test", "weights_mb": 968.0, "ppl_ratio": 1.055855938810343}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[run ] plan_40 (plan_bits) on model=base
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[run ] p40 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.001 bits per weight.
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[run ] p40_dwq (recover_dwq) on model=p40
+dwq: it=20 loss=0.1857 peak_memory_gb=6.52
+dwq: it=40 loss=0.1612 peak_memory_gb=6.52
+dwq: it=60 loss=0.1425 peak_memory_gb=6.52
+dwq: it=80 loss=0.1216 peak_memory_gb=6.52
+dwq: it=100 loss=0.1123 peak_memory_gb=6.52
+dwq: it=120 loss=0.1097 peak_memory_gb=6.52
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[skip] p40_dwq (unchanged)
+[run ] gate_p40_dwq (validate_gate) on model=p40_dwq
+[gate] gate_p40_dwq: PASS {"ppl": 14.919426918029785, "tokens": 15995, "kl": 0.2177586606458859, "top1_agreement": 0.8100031259768677, "bits_per_weight": 4.0006, "eval_split": "test", "weights_mb": 860.5, "ppl_ratio": 1.1115011463398015}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[skip] p40_dwq (unchanged)
+[skip] gate_p40_dwq (unchanged)
+[run ] p40_lora (recover_lora) on model=p40_dwq
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[skip] p40_dwq (unchanged)
+[skip] gate_p40_dwq (unchanged)
+[skip] p40_lora (unchanged)
+[run ] gate_p40_lora (validate_gate) on model=p40_dwq
+[gate] gate_p40_lora: PASS {"ppl": 14.260270118713379, "tokens": 15995, "kl": 0.17727241528037938, "top1_agreement": 0.8319474835886215, "bits_per_weight": 4.0848, "eval_split": "test", "weights_mb": 878.6, "ppl_ratio": 1.0623937950934568}
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[skip] p40_dwq (unchanged)
+[skip] gate_p40_dwq (unchanged)
+[skip] p40_lora (unchanged)
+[skip] gate_p40_lora (unchanged)
+[run ] u3g32 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.001 bits per weight.
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[skip] p40_dwq (unchanged)
+[skip] gate_p40_dwq (unchanged)
+[skip] p40_lora (unchanged)
+[skip] gate_p40_lora (unchanged)
+[skip] u3g32 (unchanged)
+[run ] u3g32_dwq (recover_dwq) on model=u3g32
+dwq: it=20 loss=0.2837 peak_memory_gb=7.20
+dwq: it=40 loss=0.2759 peak_memory_gb=7.20
+dwq: it=60 loss=0.2420 peak_memory_gb=7.20
+dwq: it=80 loss=0.2151 peak_memory_gb=7.20
+dwq: it=100 loss=0.1908 peak_memory_gb=7.20
+dwq: it=120 loss=0.1801 peak_memory_gb=7.20
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] u4 (unchanged)
+[skip] gate_u4 (unchanged)
+[skip] u4_dwq (unchanged)
+[skip] gate_u4_dwq (unchanged)
+[skip] u4_lora (unchanged)
+[skip] gate_u4_lora (unchanged)
+[skip] plan_45 (unchanged)
+[skip] p45 (unchanged)
+[skip] p45_dwq (unchanged)
+[skip] gate_p45_dwq (unchanged)
+[skip] plan_40 (unchanged)
+[skip] p40 (unchanged)
+[skip] p40_dwq (unchanged)
+[skip] gate_p40_dwq (unchanged)
+[skip] p40_lora (unchanged)
+[skip] gate_p40_lora (unchanged)
+[skip] u3g32 (unchanged)
+[skip] u3g32_dwq (unchanged)
+[run ] gate_u3g32_dwq (validate_gate) on model=u3g32_dwq
+[gate] gate_u3g32_dwq: PASS {"ppl": 16.314260482788086, "tokens": 15995, "kl": 0.3555924119558808, "top1_agreement": 0.761925601750547, "bits_per_weight": 4.0009, "eval_split": "test", "weights_mb": 860.6, "ppl_ratio": 1.2154166060085982}
