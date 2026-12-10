@@ -33,4 +33,25 @@ python3 egm/jepa/collect.py struct --url http://127.0.0.1:8080 --n 300 --out run
 python3 egm/jepa/fit.py runs/struct --out runs/struct/result.json
 ```
 
-Results: see `docs/macq/jepa-first/RESULTS.md` once the Mac run has reported.
+## First result (2026-12-06): no win
+
+Llama 3.2 3B, 4 answers per task at temperature 0.8, verdict at rank 64. "Accepted" is the
+share of tasks whose picked answer the verifier accepted.
+
+| run | tasks (with mixed outcomes) | jepa | probe | logprob | random | best possible |
+|---|---|---|---|---|---|---|
+| struct, Mac, MLX 4-bit (`docs/macq/jepa-first`) | 53 (13) | 28.3% | 28.3% | 30.2% | 29.2% | 41.5% |
+| struct, cloud CPU, Q4_K_M (stopped at 139 of 320 tasks, data not kept) | 139 (41) | 28.1% | 28.8% | 30.2% | 28.4% | 43.9% |
+| coding evals, Mac (accepted = it compiles) | 8 (3) | 12.5% | 12.5% | 37.5% | 21.9% | 37.5% |
+
+No sign test sees a difference (p from 0.5 to 1.0). On struct tasks nothing beats a uniform
+pick, the log-probability included; the affine predictor explains little of the outcome latent
+(held-out R2 0.16 in the cloud run, below zero on the Mac). So the world-model slot stays empty
+for now. This was the smallest version, and it was small in data too:
+
+- Embeddings are read on the CPU, at 29 tokens/s for the MLX 4-bit file on the M5, so the time
+  budgets allowed 53 struct tasks and 8 of 21 eval tasks. A hidden-state output on the Metal
+  path (or mlx-lm for the states) is the first thing to fix before a larger run.
+- The whole-list task form gave no accepted answer at all (0 of 60), hence the one-field form.
+- Not tried: a non-linear predictor, per-token states instead of pooled ones, states from a
+  middle layer, more answers per task, a stronger spine.
