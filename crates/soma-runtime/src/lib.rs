@@ -42,6 +42,7 @@ pub mod span_archive;
 pub mod steering;
 pub mod stigmergy;
 pub mod swarm_batcher;
+pub mod symbolic_reflex;
 pub mod system2_search;
 pub mod temporal_forecaster;
 pub mod tiered_store;
