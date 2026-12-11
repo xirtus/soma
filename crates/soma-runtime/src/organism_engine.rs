@@ -42,6 +42,9 @@ use crate::sgmv_batcher::{
     AgentBatchSlot, LobeAdapter, MultiAgentSgmvEngine, RadixKvCache, RadixKvStats,
 };
 use crate::span_archive::SpanArchive;
+use crate::symbolic_reflex::{
+    CompetenceRouterWeights, SymbolicReflexEngine, SymbolicReflexMetrics,
+};
 
 /// Default hidden dimension for the unified Spine + Continuum Memory + Critic.
 pub const DEFAULT_ORGANISM_HIDDEN_DIM: usize = 64;
@@ -211,6 +214,7 @@ pub struct OrganismTelemetry {
     pub active_lobes: Vec<String>,
     pub active_lobe_count: usize,
     pub grounded_metrics: GroundedMetrics,
+    pub symbolic_metrics: SymbolicReflexMetrics,
     pub loop_breaker_metrics: LoopBreakerMetrics,
     pub radix_kv_stats: RadixKvStats,
     pub radix_kv_hit_rate: f32,
@@ -230,6 +234,7 @@ pub struct OrganismEngine {
     pub sgmv: MultiAgentSgmvEngine,
     lobe_index_by_id: BTreeMap<String, usize>,
     pub co_decoder: GroundedCoDecoder,
+    pub symbolic_reflex: SymbolicReflexEngine,
     pub critic: WorldModelCritic,
     pub loop_detector: LoopDetector,
     pub loop_breaker: LoopBreakerController,
@@ -304,6 +309,7 @@ impl OrganismEngine {
             sgmv,
             lobe_index_by_id: BTreeMap::new(),
             co_decoder,
+            symbolic_reflex: SymbolicReflexEngine::default_engine(),
             critic,
             loop_detector,
             loop_breaker,
@@ -339,6 +345,13 @@ impl OrganismEngine {
     /// Attach a custom [`HandbookClamper`] to the underlying [`GroundedCoDecoder`].
     pub fn with_handbook_clamper(mut self, clamper: HandbookClamper) -> Self {
         self.co_decoder.clamper = clamper;
+        self
+    }
+
+    /// Attach trained [`CompetenceRouterWeights`] (from `competence_distill.py`)
+    /// to the inline [`SymbolicReflexEngine`].
+    pub fn with_competence_router_weights(mut self, weights: CompetenceRouterWeights) -> Self {
+        self.symbolic_reflex = SymbolicReflexEngine::with_router_weights(weights);
         self
     }
 
@@ -645,6 +658,32 @@ impl OrganismEngine {
                 }
             }
 
+            // Inline Symbolic Reflex: resolve explicit <calc>/<egm>/<handbook> tags
+            // and intercept implicit mental-math/layout/ungrounded guesses in microseconds.
+            // Pass `co_decoder` for explicit `<handbook>` tags; explicit `req.query_keys`
+            // grounding already ran above so non-factual prompts do not over-abstain.
+            let symbolic_grounded = if candidate_text.contains("<handbook>") {
+                Some(&mut self.co_decoder)
+            } else {
+                None
+            };
+            let symbolic_res = self.symbolic_reflex.process_output(
+                &req.prompt,
+                &candidate_text,
+                h_mid,
+                uncertainty.logit_lens_surprise,
+                symbolic_grounded,
+            );
+            if symbolic_res.was_modified {
+                candidate_text = symbolic_res.final_text;
+            }
+            if symbolic_res.errors_prevented > 0 {
+                req_hallucinations_prevented =
+                    req_hallucinations_prevented.saturating_add(symbolic_res.errors_prevented);
+                batch_hallucinations_prevented =
+                    batch_hallucinations_prevented.saturating_add(symbolic_res.errors_prevented);
+            }
+
             // Update ContinuumMemorySystem so cross-session knowledge compounds.
             let cms_stats = self.continuum_memory.step_observe(
                 &slots[idx].hidden_x,
@@ -707,6 +746,7 @@ impl OrganismEngine {
     /// Export a live [`OrganismTelemetry`] snapshot across all fused subsystems.
     pub fn telemetry(&self) -> OrganismTelemetry {
         let grounded_metrics = *self.co_decoder.metrics();
+        let symbolic_metrics = *self.symbolic_reflex.metrics();
         let loop_breaker_metrics = self.variance_collapser.export_metrics(&self.loop_breaker);
         let radix_kv_stats = self.radix_kv.stats();
         let radix_kv_hit_rate = if self.total_radix_tokens_seen == 0 {
@@ -731,6 +771,7 @@ impl OrganismEngine {
             active_lobes,
             active_lobe_count,
             grounded_metrics,
+            symbolic_metrics,
             loop_breaker_metrics,
             radix_kv_ram_savings_x: radix_kv_stats.ram_reduction_ratio,
             radix_kv_stats,
@@ -1169,5 +1210,88 @@ mod tests {
             serde_json::from_str(&json).expect("deserialize telemetry");
         assert_eq!(roundtrip.session_count, 2);
         assert_eq!(roundtrip.grounded_metrics.span_hits, 1);
+    }
+
+    #[test]
+    fn infer_single_intercepts_wrong_hex_math_and_executes_inline_calc_egm_tags() {
+        let mut engine = OrganismEngine::default();
+        engine.register_handbook_fact("soma.grpc_port", "50051", vec!["8080".to_string()]);
+
+        // 1. Implicit interception of a small model's wrong hex/arithmetic guess.
+        let req_implicit = OrganismRequest::new(
+            "agent_math",
+            "kernel_dev",
+            vec!["kernel.lobe".to_string()],
+            "Compute offset 0x1000 + 27 * 16",
+        );
+        let resp_implicit = engine.infer_single(&req_implicit, &|_, _| {
+            "The offset is 0x1000 + 27 * 16 = 0x11A0.".to_string()
+        });
+        assert_eq!(
+            resp_implicit.output,
+            "The offset is 0x1000 + 27 * 16 = 0x11B0."
+        );
+        assert_eq!(resp_implicit.hallucinations_prevented, 1);
+
+        // 2. Explicit <calc> tag execution inline.
+        let req_calc = OrganismRequest::new(
+            "agent_math",
+            "kernel_dev",
+            vec!["kernel.lobe".to_string()],
+            "Align 0x1003 to 4096",
+        );
+        let resp_calc = engine.infer_single(&req_calc, &|_, _| {
+            "Aligned page: <calc>align_up(0x1003, 4096)</calc>".to_string()
+        });
+        assert_eq!(resp_calc.output, "Aligned page: 0x2000");
+
+        // 3. Explicit <egm> struct layout tag execution inline.
+        let req_egm = OrganismRequest::new(
+            "agent_math",
+            "kernel_dev",
+            vec!["kernel.lobe".to_string()],
+            "Compute repr(C) struct layout",
+        );
+        let resp_egm = engine.infer_single(&req_egm, &|_, _| {
+            "Struct: <egm>layout(u8:1:1, u64:8:8, u16:2:2)</egm>".to_string()
+        });
+        assert!(resp_egm.output.contains("u8@0, u64@8, u16@16"));
+        assert!(resp_egm.output.contains("size=24 align=8 padding=13"));
+
+        // 4. Explicit <handbook> tag execution inline backed by GroundedCoDecoder.
+        let req_hb = OrganismRequest::new(
+            "agent_ops",
+            "sre",
+            vec!["sre.lobe".to_string()],
+            "What is the gRPC port?",
+        );
+        let resp_hb = engine.infer_single(&req_hb, &|_, _| {
+            "Connect on port <handbook>soma.grpc_port</handbook>.".to_string()
+        });
+        assert_eq!(resp_hb.output, "Connect on port 50051.");
+
+        // 5. Verify live telemetry().symbolic_metrics reflects all four dispatches.
+        let tel = engine.telemetry();
+        assert_eq!(tel.symbolic_metrics.total_calls, 4);
+        assert_eq!(tel.symbolic_metrics.inline_math_calls, 2);
+        assert_eq!(tel.symbolic_metrics.inline_constraint_calls, 1);
+        assert_eq!(tel.symbolic_metrics.inline_handbook_calls, 1);
+        assert_eq!(tel.symbolic_metrics.implicit_interceptions, 1);
+        assert_eq!(tel.symbolic_metrics.errors_prevented, 1);
+        assert!(tel.symbolic_metrics.mean_latency_us < 50.0);
+
+        // 6. Verify with_competence_router_weights builder wires trained weights.
+        let trained = CompetenceRouterWeights {
+            weights: vec![vec![0.0_f32; DEFAULT_ORGANISM_HIDDEN_DIM]; 6],
+            bias: [0.0; 6],
+            surprise_threshold: 0.45,
+            confidence_threshold: 0.60,
+        };
+        let weighted_engine =
+            OrganismEngine::default().with_competence_router_weights(trained.clone());
+        assert_eq!(
+            weighted_engine.symbolic_reflex.router.weights(),
+            Some(&trained)
+        );
     }
 }

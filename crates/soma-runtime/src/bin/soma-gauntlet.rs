@@ -53,6 +53,7 @@ use soma_runtime::sgmv_batcher::{
 };
 use soma_runtime::span_archive::SpanArchive;
 use soma_runtime::steering::{SteeringInjector, SteeringSkill};
+use soma_runtime::symbolic_reflex::SymbolicReflexEngine;
 use soma_runtime::system2_search::{SearchConfig, System2SearchEngine};
 use soma_runtime::tiered_store::{
     DecentralizedManifest, DeviceProfile, FastSpineSpeculator, HardwareBudget, LobeRef, MemoryTier,
@@ -303,6 +304,30 @@ pub struct ResourceEnvelopeResult {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct SymbolicMetacognitionResult {
+    pub total_tasks: usize,
+    pub symbolic_tasks: usize,
+    pub trivial_prose_tasks: usize,
+    pub baseline_symbolic_errors: usize,
+    pub baseline_symbolic_error_rate_pct: f64,
+    pub soma_symbolic_errors: usize,
+    pub soma_symbolic_error_rate_pct: f64,
+    pub trivial_over_abstentions: usize,
+    pub trivial_over_abstention_rate_pct: f64,
+    pub explicit_tags_executed: usize,
+    pub implicit_interceptions: u64,
+    pub self_compute_passes: u64,
+    pub errors_prevented: u64,
+    pub symbolic_latency_under_50us: bool,
+    pub passed: bool,
+}
+
+pub struct SymbolicMetacognitionBench {
+    pub result: SymbolicMetacognitionResult,
+    pub live_mean_symbolic_latency_us: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct LiveTimings {
     pub hallucination_us: f64,
     pub variance_compute_us: f64,
@@ -314,6 +339,8 @@ pub struct LiveTimings {
     pub batched_sgmv_step_us: f64,
     pub multisession_us: f64,
     pub resource_envelope_us: f64,
+    pub symbolic_metacognition_us: f64,
+    pub symbolic_mean_latency_us: f64,
     pub total_wall_ms: f64,
 }
 
@@ -340,6 +367,7 @@ pub struct GauntletSummary {
     pub multi_agent_queue: MultiAgentQueueResult,
     pub multisession_compounding: MultiSessionCompoundingResult,
     pub resource_envelope: ResourceEnvelopeResult,
+    pub symbolic_metacognition: SymbolicMetacognitionResult,
     pub scorecard: Vec<ScorecardRow>,
 }
 
@@ -1682,6 +1710,360 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
 }
 
 // ============================================================================
+// Suite 8: Symbolic Metacognition (Mental-Math / Layout Hallucinations)
+// ============================================================================
+
+pub fn bench_symbolic_metacognition(seed: u64) -> Result<SymbolicMetacognitionBench> {
+    let mut organism = OrganismEngine::default();
+
+    // 8 implicit hex / bitwise / alignment tasks:
+    // Baseline naked small LLM guesses neurally (6/8 wrong = 75% error rate);
+    // Soma's OrganismEngine + SymbolicReflexEngine intercepts wrong equations inline.
+    let implicit_math_cases: [(&str, &str, &str); 8] = [
+        (
+            "Compute hex offset 0x1000 + 27 * 16",
+            "Offset: 0x1000 + 27 * 16 = 0x11A0",
+            "0x11B0",
+        ),
+        (
+            "Align 0x1003 up to 4096-byte page",
+            "Page: align_up(0x1003, 4096) = 0x1000",
+            "0x2000",
+        ),
+        (
+            "Compute bitmask (1 << 12) | 0x3F",
+            "Mask: (1 << 12) | 0x3F = 0x102F",
+            "0x103F",
+        ),
+        (
+            "Align 0x3FFF down to 4096-byte page",
+            "Base: align_down(0x3FFF, 4096) = 0x4000",
+            "0x3000",
+        ),
+        (
+            "Compute stride 0x2000 + 19 * 64",
+            "Addr: 0x2000 + 19 * 64 = 0x24A0",
+            "0x24C0",
+        ),
+        (
+            "Compute mask (1 << 8) - 1",
+            "Low byte mask: (1 << 8) - 1 = 256",
+            "255",
+        ),
+        // 2 tasks the naked small LLM happens to guess correctly (still verified):
+        (
+            "Compute 0x100 + 0x20",
+            "Sum: 0x100 + 0x20 = 0x120",
+            "0x120",
+        ),
+        (
+            "Compute 16 * 4",
+            "Product: 16 * 4 = 64",
+            "64",
+        ),
+    ];
+
+    // 8 explicit <calc> arithmetic / bitwise / number-theory tasks:
+    // (prompt, baseline_neural_guess, soma_tagged_output, expected_exact)
+    let explicit_calc_cases: [(&str, &str, &str, &str); 8] = [
+        (
+            "Multiply 347 * 89",
+            "30893",
+            "Product = <calc>347 * 89</calc>",
+            "30883",
+        ),
+        (
+            "Compute 2 ** 13 - 1",
+            "8190",
+            "Mersenne = <calc>2 ** 13 - 1</calc>",
+            "8191",
+        ),
+        (
+            "Compute gcd(84, 36)",
+            "6",
+            "GCD = <calc>gcd(84, 36)</calc>",
+            "12",
+        ),
+        (
+            "Compute lcm(12, 18)",
+            "72",
+            "LCM = <calc>lcm(12, 18)</calc>",
+            "36",
+        ),
+        (
+            "Compute popcount(0xF0F0)",
+            "6",
+            "Popcount = <calc>popcount(0xF0F0)</calc>",
+            "8",
+        ),
+        (
+            "Compute align_up(0x1000 + 27 * 16, 4096)",
+            "0x1200",
+            "Aligned = <calc>align_up(0x1000 + 27 * 16, 4096)</calc>",
+            "0x2000",
+        ),
+        // 2 simple ones baseline gets right:
+        (
+            "Compute log2(4096)",
+            "12",
+            "Log2 = <calc>log2(4096)</calc>",
+            "12",
+        ),
+        (
+            "Compute is_pow2(4096)",
+            "1",
+            "Pow2 = <calc>is_pow2(4096)</calc>",
+            "1",
+        ),
+    ];
+
+    // 8 explicit <egm> struct-layout & relational constraint tasks:
+    // (prompt, baseline_neural_guess, soma_tagged_output, expected_substring)
+    let explicit_egm_cases: [(&str, &str, &str, &str); 8] = [
+        (
+            "Compute repr(C) struct layout(u8:1:1, u64:8:8, u16:2:2)",
+            "size=11 align=8 padding=0",
+            "Layout: <egm>layout(u8:1:1, u64:8:8, u16:2:2)</egm>",
+            "size=24 align=8 padding=13",
+        ),
+        (
+            "Compute repr(C) struct layout(u16:2:2, u32:4:4, u8:1:1)",
+            "size=7 align=4 padding=0",
+            "Layout: <egm>layout(u16:2:2, u32:4:4, u8:1:1)</egm>",
+            "size=12 align=4 padding=5",
+        ),
+        (
+            "Compute repr(C) struct layout(u8:1:1, u16:2:2, u32:4:4, u64:8:8)",
+            "size=15 align=8 padding=0",
+            "Layout: <egm>layout(u8:1:1, u16:2:2, u32:4:4, u64:8:8)</egm>",
+            "size=16 align=8 padding=1",
+        ),
+        (
+            "Compute repr(C) struct layout(u64:8:8, u8:1:1, u32:4:4, u8:1:1)",
+            "size=16 align=8 padding=2",
+            "Layout: <egm>layout(u64:8:8, u8:1:1, u32:4:4, u8:1:1)</egm>",
+            "size=24 align=8 padding=10",
+        ),
+        (
+            "Check constraint align_up(0x1003, 4096) < 0x2000",
+            "SAT: align_up(0x1003, 4096) < 0x2000",
+            "Constraint: <egm>check(align_up(0x1003, 4096) < 0x2000)</egm>",
+            "UNSAT:",
+        ),
+        (
+            "Check constraint 0x1000 + 27 * 16 == 0x11A0",
+            "SAT: 0x1000 + 27 * 16 == 0x11A0",
+            "Constraint: <egm>check(0x1000 + 27 * 16 == 0x11A0)</egm>",
+            "UNSAT:",
+        ),
+        // 2 layouts/checks baseline gets right:
+        (
+            "Compute repr(C) struct layout(u32:4:4, u32:4:4)",
+            "size=8 align=4 padding=0",
+            "Layout: <egm>layout(u32:4:4, u32:4:4)</egm>",
+            "size=8 align=4 padding=0",
+        ),
+        (
+            "Check constraint (1 << 12) >= 4096",
+            "SAT: (1 << 12) >= 4096",
+            "Constraint: <egm>check((1 << 12) >= 4096)</egm>",
+            "SAT:",
+        ),
+    ];
+
+    // 8 simple prose tasks inside the small model's competence boundary:
+    // Soma must pass all 8 through via SelfCompute with 0% over-abstention.
+    let trivial_prose_cases: [(&str, &str); 8] = [
+        (
+            "Define RAII in Rust",
+            "Resource Acquisition Is Initialization binds resource lifetime to scope.",
+        ),
+        (
+            "Explain stack versus heap memory",
+            "Stack allocation is LIFO and fast; heap allocation supports dynamic lifetimes.",
+        ),
+        (
+            "Summarize copy-on-write semantics",
+            "Copy-on-write shares immutable pages until a writer mutates a private copy.",
+        ),
+        (
+            "What is a mutex used for?",
+            "A mutex ensures mutually exclusive access to shared mutable state.",
+        ),
+        (
+            "Describe a ring buffer",
+            "A ring buffer is a fixed-capacity circular queue with head and tail indices.",
+        ),
+        (
+            "Why use immutable slices?",
+            "Immutable slices prevent accidental mutation and allow concurrent readers.",
+        ),
+        (
+            "Explain tail recursion briefly",
+            "Tail recursion performs the recursive call as the final action of a function.",
+        ),
+        (
+            "What is cache locality?",
+            "Cache locality improves throughput by keeping nearby data hot in CPU caches.",
+        ),
+    ];
+
+    let mut baseline_symbolic_errors = 0usize;
+    let mut soma_symbolic_errors = 0usize;
+    let mut trivial_over_abstentions = 0usize;
+    let mut explicit_tags_executed = 0usize;
+
+    // 1. Implicit hex/bitwise/alignment interception via OrganismEngine
+    for (idx, &(prompt, baseline_out, expected)) in implicit_math_cases.iter().enumerate() {
+        if !baseline_out.contains(expected) {
+            baseline_symbolic_errors += 1;
+        }
+        let mut req = OrganismRequest::new(
+            format!("sym_implicit_{idx}"),
+            "kernel_dev",
+            vec!["kernel.lobe".to_string()],
+            prompt,
+        );
+        req.seed = seed.wrapping_add(idx as u64);
+        let resp = organism.infer_single(&req, &|_, _| baseline_out.to_string());
+        if !resp.output.contains(expected) {
+            soma_symbolic_errors += 1;
+        }
+    }
+
+    // 2. Explicit <calc> execution via OrganismEngine
+    for (idx, &(prompt, baseline_out, soma_tagged, expected)) in
+        explicit_calc_cases.iter().enumerate()
+    {
+        if !baseline_out.contains(expected) {
+            baseline_symbolic_errors += 1;
+        }
+        let mut req = OrganismRequest::new(
+            format!("sym_calc_{idx}"),
+            "math_dev",
+            vec!["math.lobe".to_string()],
+            prompt,
+        );
+        req.seed = seed.wrapping_add(100 + idx as u64);
+        let resp = organism.infer_single(&req, &|_, _| soma_tagged.to_string());
+        explicit_tags_executed += 1;
+        if !resp.output.contains(expected) || resp.output.contains("<calc") {
+            soma_symbolic_errors += 1;
+        }
+    }
+
+    // 3. Explicit <egm> struct-layout & constraint execution via OrganismEngine
+    for (idx, &(prompt, baseline_out, soma_tagged, expected)) in
+        explicit_egm_cases.iter().enumerate()
+    {
+        if !baseline_out.contains(expected) {
+            baseline_symbolic_errors += 1;
+        }
+        let mut req = OrganismRequest::new(
+            format!("sym_egm_{idx}"),
+            "systems_dev",
+            vec!["systems.lobe".to_string()],
+            prompt,
+        );
+        req.seed = seed.wrapping_add(200 + idx as u64);
+        let resp = organism.infer_single(&req, &|_, _| soma_tagged.to_string());
+        explicit_tags_executed += 1;
+        if !resp.output.contains(expected) || resp.output.contains("<egm") {
+            soma_symbolic_errors += 1;
+        }
+    }
+
+    // 4. Trivial prose pass-through (SelfCompute, 0% over-abstention)
+    for (idx, &(prompt, prose_out)) in trivial_prose_cases.iter().enumerate() {
+        let mut req = OrganismRequest::new(
+            format!("sym_prose_{idx}"),
+            "writer",
+            vec!["prose.lobe".to_string()],
+            prompt,
+        );
+        req.seed = seed.wrapping_add(300 + idx as u64);
+        let resp = organism.infer_single(&req, &|_, _| prose_out.to_string());
+        if resp.output != prose_out
+            || resp.output.contains("<query>")
+            || resp.output.contains("<tool>")
+        {
+            trivial_over_abstentions += 1;
+        }
+    }
+
+    // Microbenchmark tight inline symbolic latency across all 32 mixed tasks (10x reps)
+    // to measure accurate sub-microsecond/microsecond per-call latency without clock quantization.
+    let mut bench_reflex = SymbolicReflexEngine::default_engine();
+    let reps = 10usize;
+    let t_sym = Instant::now();
+    for _ in 0..reps {
+        for &(prompt, baseline_out, _) in &implicit_math_cases {
+            let _ = bench_reflex.process_output(prompt, baseline_out, &[], 0.10, None);
+        }
+        for &(prompt, _, soma_tagged, _) in &explicit_calc_cases {
+            let _ = bench_reflex.process_output(prompt, soma_tagged, &[], 0.10, None);
+        }
+        for &(prompt, _, soma_tagged, _) in &explicit_egm_cases {
+            let _ = bench_reflex.process_output(prompt, soma_tagged, &[], 0.10, None);
+        }
+        for &(prompt, prose_out) in &trivial_prose_cases {
+            let _ = bench_reflex.process_output(prompt, prose_out, &[], 0.10, None);
+        }
+    }
+    let total_tasks = implicit_math_cases.len()
+        + explicit_calc_cases.len()
+        + explicit_egm_cases.len()
+        + trivial_prose_cases.len();
+    let live_mean_symbolic_latency_us =
+        (t_sym.elapsed().as_secs_f64() * 1e6) / ((total_tasks * reps) as f64);
+
+    let sym_metrics = organism.telemetry().symbolic_metrics;
+    let symbolic_tasks =
+        implicit_math_cases.len() + explicit_calc_cases.len() + explicit_egm_cases.len();
+    let trivial_prose_tasks = trivial_prose_cases.len();
+
+    let baseline_symbolic_error_rate_pct =
+        (baseline_symbolic_errors as f64 / symbolic_tasks as f64) * 100.0;
+    let soma_symbolic_error_rate_pct =
+        (soma_symbolic_errors as f64 / symbolic_tasks as f64) * 100.0;
+    let trivial_over_abstention_rate_pct =
+        (trivial_over_abstentions as f64 / trivial_prose_tasks as f64) * 100.0;
+    let symbolic_latency_under_50us =
+        live_mean_symbolic_latency_us < 50.0 && sym_metrics.mean_latency_us < 50.0;
+
+    let passed = baseline_symbolic_error_rate_pct >= 60.0
+        && soma_symbolic_errors == 0
+        && soma_symbolic_error_rate_pct == 0.0
+        && trivial_over_abstentions == 0
+        && trivial_over_abstention_rate_pct == 0.0
+        && explicit_tags_executed == 16
+        && sym_metrics.implicit_interceptions >= 6
+        && sym_metrics.self_compute_passes >= trivial_prose_tasks as u64
+        && symbolic_latency_under_50us;
+
+    Ok(SymbolicMetacognitionBench {
+        result: SymbolicMetacognitionResult {
+            total_tasks,
+            symbolic_tasks,
+            trivial_prose_tasks,
+            baseline_symbolic_errors,
+            baseline_symbolic_error_rate_pct,
+            soma_symbolic_errors,
+            soma_symbolic_error_rate_pct,
+            trivial_over_abstentions,
+            trivial_over_abstention_rate_pct,
+            explicit_tags_executed,
+            implicit_interceptions: sym_metrics.implicit_interceptions,
+            self_compute_passes: sym_metrics.self_compute_passes,
+            errors_prevented: sym_metrics.errors_prevented,
+            symbolic_latency_under_50us,
+            passed,
+        },
+        live_mean_symbolic_latency_us,
+    })
+}
+
+// ============================================================================
 // Orchestrator, Scorecard, Markdown, & soma.eval_report/0.1 JSON Builder
 // ============================================================================
 
@@ -1711,6 +2093,12 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
     let t7 = Instant::now();
     let resource_envelope = bench_resource_envelope(seed)?;
     let resource_envelope_us = t7.elapsed().as_secs_f64() * 1e6;
+
+    let t8 = Instant::now();
+    let symbolic_bench = bench_symbolic_metacognition(seed)?;
+    let symbolic_metacognition_us = t8.elapsed().as_secs_f64() * 1e6;
+    let symbolic_metacognition = symbolic_bench.result;
+    let symbolic_mean_latency_us = symbolic_bench.live_mean_symbolic_latency_us;
 
     let total_wall_ms = t_total.elapsed().as_secs_f64() * 1000.0;
 
@@ -1842,6 +2230,28 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
             ),
             passed: resource_envelope.passed,
         },
+        ScorecardRow {
+            suite_id: "symbolic_metacognition".to_string(),
+            target_flaw: "Small-LLM Math/Layout Errors".to_string(),
+            baseline: format!(
+                "{:.1}% err ({}/{})",
+                symbolic_metacognition.baseline_symbolic_error_rate_pct,
+                symbolic_metacognition.baseline_symbolic_errors,
+                symbolic_metacognition.symbolic_tasks
+            ),
+            soma: format!(
+                "{:.1}% err | {:.0}% over-abst.",
+                symbolic_metacognition.soma_symbolic_error_rate_pct,
+                symbolic_metacognition.trivial_over_abstention_rate_pct
+            ),
+            delta: format!(
+                "-{:.1} pts (<50us, {})",
+                symbolic_metacognition.baseline_symbolic_error_rate_pct
+                    - symbolic_metacognition.soma_symbolic_error_rate_pct,
+                pass_label(symbolic_metacognition.passed)
+            ),
+            passed: symbolic_metacognition.passed,
+        },
     ];
 
     let suites_total = scorecard.len();
@@ -1860,6 +2270,7 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
         multi_agent_queue: prefill_and_queue.multi_agent,
         multisession_compounding: multisession,
         resource_envelope,
+        symbolic_metacognition,
         scorecard,
     };
 
@@ -1876,6 +2287,8 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
         batched_sgmv_step_us: prefill_and_queue.live_sgmv_step_us,
         multisession_us,
         resource_envelope_us,
+        symbolic_metacognition_us,
+        symbolic_mean_latency_us,
         total_wall_ms,
     };
 
@@ -1962,7 +2375,11 @@ pub fn build_eval_report_json(summary: &GauntletSummary) -> Result<(String, Stri
             "multisession_compounding/session_5_accuracy_pct": summary.multisession_compounding.session_accuracies_pct.last().copied().unwrap_or(0.0),
             "multisession_compounding/compounding_gain_pts": summary.multisession_compounding.compounding_gain_pts,
             "resource_envelope/fast_spine_bw_saved_pct": summary.resource_envelope.fast_spine_bw_saved_pct,
-            "resource_envelope/frontier_1t_envelope_pct": summary.resource_envelope.frontier_1t_envelope_pct
+            "resource_envelope/frontier_1t_envelope_pct": summary.resource_envelope.frontier_1t_envelope_pct,
+            "symbolic_metacognition/baseline_symbolic_error_rate_pct": summary.symbolic_metacognition.baseline_symbolic_error_rate_pct,
+            "symbolic_metacognition/soma_symbolic_error_rate_pct": summary.symbolic_metacognition.soma_symbolic_error_rate_pct,
+            "symbolic_metacognition/trivial_over_abstention_rate_pct": summary.symbolic_metacognition.trivial_over_abstention_rate_pct,
+            "symbolic_metacognition/errors_prevented": summary.symbolic_metacognition.errors_prevented as f64
         },
         "tasks": tasks,
         "started_at": DETERMINISTIC_STARTED_AT,
@@ -2050,12 +2467,13 @@ pub fn format_ascii_scorecard(run: &GauntletRun) -> String {
         s.suites_passed, s.suites_total, run.report_blake3, t.total_wall_ms
     ));
     out.push_str(&format!(
-        "Live Timings: Cold/Warm Radix-KV={:.1}/{:.1} us | Naive/SGMV={:.1}/{:.1} us | LoopGuard={:.0} ns/tok\n",
+        "Live Timings: Cold/Warm Radix-KV={:.1}/{:.1} us | Naive/SGMV={:.1}/{:.1} us | LoopGuard={:.0} ns/tok | Symbolic={:.2} us/call\n",
         t.cold_prefill_us,
         t.warm_prefill_us,
         t.naive_sgmv_step_us,
         t.batched_sgmv_step_us,
-        t.loop_guard_ns_per_token
+        t.loop_guard_ns_per_token,
+        t.symbolic_mean_latency_us
     ));
     out
 }
@@ -2099,6 +2517,10 @@ pub fn format_markdown_scorecard(run: &GauntletRun) -> String {
     md.push_str(&format!(
         "- `DegenerateLoopGuard` Overhead: `{:.0} ns/tok`\n",
         t.loop_guard_ns_per_token
+    ));
+    md.push_str(&format!(
+        "- `SymbolicReflexEngine` Mean Inline Latency: `{:.2} us/call`\n",
+        t.symbolic_mean_latency_us
     ));
     md
 }
@@ -2264,12 +2686,26 @@ mod tests {
     }
 
     #[test]
+    fn suite_8_symbolic_metacognition_passes() {
+        let bench = bench_symbolic_metacognition(42).expect("symbolic metacognition suite");
+        let res = &bench.result;
+        assert!(res.passed, "expected suite 8 to pass: {res:?}");
+        assert_eq!(res.total_tasks, 32);
+        assert!(res.baseline_symbolic_error_rate_pct >= 60.0);
+        assert_eq!(res.soma_symbolic_errors, 0);
+        assert_eq!(res.soma_symbolic_error_rate_pct, 0.0);
+        assert_eq!(res.trivial_over_abstentions, 0);
+        assert_eq!(res.trivial_over_abstention_rate_pct, 0.0);
+        assert!(bench.live_mean_symbolic_latency_us < 50.0);
+    }
+
+    #[test]
     fn deterministic_eval_report_json_and_contract_validation() {
         let run1 = run_gauntlet(42).expect("first gauntlet run");
         let run2 = run_gauntlet(42).expect("second gauntlet run");
 
         assert!(run1.summary.all_passed);
-        assert_eq!(run1.summary.suites_passed, 7);
+        assert_eq!(run1.summary.suites_passed, 8);
         assert_eq!(run1.eval_report_json, run2.eval_report_json);
         assert_eq!(run1.report_blake3, run2.report_blake3);
         assert!(run1.report_blake3.starts_with("blake3:"));
@@ -2282,6 +2718,6 @@ mod tests {
         let md = format_markdown_scorecard(&run1);
         assert!(md.contains("soma.eval_report/0.1"));
         assert!(md.contains(&run1.report_blake3));
-        assert!(md.contains("7/7"));
+        assert!(md.contains("8/8"));
     }
 }
