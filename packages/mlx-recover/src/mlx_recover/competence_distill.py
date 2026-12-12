@@ -51,6 +51,7 @@ except ImportError:  # pragma: no cover - pure NumPy fallback
 
 
 COMPETENCE_ROUTER_SCHEMA = "soma.competence_router/0.1"
+EPISTEMIC_VECTOR_SCHEMA = "soma.epistemic_vector/0.1"
 METACOG_LOBE_SCHEMA = "soma.metacog_lobe/0.1"
 METACOG_LOBE_KIND = "metacog_reflex"
 
@@ -1301,8 +1302,460 @@ def verify_metacog_lobe(lobe_dir: str | Path) -> dict[str, Any]:
     return manifest
 
 
+def _resolve_q3_layer_index(layer_index: int | None, total_layers: int) -> tuple[int, int]:
+    """Validate ``total_layers`` and resolve the ``3L/4`` layer index when omitted."""
+    total = int(total_layers)
+    if total < 1:
+        raise ValueError(f"total_layers must be >= 1, got {total}")
+    resolved = max(0, int(0.75 * total) - 1) if layer_index is None else int(layer_index)
+    if not (0 <= resolved < total):
+        raise ValueError(
+            f"layer_index must satisfy 0 <= layer_index < total_layers ({total}), got {resolved}"
+        )
+    return resolved, total
+
+
+def _to_2d_f64(arr: Any, name: str) -> np.ndarray:
+    """Convert an array-like or optional ``mx.array`` to a finite 2D float64 matrix."""
+    if _HAS_MLX and isinstance(arr, mx.array):
+        mx.eval(arr)
+    mat = np.asarray(arr, dtype=np.float64)
+    if mat.ndim != 2:
+        raise ValueError(f"{name} must be 2D, got shape {mat.shape}")
+    if mat.shape[0] < 2 or mat.shape[1] < 1:
+        raise ValueError(f"{name} must have shape (N >= 2, D >= 1), got {mat.shape}")
+    if not np.all(np.isfinite(mat)):
+        raise ValueError(f"{name} contains NaN or Inf")
+    return mat
+
+
+def _to_1d_f64(arr: Any, name: str) -> np.ndarray:
+    """Convert a 1D vector or optional ``mx.array`` to contiguous float64."""
+    if _HAS_MLX and isinstance(arr, mx.array):
+        mx.eval(arr)
+    vec = np.asarray(arr, dtype=np.float64)
+    if vec.ndim != 1 or vec.shape[0] < 1:
+        raise ValueError(f"{name} must be non-empty 1D, got shape {vec.shape}")
+    if not np.all(np.isfinite(vec)):
+        raise ValueError(f"{name} contains NaN or Inf")
+    return np.ascontiguousarray(vec, dtype=np.float64)
+
+
+def _to_binary_labels(y_fail: Any, expected_len: int) -> np.ndarray:
+    """Validate binary failure labels (0/1) matching ``expected_len``."""
+    if _HAS_MLX and isinstance(y_fail, mx.array):
+        mx.eval(y_fail)
+    y = np.asarray(y_fail)
+    if y.ndim != 1 or y.shape[0] != expected_len:
+        raise ValueError(
+            f"y_fail must be 1D of length {expected_len}, got shape {y.shape}"
+        )
+    if y.dtype == np.bool_:
+        y_int = y.astype(np.int64)
+    else:
+        y_f = y.astype(np.float64)
+        if not np.all(np.isfinite(y_f)):
+            raise ValueError("y_fail contains NaN or Inf")
+        if not np.all((y_f == 0.0) | (y_f == 1.0)):
+            raise ValueError("y_fail must contain only binary values (0 or 1)")
+        y_int = y_f.astype(np.int64)
+    if not (np.any(y_int == 1) and np.any(y_int == 0)):
+        raise ValueError("y_fail must contain at least one positive (1) and one negative (0) label")
+    return y_int
+
+
+def _standardize_matrix(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Center and scale columns of ``x``; clamp near-zero std to ``1.0``."""
+    mean = np.mean(x, axis=0)
+    std = np.std(x, axis=0)
+    std = np.where(std < 1e-6, 1.0, std)
+    return (x - mean) / std, mean, std
+
+
+def _fit_primal_ridge(a_t: np.ndarray, a_s: np.ndarray, lam: float) -> np.ndarray:
+    """Solve ``(A_t^T A_t + lam I) P = A_t^T A_s`` via primal or exact Woodbury dual."""
+    n, d_t = a_t.shape
+    if lam == 0.0:
+        return np.linalg.lstsq(a_t, a_s, rcond=None)[0]
+    if n < d_t:
+        gram = a_t @ a_t.T
+        gram[np.diag_indices(n)] += lam
+        return a_t.T @ np.linalg.solve(gram, a_s)
+    cov = a_t.T @ a_t
+    cov[np.diag_indices(d_t)] += lam
+    return np.linalg.solve(cov, a_t.T @ a_s)
+
+
+def _mean_row_cosine(a: np.ndarray, b: np.ndarray) -> float:
+    """Return mean row-wise cosine similarity between ``a`` and ``b``."""
+    a_norm = np.linalg.norm(a, axis=1)
+    b_norm = np.linalg.norm(b, axis=1)
+    denom = np.maximum(a_norm * b_norm, 1e-12)
+    return float(np.mean(np.sum(a * b, axis=1) / denom))
+
+
+def _compute_auroc(scores: np.ndarray, y_true: np.ndarray) -> float:
+    """Exact tie-aware Mann-Whitney AUROC in ``O(N log N)`` pure NumPy."""
+    n = int(scores.shape[0])
+    n_pos = int(np.sum(y_true == 1))
+    n_neg = n - n_pos
+    if n_pos == 0 or n_neg == 0:
+        raise ValueError("evaluate_auroc requires both positive and negative samples")
+
+    order = np.argsort(scores, kind="mergesort")
+    s_sorted = scores[order]
+    y_sorted = y_true[order]
+
+    ranks = np.empty(n, dtype=np.float64)
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and s_sorted[j] == s_sorted[i]:
+            j += 1
+        avg_rank = 0.5 * ((i + 1) + j)
+        ranks[i:j] = avg_rank
+        i = j
+
+    pos_rank_sum = float(np.sum(ranks[y_sorted == 1]))
+    u_stat = pos_rank_sum - 0.5 * n_pos * (n_pos + 1)
+    return float(u_stat / (n_pos * n_neg))
+
+
+@dataclass
+class UniversalEpistemicProbe:
+    """Standardized ``3L/4`` universal epistemic failure vector + Plato's Key teleportation.
+
+    Encodes a single 4-8 KB linear failure detector operating on standardized
+    hidden states at roughly 3/4 depth (``layer_index = int(0.75 * total_layers) - 1``),
+    and exports to ``soma.epistemic_vector/0.1`` JSON matching Rust's
+    ``EpistemicFailureVector``.
+    """
+
+    layer_index: int
+    total_layers: int
+    mean: np.ndarray
+    std: np.ndarray
+    direction: np.ndarray
+    bias: float = 0.0
+    threshold: float = 0.0
+
+    def __post_init__(self) -> None:
+        self.layer_index, self.total_layers = _resolve_q3_layer_index(
+            self.layer_index, self.total_layers
+        )
+        self.mean = _to_1d_f64(self.mean, "mean")
+        self.std = _to_1d_f64(self.std, "std")
+        self.direction = _to_1d_f64(self.direction, "direction")
+
+        dim = self.direction.shape[0]
+        if self.mean.shape[0] != dim or self.std.shape[0] != dim:
+            raise ValueError(
+                f"mean ({self.mean.shape[0]}), std ({self.std.shape[0]}), and "
+                f"direction ({dim}) must have matching lengths"
+            )
+        if np.any(self.std <= 0.0):
+            raise ValueError("std entries must be strictly positive")
+
+        self.bias = float(self.bias)
+        self.threshold = float(self.threshold)
+        if not (math.isfinite(self.bias) and math.isfinite(self.threshold)):
+            raise ValueError("bias and threshold must be finite")
+
+    @property
+    def dim(self) -> int:
+        """Hidden dimension of the ``3L/4`` epistemic vector."""
+        return int(self.direction.shape[0])
+
+    @classmethod
+    def fit_diff_means(
+        cls,
+        X_h_q3: Any,
+        y_fail: Any,
+        layer_index: int | None = None,
+        total_layers: int = 28,
+        threshold: float = 0.0,
+    ) -> "UniversalEpistemicProbe":
+        """Fit a zero-gradient, zero-inversion ``DiffMeans`` failure vector at ``3L/4``."""
+        resolved_layer, resolved_total = _resolve_q3_layer_index(layer_index, total_layers)
+        x = _to_2d_f64(X_h_q3, "X_h_q3")
+        y = _to_binary_labels(y_fail, x.shape[0])
+        if not math.isfinite(float(threshold)):
+            raise ValueError(f"threshold must be finite, got {threshold}")
+
+        xn, mean, std = _standardize_matrix(x)
+        mu_pos = np.mean(xn[y == 1], axis=0)
+        mu_neg = np.mean(xn[y == 0], axis=0)
+        raw_dir = mu_pos - mu_neg
+        norm = float(np.linalg.norm(raw_dir))
+        if norm <= 1e-12:
+            raise ValueError("Positive and negative class means are indistinguishable")
+        direction = raw_dir / norm
+        midpoint = 0.5 * (mu_pos + mu_neg)
+        bias = -float(midpoint @ direction)
+        return cls(
+            layer_index=resolved_layer,
+            total_layers=resolved_total,
+            mean=mean,
+            std=std,
+            direction=direction,
+            bias=bias,
+            threshold=float(threshold),
+        )
+
+    @classmethod
+    def fit_ridge(
+        cls,
+        X_h_q3: Any,
+        y_fail: Any,
+        layer_index: int | None = None,
+        total_layers: int = 28,
+        lam: float = 300.0,
+        threshold: float = 0.5,
+    ) -> "UniversalEpistemicProbe":
+        """Fit a tuned dual-ridge linear failure vector (``w = Xn^T alpha``)."""
+        resolved_layer, resolved_total = _resolve_q3_layer_index(layer_index, total_layers)
+        x = _to_2d_f64(X_h_q3, "X_h_q3")
+        y = _to_binary_labels(y_fail, x.shape[0])
+        lam_f = float(lam)
+        if not math.isfinite(lam_f) or lam_f < 0.0:
+            raise ValueError(f"lam must be finite and >= 0, got {lam}")
+        if not math.isfinite(float(threshold)):
+            raise ValueError(f"threshold must be finite, got {threshold}")
+
+        xn, mean, std = _standardize_matrix(x)
+        n, d = xn.shape
+        y_f = y.astype(np.float64)
+        y_mean = float(np.mean(y_f))
+        yc = y_f - y_mean
+
+        if lam_f == 0.0:
+            w = np.linalg.lstsq(xn, yc, rcond=None)[0]
+        elif n <= max(d, 2048):
+            gram = xn @ xn.T
+            gram[np.diag_indices(n)] += lam_f
+            alpha = np.linalg.solve(gram, yc)
+            w = xn.T @ alpha
+        else:
+            cov = xn.T @ xn
+            cov[np.diag_indices(d)] += lam_f
+            w = np.linalg.solve(cov, xn.T @ yc)
+
+        return cls(
+            layer_index=resolved_layer,
+            total_layers=resolved_total,
+            mean=mean,
+            std=std,
+            direction=w,
+            bias=y_mean,
+            threshold=float(threshold),
+        )
+
+    def score(self, X_h_q3: Any) -> np.ndarray:
+        """Compute linear epistemic failure scores for 1D ``(D,)`` or 2D ``(N, D)`` states."""
+        if _HAS_MLX and isinstance(X_h_q3, mx.array):
+            mx.eval(X_h_q3)
+        x = np.asarray(X_h_q3, dtype=np.float64)
+        if x.ndim == 1:
+            if x.shape[0] != self.dim:
+                raise ValueError(f"Expected dim={self.dim}, got {x.shape[0]}")
+            if not np.all(np.isfinite(x)):
+                raise ValueError("X_h_q3 contains NaN or Inf")
+            xn = (x - self.mean) / self.std
+            return np.asarray(float(xn @ self.direction + self.bias), dtype=np.float64)
+        if x.ndim == 2:
+            if x.shape[1] != self.dim:
+                raise ValueError(f"Expected dim={self.dim}, got {x.shape[1]}")
+            if not np.all(np.isfinite(x)):
+                raise ValueError("X_h_q3 contains NaN or Inf")
+            xn = (x - self.mean) / self.std
+            return np.ascontiguousarray(xn @ self.direction + self.bias, dtype=np.float64)
+        raise ValueError(f"X_h_q3 must be 1D or 2D, got shape {x.shape}")
+
+    def predict(self, X_h_q3: Any) -> np.ndarray | bool:
+        """Predict binary failure flags using ``score(X_h_q3) > threshold``."""
+        scores = self.score(X_h_q3)
+        if scores.ndim == 0:
+            return bool(scores.item() > self.threshold)
+        return np.asarray(scores > self.threshold, dtype=bool)
+
+    def evaluate_auroc(self, X_h_q3: Any, y_fail: Any) -> float:
+        """Compute exact ROC-AUC of :meth:`score` against binary failure labels."""
+        x = _to_2d_f64(X_h_q3, "X_h_q3")
+        y = _to_binary_labels(y_fail, x.shape[0])
+        scores = self.score(x)
+        return _compute_auroc(scores, y)
+
+    def teleport_via_platos_key(
+        self,
+        source_anchors: Any,
+        target_anchors: Any,
+        target_layer_index: int | None = None,
+        target_total_layers: int = 28,
+        lam: float = 1000.0,
+        *,
+        val_fraction: float = 0.2,
+        split_seed: int = 42,
+    ) -> tuple["UniversalEpistemicProbe", float]:
+        """Teleport this epistemic failure vector zero-shot onto a target Spine.
+
+        Fits full-rank token-level primal ridge alignment
+        ``(A_t^T A_t + lam I) P = A_t^T A_s`` over unlabeled paired token states
+        ``(source_anchors, target_anchors)`` and pulls back
+        ``direction_target = P_target_to_source @ self.direction`` into the
+        target Spine's standardized ``3L/4`` space.
+        """
+        resolved_layer, resolved_total = _resolve_q3_layer_index(
+            target_layer_index, target_total_layers
+        )
+        src = _to_2d_f64(source_anchors, "source_anchors")
+        tgt = _to_2d_f64(target_anchors, "target_anchors")
+        if src.shape[0] != tgt.shape[0]:
+            raise ValueError(
+                f"Anchor token count mismatch: source={src.shape[0]}, target={tgt.shape[0]}"
+            )
+        if src.shape[1] != self.dim:
+            raise ValueError(
+                f"source_anchors dim {src.shape[1]} != probe source dim {self.dim}"
+            )
+        lam_f = float(lam)
+        if not math.isfinite(lam_f) or lam_f < 0.0:
+            raise ValueError(f"lam must be finite and >= 0, got {lam}")
+
+        n_tokens = src.shape[0]
+        if n_tokens >= 10 and 0.0 < val_fraction < 1.0:
+            n_val = max(1, int(round(n_tokens * val_fraction)))
+            if n_tokens - n_val >= 2:
+                rng = np.random.default_rng(int(split_seed))
+                perm = rng.permutation(n_tokens)
+                val_idx = perm[:n_val]
+                tr_idx = perm[n_val:]
+
+                t_mu_cv = np.mean(tgt[tr_idx], axis=0)
+                t_sd_cv = np.std(tgt[tr_idx], axis=0)
+                t_sd_cv = np.where(t_sd_cv < 1e-6, 1.0, t_sd_cv)
+                s_mu_cv = np.mean(src[tr_idx], axis=0)
+
+                at_tr = (tgt[tr_idx] - t_mu_cv) / t_sd_cv
+                as_tr = (src[tr_idx] - s_mu_cv) / self.std
+                p_cv = _fit_primal_ridge(at_tr, as_tr, lam_f)
+
+                at_val = (tgt[val_idx] - t_mu_cv) / t_sd_cv
+                as_val = (src[val_idx] - s_mu_cv) / self.std
+                cosine_fidelity = _mean_row_cosine(at_val @ p_cv, as_val)
+            else:
+                cosine_fidelity = None
+        else:
+            cosine_fidelity = None
+
+        at_full, target_mean, target_std = _standardize_matrix(tgt)
+        src_anc_mean = np.mean(src, axis=0)
+        as_full = (src - src_anc_mean) / self.std
+        p_target_to_source = _fit_primal_ridge(at_full, as_full, lam_f)
+
+        if cosine_fidelity is None:
+            cosine_fidelity = _mean_row_cosine(at_full @ p_target_to_source, as_full)
+
+        direction_target = p_target_to_source @ self.direction
+        bias_target = float(
+            self.bias + ((src_anc_mean - self.mean) / self.std) @ self.direction
+        )
+        teleported = UniversalEpistemicProbe(
+            layer_index=resolved_layer,
+            total_layers=resolved_total,
+            mean=target_mean,
+            std=target_std,
+            direction=direction_target,
+            bias=bias_target,
+            threshold=self.threshold,
+        )
+        return teleported, float(cosine_fidelity)
+
+    def to_rust_dict(self) -> dict[str, Any]:
+        """Build the ``soma.epistemic_vector/0.1`` dictionary with BLAKE3 digest."""
+        payload: dict[str, Any] = {
+            "schema": EPISTEMIC_VECTOR_SCHEMA,
+            "layer_index": int(self.layer_index),
+            "total_layers": int(self.total_layers),
+            "mean": [float(v) for v in self.mean.tolist()],
+            "std": [float(v) for v in self.std.tolist()],
+            "direction": [float(v) for v in self.direction.tolist()],
+            "bias": float(self.bias),
+            "threshold": float(self.threshold),
+        }
+        payload["blake3"] = blake3_bytes(canonical_json_bytes(payload))
+        return payload
+
+    def export_rust_json(self, path: str | Path) -> dict[str, Any]:
+        """Atomically write ``soma.epistemic_vector/0.1`` JSON and return the payload dict."""
+        out_path = Path(path)
+        doc = self.to_rust_dict()
+        _atomic_write_text(
+            out_path,
+            json.dumps(doc, indent=2, ensure_ascii=False) + "\n",
+        )
+        return doc
+
+    @classmethod
+    def from_rust_json(cls, path: str | Path) -> "UniversalEpistemicProbe":
+        """Load and BLAKE3-verify a ``soma.epistemic_vector/0.1`` JSON file."""
+        doc = verify_epistemic_vector_json(path)
+        return cls(
+            layer_index=int(doc["layer_index"]),
+            total_layers=int(doc["total_layers"]),
+            mean=np.asarray(doc["mean"], dtype=np.float64),
+            std=np.asarray(doc["std"], dtype=np.float64),
+            direction=np.asarray(doc["direction"], dtype=np.float64),
+            bias=float(doc["bias"]),
+            threshold=float(doc["threshold"]),
+        )
+
+
+def verify_epistemic_vector_json(
+    path_or_doc: str | Path | Mapping[str, Any],
+) -> dict[str, Any]:
+    """Verify schema, layer bounds, vector shapes, and BLAKE3 digest."""
+    if isinstance(path_or_doc, (str, Path)):
+        doc = json.loads(Path(path_or_doc).read_text(encoding="utf-8"))
+    else:
+        doc = dict(path_or_doc)
+
+    if doc.get("schema") != EPISTEMIC_VECTOR_SCHEMA:
+        raise ValueError(
+            f"Expected schema {EPISTEMIC_VECTOR_SCHEMA!r}, got {doc.get('schema')!r}"
+        )
+
+    _resolve_q3_layer_index(doc.get("layer_index"), doc.get("total_layers"))
+    mean = _to_1d_f64(doc["mean"], "mean")
+    std = _to_1d_f64(doc["std"], "std")
+    direction = _to_1d_f64(doc["direction"], "direction")
+    dim = direction.shape[0]
+    if mean.shape[0] != dim or std.shape[0] != dim:
+        raise ValueError(
+            f"Vector dimension mismatch: mean={mean.shape[0]}, std={std.shape[0]}, direction={dim}"
+        )
+    if np.any(std <= 0.0):
+        raise ValueError("std entries must be strictly positive")
+
+    bias = float(doc["bias"])
+    threshold = float(doc["threshold"])
+    if not (math.isfinite(bias) and math.isfinite(threshold)):
+        raise ValueError("bias and threshold must be finite")
+
+    recorded_hash = doc.get("blake3")
+    if not isinstance(recorded_hash, str) or not recorded_hash.startswith("blake3:"):
+        raise ValueError(f"Missing or malformed blake3 digest: {recorded_hash!r}")
+    unsigned = {k: v for k, v in doc.items() if k != "blake3"}
+    expected_hash = blake3_bytes(canonical_json_bytes(unsigned))
+    if recorded_hash != expected_hash:
+        raise ValueError(
+            f"Epistemic vector BLAKE3 mismatch: recorded={recorded_hash}, computed={expected_hash}"
+        )
+    return doc
+
+
 __all__ = [
     "COMPETENCE_ROUTER_SCHEMA",
+    "EPISTEMIC_VECTOR_SCHEMA",
     "METACOG_LOBE_KIND",
     "METACOG_LOBE_SCHEMA",
     "ORGAN_LABELS",
@@ -1318,8 +1771,10 @@ __all__ = [
     "RouterTrainResult",
     "SymbolicOrganKind",
     "SymbolicRouterHeadTrainer",
+    "UniversalEpistemicProbe",
     "format_symbolic_call",
     "generate_default_probes",
+    "verify_epistemic_vector_json",
     "verify_metacog_lobe",
     "verify_router_weights_json",
 ]

@@ -11,6 +11,7 @@ import pytest
 
 from mlx_recover.competence_distill import (
     COMPETENCE_ROUTER_SCHEMA,
+    EPISTEMIC_VECTOR_SCHEMA,
     METACOG_LOBE_KIND,
     METACOG_LOBE_SCHEMA,
     ORGAN_LABELS,
@@ -19,8 +20,10 @@ from mlx_recover.competence_distill import (
     MetacogLobeDistiller,
     SymbolicOrganKind,
     SymbolicRouterHeadTrainer,
+    UniversalEpistemicProbe,
     format_symbolic_call,
     generate_default_probes,
+    verify_epistemic_vector_json,
     verify_metacog_lobe,
     verify_router_weights_json,
 )
@@ -363,3 +366,172 @@ def test_auto_calibrate_threshold_and_package_from_router_path(tmp_path: Path) -
     )
     manifest = verify_metacog_lobe(lobe_dir)
     assert manifest["stats"]["num_dpo_pairs"] == len(pairs)
+
+
+def _make_epistemic_q3_batch(
+    rng: np.random.Generator,
+    direction: np.ndarray,
+    *,
+    n_samples: int,
+    domain_shift: np.ndarray | None = None,
+    sep: float = 2.5,
+    noise_std: float = 0.8,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Generate synthetic ``3L/4`` activations with a universal failure direction."""
+    dim = direction.shape[0]
+    y_fail = np.array([0, 1] * (n_samples // 2) + ([0] if n_samples % 2 else []), dtype=np.int64)
+    rng.shuffle(y_fail)
+    x = rng.normal(0.0, noise_std, size=(n_samples, dim))
+    if domain_shift is not None:
+        x += domain_shift[None, :]
+    x += np.where(y_fail[:, None] == 1, sep * direction[None, :], -sep * direction[None, :])
+    return x.astype(np.float32), y_fail
+
+
+def test_universal_epistemic_probe_diff_means_and_ridge_auroc() -> None:
+    rng = np.random.default_rng(1337)
+    dim = 1024
+    total_layers = 28
+    layer_q3 = int(0.75 * total_layers) - 1  # Layer 20 (0-indexed 3L/4)
+
+    true_dir = rng.normal(size=(dim,))
+    true_dir /= np.linalg.norm(true_dir)
+
+    # Train on domain A, evaluate zero-shot on unseen domain B sharing the 3L/4 failure direction
+    shift_a = rng.normal(0.0, 0.3, size=(dim,))
+    shift_b = rng.normal(0.0, 0.3, size=(dim,))
+    x_train, y_train = _make_epistemic_q3_batch(rng, true_dir, n_samples=120, domain_shift=shift_a)
+    x_test, y_test = _make_epistemic_q3_batch(rng, true_dir, n_samples=120, domain_shift=shift_b)
+
+    probe_dm = UniversalEpistemicProbe.fit_diff_means(
+        x_train, y_train, layer_index=layer_q3, total_layers=total_layers
+    )
+    assert probe_dm.layer_index == layer_q3
+    assert probe_dm.total_layers == total_layers
+    assert probe_dm.dim == dim
+    assert probe_dm.threshold == pytest.approx(0.0)
+    assert probe_dm.evaluate_auroc(x_train, y_train) >= 0.90
+    assert probe_dm.evaluate_auroc(x_test, y_test) >= 0.90
+
+    probe_ridge = UniversalEpistemicProbe.fit_ridge(
+        x_train, y_train, layer_index=layer_q3, total_layers=total_layers, lam=300.0
+    )
+    assert probe_ridge.threshold == pytest.approx(0.5)
+    assert probe_ridge.evaluate_auroc(x_train, y_train) >= 0.90
+    assert probe_ridge.evaluate_auroc(x_test, y_test) >= 0.90
+
+    # Single-vector score() and predict() consistency
+    single_score = probe_ridge.score(x_test[0])
+    assert isinstance(single_score, np.ndarray)
+    assert single_score.ndim == 0
+    assert probe_ridge.predict(x_test[0]) == (float(single_score) > probe_ridge.threshold)
+
+
+def test_universal_epistemic_probe_platos_key_teleportation_1024_to_2048() -> None:
+    rng = np.random.default_rng(2027)
+    d_src, d_tgt = 1024, 2048
+
+    # Unknown semi-orthogonal cross-Spine embedding map Q: (1024, 2048) with Q @ Q.T = I_1024
+    raw_map = rng.normal(size=(d_src, d_tgt))
+    q_orth, _ = np.linalg.qr(raw_map.T)
+    q_map = q_orth.T  # shape (1024, 2048)
+
+    # Target Spine has heterogeneous per-channel scale and mean offset
+    tgt_scale = rng.uniform(0.5, 2.0, size=(1, d_tgt))
+    tgt_offset = rng.normal(0.0, 0.4, size=(1, d_tgt))
+
+    true_dir_src = rng.normal(size=(d_src,))
+    true_dir_src /= np.linalg.norm(true_dir_src)
+
+    # 1. Fit source epistemic probes ONLY on 1024-d source Spine labels
+    x_src_train, y_src_train = _make_epistemic_q3_batch(rng, true_dir_src, n_samples=140, sep=2.6)
+    src_ridge = UniversalEpistemicProbe.fit_ridge(
+        x_src_train, y_src_train, layer_index=20, total_layers=28, lam=300.0
+    )
+    src_dm = UniversalEpistemicProbe.fit_diff_means(
+        x_src_train, y_src_train, layer_index=20, total_layers=28
+    )
+
+    # 2. Unlabeled token-level anchors (2000 tokens) across source (1024-d) and target (2048-d)
+    n_anchors = 2000
+    src_anchors = rng.normal(0.0, 1.0, size=(n_anchors, d_src))
+    tgt_anchors = (
+        src_anchors @ q_map + rng.normal(0.0, 0.25, size=(n_anchors, d_tgt))
+    ) * tgt_scale + tgt_offset
+
+    # 3. Held-out 2048-d target Spine evaluation set (ZERO target labels seen during training/teleportation)
+    x_tgt_latent, y_tgt_eval = _make_epistemic_q3_batch(rng, true_dir_src, n_samples=160, sep=2.6)
+    x_tgt_eval = (
+        x_tgt_latent @ q_map + rng.normal(0.0, 0.25, size=(160, d_tgt))
+    ) * tgt_scale + tgt_offset
+
+    for src_probe in (src_ridge, src_dm):
+        teleported, cos_fidelity = src_probe.teleport_via_platos_key(
+            src_anchors,
+            tgt_anchors,
+            target_layer_index=21,
+            target_total_layers=28,
+            lam=1000.0,
+        )
+        assert teleported.layer_index == 21
+        assert teleported.total_layers == 28
+        assert teleported.dim == d_tgt
+        assert cos_fidelity > 0.70
+        assert teleported.evaluate_auroc(x_tgt_eval, y_tgt_eval) >= 0.90
+
+
+def test_universal_epistemic_probe_rust_json_roundtrip_and_blake3(tmp_path: Path) -> None:
+    rng = np.random.default_rng(99)
+    true_dir = rng.normal(size=(64,))
+    true_dir /= np.linalg.norm(true_dir)
+    x, y = _make_epistemic_q3_batch(rng, true_dir, n_samples=80, sep=2.2)
+
+    probe = UniversalEpistemicProbe.fit_ridge(
+        x, y, layer_index=20, total_layers=28, lam=300.0, threshold=0.5
+    )
+
+    out_path = tmp_path / "epistemic_vector.json"
+    doc = probe.export_rust_json(out_path)
+    assert out_path.is_file()
+    assert set(doc.keys()) == {
+        "schema",
+        "layer_index",
+        "total_layers",
+        "mean",
+        "std",
+        "direction",
+        "bias",
+        "threshold",
+        "blake3",
+    }
+    assert doc["schema"] == EPISTEMIC_VECTOR_SCHEMA
+    assert doc["layer_index"] == 20
+    assert doc["total_layers"] == 28
+    assert len(doc["mean"]) == 64
+    assert len(doc["std"]) == 64
+    assert len(doc["direction"]) == 64
+    assert str(doc["blake3"]).startswith("blake3:")
+
+    verified = verify_epistemic_vector_json(out_path)
+    assert verified == doc
+
+    reloaded = UniversalEpistemicProbe.from_rust_json(out_path)
+    assert reloaded.layer_index == probe.layer_index
+    assert reloaded.total_layers == probe.total_layers
+    assert reloaded.bias == pytest.approx(probe.bias)
+    assert reloaded.threshold == pytest.approx(probe.threshold)
+    np.testing.assert_allclose(reloaded.mean, probe.mean, atol=1e-12)
+    np.testing.assert_allclose(reloaded.std, probe.std, atol=1e-12)
+    np.testing.assert_allclose(reloaded.direction, probe.direction, atol=1e-12)
+    np.testing.assert_allclose(reloaded.score(x), probe.score(x), atol=1e-12)
+
+    # Tampering must be rejected by BLAKE3 verification
+    tampered = dict(doc)
+    tampered["threshold"] = 0.99
+    with pytest.raises(ValueError, match="BLAKE3 mismatch"):
+        verify_epistemic_vector_json(tampered)
+
+    tampered_path = tmp_path / "tampered_epistemic_vector.json"
+    tampered_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(ValueError, match="BLAKE3 mismatch"):
+        UniversalEpistemicProbe.from_rust_json(tampered_path)

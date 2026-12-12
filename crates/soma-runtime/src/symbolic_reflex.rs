@@ -1774,6 +1774,103 @@ fn has_math_lexical_trigger(lower: &str) -> bool {
 }
 
 // ---------------------------------------------------------------------------
+// 4B. EpistemicFailureVector (3L/4 Universal Early-Abort Sensor)
+// ---------------------------------------------------------------------------
+
+fn default_epistemic_schema() -> String {
+    EpistemicFailureVector::SCHEMA.to_string()
+}
+
+fn default_epistemic_threshold() -> f32 {
+    0.5
+}
+
+/// Universal `3L/4` Epistemic Failure Vector (4–8 KB early-abort sensor).
+///
+/// Extracted at `layer_fraction = 0.75` (e.g., Layer 21 of 28, 0-based index `20`),
+/// this standardized linear probe (`dot((h - mean) / std, direction) + bias`)
+/// predicts epistemic failure zero-shot across unseen domains and teleports
+/// across Spines via Plato's Key. Matches Python `soma.epistemic_vector/0.1`
+/// JSON 1-to-1.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EpistemicFailureVector {
+    #[serde(default = "default_epistemic_schema")]
+    pub schema: String,
+    pub layer_index: usize,
+    pub total_layers: usize,
+    pub mean: Vec<f32>,
+    pub std: Vec<f32>,
+    pub direction: Vec<f32>,
+    pub bias: f32,
+    #[serde(default = "default_epistemic_threshold")]
+    pub threshold: f32,
+    #[serde(default)]
+    pub blake3: Option<String>,
+}
+
+impl EpistemicFailureVector {
+    /// Canonical JSON schema identifier.
+    pub const SCHEMA: &'static str = "soma.epistemic_vector/0.1";
+
+    /// Deserialize an [`EpistemicFailureVector`] from `soma.epistemic_vector/0.1` JSON.
+    pub fn from_json(json: &str) -> Result<Self, String> {
+        serde_json::from_str(json).map_err(|e| format!("invalid EpistemicFailureVector JSON: {e}"))
+    }
+
+    /// Serialize this [`EpistemicFailureVector`] to JSON.
+    pub fn to_json(&self) -> Result<String, String> {
+        serde_json::to_string(self)
+            .map_err(|e| format!("failed to serialize EpistemicFailureVector: {e}"))
+    }
+
+    /// Compute the exact standardized dot product `dot((h - mean) / std, direction) + bias`.
+    ///
+    /// Returns `0.0` if `h_q3` is empty or does not match the vector dimensionality.
+    #[inline]
+    pub fn score(&self, h_q3: &[f32]) -> f32 {
+        let dim = self.direction.len();
+        if dim == 0
+            || h_q3.len() != dim
+            || self.mean.len() != dim
+            || self.std.len() != dim
+        {
+            return 0.0;
+        }
+        let mut acc = self.bias;
+        for i in 0..dim {
+            let s = self.std[i];
+            let z = if s != 0.0 {
+                (h_q3[i] - self.mean[i]) / s
+            } else {
+                0.0
+            };
+            acc += z * self.direction[i];
+        }
+        acc
+    }
+
+    /// Returns `true` when the `3L/4` failure score meets or exceeds [`Self::threshold`].
+    #[inline]
+    pub fn should_early_abort(&self, h_q3: &[f32]) -> bool {
+        self.score(h_q3) >= self.threshold
+    }
+
+    /// Fraction of transformer layers skipped when early-aborting after `layer_index`.
+    ///
+    /// Computed as `(total_layers - (layer_index + 1)) / total_layers`
+    /// (e.g., `0.25` for 0-based `layer_index = 20` in a 28-layer Spine).
+    #[inline]
+    pub fn layers_saved_fraction(&self) -> f32 {
+        if self.total_layers == 0 {
+            return 0.0;
+        }
+        let executed = self.layer_index.saturating_add(1);
+        let saved = self.total_layers.saturating_sub(executed);
+        (saved as f32) / (self.total_layers as f32)
+    }
+}
+
+// ---------------------------------------------------------------------------
 // 5. SymbolicReflexEngine, SymbolicReflexResult & SymbolicReflexMetrics
 // ---------------------------------------------------------------------------
 
@@ -1816,13 +1913,14 @@ pub struct SymbolicReflexResult {
 }
 
 /// Inline Symbolic Reflex Engine composing [`SymbolicMathOrgan`],
-/// [`SymbolicConstraintOrgan`], [`CompetenceRouter`], and optional
-/// [`GroundedCoDecoder`].
+/// [`SymbolicConstraintOrgan`], [`CompetenceRouter`], optional
+/// [`EpistemicFailureVector`], and optional [`GroundedCoDecoder`].
 #[derive(Debug, Clone, Default)]
 pub struct SymbolicReflexEngine {
     pub math: SymbolicMathOrgan,
     pub constraint: SymbolicConstraintOrgan,
     pub router: CompetenceRouter,
+    pub epistemic_vector: Option<EpistemicFailureVector>,
     metrics: SymbolicReflexMetrics,
 }
 
@@ -1833,6 +1931,7 @@ impl SymbolicReflexEngine {
             math: SymbolicMathOrgan::new(),
             constraint: SymbolicConstraintOrgan::new(),
             router,
+            epistemic_vector: None,
             metrics: SymbolicReflexMetrics::default(),
         }
     }
@@ -1845,6 +1944,28 @@ impl SymbolicReflexEngine {
     /// Create an engine backed by trained [`CompetenceRouterWeights`].
     pub fn with_router_weights(weights: CompetenceRouterWeights) -> Self {
         Self::new(CompetenceRouter::from_weights(weights))
+    }
+
+    /// Attach a `3L/4` [`EpistemicFailureVector`] early-abort sensor to this engine.
+    pub fn with_epistemic_vector(mut self, vec: EpistemicFailureVector) -> Self {
+        self.epistemic_vector = Some(vec);
+        self
+    }
+
+    /// Check the attached `3L/4` [`EpistemicFailureVector`] for early abort.
+    ///
+    /// Returns `Some((failure_score, layers_saved_fraction))` when the sensor
+    /// fires (`score >= threshold`), or `None` if no sensor is attached or the
+    /// activation is within competence bounds.
+    #[inline]
+    pub fn check_early_abort(&self, h_q3: &[f32]) -> Option<(f32, f32)> {
+        let vec = self.epistemic_vector.as_ref()?;
+        let score = vec.score(h_q3);
+        if score >= vec.threshold {
+            Some((score, vec.layers_saved_fraction()))
+        } else {
+            None
+        }
     }
 
     /// Snapshot cumulative reflex telemetry.
@@ -2405,6 +2526,123 @@ mod tests {
         assert!(
             per_call_us < 50.0,
             "expected < 50 µs/call, got {per_call_us:.2} µs/call"
+        );
+    }
+
+    #[test]
+    fn epistemic_failure_vector_json_roundtrip_and_layers_saved() {
+        let vec = EpistemicFailureVector {
+            schema: EpistemicFailureVector::SCHEMA.to_string(),
+            layer_index: 20,
+            total_layers: 28,
+            mean: vec![1.0, -2.0, 0.5, 4.0],
+            std: vec![2.0, 0.5, 1.0, 4.0],
+            direction: vec![0.5, -0.5, 0.5, 0.5],
+            bias: 0.1,
+            threshold: 0.5,
+            blake3: Some("deadbeef".to_string()),
+        };
+
+        let json = vec.to_json().unwrap();
+        let decoded = EpistemicFailureVector::from_json(&json).unwrap();
+        assert_eq!(decoded, vec);
+        assert_eq!(decoded.schema, "soma.epistemic_vector/0.1");
+        assert!((decoded.layers_saved_fraction() - 0.25).abs() < 1e-6);
+
+        // Default threshold (0.5) and optional blake3 when omitted from JSON.
+        let minimal_json = r#"{
+            "schema": "soma.epistemic_vector/0.1",
+            "layer_index": 20,
+            "total_layers": 28,
+            "mean": [0.0, 0.0],
+            "std": [1.0, 1.0],
+            "direction": [1.0, 0.0],
+            "bias": 0.0
+        }"#;
+        let minimal = EpistemicFailureVector::from_json(minimal_json).unwrap();
+        assert!((minimal.threshold - 0.5).abs() < 1e-6);
+        assert_eq!(minimal.blake3, None);
+    }
+
+    #[test]
+    fn epistemic_failure_vector_scoring_and_engine_early_abort() {
+        let vec = EpistemicFailureVector {
+            schema: EpistemicFailureVector::SCHEMA.to_string(),
+            layer_index: 20,
+            total_layers: 28,
+            mean: vec![1.0, -2.0, 0.5, 4.0],
+            std: vec![2.0, 0.5, 1.0, 4.0],
+            direction: vec![0.5, -0.5, 0.5, 0.5],
+            bias: 0.1,
+            threshold: 0.5,
+            blake3: None,
+        };
+
+        // Failure activation:
+        // z = [(3-1)/2, (-3-(-2))/0.5, (1.5-0.5)/1, (8-4)/4] = [1.0, -2.0, 1.0, 1.0]
+        // dot(z, [0.5, -0.5, 0.5, 0.5]) + 0.1 = 0.5 + 1.0 + 0.5 + 0.5 + 0.1 = 2.6
+        let failure_h = [3.0_f32, -3.0, 1.5, 8.0];
+        let fail_score = vec.score(&failure_h);
+        assert!((fail_score - 2.6).abs() < 1e-5, "got {fail_score}");
+        assert!(vec.should_early_abort(&failure_h));
+
+        // Competent activation:
+        // z = [(-1-1)/2, (-1-(-2))/0.5, (0.5-0.5)/1, (4-4)/4] = [-1.0, 2.0, 0.0, 0.0]
+        // dot(z, [0.5, -0.5, 0.5, 0.5]) + 0.1 = -0.5 - 1.0 + 0.0 + 0.0 + 0.1 = -1.4
+        let competent_h = [-1.0_f32, -1.0, 0.5, 4.0];
+        let comp_score = vec.score(&competent_h);
+        assert!((comp_score - (-1.4)).abs() < 1e-5, "got {comp_score}");
+        assert!(!vec.should_early_abort(&competent_h));
+
+        // Dimension mismatch returns 0.0 and does not abort (threshold = 0.5).
+        assert_eq!(vec.score(&[1.0, 2.0]), 0.0);
+        assert!(!vec.should_early_abort(&[1.0, 2.0]));
+
+        // Engine without attached vector returns None.
+        let plain_engine = SymbolicReflexEngine::default_engine();
+        assert_eq!(plain_engine.check_early_abort(&failure_h), None);
+
+        // Engine with attached vector fires on failure and passes through on competent.
+        let engine = SymbolicReflexEngine::default_engine().with_epistemic_vector(vec);
+        let abort = engine.check_early_abort(&failure_h).expect("expected early abort");
+        assert!((abort.0 - 2.6).abs() < 1e-5);
+        assert!((abort.1 - 0.25).abs() < 1e-6);
+        assert_eq!(engine.check_early_abort(&competent_h), None);
+    }
+
+    #[test]
+    fn epistemic_failure_vector_1024d_scoring_latency_under_2us() {
+        let dim = 1024;
+        let vec = EpistemicFailureVector {
+            schema: EpistemicFailureVector::SCHEMA.to_string(),
+            layer_index: 20,
+            total_layers: 28,
+            mean: (0..dim).map(|i| (i as f32) * 0.001).collect(),
+            std: vec![1.25_f32; dim],
+            direction: (0..dim)
+                .map(|i| if i % 2 == 0 { 0.03125 } else { -0.03125 })
+                .collect(),
+            bias: 0.05,
+            threshold: 0.5,
+            blake3: None,
+        };
+        let h_q3: Vec<f32> = (0..dim).map(|i| ((i % 17) as f32) * 0.1).collect();
+
+        // Warm-up
+        let _ = std::hint::black_box(vec.score(std::hint::black_box(&h_q3)));
+
+        let iterations = 10_000;
+        let t0 = Instant::now();
+        let mut acc = 0.0_f32;
+        for _ in 0..iterations {
+            acc += vec.score(std::hint::black_box(&h_q3));
+        }
+        let _ = std::hint::black_box(acc);
+        let elapsed_ns = t0.elapsed().as_nanos() as f64;
+        let per_call_us = (elapsed_ns / (iterations as f64)) / 1000.0;
+        assert!(
+            per_call_us < 2.0,
+            "expected < 2.0 µs/call for 1024-d scoring, got {per_call_us:.3} µs/call"
         );
     }
 }
