@@ -11,40 +11,15 @@
   if (!el) return;
   var site = el.getAttribute("data-site") || "";
   var limit = parseInt(el.getAttribute("data-limit") || "5", 10);
-  var API = "https://api.github.com/repos/xirtus/soma/contents/docs/press?ref=main";
-
+  var INDEX = "https://raw.githubusercontent.com/xirtus/soma/main/docs/press/index.json";
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function parseFrontmatter(text) {
-    var meta = {};
-    if (text.indexOf("---\n") !== 0) return meta;
-    var end = text.indexOf("\n---\n", 4);
-    if (end === -1) return meta;
-    text.slice(4, end).split("\n").forEach(function (line) {
-      var i = line.indexOf(":");
-      if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, "");
-    });
-    return meta;
-  }
-
-  fetch(API, { headers: { Accept: "application/vnd.github+json" } })
+  fetch(INDEX)
     .then(function (r) { return r.json(); })
-    .then(function (files) {
-      var posts = files.filter(function (f) {
-        return /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(f.name);
-      });
-      return Promise.all(posts.map(function (f) {
-        return fetch(f.download_url).then(function (r) { return r.text(); }).then(function (text) {
-          var m = parseFrontmatter(text);
-          m.url = f.html_url;
-          m.audiences = (m.audiences || "xirtus.com,andreas.me").split(",").map(function (a) { return a.trim(); });
-          return m;
-        });
-      }));
-    })
+    .then(function (feed) { return feed.posts; })
     .then(function (posts) {
       posts = posts.filter(function (p) {
         return p.status !== "draft" && (!site || p.audiences.indexOf(site) !== -1);

@@ -158,6 +158,7 @@ EMBED_JS = """// Soma press embed: <div id="soma-press" data-site="xirtus.com" d
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "dist-press"))
+    ap.add_argument("--write-index", action="store_true", help="regenerate docs/press/index.json from post frontmatter")
     args = ap.parse_args()
     out = Path(args.out)
     posts = [parse_post(p) for p in sorted(PRESS_DIR.glob("*.md")) if p.name not in SKIP]
@@ -180,6 +181,11 @@ def main() -> int:
     (out / "index.html").write_text(
         PAGE.format(title="Soma Press", summary="Soma press reports, sprint notes and discoveries.",
                     body="<h1>Soma Press</h1>\n" + items), encoding="utf-8")
+    if args.write_index:
+        index = {"posts": [{**{k: p[k] for k in ("slug", "title", "date", "summary", "audiences", "tags")},
+                            "url": p["github_url"]} for p in posts]}
+        (PRESS_DIR / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {PRESS_DIR / 'index.json'}")
     feed = {"generated_at": datetime.now(timezone.utc).isoformat(), "posts": [
         {k: p[k] for k in ("slug", "title", "date", "summary", "audiences", "tags", "url", "github_url")}
         for p in posts]}
