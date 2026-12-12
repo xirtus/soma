@@ -47,3 +47,18 @@
   - **SpanArchive (`min=3, k=8`): `128.0 tok/s` (`1.78×` PEAK, `38.4%` accept)**
   - SpanArchive (`min=3, k=12`): `123.1 tok/s` (`1.71×`, `26.1%` accept — diminishing returns)
   - SpanArchive (`min=4, k=16`): `112.6 tok/s` (`1.56×` — too few hits)
+
+---
+
+## Round 3 Moonshots (Cross-Architecture Platonic Teleportation, Steering Kill & Live E2E Proof)
+
+| # | Wild Bet / Moonshot | Real-Weights Measured Result (Apple M5) | Verdict |
+|---|---|---|---|
+| **M7** | **Cross-Architecture, Cross-Tokenizer Platonic Epistemic Teleportation** (`IBM Granite-3.1-1B-A400M` MoE [24L, 1024d, 49K vocab, `embed_mult=12`] ↔ `Alibaba Qwen3-1.7B` Dense [28L, 2048d, 152K vocab], **124 unlabeled boundary sentences, ZERO target labels**) | **Granite MoE → Qwen3 Dense:** `CosFidelity = 0.9100`, Zero-Shot AUROC = **`0.854` Fact, `0.964–0.973` Math, `0.938` Code** (`lam=50..200`). **Qwen3 Dense → Granite MoE:** `CosFidelity = 0.8720`, Zero-Shot AUROC = **`0.810` Fact, `0.947–0.960` Math, `0.868` Code** (`lam=200`). | **KEEP + TUNED** *(Historic)* |
+| **M8** | Zero-training additive residual-stream steering (`alpha=8..50`, single L21 & multi L15–L23) to induce spontaneous `"UNKNOWN"` abstention on `Qwen3-1.7B` | **`0/20` (`0%`)** spontaneous abstentions across all alphas/layers (RMSNorm re-normalizes additive perturbations away). | **KILL** *(Use `3L/4` early-abort instead!)* |
+| **M9** | **End-to-End Live-Weights Soma Living Organism** (`Qwen3-1.7B` + strict 5-fold OOF `3L/4` 8 KB early-abort + exact `.handbook` & Symbolic Organs) vs. Naked `Qwen3-1.7B` on 60 real tasks | **Naked `1.7B`:** `17/60` (**`28.3%`**), `105.0 ms/query`, `267` neural toks. **Soma Organism:** **`56/60` (`93.3%`, `+65.0 pts`!)** [`known=16/20, math=20/20, abi=20/20`], **`33.0 ms/query` (`3.18×` faster!)**, `64` neural toks (**`76.0%` fewer**), `41/60` early aborts at L21! | **KEEP** *(End-to-End Proof)* |
+
+### Key Lesson from Round 3
+- **Why 124 unlabeled sentence-boundary anchors beat 2,252 raw tokens (`CosFidelity 0.910` vs `0.752`):** Sentence-final boundary states lie on the shared semantic/epistemic manifold across completely different architectures (MoE vs. Dense) and tokenizers (49K vs. 152K), whereas mid-sentence tokens carry tokenizer-specific syntactic noise.
+- **Why deterministic `3L/4` early-abort crushes fuzzy activation steering:** Reading the 8 KB `3L/4` vector takes `<2 µs`, requires zero fragile `alpha` tuning, cuts wall-clock latency by **`3.18×`**, and lifts accuracy by **`+65.0 pts`** on real `Qwen3-1.7B` weights.
+
