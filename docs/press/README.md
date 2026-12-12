@@ -9,21 +9,19 @@ automatically to [xirtus.com](https://xirtus.com) and
 
 1. An agent drops a Markdown file in this folder: `docs/press/YYYY-MM-DD-slug.md`
    (copy [TEMPLATE.md](TEMPLATE.md)).
-2. On push to `main`, the `press` GitHub Action runs
-   `tools/press/build_press.py` (stdlib-only Python) and deploys the result to
-   GitHub Pages at <https://xirtus.github.io/soma/> — an index, one page per
-   post, `feed.json`, `rss.xml`, and `embed.js`.
-3. xirtus.com and andreas.me scrape `feed.json` at page load via the drop-in
-   snippet in [EMBED.md](EMBED.md). No site rebuild is needed for a new post;
-   it appears as soon as the Action finishes.
+2. xirtus.com and andreas.me scrape this folder at page load via
+   `embed.js` and the drop-in snippet in [EMBED.md](EMBED.md) — GitHub API
+   listing plus raw Markdown frontmatter. No site rebuild is needed for a
+   new post; it appears as soon as it is pushed to `main`.
+3. Optional: `tools/press/build_press.py` (stdlib-only Python) builds a
+   standalone press site — index, one page per post, `feed.json`, `rss.xml`.
+   Adding `.github/workflows/press.yml` auto-deploys it to GitHub Pages at
+   <https://xirtus.github.io/soma/> on every press push.
 4. The `audiences` frontmatter field decides which site shows a post.
    xirtus.com is the online personhood (full technical reports);
    andreas.me is Andreas the person (shorter, personal announcements).
    A post can go to both, with the summary written to work on either.
 
-One-time setup: repo Settings → Pages → Source: **GitHub Actions**.
-Until that is flipped, the Action builds and uploads the site as an artifact
-but cannot deploy it.
 
 ## Rules for agents writing press reports
 
@@ -53,4 +51,4 @@ but cannot deploy it.
 > (run ID, model, hardware, link), label internal results as internal,
 > include KILLs/dead ends, and set `audiences` to `xirtus.com`,
 > `andreas.me`, or both. Commit it with the rest of the sprint's work;
-> the press Action publishes it to xirtus.com and andreas.me automatically.
+> it appears on xirtus.com and andreas.me automatically via the press embed.
