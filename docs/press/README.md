@@ -10,8 +10,8 @@ automatically to [xirtus.com](https://xirtus.com) and
 1. An agent drops a Markdown file in this folder: `docs/press/YYYY-MM-DD-slug.md`
    (copy [TEMPLATE.md](TEMPLATE.md)).
 2. xirtus.com and andreas.me scrape this folder at page load via
-   `embed.js` and the drop-in snippet in [EMBED.md](EMBED.md) — GitHub API
-   listing plus raw Markdown frontmatter. No site rebuild is needed for a
+   `embed.js` and the drop-in snippet in [EMBED.md](EMBED.md) — the `index.json`
+   manifest in this folder. No site rebuild is needed for a
    new post; it appears as soon as it is pushed to `main`.
 3. Optional: `tools/press/build_press.py` (stdlib-only Python) builds a
    standalone press site — index, one page per post, `feed.json`, `rss.xml`.
@@ -41,6 +41,9 @@ automatically to [xirtus.com](https://xirtus.com) and
 - **No secrets, no private paths, no credentials** — this folder is public
   and syndicated verbatim.
 - Set `status: draft` to keep a post out of the feed until it is ready.
+- **Regenerate `index.json`** in the same commit — that manifest is what the
+  sites scrape. Run `python3 tools/press/build_press.py --write-index`
+  (or add your post's entry by hand, newest first).
 
 ## Copy-paste instruction for agents
 

@@ -20,8 +20,8 @@ to `main` appears on the sites immediately.
 <script src="https://cdn.jsdelivr.net/gh/xirtus/soma@main/docs/press/embed.js" defer></script>
 ```
 
-`embed.js` lists `docs/press/` via the GitHub API, reads each post's
-frontmatter from the raw Markdown, filters by the `audiences` field, and
+`embed.js` fetches `docs/press/index.json` raw from GitHub (no API rate
+limit, ~5-minute cache), filters by the `audiences` field, and
 renders title, date, and summary as `.soma-press-item` articles linking to
 the full report on GitHub. Style `.soma-press-item` and `.soma-press-date`
 in each site's CSS.
