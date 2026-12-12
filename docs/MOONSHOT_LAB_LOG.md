@@ -62,3 +62,14 @@
 - **Why 124 unlabeled sentence-boundary anchors beat 2,252 raw tokens (`CosFidelity 0.910` vs `0.752`):** Sentence-final boundary states lie on the shared semantic/epistemic manifold across completely different architectures (MoE vs. Dense) and tokenizers (49K vs. 152K), whereas mid-sentence tokens carry tokenizer-specific syntactic noise.
 - **Why deterministic `3L/4` early-abort crushes fuzzy activation steering:** Reading the 8 KB `3L/4` vector takes `<2 µs`, requires zero fragile `alpha` tuning, cuts wall-clock latency by **`3.18×`**, and lifts accuracy by **`+65.0 pts`** on real `Qwen3-1.7B` weights.
 
+---
+
+## Round 4 Moonshots (Shattering the 75% Layer Limit, Unsupervised Platonic Disagreement & MLP Surgery)
+
+| # | Wild Bet / Moonshot | Real-Weights Measured Result (Apple M5) | Verdict |
+|---|---|---|---|
+| **M10** | **3-Stage Cascaded Epistemic Early-Abort (`L4 [14%] → L11 [39%] → L21 [75%]`)** on real `Qwen3-1.7B` (strict 5-fold OOF) | **`56/60` (`93.3%`, ZERO accuracy loss vs. L21!)**, **`34/41` failures aborted at Layer 4 of 28 (`85.7%` layers skipped!)**, avg layers dropped **`28.0 → 12.6`** (`55%` eliminated), real M5 latency **`66.0 ms → 18.0 ms` (`3.67×` faster than Naked, `1.77×` faster than Single-L21!)** | **KEEP + TUNED** (`CascadedEpistemicGate` in `symbolic_reflex.rs`) |
+| **M11** | **100% Unsupervised Platonic Disagreement** (`1 - cos(P(h_gran), h_qwen)`) with ZERO failure labels on any model | `MeanCos = 0.9042`, `AUROC = 0.468` (inverted on math `0.695`). **Why:** Both IBM MoE and Alibaba Dense map *"I don't know"* to the **SAME** Platonic failure subspace — explaining *why* M7's 1-vector teleportation works so well! | **KILL** *(Explains M7!)* |
+| **M12** | **Real-Weights MLP Encyclopedia-Layer Ablation** across all 28 layers of `Qwen3-1.7B` | `L15` (`1.015×` PPL) & `L27` (`1.030×`) are nearly free to skip (`2/28` MLPs → `1.081×` PPL, `1.11×` faster), but skipping `6+` whole MLPs blows up PPL (`2.12× → 60.7×`). **`L1` (`11.7×`) and `L3` (`639.8×`!) are load-bearing pillars** that must stay pinned in Tier-0 VRAM! | **PARTIAL / DIAGNOSTIC** *(Guides `fnords decentralize` tier pinning)* |
+
+
