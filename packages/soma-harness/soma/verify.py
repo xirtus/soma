@@ -68,8 +68,11 @@ def run_gate(verifier: Verifier, *, subject: dict, base: dict, baseline_endpoint
     c = verifier.run(endpoint=candidate_endpoint, model=model, seed=seed)
     b, c = json.loads(json.dumps(b)), json.loads(json.dumps(c))
     b["target"].setdefault("base_hash", base["hash"])
-    c["target"]["base_hash"] = base["hash"]
-    c["target"]["crafts"] = list(mounted) or ([subject["hash"]] if subject["kind"] == "craft" else [])
+    expected = list(mounted) or ([subject["hash"]] if subject["kind"] == "craft" else [])
+    if c["target"].setdefault("base_hash", base["hash"]) != base["hash"]:
+        raise VerifierError("candidate report was measured on a different base")
+    if c["target"].setdefault("crafts", expected) != expected:
+        raise VerifierError("candidate report had different crafts mounted")
     if b["target"].get("base_hash") != base["hash"]:
         raise VerifierError("baseline report was measured on a different base")
     if b["target"].get("crafts"):
