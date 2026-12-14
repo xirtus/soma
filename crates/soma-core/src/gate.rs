@@ -282,8 +282,15 @@ pub fn run_gate(verifier: &dyn Verifier, run: &Run<'_>) -> Result<(Value, Value,
         Vec::new()
     };
     let c_target = c.get_mut("target").ok_or("candidate report has no target")?;
+    let crafts = Value::Arr(crafts);
+    if c_target.get("base_hash").is_some_and(|v| !same(Some(v), Some(&hash))) {
+        return Err("candidate report was measured on a different base".into());
+    }
+    if c_target.get("crafts").is_some_and(|v| !same(Some(v), Some(&crafts))) {
+        return Err("candidate report had different crafts mounted".into());
+    }
     c_target.set("base_hash", hash);
-    c_target.set("crafts", Value::Arr(crafts));
+    c_target.set("crafts", crafts);
     if b.at(&["target", "base_hash"]).and_then(|h| h.str()) != Some(base_hash) {
         return Err("baseline report was measured on a different base".into());
     }

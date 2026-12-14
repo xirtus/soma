@@ -172,7 +172,9 @@ def report(metrics: dict, *, crafts=None, base_hash="keep", suite_hash=None, **o
     r = copy.deepcopy(BASELINE)
     r["metrics"] = metrics
     r.pop("tasks", None)
-    if crafts is not None:
+    if crafts is None:
+        r["target"].pop("crafts", None)
+    else:
         r["target"]["crafts"] = crafts
     if base_hash is None:
         r["target"].pop("base_hash", None)
@@ -301,6 +303,9 @@ def gate_cases() -> dict:
     run("mounted crafts are recorded", {"base": report(m_b), "cand": report(m_c)}, mounted=[H(5), subject["hash"]])
     run("an epoch subject mounts nothing", {"base": report(m_b), "cand": report(m_c)}, subject={"kind": "epoch", "name": "epoch-2", "hash": H(6)})
     run("candidate report claims another base", {"base": report(m_b), "cand": report(m_c, base_hash=H(7))})
+    run("candidate explicitly bare", {"base": report(m_b), "cand": report(m_c, crafts=[])})
+    run("candidate mismatched mounts", {"base": report(m_b), "cand": report(m_c, crafts=[H(7)])})
+    run("candidate matching mounts", {"base": report(m_b), "cand": report(m_c, crafts=[subject["hash"]])})
     run("baseline on another base", {"base": report(m_b, base_hash=H(7)), "cand": report(m_c)})
     run("baseline had crafts", {"base": report(m_b, crafts=[H(5)]), "cand": report(m_c)})
     run("baseline with an empty craft list", {"base": report(m_b, crafts=[]), "cand": report(m_c)})
@@ -511,7 +516,7 @@ def promote_cases() -> dict:
 
     def receipt(craft: str, *, passing=True, base=BASE, level="self") -> dict:
         r = ref(craft)
-        b, c = report({"pass_rate": 0.5, "general": 0.8}), report({"pass_rate": 0.75 if passing else 0.5, "general": 0.8}, crafts=[r["hash"]])
+        b, c = report({"pass_rate": 0.5, "general": 0.8}, crafts=[]), report({"pass_rate": 0.75 if passing else 0.5, "general": 0.8}, crafts=[r["hash"]])
         return sc.build_receipt(subject={"kind": "craft", "name": r["name"], "version": r["version"], "hash": r["hash"]}, base=base, baseline_report=b, candidate_report=c,
                                 primary_metric="pass_rate", min_delta=0.02, max_regression=0.01, verifier_id="rig", level=level, issued_at=NOW)
 

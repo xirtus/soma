@@ -95,6 +95,7 @@ def _cli(*args, **kw):
 VERIFIER = """import json, sys
 endpoint, out, base = sys.argv[1:4]
 report = json.load(open(base))
+report["target"].pop("crafts", None)
 report["metrics"] = {"pass_rate": 0.75 if endpoint == "cand" else 0.5, "general_pass_rate": 0.81}
 report.pop("tasks", None)
 json.dump(report, open(out, "w"))
