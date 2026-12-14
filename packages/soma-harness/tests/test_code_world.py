@@ -45,7 +45,7 @@ def test_index_real_rust_crate_builds_relational_graph():
 
 def test_index_real_python_package_builds_relational_graph():
     indexer = CodebaseWorldIndexer()
-    graph = indexer.build_relational_graph(PY_HARNESS_SRC, max_files=50)
+    graph = indexer.build_relational_graph(PY_HARNESS_SRC, max_files=0)
 
     kinds = {n["kind"] for n in graph.nodes.values()}
     assert {"file", "struct", "entity", "register"}.issubset(kinds)
