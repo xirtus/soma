@@ -1,0 +1,5 @@
+[INFO] Quantized model with 5.195 bits per weight.
+python: {'bits_per_weight': 5.1954, 'layers_by_bits': {'3': 36, '4': 104, '5': 1, '6': 28, '8': 28}, 'requantized_layers': 0, 'model': '/tmp/fnq_cmp_b/py/model'}
+rust:   {'bits_per_weight': 5.1954, 'layers_by_bits': {'3': 36, '4': 104, '5': 1, '6': 28, '8': 28}, 'model': '/tmp/fnq_cmp_b/rs/model', 'requantized_layers': 0}
+tensors: 704  differing: 0  bpw py 5.1954 rs 5.1954
+max |logit diff| in mlx_lm: 0.0
