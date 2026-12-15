@@ -190,4 +190,14 @@ PATH=$PWD/evals:$PATH HF_HUB_OFFLINE=1 \
 
 Result: **948 passed, 21 skipped, 0 failed in 158.39 s**. The 21 skips are the 17 Linux-only `macq` tests on Darwin plus 4 torch-dependent EGM parity tests. Rust release verification (**334 passed, 0 failed**) and benchmark (**97.03/100**, internal grand benchmark, unchanged) remain as recorded above. With these documented platform/dependency skips, the Step 0 pytest gate is green on this macOS environment.
 
-The branch remains local and unpushed; merging to `main` and creating `v1.0-merged` still require the owner's go-ahead.
+## Publication (owner-approved, 2026-12-15)
+
+After reviewing this receipt and the Step 0 verification, the owner approved publishing the consolidated branch, merging it into `main`, and creating the `v1.0-merged` tag. This commit is the published merge target: `integration/all-upgrades` is pushed to `origin`, fast-forward merged into `origin/main`, and tagged `v1.0-merged`.
+
+Final verification on this exact commit:
+
+- `cargo check --no-default-features -p soma-core`: **PASS**
+- `cargo test --release --workspace`: **PASS — 334 passed, 0 failed** across 35 test binaries when run with `RUST_TEST_THREADS=1`. A prior default-parallel rerun hit the known pre-existing steering timing flake (median 209 us vs the 200 us budget; isolated rerun passed 1/1). No merge-caused Rust failure is known; the single-threaded run is the recorded Step 0 result because the timing test is sensitive to parallel test load.
+- `pytest`: **948 passed, 21 skipped, 0 failed** (162.93 s), after test-portability fixes; skips are the 17 Linux-only macq tests on Darwin and 4 optional-PyTorch EGM tests.
+- `soma benchmark --out-dir /tmp/soma-step0-bench-final`: **PASS — Composite Soma RSI Index 97.03/100**, internal grand benchmark, unchanged from the pre-merge 97.03 baseline.
+- No runtime code changed after `bd58a47`; subsequent commits are test-portability fixes (`a09ffeb`) and receipt updates only.
