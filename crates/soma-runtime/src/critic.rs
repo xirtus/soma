@@ -425,6 +425,319 @@ impl BestOfAutoRouter {
     }
 }
 
+/// Bounded symmetric Jensen–Shannon divergence between early-layer and final-layer
+/// logits, normalized by `ln(2)` into `[0.0, 1.0]` (**Logit-Lens Surprise**).
+///
+/// High JSD indicates the model's final layer is overriding its mid-layer
+/// representation (classic signature of parametric guessing / confabulation).
+pub fn logit_lens_jsd(early_logits: &[f32], final_logits: &[f32]) -> f32 {
+    let n = early_logits.len().min(final_logits.len());
+    if n == 0 {
+        return 0.0;
+    }
+    let softmax = |xs: &[f32]| -> Vec<f64> {
+        let max_v = xs
+            .iter()
+            .copied()
+            .filter(|v| v.is_finite())
+            .fold(f32::NEG_INFINITY, f32::max);
+        let mut exps = Vec::with_capacity(xs.len());
+        let mut sum = 0.0f64;
+        for &v in xs {
+            let e = if v.is_finite() {
+                ((v - max_v) as f64).exp()
+            } else {
+                0.0
+            };
+            exps.push(e);
+            sum += e;
+        }
+        let inv = if sum > 0.0 { 1.0 / sum } else { 0.0 };
+        for e in &mut exps {
+            *e *= inv;
+        }
+        exps
+    };
+
+    let p = softmax(&early_logits[..n]);
+    let q = softmax(&final_logits[..n]);
+    let mut kl_pm = 0.0f64;
+    let mut kl_qm = 0.0f64;
+    for i in 0..n {
+        let m = 0.5 * (p[i] + q[i]);
+        if p[i] > 1e-12 && m > 1e-12 {
+            kl_pm += p[i] * (p[i] / m).ln();
+        }
+        if q[i] > 1e-12 && m > 1e-12 {
+            kl_qm += q[i] * (q[i] / m).ln();
+        }
+    }
+    let jsd = 0.5 * (kl_pm + kl_qm);
+    let norm = jsd / std::f64::consts::LN_2;
+    (norm as f32).clamp(0.0, 1.0)
+}
+
+/// Decision emitted by [`EpistemicAbstentionGate`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum AbstentionDecision {
+    /// Grounded in `.handbook` / EGM or low-surprise confident prediction.
+    Allow,
+    /// Moderate/high uncertainty without local grounding: call a verifier or search tool.
+    EscalateToTool { surprise: f32, reason: String },
+    /// High surprise with zero `.handbook`/EGM support: force explicit abstention ("I don't know")
+    /// rather than letting the decoder fabricate facts.
+    Abstain { surprise: f32, reason: String },
+}
+
+/// Telemetry for [`EpistemicAbstentionGate`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AbstentionTelemetry {
+    pub allowed: u64,
+    pub handbook_grounded: u64,
+    pub escalated_to_tool: u64,
+    pub abstained: u64,
+}
+
+/// Epistemic brake mitigating confident factual hallucinations (e.g. Qwen 4 35B A3B's
+/// 46.9% unknown-question hallucination rate and fabricated-prompt compliance).
+///
+/// Combines Logit-Lens JSD surprise, Tier-1 `WorldModelCritic` `pass_prob`, and
+/// Tier-2 `.handbook` / 16 KB EGM grounding signals.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EpistemicAbstentionGate {
+    /// Surprise threshold above which ungrounded queries escalate to tool/search.
+    pub tool_escalate_threshold: f32,
+    /// Surprise threshold above which ungrounded queries abstain outright.
+    pub abstain_threshold: f32,
+    /// Minimum `pass_prob` below which ungrounded high-surprise queries abstain.
+    pub min_pass_prob: f32,
+    /// Maximum EGM residual energy considered "grounded" (lower energy = stronger match).
+    pub max_grounded_egm_energy: f32,
+    pub telemetry: AbstentionTelemetry,
+}
+
+impl Default for EpistemicAbstentionGate {
+    fn default() -> Self {
+        Self {
+            tool_escalate_threshold: 0.35,
+            abstain_threshold: 0.55,
+            min_pass_prob: 0.45,
+            max_grounded_egm_energy: 0.25,
+            telemetry: AbstentionTelemetry::default(),
+        }
+    }
+}
+
+impl EpistemicAbstentionGate {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Evaluate whether the decoder may answer directly, must invoke a tool, or must abstain.
+    pub fn evaluate(
+        &mut self,
+        logit_lens_surprise: f32,
+        critic_pred: &CriticPrediction,
+        handbook_hit: bool,
+        egm_residual_energy: Option<f32>,
+    ) -> AbstentionDecision {
+        let egm_grounded = egm_residual_energy.is_some_and(|e| e <= self.max_grounded_egm_energy);
+        if handbook_hit || egm_grounded {
+            self.telemetry.allowed += 1;
+            self.telemetry.handbook_grounded += 1;
+            return AbstentionDecision::Allow;
+        }
+
+        let fused_surprise = logit_lens_surprise.max(critic_pred.epistemic_surprise);
+
+        if fused_surprise >= self.abstain_threshold
+            || (fused_surprise >= self.tool_escalate_threshold
+                && critic_pred.pass_prob < self.min_pass_prob)
+        {
+            self.telemetry.abstained += 1;
+            return AbstentionDecision::Abstain {
+                surprise: fused_surprise,
+                reason: format!(
+                    "ungrounded high epistemic surprise ({fused_surprise:.3}, pass_prob={:.3}); abstaining to prevent confabulation",
+                    critic_pred.pass_prob
+                ),
+            };
+        }
+
+        if fused_surprise >= self.tool_escalate_threshold {
+            self.telemetry.escalated_to_tool += 1;
+            return AbstentionDecision::EscalateToTool {
+                surprise: fused_surprise,
+                reason: format!(
+                    "moderate ungrounded surprise ({fused_surprise:.3}); verify via tool or .handbook lookup"
+                ),
+            };
+        }
+
+        self.telemetry.allowed += 1;
+        AbstentionDecision::Allow
+    }
+}
+
+/// Action emitted by [`DegenerateLoopGuard`] during autoregressive decoding.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum LoopGuardAction {
+    Continue,
+    /// Damp logits of cycling tokens immediately on the next decode step.
+    DampTokens { token_ids: Vec<u32>, penalty: f32 },
+    /// Persistent token or latent `h_mid` cycle: break out via `soma-solve` branch reset.
+    ForceBranchReset { reason: String },
+}
+
+/// Zero-cost anti-looping guard combining rolling token n-gram cycle detection
+/// and mid-layer hidden-state (`h_mid`) cosine stagnation detection.
+///
+/// Replaces expensive static middle-layer looping (which cuts Qwen 4 speed by 43%)
+/// with an O(1) online circuit breaker that only intervenes when a cycle begins.
+#[derive(Debug, Clone)]
+pub struct DegenerateLoopGuard {
+    window_tokens: Vec<u32>,
+    max_window: usize,
+    max_ngram: usize,
+    prev_h_mid: Option<Vec<f32>>,
+    stagnation_streak: usize,
+    stagnation_cos_threshold: f32,
+    stagnation_limit: usize,
+    consecutive_damps: usize,
+    pub total_damps: u64,
+    pub total_resets: u64,
+}
+
+impl Default for DegenerateLoopGuard {
+    fn default() -> Self {
+        Self::new(64, 8, 0.985, 4)
+    }
+}
+
+impl DegenerateLoopGuard {
+    pub fn new(
+        max_window: usize,
+        max_ngram: usize,
+        stagnation_cos_threshold: f32,
+        stagnation_limit: usize,
+    ) -> Self {
+        Self {
+            window_tokens: Vec::with_capacity(max_window),
+            max_window: max_window.max(8),
+            max_ngram: max_ngram.max(2),
+            prev_h_mid: None,
+            stagnation_streak: 0,
+            stagnation_cos_threshold,
+            stagnation_limit: stagnation_limit.max(2),
+            consecutive_damps: 0,
+            total_damps: 0,
+            total_resets: 0,
+        }
+    }
+
+    pub fn reset(&mut self) {
+        self.window_tokens.clear();
+        self.prev_h_mid = None;
+        self.stagnation_streak = 0;
+        self.consecutive_damps = 0;
+    }
+
+    /// Observe one newly emitted token and optional mid-layer hidden state `h_mid`.
+    pub fn observe(&mut self, token_id: u32, h_mid: Option<&[f32]>) -> LoopGuardAction {
+        self.window_tokens.push(token_id);
+        if self.window_tokens.len() > self.max_window {
+            let excess = self.window_tokens.len() - self.max_window;
+            self.window_tokens.drain(0..excess);
+        }
+
+        if let Some(h) = h_mid {
+            if let Some(prev) = &self.prev_h_mid {
+                if prev.len() == h.len() && !h.is_empty() {
+                    let cos = cosine_sim_f32(prev, h);
+                    if cos >= self.stagnation_cos_threshold {
+                        self.stagnation_streak += 1;
+                    } else {
+                        self.stagnation_streak = 0;
+                    }
+                }
+            }
+            self.prev_h_mid = Some(h.to_vec());
+            if self.stagnation_streak >= self.stagnation_limit {
+                self.total_resets += 1;
+                self.stagnation_streak = 0;
+                return LoopGuardAction::ForceBranchReset {
+                    reason: format!(
+                        "latent h_mid cosine stagnation (>= {:.3}) for {} steps",
+                        self.stagnation_cos_threshold, self.stagnation_limit
+                    ),
+                };
+            }
+        }
+
+        let len = self.window_tokens.len();
+        for n in 1..=self.max_ngram {
+            let need = if n == 1 { 4 } else { 2 * n };
+            if len < need {
+                continue;
+            }
+            let is_cycle = if n == 1 {
+                self.window_tokens[len - 4..].iter().all(|&t| t == token_id)
+            } else {
+                self.window_tokens[len - n..] == self.window_tokens[len - 2 * n..len - n]
+            };
+            if is_cycle {
+                self.consecutive_damps += 1;
+                if self.consecutive_damps >= 3 {
+                    self.total_resets += 1;
+                    self.consecutive_damps = 0;
+                    return LoopGuardAction::ForceBranchReset {
+                        reason: format!("persistent {n}-gram token cycle after 3 dampings"),
+                    };
+                }
+                self.total_damps += 1;
+                let mut toks = self.window_tokens[len - n..].to_vec();
+                toks.sort_unstable();
+                toks.dedup();
+                return LoopGuardAction::DampTokens {
+                    token_ids: toks,
+                    penalty: 4.0 * (self.consecutive_damps as f32),
+                };
+            }
+        }
+
+        self.consecutive_damps = 0;
+        LoopGuardAction::Continue
+    }
+
+    /// Apply a [`LoopGuardAction::DampTokens`] penalty directly to a mutable logit vector.
+    pub fn apply_damp(logits: &mut [f32], action: &LoopGuardAction) {
+        if let LoopGuardAction::DampTokens { token_ids, penalty } = action {
+            for &tid in token_ids {
+                if let Some(slot) = logits.get_mut(tid as usize) {
+                    *slot -= *penalty;
+                }
+            }
+        }
+    }
+}
+
+fn cosine_sim_f32(a: &[f32], b: &[f32]) -> f32 {
+    let mut dot = 0.0f64;
+    let mut na = 0.0f64;
+    let mut nb = 0.0f64;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        dot += (x as f64) * (y as f64);
+        na += (x as f64) * (x as f64);
+        nb += (y as f64) * (y as f64);
+    }
+    let denom = (na * nb).sqrt();
+    if denom > 1e-12 {
+        (dot / denom) as f32
+    } else {
+        0.0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -593,5 +906,57 @@ mod tests {
         assert_eq!(json, "\"invariant_violation\"");
         let parsed: FailureMode = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(parsed, FailureMode::InvariantViolation);
+    }
+
+    #[test]
+    fn epistemic_abstention_gate_blocks_ungrounded_hallucinations_and_allows_handbook() {
+        let mut gate = EpistemicAbstentionGate::new();
+
+        let jsd_same = logit_lens_jsd(&[4.0, 1.0, -1.0], &[4.0, 1.0, -1.0]);
+        assert!(jsd_same < 1e-5);
+
+        let jsd_flip = logit_lens_jsd(&[8.0, -4.0, -4.0], &[-4.0, 8.0, -4.0]);
+        assert!(jsd_flip > 0.6, "expected high JSD on logit flip, got {jsd_flip}");
+
+        let risky_pred = CriticPrediction {
+            pass_prob: 0.35,
+            failure_mode: FailureMode::InvariantViolation,
+            epistemic_surprise: 0.62,
+            latency_us: 12,
+        };
+
+        let dec = gate.evaluate(jsd_flip, &risky_pred, false, None);
+        assert!(matches!(dec, AbstentionDecision::Abstain { .. }));
+
+        let dec_grounded = gate.evaluate(jsd_flip, &risky_pred, true, None);
+        assert_eq!(dec_grounded, AbstentionDecision::Allow);
+        assert_eq!(gate.telemetry.abstained, 1);
+        assert_eq!(gate.telemetry.handbook_grounded, 1);
+    }
+
+    #[test]
+    fn degenerate_loop_guard_catches_ngram_and_latent_stagnation_cycles() {
+        let mut guard = DegenerateLoopGuard::default();
+
+        assert_eq!(guard.observe(10, None), LoopGuardAction::Continue);
+        assert_eq!(guard.observe(20, None), LoopGuardAction::Continue);
+        assert_eq!(guard.observe(30, None), LoopGuardAction::Continue);
+        assert_eq!(guard.observe(10, None), LoopGuardAction::Continue);
+        assert_eq!(guard.observe(20, None), LoopGuardAction::Continue);
+        let act = guard.observe(30, None);
+        assert!(matches!(act, LoopGuardAction::DampTokens { .. }));
+
+        let mut logits = vec![5.0f32; 40];
+        DegenerateLoopGuard::apply_damp(&mut logits, &act);
+        assert!(logits[10] < 5.0 && logits[20] < 5.0 && logits[30] < 5.0);
+
+        guard.reset();
+        let stuck_h = vec![1.0, 0.5, -0.25, 0.75];
+        for step in 0..5 {
+            let a = guard.observe(100 + step, Some(&stuck_h));
+            if step == 4 {
+                assert!(matches!(a, LoopGuardAction::ForceBranchReset { .. }));
+            }
+        }
     }
 }
