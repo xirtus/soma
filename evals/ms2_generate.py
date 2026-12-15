@@ -172,34 +172,74 @@ def _features(model, full_ids: torch.Tensor, output_ids: list[int], output_texts
     if norm is None or output_emb is None:
         raise RuntimeError("cannot resolve final norm / lm_head for logit lens")
 
+    # Use layer hooks instead of ``output_hidden_states=True``.  The latter
+    # retains every layer's full sequence and OOMs a 14B BF16 spine on long
+    # prompts.  We only retain the selected positions and the two mid-tap
+    # vectors, so the forward peak is much smaller while the logit lens remains
+    # exactly the selected-layer lens.
+    layers = getattr(backbone, "layers", None)
+    if layers is None:
+        layers = getattr(getattr(backbone, "model", None), "layers", None)
+    if layers is None or len(layers) == 0:
+        raise RuntimeError("cannot resolve decoder layers for the residual tap")
+    n_layers = len(layers)
+    mid_layer_1based = max(1, n_layers // 2)
+    mid_hook_idx = mid_layer_1based - 1
+    selected_by_layer: list[torch.Tensor | None] = [None] * n_layers
+    mid_state: dict[str, torch.Tensor | int] = {}
+    handles = []
+
+    def _make_hook(idx: int):
+        def _hook(_module, _args, output):
+            out = output[0] if isinstance(output, (tuple, list)) else output
+            if not isinstance(out, torch.Tensor):
+                return
+            selected_by_layer[idx] = out[0, abs_positions, :].detach().to("cpu")
+            if idx == mid_hook_idx:
+                mid_state["mid_layer"] = mid_layer_1based
+                mid_state["hidden_size"] = int(out.shape[-1])
+                mid_state["prompt"] = out[0, prompt_len - 1, :].detach().float().cpu()
+                if out.shape[1] > prompt_len:
+                    mid_state["output"] = out[0, prompt_len:, :].detach().float().mean(dim=0).cpu()
+                else:
+                    mid_state["output"] = torch.zeros(out.shape[-1], dtype=torch.float32)
+        return _hook
+
+    for idx, layer in enumerate(layers):
+        handles.append(layer.register_forward_hook(_make_hook(idx)))
+    try:
+        with torch.no_grad():
+            torch.cuda.empty_cache()
+            base = backbone(input_ids=full_ids, use_cache=False, return_dict=True)
+            del base
+    finally:
+        for h in handles:
+            h.remove()
+    if not mid_state or any(selected_by_layer[i] is None for i in range(n_layers)):
+        raise RuntimeError("residual tap hooks did not capture every decoder layer")
+    mid_size = int(mid_state["hidden_size"])
+    prompt_vec = mid_state["prompt"].float()
+    output_vec = mid_state["output"].float()
+    tap = {
+        "mid_layer": int(mid_state["mid_layer"]),
+        "hidden_size": mid_size,
+        "h_mid_prompt": [round(float(x), 7) for x in prompt_vec.tolist()],
+        "h_mid_output_mean": [round(float(x), 7) for x in output_vec.tolist()],
+    }
     with torch.no_grad():
-        base = backbone(input_ids=full_ids, output_hidden_states=True, use_cache=False, return_dict=True)
-        hidden = base.hidden_states
-        mid_idx = len(hidden) // 2
-        mid_h = hidden[mid_idx]
-        mid_size = mid_h.shape[-1]
-        prompt_vec = mid_h[0, prompt_len - 1, :].detach().float().cpu()
-        if mid_h.shape[1] > prompt_len:
-            output_vec = mid_h[0, prompt_len:, :].detach().float().mean(dim=0).cpu()
-        else:
-            output_vec = torch.zeros(mid_size, dtype=torch.float32)
-        tap = {
-            "mid_layer": mid_idx,
-            "hidden_size": int(mid_size),
-            "h_mid_prompt": [round(float(x), 7) for x in prompt_vec.tolist()],
-            "h_mid_output_mean": [round(float(x), 7) for x in output_vec.tolist()],
-        }
         def lens(h: torch.Tensor) -> torch.Tensor:
-            y = h[:, abs_positions, :]
+            # The hook captured only the selected positions: [P, D], not the
+            # full batch/sequence tensor.  norm/lm_head accept that 2-D shape,
+            # and jsd_vectors accepts the resulting [P, V] logits.
+            y = h.to(full_ids.device, dtype=torch.bfloat16)
             y = norm(y)
             return output_emb(y).float()
-        final = lens(hidden[-1])
+        final = lens(selected_by_layer[-1])
         layer_jsd = []
-        for layer_i, h in enumerate(hidden[1:], start=1):
+        for h in selected_by_layer:
             layer_jsd.append(jsd_vectors(lens(h), final))
-        # lens() preserves the batch dimension: [1, positions].  Stack and drop
-        # the singleton batch dimension so layer_jsd is [layers, positions].
-        layer_jsd = torch.stack(layer_jsd)[:, 0, :]
+        # layer_jsd is [layers, positions].
+        layer_jsd = torch.stack(layer_jsd)
 
     records = []
     for kind, ps in selected.items():
