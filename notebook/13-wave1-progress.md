@@ -24,11 +24,17 @@ The all-failure base rate means the atlas gate is mathematically unable to
 exceed 1.0. This is a negative result about the weak spines/protocol, not a
 positive atlas signal.
 
-## M-S2 Disagreement Organ — not run (unidentifiable on this data)
+## M-S2 Disagreement Organ — stronger-spine pilot `MS2-20261215-01` — **KILL**
 
 M-S2's KEEP gate requires catching ≥50% of spine errors at ≤10% false-fire on
-held-out. This M-S1 run has no clean held-out outputs (0/60 passes), so
-false-fire has no denominator and a failure-prediction head cannot be trained
-or evaluated meaningfully. No M-S2 claim is made. A fresh spine or dataset with
-both positive and negative examples is needed before M-S2 can be scoped and
-run.
+held-out. M-S1's all-failure data made that unidentifiable, so the M-S2 pilot
+used pinned Qwen2.5-Coder-14B-Instruct on the same 48 public + 12 held-out
+tasks. Local cargo verification found **2/48 public** and **4/12 held-out**
+passes. The public split has only 2 clean examples, so a 10% false-fire limit
+allows zero false positives; no threshold with nonzero public catch met it.
+The held-out policy therefore caught 0/8 errors at 0/4 false-fire — **KILL**
+(underpowered data, not a claim that the organ cannot work).
+
+Receipt and predictions: [docs/wave1/M-S2-20261215-01/](../docs/wave1/M-S2-20261215-01/);
+narrative: [docs/wave1/M-S2-RESULTS.md](../docs/wave1/M-S2-RESULTS.md). The
+governed `M-S2-TAP-1` policy and runtime hook are implemented and tested.
