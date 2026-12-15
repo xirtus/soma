@@ -1,0 +1,21 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 911.30it/s]
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 19.668066024780273, "tokens": 13604, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 0.0}
+[run ] u4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.501 bits per weight.
+[run ] gate_u4 (validate_gate) on model=u4
+[gate] gate_u4: PASS {"ppl": 17.660537719726562, "tokens": 13604, "kl": 0.19858552301256, "top1_agreement": 0.8198324022346368, "bits_per_weight": 4.5008, "eval_split": "test", "weights_mb": 968.1, "ppl_ratio": 0.8979295522740072}
+[run ] u4_dwq (recover_dwq) on model=u4
+dwq: it=20 loss=0.1189 peak_memory_gb=6.62
+dwq: it=40 loss=0.1006 peak_memory_gb=6.62
+dwq: it=60 loss=0.0912 peak_memory_gb=6.62
+dwq: it=80 loss=0.0881 peak_memory_gb=6.62
+dwq: it=100 loss=0.0776 peak_memory_gb=6.62
+dwq: it=120 loss=0.0764 peak_memory_gb=6.62
+[run ] gate_u4_dwq (validate_gate) on model=u4_dwq
+[gate] gate_u4_dwq: PASS {"ppl": 19.01015281677246, "tokens": 13604, "kl": 0.14549032333001638, "top1_agreement": 0.8585710085269038, "bits_per_weight": 4.5008, "eval_split": "test", "weights_mb": 968.1, "ppl_ratio": 0.9665491661875198}
+[run ] u4_lora (recover_lora) on model=u4_dwq
+[run ] gate_final (validate_gate) on model=u4_dwq
+[gate] gate_final: PASS {"ppl": 19.237157821655273, "tokens": 13604, "kl": 0.13116189515860563, "top1_agreement": 0.8714348720964422, "bits_per_weight": 4.6629, "eval_split": "test", "weights_mb": 1003.0, "ppl_ratio": 0.9780909723110504}
+[run ] package (package) on model=u4_dwq
