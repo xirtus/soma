@@ -60,6 +60,7 @@ __all__ = [
     "sketched_epps_pulley_sigreg",
     "distill_attention_graph_to_16kb_egm",
     "extract_logit_lens_surprise",
+    "build_tap_failure_features",
 ]
 
 
@@ -1398,3 +1399,24 @@ class MlxPatchQuantileTrainer:
     def export_lobe(self, name: str, out_root: str | Path) -> Path:
         """Write ``<out_root>/<name>.lobe/forecaster.safetensors`` + ``lobe.json``."""
         return self.model.export_lobe(name, out_root)
+
+
+def build_tap_failure_features(
+    h_mid_prompt: Sequence[float] | np.ndarray,
+    h_mid_output_mean: Sequence[float] | np.ndarray,
+    jsd_token_mean: float,
+) -> np.ndarray:
+    """Build the M-S2 failure-head input from a mid residual tap + JSD surprise.
+
+    The feature is the prompt-tap vector, the output-mean tap vector, and the
+    task's token-weighted logit-lens Jensen-Shannon surprise.  It is NumPy-only
+    and deterministic so the M-S1/M-S2 evidence can be reproduced without an
+    MLX runtime.
+    """
+    prompt = np.asarray(h_mid_prompt, dtype=np.float64).reshape(-1)
+    output = np.asarray(h_mid_output_mean, dtype=np.float64).reshape(-1)
+    if prompt.shape != output.shape:
+        raise ValueError(
+            f"h_mid prompt/output dimensions differ: {prompt.shape} vs {output.shape}"
+        )
+    return np.concatenate([prompt, output, np.asarray([float(jsd_token_mean)], dtype=np.float64)])

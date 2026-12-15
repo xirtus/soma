@@ -29,7 +29,7 @@ import urllib.parse
 from http import HTTPStatus
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .bundle import Bundle
 from .epistemic_stream import AdaptiveComputeGovernor, AutoTensionMiner, EpistemicLedger
@@ -93,6 +93,7 @@ class SomaLivingServerV2(SomaLivingServer):
         bus: EpistemicEventBus | None = None,
         auditor: SomaSafetyAuditor | None = None,
         sleep_open_threshold: int = 3,
+        tap_failure_fn: Callable[[str, str], float] | None = None,
     ) -> None:
         self.soma = soma
         self.generate_fn = generate_fn
@@ -106,6 +107,7 @@ class SomaLivingServerV2(SomaLivingServer):
             sleep_open_threshold=sleep_open_threshold,
         )
         self.auditor = auditor if auditor is not None else SomaSafetyAuditor()
+        self.tap_failure_fn = tap_failure_fn
         # Share the controller's re-entrant lock so server + controller never deadlock.
         self.lock = self.controller._lock
         self.started_at = int(time.time())
@@ -445,6 +447,11 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                 pass_threshold=pass_threshold,
                 surprise_threshold=surprise_threshold,
                 tension_threshold=tension_threshold,
+                tap_failure_fn=getattr(self.server, "tap_failure_fn", None),
+                tap_failure_threshold=(
+                    float(body["tap_failure_threshold"])
+                    if body.get("tap_failure_threshold") is not None else 0.5
+                ),
             )
 
             for s in used_skills:
@@ -724,6 +731,7 @@ def make_living_server_v2(
     bus: EpistemicEventBus | None = None,
     auditor: SomaSafetyAuditor | None = None,
     sleep_open_threshold: int = 3,
+    tap_failure_fn: Callable[[str, str], float] | None = None,
 ) -> SomaLivingServerV2:
     """Create a configured :class:`SomaLivingServerV2` bound to ``(host, port)``."""
     soma = bundle if isinstance(bundle, Soma) else Soma(bundle)
@@ -737,6 +745,7 @@ def make_living_server_v2(
         bus=bus,
         auditor=auditor,
         sleep_open_threshold=sleep_open_threshold,
+        tap_failure_fn=tap_failure_fn,
     )
 
 
