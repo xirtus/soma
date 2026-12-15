@@ -69,7 +69,11 @@ def _confusion(y: np.ndarray, pred: np.ndarray) -> dict:
 
 
 def _select_threshold(probs: np.ndarray, y: np.ndarray, fpr_limit: float) -> dict:
-    candidates = sorted(set([0.0, 1.0] + [float(x) for x in probs]))
+    # Include a deliberately above-all-scores threshold: "never escalate" is a
+    # valid deterministic policy and must be representable even when a fitted
+    # sigmoid saturates at exactly 1.0 for a public clean example.
+    never = float(np.max(probs)) + 1e-9 if len(probs) else 1.0
+    candidates = sorted(set([0.0, 1.0, never] + [float(x) for x in probs]))
     best = None
     for thr in candidates:
         pred = probs >= thr

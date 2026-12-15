@@ -58,6 +58,7 @@ cargo verification, 71,027 output tokens, 236,133 output bytes. Model bytes:
 M-S2's KEEP gate requires catching ≥50% of spine errors at ≤10% false-fire on
 held-out. On this M-S1 dataset there is no clean (passing) held-out output, so
 false-fire has no denominator and a failure head cannot be trained or evaluated
-meaningfully. A fresh spine/dataset with positive and negative examples is
-required before M-S2 can make a scoped claim; the current M-S2 status is
-therefore **not run / unidentifiable**, not a KEEP.
+meaningfully. The follow-up stronger-spine M-S2 pilot (Qwen2.5-Coder-14B) is
+recorded in [M-S2-RESULTS.md](M-S2-RESULTS.md); it also returned KILL because
+the public split had only 2 clean examples, leaving no nonzero-catch threshold
+under the 10% false-fire limit. No M-S2 KEEP is claimed.
