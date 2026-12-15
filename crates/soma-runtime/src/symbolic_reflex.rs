@@ -2688,9 +2688,12 @@ mod tests {
         let _ = std::hint::black_box(acc);
         let elapsed_ns = t0.elapsed().as_nanos() as f64;
         let per_call_us = (elapsed_ns / (iterations as f64)) / 1000.0;
+        // Load-fence test is calibrated for optimized builds; unoptimized debug
+        // builds are allowed a looser budget.
+        let budget_us = if cfg!(debug_assertions) { 50.0 } else { 2.0 };
         assert!(
-            per_call_us < 2.0,
-            "expected < 2.0 µs/call for 1024-d scoring, got {per_call_us:.3} µs/call"
+            per_call_us < budget_us,
+            "expected < {budget_us:.1} µs/call for 1024-d scoring, got {per_call_us:.3} µs/call"
         );
     }
 
