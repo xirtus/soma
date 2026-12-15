@@ -98,7 +98,10 @@ Base model weights live outside the bundle and are referenced by hash, so many b
 The eval runner knows nothing about crafts. It runs a suite against one OpenAI-compatible endpoint
 and writes one `soma.eval_report/0.1`. The harness serves the bare base, gets a **baseline** report,
 serves base + candidate, gets a **candidate** report, and composes the receipt. Baselines can be
-cached per (base hash, suite hash).
+cached per (base hash, suite hash). Leave `target.base_hash` and `target.crafts` absent when
+the verifier cannot observe them. The harness fills missing values from its serving configuration
+and rejects conflicting declarations. In particular, an explicit empty mount list declares a bare
+base. A candidate reporting it cannot justify promotion of a mounted adapter.
 
 Verifier command contract: the harness runs a configured command template with these placeholders,
 and expects a report at `{out}`. Exit 0 means the suite ran (pass or fail is in the report);
