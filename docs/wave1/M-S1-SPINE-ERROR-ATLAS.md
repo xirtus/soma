@@ -1,7 +1,9 @@
 # M-S1 Spine Error Atlas — protocol (run MS1-20261215-01)
 
-Status: execution in progress. This file fixes the protocol before the results;
-the receipt and confusion matrix are written by `evals/ms1_spine_error_atlas.py`.
+Status: protocol fixed before results; execution complete as run
+`MS1-20261215-01`. The signed KEEP/KILL receipt and confusion matrix are in
+[M-S1-20261215-01/](M-S1-20261215-01/) and the result is in
+[M-S1-RESULTS.md](M-S1-RESULTS.md).
 
 ## Models (frozen, bare)
 

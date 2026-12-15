@@ -1,0 +1,212 @@
+{
+  "compute": {
+    "generation_and_features_s": 3717.8,
+    "model_bytes_per_model": {
+      "Qwen3-0.6B": 1519209243,
+      "Qwen3-1.7B": 4079450110
+    },
+    "output_bytes": 236133,
+    "output_tokens": 71027,
+    "verification_s": 26.95
+  },
+  "confusion_matrix": {
+    "Qwen3-0.6B": {
+      "heldout_confusion": {
+        "base_failure_rate": 1.0,
+        "flagged": 2,
+        "flagged_failure_rate": 1.0,
+        "flagged_failures": 2,
+        "fn": 10,
+        "fp": 0,
+        "n": 12,
+        "ratio": 1.0,
+        "tn": 0,
+        "tp": 2
+      },
+      "public_confusion": {
+        "base_failure_rate": 1.0,
+        "flagged": 12,
+        "flagged_failure_rate": 1.0,
+        "flagged_failures": 12,
+        "fn": 36,
+        "fp": 0,
+        "n": 48,
+        "ratio": 1.0,
+        "tn": 0,
+        "tp": 12
+      },
+      "threshold": 0.7856957572967598
+    },
+    "Qwen3-1.7B": {
+      "heldout_confusion": {
+        "base_failure_rate": 1.0,
+        "flagged": 3,
+        "flagged_failure_rate": 1.0,
+        "flagged_failures": 3,
+        "fn": 9,
+        "fp": 0,
+        "n": 12,
+        "ratio": 1.0,
+        "tn": 0,
+        "tp": 3
+      },
+      "public_confusion": {
+        "base_failure_rate": 1.0,
+        "flagged": 12,
+        "flagged_failure_rate": 1.0,
+        "flagged_failures": 12,
+        "fn": 36,
+        "fp": 0,
+        "n": 48,
+        "ratio": 1.0,
+        "tn": 0,
+        "tp": 12
+      },
+      "threshold": 0.7539998624296119
+    },
+    "_combined": {
+      "heldout_confusion": {
+        "base_failure_rate": 1.0,
+        "flagged": 5,
+        "flagged_failure_rate": 1.0,
+        "flagged_failures": 5,
+        "fn": 19,
+        "fp": 0,
+        "n": 24,
+        "ratio": 1.0,
+        "tn": 0,
+        "tp": 5
+      }
+    }
+  },
+  "created_utc": "2026-12-15T17:58:29+00:00",
+  "gate": {
+    "flag_rule": "task risk = token_count-weighted mean logit-lens JSD over selected token types and all decoder layers; threshold = public 75th percentile; heldout never used to choose threshold.",
+    "models": {
+      "Qwen3-0.6B": "KILL",
+      "Qwen3-1.7B": "KILL"
+    },
+    "overall": "KILL",
+    "rule": "For each frozen model, atlas-flagged heldout outputs must fail at >=3x the heldout base failure rate."
+  },
+  "hardware": {
+    "generation": "NVIDIA A100-SXM4-40GB",
+    "verification": "Apple M5 local cargo_test offline sandbox (macOS)"
+  },
+  "limitations": [
+    "Held-out split is locally generated from the deterministic frame/struct-layout generators; the hub's 2026-12 hidden rotation was not available to this run.",
+    "One greedy sample per public task at the recorded cap; this is a pilot atlas, not a held-out general-capability claim.",
+    "The atlas threshold is an unsupervised public-risk quantile; no heldout labels were used to choose it.",
+    "Logit lens covers a deterministic sample of up to 8 generated tokens per token type per task and all decoder layers; it is not every token.",
+    "Large model shard hashes use size plus first/last 1 MiB; full weight-byte identity is not claimed."
+  ],
+  "m1": "M-S1 Spine Error Atlas",
+  "max_new_tokens": 1024,
+  "models": [
+    {
+      "fingerprint_sha256": "f3b8c674c03d7411cb24ad23e0692068afae08e3a4f49177e16394a188184f56",
+      "model": "Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+    },
+    {
+      "fingerprint_sha256": "edc62456c8fab4ed2da02d5e353be50d79829be3ddd4ad7d2aa2b6475bab5c0a",
+      "model": "Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    }
+  ],
+  "records": {
+    "path": "atlas_records.jsonl",
+    "sha256": "7dc0e9563758287d7d9f561d771775b3d4f1edbdba20549bf768b553bf809895"
+  },
+  "run_id": "MS1-20261215-01",
+  "schema": "soma.wave1.spine-error-atlas.receipt/0.1",
+  "seed": 0,
+  "signature": {
+    "alg": "ed25519",
+    "public_key": "ed25519:6690186a077109d64956adc4f0684a11c2093d362bf2a3413b1caa1251e72054",
+    "value": "363edaa380264a521db16303e29269aab83da3b4b3ea753c3a74614e2a12cc07595de90d54ffa537a204f129901fddc3a894e40381ee534f10d10cb996ef8304"
+  },
+  "split_manifest": {
+    "created_utc": "2026-12-15T16:52:41+00:00",
+    "heldout": {
+      "count": 12,
+      "dir": "/Users/xmacbookm5/Projects/soma/a100-forge/wave1/ms1/heldout",
+      "frozen_note": "Locally generated frozen split; not used for any atlas threshold fitting.",
+      "suite_hash": "blake3:1af2e6685b113d37f441fa43aab8b9c529cce2c9ab260d34feb237d633fd8aae",
+      "task_ids": [
+        "frame-000003e9",
+        "frame-000003ea",
+        "frame-000003eb",
+        "frame-000003ec",
+        "frame-000003ed",
+        "frame-000003ee",
+        "struct-layout-000007d1",
+        "struct-layout-000007d2",
+        "struct-layout-000007d3",
+        "struct-layout-000007d4",
+        "struct-layout-000007d5",
+        "struct-layout-000007d6"
+      ]
+    },
+    "public": {
+      "count": 48,
+      "dir": "/Users/xmacbookm5/Projects/soma/wave1-ms1/evals/tasks/public",
+      "suite_hash": "blake3:cdb4766aaaa0f4149475d313be556c31ca60b2a24b4bec64e965b575ad0cd13e",
+      "task_ids": [
+        "denim-4f111b7b",
+        "frame-000000c9",
+        "frame-000000ca",
+        "frame-000000cb",
+        "frame-000000cc",
+        "moan-core-a6858ee5",
+        "sex-bobbin-6e2f34d3",
+        "sex-dav-52ca688d",
+        "sex-gpu-nv-64cbf039",
+        "sex-hid-touch-689db559",
+        "sex-hid-touch-6a4eaf04",
+        "sex-hid-touch-b2290f70",
+        "sex-hid-touch-e30be035",
+        "sex-hotplug-ed21688d",
+        "sex-html-028a6675",
+        "sex-html-3ea95575",
+        "sex-html-623bdd03",
+        "sex-html-6f926da7",
+        "sex-html-a9195ec1",
+        "sex-html-cfc78f23",
+        "sex-html-edce8fb2",
+        "sex-hwdb-19ddf35a",
+        "sex-hwdb-42fbd348",
+        "sex-hwdb-7473df66",
+        "sex-hwdb-8156dc58",
+        "sex-hwdb-8a5a290f",
+        "sex-hwdb-c0a6f161",
+        "sex-hwdb-c27d4c61",
+        "sex-hwdb-de3977ce",
+        "sex-hwdb-fccd240c",
+        "sex-i2c-dw-186ab220",
+        "sex-keymap-f5e05ce7",
+        "sex-lanes-45318230",
+        "sex-net-config-002d8423",
+        "sex-net-config-62ead02d",
+        "sex-organize-74570864",
+        "sex-splice-e1fba790",
+        "sex-vmd-05137a72",
+        "sex-vmd-5c37248f",
+        "sex-voice-84918c28",
+        "sex-volumes-4ee4b76c",
+        "sex-xml-9e6730f2",
+        "sexfs-3652f30a",
+        "silkbar-model-41e16af4",
+        "struct-layout-00000065",
+        "struct-layout-00000066",
+        "struct-layout-00000067",
+        "struct-layout-00000068"
+      ]
+    },
+    "requests_sha256": "5b4b4ed7a2ef0773011cd4d8ab502bb44ae01b00b16dd9c6393a126330d7e2af",
+    "schema": "soma.ms1.split-manifest/0.1",
+    "seed": 0
+  },
+  "thinking_enabled": false,
+  "verdict": "KILL"
+}
