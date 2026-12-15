@@ -5,7 +5,7 @@
 - **Branch:** `integration/all-upgrades` (checked out, no push performed)
 - **Canonical base:** `origin/main` `f0d0a9e` ("notebook: NotebookLM source pack ...")
 - **Latest canonical update:** `origin/main` `1ab8319` ("notebook: governance v2, 12 spine moonshots, revised Wave 1 execution plan for agents") — merged at `893c427`
-- **Code/test state verified at:** `bd58a47` (the receipt file itself is committed on top)
+- **Code/test state at original merge verification:** `bd58a47`; final test-portability addendum: `a09ffeb` (the receipt file itself is committed on top)
 - **Verified KEEP source branches merged:** **7** (5 result/receipt branches + `codex/modeling-trajectory-ingest` + local `main`'s 6 commits). This is below the rough "~13" estimate because several candidate branches were already superseded or failed/negative; see the full table below. No failed branch was merged to inflate the count.
 - **Existing dirty worktrees:** untouched (no reset/stash/commit/delete). The local `main` worktree `/Users/xmacbookm5/Projects/soma/macq-src` still holds its uncommitted edits and untracked files.
 
@@ -170,3 +170,24 @@ Counts: **A = 7** verified KEEP source branches/sources (5 result branches + `co
 - `integration/all-upgrades` remains local and **unpushed**; `origin/main` is **not** merged into `main` by this agent.
 - Precondition to be completed by the lead after review: push `integration/all-upgrades`, merge to `main`, then tag `v1.0-merged` if the post-merge `main` passes Step 0.
 - Step 0 recorded here: `cargo test --release --workspace` **334 passed / 0 failed**; `pytest` **960 passed / 3 skipped** with the 5 known environment/invocation failures documented above; `soma benchmark` **97.03/100** internal grand benchmark, unchanged from pre-merge. **The pytest suite is not fully green on this macOS environment** solely because of the rootdir `test_recipe` invocation issue and the 4 Linux-only macq tests; `torch`-only `egm/tests/test_ep.py` was not run.
+
+## Step 0 re-verification after test-portability fixes (`a09ffeb`)
+
+After the original receipt was committed, a test-only portability commit `a09ffeb` was added on top of `bd58a47`:
+
+- `packages/mlx-recover/tests/test_recipe.py` now resolves `recipes/` relative to the test file instead of relying on `pytestconfig.rootpath` (passes from repo root; no assertion changed).
+- `tools/macq/tests/test_macq.py` declares the documented Linux end-to-end suite skipped on non-Linux systems (it requires `/proc` and the Linux fake-memory hooks; skipped on Darwin; unchanged on Linux).
+- `egm/tests/test_ep.py` uses `pytest.importorskip("torch")` so collection is skipped cleanly when PyTorch is not installed (test logic unchanged when PyTorch is present).
+
+Full pytest was rerun **without `--ignore`**:
+
+```
+cd /Users/xmacbookm5/Projects/soma/integration-all-upgrades
+PYTHONPATH=/tmp/soma-int-pydeps:$PWD/packages/soma-contract:$PWD/packages/soma-harness:$PWD/packages/mlx-recover/src:$PWD/egm:$PWD/evals \
+PATH=$PWD/evals:$PATH HF_HUB_OFFLINE=1 \
+/Users/xmacbookm5/Projects/soma/soma-repo/.venv-fnords/bin/python -m pytest -q
+```
+
+Result: **948 passed, 21 skipped, 0 failed in 158.39 s**. The 21 skips are the 17 Linux-only `macq` tests on Darwin plus 4 torch-dependent EGM parity tests. Rust release verification (**334 passed, 0 failed**) and benchmark (**97.03/100**, internal grand benchmark, unchanged) remain as recorded above. With these documented platform/dependency skips, the Step 0 pytest gate is green on this macOS environment.
+
+The branch remains local and unpushed; merging to `main` and creating `v1.0-merged` still require the owner's go-ahead.
