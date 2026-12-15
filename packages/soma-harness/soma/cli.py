@@ -25,6 +25,7 @@
   soma learn [FILE|DIR ...] [--text TEXT | --stdin] [--name NAME] [--json] [-C dir]   content in, gated craft out
   soma learn --init --base-path DIR [-C dir]
   soma learn --serve [--port 8093] [-C dir]   local job service for a chat window (POST /v1/learn)
+  soma ingest-polyamour TRACES.jsonl --out REPAIRS.jsonl
   soma tune init --base-path DIR | run DATA.jsonl [--set k=v ...] | estimate DATA.jsonl | serve | list | show JOB | craft JOB --step N
   soma tune reward (TASKS.jsonl --reward-cmd "CMD {rollouts} {rewards}" | --gen FAMILY:N ...) [--set k=v ...]
                                   learn from rewards: the model tries, a verifier scores, the better tries are reinforced
@@ -57,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("-C", "--bundle", default=".", help="bundle directory (default: current directory)")
         return p
 
+    p = sub.add_parser("ingest-polyamour", help="check Polyamour repair receipts and emit soma tune data")
+    p.add_argument("source", type=Path)
+    p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("init")
     p.add_argument("dir")
     p.add_argument("--name", required=True)
@@ -192,6 +196,10 @@ def main(argv: list[str] | None = None) -> int:
     from .sleep import SleepError
     from .tune import TuneError
     try:
+        if a.cmd == "ingest-polyamour":
+            from .polyamour import ingest
+            print(json.dumps(ingest(a.source, a.out), sort_keys=True))
+            return 0
         if a.cmd == "init":
             base = {"model_id": a.base_id, "hash": a.base_hash or sc.base_hash(a.base_path)}
             if a.quantization:

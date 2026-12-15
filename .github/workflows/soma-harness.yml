@@ -6,6 +6,7 @@ on:
     paths:
       - 'crates/soma-core/**'
       - 'packages/soma-harness/**'
+      - 'tools/modeling-gate.sh'
       - 'packages/soma-contract/**'
       - 'evals/**'
       - 'Cargo.toml'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'crates/soma-core/**'
       - 'packages/soma-harness/**'
+      - 'tools/modeling-gate.sh'
       - 'packages/soma-contract/**'
       - 'evals/**'
       - 'Cargo.toml'
@@ -47,8 +49,10 @@ jobs:
         run: |
           pip install -e "packages/soma-contract[dev]" -e "packages/soma-harness[dev]"
           pip install ${{ runner.os == 'Linux' && '"mlx[cpu]"' || 'mlx' }} pyyaml pydantic
-      - name: soma-contract tests
-        run: python -m pytest -q packages/soma-contract/tests
+      - name: Portable eval, repair and receipt gates
+        env:
+          PYTHON: python
+        run: bash tools/modeling-gate.sh portable
       - name: Harness tests
         # test_sleep.py needs evals/ and cargo; local-weights MLX tests skip cleanly when weights are absent in CI.
         shell: bash
