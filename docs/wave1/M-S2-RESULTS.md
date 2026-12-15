@@ -46,6 +46,10 @@ examples to select a useful threshold. A future M-S2 needs a spine/dataset with
 more balanced public pass/fail examples (for example the 061 repair-panel
 distribution) before the gate is meaningful.
 
+The requested balanced follow-up is recorded in
+[M-S2-POWER-061.md](M-S2-POWER-061.md) (`MS2-20261215-02`); it also returned
+KILL on a held-out `stage` domain.
+
 ## Artifacts (checked into this branch)
 
 - [receipt.json](M-S2-20261215-01/receipt.json) — Ed25519-signed receipt with

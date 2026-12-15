@@ -38,3 +38,17 @@ The held-out policy therefore caught 0/8 errors at 0/4 false-fire — **KILL**
 Receipt and predictions: [docs/wave1/M-S2-20261215-01/](../docs/wave1/M-S2-20261215-01/);
 narrative: [docs/wave1/M-S2-RESULTS.md](../docs/wave1/M-S2-RESULTS.md). The
 governed `M-S2-TAP-1` policy and runtime hook are implemented and tested.
+
+### Balanced 061 power rerun — `MS2-20261215-02` — **KILL**
+
+Replayed the sealed 061 Qwen2.5-Coder-14B focus/repair panel (24 tasks × 2
+arms = 48 outputs; 22 pass / 26 fail) and extracted the same
+`h_mid`+logit-lens features. Trained on the 36 non-`stage` outputs (17 pass /
+19 fail), held out the 12 `stage` outputs (5 pass / 7 fail). The head could
+not find a nonzero-catch public threshold under the 10% false-fire limit, so
+the held-out policy never escalated: **catch 0/7, false-fire 0/5 — KILL**.
+An exploratory JSD-only task-grouped CV was 0.50 catch / 0.00 false-fire, but
+that is not the predeclared stage gate and is not a KEEP.
+
+Artifacts: [docs/wave1/MS2-20261215-02/](../docs/wave1/MS2-20261215-02/);
+narrative: [docs/wave1/M-S2-POWER-061.md](../docs/wave1/M-S2-POWER-061.md).
