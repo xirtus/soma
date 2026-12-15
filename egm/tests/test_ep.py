@@ -10,7 +10,9 @@ broken tolerance fails the suite."""
 import os
 
 import numpy as np
-import torch
+import pytest
+
+torch = pytest.importorskip("torch", reason="EGM parity tests require PyTorch")
 
 from egm.baselines import EGMBackprop, loss_fn, to_torch
 from egm.model import EGM, float64_ok
