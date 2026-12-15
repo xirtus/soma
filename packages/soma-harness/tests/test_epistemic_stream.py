@@ -198,6 +198,48 @@ def test_adaptive_governor_escalates_when_prompt_touches_high_tension_node() -> 
     )
 
 
+def test_adaptive_governor_tap_failure_hook_escalates_with_rule_id() -> None:
+    critic = _build_calibrated_critic()
+    prompt = "Write a safe Rust function parse_u32(s: &str) -> Result<u32, String>"
+    clean_cand = (
+        "pub fn parse_u32(s: &str) -> Result<u32, String> {\n"
+        "    s.trim().parse::<u32>().map_err(|e| e.to_string())\n"
+        "}\n"
+    )
+    pred = critic.predict(prompt, clean_cand, handbook_hits=2)
+    gov = AdaptiveComputeGovernor()
+    result = gov.generate_adaptive(
+        prompt,
+        generate_fn=lambda _: clean_cand,
+        critic=critic,
+        max_n=3,
+        pass_threshold=0.0,
+        surprise_threshold=1.1,
+        tension_threshold=1.1,
+        tap_failure_fn=lambda _p, _c: 0.9,
+        tap_failure_threshold=0.5,
+    )
+    assert result["early_exited"] is False
+    assert result["candidates_generated"] == 3
+    assert any(r.startswith("tap_failure:M-S2-TAP-1:") for r in result["escalation_reasons"])
+    assert pred.epistemic_surprise <= 1.0
+
+    # A sub-threshold tap probability does not force escalation.
+    calm = gov.generate_adaptive(
+        prompt,
+        generate_fn=lambda _: clean_cand,
+        critic=critic,
+        max_n=3,
+        pass_threshold=0.0,
+        surprise_threshold=1.1,
+        tension_threshold=1.1,
+        tap_failure_fn=lambda _p, _c: 0.1,
+        tap_failure_threshold=0.5,
+    )
+    assert calm["early_exited"] is True
+    assert not any("tap_failure" in r for r in calm["escalation_reasons"])
+
+
 # ---------------------------------------------------------------------------
 # AutoTensionMiner tests
 # ---------------------------------------------------------------------------
