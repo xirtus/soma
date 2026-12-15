@@ -41,6 +41,13 @@ see `09-evidence-and-how-to-say-it.md` before scripting claims.
 - `08-sexos-convergence.md` — Soma landing inside the SexOS microkernel.
 - `09-evidence-and-how-to-say-it.md` — KEEP/KILL method, caveats, honest
   phrasing for every headline number.
+- `10-mind-of-future-ai.md` — governance philosophy v2 + audit amendments:
+  law over consent-moods, budgets, pull-only inheritance, sovereign fork.
+- `11-twelve-spine-moonshots.md` — M-S1–M-S12: dethroning the frozen spine,
+  iterative improvement beyond base models.
+- `12-wave1-execution-plan.md` — **agents start here**: revised Wave 1 plan,
+  baseline lock, gates, rules, unified roadmap.
+- `governed-mechanism-draft.rs` — draft Rust trait for the five-part test.
 - `video-briefs.md` — eight ready video concepts with hooks and source sets.
 - `prompts.md` — copy-paste NotebookLM prompts per video.
 - `sources.md` — links and receipts index.
