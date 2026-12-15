@@ -1,8 +1,11 @@
 # M-S2 Disagreement Organ — protocol (run complete)
 
-Status: run `MS2-20261215-01` completed with **KILL**; see
+Status: runs `MS2-20261215-01` and the balanced 061 rerun
+`MS2-20261215-02` both completed with **KILL**; see
 [M-S2-RESULTS.md](M-S2-RESULTS.md) and the signed
-[receipt](M-S2-20261215-01/receipt.json).
+[receipt](M-S2-20261215-01/receipt.json), plus
+[M-S2-POWER-061.md](M-S2-POWER-061.md) and
+[receipt](MS2-20261215-02/receipt.json).
 
 ## Why a stronger spine for the M-S2 pilot
 
