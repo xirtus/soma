@@ -1934,9 +1934,12 @@ mod tests {
             bridge.apply_loop_bridge(&mut probe).unwrap();
         }
         let avg_us = t0.elapsed().as_secs_f64() * 1e6 / (iters as f64);
+        // Load-fence tests are calibrated for optimized builds; unoptimized debug
+        // builds pay extra bounds checks and are allowed a looser budget.
+        let budget_us = if cfg!(debug_assertions) { 200.0 } else { 50.0 };
         assert!(
-            avg_us < 50.0,
-            "apply_loop_bridge must be sub-50us, got {avg_us:.2} us"
+            avg_us < budget_us,
+            "apply_loop_bridge must be sub-{budget_us:.0}us, got {avg_us:.2} us"
         );
         println!(
             "[BENCH] TTCA-M3 ProcrustesLoopBridge (d={d}, r={r}, {} B < 32KB): {avg_us:.2} us/tok | orth_err={:.2e} | cos {cos_before:.4} -> {cos_after:.4}",
