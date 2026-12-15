@@ -1,5 +1,7 @@
 """Schema and planning. No MLX needed."""
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -96,8 +98,10 @@ def test_digest_only_changes_downstream():
     assert {p.id: p.digest for p in runner.plan(make(stages, seed=7))}["teacher_dump"] != c["teacher_dump"]
 
 
-def test_shipped_recipes_parse(pytestconfig):
-    recipes = sorted((pytestconfig.rootpath / "recipes").rglob("*.yaml"))
+def test_shipped_recipes_parse():
+    # Resolve the package's recipes directory independently of pytest's
+    # working directory/rootdir (the suite may be launched from the repo root).
+    recipes = sorted((Path(__file__).resolve().parents[1] / "recipes").rglob("*.yaml"))
     assert recipes
     for f in recipes:
         runner.plan(load_recipe(f))
