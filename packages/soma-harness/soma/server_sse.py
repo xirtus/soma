@@ -169,6 +169,8 @@ class AdaptiveLivingController:
         pass_threshold: float | None = None,
         surprise_threshold: float | None = None,
         tension_threshold: float | None = None,
+        tap_failure_fn: Callable[[str, str], float] | None = None,
+        tap_failure_threshold: float = 0.5,
     ) -> dict[str, Any]:
         """Run adaptive best-of-N generation and publish a ``generation`` SSE event."""
         with self._lock:
@@ -184,6 +186,8 @@ class AdaptiveLivingController:
                 surprise_threshold=surprise_threshold,
                 tension_threshold=tension_threshold,
                 handbook_hits=handbook_hits,
+                tap_failure_fn=tap_failure_fn,
+                tap_failure_threshold=tap_failure_threshold,
             )
 
             best_candidate = str(gen_result["best_candidate"])

@@ -27,7 +27,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from .critic import CriticPrediction, WorldModelCritic
+from .critic import CriticPrediction, WorldModelCritic, tap_failure_decision
 from .plasticity import RelationalGraph
 from .util import atomic_write, now
 
@@ -168,6 +168,8 @@ class AdaptiveComputeGovernor:
         surprise_threshold: float | None = None,
         tension_threshold: float | None = None,
         handbook_hits: int = 0,
+        tap_failure_fn: Callable[[str, str], float] | None = None,
+        tap_failure_threshold: float = 0.5,
     ) -> dict[str, Any]:
         """Generate 1 candidate first; early-exit if confident & calm, else escalate to ``max_n``."""
         eff_max_n = self.max_n if max_n is None else int(max_n)
@@ -191,6 +193,18 @@ class AdaptiveComputeGovernor:
             )
         if touched:
             escalation_reasons.append("high_tension_nodes:" + ",".join(touched))
+        if tap_failure_fn is not None:
+            try:
+                tap_prob = float(tap_failure_fn(prompt, cand1))
+            except Exception:
+                tap_prob = None
+            if tap_prob is not None:
+                decision = tap_failure_decision(tap_prob, threshold=tap_failure_threshold)
+                if decision.should_escalate:
+                    escalation_reasons.append(
+                        f"tap_failure:{decision.rule_id}:{tap_prob:.3f}>="
+                        f"{decision.threshold:.3f}[budget:{decision.budget}]"
+                    )
 
         if not escalation_reasons:
             return {
