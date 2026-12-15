@@ -1,0 +1,134 @@
+[run ] teacher_dump (teacher_dump) on model=base
+[run ] gate_base (validate_gate) on model=base
+[gate] gate_base: PASS {"ppl": 10.993525505065918, "tokens": 14255, "kl": 0.0, "top1_agreement": 1.0, "bits_per_weight": 16.0, "eval_split": "test", "weights_mb": 2669.3}
+[run ] q4 (quantize_mixed) on model=base
+[INFO] Quantized model with 4.654 bits per weight.
+[run ] gate_q4 (validate_gate) on model=q4
+[gate] gate_q4: PASS {"ppl": 12.429373741149902, "tokens": 14255, "kl": 0.1423113903218259, "top1_agreement": 0.8239915819010873, "bits_per_weight": 4.6536, "eval_split": "test", "weights_mb": 776.4, "ppl_ratio": 1.1306085327606992}
+[run ] reap (reap_prune) on model=q4
+reap_prune: model load 0.5s, calibration data 0.0s, forward passes 12.0s, pruned model written in 0.6s
+[run ] gate_reap (validate_gate) on model=reap
+[gate] gate_reap: PASS {"ppl": 17.336448669433594, "tokens": 14255, "kl": 0.4708692872453179, "top1_agreement": 0.6831287267625394, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.5769689770078579}
+       81.17 real        16.39 user        19.20 sys
+          2882338816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              642124  page reclaims
+                1693  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4452  voluntary context switches
+              117095  involuntary context switches
+         94728377495  instructions retired
+         46309173620  cycles elapsed
+          4593552480  peak memory footprint
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] q4 (unchanged)
+[skip] gate_q4 (unchanged)
+[skip] reap (unchanged)
+[skip] gate_reap (unchanged)
+[run ] dwq_hi (recover_dwq) on model=reap
+dwq: it=20 loss=0.1909 peak_memory_gb=1.94
+dwq: it=40 loss=0.1517 peak_memory_gb=1.94
+dwq: it=60 loss=0.1457 peak_memory_gb=1.94
+dwq: it=80 loss=0.1243 peak_memory_gb=1.94
+dwq: it=100 loss=0.1247 peak_memory_gb=1.94
+dwq: it=120 loss=0.1257 peak_memory_gb=1.94
+[run ] gate_dwq_hi (validate_gate) on model=dwq_hi
+[gate] gate_dwq_hi: PASS {"ppl": 14.675594329833984, "tokens": 14255, "kl": 0.26701239097833385, "top1_agreement": 0.7551736232900736, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.3349306665156082}
+      193.36 real        46.70 user        35.44 sys
+           846184448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              104740  page reclaims
+                 241  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3773  voluntary context switches
+              427245  involuntary context switches
+        189496421016  instructions retired
+         99635895289  cycles elapsed
+          3169584952  peak memory footprint
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] q4 (unchanged)
+[skip] gate_q4 (unchanged)
+[skip] reap (unchanged)
+[skip] gate_reap (unchanged)
+[skip] dwq_hi (unchanged)
+[skip] gate_dwq_hi (unchanged)
+[run ] dwq_hi2 (recover_dwq) on model=reap
+dwq: it=20 loss=0.1908 peak_memory_gb=1.94
+dwq: it=40 loss=0.1588 peak_memory_gb=1.94
+dwq: it=60 loss=0.1482 peak_memory_gb=1.94
+dwq: it=80 loss=0.1264 peak_memory_gb=1.94
+dwq: it=100 loss=0.1283 peak_memory_gb=1.94
+dwq: it=120 loss=0.1418 peak_memory_gb=1.94
+[run ] gate_dwq_hi2 (validate_gate) on model=dwq_hi2
+[gate] gate_dwq_hi2: PASS {"ppl": 15.83167552947998, "tokens": 14255, "kl": 0.31514219446627145, "top1_agreement": 0.7370045598035777, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.4400908536742465}
+      193.71 real        45.80 user        34.47 sys
+           832045056  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              104992  page reclaims
+                 600  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4348  voluntary context switches
+              423140  involuntary context switches
+        188375960486  instructions retired
+         98993166361  cycles elapsed
+          3163113272  peak memory footprint
+[skip] teacher_dump (unchanged)
+[skip] gate_base (unchanged)
+[skip] q4 (unchanged)
+[skip] gate_q4 (unchanged)
+[skip] reap (unchanged)
+[skip] gate_reap (unchanged)
+[skip] dwq_hi (unchanged)
+[skip] gate_dwq_hi (unchanged)
+[skip] dwq_hi2 (unchanged)
+[skip] gate_dwq_hi2 (unchanged)
+[run ] dwq_lo (recover_dwq) on model=reap
+dwq: it=20 loss=0.1449 peak_memory_gb=1.94
+dwq: it=40 loss=0.1035 peak_memory_gb=1.94
+dwq: it=60 loss=0.0996 peak_memory_gb=1.94
+dwq: it=80 loss=0.0864 peak_memory_gb=1.94
+dwq: it=100 loss=0.0904 peak_memory_gb=1.94
+dwq: it=120 loss=0.0880 peak_memory_gb=1.94
+[run ] gate_dwq_lo (validate_gate) on model=dwq_lo
+[gate] gate_dwq_lo: PASS {"ppl": 12.725456237792969, "tokens": 14255, "kl": 0.18968137539047727, "top1_agreement": 0.7945983865310418, "bits_per_weight": 4.6979, "eval_split": "test", "weights_mb": 606.4, "ppl_ratio": 1.1575409755431922}
+      194.58 real        46.84 user        34.54 sys
+           839483392  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              104096  page reclaims
+                1237  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4064  voluntary context switches
+              418642  involuntary context switches
+        188131431858  instructions retired
+         97834154613  cycles elapsed
+          3171305272  peak memory footprint
