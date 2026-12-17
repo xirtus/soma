@@ -1,0 +1,163 @@
+{
+ "rows": 32,
+ "tasks": 8,
+ "accept_rate": 0.21875,
+ "rank": 64,
+ "folds": 10,
+ "level_counts": [
+  0,
+  25,
+  5,
+  2
+ ],
+ "tasks_with_mixed_outcomes": 3,
+ "outcome_latent_r2": -1.1130662751870526,
+ "pick": {
+  "jepa": {
+   "accept": 0.125,
+   "level": 1.125,
+   "accept_on_mixed": 0.3333333333333333
+  },
+  "probe": {
+   "accept": 0.125,
+   "level": 1.125,
+   "accept_on_mixed": 0.3333333333333333
+  },
+  "logprob": {
+   "accept": 0.375,
+   "level": 1.5,
+   "accept_on_mixed": 1.0
+  },
+  "random": {
+   "accept": 0.21875,
+   "level": 1.28125,
+   "accept_on_mixed": 0.5833333333333334
+  },
+  "oracle": {
+   "accept": 0.375,
+   "level": 1.5,
+   "accept_on_mixed": 1.0
+  }
+ },
+ "sign_tests": {
+  "jepa vs logprob": {
+   "wins": 0,
+   "losses": 2,
+   "p": 0.5
+  },
+  "probe vs logprob": {
+   "wins": 0,
+   "losses": 2,
+   "p": 0.5
+  },
+  "jepa vs probe": {
+   "wins": 0,
+   "losses": 0,
+   "p": 1.0
+  }
+ },
+ "within_task_auc": {
+  "jepa": 0.45454545454545453,
+  "probe": 0.45454545454545453,
+  "logprob": 0.9090909090909091
+ },
+ "verdict": "no difference the sign test can see",
+ "sensitivity": {
+  "rank 16": {
+   "pick": {
+    "jepa": {
+     "accept": 0.25,
+     "level": 1.375,
+     "accept_on_mixed": 0.6666666666666666
+    },
+    "probe": {
+     "accept": 0.375,
+     "level": 1.5,
+     "accept_on_mixed": 1.0
+    },
+    "logprob": {
+     "accept": 0.375,
+     "level": 1.5,
+     "accept_on_mixed": 1.0
+    },
+    "random": {
+     "accept": 0.21875,
+     "level": 1.28125,
+     "accept_on_mixed": 0.5833333333333334
+    },
+    "oracle": {
+     "accept": 0.375,
+     "level": 1.5,
+     "accept_on_mixed": 1.0
+    }
+   },
+   "sign_tests": {
+    "jepa vs logprob": {
+     "wins": 0,
+     "losses": 1,
+     "p": 1.0
+    },
+    "probe vs logprob": {
+     "wins": 0,
+     "losses": 0,
+     "p": 1.0
+    },
+    "jepa vs probe": {
+     "wins": 0,
+     "losses": 1,
+     "p": 1.0
+    }
+   },
+   "verdict": "no difference the sign test can see",
+   "outcome_latent_r2": -1.1222827573778016
+  },
+  "rank 256": {
+   "pick": {
+    "jepa": {
+     "accept": 0.125,
+     "level": 1.125,
+     "accept_on_mixed": 0.3333333333333333
+    },
+    "probe": {
+     "accept": 0.125,
+     "level": 1.125,
+     "accept_on_mixed": 0.3333333333333333
+    },
+    "logprob": {
+     "accept": 0.375,
+     "level": 1.5,
+     "accept_on_mixed": 1.0
+    },
+    "random": {
+     "accept": 0.21875,
+     "level": 1.28125,
+     "accept_on_mixed": 0.5833333333333334
+    },
+    "oracle": {
+     "accept": 0.375,
+     "level": 1.5,
+     "accept_on_mixed": 1.0
+    }
+   },
+   "sign_tests": {
+    "jepa vs logprob": {
+     "wins": 0,
+     "losses": 2,
+     "p": 0.5
+    },
+    "probe vs logprob": {
+     "wins": 0,
+     "losses": 2,
+     "p": 0.5
+    },
+    "jepa vs probe": {
+     "wins": 0,
+     "losses": 0,
+     "p": 1.0
+    }
+   },
+   "verdict": "no difference the sign test can see",
+   "outcome_latent_r2": -1.1130662751870526
+  }
+ }
+}
