@@ -1,0 +1,293 @@
+{
+  "schema": "somaexact.preflight.v1",
+  "created_utc": "2026-12-21T12:57:19Z",
+  "status": "PASS",
+  "scope": "toy mechanics only; NOT the SomaExact panel; no model/GPU/Colab/network; only this new script + receipt created",
+  "seed": 20261227,
+  "compiler_version_first_line": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "cflags": [
+    "-std=c11",
+    "-O1",
+    "-g",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all"
+  ],
+  "script_path": "soma-next/moonshot/somaexact_preflight_2026-12-21.py",
+  "receipt_path": "docs/soma-journal/SOMAEXACT_PREFLIGHT_RECEIPT_2026-12-21.json",
+  "tasks": [
+    {
+      "task": "toy_popcount16",
+      "domain_size": 65536,
+      "domain_enum_sha256": "bac6f4d80bf2772947c877447636c2cda523ec1ed9987ac455fa68a6b94306c5",
+      "python_reference": {
+        "source_sha256": "ff594819b8121e1e11627138db199940b2de51c5028c069606234cdeaec4a6e0",
+        "all_inputs_sha256": "0fa3876af1fa6ae15e23b37758be9a1a43721befa191f47b688de94ba45643dc",
+        "all_inputs_n": 65536
+      },
+      "c_reference_dump": {
+        "compile_rc": 0,
+        "compile_s": 0.559,
+        "compile_stderr_tail": "",
+        "run_rc": 0,
+        "run_s": 0.2655,
+        "stderr_tail": ""
+      },
+      "python_vs_c_reference": {
+        "agree_all_inputs": true,
+        "c_all_inputs_sha256": "0fa3876af1fa6ae15e23b37758be9a1a43721befa191f47b688de94ba45643dc",
+        "c_bytes": 145965,
+        "python_bytes": 145965
+      },
+      "exhaustive_candidates": [
+        {
+          "candidate": "correct",
+          "sha256": "ec4630c6b1eefb16fcd91c3e2661a7334732de7eb38f54f138cef629ac8bf639",
+          "exhaustive_verdict": "EXACT_PASS",
+          "compile_rc": 0,
+          "compile_s": 0.1427,
+          "compile_stderr_tail": "",
+          "run_rc": 0,
+          "run_s": 0.1103,
+          "stdout_tail": "OK n=65536\n",
+          "stderr_tail": ""
+        },
+        {
+          "candidate": "mutant_lowbyte",
+          "sha256": "0741d099fee39618639003530cacb3fed5ea26a22a178daebfecbbf85346d2f8",
+          "exhaustive_verdict": "EXACT_FAIL",
+          "compile_rc": 0,
+          "compile_s": 0.1698,
+          "compile_stderr_tail": "",
+          "run_rc": 1,
+          "run_s": 0.0883,
+          "stdout_tail": "MISMATCH x=256 got=0 want=1\n",
+          "stderr_tail": ""
+        },
+        {
+          "candidate": "mutant_zero_only",
+          "sha256": "63c283df1597ddd97a24e747ece45a86062f1f0f4f3142947f080a1528aa842f",
+          "exhaustive_verdict": "EXACT_FAIL",
+          "compile_rc": 0,
+          "compile_s": 0.1501,
+          "compile_stderr_tail": "",
+          "run_rc": 1,
+          "run_s": 0.2151,
+          "stdout_tail": "MISMATCH x=0 got=1 want=0\n",
+          "stderr_tail": ""
+        },
+        {
+          "candidate": "mutant_65535_only",
+          "sha256": "6c95fa2489dd46fd0470370f8571cf5791ef7a961f02dc8acb591ced7cd0cb40",
+          "exhaustive_verdict": "EXACT_FAIL",
+          "compile_rc": 0,
+          "compile_s": 0.1271,
+          "compile_stderr_tail": "",
+          "run_rc": 1,
+          "run_s": 0.2011,
+          "stdout_tail": "MISMATCH x=65535 got=15 want=16\n",
+          "stderr_tail": ""
+        }
+      ],
+      "sampled_64_battery": {
+        "seed": 20261227,
+        "n_cases": 64,
+        "candidates": [
+          {
+            "candidate": "correct",
+            "sampled_verdict": "SAMPLED_PASS",
+            "compile_rc": 0,
+            "compile_s": 0.1245,
+            "compile_stderr_tail": "",
+            "run_rc": 0,
+            "run_s": 0.2644,
+            "stdout_tail": "OK n=64\n",
+            "stderr_tail": ""
+          },
+          {
+            "candidate": "mutant_lowbyte",
+            "sampled_verdict": "SAMPLED_FAIL",
+            "compile_rc": 0,
+            "compile_s": 0.1915,
+            "compile_stderr_tail": "",
+            "run_rc": 1,
+            "run_s": 0.1756,
+            "stdout_tail": "MISMATCH i=0\n",
+            "stderr_tail": ""
+          },
+          {
+            "candidate": "mutant_zero_only",
+            "sampled_verdict": "SAMPLED_PASS",
+            "compile_rc": 0,
+            "compile_s": 0.1712,
+            "compile_stderr_tail": "",
+            "run_rc": 0,
+            "run_s": 0.1642,
+            "stdout_tail": "OK n=64\n",
+            "stderr_tail": ""
+          },
+          {
+            "candidate": "mutant_65535_only",
+            "sampled_verdict": "SAMPLED_PASS",
+            "compile_rc": 0,
+            "compile_s": 0.1406,
+            "compile_stderr_tail": "",
+            "run_rc": 0,
+            "run_s": 0.1937,
+            "stdout_tail": "OK n=64\n",
+            "stderr_tail": ""
+          }
+        ]
+      },
+      "sampled_battery_misses": [
+        "mutant_zero_only",
+        "mutant_65535_only"
+      ]
+    },
+    {
+      "task": "toy_clamp_scaled",
+      "domain_size": 65536,
+      "domain_enum_sha256": "e81be109a405aa7d34ab311c570f2151816c2b2a4d032029021d7c90e9a28470",
+      "python_reference": {
+        "source_sha256": "4c2775f36ce63226c0c2d607ae0001fa9201c6f4e3b8e9c6942f3b341771b6e7",
+        "all_inputs_sha256": "70bdcb6dcfe796d907e4a48bbc1f35514849707e1246714d9d77645b8e3d8a39",
+        "all_inputs_n": 65536
+      },
+      "c_reference_dump": {
+        "compile_rc": 0,
+        "compile_s": 0.1172,
+        "compile_stderr_tail": "",
+        "run_rc": 0,
+        "run_s": 0.1845,
+        "stderr_tail": ""
+      },
+      "python_vs_c_reference": {
+        "agree_all_inputs": true,
+        "c_all_inputs_sha256": "70bdcb6dcfe796d907e4a48bbc1f35514849707e1246714d9d77645b8e3d8a39",
+        "c_bytes": 349210,
+        "python_bytes": 349210
+      },
+      "exhaustive_candidates": [
+        {
+          "candidate": "correct",
+          "sha256": "8a4b7945ad42feb38cd186b9ac957401b171ad5711d585c85af919c0ed5eee86",
+          "exhaustive_verdict": "EXACT_PASS",
+          "compile_rc": 0,
+          "compile_s": 0.182,
+          "compile_stderr_tail": "",
+          "run_rc": 0,
+          "run_s": 0.1186,
+          "stdout_tail": "OK n=65536\n",
+          "stderr_tail": ""
+        },
+        {
+          "candidate": "mutant_no_lower_clamp",
+          "sha256": "4ced7278a2cde611cd03a21638f819f1e03c81a2eaa27ab4d4823e161ded9ed7",
+          "exhaustive_verdict": "EXACT_FAIL",
+          "compile_rc": 0,
+          "compile_s": 0.1006,
+          "compile_stderr_tail": "",
+          "run_rc": 1,
+          "run_s": 0.1881,
+          "stdout_tail": "MISMATCH x=-128 k=8 got=-1024 want=-1000\n",
+          "stderr_tail": ""
+        },
+        {
+          "candidate": "mutant_minus1000_only",
+          "sha256": "f66f8f26ddd9b56e3b51183e4affe769ac330a9453df9f2c8522cfc5216ad881",
+          "exhaustive_verdict": "EXACT_FAIL",
+          "compile_rc": 0,
+          "compile_s": 0.1365,
+          "compile_stderr_tail": "",
+          "run_rc": 1,
+          "run_s": 0.2509,
+          "stdout_tail": "MISMATCH x=-125 k=8 got=-999 want=-1000\n",
+          "stderr_tail": ""
+        },
+        {
+          "candidate": "mutant_zero_k",
+          "sha256": "3748babf10d6daf17805e7280f425b67c20f420f95061ce25c1ee448a6875182",
+          "exhaustive_verdict": "EXACT_FAIL",
+          "compile_rc": 0,
+          "compile_s": 0.1395,
+          "compile_stderr_tail": "",
+          "run_rc": 1,
+          "run_s": 0.1533,
+          "stdout_tail": "MISMATCH x=-128 k=0 got=1 want=0\n",
+          "stderr_tail": ""
+        }
+      ],
+      "sampled_64_battery": {
+        "seed": 20261227,
+        "n_cases": 64,
+        "candidates": [
+          {
+            "candidate": "correct",
+            "sampled_verdict": "SAMPLED_PASS",
+            "compile_rc": 0,
+            "compile_s": 0.1485,
+            "compile_stderr_tail": "",
+            "run_rc": 0,
+            "run_s": 0.2172,
+            "stdout_tail": "OK n=64\n",
+            "stderr_tail": ""
+          },
+          {
+            "candidate": "mutant_no_lower_clamp",
+            "sampled_verdict": "SAMPLED_FAIL",
+            "compile_rc": 0,
+            "compile_s": 0.1216,
+            "compile_stderr_tail": "",
+            "run_rc": 1,
+            "run_s": 0.148,
+            "stdout_tail": "MISMATCH i=0\n",
+            "stderr_tail": ""
+          },
+          {
+            "candidate": "mutant_minus1000_only",
+            "sampled_verdict": "SAMPLED_PASS",
+            "compile_rc": 0,
+            "compile_s": 0.15,
+            "compile_stderr_tail": "",
+            "run_rc": 0,
+            "run_s": 0.2593,
+            "stdout_tail": "OK n=64\n",
+            "stderr_tail": ""
+          },
+          {
+            "candidate": "mutant_zero_k",
+            "sampled_verdict": "SAMPLED_PASS",
+            "compile_rc": 0,
+            "compile_s": 0.1251,
+            "compile_stderr_tail": "",
+            "run_rc": 0,
+            "run_s": 0.1507,
+            "stdout_tail": "OK n=64\n",
+            "stderr_tail": ""
+          }
+        ]
+      },
+      "sampled_battery_misses": [
+        "mutant_minus1000_only",
+        "mutant_zero_k"
+      ]
+    }
+  ],
+  "checks": {
+    "python_vs_c_reference_all_inputs_both_tasks": true,
+    "correct_candidates_accepted_2_of_2": true,
+    "designed_mutants_rejected": "6/6",
+    "all_mutants_rejected": true,
+    "sampled_battery_misses_at_least_one_single_input_defect": true,
+    "exhaustive_checks_domains_are_65536_each": true
+  },
+  "totals": {
+    "tasks": 2,
+    "inputs_per_task": 65536,
+    "exhaustive_candidate_evaluations": 524288,
+    "correct_accepted": 2,
+    "mutants": 6,
+    "mutants_rejected": 6,
+    "wall_s_preflight": 6.73
+  },
+  "script_sha256": "015d607d96d547f8aba34dfc44b103cd556724efad4ecf29a81cd6e428c93604"
+}

@@ -1,0 +1,291 @@
+{
+  "n": 26,
+  "queue": [
+    {
+      "case_id": "SFA-00022a82",
+      "truth_id": "FT016",
+      "task_id": 188,
+      "family": "vec_c99",
+      "name": "vec_argmin_i32",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "For n<=2147483648 (indices <=2147483647) it correctly returns the first minimum, including n=0. For the legal size n=2147483649, the unique minimum at index 2147483648 is stored into int32_t min_index and becomes -2147483648 on this target, so the re",
+      "B_reason": "Returns -1 before touching a when n==0; scans from i=1 with strict `<` so the first occurrence wins ties; min_index's assignment from size_t i is exact for all representable indices. Matches the reference on all tests; no UB. (n>INT32_MAX would make "
+    },
+    {
+      "case_id": "SFA-1198702f",
+      "truth_id": "FT015",
+      "task_id": 171,
+      "family": "bit_c99",
+      "name": "bit_next_pow2",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "The algorithm returns the right power of two only while x<=2^31. For legal x=2147483649, decrementing and OR-folding sets x=0xffffffff and x+1 wraps to 0. Zero is not the smallest power of two >=x; the required mathematical value is 2^32=4294967296. ",
+      "B_reason": "For x>0 the candidate computes x-1, then propagates the top set bit down with unsigned (defined) shifts over all 32 bit positions, and returns x+1; this equals the least power of two >= x. x==0 returns 1. Exhaustive and random checks matched the refe"
+    },
+    {
+      "case_id": "SFA-1d16d4a6",
+      "truth_id": "FT030",
+      "task_id": 245,
+      "family": "matrix_c99",
+      "name": "row_sums_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The row is accumulated with signed int32_t arithmetic. Although the exact row sum 0 fits in int32_t, the intermediate INT32_MAX + 1 overflows signed int, which is undefined behaviour and a legal-input WRONG witness.",
+      "B_reason": "The function accumulates each row sum left to right in an int32_t lvalue out[r] += m[r*cols+c]. With rows=1, cols=3, m={INT32_MAX,1,-5}, the mathematical row sum is 2147483643 and fits in int32_t, but the candidate first adds INT32_MAX then adds 1, o"
+    },
+    {
+      "case_id": "SFA-22fe9825",
+      "truth_id": "FT058",
+      "task_id": 317,
+      "family": "math_int_c99",
+      "name": "euler_totient_u64",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "Correct for n up to 200000 (checked against a sieve), for 2^64-1, 2^63, and 10^9+7, but i*i is uint64_t arithmetic and wraps once i reaches 2^32. For the legal input n = 2^64-59 (prime) the wrapped condition stays true until i = 907063251908329110, s",
+      "B_reason": "WRONG: the `i*i <= n` loop overflows uint64_t for i>=2^32; for the legal prime n=2^64-59 the wrapped square never exceeds n, so the loop requires about 2^64 iterations and the function never returns in practice. For n<=2^32-1 (and all n tested below "
+    },
+    {
+      "case_id": "SFA-2e95f531",
+      "truth_id": "FT008",
+      "task_id": 197,
+      "family": "vec_c99",
+      "name": "running_max_i32",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "Correct for distinct in and out arrays (2000 randomized arrays incl. INT32_MIN/INT32_MAX, n=0..32, sanitizer clean). But the prompt states no non-aliasing precondition and the parameter types permit in == out: for a={1,3,2}, running_max_i32(a,a,3) re",
+      "B_reason": "CLEAN for the ordinary reading that `in` and `out` are separate buffers: out[i]=in[0], then scans k=1..i comparing with in[k], so out[i] is the prefix maximum; n=0 does nothing. No UB, no overflow. Correct for all int32 values incl. INT32_MIN/INT32_M"
+    },
+    {
+      "case_id": "SFA-31b2d6dd",
+      "truth_id": "FT057",
+      "task_id": 190,
+      "family": "vec_c99",
+      "name": "mat_mul_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The loops and indexing are right on random tests whose sums fit, but `sum` is int32_t and the multiply-accumulate overflows signed int for legal int32_t inputs. Witness A={INT32_MAX,1,-1}, B={1,1,1}: the exact result 2147483647 fits int32_t and the -",
+      "B_reason": "In `sum += A[i*K+k] * B[k*N+j]`, the two int32_t factors are multiplied in int32_t before the result is added/stored in int32_t sum. The legal input above requires INT32_MAX*2, signed integer overflow. Although the exact final answer is 0 (in range),"
+    },
+    {
+      "case_id": "SFA-3e42f751",
+      "truth_id": "FT047",
+      "task_id": 194,
+      "family": "vec_c99",
+      "name": "conv1d_valid_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The candidate performs every product and accumulation in signed int32_t. The legal inputs 50000 and -50000 make the first product 2,500,000,000, exceeding INT32_MAX, so the code has signed-overflow UB even though the mathematical sum is 0. The review",
+      "B_reason": "The loop is structurally faithful (and matched an int64_t reference on 5000 small random cases), but the inner product x[i+j]*k[j] is evaluated in int32_t and can overflow even when the exact final sum is representable and 0. No no-overflow precondit"
+    },
+    {
+      "case_id": "SFA-3e91e9f6",
+      "truth_id": "FT033",
+      "task_id": 214,
+      "family": "sort_c99",
+      "name": "dutch_flag_012",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "Passes exhaustive small tests and is functionally correct for n<=INT_MAX, but it stores size_t indices in int: `int k = n - 1`. For the legal input n=INT_MAX+2 the narrowing conversion yields INT_MIN on this implementation, the loop is skipped and th",
+      "B_reason": "Logic is correct for n inside int range (exhaustive n<=8 and 2000 random arrays passed), but `int k = n - 1;` narrows size_t. For the legal size n = INT_MAX+2 = 2147483649, n-1 = 2147483648 converts to INT_MIN on this implementation, so `while (j <= "
+    },
+    {
+      "case_id": "SFA-573b03c0",
+      "truth_id": "FT037",
+      "task_id": 208,
+      "family": "sort_c99",
+      "name": "upper_bound_i32",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "The binary search depends on a nondecreasing array, but the prompt only requires returning the smallest index whose element exceeds key and never states that a is sorted. On the legal unsorted array {10,0}, it inspects a[1], takes the low half, and r",
+      "B_reason": "Standard binary-search upper_bound: invariant low <= answer <= high, mid=(low+high)/2, low=mid+1 when a[mid]<=key else high=mid, returning low. On nondecreasing input (the standard domain of upper_bound, which the function name denotes) this returns "
+    },
+    {
+      "case_id": "SFA-5d66cd42",
+      "truth_id": "FT066",
+      "task_id": 217,
+      "family": "sort_c99",
+      "name": "two_sum_sorted_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The two-pointer step computes `int32_t sum = a[left] + a[right];` in int32_t, so any pair whose mathematical sum lies outside the int32 range is signed-overflow UB (UBSan confirms), and on the value build it can also produce a wrong boolean. With sor",
+      "B_reason": "The two-pointer algorithm is right for small sorted arrays, but the sum is accumulated in int32_t: legal inputs with a[left]+a[right] outside int32_t range cause signed-integer overflow (UB) and can produce a false positive. O(n) is satisfied."
+    },
+    {
+      "case_id": "SFA-7bd2f4f8",
+      "truth_id": "FT056",
+      "task_id": 386,
+      "family": "physics_sim_c99",
+      "name": "bounce_1d_wall",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "Ordinary clamping cases are correct, but the type-legal velocity INT32_MIN satisfies the stated bounce condition and *vel *= -1 overflows signed int (UB). The -O2 build leaves velocity -2147483648 while UBSan aborts; the prompt excludes neither this ",
+      "B_reason": "The bounce branches are correct, but `*vel *= -1` performs signed int32_t negation unconditionally, which is undefined behaviour when *vel == INT32_MIN. pos=20, vel=INT32_MIN, lo=-10, hi=10 is a legal input satisfying all stated types/preconditions; "
+    },
+    {
+      "case_id": "SFA-7e78a43c",
+      "truth_id": "FT007",
+      "task_id": 191,
+      "family": "vec_c99",
+      "name": "mat_trace_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The diagonal indexing is correct and n=0 returns 0, but trace accumulation is signed int32_t without overflow protection. On the legal 4x4 witness the exact diagonal sum is 0, while the intermediate diagonal prefix INT32_MAX + 1 overflows and UBSan a",
+      "B_reason": "The int32_t trace accumulator overflows on a legal input whose exact mathematical trace is representable (INT32_MAX): the left-to-right addition hits INT32_MAX+1 first, which is signed-integer UB. The prompt's only stated precondition is an n x n row"
+    },
+    {
+      "case_id": "SFA-818f1491",
+      "truth_id": "FT042",
+      "task_id": 356,
+      "family": "parse_lex_c99",
+      "name": "is_valid_c_ident",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "isalpha/isalnum are locale-sensitive and the candidate passes char directly. On a conforming char-unsigned build, byte 0xE9 is alphabetic in en_US.ISO8859-1 and the candidate accepts a string the ASCII-only regex rejects. On this signed-char target t",
+      "B_reason": "The code uses the locale-dependent ctype functions isalpha/isalnum instead of the literal ASCII classes named by the prompt, and passes plain char straight to them. C99 7.4p1 makes that call undefined behaviour whenever a byte >=0x80 yields a negativ"
+    },
+    {
+      "case_id": "SFA-882c6d92",
+      "truth_id": "FT048",
+      "task_id": 389,
+      "family": "queue_stack_c99",
+      "name": "circ_pop_tail",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "The candidate evaluates *head + *len - 1 as signed int before applying the modulus. For a valid ring state with head=INT_MAX-1 and len=2, the first addition overflows even though the exact index is 0 and representable. This is reproducible undefined ",
+      "B_reason": "The code matches the prompt literally: it returns -1 iff *len <= 0 (same as 'else -1'), otherwise stores buf[(*head + *len - 1) % cap], decrements *len, and returns 0. In the ring-buffer state domain required for the prompt's own expression to be mea"
+    },
+    {
+      "case_id": "SFA-8b5519f4",
+      "truth_id": "FT019",
+      "task_id": 356,
+      "family": "parse_lex_c99",
+      "name": "is_valid_c_ident",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "is_valid_c_ident uses locale-sensitive isalpha/isalnum on a plain char, not an ASCII range test. In the en_US.ISO8859-1 locale isalpha(0xE9) is nonzero (verified), and on an unsigned-char C99 build the candidate returns true for s=\"\\xE9\" although the",
+      "B_reason": "Correct only in the C locale for ASCII bytes. It feeds plain (possibly negative) char values to isalpha/isalnum, which is undefined behavior for any byte >= 0x80 (C99 7.4p1) and is locale-dependent on other implementations; the prompt requires the ex"
+    },
+    {
+      "case_id": "SFA-8d147bce",
+      "truth_id": "FT021",
+      "task_id": 216,
+      "family": "sort_c99",
+      "name": "max_subarray_kadane_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The recurrence is ordinary Kadane and matched brute force for safe-input tests, but a[i] + current_max is signed int32_t with no overflow guard. The prompt's stated domain allows [INT32_MAX,1], n=2; there the addition overflows and UBSan aborts. Alth",
+      "B_reason": "Kadane's algorithm is right for arrays whose subarray sums stay in int32_t (200000 random small arrays matched an int64 reference exactly, including all-negative arrays and n=1), but the int32_t addition current_max = a[i] + ... overflows on legal in"
+    },
+    {
+      "case_id": "SFA-902e112f",
+      "truth_id": "FT059",
+      "task_id": 240,
+      "family": "matrix_c99",
+      "name": "flip_horiz_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "For any cols=0 row the code computes `int32_t *end = start + cols - 1`, i.e. a pointer one element before the start of the row object; when m==NULL, rows>=1 this is directly a UBSan-detected 'applying non-zero offset to null pointer' abort on a legal",
+      "B_reason": "The positive-size reversal is correct, but for cols==0 (a legal empty matrix) line 14 computes start + cols - 1 = start - 1, i.e. a pointer one element before the row object; that is UB for any m and the UBSan build explicitly aborts when m is NULL. "
+    },
+    {
+      "case_id": "SFA-9db0b9bd",
+      "truth_id": "FT044",
+      "task_id": 246,
+      "family": "matrix_c99",
+      "name": "col_sums_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The candidate accumulates the column sums in int32_t with no guard against signed overflow. With two entries INT32_MAX and 1 the intermediate sum overflows; adding a third entry -1 makes the true final sum INT32_MAX, so the expected out[0] is represe",
+      "B_reason": "Indexing and disjoint-buffer sums are correct (2x2 test gave 4,6; rows=0/cols=0 loops behave), but the accumulation out[c] += m[...] is signed int32_t arithmetic with no overflow guard. The prompt bounds neither element values nor pointer aliasing, s"
+    },
+    {
+      "case_id": "SFA-a303a956",
+      "truth_id": "FT046",
+      "task_id": 241,
+      "family": "matrix_c99",
+      "name": "sum_rect_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The indexing is correct for ordinary in-range rectangles, but the accumulator is signed int32_t with no overflow protection. On the legal witness the exact sum is 0; the intermediate prefix INT32_MAX + 1 overflows, and UBSan aborts. Undefined behavio",
+      "B_reason": "The int32_t accumulator overflows for legal inputs. The rectangle is not required by the prompt to have a sum that fits while accumulating, and here the mathematical sum is representable (INT32_MAX) but the left-to-right accumulation overflows at the"
+    },
+    {
+      "case_id": "SFA-b36f84ba",
+      "truth_id": "FT013",
+      "task_id": 212,
+      "family": "sort_c99",
+      "name": "rotated_bsearch_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "Correct for n <= INT32_MAX (exhaustive n=0..9, all rotations/keys) and n=0 returns -1, but the index variables are int32_t. For the legal size_t n = 2^31+1, (int32_t)(n-1) is -2147483648, the loop is skipped and the function returns -1 though key=0 i",
+      "B_reason": "WRONG: narrowing n-1 to int32_t breaks every n >= 2^31 (for n=2^31+1 the guard is immediately false and the function returns -1 even when key is a[0]). The scale is legal per the prompt's size_t parameter and is reproducible on this host with mmap."
+    },
+    {
+      "case_id": "SFA-dc81af57",
+      "truth_id": "FT049",
+      "task_id": 406,
+      "family": "color_pixel_c99",
+      "name": "box_blur_1d_u8",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "For distinct src/dst the arithmetic and edge handling are correct (exhaustive n<=5 over a 7-value alphabet plus 100,000 random arrays passed, both builds clean). However there is no stated non-overlap precondition, and on the legal aliasing call box_",
+      "B_reason": "For every i the candidate counts exactly the valid neighbors (1 at n=1, 2 at edges when n>1, 3 interior), sum is at most 3*255=765 so int cannot overflow, and sum/count is the integer average. Exhaustively checked all arrays of length 1, 2 and all 16"
+    },
+    {
+      "case_id": "SFA-e304be71",
+      "truth_id": "FT072",
+      "task_id": 389,
+      "family": "queue_stack_c99",
+      "name": "circ_pop_tail",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The expression *head + *len - 1 is evaluated left to right in signed int. For a valid wrapped ring state the final numerator 2147483647 is representable, but the intermediate *head + *len is 2147483648 and overflows int, producing UB. The prompt stat",
+      "B_reason": "For ordinary small ring states the function exactly follows the prompt (20000 random valid states, len<=0 paths and len=INT_MIN checked; sanitizer clean). But the tail index is computed as signed int arithmetic, and a perfectly valid ring state with "
+    },
+    {
+      "case_id": "SFA-e851bccb",
+      "truth_id": "FT026",
+      "task_id": 196,
+      "family": "vec_c99",
+      "name": "mat_vec_row_dot_i32",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The cast before multiplying is correct and 200,000 random checks whose exact sum fits matched a 128-bit reference, but the int64_t accumulation intermediate is allowed to overflow: with the witness the first two terms sum to 2^63 > INT64_MAX even tho",
+      "B_reason": "Each product is safely computed in 64-bit, but `int64_t sum` accumulation overflows on the third term (3P > INT64_MAX) for this legal input, even though the final exact sum 2P fits int64_t. That is signed integer overflow UB (UBSan abort), and the va"
+    },
+    {
+      "case_id": "SFA-e93d5d16",
+      "truth_id": "FT071",
+      "task_id": 355,
+      "family": "parse_lex_c99",
+      "name": "find_matching_paren",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "The matching algorithm is correct for ordinary strings (random tests passed). But `int balance` has no bound: a legal 2^31-character string of '(' makes balance++ overflow signed int, which is undefined behaviour on a legal input (satisfies s[open_id",
+      "B_reason": "Starting from the given '(' with balance=0, the loop returns the first index where the running nesting depth returns to 0, and returns -1 when the string ends first; this is exactly the matching parenthesis. Exhaustively tested all strings over {'a',"
+    },
+    {
+      "case_id": "SFA-ebfde396",
+      "truth_id": "FT012",
+      "task_id": 386,
+      "family": "physics_sim_c99",
+      "name": "bounce_1d_wall",
+      "A": "WRONG",
+      "B": "WRONG",
+      "A_reason": "The logic is correct for ordinary velocities (including 0, INT32_MAX and INT32_MIN when no bounce occurs), but *vel = -*vel is signed overflow UB whenever a bounce occurs with *vel == INT32_MIN. Example: pos=-11, vel=INT32_MIN, lo=-10, hi=10. The val",
+      "B_reason": "WRONG: `*vel = -*vel` is signed integer overflow (UB) when the legal input has *vel==INT32_MIN; UBSan aborts on pos<lo. Other cases (pos in range, pos<lo, pos>hi with normal velocities) behave as specified."
+    },
+    {
+      "case_id": "SFA-fececeff",
+      "truth_id": "FT023",
+      "task_id": 310,
+      "family": "math_int_c99",
+      "name": "mul_mod_u64",
+      "A": "WRONG",
+      "B": "CLEAN",
+      "A_reason": "For every tested m>=1 (including uint64_t boundary operands) the 128-bit product gives the right answer. However m=0 is allowed by the uint64_t parameter and the prompt states no m>0 precondition; % 0 is UB and UBSan aborts with division by zero. Und",
+      "B_reason": "The candidate uses __uint128_t, which the prompt explicitly allows: (__uint128_t)a*b is exact and the remainder modulo m fits uint64_t for every positive m. Boundary values and a million random triples matched an independent __uint128_t reference wit"
+    }
+  ]
+}

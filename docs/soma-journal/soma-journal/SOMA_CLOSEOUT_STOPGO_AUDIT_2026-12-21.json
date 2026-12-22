@@ -1,0 +1,60 @@
+{
+  "schema": "soma.closeout.stopgo_audit/1",
+  "verdict": "PASS_NO_CAPABILITY_CLAIM",
+  "positive_items": [
+    {
+      "id": "R01",
+      "is_capability_claim": false,
+      "passes_original_gate": false,
+      "why": "Ledger supports only structural equality/reproducibility of a recovered engine and explicitly says no capability claim. No original pre-registered capability gate is reported as passed."
+    },
+    {
+      "id": "R02",
+      "is_capability_claim": false,
+      "passes_original_gate": false,
+      "why": "Engineering-only result: 42/42 self-tests, 7 weakness classes hardened, frozen harnesses untouched. Self-tests/hardening are not a general capability gate, and no original gate is reported."
+    },
+    {
+      "id": "R03",
+      "is_capability_claim": false,
+      "passes_original_gate": false,
+      "why": "Prompt-derived audit reporting 13/16 CLEAN and 3 VALUE_WRONG; described as limited audit evidence, not a gate. No original pre-registered gate pass is given."
+    },
+    {
+      "id": "R04",
+      "is_capability_claim": false,
+      "passes_original_gate": false,
+      "why": "CBMC proof-of-concept only: 5/10 references discharged, R185/R308 rejected, W06–W10 open; explicitly no capability claim, with trial 1/5 descriptive. No gate is reported as passed."
+    },
+    {
+      "id": "R05",
+      "is_capability_claim": false,
+      "passes_original_gate": false,
+      "why": "Raw verifier-defined numbers (24–26/34 across reruns), variance diagnostic; explicitly not semantic/oracle-clean and not a capability claim. No original pre-registered gate pass is shown."
+    },
+    {
+      "id": "R06",
+      "is_capability_claim": false,
+      "passes_original_gate": false,
+      "why": "Keepalive and variance diagnostics only: 15 same-state repeats and driver logs are NON-EVIDENCE; explicitly not a capability claim or gate result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "finding": "No positive capability claim remains. Every surviving item R01–R06 is an engineering, structural, audit, POC, raw-metric, or diagnostic statement, not a positively gated capability claim."
+    },
+    {
+      "id": "F02",
+      "finding": "The withdrawn/kill list removes all prior positive candidates: WITHDRAWN includes all SomaFuzz-gate-derived oracle-clean numbers (e.g., 19/34, 63/63), Capability Compiler scores, and SomaCross promotion; KILLED includes Capability Compiler graph, SomaBoundary gate, SomaJury, SomaAdversary, SomaSynth, and other lines. None may be cited as evidence."
+    },
+    {
+      "id": "F03",
+      "finding": "Ledger explicitly states capability measurement is closed and no capability claim currently passes its original pre-registered gate. Reopen requires a new independently authored benchmark/spec, blind adjudication, a killable pre-registered gate, no SomaFuzz gate, fresh replication, and a fresh stop/go check."
+    }
+  ],
+  "notes": [
+    "Audit was limited to the frozen ledger and audit instructions only; no repository, sessions, prior audits, or internet consulted.",
+    "No original pre-registered gate evidence is supplied for any positive item, so none can pass one."
+  ]
+}

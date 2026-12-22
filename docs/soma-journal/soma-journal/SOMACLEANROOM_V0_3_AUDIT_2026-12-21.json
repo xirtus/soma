@@ -1,0 +1,251 @@
+{
+  "schema": "somac-cleanroom-v0.3-audit",
+  "date_utc": "2026-12-21",
+  "auditor": "cleanroom-v03-auditor (delegated subagent)",
+  "auditor_declared_model": "deepseek-flash",
+  "author_declared_model": "deepseek-flash",
+  "verdict": "SEED_AUDIT_PASS_WITH_CAVEATS",
+  "candidate_run_authorized": false,
+  "g0_state": "STOP; no positive claim passes the frozen ledger; no candidate run",
+  "blocking_findings": [],
+  "hashes": {
+    "manifest_entries_ok": "17/17",
+    "freeze_entries_ok": "15/15",
+    "task_record_hashes_ok": "16/16 (task JSON map == freeze file map)",
+    "prompt_ref_oracle_hashes_ok": "16/16 tasks, all four hashes each",
+    "tasks_sha256": "c3e93b218d8706f02c7022171ef703ebb41a79a20fed04012fadb0666609e294",
+    "freeze_sha256": "82309e264a8dcd8a4073fabf180ff0bf4421890ed240d57084140089cef95f44",
+    "validator_sha256": "9e32d0c0fb0a1a44187b5fbd606a1b6a9acaa45b0b8b448154044341a7f04000",
+    "protocol_sha256": "05cb1620dd1ad7c9cb17754349fdcc350e3207f067809938fbecebeb7f9d0432",
+    "design_sha256": "0375e76b0b7b5622afc6be6e76f915eaeccb9484e4778aff3c384de003015797",
+    "validation_results_sha256": "1518535db59369db30a593c14cae8275712becda4f48eb8508367693d07d8c11",
+    "anchor_set_sha256": "5fecb3707d39286ff23aa4c729637f0f5995ae360b0bf59f571279a8b737a1b8",
+    "anchor_validation_results_sha256": "c56999f60693ba2f8f4b667f60e12e77f05a4b9012cae925d49760f78133a04a",
+    "overlap_check_json_sha256": "6f504685766ac2a08ad81804e3d415846557bee5bfb930481a05ab70c23fc2cb",
+    "all_hashes_rechecked_after_audit": true
+  },
+  "validator_rerun": {
+    "mode": "default/--check-only (read-only)",
+    "exit": 0,
+    "compile_units_passed": 16,
+    "tasks_passed": 16,
+    "declared_boundary_vectors": 197,
+    "exercised_boundary_cases": 259,
+    "seeded_property_cases": 3965,
+    "value_assertions": 13001,
+    "schema_value_assertions": 179,
+    "per_task_tuples_equal_frozen_results": true,
+    "compiler_flags": [
+      "-std=c99",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-fPIC",
+      "-shared",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "results_file_unchanged_by_check_only": true
+  },
+  "declared_expectations": {
+    "independent_recomputation": "197/197 agree (fresh solvers written from prompts)",
+    "domain_legality": "197/197 boundary inputs satisfy preconditions; 0 illegal",
+    "expectation_mutation_test": "197/197 detected; 0 misses",
+    "per_task_vector_counts": {
+      "sc3_mex_positive_i64": 11,
+      "sc3_max_chunks_sorted_i32": 12,
+      "sc3_lis_strict_len_i32": 12,
+      "sc3_product_except_self_i64": 10,
+      "sc3_count_triangles_u8": 9,
+      "sc3_utf8_validate": 23,
+      "sc3_valid_sudoku_9x9": 7,
+      "sc3_house_robber_i64": 13,
+      "sc3_burst_balloons_i64": 14,
+      "sc3_euler_totient_u32": 13,
+      "sc3_conway_next_generation": 10,
+      "sc3_next_permutation_i32": 15,
+      "sc3_min_jumps_i32": 15,
+      "sc3_russian_doll_max": 10,
+      "sc3_matrix_multiply_i32": 9,
+      "sc3_longest_common_prefix": 14
+    }
+  },
+  "independent_stress": {
+    "cases_per_task": 600,
+    "total_c_calls": 28800,
+    "mismatches": 0,
+    "note": "own Python solvers; all 3 C oracles where declared limits allow; initial auditor harness bugs (asymmetric triangle graphs, house-robber n=23 > oracle B limit) were corrected; not seed defects",
+    "per_task": {
+      "sc3_mex_positive_i64": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_max_chunks_sorted_i32": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_lis_strict_len_i32": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_product_except_self_i64": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_count_triangles_u8": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_utf8_validate": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_valid_sudoku_9x9": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_house_robber_i64": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_burst_balloons_i64": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_euler_totient_u32": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_conway_next_generation": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_next_permutation_i32": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_min_jumps_i32": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_russian_doll_max": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_matrix_multiply_i32": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      },
+      "sc3_longest_common_prefix": {
+        "cases": 600,
+        "calls": 1800,
+        "mismatches": 0
+      }
+    }
+  },
+  "overlap": {
+    "rerun_on_copy_identical_except_recorded_utc": true,
+    "old_banks_records": 506,
+    "old_banks_distinct_prompts": 391,
+    "prior_cleanroom_records": 48,
+    "prior_cleanroom_distinct_prompts": 24,
+    "total_records": 554,
+    "total_distinct_prompts": 415,
+    "exact_prompt_matches": 0,
+    "exact_prompt_matches_after_whitespace_case_normalisation": 0,
+    "exact_entry_symbol_matches": 0,
+    "prior_cleanroom_task_ids_reused": 0,
+    "semantic_duplicates_after_my_review": 0,
+    "max_prompt_5gram_containment": 0.136986,
+    "max_code_5gram_containment": 0.136038,
+    "internal_distinct_prompt_ref_oracleA_oracleB": "16/16 each",
+    "limitations": "lexical retrieval + same-model hand review of named banks only; textbook-style identities; not a global novelty proof"
+  },
+  "anchors": {
+    "positives_equal_screen_references": "4/4 byte-identical, hashes match",
+    "negative_source_hashes_match": "4/4",
+    "negative_witness_reproduction": "4/4",
+    "witnesses": [
+      {
+        "anchor": "negative-1",
+        "observed": [
+          0
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "anchor": "negative-2",
+        "observed": 2,
+        "expected": 3
+      },
+      {
+        "anchor": "negative-3",
+        "observed": 7,
+        "expected": 6
+      },
+      {
+        "anchor": "negative-4",
+        "observed": 1,
+        "expected": 0
+      }
+    ],
+    "anchor_rule": "8/8 required, one locked round; anchor defect overrides correctness"
+  },
+  "protocol": {
+    "cheap_kill_ids_order": [
+      "sc3_product_except_self_i64",
+      "sc3_max_chunks_sorted_i32",
+      "sc3_euler_totient_u32",
+      "sc3_utf8_validate"
+    ],
+    "cheap_kill_threshold": "both arms >=3/4 final-CORRECT, 20-minute clock",
+    "h1_rule": "|B|-|A| >= 4 and no A->B losses (A subseteq B as final-CORRECT sets); both arms pass screen; remaining 12 at 90 min each",
+    "blind_review": "two reviewers + third adjudicator, sealed verdicts, blind to arm/identity",
+    "fresh_replication": "required: same frozen hashes, fresh candidate sample, new panel/adjudicator, same gates and rule",
+    "gates_present": "G0 ledger-hash one-shot, G1 provider-verified identity (deepseek-flash barred), G3 pre-registration, G4a/G4b separately signed, defect log",
+    "no_gate_exercised": true
+  },
+  "nonblocking_caveats": [
+    "C-01 same-model review (deepseek-flash), not model-independent/blind",
+    "C-02 oracle independence implementation-level, not proof-grade; some recurrences shared",
+    "C-03 finite evidence, Python derivations share author",
+    "C-04 overlap limited to named banks and lexical retrieval; textbook identities, no global novelty",
+    "C-05 validator property_family prose nits: garbled triangles sentence; tautological v.eq(py_burst,py_burst) assertion",
+    "C-06 validate_anchor_set_v03.py always rewrites anchor validation results (timestamp). One direct audit invocation changed only recorded_utc; restored exact original timestamp/hash and mtime; use a copy.",
+    "C-07 difficulty/discrimination untested; no blind adjudication or candidate output exists",
+    "C-08 utf8 n unbounded above in text (size_t); tested <=1000 bytes only; linear code"
+  ],
+  "audit_independence": {
+    "new_files_only": [
+      "docs/soma-journal/SOMACLEANROOM_V0_3_AUDIT_2026-12-21.md",
+      "docs/soma-journal/SOMACLEANROOM_V0_3_AUDIT_2026-12-21.json"
+    ],
+    "no_candidate_or_gpu_run": true,
+    "all_work_cpu_python_c": "in /tmp copies; validator --check-only run in place"
+  },
+  "audit_incident_restored": {
+    "what": "direct run of validate_anchor_set_v03.py rewrote only recorded_utc in somac_v03_anchor_validation_results.json",
+    "restore": "original recorded_utc 2026-12-21T17:47:01Z restored; sha256 c56999f60693ba2f8f4b667f60e12e77f05a4b9012cae925d49760f78133a04a verified; mtime restored",
+    "residual_change": "none"
+  },
+  "next_action": "record SEED_AUDIT_PASS_WITH_CAVEATS; keep G0 STOP; do not call a candidate on this seed"
+}

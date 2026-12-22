@@ -1,0 +1,205 @@
+{
+  "schema": "somac-cleanroom-v0.1-audit",
+  "date_utc": "2026-12-21",
+  "auditor": "cleanroom-v01-auditor (delegated subagent)",
+  "auditor_declared_model": "deepseek-flash",
+  "author_declared_model": "deepseek-flash",
+  "verdict": "SEED_AUDIT_FAIL",
+  "candidate_run_authorized": false,
+  "g0_state": "STOP (no positive claim passes the frozen ledger; no candidate run)",
+  "blocking_findings": [
+    {
+      "id": "B-01",
+      "severity": "blocker",
+      "type": "problem_identity_duplicate_vs_old_bank",
+      "task_id": "scr_histogram_max_rectangle",
+      "old_bank_task": "cl02_fresh_dev_qs_03",
+      "old_bank_symbol": "max_hist_rect_area_i64",
+      "old_bank_file": "soma-next/moonshot/cl02_fresh_tasks.json",
+      "old_bank_lines": "70-76",
+      "new_task_line_in_tasks_json": 568,
+      "reason": "Same problem identity: largest rectangle in a nonnegative histogram. Same inputs (const int32_t* heights, size_t n), same output (int64_t max area), same n==0 -> 0; only name, wording and numeric bounds n<=512/heights<=100000 differ. New first boundary vector [2,1,5,6,2,3] -> 10 equals old harness example, as does [1,2,3,4,5] -> 9; reference is again a monotonic-stack sweep (old sentinel -1, new sentinel 0).",
+      "old_prompt": "Write C99 `int64_t max_hist_rect_area_i64(const int32_t *h, size_t n)` returning the area of the largest rectangle that fits inside a histogram with `n` non-negative bar heights of width 1. Return `0` when `n == 0`.",
+      "class": "exact problem-identity duplicate (renamed/reworded, bounds tightened); not merely adjacent",
+      "ledger_condition": "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md line 36: reopen condition 1 'not copied from previous cases'",
+      "effect": "1/16 (6.25%) exact problem-identity duplicate remains after the v0.1 duplicate removal; the replacement for the retired scr_select_kth_smallest is itself a duplicate of an old bank task",
+      "status_vs_v0_audit": "blocking per same class used in SOMACLEANROOM_V0_AUDIT_2026-12-21.md section 4",
+      "fix": "replace with a genuinely new problem identity, fix prompt wording, rebuild as v0.2 with new nonce/hash/freeze/manifest and re-run the full 16-task overlap audit"
+    }
+  ],
+  "prior_blocker_disposition": {
+    "F-01_wrong_expected_and_validator_blind_spot": {
+      "status": "fixed",
+      "evidence": "rotator retired; audit_resolutions.F-01.legacy_corrected_vector = abcdef,k=100 -> efabcd asserted in schema_check; all 93 declared vectors independently recomputed: 93/93 match; mutating each of the 93 declared expected values in memory made the validator raise 93/93 times"
+    },
+    "F-02_subarray_target_overflow": {
+      "status": "fixed",
+      "evidence": "prompt now -2^62 <= target <= 2^62; boundary vectors target +-2^62 and INT32 extremes; strict C99+UBSan; my 22 extreme cases x 3 implementations: 0 mismatches, no UBSan abort; old INT64_MIN witness is now out of contract"
+    },
+    "F-03_schedule_total_profit_overflow": {
+      "status": "fixed",
+      "evidence": "prompt now requires mathematical sum(profit) <= INT64_MAX; boundary vectors total exactly INT64_MAX; strict C99+UBSan; my 83 independent schedule cases incl n=256 and total=INT64_MAX: 0 mismatches, no UBSan abort"
+    },
+    "oracle_independence": {
+      "status": "materially improved",
+      "evidence": "merge oracle A DSU overlap components; schedule oracle B start-sorted suffix memo DP + linear next scan; edit oracle B memo-free exhaustive alignment (n,m<=8). Stress: 250 merge, 83 schedule, 150 edit cases: 0 mismatches"
+    },
+    "duplicates_removed": {
+      "status": "partly failed",
+      "evidence": "the 5 named v0 identities are retired and absent from the active 16, but replacement scr_histogram_max_rectangle duplicates old cl02_fresh_dev_qs_03 (B-01)"
+    },
+    "anchor_conflict": {
+      "status": "resolved (text + anchor set)",
+      "evidence": "4 positive anchors byte-identical to v0.1 screen references; 4 near-reference negative mutants with counterexamples; I reproduced all 4 declared wrong outputs under strict C99+UBSan; protocol section 6 makes a valid counterexample against a positive anchor ANCHOR_DEFECT and does not penalise the reviewer"
+    },
+    "protocol_clarifications": {
+      "status": "present on reading",
+      "evidence": "G4a/G4b split; G1 provider-verifiable identity and deepseek-flash barred; submission format and single wall clock; G0 tied to exact ledger SHA-256; defect log and one-round anchor rule"
+    }
+  },
+  "reproducibility": {
+    "method": "copied v0.1 tree plus both docs to /tmp/somac_v01_audit; ran validator only in the copy; original tree never written",
+    "manifest_files_checked": 14,
+    "manifest_mismatches": 0,
+    "freeze_files_checked": 11,
+    "freeze_mismatches": 0,
+    "task_record_hashes_checked": 16,
+    "task_record_hash_mismatches": 0,
+    "task_json_freeze_map_equals_freeze_file_map": true,
+    "build_somac_v01_rerun_reproduced_tasks_byte_identical": true,
+    "sha256": {
+      "somac_v01_tasks.json": "f9146b70f5e560f9f2e61662b80abe8be68e8bd344358e88537ccfbf7b18b22d",
+      "somac_v01_freeze.json": "bb14ec3b1d4cee43267397b522191751c261e720a31dffcec79173dc3174b130",
+      "validate_somac_v01.py": "3f4ebfbe428b2a1428e2dd19d18528f115ab391a0c66ca9eded5b1256598377f",
+      "SOMACLEANROOM_V01_PROTOCOL.md": "57b8e26fc06ac8b2720e790c0982abbde5505281725319062986b1f6f0b1cf3f",
+      "SOMACLEANROOM_V0_1_DESIGN_2026-12-21.md": "6612812d3d57ec663e4bd32026887d4825a27fab2e8dedeb2e61f3a5ada52a59",
+      "SOMACLEANROOM_V0_1_AUDIT_RESPONSE_2026-12-21.md": "b641700df5010d084a44065577f34410f0f1fa398f821f574503e03505f9c59a",
+      "somac_v01_validation_results.json": "a4c2b3bb0878a5ce6a619d4c83cd1b21f9b41b161c5263eb5d41de9a8b547b80",
+      "somac_v01_manifest.json": "5e4e2e0e8cfa9fab7edad9be9841a731be9ee2905f13bd1ac220eb85f125f7a6",
+      "somac_v01_anchor_set.json": "626bce2ff6a5d572dd27f2766b6fae383b1f4b7c49c7c34cc33f3bffc2004dd0",
+      "somac_v01_anchor_validation_results.json": "e9eecb9ebfa7379545c523fab2e82cc7ae559881470a8c5c3a7a0ee49636ef09",
+      "SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md": "a1cb72524857c208d0078e85ca2d154a16c780d37a2a842bbed380f2374d7798"
+    },
+    "v0_unchanged": {
+      "manifest_files_checked": 9,
+      "mismatches": 0,
+      "key_hashes_match_prior_audit": true,
+      "tasks": "e52893245bd6d2e43bd54d77307e850c733d0a0d2754a3fa8c424cd8e4921a36",
+      "freeze": "73ed6bac510c1c4d8d2afa0a7cd4330ffa1ce3a0811f0f255d15d34f78665dac",
+      "validator": "4536bf366cd38448bee30362eb25ff12e117033f193ce0b8440037bff840c055",
+      "protocol": "886d85a237eb9c600d09bed8bf14870bad9f4764c36e8d683bdf7bcb5a8018d8",
+      "validation_results": "bb70ea309b187f3a17e9aab1ede59ceb0eae21a7769375b9f88af7d17e5ee3f1",
+      "manifest": "635bec0006bf8e9e579cd62b17f1ec3641ba6873d10de9a11f54b00c46963d53",
+      "design": "aaa59ebd80ec24563ef7be462b8ea30aa4f720360e0f19a81c9e72d25a1b0517"
+    }
+  },
+  "rerun": {
+    "validator_mode": "--check-only (also default no-flag) in /tmp copy; results file hash unchanged before/after",
+    "compile_units_passed": 16,
+    "tasks_passed": 16,
+    "exercised_boundary_cases": 135,
+    "declared_boundary_vectors": 93,
+    "validator_hardcoded_boundary_checks": 42,
+    "seeded_property_cases": 3566,
+    "value_assertions": 10421,
+    "schema_value_assertions": 152,
+    "per_task_tuples_identical_to_frozen_results": true,
+    "uses_ubsan": true,
+    "asserts_every_declared_expected": true
+  },
+  "independent_checks": {
+    "declared_vectors_independently_recomputed": 93,
+    "declared_vectors_mismatches": 0,
+    "declared_expected_mutations_detected": "93/93",
+    "independent_stress_cases": {
+      "total": 1125,
+      "mismatches": 0,
+      "ubsan_aborts": 0,
+      "by_task": {
+        "scr_merge_intervals": 250,
+        "scr_count_subarray_sum": 22,
+        "scr_histogram_max_rectangle": 45,
+        "scr_zero_matrix": 125,
+        "scr_min_swaps_perm": 80,
+        "scr_max_product_subarray": 305,
+        "scr_schedule_max_profit": 83,
+        "scr_edit_distance": 150,
+        "scr_count_bits_upto": 65
+      }
+    },
+    "negative_anchor_counterexamples_reproduced": "4/4",
+    "positive_anchors_equal_screen_references": true
+  },
+  "overlap": {
+    "old_bank_files": [
+      "succession_v0_tasks.json",
+      "succession_v01_tasks.json",
+      "succession_v02_tasks.json",
+      "somaboundary_v0_tasks.json",
+      "cc_graph_fresh_tasks.json",
+      "cl02_fresh_tasks.json",
+      "somasynth_v0_1_fresh_tasks.json",
+      "somasynth_v0_2_tasks.json",
+      "somawitness_v0_1_trial_tasks.json",
+      "somawitness_v0_trial_tasks.json"
+    ],
+    "old_task_records": 506,
+    "old_distinct_prompts": 391,
+    "exact_prompt_matches": 0,
+    "exact_signature_matches": 0,
+    "function_name_matches": 0,
+    "max_prompt_5gram_containment": 0.0412,
+    "mean_per_task_max_prompt_5gram_containment": 0.0107,
+    "max_code_5gram_containment": 0.0541,
+    "exact_problem_identity_duplicates": 1,
+    "remaining_duplicate": {
+      "scr_task": "scr_histogram_max_rectangle",
+      "old_task": "cl02_fresh_dev_qs_03",
+      "old_symbol": "max_hist_rect_area_i64"
+    },
+    "verdict_on_overlap": "B-01 blocking; lexical rewriting does not cure the problem identity"
+  },
+  "nonblocking_findings": [
+    {
+      "id": "N-01",
+      "kind": "prompt_wording_ambiguity",
+      "task_id": "scr_histogram_max_rectangle",
+      "detail": "'has width equal to the number of bars in that range, times the minimum height in that range' literally makes width=count*height; intended area=width*min(height). Title/next sentence recover the intent; fix wording when replacing the task."
+    },
+    {
+      "kind": "oracle_independence_limit",
+      "detail": "schedule oracle B is a distinct direction/order/search implementation but same classic interval-scheduling DP family; materially independent, not a proof."
+    },
+    {
+      "kind": "validator_robustness",
+      "detail": "coin-change brute oracle B (memo-free recursion, amount<=20, n<=6) can blow up on unlucky validator-generated coins; frozen seed draws are fast (<1 s) and passed; not an observed failure."
+    },
+    {
+      "kind": "validator_scope",
+      "detail": "schema_check checks record hashes against the task JSON embedded freeze map, not the freeze file; the two maps are identical and file hash links match (independently checked)."
+    }
+  ],
+  "g0_stop": {
+    "state": "STOP",
+    "candidate_run_evidence": "none; v0.1 tree contains only seed/validation/anchor artefacts; no candidate result file",
+    "candidate_run_by_this_audit": false,
+    "protocol_and_manifest_say_stop": true,
+    "ledger_sha256": "a1cb72524857c208d0078e85ca2d154a16c780d37a2a842bbed380f2374d7798"
+  },
+  "audit_independence": {
+    "independent_context": true,
+    "same_declared_model_as_author": true,
+    "model_independent_review": false,
+    "blind_adjudication": false,
+    "new_files_only": [
+      "docs/soma-journal/SOMACLEANROOM_V0_1_AUDIT_2026-12-21.md",
+      "docs/soma-journal/SOMACLEANROOM_V0_1_AUDIT_2026-12-21.json"
+    ]
+  },
+  "next_action": [
+    "Keep G0 STOP; do not call a candidate on v0.1",
+    "Replace scr_histogram_max_rectangle with a genuinely new problem identity; fix N-01 wording; rerun full 16-task overlap audit; issue v0.2 with new nonce/tasks hash/freeze/manifest",
+    "Keep the v0.1 fixes in v0.2 (93 declared expected checks, UBSan, target/profit bounds, new oracles, anchor set, protocol text) and rerun validation",
+    "Use a model-independent reviewer panel and a non-deepseek-flash measured candidate for any reopened claim"
+  ]
+}

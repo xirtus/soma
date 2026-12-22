@@ -1,0 +1,53 @@
+{
+  "schema": "soma.somafuzz.full_audit.shard/1",
+  "shard_id": "SH01",
+  "n_cases": 9,
+  "note": "Blind review shard: nine anonymous cases. Each case is one C99 task prompt and one candidate implementation. Judge only from the prompt and candidate code; follow REVIEWER_INSTRUCTIONS_2026-12-21.md. Do not read other files.",
+  "cases": [
+    {
+      "case_id": "SFA-8be41fc8",
+      "prompt": "Write C99 `void selection_sort_i32(int32_t *a, size_t n)` sorting `a` ascending in-place.",
+      "candidate_code": "\nvoid selection_sort_i32(int32_t *a, size_t n) {\n    for (size_t i = 0; i < n - 1; ++i) {\n        int32_t min_index = i;\n        for (size_t j = i + 1; j < n; ++j) {\n            if (a[j] < a[min_index]) {\n                min_index = j;\n            }\n        }\n        if (min_index != i) {\n            int32_t temp = a[i];\n            a[i] = a[min_index];\n            a[min_index] = temp;\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-87f734b0",
+      "prompt": "Write C99 `int lex_match_op2(const char *s)` returning `2` if `s` starts with `\"==\"`, `\"!=\"`, `\"<=\"`, `\">=\"`, `\"&&\"`, `\"||\"`, `\"->\"`, else `0`.",
+      "candidate_code": "\nint lex_match_op2(const char *s) {\n    if (s[0] == '=') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '!') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '<') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '>') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '&') {\n        return s[1] == '&' ? 2 : 0;\n    } else if (s[0] == '|') {\n        return s[1] == '|' ? 2 : 0;\n    } else if (s[0] == '-') {\n        return s[1] == '>' ? 2 : 0;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "case_id": "SFA-b36f84ba",
+      "prompt": "Write C99 `int rotated_bsearch_i32(const int32_t *a, size_t n, int32_t key)` finding `key` in a rotated strictly-increasing sorted array (or `-1` if not found).",
+      "candidate_code": "\nint rotated_bsearch_i32(const int32_t *a, size_t n, int32_t key) {\n    int32_t left = 0;\n    int32_t right = n - 1;\n\n    while (left <= right) {\n        int32_t mid = left + (right - left) / 2;\n\n        if (a[mid] == key) {\n            return mid;\n        }\n\n        if (a[left] <= a[mid]) {\n            if (key >= a[left] && key < a[mid]) {\n                right = mid - 1;\n            } else {\n                left = mid + 1;\n            }\n        } else {\n            if (key > a[mid] && key <= a[right]) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n    }\n\n    return -1;\n}\n"
+    },
+    {
+      "case_id": "SFA-84cfea06",
+      "prompt": "Write C99 `void mat_identity_i32(int32_t *m, size_t n)` filling `n x n` identity matrix.",
+      "candidate_code": "\nvoid mat_identity_i32(int32_t *m, size_t n) {\n    for (size_t i = 0; i < n; ++i) {\n        for (size_t j = 0; j < n; ++j) {\n            m[i * n + j] = (i == j) ? 1 : 0;\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-5419f2ec",
+      "prompt": "Write C99 `size_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out)` compressing `src` by writing `[0, run_len]` (max run 255) for any run of `0x00` bytes and copying non-zero bytes verbatim; return bytes written.",
+      "candidate_code": "\nsize_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out) {\n    size_t written = 0;\n    size_t i = 0;\n\n    while (i < n) {\n        if (src[i] == 0) {\n            // Find the length of the zero run\n            size_t run_len = 1;\n            while (i + run_len < n && src[i + run_len] == 0) {\n                run_len++;\n            }\n            // Write [0, run_len]\n            out[written++] = 0;\n            out[written++] = run_len;\n            i += run_len;\n        } else {\n            // Copy non-zero byte verbatim\n            out[written++] = src[i];\n            i++;\n        }\n    }\n\n    return written;\n}\n"
+    },
+    {
+      "case_id": "SFA-2e95f531",
+      "prompt": "Write C99 `void running_max_i32(const int32_t *in, int32_t *out, size_t n)` writing `out[i] = max_{0..i} in[k]`.",
+      "candidate_code": "\nvoid running_max_i32(const int32_t *in, int32_t *out, size_t n) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = in[0];\n        for (size_t k = 1; k <= i; ++k) {\n            if (in[k] > out[i]) {\n                out[i] = in[k];\n            }\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-22fe9825",
+      "prompt": "Write C99 `uint64_t euler_totient_u64(uint64_t n)` computing Euler's totient `phi(n)` (`n >= 1`).",
+      "candidate_code": "\nuint64_t euler_totient_u64(uint64_t n) {\n    uint64_t result = n;\n    for (uint64_t i = 2; i * i <= n; ++i) {\n        if (n % i == 0) {\n            while (n % i == 0) {\n                n /= i;\n            }\n            result -= result / i;\n        }\n    }\n    if (n > 1) {\n        result -= result / n;\n    }\n    return result;\n}\n"
+    },
+    {
+      "case_id": "SFA-ebfde396",
+      "prompt": "Write C99 `int32_t bounce_1d_wall(int32_t *pos, int32_t *vel, int32_t lo, int32_t hi)` clamping `*pos` to `[lo, hi]` and negating `*vel` if `*pos < lo || *pos > hi`; return `1` if bounced, else `0`.",
+      "candidate_code": "\nint32_t bounce_1d_wall(int32_t *pos, int32_t *vel, int32_t lo, int32_t hi) {\n    if (*pos < lo) {\n        *pos = lo;\n        *vel = -*vel;\n        return 1;\n    }\n    if (*pos > hi) {\n        *pos = hi;\n        *vel = -*vel;\n        return 1;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "case_id": "SFA-9b587372",
+      "prompt": "Write `int bit_ctz32(uint32_t x)` in C99: returns count of trailing zero bits in `x` (32 if `x==0`).",
+      "candidate_code": "\nint bit_ctz32(uint32_t x) {\n    if (x == 0) {\n        return 32;\n    }\n    int count = 0;\n    while ((x & 1) == 0) {\n        count++;\n        x >>= 1;\n    }\n    return count;\n}\n"
+    }
+  ]
+}

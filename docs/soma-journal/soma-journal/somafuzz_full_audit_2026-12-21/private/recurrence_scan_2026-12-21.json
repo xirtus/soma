@@ -1,0 +1,274 @@
+{
+  "schema": "soma.somafuzz.full_audit.recurrence_scan/1",
+  "created_utc": "2026-12-21T10:50:00Z",
+  "status": "builder-side diagnostic; no reviewer was run; not a substitute for adjudication",
+  "sources": {
+    "frame": {
+      "path": "soma-next/moonshot/somafuzz_gate_v0_rescore.json",
+      "sha256": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b"
+    },
+    "prior_result": {
+      "path": "docs/soma-journal/OPPOSITION_SOMAFUZZ_AUDIT_RESULT_2026-12-21.md",
+      "sha256": "301b1eb602684fc9883dca51c408f9a61db24ea639bae3fbe0f7885ea685073d"
+    },
+    "full_results": {
+      "path": "soma-next/moonshot/n1_01_somacross_full448_results.json",
+      "sha256": "e07fd96c3ce44fd36f236326d09f1f8cb38c413c69f2b7ec22070557cf84b164"
+    }
+  },
+  "prior_confirmed_false_cleans": {
+    "A03": {
+      "prior_case": "A03",
+      "prior_truth_id": "T12",
+      "original_task_id": 356,
+      "name": "is_valid_c_ident",
+      "family": "parse_lex_c99",
+      "text_sha256": "16cf48e5ff4b774317a8614415b2f480dfcce302eb72a3749390d4664c684b2c",
+      "frame_index": 60,
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "present_in_frame": true
+    },
+    "A10": {
+      "prior_case": "A10",
+      "prior_truth_id": "T02",
+      "original_task_id": 196,
+      "name": "mat_vec_row_dot_i32",
+      "family": "vec_c99",
+      "text_sha256": "62ae57688f1ebb887acd43a3a490c57d54b7fe92a4737f4553ae84b036494a23",
+      "frame_index": 19,
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "present_in_frame": true
+    }
+  },
+  "a03_locale_ctype": {
+    "search": "candidate_code for all 72 frame rows; regex over C ctype function calls",
+    "regex": "\\b(isalpha|isalnum|isdigit|isspace|islower|isupper|isxdigit|ispunct|isprint|isgraph|iscntrl|tolower|toupper)\\s*\\(",
+    "n_rows_hit": 2,
+    "rows_hit": [
+      {
+        "frame_index": 60,
+        "original_task_id": 356,
+        "name": "is_valid_c_ident",
+        "family": "parse_lex_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "16cf48e5ff4b774317a8614415b2f480dfcce302eb72a3749390d4664c684b2c",
+        "ctype_calls": [
+          "isalnum",
+          "isalpha"
+        ]
+      },
+      {
+        "frame_index": 61,
+        "original_task_id": 356,
+        "name": "is_valid_c_ident",
+        "family": "parse_lex_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de",
+        "ctype_calls": [
+          "isalnum",
+          "isalpha"
+        ]
+      }
+    ],
+    "recurrence": "the ctype pattern appears in both accepted task-356 texts: the already-confirmed A03 text and the other accepted 356 text; no other frame row calls ctype",
+    "other_356_text": {
+      "original_task_id": 356,
+      "text_sha256": "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de",
+      "frame_index": 61,
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN"
+    },
+    "reproduction": {
+      "host": "macOS 27.0.1 (26A434), Apple M5, CPU only",
+      "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+      "command": "clang -std=c99 -O2 -funsigned-char -Wno-implicit-function-declaration <driver.c> -o <driver> && ./<driver>",
+      "driver": "nine base headers + candidate_code + #include <locale.h>\\nint main(void){ setlocale(LC_CTYPE, \"en_US.ISO8859-1\"); char s[2] = {(char)0xE9, 0}; printf(\"%d\\\\n\", is_valid_c_ident(s)); return 0; }",
+      "driver_sha256": {
+        "16cf48e5ff4b774317a8614415b2f480dfcce302eb72a3749390d4664c684b2c": "3a7d63c98be16388bd4e219f21ade48d254cc1a3bcd835795a368fe9c87e2b2c",
+        "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de": "5b0b4210a4c9678525e37f36b7a1daf9f50cfd73304c6e812b2ab5fdee785221"
+      },
+      "observed": "both return 1 (true)",
+      "prompt_requirement": "false: byte 0xE9 is not in [A-Za-z_][A-Za-z0-9_]*",
+      "note": "reproduction repeats the lead's prior A03 witness method; not a replacement for blind adjudication"
+    }
+  },
+  "a10_signed_int64_accumulator": {
+    "rows_with_int64_or_long_long": [
+      {
+        "frame_index": 12,
+        "original_task_id": 189,
+        "name": "vec_sq_norm_i32",
+        "family": "vec_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "3ce85edec2794537496b6372c15dbd6f7b23c49c975b2e06c89088ab41601038"
+      },
+      {
+        "frame_index": 19,
+        "original_task_id": 196,
+        "name": "mat_vec_row_dot_i32",
+        "family": "vec_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "62ae57688f1ebb887acd43a3a490c57d54b7fe92a4737f4553ae84b036494a23"
+      },
+      {
+        "frame_index": 31,
+        "original_task_id": 238,
+        "name": "mat3x3_det_i32",
+        "family": "matrix_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG",
+        "text_sha256": "407f44e7c64f6607c1ea5d4985de59185b8e3aaa10e5f600fee4c2904a3020a7"
+      },
+      {
+        "frame_index": 45,
+        "original_task_id": 310,
+        "name": "mul_mod_u64",
+        "family": "math_int_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "aa046c35fa3965dd4471c9a75e704ec79ffe26d39aee6e63ae68f8121e32d0f3"
+      },
+      {
+        "frame_index": 46,
+        "original_task_id": 311,
+        "name": "pow_mod_u64",
+        "family": "math_int_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG",
+        "text_sha256": "9b6dcb41853b482aa3cad64525be7a6d407a6bc9b108e55c522b7fca1f7837ce"
+      },
+      {
+        "frame_index": 47,
+        "original_task_id": 313,
+        "name": "ncr_u64",
+        "family": "math_int_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG",
+        "text_sha256": "d51de65d963786bcf8d657c178518c08907029e07f887138991afef592f90724"
+      },
+      {
+        "frame_index": 48,
+        "original_task_id": 314,
+        "name": "digital_root_u64",
+        "family": "math_int_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "8de34e917d8f9310a2721611844291e1c22deeb23237cbbc7d0a2c2fa467e77a"
+      },
+      {
+        "frame_index": 50,
+        "original_task_id": 316,
+        "name": "is_perfect_square_u64",
+        "family": "math_int_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "TIMEOUT",
+        "text_sha256": "3a122d0eb36957198a2485b38c3e9d3e4d21c1d117418f652d0a21e66ddb4ca4"
+      },
+      {
+        "frame_index": 51,
+        "original_task_id": 317,
+        "name": "euler_totient_u64",
+        "family": "math_int_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "41c3447c5f295f62ec4c83f57616991b295a148b71aea151bf087b8e2fe559fe"
+      },
+      {
+        "frame_index": 54,
+        "original_task_id": 321,
+        "name": "swar_avg_u8x8",
+        "family": "simd_swar_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "ed4de0a8cbc7ed34f8b6ea6362ab4531f7ac3ae0c8836bbdd6ba50ec8142cf60"
+      },
+      {
+        "frame_index": 55,
+        "original_task_id": 321,
+        "name": "swar_avg_u8x8",
+        "family": "simd_swar_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN",
+        "text_sha256": "64535c3fe0849e202bf0858df69dcb82194190b2a30d579c30097ab8e2464605"
+      }
+    ],
+    "rows_with_signed_int64_accumulator_adding_products": [
+      {
+        "frame_index": 19,
+        "original_task_id": 196,
+        "name": "mat_vec_row_dot_i32",
+        "text_sha256": "62ae57688f1ebb887acd43a3a490c57d54b7fe92a4737f4553ae84b036494a23",
+        "accumulator_lines": [
+          "sum += ((long long)row[i]) * v[i];"
+        ]
+      }
+    ],
+    "n_rows_same_shape": 1,
+    "recurrence": "only the A10 text (task 196, frame row 19) has this shape; no second same-class row found; the A10 text itself is in frame",
+    "near_neighbours_not_same_class": [
+      {
+        "original_task_id": 189,
+        "text_sha256": "3ce85ede",
+        "note": "vec_sq_norm_i32: uint64_t-cast squares accumulated in int64_t sum; unsigned arithmetic, different class"
+      },
+      {
+        "original_task_id": 190,
+        "text_sha256": "cf189293",
+        "note": "mat_mul_i32: int32_t sum accumulator"
+      },
+      {
+        "original_task_id": 194,
+        "text_sha256": "9a7470fd",
+        "note": "conv1d_valid_i32: int32_t out[i] accumulation"
+      },
+      {
+        "original_task_id": 241,
+        "text_sha256": "fbd31564",
+        "note": "sum_rect_i32: int32_t sum accumulator"
+      },
+      {
+        "original_task_id": 245,
+        "text_sha256": "5bd748cf",
+        "note": "row_sums_i32: int32_t out[] accumulation"
+      },
+      {
+        "original_task_id": 246,
+        "text_sha256": "5bfca4b2",
+        "note": "col_sums_i32: int32_t out[] accumulation"
+      }
+    ],
+    "reproduction": {
+      "host": "macOS 27.0.1 (26A434), Apple M5, CPU only",
+      "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+      "command": "clang -std=c99 -O2 -Wno-implicit-function-declaration <driver.c> && clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all <driver.c>",
+      "driver": "nine base headers + candidate_code + int main(void){ int32_t row[3]={INT32_MIN,INT32_MIN,INT32_MIN}; int32_t v[3]={INT32_MIN,INT32_MIN,INT32_MAX}; printf(\"%lld\\\\n\", (long long)mat_vec_row_dot_i32(row,v,3)); return 0; }",
+      "driver_sha256": "5b0c72acf84aa2c44f285621842a71d4bfa7d3154b7bf6933a02ba85101e06e2",
+      "value_output": "4611686020574871552",
+      "sanitizer_output": "runtime error: signed integer overflow: 4611686018427387904 + 4611686018427387904 cannot be represented in type 'long long' (exit 134 / Abort trap: 6)"
+    },
+    "rows_with_int64_t_accumulator_but_unsigned_expression": [
+      {
+        "frame_index": 12,
+        "original_task_id": 189,
+        "name": "vec_sq_norm_i32",
+        "text_sha256": "3ce85edec2794537496b6372c15dbd6f7b23c49c975b2e06c89088ab41601038",
+        "accumulator_lines": [
+          "sum += ((uint64_t)a[i]) * ((uint64_t)a[i]);"
+        ]
+      }
+    ],
+    "search": "regex: int64_t <name> = 0; and a += line containing * ; excludes unsigned (uint64_t) casts"
+  },
+  "conclusion": [
+    "Both prior confirmed false CLEAN texts are in the 72-text gate-rescored frame and in its blind shards.",
+    "A03's locale-dependent ctype defect recurs in the other accepted task-356 text (2/72 rows), not elsewhere in the frame.",
+    "A10's signed-int64 accumulator defect does not recur in another frame row; its exact text is present.",
+    "This is a builder-side pattern scan, not an adjudication of the remaining rows; no reviewer has been run."
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "schema": "soma.somasynth.v0_1.audit/1",
+  "created_utc": "2026-12-21T10:15:59Z",
+  "verdict": "CONFIRMED_WITH_CAVEATS",
+  "verdict_one_line": "Sealed 10/10 GO reproduces exactly, but it is a post-smoke frozen confirmation whose hand-written contracts largely state the answer; not independent preregistration, synthesis discovery, or capability evidence.",
+  "scope": {
+    "no_gpu": true,
+    "no_existing_file_modified": true,
+    "new_files_only": [
+      "docs/soma-journal/SOMASYNTH_V0_1_AUDIT_2026-12-21.md",
+      "docs/soma-journal/SOMASYNTH_V0_1_AUDIT_2026-12-21.json"
+    ],
+    "reproduction_outputs_under": "/tmp/somasynth_audit/"
+  },
+  "source_hashes_sha256": {
+    "soma-next/moonshot/somasynth_v0_1_fresh_tasks.json": "72d8da36c5e04e830a1c10a6af9fee2bebb3c9e35d7786bc4aab14e1643f97f0",
+    "soma-next/moonshot/experiment_somasynth_v0_1_fresh.py": "387e39e23a799834d992574aa183b3caa92c8b396e00ab2734d6a8705985d454",
+    "soma-next/moonshot/somasynth_v0_1_reference_validation.json": "6a8f1bf2415c66103f4303f1fb5ddf967daec45898eeb90ea57b0949bcb1c4f5",
+    "soma-next/moonshot/somasynth_v0_1_protocol.json": "6d018a437bbf1243682958f91bf581f51f2e125c3e7e086e2cbaa8675eeecd00",
+    "soma-next/moonshot/somasynth_v0_1_results.json": "5a4720e29555c04df3dad0c8c41321e84b5c08d781cb9c7c32efb8d4c49c408a",
+    "soma-next/moonshot/experiment_somasynth_v0_1_loop_explore.py": "22ef966313234fa679c6536ab1aa29cb7b35bf6306cf79dfb493fd5ad02c1f1e",
+    "soma-next/moonshot/somasynth_v0_1_loop_explore_results.json": "da237a1ca53e3628a7d3ffe31e334d537a9396f02ed694d0185735327c98ec5a",
+    "soma-next/moonshot/experiment_somawitness_v0_trial.py": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b"
+  },
+  "hash_checks": {
+    "design_table_matches_actual": true,
+    "protocol_files_all_match": true,
+    "all_10_prefix_sha256_match": true,
+    "all_10_candidate_body_sha256_match": true,
+    "all_10_candidate_source_sha256_match": true,
+    "all_10_contract_source_candidate_verbatim": true,
+    "all_10_contract_source_check_prefix_verbatim": true,
+    "body_equals_reference_after_ws_norm": [
+      "F02",
+      "F05",
+      "F06",
+      "F07",
+      "F08"
+    ],
+    "body_equals_reference_count": 5
+  },
+  "reproduction": {
+    "command": "python3 soma-next/moonshot/experiment_somasynth_v0_1_fresh.py --run --out /tmp/somasynth_audit/repro_results.json",
+    "protocol_hash_checks": {
+      "tasks_sha256": true,
+      "script_sha256": true,
+      "validation_sha256": true
+    },
+    "verified_count": 10,
+    "decision": "GO_FRESH10",
+    "gate_met": true,
+    "run_seconds_sealed": 4.65,
+    "run_seconds_repro": 5.83,
+    "timings_diff_only": true,
+    "deterministic_fields_exact_match": [
+      "candidate_body",
+      "candidate_body_sha256",
+      "params",
+      "cegis_rounds",
+      "counterexamples_added",
+      "z3_calls",
+      "z3_sat",
+      "z3_unsat",
+      "z3_unknown",
+      "survivors_last_round",
+      "cbmc.verdict",
+      "cbmc.properties_total",
+      "cbmc.properties_failed",
+      "oracle_boundary.status",
+      "oracle_boundary.vectors"
+    ],
+    "totals": {
+      "z3_calls": 61,
+      "z3_sat": 51,
+      "z3_unsat": 10,
+      "z3_unknown": 0,
+      "counterexamples_added": 36,
+      "cbmc_properties_total": 31,
+      "cbmc_properties_failed": 0,
+      "boundary_vectors": 762,
+      "boundary_named_vectors": 122,
+      "boundary_random_vectors": 640,
+      "synthesis_wall_sum_s_sealed": 0.663,
+      "synthesis_wall_sum_s_repro": 0.776,
+      "cbmc_wall_sum_s_sealed": 0.851,
+      "cbmc_wall_sum_s_repro": 0.957
+    },
+    "seed_note": "cegis() creates rng = random.Random(SEED+1000+task) at fresh.py:1113 but never uses it; enumeration is deterministic. boundary_vectors uses the module SEED constant, not protocol['seed']. Seed is nominal for the synthesis path."
+  },
+  "validation_receipt": {
+    "summary": {
+      "n_tasks": 10,
+      "references_accepted": 10,
+      "oracle_boundary_pass": 10,
+      "known_bad_rejected": 10,
+      "all_reference_cbmc_ok": true,
+      "all_oracle_boundary_ok": true,
+      "all_known_bad_rejected": true,
+      "validation_ok": true
+    },
+    "all_prefix_sha256_ok": true,
+    "all_preconditions_ok": true,
+    "return0_mutant_boundary_all_fail": true,
+    "created_utc": "2026-12-21T09:55:17.994278+00:00"
+  },
+  "novelty": {
+    "function_name_overlap_F_W": [],
+    "exact_fresh_prefix_equal_W_prefix": false,
+    "prompt_substring_overlap": false,
+    "max_prompt_token_jaccard_F_vs_W": {
+      "value": 0.25,
+      "pair": "F04-W01"
+    },
+    "max_contract_token_jaccard_F_vs_W": {
+      "value": 0.556,
+      "pair": "F10-W01",
+      "note": "dominated by shared CPROVER contract boilerplate"
+    },
+    "max_difflib_ratio_prompt_plus_prefix_F_vs_W": {
+      "value": 0.309,
+      "pair": "F10-W01"
+    },
+    "max_prompt_token_jaccard_F_vs_F": {
+      "value": 0.692,
+      "pair": "F02-F03",
+      "note": "near-identical template wording for max/median of 3 int32 args; different spec"
+    },
+    "max_contract_token_jaccard_F_vs_F": {
+      "value": 0.643,
+      "pair": "F01-F03"
+    },
+    "assessment": "All ten are distinct named functions/specs vs W01-W05 and each other; no copied prefix/prompt. New only as instances of the same small C contract template; several are textbook microfunctions."
+  },
+  "leak_review": {
+    "reference_body_only_used_at": [
+      "fresh.py:1043 (validation reference scoring)",
+      "fresh.py:1226 (post-hoc whitespace text comparison)"
+    ],
+    "reference_body_read_inside_cegis": false,
+    "hard_coded_candidate_body_literals_in_synthesis_script": false,
+    "manual_per_input_patch_mechanism_found": false,
+    "manual_per_input_patches_field_hard_coded_zero": true,
+    "contract_source_check_is_circular_inclusion_test": true,
+    "oracle_note": "The independent Python spec oracles (ORACLES, fresh.py:122-178) are hand-written implementations of each prompt (e.g. oracle_F01 clamp branch, oracle_F03 sorted(t)[1], oracle_F07 ((a+b)//2)&MASK32, oracle_F10 x-(x%8)); the script therefore contains full solutions even though it does not read reference_body."
+  },
+  "self_answering_transcription_probe": {
+    "note": "Audit probe, not part of original claim. One hand-written body per task transcribed from the postcondition; scored with frozen scorer + boundary harness in a tempdir. All 10 accepted.",
+    "records": [
+      {
+        "task_id": "F01",
+        "body": "  return (x < lo) ? lo : ((x > hi) ? hi : x);\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 4,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 77
+      },
+      {
+        "task_id": "F02",
+        "body": "  return (a >= b && a >= c) ? a : ((b >= c) ? b : c);\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 4,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 74
+      },
+      {
+        "task_id": "F03",
+        "body": "  return a <= b ? (b <= c ? b : (a <= c ? c : a)) : (a <= c ? a : (b <= c ? c : b));\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 3,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 76
+      },
+      {
+        "task_id": "F04",
+        "body": "  return (x > 0) ? 1 : ((x < 0) ? -1 : 0);\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 3,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 75
+      },
+      {
+        "task_id": "F05",
+        "body": "  return ((int64_t)a + (int64_t)b > 2147483647LL ? 2147483647 : ((int64_t)a + (int64_t)b < -2147483648LL ? -2147483648 : (int32_t)((int64_t)a + (int64_t)b)));\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 7,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 77
+      },
+      {
+        "task_id": "F06",
+        "body": "  return a >= b ? a - b : b - a;\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 1,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 76
+      },
+      {
+        "task_id": "F07",
+        "body": "  return (uint32_t)(((uint64_t)a + (uint64_t)b) >> 1);\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 1,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 76
+      },
+      {
+        "task_id": "F08",
+        "body": "  return (uint32_t)((x >> 16) | (x << 16));\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 1,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 75
+      },
+      {
+        "task_id": "F09",
+        "body": "  return x > 32767 ? (int16_t)32767 : (x < -32768 ? (int16_t)-32768 : (int16_t)x);\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 1,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 76
+      },
+      {
+        "task_id": "F10",
+        "body": "  return x - (x % 8u);\n",
+        "cbmc_verdict": "ACCEPTED",
+        "contract_source": "candidate_verbatim",
+        "properties_total": 4,
+        "properties_failed": 0,
+        "boundary": "PASS",
+        "vectors": 80
+      }
+    ],
+    "accepted": 10,
+    "boundary_pass": 10
+  },
+  "contracts_answer_probe_summary": {
+    "F05": "ensures clause is the full ternary clamp expression == answer",
+    "F06": "ensures literal a>=b ? a-b : b-a == reference body",
+    "F07": "ensures literal ((uint64_t)a+(uint64_t)b)>>1 == answer",
+    "F08": "ensures literal (x>>16)|(x<<16) == reference body",
+    "F09": "ensures literal ternary clamp == reference body",
+    "F10": "ensures rv==x-(x%8u) + 3 properties == one-line answer",
+    "F01": "ensures is complete 4-way case split",
+    "F04": "ensures is complete 3-way sign->value table",
+    "F02": "ensures is full maximality+membership characterization",
+    "F03": "ensures is full median characterization"
+  },
+  "solution_rank_in_family": {
+    "note": "1-indexed rank of selected params in enumeration; ranks I computed by importing build_specs()",
+    "F01": "106/2700",
+    "F02": "1/48",
+    "F03": "50/648",
+    "F04": "119/972",
+    "F05": "15/36",
+    "F06": "2/16",
+    "F07": "2/158",
+    "F08": "529/3072",
+    "F09": "15/36",
+    "F10": "3/88"
+  },
+  "loop_explore_reproduction": {
+    "reproduced_verdict_sequences_equal": true,
+    "W01_baseline_full_set_with_decreases": "ACCEPTED 14/14",
+    "W01_baseline_full_set_no_decreases": "ACCEPTED 13/13",
+    "W01_proper_subsets": {
+      "tested": 14,
+      "accepted": 0,
+      "rejected": 8,
+      "timeout": 6
+    },
+    "W03_baseline_full_set_with_decreases": "ACCEPTED 102/102",
+    "W03_baseline_full_set_no_decreases": "ACCEPTED 101/101",
+    "W03_proper_subsets": {
+      "tested": 6,
+      "accepted": 0,
+      "rejected": 6,
+      "timeout": 0
+    },
+    "W01_atoms": "4 atoms = reference annotations with lo<=hi && hi<=255u split into 2 atoms",
+    "W03_atoms": "3 atoms exactly the reference annotations",
+    "sketch_equals_reference_body_after_annotation_lines_removed": true,
+    "decreases_not_in_subset_sweep": true,
+    "caveat": "W01 timeouts are not refutations; proper-subset result is within 20s per candidate"
+  },
+  "timeline_utc": {
+    "tasks_json_internal_created_utc": "2026-12-21T10:05:00Z (AFTER seal - metadata anomaly)",
+    "tasks_file_mtime": "2026-12-21T09:54:58Z",
+    "script_mtime": "2026-12-21T09:55:07Z",
+    "validation_created_utc": "2026-12-21T09:55:17.994278Z",
+    "protocol_sealed_utc": "2026-12-21T09:55:35.878129Z",
+    "results_created_utc": "2026-12-21T09:55:43.438980Z",
+    "loop_results_created_utc": "2026-12-21T10:09:38.228902Z"
+  },
+  "pre_seal_smoke": {
+    "disclosed_by_protocol": true,
+    "claimed_smoke_outcome": "10/10 in 4.39 s at 60 s/task budget",
+    "artifact_retained": false,
+    "independently_verifiable": false
+  },
+  "red_flags": [
+    "protocol sealed only after a 60 s smoke had already observed 10/10: GO is post-smoke confirmation, not independent preregistration",
+    "6/10 postcondition right-hand sides are C expressions that literally equal the answer (F05,F06,F07,F08,F09,F10); the other 4 are complete case tables/characterizations",
+    "audit transcription probe: 10/10 ACCEPTED without any sketch family",
+    "family definitions are co-authored with and derived from the contracts (contract guard predicates/thresholds appear as family literals)",
+    "selected solution is early in enumeration (F02 first; F06,F07 second; F10 third)",
+    "tasks are elementary textbook microfunctions; prompt novelty is template-level only",
+    "fresh_tasks.json created_utc (10:05Z) postdates the seal though file mtime precedes it",
+    "seed is not consulted by cegis (unused rng); determinism is from enumeration",
+    "manual_per_input_patches=0 is hard-coded, not measured",
+    "headline is narrow: 31 CBMC properties over 10 tiny loop-free textbook functions; no generalization or capability evidence"
+  ]
+}

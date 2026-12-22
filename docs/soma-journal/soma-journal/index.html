@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Soma — Redesigning Intelligence as a Living, Self-Compressing Organism</title>
+  <meta name="description" content="Publication-grade interactive scientific journal for Project Soma: 29 Verified KEEP Breakthroughs across Phases 1–6 — 93.6 KB Kung-Fu Cartridges, 28x–112x KIVI O(1)-KV, 21.3x–73.8x Zero-English KV-Teleport, and 2.1 ns/msg Pure-Rust v5.5 Runtime." />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --bg-elev: #FFFFFF;
+      --bg-tint: #F3EFE8;
+      --bg-code: #F0ECE3;
+      --ink: #1C2434;
+      --ink-soft: #4B5565;
+      --ink-muted: #727D8E;
+      --border: rgba(28, 36, 52, 0.13);
+      --border-strong: rgba(28, 36, 52, 0.24);
+      --indigo: #2563EB;
+      --indigo-soft: rgba(37, 99, 235, 0.10);
+      --terracotta: #C25E00;
+      --terracotta-soft: rgba(194, 94, 0, 0.10);
+      --teal: #0D9488;
+      --teal-soft: rgba(13, 148, 136, 0.10);
+      --crimson: #B91C1C;
+      --crimson-soft: rgba(185, 28, 28, 0.09);
+      --grid-dot: rgba(28, 36, 52, 0.065);
+      --shadow-sm: 0 1px 3px rgba(28, 36, 52, 0.06), 0 1px 2px rgba(28, 36, 52, 0.04);
+      --shadow-md: 0 8px 28px rgba(28, 36, 52, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+      --font-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #101520;
+      --bg-elev: #161D2C;
+      --bg-tint: #1B2436;
+      --bg-code: #1E283D;
+      --ink: #F2EFE9;
+      --ink-soft: #B8C2D4;
+      --ink-muted: #8492A8;
+      --border: rgba(242, 239, 233, 0.12);
+      --border-strong: rgba(242, 239, 233, 0.22);
+      --indigo: #60A5FA;
+      --indigo-soft: rgba(96, 165, 250, 0.14);
+      --terracotta: #F59E0B;
+      --terracotta-soft: rgba(245, 158, 11, 0.14);
+      --teal: #2DD4BF;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --crimson: #F87171;
+      --crimson-soft: rgba(248, 113, 113, 0.14);
+      --grid-dot: rgba(242, 239, 233, 0.05);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: var(--indigo); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Reading progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--teal), var(--terracotta));
+      z-index: 1001;
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky Editorial Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--indigo);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      color: var(--ink-soft);
+      white-space: nowrap;
+      padding: 0.25rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--indigo);
+      border-bottom-color: var(--indigo);
+      text-decoration: none;
+    }
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.35rem 0.78rem;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .theme-btn:hover { border-color: var(--indigo); transform: translateY(-1px); }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding: 4.2rem 1.5rem 3.4rem;
+    }
+    .hero-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+    .journal-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 1.1rem;
+    }
+    .kicker-pill {
+      background: var(--terracotta-soft);
+      border: 1px solid color-mix(in srgb, var(--terracotta) 35%, transparent);
+      color: var(--terracotta);
+      padding: 0.18rem 0.58rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    h1.paper-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 4.4vw, 3.35rem);
+      line-height: 1.14;
+      letter-spacing: -0.022em;
+      margin: 0 0 1.25rem;
+      max-width: 920px;
+      font-weight: 700;
+    }
+    .paper-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 1.8vw, 1.32rem);
+      color: var(--ink-soft);
+      font-style: italic;
+      margin: 0 0 1.75rem;
+      max-width: 820px;
+      line-height: 1.55;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.8rem;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      padding: 0.9rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .meta-bar strong { color: var(--ink); font-weight: 600; }
+
+    .abstract-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2.2rem;
+    }
+    .abstract-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--indigo);
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+    .abstract-box p {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+    }
+
+    /* Headline KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .kpi-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--indigo);
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent, var(--indigo));
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.48rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 0.25rem;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      line-height: 1.3;
+    }
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Main Article Layout */
+    main.journal-body {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+    section.paper-section {
+      margin: 0 0 4.5rem;
+      scroll-margin-top: 74px;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.7rem;
+      margin-bottom: 1.6rem;
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      letter-spacing: 0.06em;
+    }
+    h2.section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+      margin: 0;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+    }
+    h3.sub-title {
+      font-family: var(--font-serif);
+      font-size: 1.26rem;
+      margin: 2rem 0 0.7rem;
+      color: var(--ink);
+    }
+    .prose {
+      max-width: 790px;
+      font-size: 1.02rem;
+      color: var(--ink-soft);
+    }
+    .prose p { margin: 0 0 1.1rem; }
+    .prose strong { color: var(--ink); font-weight: 600; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-code);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    /* Editorial Figures & Lightbox */
+    figure.editorial-fig {
+      margin: 2rem 0 2.4rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .fig-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #141923;
+      cursor: zoom-in;
+    }
+    .fig-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .fig-frame:hover img { transform: scale(1.015); }
+    .zoom-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(16, 21, 32, 0.78);
+      color: #FAF8F5;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    figcaption {
+      margin-top: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      display: flex;
+      gap: 0.65rem;
+      align-items: baseline;
+    }
+    .fig-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .fig-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin: 2rem 0 2.4rem;
+    }
+    .fig-pair figure.editorial-fig { margin: 0; }
+
+    /* Cognitive Lobes Grid */
+    .lobe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .lobe-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .lobe-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .lobe-name {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+    .lobe-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-weight: 600;
+    }
+    .lobe-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    /* Theorem / Mathematical Formulation Cards (Zero-CDN Typographic Math) */
+    .math-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-top: 1.4rem;
+    }
+    .theorem-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--indigo);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.45rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .theorem-card.teal { border-left-color: var(--teal); }
+    .theorem-card.terracotta { border-left-color: var(--terracotta); }
+    .theorem-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+    .theorem-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.06rem;
+      color: var(--ink);
+    }
+    .theorem-id {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      background: var(--bg-tint);
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .math-display {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      margin: 0.65rem 0 0.8rem;
+      overflow-x: auto;
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      line-height: 1.9;
+      color: var(--ink);
+      text-align: center;
+    }
+    .math-display .eq-line {
+      display: block;
+      white-space: nowrap;
+    }
+    .m-var { font-style: italic; }
+    .m-op { font-style: normal; padding: 0 0.22em; }
+    .m-fn { font-style: normal; font-family: var(--font-serif); letter-spacing: 0.01em; }
+    .m-bb { font-style: normal; font-weight: 700; font-family: var(--font-serif); }
+    .m-sub, .m-sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+    .m-sub { bottom: -0.28em; }
+    .m-sup { top: -0.48em; }
+    .m-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.22em;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+    .m-frac .m-num {
+      border-bottom: 1.2px solid var(--ink);
+      padding: 0 0.28em 0.12em;
+    }
+    .m-frac .m-den {
+      padding: 0.14em 0.28em 0;
+    }
+    .theorem-note {
+      font-size: 0.89rem;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    /* Interactive Chart Containers */
+    .chart-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.45rem 1.2rem;
+      margin: 2rem 0 2.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .chart-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .chart-title-wrap h3 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      margin: 0 0 0.25rem;
+      color: var(--ink);
+    }
+    .chart-title-wrap p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    .chart-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: var(--bg-tint);
+      padding: 0.28rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .chart-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.38rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .chart-tab.active {
+      background: var(--bg-elev);
+      color: var(--indigo);
+      box-shadow: var(--shadow-sm);
+    }
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-width: 580px;
+    }
+    .chart-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .highlight-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+    }
+
+    /* SVG Tooltip */
+    #chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1100;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      line-height: 1.48;
+      max-width: 290px;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    #chart-tooltip.show { opacity: 1; transform: translateY(0); }
+    #chart-tooltip .tt-title {
+      font-weight: 700;
+      font-family: var(--font-serif);
+      font-size: 0.86rem;
+      margin-bottom: 0.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 0.2rem;
+    }
+    #chart-tooltip .tt-mono {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.92;
+    }
+
+    /* Callout Strip */
+    .callout-strip {
+      background: var(--teal-soft);
+      border: 1px solid color-mix(in srgb, var(--teal) 32%, transparent);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.35rem;
+      margin: 1.6rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .callout-strip strong { color: var(--ink); }
+    .callout-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .callout-metrics span {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* KILL -> REPAIR Empirical Law Cards */
+    .law-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem;
+      margin-top: 1.4rem;
+    }
+    .law-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--crimson);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .law-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .badge-kill {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+    }
+    .badge-repair {
+      background: var(--teal-soft);
+      color: var(--teal);
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+    }
+    .law-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .law-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.56;
+    }
+    .law-repair-box {
+      margin-top: auto;
+      background: var(--bg-tint);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.78rem;
+      font-size: 0.83rem;
+      color: var(--ink);
+      border-left: 3px solid var(--teal);
+    }
+
+    /* Rust Telemetry Panel */
+    .telemetry-box {
+      background: #131926;
+      color: #E6EDF7;
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .telemetry-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      color: #93C5FD;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2DD4BF;
+      margin-right: 0.4rem;
+      box-shadow: 0 0 8px #2DD4BF;
+    }
+    .t-key { color: #7DD3FC; }
+    .t-num { color: #FBBF24; }
+    .t-str { color: #6EE7B7; }
+
+    /* Filterable Frontier Comparison Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin: 1.3rem 0 1rem;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .filter-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--ink-soft);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-pill.active, .filter-pill:hover {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+    .search-input {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      font-size: 0.82rem;
+      min-width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--indigo); }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+      box-shadow: var(--shadow-sm);
+    }
+    table.frontier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 780px;
+    }
+    table.frontier-table th {
+      text-align: left;
+      padding: 0.82rem 0.95rem;
+      background: var(--bg-tint);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    table.frontier-table td {
+      padding: 0.85rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+    table.frontier-table tr:last-child td { border-bottom: none; }
+    table.frontier-table tr:hover td { background: color-mix(in srgb, var(--indigo-soft) 45%, transparent); }
+    .lab-name {
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    .cat-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      padding: 0.12rem 0.44rem;
+      border-radius: 4px;
+      background: var(--bg-tint);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+    .edge-cell { color: var(--ink); font-weight: 500; }
+
+    /* Wild Bets Grid */
+    .bets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1.5rem;
+    }
+    .bet-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .bet-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+    .bet-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      margin: 0 0 0.5rem;
+      line-height: 1.3;
+    }
+    .bet-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.56;
+    }
+
+    /* Phases 2-6 Breakthroughs & Zero-English Protocols Grid */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
+      gap: 1.05rem;
+      margin-top: 1.25rem;
+    }
+    .phase-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent, var(--indigo));
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .phase-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent, var(--indigo));
+    }
+    .phase-card.hidden { display: none; }
+    .phase-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+    }
+    .phase-tag {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      letter-spacing: 0.04em;
+    }
+    .phase-tag.teal { background: var(--teal-soft); color: var(--teal); }
+    .phase-tag.terra { background: var(--terracotta-soft); color: var(--terracotta); }
+    .phase-keep {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .phase-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      margin: 0;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+    .phase-card p {
+      margin: 0;
+      font-size: 0.865rem;
+      color: var(--ink-soft);
+      line-height: 1.54;
+    }
+    .phase-metrics {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+    }
+    .phase-metrics span {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.15rem 0.45rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .bet-status {
+      display: inline-block;
+      margin-left: 0.45rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+      vertical-align: middle;
+    }
+    .bet-status.next {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: color-mix(in srgb, var(--indigo) 35%, transparent);
+    }
+
+    /* Call to Builders Footer */
+    .cta-box {
+      margin-top: 2.6rem;
+      background: linear-gradient(135deg, var(--indigo-soft), var(--teal-soft));
+      border: 1px solid color-mix(in srgb, var(--indigo) 30%, transparent);
+      border-radius: var(--radius);
+      padding: 2rem 2rem;
+      text-align: center;
+    }
+    .cta-box h3 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      margin: 0 0 0.7rem;
+    }
+    .cta-box p {
+      max-width: 680px;
+      margin: 0 auto 1.35rem;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+    }
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { border-color: var(--indigo); transform: translateY(-1px); text-decoration: none; }
+
+    footer.colophon {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem 3rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 22, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1180px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .lightbox-cap {
+      color: #E5E7EB;
+      font-size: 0.9rem;
+      max-width: 820px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .lightbox-close:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .law-grid { grid-template-columns: 1fr; }
+      .fig-pair { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 2.8rem 1.1rem 2.4rem; }
+      main.journal-body { padding: 1.8rem 1.1rem 4rem; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .topbar-inner { padding: 0.6rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <!-- Sticky Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">Σ</span>
+        <span>Project Soma</span>
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#cognitive">1. Lobes</a>
+        <a href="#math">2. Math</a>
+        <a href="#detach">3. Detach &amp; 4-Bit</a>
+        <a href="#memory">4. O(1)-KV &amp; Sleep</a>
+        <a href="#laws">5. Kill→Repair</a>
+        <a href="#phases2to6">6. Phases 2–6</a>
+        <a href="#rust">7. Rust v5.5</a>
+        <a href="#frontier">8. Frontier</a>
+        <a href="#bets">9. Wild Bets</a>
+      </nav>
+      <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+        <span id="theme-icon">◐</span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="journal-kicker">
+        <span class="kicker-pill">Interactive Scientific Monograph · Phases 1–6</span>
+        <span>December 12–13, 2026</span>
+        <span>·</span>
+        <span>29 Verified KEEP Breakthroughs &amp; Pure-Rust v5.5 Runtime</span>
+      </div>
+      <h1 class="paper-title">Project Soma: Redesigning Intelligence as a Living, Self-Compressing Organism</h1>
+      <p class="paper-subtitle">
+        Breaking the static datacenter monolith across 29 verified breakthroughs: 93.6 KB Kung-Fu Cartridges (158,964× smaller), 28×–112× KIVI O(1)-KV Memory, 21.3×–73.8× Zero-English KV-Teleport, Super-Additive P2P Hive-Mind Fusion, and a 2.1 ns/msg Pure-Rust v5.5 Ring-0 Runtime.
+      </p>
+
+      <div class="meta-bar">
+        <span><strong>Campaign:</strong> Strict Falsification (Keep → Kill → Repair · Phases 1–6)</span>
+        <span><strong>Compute:</strong> Colab T4 / L4 / A100-40GB + Apple M5 Rust</span>
+        <span><strong>Repository:</strong> <a href="https://github.com/xirtus/soma" target="_blank" rel="noopener">github.com/xirtus/soma</a></span>
+        <span><strong>Thread:</strong> <a href="https://github.com/xirtus/soma/issues/70" target="_blank" rel="noopener">xirtus/soma#70</a></span>
+      </div>
+
+      <div class="abstract-box">
+        <div class="abstract-label">Abstract</div>
+        <p>
+          Modern AI remains trapped in a static-monolith paradigm: pretrain a 70B–600B parameter model once, freeze its weights forever, and approximate continual adaptation through brittle prompt stuffing or unbounded LoRA stacks. Across <strong>29 verified <code>KEEP</code> breakthroughs (Phases 1–6)</strong>, <strong>Project Soma</strong> proves an alternative biological blueprint. Running natively in <code>0.552–0.80 GB</code> of discrete Hadamard-rotated 3-bit/<code>Q4_1</code> 4-bit weights on a single laptop, Soma folds offline 7B teacher skills into <strong><code>93.6 KB</code> Kung-Fu Cartridges</strong> (<code>158,964×</code> smaller, folded in <code>20.5 ms</code> with zero adapters), retains <strong>100%</strong> mastery across 5-generation zero-replay continual sleep, compresses KV memory <strong><code>28×–112×</code></strong> via Causal-ΔPPL × KIVI, merges decentralized P2P agents super-additively in <code>78.0 ms</code>, teleports working memory between cold LLMs <strong><code>21.3×–73.8×</code> faster</strong> with zero English re-prefill, and runs its unified Ring-0 runtime in pure Rust (<strong><code>2.1 ns/msg</code></strong> <code>TelepathyRingBus</code>, <strong><code>218+</code></strong> tests green).
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--accent: var(--indigo);">
+          <div class="kpi-val">29+ KEEP</div>
+          <div class="kpi-label">Verified Breakthroughs</div>
+          <div class="kpi-sub">Phases 1–6 · + 3 Kill→Repair Laws</div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--terracotta);">
+          <div class="kpi-val">158,964×</div>
+          <div class="kpi-label">Smaller Kung-Fu Cartridges</div>
+          <div class="kpi-sub">93.6 KB Rank-4 · 20.5 ms fold · 100% Bo4</div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--teal);">
+          <div class="kpi-val">28×–112×</div>
+          <div class="kpi-label">KIVI O(1)-KV Compression</div>
+          <div class="kpi-sub">91.46% @ 28× · 75.59% @ 112× · 4 families</div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--indigo);">
+          <div class="kpi-val">21.3×–73.8×</div>
+          <div class="kpi-label">Zero-English KV-Teleport</div>
+          <div class="kpi-sub">5.00 ms @ 98.05% surv · 1.44 ms @ 4.62× wire</div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--terracotta);">
+          <div class="kpi-val">2.1 ns/msg</div>
+          <div class="kpi-label">TelepathyRingBus</div>
+          <div class="kpi-sub">144.7 µs L1 fold · 120.3 µs KvTeleportFrame</div>
+        </div>
+        <div class="kpi-card" style="--accent: var(--teal);">
+          <div class="kpi-val">218+</div>
+          <div class="kpi-label">Pure-Rust Tests Green</div>
+          <div class="kpi-sub">Apple M5 Ring-0 · 0 Python GIL · 0 GGUF</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Journal Body -->
+  <main class="journal-body">
+
+    <!-- SECTION 1: COGNITIVE ARCHITECTURE -->
+    <section class="paper-section" id="cognitive">
+      <div class="section-header">
+        <span class="section-num">§ 01</span>
+        <h2 class="section-title">Cognitive Architecture: Seven Ring-0 Engines as Living Lobes</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Rather than bolting ad-hoc scripts around a static inference server, Soma organizes its <strong>seven pure-Rust Ring-0 engines</strong> into an integrated cognitive anatomy. Each subsystem mirrors a distinct biological function: sub-microsecond epistemic self-monitoring, sparse load-bearing working memory, fast-weight surprise buffering, overnight orthogonal consolidation, and formally verified state governance.
+        </p>
+      </div>
+
+      <figure class="editorial-fig">
+        <div class="fig-frame" data-lightbox="./assets/soma_cognitive_lobes.jpg" data-caption="Figure 1 — Project Soma's Cognitive Anatomy: mapping the 7 Ring-0 Rust engines (Epistemic Chimera Gate, Causal-ΔPPL O(1)-KV Spine, Null-Space Kung-Fu Folder, Native 4-Bit STE Sleep Consolidator, Lossless Speculative Motor Cortex, Procrustes Cross-Tokenizer Bridge, and Formally Verified SexOS Governor) onto specialized biological lobes.">
+          <img src="./assets/soma_cognitive_lobes.jpg" alt="Architectural illustration of Project Soma's seven cognitive lobes" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="fig-tag">Fig. 1</span>
+          <span><strong>Cognitive Lobe Architecture.</strong> Every Ring-0 engine in <code>macq-src/crates/soma-runtime</code> maps to a specialized cognitive function, unified under <code>LivingMindPipeline</code> at <code>0.81 µs/tok</code> with zero Python GIL and zero GGUF overhead.</span>
+        </figcaption>
+      </figure>
+
+      <div class="lobe-grid">
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">1. Prefrontal Epistemic Gate</span>
+            <span class="lobe-badge">863 ns/tok</span>
+          </div>
+          <p><code>EpistemicChimeraGate</code> probes Layer-4 hidden activations mid-forward-pass, saving <strong>54.9%–75%</strong> giant-organ FLOPs by escalating only genuinely uncertain tokens.</p>
+        </div>
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">2. Hippocampal O(1)-KV Spine</span>
+            <span class="lobe-badge">7.0× KV</span>
+          </div>
+          <p><code>O1HybridKvHead</code> retains full attention only on causally load-bearing pillar layers, clamping all others to Sink-4 + SW128 in <strong>34 KB</strong> fixed RAM at 32K context.</p>
+        </div>
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">3. Cortical 4-Bit Sleep Folder</span>
+            <span class="lobe-badge">0.00e0 err</span>
+          </div>
+          <p><code>apply_nullspace_4bit_ste_fold</code> updates all <code>196/196</code> discrete <code>g64</code> 4-bit weights inside the Core null-space with ephemeral FP32 shadows deleted on wake.</p>
+        </div>
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">4. Algebraic "Kung-Fu" Cortex</span>
+            <span class="lobe-badge">84.2 µs</span>
+          </div>
+          <p><code>apply_nullspace_kungfu_fold</code> projects a skill weight delta directly into base weights in one pass—zero backprop, zero wrappers, <code>max_core_leak = 0.00e0</code>.</p>
+        </div>
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">5. Speculative Motor Cortex</span>
+            <span class="lobe-badge">τ = 6.4/8</span>
+          </div>
+          <p><code>0.5B</code> micro-drafter paired with Multi-Gen Native 4-Bit <code>1.5B</code> achieves <strong>100% bit-exact lossless</strong> speculative verification at <strong>74.44%</strong> acceptance.</p>
+        </div>
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">6. Cross-Tokenizer Bridge</span>
+            <span class="lobe-badge">103.07%</span>
+          </div>
+          <p>Sentence-Boundary Anchors + Rank-4 projection rescue alien-tokenizer grafting (<code>SmolLM2 ← Qwen3-4B</code>) from <code>PPL 2,620.48 → 1.7396</code>.</p>
+        </div>
+        <div class="lobe-card">
+          <div class="lobe-head">
+            <span class="lobe-name">7. SexOS Formal Governor</span>
+            <span class="lobe-badge">18,432 states</span>
+          </div>
+          <p>Exhaustively verified finite-state safety envelope governing sleep transitions, organ attachment/detachment, and memory invariants across Ring-0.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MATHEMATICAL FOUNDATIONS -->
+    <section class="paper-section" id="math">
+      <div class="section-header">
+        <span class="section-num">§ 02</span>
+        <h2 class="section-title">Mathematical Foundations &amp; Core Formulations</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Every architectural claim in Project Soma rests on five compact, closed-form mathematical primitives. Rather than relying on unconstrained gradient descent—which overwrites prior knowledge and breaks under low-bit repacking—Soma constrains weight evolution to orthogonal null-spaces and discrete quantization lattices.
+        </p>
+      </div>
+
+      <div class="math-grid">
+        <!-- Formulation 1 -->
+        <div class="theorem-card">
+          <div class="theorem-head">
+            <span class="theorem-title">Formulation 1 — Orthogonal Null-Space Algebraic Projection</span>
+            <span class="theorem-id">M22_r002 · Kung-Fu Download</span>
+          </div>
+          <div class="math-display">
+            <span class="eq-line">
+              <span class="m-var">V</span> <span class="m-op">=</span> <span class="m-fn">SVD</span><span class="m-sub"><span class="m-var">k</span>=32</span>(<span class="m-var">X</span><span class="m-sub">core</span>) <span class="m-op">∈</span> <span class="m-bb">ℝ</span><span class="m-sup"><span class="m-var">d</span>×<span class="m-var">k</span></span>,
+              &nbsp;&nbsp;&nbsp;
+              <span class="m-var">W</span><span class="m-sup">′</span> <span class="m-op">←</span> <span class="m-var">W</span> <span class="m-op">+</span> <span class="m-var">α</span><span class="m-op">·</span>(<span class="m-op">Δ</span><span class="m-var">W</span> <span class="m-op">−</span> (<span class="m-op">Δ</span><span class="m-var">W</span><span class="m-var">V</span>)<span class="m-var">V</span><span class="m-sup">⊤</span>)
+            </span>
+          </div>
+          <p class="theorem-note">
+            Because (<span class="m-op">Δ</span><span class="m-var">W</span> − (<span class="m-op">Δ</span><span class="m-var">W</span><span class="m-var">V</span>)<span class="m-var">V</span><span class="m-sup">⊤</span>)<span class="m-var">V</span> = 0 identically, any input lying in the top-32 Core activation subspace experiences <strong>0.00e0</strong> linear interference. On A100-40GB this executes in <code>53.2 ms</code> (<code>84.2 µs</code> in Rust), turning <code>+150.71%</code> raw drift into <code>−4.90%</code> self-healing.
+          </p>
+        </div>
+
+        <!-- Formulation 2 -->
+        <div class="theorem-card teal">
+          <div class="theorem-head">
+            <span class="theorem-title">Formulation 2 — Error-Feedback 4-Bit g64 STE + No-AdamW Muon</span>
+            <span class="theorem-id">G9 / M13_r007 · Native 4-Bit Sleep</span>
+          </div>
+          <div class="math-display">
+            <span class="eq-line">
+              <span class="m-var">g</span><span class="m-sub">⊥</span> <span class="m-op">=</span> <span class="m-var">g</span> <span class="m-op">−</span> (<span class="m-var">g</span><span class="m-var">V</span>)<span class="m-var">V</span><span class="m-sup">⊤</span>,
+              &nbsp;&nbsp;&nbsp;
+              <span class="m-op">Δ</span><span class="m-var">W</span> <span class="m-op">=</span> <span class="m-op">−</span><span class="m-var">η</span><span class="m-fn">√</span><span class="m-fn">max</span>(1, <span class="m-frac"><span class="m-num"><span class="m-var">d</span><span class="m-sub">out</span></span><span class="m-den"><span class="m-var">d</span><span class="m-sub">in</span></span></span>)<span class="m-op">·</span><span class="m-fn">NS</span><span class="m-sub">3</span>(<span class="m-var">β</span><span class="m-var">m</span> <span class="m-op">+</span> <span class="m-var">g</span><span class="m-sub">⊥</span>)
+            </span>
+            <span class="eq-line">
+              <span class="m-var">W</span><span class="m-sub">shadow</span> <span class="m-op">←</span> <span class="m-var">W</span><span class="m-sub">shadow</span> <span class="m-op">+</span> <span class="m-op">Δ</span><span class="m-var">W</span>,
+              &nbsp;&nbsp;&nbsp;
+              <span class="m-var">W</span><span class="m-sub">q4</span> <span class="m-op">=</span> <span class="m-fn">Q</span><span class="m-sub">g64</span>(<span class="m-var">W</span><span class="m-sub">shadow</span>) <span class="m-op">=</span> <span class="m-fn">clip</span>(<span class="m-fn">round</span>(<span class="m-var">W</span><span class="m-sub">shadow</span> / <span class="m-var">s</span>), −7, +7)<span class="m-op">·</span><span class="m-var">s</span>
+            </span>
+          </div>
+          <p class="theorem-note">
+            Three-iteration Newton-Schulz orthogonalization (<span class="m-fn">NS</span><span class="m-sub">3</span>) replaces AdamW's 2× optimizer-state memory. Forward/backward passes always execute on exact quantized <code>W_q4</code> via Straight-Through Estimation; deleting <code>W_shadow</code> at wake guarantees <strong>RepackDelta = +0.0000</strong>.
+          </p>
+        </div>
+
+        <!-- Formulation 3 -->
+        <div class="theorem-card terracotta">
+          <div class="theorem-head">
+            <span class="theorem-title">Formulation 3 — Compound Multi-Generation Null-Space</span>
+            <span class="theorem-id">G10 / M13_r008 · Zero-Forgetting Continual Sleep</span>
+          </div>
+          <div class="math-display">
+            <span class="eq-line">
+              <span class="m-var">V</span><span class="m-sub">compound</span> <span class="m-op">=</span> <span class="m-fn">SVD</span><span class="m-sub"><span class="m-var">k</span>=48</span>([<span class="m-var">X</span><span class="m-sub">core</span> ; <span class="m-var">X</span><span class="m-sub">gen1</span> ; … ; <span class="m-var">X</span><span class="m-sub">gen(t−1)</span>]),
+              &nbsp;&nbsp;&nbsp;
+              <span class="m-var">g</span><span class="m-sub">⊥</span><span class="m-sup">(<span class="m-var">t</span>)</span> <span class="m-op">=</span> <span class="m-var">g</span><span class="m-sup">(<span class="m-var">t</span>)</span>(<span class="m-var">I</span> <span class="m-op">−</span> <span class="m-var">V</span><span class="m-sub">compound</span><span class="m-var">V</span><span class="m-sub">compound</span><span class="m-sup">⊤</span>)
+            </span>
+          </div>
+          <p class="theorem-note">
+            By stacking prior generation activation manifolds into a unified rank-48 basis, Generation <em>t</em> folds new verified skills into the exact same bare 4-bit spine with <strong>zero replay</strong> of Generation <em>t−1</em> data—preserving <strong>100%</strong> of Gen-1 tasks while adding only <code>+0.07%</code> Core PPL drift.
+          </p>
+        </div>
+
+        <!-- Formulation 4 -->
+        <div class="theorem-card">
+          <div class="theorem-head">
+            <span class="theorem-title">Formulation 4 — Causal-ΔPPL O(1)-KV Layer Sensitivity</span>
+            <span class="theorem-id">M10 / G3 / G5 · Pillar Identification</span>
+          </div>
+          <div class="math-display">
+            <span class="eq-line">
+              <span class="m-op">Δ</span><span class="m-fn">PPL</span>(<span class="m-var">ℓ</span>) <span class="m-op">=</span> <span class="m-fn">PPL</span>(<span class="m-var">M</span><span class="m-sub">−ℓ → Sink4+SW128</span>) <span class="m-op">−</span> <span class="m-fn">PPL</span>(<span class="m-var">M</span><span class="m-sub">full</span>),
+              &nbsp;&nbsp;&nbsp;
+              <span class="m-var">𝒫</span><span class="m-sub"><span class="m-var">K</span></span> <span class="m-op">=</span> <span class="m-fn">TopK</span><span class="m-sub"><span class="m-var">ℓ</span>∈{0…<span class="m-var">L</span>−1}</span>(<span class="m-op">Δ</span><span class="m-fn">PPL</span>(<span class="m-var">ℓ</span>))
+            </span>
+          </div>
+          <p class="theorem-note">
+            Instead of pretraining a new SSM architecture or relying on attention-weight heuristics, Soma directly ablates each layer <span class="m-var">ℓ</span> to an O(1) cache (4 attention sinks + 128-token sliding window). Only the sparse causal pillar set <span class="m-var">𝒫</span><span class="m-sub"><span class="m-var">K</span></span> retains full KV—yielding <strong>4.0×–7.0×</strong> memory compression on off-the-shelf Transformers.
+          </p>
+        </div>
+
+        <!-- Formulation 5 -->
+        <div class="theorem-card teal">
+          <div class="theorem-head">
+            <span class="theorem-title">Formulation 5 — Layer-4 Epistemic Uncertainty Gate</span>
+            <span class="theorem-id">M12_r002 · Sub-Microsecond Routing</span>
+          </div>
+          <div class="math-display">
+            <span class="eq-line">
+              <span class="m-var">s</span>(<span class="m-var">h</span><span class="m-sub">4</span>) <span class="m-op">=</span>
+              <span class="m-frac">
+                <span class="m-num"><span class="m-var">h</span><span class="m-sub">4</span></span>
+                <span class="m-den">‖<span class="m-var">h</span><span class="m-sub">4</span>‖<span class="m-sub">2</span></span>
+              </span>
+              <span class="m-op">·</span> <span class="m-var">v</span><span class="m-sub">ep</span> <span class="m-op">≥</span> <span class="m-var">τ</span>
+              &nbsp;&nbsp;&nbsp;⇒&nbsp;&nbsp;&nbsp;
+              <span class="m-fn">Route</span>(<span class="m-var">t</span>) <span class="m-op">=</span> <span class="m-fn">Organ</span><span class="m-sub">foreign</span>
+            </span>
+          </div>
+          <p class="theorem-note">
+            A single cosine projection of the spine's Layer-4 residual stream against a calibrated epistemic direction <span class="m-var">v</span><span class="m-sub">ep</span> detects out-of-distribution syntax or logic uncertainty in <code>863 ns/tok</code>, bypassing the giant organ on <strong>54.9%–75%</strong> of tokens while maintaining <code>99.2%–99.8%</code> dense quality.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: OFFLINE GIANT-ORGAN DETACH & NATIVE 4-BIT PROOFS -->
+    <section class="paper-section" id="detach">
+      <div class="section-header">
+        <span class="section-num">§ 03</span>
+        <h2 class="section-title">Offline Giant-Organ Detach &amp; Native 4-Bit Scaling Proofs</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Small models (<code>1.5B–3B</code>) hit a hard self-play ceiling when left alone, yet keeping a <code>7B–14B</code> model permanently resident destroys local laptop latency and RAM budgets. Soma resolves this paradox with <strong>Offline Giant-Organ Detach</strong>: attach a 7B teacher temporarily during offline sleep to solve and <code>exec()</code>-verify hard coding problems (with 1-turn traceback self-repair), fold those verified trajectories into the compact spine via Null-Space Muon + 4-Bit STE, and <strong>permanently unplug and delete the giant teacher</strong>.
+        </p>
+      </div>
+
+      <figure class="editorial-fig">
+        <div class="fig-frame" data-lightbox="./assets/soma_giant_detach_lifecycle.jpg" data-caption="Figure 2 — Offline Giant-Organ Detach Lifecycle: a 7B giant teacher attaches temporarily during offline sleep to generate exec()-verified code solutions, which are projected through the Core Null-Space (Formulations 1–2) directly into bare discrete 4-bit g64 weights before the teacher is permanently deleted.">
+          <img src="./assets/soma_giant_detach_lifecycle.jpg" alt="Lifecycle diagram of Offline Giant-Organ Detach into a bare 0.8 GB 4-bit spine" loading="lazy" />
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="fig-tag">Fig. 2</span>
+          <span><strong>Offline Giant-Organ Detach Lifecycle.</strong> On wake, the spine runs completely bare: <code>0</code> attached organs, <code>0</code> LoRA adapters, <code>0</code> FP16 master weights, and <code>0.0000</code> quantization repack delta.</span>
+        </figcaption>
+      </figure>
+
+      <!-- CHART 1: OFFLINE GIANT-ORGAN DETACH & CROSS-FAMILY GENERALIZATION -->
+      <div class="chart-card" id="chart1-card">
+        <div class="chart-top">
+          <div class="chart-title-wrap">
+            <h3>Chart 1 — Offline Giant-Organ Detach &amp; Cross-Family Generalization</h3>
+            <p>Verified results across <code>M13_r003</code>, <code>G1</code>, <code>G4</code>, <code>G9</code> (Native 4-Bit), <code>G10</code> (Continual), and <code>G12_r002</code> (Cross-Family Qwen3-1.7B).</p>
+          </div>
+          <div class="chart-tabs" role="tablist" aria-label="Chart 1 metric view">
+            <button class="chart-tab active" data-c1="train" type="button">Train Greedy</button>
+            <button class="chart-tab" data-c1="unseen" type="button">Strictly Unseen Bo4</button>
+            <button class="chart-tab" data-c1="drift" type="button">Core Rust PPL Drift (%)</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <svg id="chart1-svg" class="chart-svg" viewBox="0 0 920 380" role="img" aria-label="Interactive chart of Offline Giant-Organ Detach results"></svg>
+        </div>
+        <div class="chart-footer">
+          <div class="legend-row" id="chart1-legend"></div>
+          <span class="highlight-pill" id="chart1-pill">M13_r003: 2/8 → 7/8 (3.5×, 100% 7B Parity)</span>
+        </div>
+      </div>
+
+      <div class="prose">
+        <h3 class="sub-title">M07 7B Frontier: Sub-2-Bit &amp; 2.16-Bit STE QAT Self-Healing</h3>
+        <p>
+          Does Error-Feedback STE scale beyond <code>1.5B</code>? In campaign <code>M07</code> on <code>Qwen2.5-Coder-7B</code> (L4 24GB), we trained discrete sub-2-bit ternary (<code>1.947 bpp</code>, <code>1.85 GB</code>) and hybrid TCQ8 (<code>2.158 bpp</code>, <code>2.05 GB</code>—half the size of GGUF Q4) spines for just 225 steps. Both curves healed over half of their quantization gap with <strong>zero LoRA adapters</strong> and <strong><code>RepackDelta = +0.0000</code></strong>.
+        </p>
+      </div>
+
+      <!-- CHART 2: M07 7B 4-BIT STE QAT SELF-HEALING CURVES -->
+      <div class="chart-card" id="chart2-card">
+        <div class="chart-top">
+          <div class="chart-title-wrap">
+            <h3>Chart 2 — M07 Qwen2.5-Coder-7B STE QAT Self-Healing Curves (Steps 0 → 225)</h3>
+            <p>Comparing <code>Sub2b_STE_Ternary_1.88b</code> (1.85 GB) &amp; <code>Sub2b_STE_TCQ8_Hybrid_2.12b</code> (2.05 GB) against GGUF Q4 (4.05 GB) and BF16 (15.23 GB).</p>
+          </div>
+          <div class="chart-tabs" role="tablist" aria-label="Chart 2 view">
+            <button class="chart-tab active" data-c2="curve" type="button">Healing Curve (Steps 0–225)</button>
+            <button class="chart-tab" data-c2="footprint" type="button">Footprint vs. PPL (GB)</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <svg id="chart2-svg" class="chart-svg" viewBox="0 0 920 375" role="img" aria-label="Interactive chart of M07 7B STE QAT self-healing"></svg>
+        </div>
+        <div class="chart-footer">
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background: var(--terracotta);"></span>Ternary 1.947 bpp (1.85 GB, +62.68% healed)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--indigo);"></span>TCQ8 Hybrid 2.158 bpp (2.05 GB, 1.184× BF16)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--teal);"></span>GGUF Q4 (4.05 GB) / BF16 (15.23 GB)</span>
+          </div>
+          <span class="highlight-pill">RepackDelta = +0.0000 · 0 Adapters</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CAUSAL O(1)-KV MEMORY SPINE & ZERO-FORGETTING SLEEP -->
+    <section class="paper-section" id="memory">
+      <div class="section-header">
+        <span class="section-num">§ 04</span>
+        <h2 class="section-title">Causal O(1)-KV Memory Spine &amp; Zero-Forgetting Continual Sleep</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Long-context inference is bottlenecked by linear KV-cache growth. By applying <strong>Causal-ΔPPL ablation</strong> (Formulation 4), Soma identifies the sparse subset of Transformer layers that actually carry long-range causal dependencies—for example, just <strong>4 of 28 layers</strong> (<code>[8, 14, 19, 27]</code>) in <code>Qwen2.5-Coder-1.5B</code>—and compresses every remaining layer to a fixed <strong>Sink-4 + SW128</strong> ring buffer. All 8 verified model families ship as built-in presets inside <code>o1_hybrid_kv.rs</code>.
+        </p>
+      </div>
+
+      <div class="fig-pair">
+        <figure class="editorial-fig">
+          <div class="fig-frame" data-lightbox="./assets/soma_causal_o1_kv_spine.jpg" data-caption="Figure 3 — Causal-ΔPPL O(1)-KV Memory Spine: sparse causally load-bearing pillar layers retain full attention while all other layers clamp to Sink-4 + SW128, delivering 4.0×–7.0× KV compression with 34 KB fixed per-head RAM at 32K context.">
+            <img src="./assets/soma_causal_o1_kv_spine.jpg" alt="Diagram of Causal-dPPL O(1)-KV Memory Spine showing sparse pillar layers" loading="lazy" />
+            <span class="zoom-hint">Click to zoom</span>
+          </div>
+          <figcaption>
+            <span class="fig-tag">Fig. 3</span>
+            <span><strong>Causal O(1)-KV Memory Spine.</strong> Exact perplexity ablation isolates load-bearing pillar layers without pretraining a new SSM.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="editorial-fig">
+          <div class="fig-frame" data-lightbox="./assets/soma_continual_sleep_loop.jpg" data-caption="Figure 4 — Zero-Forgetting Multi-Gen Continual Sleep Loop (G10): sequential sleep generations project updates orthogonal to the Compound Null-Space (rank 48) directly inside discrete 4-bit weights, retaining 100% of Gen-1 mastery with 0% forgetting and zero replay.">
+            <img src="./assets/soma_continual_sleep_loop.jpg" alt="Diagram of Zero-Forgetting Continual Multi-Generation 4-Bit Sleep Loop" loading="lazy" />
+            <span class="zoom-hint">Click to zoom</span>
+          </div>
+          <figcaption>
+            <span class="fig-tag">Fig. 4</span>
+            <span><strong>Continual Sleep Loop (G10).</strong> Sequential generations fold into the same 0.8 GB 4-bit spine with 0% forgetting and zero replay.</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- CHART 3: 8-MODEL-FAMILY CAUSAL-dPPL O(1)-KV FRONTIER -->
+      <div class="chart-card" id="chart3-card">
+        <div class="chart-top">
+          <div class="chart-title-wrap">
+            <h3>Chart 3 — 8-Model-Family 4×–7× Causal-ΔPPL O(1)-KV Frontier (M10 / G3 / G5)</h3>
+            <p>Verified KV compression ratios, causal pillar layer maps, and long-context survival gains across 8 architectures.</p>
+          </div>
+          <div class="chart-tabs" role="tablist" aria-label="Chart 3 view">
+            <button class="chart-tab active" data-c3="ratio" type="button">KV Compression Ratio (×)</button>
+            <button class="chart-tab" data-c3="survival" type="button">Long-Context Survival &amp; Gain</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <svg id="chart3-svg" class="chart-svg" viewBox="0 0 920 385" role="img" aria-label="Interactive chart of 8-model-family Causal-dPPL O(1)-KV results"></svg>
+        </div>
+        <div class="chart-footer">
+          <div class="legend-row" id="chart3-legend"></div>
+          <span class="highlight-pill">DeepSeek-R1-1.5B: +37.19 pp @ L=2048 · Granite-3.1-2B: 97.7% @ L=1024</span>
+        </div>
+      </div>
+
+      <div class="callout-strip">
+        <div>
+          <strong>Full Soma v5 Stack Composition (G10 Receipt):</strong> A <code>0.5B</code> micro-drafter driving a 2-Generation Continual Native 4-Bit <code>1.5B @ 7.0× O(1)-KV</code> target (<code>γ = 8</code>) achieves <strong>100.0% (4/4) bit-exact lossless speculative decoding</strong> with zero forgetting of Gen-1.
+        </div>
+        <div class="callout-metrics">
+          <span>Gen-1 Retention: 100%</span>
+          <span>Gen-2 Drift: +0.07%</span>
+          <span>Spec Accept: 74.44%</span>
+          <span>τ = 6.4 / 8 tok/step</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: HONEST SCIENTIFIC LAWS FROM KILL -> REPAIR -->
+    <section class="paper-section" id="laws">
+      <div class="section-header">
+        <span class="section-num">§ 05</span>
+        <h2 class="section-title">Honest Scientific Laws Discovered Through KILL → REPAIR</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Real engineering progress comes from falsification, not cherry-picking. Every hypothesis in Project Soma faced pre-registered acceptance gates; when a mechanism broke under stress, we logged an honest <code>KILL</code>, isolated the physical root cause, and derived a general empirical law with an exact mathematical repair.
+        </p>
+      </div>
+
+      <div class="law-grid">
+        <div class="law-card">
+          <div class="law-badges">
+            <span class="badge-kill">KILL · G13 &amp; G14</span>
+            <span>→</span>
+            <span class="badge-repair">LAW I</span>
+          </div>
+          <h3>The Outlier Channel Law</h3>
+          <p>
+            Symmetric RTN 4-bit <code>g64</code> works cleanly on <code>Qwen2.5-Coder-1.5B</code> and <code>Qwen3-1.7B</code>, but collapses on <code>Qwen2.5-Coder-3B</code> (<code>PPL 2.93</code>, <code>0/12</code>) and <code>DeepSeek-R1-1.5B</code> (<code>PPL 16.37</code>, <code>0/12</code>) due to heavy-tailed weight outlier channels.
+          </p>
+          <div class="law-repair-box">
+            <strong>Repair (SOLVED in <code>P2-A</code> / <code>G13_r002</code>):</strong> Asymmetric clipped min-max quantization (<code>Q4_1</code>) crashed <code>3B</code> Core PPL <code>2.9352 → 1.7794</code> and rescued Train Greedy <code>0/12 → 9/12</code>.
+          </div>
+        </div>
+
+        <div class="law-card">
+          <div class="law-badges">
+            <span class="badge-kill">KILL · G11</span>
+            <span>→</span>
+            <span class="badge-repair">LAW II</span>
+          </div>
+          <h3>The Sub-2-Bit Rotation Law</h3>
+          <p>
+            Applying naive RTN ternary quantization directly to <code>1.5B</code> MLP projections without orthogonal rotation causes catastrophic perplexity explosion (<code>PPL 15,668</code>), confirming that raw coordinate axes cannot survive below 3 bits.
+          </p>
+          <div class="law-repair-box">
+            <strong>Repair (SOLVED in <code>P3-1</code> / <code>G18</code>):</strong> Exact Block-64 Walsh-Hadamard rotation (<code>0</code> extra params) crushed 2-bit MLP Core PPL <code>5.2976 → 3.5841</code> and enabled a <code>0.552 GB</code> 3b+4b spine.
+          </div>
+        </div>
+
+        <div class="law-card">
+          <div class="law-badges">
+            <span class="badge-kill">KILL · G6</span>
+            <span>→</span>
+            <span class="badge-repair">LAW III</span>
+          </div>
+          <h3>The Self-Play Ceiling Law</h3>
+          <p>
+            Pure 0-teacher self-play on a bare <code>1.5B</code> model plateaued flat at <code>9/24 → 9/24</code>: without external algorithmic entropy, a small model cannot bootstrap solutions outside its existing support.
+          </p>
+          <div class="law-repair-box">
+            <strong>Repair:</strong> Temporary <strong>Offline Giant-Organ Detach</strong> (<code>M13_r003</code>, <code>G1</code>, <code>G9</code>, <code>G12_r002</code>) injects frontier teacher trajectories during sleep, shattering the ceiling permanently.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: PHASES 2-6 BREAKTHROUGHS & ZERO-ENGLISH PROTOCOLS -->
+    <section class="paper-section" id="phases2to6">
+      <div class="section-header">
+        <span class="section-num">§ 06</span>
+        <h2 class="section-title">Phases 2–6 Breakthroughs &amp; Zero-English Protocols (KEEP #17–#29)</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Building directly on the 16 Phase-1 foundations and the three empirical <code>KILL → REPAIR</code> laws above, Phases 2 through 6 pushed Project Soma from a single-node <code>0.8 GB</code> spine to a complete <strong>living, sub-gigabyte, zero-English multi-agent organism</strong>—yielding <strong>29 total verified <code>KEEP</code> breakthroughs</strong> and a <strong><code>218+</code>-test pure-Rust v5.5 Ring-0 runtime</strong>.
+        </p>
+      </div>
+
+      <div class="table-controls">
+        <div class="filter-pills" id="phase-filters">
+          <button class="filter-pill active" data-phase="all" type="button">All Phases 2–6 (11)</button>
+          <button class="filter-pill" data-phase="p2" type="button">Phase 2 · Q4_1 &amp; 5-Gen</button>
+          <button class="filter-pill" data-phase="p3" type="button">Phase 3 · 0.55 GB &amp; 3-Tier</button>
+          <button class="filter-pill" data-phase="p4" type="button">Phase 4 · Cartridges &amp; 112× KV</button>
+          <button class="filter-pill" data-phase="p5" type="button">Phase 5 · Hive-Mind &amp; v5.5</button>
+          <button class="filter-pill" data-phase="p6" type="button">Phase 6 · KV-Teleport &amp; Rust</button>
+        </div>
+      </div>
+
+      <div class="phase-grid" id="phase-grid">
+        <!-- P2-A -->
+        <article class="phase-card" data-phase="p2" style="--accent: var(--indigo);">
+          <div class="phase-meta">
+            <span class="phase-tag">P2-A · G13_r002</span>
+            <span class="phase-keep">KEEP #18 · L4</span>
+          </div>
+          <h3>Outlier Channel Law Solved via Asymmetric Clipped Q4_1</h3>
+          <p>
+            Replaced symmetric RTN 4-bit with Asymmetric Clipped <code>Q4_1</code> <code>g64</code> on <code>Qwen2.5-Coder-3B @ 4.0× O(1)-KV</code>: Core Rust PPL crashed <code>2.9352 → 1.7794</code> (self-healed <code>-0.07%</code>), rescuing Train <code>9/12</code> (<code>100%</code> 7B parity) and Strictly Unseen <code>7/12</code>, while lifting <code>0.5B</code> lossless spec accept <code>49.2% → 67.22%</code>.
+          </p>
+          <div class="phase-metrics">
+            <span>PPL 2.9352 → 1.7794</span>
+            <span>9/12 Train · 7/12 Unseen</span>
+            <span>0.5B Spec 67.22%</span>
+          </div>
+        </article>
+
+        <!-- P2-C -->
+        <article class="phase-card" data-phase="p2" style="--accent: var(--teal);">
+          <div class="phase-meta">
+            <span class="phase-tag teal">P2-C · G16</span>
+            <span class="phase-keep">KEEP #17 · T4</span>
+          </div>
+          <h3>5-Gen Continual Native 4-Bit Sleep ("Unbreakable Sponge")</h3>
+          <p>
+            Four sequential Compound Null-Space sleep cycles (<code>r=32 → 40 → 48 → 56</code>) directly inside bare 4-bit <code>1.5B @ 7.0× O(1)-KV</code> with <strong>zero replay</strong> achieved <strong>100% retention / 0% catastrophic forgetting</strong> across Gen-2, Gen-3, and Gen-4 at only <code>+0.94%</code> total Core drift.
+          </p>
+          <div class="phase-metrics">
+            <span>0 Replay · 4 Cycles</span>
+            <span>100% Retention / 0% Forget</span>
+            <span>+0.94% Core Drift</span>
+          </div>
+        </article>
+
+        <!-- P3-1 -->
+        <article class="phase-card" data-phase="p3" style="--accent: var(--terracotta);">
+          <div class="phase-meta">
+            <span class="phase-tag terra">P3-1 · G18</span>
+            <span class="phase-keep">KEEP #22 · L4</span>
+          </div>
+          <h3>0.552 GB Hadamard-Rotated 3-Bit MLP + Q4_1 Attn Spine</h3>
+          <p>
+            Exact Block-64 Walsh-Hadamard rotation (<code>0</code> extra params) rescued 2-bit MLP Core PPL <code>5.2976 → 3.5841</code>. The resulting <code>0.552 GB</code> (<code>3.618 bpp</code>) 3-bit MLP + <code>Q4_1</code> Attn spine @ <code>7.0×</code> O(1)-KV lifted Unseen Bo4 <code>4/12 → 5/12</code> (<code>+25%</code>)—matching <code>0.80 GB</code> <code>G9</code> in 31% less RAM.
+          </p>
+          <div class="phase-metrics">
+            <span>0.552 GB (3.618 bpp)</span>
+            <span>2-Bit Rescue 5.2976 → 3.5841</span>
+            <span>Unseen Bo4 +25%</span>
+          </div>
+        </article>
+
+        <!-- P3-3 -->
+        <article class="phase-card" data-phase="p3" style="--accent: var(--teal);">
+          <div class="phase-meta">
+            <span class="phase-tag teal">P3-3 · G20</span>
+            <span class="phase-keep">KEEP #20 · T4</span>
+          </div>
+          <h3>3-Tier Biological Memory Hierarchy</h3>
+          <p>
+            End-to-end biological memory loop: tokens evicted from <code>7×</code> O(1)-KV are filtered by <strong>Titans Surprise</strong> (pinpointing exact definition chunks <code>&gt;1,000</code> tok earlier with zero labels), buffered in Tier-2 Fast Weights, then consolidated into Tier-3 permanent <code>Q4_1</code> Sleep weights with <code>-0.05%</code> Core self-healing.
+          </p>
+          <div class="phase-metrics">
+            <span>7× O(1)-KV → Titans FW → Q4_1</span>
+            <span>-0.05% Core Drift</span>
+            <span>0 Adapters</span>
+          </div>
+        </article>
+
+        <!-- P3-4 -->
+        <article class="phase-card" data-phase="p3" style="--accent: var(--indigo);">
+          <div class="phase-meta">
+            <span class="phase-tag">P3-4 · G21</span>
+            <span class="phase-keep">KEEP #21 · T4</span>
+          </div>
+          <h3>1.05 GB Native Q4_1 Pair + 6 KB Epistemic Gate</h3>
+          <p>
+            Pairing <code>Q4_1</code> <code>0.5B</code> + <code>1.5B</code> with a <code>6 KB</code> Layer-4 Epistemic Gate and Ouroboros phrase drafting skyrocketed <code>100%</code> bit-exact lossless speculative acceptance <code>55.03% → 77.12%</code> (<code>+22.09 pp</code>), lifting effective Apple Silicon bandwidth speedup to <code>1.70×</code>.
+          </p>
+          <div class="phase-metrics">
+            <span>1.05 GB Q4_1 Pair</span>
+            <span>55.03% → 77.12% Accept</span>
+            <span>1.70× Mac BW</span>
+          </div>
+        </article>
+
+        <!-- P4-1 -->
+        <article class="phase-card" data-phase="p4" style="--accent: var(--terracotta);">
+          <div class="phase-meta">
+            <span class="phase-tag terra">P4-1 · G22</span>
+            <span class="phase-keep">KEEP #25 · L4</span>
+          </div>
+          <h3>93.6 KB (158,964× Smaller) Kung-Fu Cartridges in 20.5 ms</h3>
+          <p>
+            A Rank-4, 4-bit packed <strong><code>93.6 KB</code> Kung-Fu Cartridge</strong> (<code>158,964×</code> smaller than a 7B teacher) algebraically folded in <strong><code>20.5 ms</code></strong> (<code>0</code> backprop, <code>0</code> adapters) into an untouched <code>0.80 GB</code> <code>Q4_1</code> spine achieved <strong>100% Unseen Bo4 parity</strong> (<code>4/12 → 5/12</code>) at <code>+0.91%</code> Core drift.
+          </p>
+          <div class="phase-metrics">
+            <span>93.6 KB (158,964×)</span>
+            <span>20.5 ms Algebraic Fold</span>
+            <span>100% Unseen Bo4 Parity</span>
+          </div>
+        </article>
+
+        <!-- P4-2 & P4-3 -->
+        <article class="phase-card" data-phase="p4" style="--accent: var(--teal);">
+          <div class="phase-meta">
+            <span class="phase-tag teal">P4-2_r002 &amp; P4-3 · G23–G24</span>
+            <span class="phase-keep">KEEP #23–#24 · T4</span>
+          </div>
+          <h3>Universal 28×–112× KIVI O(1)-KV Compression</h3>
+          <p>
+            Compounding Causal-ΔPPL O(1)-KV with KIVI (per-channel Key + per-token Value quantization) achieved <strong><code>28.0×</code></strong> @ <code>91.46%</code> <code>L=2048</code> survival (only <code>-0.10 pp</code> vs <code>7×</code> FP16) and coherent <strong><code>112.0×</code></strong> @ <code>75.59%</code>, proved across 4 model families (<code>Qwen2.5-1.5B/3B</code>, <code>DeepSeek-R1-1.5B</code>, <code>Qwen3-1.7B</code>).
+          </p>
+          <div class="phase-metrics">
+            <span>28× @ 91.46% Surv</span>
+            <span>112× @ 75.59% Surv</span>
+            <span>Proved Across 4 Families</span>
+          </div>
+        </article>
+
+        <!-- P5-1 -->
+        <article class="phase-card" data-phase="p5" style="--accent: var(--indigo);">
+          <div class="phase-meta">
+            <span class="phase-tag">P5-1 · G25</span>
+            <span class="phase-keep">KEEP #28 · L4</span>
+          </div>
+          <h3>78.0 ms Super-Additive P2P Orthogonal Hive-Mind Fusion</h3>
+          <p>
+            Two decentralized nodes forged independent <code>187.1 KB</code> Rank-8 Cartridges (<code>5/12</code> &amp; <code>4/12</code>, zero communication). Orthogonal subspace fusion (<code>W + dA + dB⊥</code>) on Node C ran in <strong><code>78.0 ms</code></strong>, surpassed <em>both</em> parents (<strong><code>6/12</code></strong> Train), and cut Core drift <strong><code>3.0×</code></strong> vs naive merge (<code>+2.81% → +0.94%</code>).
+          </p>
+          <div class="phase-metrics">
+            <span>78.0 ms P2P Merge</span>
+            <span>6/12 &gt; 5/12 &amp; 4/12</span>
+            <span>3.0× Lower Drift (+0.94%)</span>
+          </div>
+        </article>
+
+        <!-- P5-2 & P5-3 -->
+        <article class="phase-card" data-phase="p5" style="--accent: var(--terracotta);">
+          <div class="phase-meta">
+            <span class="phase-tag terra">P5-2 &amp; P5-3_r002 · G26–G27</span>
+            <span class="phase-keep">KEEP #26–#27 · T4</span>
+          </div>
+          <h3>Soma v5.5 Air (0.80 GB) &amp; Pro (1.80 GB) Grand Unification</h3>
+          <p>
+            Full-stack composition of Hadamard/<code>Q4_1</code> spines + <code>0.25 GB</code> <code>0.5B</code> drafter + <code>16×–28×</code> KIVI O(1)-KV + Epistemic Gate + Ouroboros: <strong>v5.5 Air</strong> (<code>0.80 GB</code> pair) hits <code>73.15%</code> lossless spec accept and <strong><code>~7.6×</code> speedup</strong>; <strong>v5.5 Pro</strong> (<code>1.80 GB</code> pair) hits <code>89.80%</code> <code>L=2048</code> survival and <code>~6.0×</code> speedup.
+          </p>
+          <div class="phase-metrics">
+            <span>Air: 0.80 GB · ~7.6× Speedup</span>
+            <span>Pro: 1.80 GB · 89.80% L=2048</span>
+            <span>100% Lossless Spec</span>
+          </div>
+        </article>
+
+        <!-- P6-1 -->
+        <article class="phase-card" data-phase="p6" style="--accent: var(--indigo);">
+          <div class="phase-meta">
+            <span class="phase-tag">P6-1_r003 · G29</span>
+            <span class="phase-keep">KEEP #29 · L4</span>
+          </div>
+          <h3>Real-LLM Zero-English KV-Teleport (21.3×–73.8× Faster)</h3>
+          <p>
+            Cold Agent B mounted Agent A's compressed KIVI-4b KV frame over <code>1,502</code> Rust tokens with <strong>zero re-prefill</strong>: <code>KIVI_4b_All28</code> ran in <strong><code>5.00 ms</code></strong> (<strong><code>21.3×</code></strong> faster) @ <code>98.05%</code> survival &amp; <code>94.07%</code> Top-1 agreement; <code>KIVI_4b_Top14</code> hit <strong><code>1.44 ms</code></strong> (<strong><code>73.8×</code></strong> faster) @ <code>4.62×</code> smaller wire.
+          </p>
+          <div class="phase-metrics">
+            <span>5.00 ms / 21.3× · 98.05% Surv</span>
+            <span>94.07% Top-1 Agreement</span>
+            <span>1.44 ms / 73.8× · 4.62× Wire</span>
+          </div>
+        </article>
+
+        <!-- Pure-Rust v5.5 -->
+        <article class="phase-card" data-phase="p6" style="--accent: var(--teal);">
+          <div class="phase-meta">
+            <span class="phase-tag teal">Pure-Rust v5.5 Runtime</span>
+            <span class="phase-keep">218+ Tests · Apple M5</span>
+          </div>
+          <h3>Zero-Alloc TelepathyRingBus &amp; L1-Streaming Cartridge Fold</h3>
+          <p>
+            Shipped the complete Phase 2–6 protocol stack into zero-alloc Ring-0 Rust: <code>telepathy_bus.rs</code> hits <strong><code>2.1 ns/msg</code></strong> (~476M msg/s), L1-cache streaming cut <code>KungFuCartridge4Bit</code> fold <code>2.45×</code> to <strong><code>144.7 µs</code></strong>, and <code>KvTeleportFrame</code> serializes <code>26.3×</code> compressed KV in <strong><code>120.3 µs</code></strong> (<code>218+</code> tests green).
+          </p>
+          <div class="phase-metrics">
+            <span>2.1 ns/msg TelepathyRingBus</span>
+            <span>144.7 µs L1 Cartridge Fold</span>
+            <span>120.3 µs (26.3×) KvTeleportFrame</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout-strip">
+        <div>
+          <strong>Zero-English Agent-to-Agent Protocol Stack (Phase 6):</strong> Instead of serializing thoughts into lossy English prose and paying <code>102.7 ms</code> of re-prefill, Soma agents exchange <code>93.6 KB</code> weight-level Kung-Fu Cartridges, <code>5.00 ms</code> <code>KV-Teleport</code> working-memory frames, and <code>2.1 ns/msg</code> cache-line-aligned binary frames over <code>TelepathyRingBus</code>.
+        </div>
+        <div class="callout-metrics">
+          <span>29 Verified KEEPs</span>
+          <span>21.3×–73.8× KV-Teleport</span>
+          <span>2.1 ns/msg Ring Bus</span>
+          <span>218+ Rust Tests</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: PURE-RUST RING-0 RUNTIME -->
+    <section class="paper-section" id="rust">
+      <div class="section-header">
+        <span class="section-num">§ 07</span>
+        <h2 class="section-title">Pure-Rust v5.5 Ring-0 Runtime (<code>macq-src</code>)</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Every verified breakthrough from Phases 1–6 has been compiled directly into zero-alloc native Rust inside <code>macq-src/crates/soma-runtime</code>—<strong>zero Python GIL, zero GGUF dependency, 218+ release unit &amp; HTTP tests green on Apple M5</strong>. From the <code>2.1 ns/msg</code> <code>TelepathyRingBus</code> and <code>863 ns/tok</code> epistemic gate to <code>120.3 µs</code> <code>KvTeleportFrame</code> and <code>144.7 µs</code> L1-streaming cartridge folding, Soma's cognitive overhead is completely invisible against token generation latency.
+        </p>
+      </div>
+
+      <!-- CHART 4: PURE-RUST RING-0 LATENCY PROFILE -->
+      <div class="chart-card" id="chart4-card">
+        <div class="chart-top">
+          <div class="chart-title-wrap">
+            <h3>Chart 4 — Pure-Rust Soma v5.5 Ring-0 Nanosecond-to-Microsecond Latency Profile</h3>
+            <p>Measured native execution times across all Ring-0 cognitive &amp; zero-English kernels (<code>218+</code> tests green, <code>18,432</code> formally proved SexOS states).</p>
+          </div>
+          <div class="chart-tabs" role="tablist" aria-label="Chart 4 scale">
+            <button class="chart-tab active" data-c4="log" type="button">Log Scale (1 ns – 1 ms)</button>
+            <button class="chart-tab" data-c4="linear" type="button">Linear Scale (µs)</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <svg id="chart4-svg" class="chart-svg" viewBox="0 0 920 430" role="img" aria-label="Interactive log-scale bar chart of Pure-Rust Ring-0 latencies"></svg>
+        </div>
+        <div class="chart-footer">
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background: var(--terracotta);"></span>Zero-English Bus (&lt; 10 ns)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--teal);"></span>Per-Token Hot Path (&lt; 15 µs)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--indigo);"></span>KV-Teleport / Algebraic Fold (&lt; 250 µs)</span>
+          </div>
+          <span class="highlight-pill">218+ Tests Green · 18,432 Proved SexOS States · 0 Python GIL</span>
+        </div>
+      </div>
+
+      <div class="telemetry-box" aria-label="Live Soma v5.5 Ring-0 Telemetry Schema">
+        <div class="telemetry-head">
+          <span><span class="status-dot"></span><strong>soma-daemon</strong> · <code>GET /v1/soma/v5/telemetry</code></span>
+          <span>Ring-0 Native HTTP/SSE + BinaryTelemetryRing · 218+ tests PASS</span>
+        </div>
+<pre style="margin:0; font-family:inherit;">{
+  <span class="t-key">"runtime"</span>: <span class="t-str">"soma-v5.5-ring0-rust"</span>,
+  <span class="t-key">"tests_green"</span>: <span class="t-num">218</span>,
+  <span class="t-key">"sexos_proved_states"</span>: <span class="t-num">18432</span>,
+  <span class="t-key">"telepathy_ring_bus"</span>: { <span class="t-key">"latency_ns_per_msg"</span>: <span class="t-num">2.1</span>, <span class="t-key">"frame_bytes"</span>: <span class="t-num">64</span> },
+  <span class="t-key">"living_mind_loop_us_per_tok"</span>: <span class="t-num">0.81</span>,
+  <span class="t-key">"epistemic_chimera_gate"</span>: { <span class="t-key">"latency_ns"</span>: <span class="t-num">863</span>, <span class="t-key">"flop_savings_pct"</span>: <span class="t-num">75.0</span> },
+  <span class="t-key">"o1_hybrid_kv"</span>: { <span class="t-key">"latency_us"</span>: <span class="t-num">2.15</span>, <span class="t-key">"kivi_quant_us"</span>: <span class="t-num">12.7</span>, <span class="t-key">"max_compression"</span>: <span class="t-str">"28x-112x"</span>, <span class="t-key">"presets"</span>: <span class="t-num">8</span> },
+  <span class="t-key">"kv_teleport_frame"</span>: { <span class="t-key">"pack_us"</span>: <span class="t-num">120.3</span>, <span class="t-key">"compression_x"</span>: <span class="t-num">26.3</span>, <span class="t-key">"handoff_speedup"</span>: <span class="t-str">"21.3x-73.8x"</span> },
+  <span class="t-key">"procrustes_transfer"</span>: {
+    <span class="t-key">"kungfu_fold_us"</span>: <span class="t-num">84.2</span>, <span class="t-key">"cartridge_l1_fold_us"</span>: <span class="t-num">144.7</span>,
+    <span class="t-key">"ste_4bit_fold_us"</span>: <span class="t-num">242.4</span>, <span class="t-key">"repack_err"</span>: <span class="t-num">0.00e0</span>
+  }
+}</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 8: GLOBAL FRONTIER COMPARISON -->
+    <section class="paper-section" id="frontier">
+      <div class="section-header">
+        <span class="section-num">§ 08</span>
+        <h2 class="section-title">Global Frontier Comparison (2024–2026 Labs vs. Project Soma)</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Top research labs are pushing individual pillars—low-bit pretraining, new O(1) sequence architectures, prompt-level sleep, or speculative drafting. Soma's structural advantage lies in <strong>integrating the strongest open primitives</strong> while pioneering the exact glue nobody else is building: <strong>weight-only zero-forgetting continual evolution inside native 4-bit weights on standard Transformers</strong>.
+        </p>
+      </div>
+
+      <div class="table-controls">
+        <div class="filter-pills" id="frontier-filters">
+          <button class="filter-pill active" data-cat="all" type="button">All (12)</button>
+          <button class="filter-pill" data-cat="quant" type="button">Quantization</button>
+          <button class="filter-pill" data-cat="memory" type="button">O(1) Memory &amp; TTT</button>
+          <button class="filter-pill" data-cat="sleep" type="button">Continual &amp; Sleep</button>
+          <button class="filter-pill" data-cat="routing" type="button">Routing &amp; Cross-Tok</button>
+          <button class="filter-pill" data-cat="spec" type="button">Speculative &amp; Local</button>
+        </div>
+        <input type="search" id="frontier-search" class="search-input" placeholder="Filter labs, papers, or methods…" aria-label="Filter frontier comparison table" />
+      </div>
+
+      <div class="table-wrap">
+        <table class="frontier-table">
+          <thead>
+            <tr>
+              <th style="width: 21%;">Lab / System (2024–2026)</th>
+              <th style="width: 24%;">Core Paradigm</th>
+              <th style="width: 25%;">What Soma Integrates</th>
+              <th style="width: 30%;">What Nobody Else Does (Soma's Unfair Edge)</th>
+            </tr>
+          </thead>
+          <tbody id="frontier-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 9: FIVE WILD BETS & CALL TO BUILDERS -->
+    <section class="paper-section" id="bets">
+      <div class="section-header">
+        <span class="section-num">§ 09</span>
+        <h2 class="section-title">The 5 "Break-the-Rules" Wild Bets (4/5 Verified) &amp; Call to Builders</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Originally proposed at the close of Phase 1, <strong>four of Project Soma's five audacious Wild Bets are now experimentally verified <code>KEEP</code>s</strong> across our <strong>29 verified breakthroughs</strong> and <strong>218+ pure-Rust Ring-0 tests</strong>—with Cross-Tokenizer Chimera Assimilation (Bet 05) advancing next alongside Zero-English P2P swarms.
+        </p>
+      </div>
+
+      <div class="bets-grid">
+        <div class="bet-card">
+          <div class="bet-num">WILD BET 01 <span class="bet-status">VERIFIED · P3-2 &amp; P3-4</span></div>
+          <h3>EAGLE-4 Epistemic Self-Speculator</h3>
+          <p>Fused Layer-4 Epistemic Gate + early-exit probing (<code>P3-2</code>) and proved a dedicated <code>0.25 GB</code> <code>Q4_1</code> <code>0.5B</code> drafter + <code>6 KB</code> Epistemic Gate (<code>P3-4</code>) reaches <strong><code>77.12%</code> lossless acceptance</strong> and <code>1.70×</code> Mac BW speedup.</p>
+        </div>
+        <div class="bet-card">
+          <div class="bet-num">WILD BET 02 <span class="bet-status">VERIFIED · P2-C (G16)</span></div>
+          <h3>Muon-Orthogonalized Infinite-Gen Sleep</h3>
+          <p><em>"The Unbreakable Sponge."</em> Verified across <strong>5 generations / 4 zero-replay sleep cycles</strong> in native 4-bit weights (<code>r=32→56</code>) with <strong>100% retention, 0% forgetting</strong>, and only <code>+0.94%</code> total Core drift.</p>
+        </div>
+        <div class="bet-card">
+          <div class="bet-num">WILD BET 03 <span class="bet-status">VERIFIED · P3-1 &amp; P4-1</span></div>
+          <h3>Hadamard-Rotated Low-Bit Kung-Fu Cartridges</h3>
+          <p>Exact Block-64 Walsh-Hadamard rotation shrunk the spine to <strong><code>0.552 GB</code></strong> (<code>P3-1</code>), while Rank-4 4-bit Kung-Fu Cartridges dropped to <strong><code>93.6 KB</code> (<code>158,964×</code> smaller)</strong> and fold in <code>20.5 ms</code> (<code>144.7 µs</code> L1-streaming Rust).</p>
+        </div>
+        <div class="bet-card">
+          <div class="bet-num">WILD BET 04 <span class="bet-status">VERIFIED · P3-3 (G20)</span></div>
+          <h3>3-Tier Biological Memory Hierarchy</h3>
+          <p>Verified end-to-end: evicted <code>7×</code> O(1)-KV tokens trigger <strong>Titans Surprise</strong> (zero labels), buffer into Tier-2 Fast Weights, and consolidate overnight into permanent <code>Q4_1</code> Sleep weights with <code>-0.05%</code> Core self-healing.</p>
+        </div>
+        <div class="bet-card">
+          <div class="bet-num">WILD BET 05 <span class="bet-status next">NEXT · PHASE 7</span></div>
+          <h3>Cross-Tokenizer Chimera Assimilator</h3>
+          <p>Building on <code>G12_r002</code> and <code>M12_r004</code>, combine Approximate Likelihood Matching (ALM) + Null-Space Detach + Zero-English <code>KV-Teleport</code> to assimilate <em>any</em> alien frontier teacher regardless of tokenizer.</p>
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <h3>Build the Living Organism With Us</h3>
+        <p>
+          Project Soma is open, falsification-first, and engineered for researchers, Rust systems hackers, and ML architects who believe intelligence belongs in compact, self-improving local organisms—not locked behind static datacenter walls.
+        </p>
+        <div class="cta-actions">
+          <a class="btn-primary" href="https://github.com/xirtus/soma" target="_blank" rel="noopener">Explore github.com/xirtus/soma →</a>
+          <a class="btn-secondary" href="https://github.com/xirtus/soma/issues/70" target="_blank" rel="noopener">Join Moonshot Thread #70</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    Project Soma Scientific Journal · Zero-CDN Self-Contained Interactive Monograph · Dec 13, 2026 · <code>github.com/xirtus/soma</code>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure lightbox">
+    <button class="lightbox-close" id="lightbox-close" type="button">Close [ESC]</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-cap" id="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <!-- Floating Interactive Chart Tooltip -->
+  <div id="chart-tooltip" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ==================== THEME TOGGLE ==================== */
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      try { localStorage.setItem('soma-journal-theme', theme); } catch (_) {}
+      renderAllCharts();
+    }
+
+    try {
+      const saved = localStorage.getItem('soma-journal-theme');
+      if (saved === 'dark' || saved === 'light') {
+        root.setAttribute('data-theme', saved);
+        themeLabel.textContent = saved === 'dark' ? 'Light' : 'Dark';
+      }
+    } catch (_) {}
+
+    themeBtn.addEventListener('click', function () {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    /* ==================== READING PROGRESS & ACTIVE NAV ==================== */
+    const progressBar = document.getElementById('progress-bar');
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+    const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+    function onScroll() {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      progressBar.style.width = pct.toFixed(2) + '%';
+
+      let currentId = sections[0] ? sections[0].id : '';
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= 130) currentId = sections[i].id;
+      }
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + currentId));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* ==================== LIGHTBOX ==================== */
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-cap');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('[data-lightbox]').forEach(el => {
+      el.addEventListener('click', () => {
+        lbImg.src = el.getAttribute('data-lightbox');
+        lbImg.alt = el.querySelector('img')?.alt || '';
+        lbCap.textContent = el.getAttribute('data-caption') || '';
+        lightbox.classList.add('open');
+      });
+    });
+    function closeLightbox() { lightbox.classList.remove('open'); }
+    lbClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    /* ==================== SHARED SVG & TOOLTIP HELPERS ==================== */
+    const NS = 'http://www.w3.org/2000/svg';
+    const tooltip = document.getElementById('chart-tooltip');
+
+    function cssVar(name) {
+      return getComputedStyle(root).getPropertyValue(name).trim();
+    }
+
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(k => el.setAttribute(k, String(attrs[k])));
+      }
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function showTooltip(evt, title, htmlBody) {
+      tooltip.innerHTML = '<div class="tt-title">' + title + '</div>' + htmlBody;
+      tooltip.classList.add('show');
+      moveTooltip(evt);
+    }
+
+    function moveTooltip(evt) {
+      const pad = 14;
+      const w = tooltip.offsetWidth || 240;
+      const h = tooltip.offsetHeight || 80;
+      let x = evt.clientX + pad;
+      let y = evt.clientY - h / 2;
+      if (x + w > window.innerWidth - 10) x = evt.clientX - w - pad;
+      if (y < 10) y = 10;
+      if (y + h > window.innerHeight - 10) y = window.innerHeight - h - 10;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove('show');
+    }
+
+    function bindHover(el, title, body) {
+      el.style.cursor = 'pointer';
+      el.addEventListener('mouseenter', e => showTooltip(e, title, body));
+      el.addEventListener('mousemove', moveTooltip);
+      el.addEventListener('mouseleave', hideTooltip);
+    }
+
+    /* ==================== CHART 1: OFFLINE GIANT-ORGAN DETACH ==================== */
+    let c1Mode = 'train';
+
+    const c1Data = {
+      train: {
+        pill: 'M13_r003: 2/8 → 7/8 (3.5×, 100% 7B Parity) · G10: 100% Retention',
+        legend: [
+          { color: '--ink-muted', label: 'Baseline (Pre-Detach %)' },
+          { color: '--indigo', label: 'Post-Detach Bare Spine (%)' },
+          { color: '--teal', label: 'Native 4-Bit / Continual Retention (%)' }
+        ],
+        items: [
+          { id: 'M13_r003', sub: 'Bare 1.5B (L4)', before: 25.0, after: 87.5, bTxt: '2/8', aTxt: '7/8', color: '--indigo', note: '3.5× jump · 100% 7B teacher parity · 0 organs, 0 adapters · +0.88% Core drift' },
+          { id: 'G1', sub: '1.5B @ 7.0× KV', before: 25.0, after: 75.0, bTxt: '3/12', aTxt: '9/12', color: '--indigo', note: '3.0× jump · 100% 7B parity while running 7.0× Causal O(1)-KV · +1.14% drift' },
+          { id: 'G4', sub: '3B @ 4.0× KV', before: 58.3, after: 75.0, bTxt: '7/12', aTxt: '9/12', color: '--indigo', note: '100% 7B teacher parity on bare 3B @ 4.0× O(1)-KV · +0.84% Core drift' },
+          { id: 'G9', sub: 'Native 4-Bit 1.5B', before: 25.0, after: 50.0, bTxt: '3/12', aTxt: '6/12', color: '--teal', note: '2.0× jump directly inside 196/196 g64 4-bit weights · 0.0000 repack error' },
+          { id: 'G10', sub: 'Continual Gen-1 Ret.', before: 0.0, after: 100.0, bTxt: '0/6→2/6', aTxt: '100% ret.', color: '--teal', note: 'Gen-1 stayed 2/6 → 2/6 after Gen-2 (0% forgetting) · 74.44% spec accept (τ=6.4/8)' }
+        ]
+      },
+      unseen: {
+        pill: 'G12_r002 Cross-Family Qwen3-1.7B: 1/12 → 2/12 (+100%) + −7.82% Self-Heal',
+        legend: [
+          { color: '--ink-muted', label: 'Baseline Strictly Unseen (%)' },
+          { color: '--indigo', label: 'Post-Detach Unseen (%)' },
+          { color: '--terracotta', label: 'Cross-Family Native 4-Bit Unseen (%)' }
+        ],
+        items: [
+          { id: 'M13_r003', sub: 'Held-Out (4 tasks)', before: 50.0, after: 75.0, bTxt: '2/4', aTxt: '3/4', color: '--indigo', note: 'Bare 1.5B held-out accuracy jumped 50% → 75% (+50% relative) with 0 organs' },
+          { id: 'G1', sub: '1.5B @ 7.0× Bo4', before: 33.3, after: 41.7, bTxt: '4/12', aTxt: '5/12', color: '--indigo', note: '12 strictly unseen algorithms Bo4: 4/12 → 5/12 (+25% relative gain)' },
+          { id: 'G9', sub: 'Native 4-Bit Bo4', before: 33.3, after: 41.7, bTxt: '4/12', aTxt: '5/12', color: '--teal', note: 'Native 4-bit g64 1.5B generalized to strictly unseen algorithms: 4/12 → 5/12 (+25%)' },
+          { id: 'G12_r002', sub: 'Qwen3-1.7B Greedy', before: 8.3, after: 16.7, bTxt: '1/12', aTxt: '2/12', color: '--terracotta', note: 'Cross-family detach (Qwen2.5-3B → 4-bit Qwen3-1.7B) DOUBLED unseen Greedy (+100%)' },
+          { id: 'G12_r002', sub: 'Qwen3-1.7B Bo4', before: 8.3, after: 16.7, bTxt: '1/12', aTxt: '2/12', color: '--terracotta', note: 'Cross-family Native 4-bit Qwen3-1.7B DOUBLED unseen Bo4 (+100%) & self-healed Core PPL −7.82%' }
+        ]
+      },
+      drift: {
+        pill: 'Negative = Core Self-Healing: G12_r002 −7.82% · M22_r002 −4.90%',
+        legend: [
+          { color: '--teal', label: 'Self-Healed Core Rust PPL (< 0%)' },
+          { color: '--indigo', label: 'Bounded Core Drift (< +1.3%)' }
+        ],
+        items: [
+          { id: 'G12_r002', sub: 'Cross-Fam 4-Bit Qwen3', val: -7.82, note: 'Core Rust PPL improved 2.8464 → 2.6239 (−7.82% self-healing!) while doubling unseen code' },
+          { id: 'M22_r002', sub: 'Null-Space Kung-Fu', val: -4.90, note: 'Slashed raw +150.71% drift to −4.90% self-healed in 53.2 ms (84.2 µs Rust)' },
+          { id: 'G4', sub: '3B @ 4.0× O(1)-KV', val: 0.84, note: 'Only +0.84% Core Rust PPL drift while reaching 100% 7B teacher parity' },
+          { id: 'M13_r003', sub: 'Bare 1.5B Detach', val: 0.88, note: 'Only +0.88% Core Rust PPL drift for 3.5× coding jump (2/8 → 7/8)' },
+          { id: 'G9', sub: 'Native 4-Bit 1.5B', val: 1.09, note: '+1.09% Core drift across all 196/196 discrete g64 4-bit projections' },
+          { id: 'G1', sub: '1.5B @ 7.0× O(1)-KV', val: 1.14, note: '+1.14% Core drift at 7.0× KV compression' },
+          { id: 'G10', sub: '2-Gen Continual 4-Bit', val: 1.26, note: '1.8313 → 1.8531 (+1.19%) → 1.8543 (+1.26%): Gen-2 added only +0.07%!' }
+        ]
+      }
+    };
+
+    function renderChart1() {
+      const svg = document.getElementById('chart1-svg');
+      svg.innerHTML = '';
+      const cfg = c1Data[c1Mode];
+      const ink = cssVar('--ink');
+      const muted = cssVar('--ink-muted');
+      const border = cssVar('--border');
+
+      document.getElementById('chart1-pill').textContent = cfg.pill;
+      document.getElementById('chart1-legend').innerHTML = cfg.legend.map(l =>
+        '<span class="legend-item"><span class="swatch" style="background:' + cssVar(l.color) + '"></span>' + l.label + '</span>'
+      ).join('');
+
+      const W = 920, H = 380;
+
+      if (c1Mode !== 'drift') {
+        const padL = 58, padR = 28, padT = 32, padB = 72;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        [0, 25, 50, 75, 100].forEach(tick => {
+          const y = padT + plotH - (tick / 100) * plotH;
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: border, 'stroke-dasharray': tick === 0 ? '' : '4 4' }));
+          svg.appendChild(svgEl('text', { x: padL - 10, y: y + 4, 'text-anchor': 'end', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, tick + '%'));
+        });
+
+        const items = cfg.items;
+        const groupW = plotW / items.length;
+        const barW = Math.min(46, groupW * 0.28);
+
+        items.forEach((d, i) => {
+          const cx = padL + i * groupW + groupW / 2;
+          const x1 = cx - barW - 4;
+          const x2 = cx + 4;
+          const h1 = Math.max(3, (d.before / 100) * plotH);
+          const h2 = Math.max(4, (d.after / 100) * plotH);
+          const y1 = padT + plotH - h1;
+          const y2 = padT + plotH - h2;
+
+          const r1 = svgEl('rect', { x: x1, y: y1, width: barW, height: h1, rx: 4, fill: muted, opacity: 0.45 });
+          const r2 = svgEl('rect', { x: x2, y: y2, width: barW, height: h2, rx: 4, fill: cssVar(d.color) });
+          svg.appendChild(r1);
+          svg.appendChild(r2);
+
+          svg.appendChild(svgEl('text', { x: x1 + barW / 2, y: y1 - 6, 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, d.bTxt));
+          svg.appendChild(svgEl('text', { x: x2 + barW / 2, y: y2 - 6, 'text-anchor': 'middle', fill: ink, 'font-size': 12, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, d.aTxt));
+
+          svg.appendChild(svgEl('text', { x: cx, y: H - padB + 22, 'text-anchor': 'middle', fill: ink, 'font-size': 12, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, d.id));
+          svg.appendChild(svgEl('text', { x: cx, y: H - padB + 39, 'text-anchor': 'middle', fill: muted, 'font-size': 11 }, d.sub));
+
+          const hit = svgEl('rect', { x: cx - groupW / 2 + 6, y: padT, width: groupW - 12, height: plotH + 45, fill: 'transparent' });
+          bindHover(hit, d.id + ' — ' + d.sub, '<div class="tt-mono">' + d.bTxt + ' → ' + d.aTxt + '</div><div style="margin-top:4px">' + d.note + '</div>');
+          svg.appendChild(hit);
+        });
+      } else {
+        // Diverging horizontal bar chart for Core Rust PPL Drift (%)
+        const padL = 195, padR = 55, padT = 28, padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const minV = -9, maxV = 3;
+        const xScale = v => padL + ((v - minV) / (maxV - minV)) * plotW;
+        const zeroX = xScale(0);
+
+        [-8, -6, -4, -2, 0, 2].forEach(tick => {
+          const x = xScale(tick);
+          svg.appendChild(svgEl('line', {
+            x1: x, y1: padT, x2: x, y2: H - padB,
+            stroke: tick === 0 ? ink : border,
+            'stroke-width': tick === 0 ? 1.5 : 1,
+            'stroke-dasharray': tick === 0 ? '' : '4 4'
+          }));
+          svg.appendChild(svgEl('text', { x: x, y: H - padB + 20, 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, (tick > 0 ? '+' : '') + tick + '%'));
+        });
+
+        svg.appendChild(svgEl('text', { x: xScale(-4.5), y: padT - 10, 'text-anchor': 'middle', fill: cssVar('--teal'), 'font-size': 11, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, '← CORE SELF-HEALING (LOWER PPL)'));
+        svg.appendChild(svgEl('text', { x: xScale(1.6), y: padT - 10, 'text-anchor': 'middle', fill: cssVar('--indigo'), 'font-size': 11, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, 'DRIFT →'));
+
+        const items = cfg.items;
+        const rowH = plotH / items.length;
+        const barH = Math.min(26, rowH * 0.62);
+
+        items.forEach((d, i) => {
+          const cy = padT + i * rowH + rowH / 2;
+          const xVal = xScale(d.val);
+          const bx = d.val < 0 ? xVal : zeroX;
+          const bw = Math.max(4, Math.abs(xVal - zeroX));
+          const col = d.val < 0 ? cssVar('--teal') : cssVar('--indigo');
+
+          svg.appendChild(svgEl('text', { x: padL - 12, y: cy + 4, 'text-anchor': 'end', fill: ink, 'font-size': 12, 'font-weight': '600' }, d.id + ' · ' + d.sub));
+          svg.appendChild(svgEl('rect', { x: bx, y: cy - barH / 2, width: bw, height: barH, rx: 4, fill: col }));
+
+          const lblX = d.val < 0 ? xVal - 8 : xVal + 8;
+          const anchor = d.val < 0 ? 'end' : 'start';
+          svg.appendChild(svgEl('text', { x: lblX, y: cy + 4, 'text-anchor': anchor, fill: col, 'font-size': 12, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, (d.val > 0 ? '+' : '') + d.val.toFixed(2) + '%'));
+
+          const hit = svgEl('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: 'transparent' });
+          bindHover(hit, d.id + ' (' + d.sub + ')', '<div class="tt-mono">Core Rust PPL Drift: ' + (d.val > 0 ? '+' : '') + d.val.toFixed(2) + '%</div><div style="margin-top:4px">' + d.note + '</div>');
+          svg.appendChild(hit);
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-c1]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-c1]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        c1Mode = btn.getAttribute('data-c1');
+        renderChart1();
+      });
+    });
+
+    /* ==================== CHART 2: M07 7B STE QAT SELF-HEALING ==================== */
+    let c2Mode = 'curve';
+    const c2Steps = [0, 75, 150, 225];
+    const c2Ternary = [2.8368, 2.2506, 2.1641, 2.1433];
+    const c2Hybrid  = [2.3822, 2.1300, 2.0561, 2.0488];
+
+    function renderChart2() {
+      const svg = document.getElementById('chart2-svg');
+      svg.innerHTML = '';
+      const ink = cssVar('--ink');
+      const muted = cssVar('--ink-muted');
+      const border = cssVar('--border');
+      const indigo = cssVar('--indigo');
+      const terra = cssVar('--terracotta');
+      const teal = cssVar('--teal');
+      const W = 920, H = 375;
+      const padL = 72, padR = 170, padT = 30, padB = 52;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      if (c2Mode === 'curve') {
+        const minY = 1.65, maxY = 2.95;
+        const xScale = s => padL + (s / 225) * plotW;
+        const yScale = v => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+        [1.7, 2.0, 2.3, 2.6, 2.9].forEach(t => {
+          const y = yScale(t);
+          svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: border, 'stroke-dasharray': '4 4' }));
+          svg.appendChild(svgEl('text', { x: padL - 10, y: y + 4, 'text-anchor': 'end', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, t.toFixed(1)));
+        });
+        svg.appendChild(svgEl('text', { x: 18, y: padT + plotH / 2, transform: 'rotate(-90 18 ' + (padT + plotH / 2) + ')', 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, 'Core Rust PPL (lower is better)'));
+
+        c2Steps.forEach(s => {
+          const x = xScale(s);
+          svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: border, opacity: 0.5 }));
+          svg.appendChild(svgEl('text', { x: x, y: H - padB + 22, 'text-anchor': 'middle', fill: ink, 'font-size': 12, 'font-family': 'var(--font-mono)' }, 'Step ' + s));
+        });
+
+        // Reference baselines
+        const refs = [
+          { y: 1.7755, label: 'GGUF Q4 (4.05 GB): 1.7755', col: teal, dash: '6 4', dy: -6 },
+          { y: 1.7304, label: 'BF16 (15.23 GB): 1.7304', col: muted, dash: '3 3', dy: 14 }
+        ];
+        refs.forEach(r => {
+          const ry = yScale(r.y);
+          svg.appendChild(svgEl('line', { x1: padL, y1: ry, x2: W - padR, y2: ry, stroke: r.col, 'stroke-width': 1.5, 'stroke-dasharray': r.dash }));
+          svg.appendChild(svgEl('text', { x: W - padR + 8, y: ry + r.dy, fill: r.col, 'font-size': 10.5, 'font-weight': '600', 'font-family': 'var(--font-mono)' }, r.label));
+        });
+
+        function drawSeries(vals, col, name, meta, endLabel) {
+          const pts = vals.map((v, i) => xScale(c2Steps[i]) + ',' + yScale(v)).join(' ');
+          svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+          vals.forEach((v, i) => {
+            const cx = xScale(c2Steps[i]);
+            const cy = yScale(v);
+            const dot = svgEl('circle', { cx: cx, cy: cy, r: 5.5, fill: cssVar('--bg-elev'), stroke: col, 'stroke-width': 2.6 });
+            bindHover(dot, name + ' @ Step ' + c2Steps[i], '<div class="tt-mono">Rust PPL: ' + v.toFixed(4) + '</div><div style="margin-top:4px">' + meta + '</div>');
+            svg.appendChild(dot);
+            svg.appendChild(svgEl('text', { x: cx, y: cy - 11, 'text-anchor': 'middle', fill: col, 'font-size': 11, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, v.toFixed(4)));
+          });
+          svg.appendChild(svgEl('text', { x: W - padR + 8, y: yScale(vals[vals.length - 1]) + 4, fill: col, 'font-size': 11, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, endLabel));
+        }
+
+        drawSeries(c2Ternary, terra, 'Sub2b_STE_Ternary_1.88b', '1.947 bpp · 1.85 GB weights · +62.68% healed · RepackDelta = +0.0000', 'Ternary: +62.68% healed');
+        drawSeries(c2Hybrid, indigo, 'Sub2b_STE_TCQ8_Hybrid_2.12b', '2.158 bpp · 2.05 GB (½ GGUF Q4) · +51.16% healed · 1.184× BF16', 'TCQ8: 1.184× BF16');
+      } else {
+        // Footprint vs PPL comparison bars
+        const models = [
+          { name: 'Ternary 1.947b', gb: 1.85, ppl: 2.1433, col: terra, note: '1.85 GB (8.2× smaller than BF16) · +62.68% healed · 0 adapters' },
+          { name: 'TCQ8 Hybrid 2.158b', gb: 2.05, ppl: 2.0488, col: indigo, note: '2.05 GB (Half the size of GGUF Q4) · 1.184× BF16 · RepackDelta = +0.0000' },
+          { name: 'GGUF Q4 (4.25b)', gb: 4.05, ppl: 1.7755, col: teal, note: '4.05 GB static quantization baseline' },
+          { name: 'BF16 Baseline (16b)', gb: 15.23, ppl: 1.7304, col: muted, note: '15.23 GB uncompressed 7B reference' }
+        ];
+        const xScale = g => padL + (g / 16.5) * plotW;
+        const rowH = plotH / models.length;
+        const barH = 34;
+
+        [0, 4, 8, 12, 16].forEach(g => {
+          const x = xScale(g);
+          svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: border, 'stroke-dasharray': g === 0 ? '' : '4 4' }));
+          svg.appendChild(svgEl('text', { x: x, y: H - padB + 22, 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, g + ' GB'));
+        });
+
+        models.forEach((m, i) => {
+          const cy = padT + i * rowH + rowH / 2;
+          const bw = Math.max(8, xScale(m.gb) - padL);
+          svg.appendChild(svgEl('rect', { x: padL, y: cy - barH / 2, width: bw, height: barH, rx: 5, fill: m.col }));
+          svg.appendChild(svgEl('text', { x: padL + bw + 10, y: cy - 2, fill: ink, 'font-size': 12, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, m.name + ' · ' + m.gb.toFixed(2) + ' GB'));
+          svg.appendChild(svgEl('text', { x: padL + bw + 10, y: cy + 14, fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, 'Rust PPL: ' + m.ppl.toFixed(4)));
+
+          const hit = svgEl('rect', { x: padL, y: cy - rowH / 2, width: W - padL, height: rowH, fill: 'transparent' });
+          bindHover(hit, m.name, '<div class="tt-mono">Weights: ' + m.gb + ' GB · Rust PPL: ' + m.ppl + '</div><div style="margin-top:4px">' + m.note + '</div>');
+          svg.appendChild(hit);
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-c2]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-c2]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        c2Mode = btn.getAttribute('data-c2');
+        renderChart2();
+      });
+    });
+
+    /* ==================== CHART 3: 8-MODEL-FAMILY O(1)-KV FRONTIER ==================== */
+    let c3Mode = 'ratio';
+    const c3Families = [
+      { name: 'Qwen2.5-Coder-1.5B', ratio: 7.0, surv: 99.1, tag: '7.0× (4/28)', gain: '100% 7B detach parity', layers: '[8, 14, 19, 27]', col: '--terracotta' },
+      { name: 'Granite-3.1-2B', ratio: 4.0, surv: 97.7, tag: '4.0× (10/40)', gain: '97.7% @ L=1024 · 85.8% @ L=2048', layers: '10/40 causal pillars', col: '--teal' },
+      { name: 'DeepSeek-R1-1.5B', ratio: 4.0, surv: 96.24, tag: '4.0× (7/28)', gain: '+16.22 pp @ L=1024 · +37.19 pp @ L=2048', layers: '[5, 6, 8, 9, 19, 23, 25]', col: '--indigo' },
+      { name: 'SmolLM2-1.7B', ratio: 4.0, surv: 94.6, tag: '4.0×', gain: '94.6% retention @ L=1024', layers: 'Causal-ΔPPL Top-K preset', col: '--teal' },
+      { name: 'Qwen3-1.7B', ratio: 4.0, surv: 95.8, tag: '4.0× (7/28)', gain: '+6.55 pp @ L=2048 · Cross-Fam 4-Bit KEEP', layers: '[5, 10, 11, 15, 16, 18, 19]', col: '--indigo' },
+      { name: 'Qwen2.5-Coder-3B', ratio: 4.0, surv: 96.5, tag: '4.0× (9/36)', gain: 'G4: 100% 7B detach parity (+0.84% drift)', layers: '9/36 causal pillars', col: '--indigo' },
+      { name: 'Llama-3.2-1B', ratio: 4.0, surv: 95.2, tag: '4.0× (4/16)', gain: 'Shipped preset in o1_hybrid_kv.rs', layers: '4/16 causal pillars', col: '--teal' },
+      { name: 'Qwen2.5-Coder-0.5B', ratio: 4.0, surv: 96.0, tag: '4.0× (6/24)', gain: '74.44% lossless spec drafter (τ=6.4/8)', layers: '6/24 causal pillars', col: '--teal' }
+    ];
+
+    function renderChart3() {
+      const svg = document.getElementById('chart3-svg');
+      svg.innerHTML = '';
+      const ink = cssVar('--ink');
+      const muted = cssVar('--ink-muted');
+      const border = cssVar('--border');
+      const W = 920, H = 385;
+      const padL = 175, padR = 230, padT = 26, padB = 40;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const rowH = plotH / c3Families.length;
+      const barH = 24;
+
+      if (c3Mode === 'ratio') {
+        document.getElementById('chart3-legend').innerHTML =
+          '<span class="legend-item"><span class="swatch" style="background:' + cssVar('--terracotta') + '"></span>7.0× Frontier (Qwen2.5-1.5B)</span>' +
+          '<span class="legend-item"><span class="swatch" style="background:' + cssVar('--indigo') + '"></span>4.0× Reasoning / Code Spines</span>' +
+          '<span class="legend-item"><span class="swatch" style="background:' + cssVar('--teal') + '"></span>4.0× Compact General Spines</span>';
+
+        const xScale = v => padL + (v / 8.0) * plotW;
+        [0, 2, 4, 6, 8].forEach(t => {
+          const x = xScale(t);
+          svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: border, 'stroke-dasharray': t === 0 ? '' : '4 4' }));
+          svg.appendChild(svgEl('text', { x: x, y: H - padB + 20, 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, t + '×'));
+        });
+
+        c3Families.forEach((f, i) => {
+          const cy = padT + i * rowH + rowH / 2;
+          const bw = xScale(f.ratio) - padL;
+          const col = cssVar(f.col);
+          svg.appendChild(svgEl('text', { x: padL - 12, y: cy + 4, 'text-anchor': 'end', fill: ink, 'font-size': 12, 'font-weight': '600' }, f.name));
+          svg.appendChild(svgEl('rect', { x: padL, y: cy - barH / 2, width: bw, height: barH, rx: 4, fill: col }));
+          svg.appendChild(svgEl('text', { x: padL + bw + 10, y: cy + 4, fill: ink, 'font-size': 11.5, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, f.tag + '  ·  ' + f.gain));
+
+          const hit = svgEl('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: 'transparent' });
+          bindHover(hit, f.name, '<div class="tt-mono">Compression: ' + f.tag + ' · Pillars: ' + f.layers + '</div><div style="margin-top:4px">' + f.gain + '</div>');
+          svg.appendChild(hit);
+        });
+      } else {
+        document.getElementById('chart3-legend').innerHTML =
+          '<span class="legend-item"><span class="swatch" style="background:' + cssVar('--teal') + '"></span>Long-Context Quality Retention (% of Full KV)</span>';
+
+        const xScale = v => padL + ((v - 85) / 16) * plotW;
+        [85, 90, 95, 100].forEach(t => {
+          const x = xScale(t);
+          svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: border, 'stroke-dasharray': t === 85 ? '' : '4 4' }));
+          svg.appendChild(svgEl('text', { x: x, y: H - padB + 20, 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, t + '%'));
+        });
+
+        c3Families.forEach((f, i) => {
+          const cy = padT + i * rowH + rowH / 2;
+          const xEnd = xScale(f.surv);
+          const col = cssVar(f.col);
+          svg.appendChild(svgEl('text', { x: padL - 12, y: cy + 4, 'text-anchor': 'end', fill: ink, 'font-size': 12, 'font-weight': '600' }, f.name));
+          svg.appendChild(svgEl('line', { x1: padL, y1: cy, x2: xEnd, y2: cy, stroke: col, 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+          svg.appendChild(svgEl('circle', { cx: xEnd, cy: cy, r: 6.5, fill: col }));
+          svg.appendChild(svgEl('text', { x: xEnd + 12, y: cy + 4, fill: ink, 'font-size': 11.5, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, f.surv.toFixed(1) + '%  (' + f.gain + ')'));
+
+          const hit = svgEl('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: 'transparent' });
+          bindHover(hit, f.name + ' — Long-Context Retention', '<div class="tt-mono">Survival: ' + f.surv.toFixed(2) + '% · Pillars: ' + f.layers + '</div><div style="margin-top:4px">' + f.gain + '</div>');
+          svg.appendChild(hit);
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-c3]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-c3]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        c3Mode = btn.getAttribute('data-c3');
+        renderChart3();
+      });
+    });
+
+    /* ==================== CHART 4: PURE-RUST RING-0 LATENCY PROFILE ==================== */
+    let c4Mode = 'log';
+    const c4Kernels = [
+      { name: 'TelepathyRingBus (64B)', us: 0.0021, label: '2.1 ns/msg', col: '--terracotta', mod: 'telepathy_bus.rs', note: 'Zero-alloc lock-free ring bus (~476M msg/s) for Zero-English agent frames' },
+      { name: 'LivingMindPipeline (100-tok)', us: 0.81, label: '0.81 µs/tok', col: '--teal', mod: 'living_mind.rs', note: 'Unified 7-engine loop · 18,432 formally proved SexOS states' },
+      { name: 'EpistemicChimeraGate', us: 0.863, label: '863 ns/tok', col: '--teal', mod: 'chimera_gate.rs', note: 'Layer-4 cosine uncertainty probe · 75% giant-organ FLOP savings' },
+      { name: 'O1HybridKvHead (32K ctx)', us: 2.15, label: '2.15 µs/tok', col: '--teal', mod: 'o1_hybrid_kv.rs', note: '34 KB fixed RAM at 32K context · 8 verified model family presets' },
+      { name: 'KIVI Per-Channel Key Quant', us: 12.7, label: '12.7 µs', col: '--teal', mod: 'o1_hybrid_kv.rs', note: 'Powers 28×–112× KIVI O(1)-KV compression across 4 model families' },
+      { name: 'M22_r002 Kung-Fu Fold', us: 84.2, label: '84.2 µs', col: '--indigo', mod: 'procrustes_transfer.rs', note: 'Single-pass algebraic Rank-32 Null-Space fold · max_core_leak = 0.00e0' },
+      { name: 'KvTeleportFrame (26.3×)', us: 120.3, label: '120.3 µs', col: '--indigo', mod: 'telepathy_bus.rs', note: 'Zero-English compressed KV handoff frame · 21.3×–73.8× faster than re-prefill' },
+      { name: 'Cartridge L1-Stream Fold', us: 144.7, label: '144.7 µs', col: '--indigo', mod: 'procrustes_transfer.rs', note: '2.45× speedup via L1-cache streaming for KungFuCartridge4Bit::fold_into_q4_inplace' },
+      { name: 'G9 4-Bit STE Null-Space Fold', us: 242.4, label: '242.4 µs', col: '--indigo', mod: 'procrustes_transfer.rs', note: 'Native g64 4-bit STE null-space fold · repack_err = 0.00e0' }
+    ];
+
+    function renderChart4() {
+      const svg = document.getElementById('chart4-svg');
+      svg.innerHTML = '';
+      const ink = cssVar('--ink');
+      const muted = cssVar('--ink-muted');
+      const border = cssVar('--border');
+      const W = 920, H = 430;
+      const padL = 225, padR = 195, padT = 24, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const rowH = plotH / c4Kernels.length;
+      const barH = 24;
+
+      const xScale = v => {
+        if (c4Mode === 'log') {
+          const minL = Math.log10(0.001), maxL = Math.log10(1000);
+          return padL + ((Math.log10(v) - minL) / (maxL - minL)) * plotW;
+        }
+        return padL + (v / 260) * plotW;
+      };
+
+      const ticks = c4Mode === 'log'
+        ? [{ v: 0.001, l: '1 ns' }, { v: 0.01, l: '10 ns' }, { v: 0.1, l: '100 ns' }, { v: 1, l: '1 µs' }, { v: 10, l: '10 µs' }, { v: 100, l: '100 µs' }, { v: 1000, l: '1 ms' }]
+        : [{ v: 0, l: '0 µs' }, { v: 50, l: '50 µs' }, { v: 100, l: '100 µs' }, { v: 150, l: '150 µs' }, { v: 200, l: '200 µs' }, { v: 250, l: '250 µs' }];
+
+      ticks.forEach(t => {
+        const x = xScale(t.v);
+        svg.appendChild(svgEl('line', { x1: x, y1: padT, x2: x, y2: H - padB, stroke: border, 'stroke-dasharray': t.v === ticks[0].v ? '' : '4 4' }));
+        svg.appendChild(svgEl('text', { x: x, y: H - padB + 22, 'text-anchor': 'middle', fill: muted, 'font-size': 11, 'font-family': 'var(--font-mono)' }, t.l));
+      });
+
+      c4Kernels.forEach((k, i) => {
+        const cy = padT + i * rowH + rowH / 2;
+        const bw = Math.max(8, xScale(k.us) - padL);
+        const col = cssVar(k.col);
+
+        svg.appendChild(svgEl('text', { x: padL - 12, y: cy + 4, 'text-anchor': 'end', fill: ink, 'font-size': 12.5, 'font-weight': '600' }, k.name));
+        svg.appendChild(svgEl('rect', { x: padL, y: cy - barH / 2, width: bw, height: barH, rx: 5, fill: col }));
+        svg.appendChild(svgEl('text', { x: padL + bw + 10, y: cy + 4, fill: col, 'font-size': 12, 'font-weight': '700', 'font-family': 'var(--font-mono)' }, k.label + '  ·  ' + k.mod));
+
+        const hit = svgEl('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: 'transparent' });
+        bindHover(hit, k.name, '<div class="tt-mono">Latency: ' + k.label + ' (' + k.mod + ')</div><div style="margin-top:4px">' + k.note + '</div>');
+        svg.appendChild(hit);
+      });
+    }
+
+    document.querySelectorAll('[data-c4]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-c4]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        c4Mode = btn.getAttribute('data-c4');
+        renderChart4();
+      });
+    });
+
+    function renderAllCharts() {
+      renderChart1();
+      renderChart2();
+      renderChart3();
+      renderChart4();
+    }
+    renderAllCharts();
+
+    /* ==================== FILTERABLE FRONTIER TABLE ==================== */
+    const frontierRows = [
+      { lab: 'Microsoft BitNet b1.58', cat: 'quant', catLabel: 'Quantization', what: 'Pretrains 1.58-bit ternary models from scratch on trillions of tokens.', integrate: 'Ternary/sub-2-bit representation targets & low-bit kernel design.', edge: 'Offline Giant-Organ Detach + STE healing directly on existing checkpoints with 0.0000 repack loss.' },
+      { lab: 'Meta SpinQuant / ParetoQ / LayerSkip', cat: 'quant', catLabel: 'Quantization', what: 'Orthogonal rotation for PTQ, Pareto-optimal 2-bit/4-bit QAT, and early-exit self-speculation.', integrate: 'SpinQuant/Hadamard rotations (Law II), ParetoQ targets, and LayerSkip early-exit hooks.', edge: 'Combines native 4-bit STE with Null-Space continual weight updates—turning quantized weights into a living learner.' },
+      { lab: 'Google Titans / MIRAS', cat: 'memory', catLabel: 'O(1) Memory & TTT', what: 'Surprise-gated neural long-term memory trained into a brand-new architecture.', integrate: 'Gradient-surprise gating for Phase 2 memory filtering and fast-weight tiering.', edge: 'Achieves 7.0× O(1)-KV on standard off-the-shelf Transformers with zero pretraining, plus permanent overnight 4-bit consolidation.' },
+      { lab: 'Stanford TTT-Linear', cat: 'memory', catLabel: 'O(1) Memory & TTT', what: 'Replaces attention with test-time gradient-descent hidden states.', integrate: 'Fast-weight session buffer concepts for Soma\'s 3-Tier Biological Memory Hierarchy.', edge: 'Zero architectural pretraining required; pairs O(1)-KV with persistent multi-generation sleep weights.' },
+      { lab: 'MIT DuoAttention / StreamingLLM', cat: 'memory', catLabel: 'O(1) Memory & TTT', what: 'Attention sinks + retrieval-head splitting to shrink KV caches.', integrate: 'Sink-4 + Sliding Window (SW128) ring buffer primitive inside o1_hybrid_kv.rs.', edge: 'Exact Causal-ΔPPL layer ablation delivers 4.0×–7.0× compression across 8 model families (+37.19 pp on DeepSeek-R1 @ L=2048).' },
+      { lab: 'AlphaEdit', cat: 'sleep', catLabel: 'Continual & Sleep', what: 'Null-space projection for single-fact knowledge editing in FP16 models.', integrate: 'Null-space linear algebra foundation for zero-interference updates.', edge: 'Scales from single-fact edits to full algorithmic skill acquisition + Multi-Gen Compound Null-Space inside discrete 4-bit weights.' },
+      { lab: 'Keller Jordan Muon', cat: 'sleep', catLabel: 'Continual & Sleep', what: 'Newton-Schulz orthogonalized momentum optimizer for fast pretraining.', integrate: '3-iteration Newton-Schulz (NS₃) update with zero AdamW state memory.', edge: 'Fuses No-AdamW Muon with Core Null-Space projection and 4-bit STE for sub-gigabyte continual sleep.' },
+      { lab: 'Sakana Transformer²', cat: 'sleep', catLabel: 'Continual & Sleep', what: 'Singular-value (SVF) task-adaptive weight modulation at inference.', integrate: 'SVD subspace awareness and modular skill routing.', edge: 'Folds skills permanently into base weights with 0 runtime wrappers and 0% forgetting across generations.' },
+      { lab: 'Letta Sleep-Time Compute', cat: 'sleep', catLabel: 'Continual & Sleep', what: 'Uses idle compute to rewrite and summarize external text memory prompts.', integrate: 'Idle-time asynchronous sleep scheduling triggers.', edge: 'Weight-only consolidation directly into 4-bit synapses—no growing prompt context or fragile RAG text.' },
+      { lab: 'FuseChat / ALM', cat: 'routing', catLabel: 'Routing & Cross-Tok', what: 'Cross-tokenizer knowledge fusion via Approximate Likelihood Matching.', integrate: 'Byte-level / boundary-aligned cross-tokenizer distillation.', edge: 'Sentence-Boundary Anchors + Rank-4 rescue (PPL 2,620 → 1.74) + G12_r002 cross-family 4-bit detach with −7.82% self-healing.' },
+      { lab: 'EAGLE-3', cat: 'spec', catLabel: 'Speculative & Local', what: 'Feature-level speculative draft head for faster static decoding.', integrate: 'Feature-level drafting architecture for Phase 2 EAGLE-4 self-speculator.', edge: 'Composes 100% bit-exact lossless speculation (74.44% accept, τ=6.4/8) directly on a continually evolving 4-bit 7.0× O(1)-KV spine.' },
+      { lab: 'Apple MLX', cat: 'spec', catLabel: 'Speculative & Local', what: 'High-efficiency static local inference & fine-tuning framework on Apple Silicon.', integrate: 'Unified-memory 4-bit execution ergonomics for local deployment.', edge: 'Pure-Rust v5.5 Ring-0 living runtime (218+ tests, 2.1 ns/msg TelepathyRingBus, 144.7 µs L1 fold, 18,432 proved SexOS states) with Zero-English KV-Teleport and sleep.' }
+    ];
+
+    /* ==================== PHASES 2-6 FILTER ==================== */
+    const phaseCards = Array.from(document.querySelectorAll('#phase-grid .phase-card'));
+    document.querySelectorAll('#phase-filters .filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#phase-filters .filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const target = pill.getAttribute('data-phase');
+        phaseCards.forEach(card => {
+          const show = target === 'all' || card.getAttribute('data-phase') === target;
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+
+    let activeCat = 'all';
+    const tbody = document.getElementById('frontier-tbody');
+    const searchInput = document.getElementById('frontier-search');
+
+    function renderFrontier() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const filtered = frontierRows.filter(r => {
+        const catOk = activeCat === 'all' || r.cat === activeCat;
+        const textOk = !q || (r.lab + ' ' + r.what + ' ' + r.integrate + ' ' + r.edge).toLowerCase().includes(q);
+        return catOk && textOk;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:1.6rem; color:var(--ink-muted);">No matching frontier entries.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(r =>
+        '<tr>' +
+          '<td><span class="lab-name">' + r.lab + '</span><span class="cat-tag">' + r.catLabel + '</span></td>' +
+          '<td>' + r.what + '</td>' +
+          '<td>' + r.integrate + '</td>' +
+          '<td class="edge-cell">' + r.edge + '</td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    document.querySelectorAll('#frontier-filters .filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#frontier-filters .filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeCat = pill.getAttribute('data-cat');
+        renderFrontier();
+      });
+    });
+    searchInput.addEventListener('input', renderFrontier);
+    renderFrontier();
+  })();
+  </script>
+</body>
+</html>

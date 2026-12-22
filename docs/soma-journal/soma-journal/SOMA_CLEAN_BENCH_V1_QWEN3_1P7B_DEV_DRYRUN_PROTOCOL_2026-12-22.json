@@ -1,0 +1,161 @@
+{
+  "schema": "soma.cleanbench.dev_dryrun_protocol/0.1",
+  "date": "2026-12-22",
+  "status": "DRAFT_UNRUN",
+  "prepared_without_gpu_or_model_run": true,
+  "claim_status": "DEV-ONLY HARNESS DRY RUN; NOT A CAPABILITY CLAIM",
+  "capability_claim": false,
+  "gate": null,
+  "purpose": "Exercise the Soma Clean Bench v1 dev harness end to end: frozen runner, OpenAI-compatible client, pinned Qwen3-1.7B NF4 endpoint, 32 dev tasks, report write and sandbox. No capability inference.",
+  "review": {
+    "worktree": "/Users/xmacbookm5/Projects/soma/clean-bench-v1-review",
+    "remote_ref": "origin/clean-bench/v1",
+    "commit": "585e3c5311dddb6c10d87c645cc1dc87749b5ab1",
+    "branch_short": "clean-bench/v1",
+    "review_tree_sha256_manifest": "scripts/qwen3_cleanbench/REVIEW_585E3C5_SHA256SUMS",
+    "existing_code_modified": false
+  },
+  "suite": {
+    "path": "evals/tasks/clean-v1-dev",
+    "id_in_report": "soma-coding",
+    "version_in_report": "0.1.0",
+    "hash": "blake3:847d3bd684931897da19661be1c844e20cb2523d225537e86d1ff330cb2d47e3",
+    "tasks": 32,
+    "kind": {"implement": 32},
+    "verify_type": "cargo_test",
+    "verify_timeout_s": 120,
+    "cargo_args": ["--tests"],
+    "expect_tests_per_task": 3,
+    "forbid_idents_on_all_tasks": true,
+    "editable_files": ["src/lib.rs"],
+    "context_files": [],
+    "prompt_chars_min_median_max": [1104, 1217, 1378],
+    "runner_version": "0.1.0",
+    "prompt_format": "soma.eval.prompt/v1",
+    "filters": "no --task, no --smoke, no --split change; --suite-dir only",
+    "smoke_note": "All 32 dev prompts are far below the 12000-char --smoke limit; --smoke is not used because it would relabel the suite as soma-coding-smoke."
+  },
+  "model": {
+    "requested_name": "Qwen/Qwen3-1.7B",
+    "hf_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "license": "apache-2.0",
+    "served_model_id": "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e+bitsandbytes-4bit-nf4",
+    "architecture": "Qwen3ForCausalLM",
+    "config_max_position_embeddings": 40960,
+    "adapters": "none",
+    "weights": "HF safetensors snapshot at the pinned revision"
+  },
+  "quantization": {
+    "method": "bitsandbytes",
+    "load_in_4bit": true,
+    "bnb_4bit_quant_type": "nf4",
+    "bnb_4bit_use_double_quant": true,
+    "bnb_4bit_compute_dtype": "float16",
+    "bnb_4bit_quant_storage": "uint8",
+    "torch_dtype": "float16",
+    "device_map": {"": 0},
+    "attn_implementation": "sdpa",
+    "not_compared_to": "BF16/FP16 Qwen3-1.7B; this configuration is the only object of the dry run"
+  },
+  "serving": {
+    "script": "scripts/qwen3_cleanbench/serve_qwen3_1p7b.py",
+    "framework": "FastAPI + uvicorn, one process, one model load, generation serialized by one lock",
+    "endpoint": "http://127.0.0.1:8123/v1",
+    "route": "POST /v1/chat/completions",
+    "health_route": "GET /healthz",
+    "host_binding": "127.0.0.1 only",
+    "api_key": null,
+    "chat_template": "tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)",
+    "extra_system_prompt": "none; soma_evals.prompt.build_messages is unchanged",
+    "postprocessing": "decode with skip_special_tokens=True; remove only a leading, complete <think>...</think> block; no code edits, no stop-string patch mangling",
+    "request_refusal": "strict server: only temperature=0.0, seed=0, max_tokens=2048, stream=false, n=1 accepted; other settings -> HTTP 400 -> runner endpoint_error -> non-zero exit and no report"
+  },
+  "sampling": {
+    "temperature": 0.0,
+    "do_sample": false,
+    "decoding": "greedy",
+    "seed": 0,
+    "seeds_per_task": "seed + k for k=0..samples-1 (runner.py); with samples=1 every task uses seed 0",
+    "seed_note": "recorded by the report; inert at temperature 0.0 with do_sample=false",
+    "max_tokens": 2048,
+    "samples": 1,
+    "task_pass_rule": "unchanged runner: a task passes only if all samples pass; with samples=1, one greedy reply",
+    "jobs": 1,
+    "request_timeout_s": 1800,
+    "retry": "unchanged runner _chat_retry: up to 3 identical attempts on EndpointError, no feedback, no repair turn",
+    "min_pass_rate": null,
+    "transcripts": "saved outside the report under the run's OUT_DIR/transcripts"
+  },
+  "execution": {
+    "working_directory": "clean-bench-v1-review (review worktree at 585e3c5)",
+    "runner_command": "python -m evals.soma_evals run --suite-dir evals/tasks/clean-v1-dev --endpoint http://127.0.0.1:8123/v1 --model Qwen/Qwen3-1.7B --out OUT_DIR/report.json --temperature 0.0 --seed 0 --max-tokens 2048 --samples 1 --jobs 1 --request-timeout 1800 --sandbox linux --transcripts OUT_DIR/transcripts",
+    "wrapper": "scripts/qwen3_cleanbench/run_cleanbench_v1_dev_dryrun.sh",
+    "postcheck": "scripts/qwen3_cleanbench/check_dev_report.py --report OUT_DIR/report.json --receipt OUT_DIR/DEV_ONLY_RECEIPT.json",
+    "overwrite_policy": "fresh OUT_DIR per attempt; never overwrite report.json; wrapper refuses a non-empty OUT_DIR"
+  },
+  "sandbox": {
+    "preset": "linux",
+    "required_kind": "unshare-net+landlock",
+    "network": false,
+    "writes": "workdir",
+    "preflight": ["unshare -rn true", "python evals/soma_evals/confine_linux.py --probe", "verify.sandbox('linux') returns exactly the required kind/network/writes"],
+    "on_failure": "abort before generation; --sandbox none and partial unshare-net (writes=anywhere) are forbidden",
+    "scope": "confines cargo/test processes written by the model; the model server itself is not sandboxed; binds loopback only"
+  },
+  "report_identity_caveat": {
+    "problem": "soma-eval has --split only public|hidden and no dev visibility. With --suite-dir and default flags the report records suite.id='soma-coding' and suite.visibility='public'.",
+    "handling": "Do not add non-schema fields to report.json and do not treat it as a public-split report. Record the dev-only identity in the companion DEV_ONLY_RECEIPT.json (dev_only=true, capability_claim=false) and this prereg. Binding identity is the dev suite hash above.",
+    "publication": "forbidden as a public/hidden-split score; no comparison across suite hashes"
+  },
+  "validity_checks": [
+    "report schema soma.eval_report/0.1 present",
+    "suite.hash equals blake3:847d3bd684931897da19661be1c844e20cb2523d225537e86d1ff330cb2d47e3 and 32 task rows present",
+    "target.model == Qwen/Qwen3-1.7B and served_model == Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e+bitsandbytes-4bit-nf4",
+    "sampling exactly temperature 0.0, seed 0, max_tokens 2048, samples 1",
+    "environment.sandbox == {kind: unshare-net+landlock, network: false} and sandbox_writes == workdir",
+    "exit code 0, report exists, no endpoint_error and no infra_error task outcomes",
+    "zero endpoint/infrastructure failures; pass rate itself is a diagnostic only"
+  ],
+  "preflight_gates": [
+    "staged review bytes match the 585e3c5 SHA256 manifest; suite list prints the exact 32-task digest",
+    "Python >= 3.11 with blake3, torch (CUDA), transformers, bitsandbytes, accelerate, fastapi, uvicorn",
+    "cargo and rustc available on T4; Cargo.lock-free tasks need no network",
+    "torch.cuda.get_device_name contains T4 and capability is (7,5)",
+    "unshare -rn works and verify.sandbox('linux') is unshare-net+landlock (writes=workdir)",
+    "server /healthz agrees on model/revision/quantization/enable_thinking=False"
+  ],
+  "readout": {
+    "primary_question": "Did one pinned Qwen3-1.7B NF4 server answer all 32 clean-v1-dev tasks through the unchanged runner and produce a valid report?",
+    "secondary": "descriptive pass_rate and failure classes for this exact NF4 dev configuration",
+    "decision_threshold": null,
+    "claim": "none",
+    "training_or_tuning_on_result": false,
+    "repetitions": "one pre-registered dev dry run; if infra forces a rerun, report all attempts and use a fresh OUT_DIR"
+  },
+  "blockers": [
+    "T4 sandbox support is unmeasured: unprivileged unshare -rn and Landlock (or a restricted Colab kernel) can fail; preflight must prove both or the run aborts. No prior T4 unshare/Landlock evidence was found in the journal.",
+    "T4 dependency state is not guaranteed: torch/transformers/bitsandbytes/fastapi/uvicorn and a Rust toolchain may need installing in a fresh Colab session (previous T4 sessions lacked rustc).",
+    "bitsandbytes NF4 on a T4 (sm75, FP16 compute) has not been smoke-tested here; a load/kernel error blocks the run, and changing quantization would require a new protocol.",
+    "soma_contract is not installed in the review worktree venv, so soma-eval skips schema validation (it still writes the report). Install packages/soma-contract on the T4 if schema checking is required.",
+    "Report visibility cannot say 'dev' (only public|hidden) -> must companion-label with DEV_ONLY_RECEIPT.json and never present as a public/hidden score.",
+    "Qwen3-1.7B defaults to thinking; the pinned template supports enable_thinking=False and the shim forces it. A template/version mismatch must fail preflight, not silently change the protocol.",
+    "Staging the review tree on the T4 without .git metadata needs the SHA256 manifest + suite digest check (wrapper does this); otherwise HEAD 585e3c5 cannot be confirmed."
+  ],
+  "estimate": {
+    "llm_generation": "roughly 20-40 tok/s NF4 batch-1 on a T4; 32 tasks x ~200-800 generated tokens -> ~5-20 min; worst case 32 x 2048 tokens -> ~30-55 min at 20-40 tok/s",
+    "model_load_and_download": "~1-4 GB snapshot (first time ~1-5 min network) + ~1-3 min load",
+    "verification": "32 fresh cargo test builds, no dependencies; ~3-15 min serial on the T4 host (vCPUs vary)",
+    "total": "~15-45 min wall after setup, allow up to ~60 min; one T4 session slot. Setup/pip installs extra ~5-15 min once.",
+    "no_gpu_run_at_preparation": true
+  },
+  "artifacts": {
+    "prereg": "docs/soma-journal/SOMA_CLEAN_BENCH_V1_QWEN3_1P7B_DEV_DRYRUN_PREREG_2026-12-22.md",
+    "protocol_json": "docs/soma-journal/SOMA_CLEAN_BENCH_V1_QWEN3_1P7B_DEV_DRYRUN_PROTOCOL_2026-12-22.json",
+    "server": "scripts/qwen3_cleanbench/serve_qwen3_1p7b.py",
+    "protocol_module": "scripts/qwen3_cleanbench/qwen3_cleanbench_protocol.py",
+    "wrapper": "scripts/qwen3_cleanbench/run_cleanbench_v1_dev_dryrun.sh",
+    "report_checker": "scripts/qwen3_cleanbench/check_dev_report.py",
+    "manifest": "scripts/qwen3_cleanbench/REVIEW_585E3C5_SHA256SUMS",
+    "readme": "scripts/qwen3_cleanbench/README.md"
+  }
+}

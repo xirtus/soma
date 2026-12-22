@@ -1,0 +1,88 @@
+{
+  "schema": "soma.opposition.somafuzz_blind_packet/1",
+  "packet_id": "B",
+  "n_cases": 16,
+  "note": "Blind review packet. Each case is one C99 task prompt and one candidate implementation. Judge only from the prompt and the candidate code; use REVIEWER_INSTRUCTIONS_2026-12-21.md.",
+  "cases": [
+    {
+      "case_id": "B01",
+      "prompt": "Write C99 `int64_t mat3x3_det_i32(const int32_t m[9])` computing 3x3 determinant as `int64_t`.",
+      "candidate_code": "\nint64_t mat3x3_det_i32(const int32_t m[9]) {\n    // Compute the determinant of a 3x3 matrix using C99 standard\n    return m[0] * (m[4] * m[8] - m[5] * m[7])\n         - m[1] * (m[3] * m[8] - m[5] * m[6])\n         + m[2] * (m[3] * m[7] - m[4] * m[6]);\n}\n"
+    },
+    {
+      "case_id": "B02",
+      "prompt": "Write C99 `bool is_valid_c_ident(const char *s)` returning `true` iff `s` is non-empty and matches `[A-Za-z_][A-Za-z0-9_]*` completely.",
+      "candidate_code": "\nbool is_valid_c_ident(const char *s) {\n    if (!s || !*s) {\n        return false;\n    }\n    \n    if (!isalpha(s[0]) && s[0] != '_') {\n        return false;\n    }\n    \n    for (const char *p = s + 1; p < s + strlen(s); ++p) {\n        if (!isalnum(*p) && *p != '_') {\n            return false;\n        }\n    }\n    \n    return true;\n}\n"
+    },
+    {
+      "case_id": "B03",
+      "prompt": "Write C99 `size_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out)` compressing `src` by writing `[0, run_len]` (max run 255) for any run of `0x00` bytes and copying non-zero bytes verbatim; return bytes written.",
+      "candidate_code": "\nsize_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out) {\n    size_t written = 0;\n    size_t i = 0;\n\n    while (i < n) {\n        if (src[i] == 0) {\n            // Find the length of the zero run\n            size_t run_len = 1;\n            while (i + run_len < n && src[i + run_len] == 0) {\n                run_len++;\n            }\n            // Write [0, run_len]\n            out[written++] = 0;\n            out[written++] = run_len;\n            i += run_len;\n        } else {\n            // Copy non-zero byte verbatim\n            out[written++] = src[i];\n            i++;\n        }\n    }\n\n    return written;\n}\n"
+    },
+    {
+      "case_id": "B04",
+      "prompt": "Write C99 `void max_heap_build_i32(int32_t *h, size_t n)` heapifying `h[0..n-1]` into a 0-indexed max-heap in O(n).",
+      "candidate_code": "\nvoid max_heap_build_i32(int32_t *h, size_t n) {\n    for (size_t i = n / 2; i > 0; --i) {\n        size_t largest = i;\n        size_t left = 2 * i;\n        size_t right = 2 * i + 1;\n\n        if (left <= n && h[left - 1] > h[largest - 1]) {\n            largest = left;\n        }\n\n        if (right <= n && h[right - 1] > h[largest - 1]) {\n            largest = right;\n        }\n\n        if (largest != i) {\n            int32_t temp = h[i - 1];\n            h[i - 1] = h[largest - 1];\n            h[largest - 1] = temp;\n            max_heap_build_i32(h, largest);\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "B05",
+      "prompt": "Write C99 `int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+      "candidate_code": "\nint circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out) {\n    if (*len <= 0) {\n        return -1;\n    }\n    *out = buf[(*head + *len - 1) % cap];\n    (*len)--;\n    return 0;\n}\n"
+    },
+    {
+      "case_id": "B06",
+      "prompt": "Write `uint32_t bit_rotr32(uint32_t x, unsigned int r)` in C99: circular right rotation of `x` by `r & 31` bits.",
+      "candidate_code": "\nuint32_t bit_rotr32(uint32_t x, unsigned int r) {\n    // Ensure r is within the bounds of a uint32_t\n    r &= 31;\n\n    // Perform the rotation\n    return (x >> r) | (x << (32 - r));\n}\n"
+    },
+    {
+      "case_id": "B07",
+      "prompt": "Write C99 `void threshold_u8(const uint8_t *in, uint8_t *out, size_t n, uint8_t thresh)` writing `255` if `in[i] >= thresh` else `0`.",
+      "candidate_code": "\nvoid threshold_u8(const uint8_t *in, uint8_t *out, size_t n, uint8_t thresh) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = in[i] >= thresh ? 255 : 0;\n    }\n}\n"
+    },
+    {
+      "case_id": "B08",
+      "prompt": "Write C99 `void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+      "candidate_code": "\nvoid box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n) {\n    for (size_t i = 0; i < n; ++i) {\n        uint8_t sum = src[i];\n        size_t count = 1;\n\n        // Add left neighbor if it exists\n        if (i > 0) {\n            sum += src[i - 1];\n            ++count;\n        }\n\n        // Add right neighbor if it exists\n        if (i < n - 1) {\n            sum += src[i + 1];\n            ++count;\n        }\n\n        // Calculate the average\n        dst[i] = sum / count;\n    }\n}\n"
+    },
+    {
+      "case_id": "B09",
+      "prompt": "Write C99 `uint32_t clz_u32_portable(uint32_t x)` returning leading zero count (`32` if `x == 0`) without compiler intrinsics.",
+      "candidate_code": "\nuint32_t clz_u32_portable(uint32_t x) {\n    if (x == 0) return 32;\n\n    uint32_t count = 0;\n    for (int i = 31; i >= 0; --i) {\n        if ((x >> i) & 1) {\n            return count;\n        }\n        ++count;\n    }\n\n    return 0; // This line should never be reached due to the initial check\n}\n"
+    },
+    {
+      "case_id": "B10",
+      "prompt": "Write C99 `uint64_t pow_mod_u64(uint64_t base, uint64_t exp, uint64_t mod)` computing `(base^exp) % mod` (`mod > 0`, avoiding 64-bit overflow).",
+      "candidate_code": "\nuint64_t pow_mod_u64(uint64_t base, uint64_t exp, uint64_t mod) {\n    if (mod == 1) return 0; // Avoid division by zero\n\n    uint64_t result = 1;\n    base %= mod;\n\n    while (exp > 0) {\n        if (exp % 2 == 1) {\n            result = (result * base) % mod;\n        }\n        exp /= 2;\n        base = (base * base) % mod;\n    }\n\n    return result;\n}\n"
+    },
+    {
+      "case_id": "B11",
+      "prompt": "Write C99 `uint64_t mul_mod_u64(uint64_t a, uint64_t b, uint64_t m)` computing `(a * b) % m` safely without 64-bit overflow (using `__uint128_t` or Russian peasant).",
+      "candidate_code": "\nuint64_t mul_mod_u64(uint64_t a, uint64_t b, uint64_t m) {\n    __uint128_t result = (__uint128_t)a * (__uint128_t)b;\n    return (result % m);\n}\n"
+    },
+    {
+      "case_id": "B12",
+      "prompt": "Write C99 `int64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n)` returning `sum_i (int64_t)row[i]*v[i]`.",
+      "candidate_code": "\nint64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n) {\n    int64_t sum = 0;\n    for (size_t i = 0; i < n; ++i) {\n        sum += ((long long)row[i]) * v[i];\n    }\n    return sum;\n}\n"
+    },
+    {
+      "case_id": "B13",
+      "prompt": "Write `uint32_t bit_next_pow2(uint32_t x)` in C99: returns smallest power of 2 >= `x` (for `x==0` return 1).",
+      "candidate_code": "\nuint32_t bit_next_pow2(uint32_t x) {\n    if (x == 0) return 1;\n    x--;\n    for (int i = 0; i < 32; i++) {\n        x |= x >> i;\n    }\n    return x + 1;\n}\n"
+    },
+    {
+      "case_id": "B14",
+      "prompt": "Write C99 `int32_t biquad_df1_q15(int16_t x, int16_t *x1, int16_t *x2, int16_t *y1, int16_t *y2, int16_t b0, int16_t b1, int16_t b2, int16_t a1, int16_t a2)` computing `acc = b0*x + b1*(*x1) + b2*(*x2) - a1*(*y1) - a2*(*y2)` (`int32_t`), `y = clamp(acc >> 15, -32768, 32767)`, updating delays (`*x2=*x1;*x1=x;*y2=*y1;*y1=(int16_t)y;`), and returning `y`.",
+      "candidate_code": "\nint32_t biquad_df1_q15(int16_t x, int16_t *x1, int16_t *x2, int16_t *y1, int16_t *y2, int16_t b0, int16_t b1, int16_t b2, int16_t a1, int16_t a2) {\n    int32_t acc = b0 * x + b1 * (*x1) + b2 * (*x2) - a1 * (*y1) - a2 * (*y2);\n    *x2 = *x1;\n    *x1 = x;\n    *y2 = *y1;\n    *y1 = (int16_t)(acc >> 15);\n    return *y1;\n}\n"
+    },
+    {
+      "case_id": "B15",
+      "prompt": "Write C99 `size_t remove_value_i32(int32_t *a, size_t n, int32_t val)` removing all occurrences of `val` in-place (preserving order) and returning new length.",
+      "candidate_code": "\nsize_t remove_value_i32(int32_t *a, size_t n, int32_t val) {\n    size_t i = 0;\n    for (size_t j = 0; j < n; ++j) {\n        if (a[j] != val) {\n            a[i++] = a[j];\n        }\n    }\n    return i;\n}\n"
+    },
+    {
+      "case_id": "B16",
+      "prompt": "Write C99 `int csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx)` returning `max(|r - col_idx[k]|)` over all non-zero entries (`0` if empty).",
+      "candidate_code": "\nint csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx) {\n    if (nrows <= 0 || row_ptr == NULL || col_idx == NULL) {\n        return -1; // Invalid input\n    }\n\n    int max_bandwidth = 0;\n    for (int i = 0; i < nrows; ++i) {\n        for (int j = row_ptr[i]; j < row_ptr[i + 1]; ++j) {\n            int col = col_idx[j];\n            int bandwidth = abs(i - col);\n            if (bandwidth > max_bandwidth) {\n                max_bandwidth = bandwidth;\n            }\n        }\n    }\n\n    return max_bandwidth;\n}\n\n// Example usage:\n// int row_ptr[] = {0, 2, 4, 6};\n// int col_idx[] = {1, 3, 5, 7};\n// printf(\"%d\\n\", csr_bandwidth(3, row_ptr, col_idx)); // Output: 2\n"
+    }
+  ]
+}

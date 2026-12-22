@@ -1,0 +1,81 @@
+N1-01 SomaCross pilot — local CPU preflight log (rev 2, post lead review)
+generated: 2026-12-20T20:39:50Z
+host: macOS local; no GPU/Colab used; no model loaded; no generation executed
+rev 2 change: cart state now from benchmark.prepare_cascade(fresh staging) -> benchmark carts15;
+              the direct reconstructed-bundle tau=0.55 .tcart loading path was removed.
+
+== python / dependency check ==
+python: 3.15.2
+import torch: ModuleNotFoundError: No module named 'torch'
+import transformers: ModuleNotFoundError: No module named 'transformers'
+import sklearn: ModuleNotFoundError: No module named 'sklearn'
+full benchmark import check: SKIPPED (missing: torch, transformers, sklearn)
+
+== syntax ==
+python -m py_compile: OK
+
+== hashes ==
+450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa soma-next/moonshot/experiment_wave338_soma_v412_corrected_benchmark.py
+d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5 soma-next/moonshot/soma_v2_engine.py
+cfc34ffccd06c9dffe29a31628179865d3e80dc2a4ad0c62a5f201645bed18a1 .soma/tier1/roster_v2.json
+99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79 soma-next/moonshot/soma_v47_ternary_44skill.soma_cascade
+748e66ef8007246deeed26cda8e2af664d3cceaae60a8ba30529927ae5373c28 soma-next/moonshot/teacher_carts/rsi-dsuc99-14bteacher-1p5b-gen1-r4.soma_cart
+b975cbfe7c6c6853021e9af16704c30ab45f11c11c97b0e462e90589dc6f7130 soma-next/moonshot/teacher_carts/rsi-rlec99-14bteacher-1p5b-gen1-r4.soma_cart
+7ca3e9165ea0fccb20aa463371a54df523d153e175f971515b5f23bf6a4cdbac soma-next/moonshot/teacher_carts/rsi-sortc99-14bteacher-1p5b-gen1-r4.soma_cart
+roster resident roster_sha256 field: b907e22b1292f959790d2a5e7ab72281df9017b82a6ebe3f131649ae2f85b8db
+prior reconstructed v4.12 bundle sha (now only an output/check): 048ce0ea81baafda3239af165842a7dd6f97ce8fdc049cffe078897a66b632f7
+prior reconstructed v4.12 manifest canonical sha: 13f398441f12185ba57fc6482d70dc3842e4e5ace1dd3b96bc824ef4d755759c
+
+== AST equivalence: pilot build_*_items vs benchmark assignment RHS ==
+train_items vs build_train_items: AST-equal=True (AST nodes 855 / 855)
+eval_items vs build_eval_items: AST-equal=True (AST nodes 1011 / 1011)
+
+== ARM_ORDER vs benchmark.ARMS (resolved through source imports) ==
+len(benchmark ARMS): 44 len(ARM_ORDER): 44 equal: True
+
+== eval layout / residual13 static map ==
+layout arms == ARM_ORDER: True sum lengths: 448
+residual13: [7, 12, 47, 175, 176, 182, 242, 243, 308, 309, 336, 399, 425]
+all residual in range: True
+arm_map == dataset arm for residual13: True
+(so roster arm_map is the dataset/gold arm, NOT the router prediction; pilot recomputes pred15)
+
+== extracted benchmark eval_items block max_t ==
+blocks: 44 arm indexes sequential: True
+residual13 max_t: [(7, 128), (12, 128), (47, 160), (175, 220), (176, 220), (182, 220), (242, 220), (243, 220), (308, 220), (309, 220), (336, 420), (399, 220), (425, 220)]
+
+== static alpha coverage (source trace of ALPHA_15_MAP chain) ==
+ALPHA_15_MAP explicit keys: 26 / 44
+default 1.0 arms: awk, bash, bit_c99, bug, c99, dsc, graph_dp, json, math, num_c, proto, py_alg, regex, repo_edit, ringbuf_c99, rs_alg, sed, sql
+
+== recovery input validation (performed by dry-run) ==
+v47 bundle sha256 99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79 == benchmark verify_sha256: True
+v47 manifest canonical sha256: cdf8901739681c61c6dc38798e0d6f13a85d5b2444a3a3f1f8a6d25f0616a5c6 (version soma-v4.7-ternary, n_skills 44, fp16 15, files 89)
+v47 1.5B members sha256/size verified 44/44; teacher carts sha verified 3/3
+engine sha256 d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5 prefix d89ac6e6: True
+NOTE: benchmark.prepare_cascade itself could not be executed here (imports torch); it runs at GPU preflight.
+
+== default dry-run output (tail) ==
+========================================================================================
+N1-01 SomaCross pilot — DRY RUN (no --yes-run-gpu given)
+========================================================================================
+[N1-01] roster    : /Users/xmacbookm5/Projects/soma/.soma/tier1/roster_v2.json
+[N1-01] benchmark : /Users/xmacbookm5/Projects/soma/soma-next/moonshot/experiment_wave338_soma_v412_corrected_benchmark.py
+[N1-01] engine    : /Users/xmacbookm5/Projects/soma/soma-next/moonshot/soma_v2_engine.py
+[N1-01] v47 bundle: /Users/xmacbookm5/Projects/soma/soma-next/moonshot/soma_v47_ternary_44skill.soma_cascade
+[N1-01] teachers  : /Users/xmacbookm5/Projects/soma/soma-next/moonshot/teacher_carts
+[N1-01] out       : n1_01_somacross_results.json
+[N1-01] recovery-dir: <fresh temp dir at GPU run>
+[N1-01] roster resident_sha=b907e22b1292f959790d2a5e7ab72281df9017b82a6ebe3f131649ae2f85b8db file_sha=cfc34ffccd06c9dffe29a31628179865d3e80dc2a4ad0c62a5f201645bed18a1
+[N1-01] residual13=[7, 12, 47, 175, 176, 182, 242, 243, 308, 309, 336, 399, 425]
+[N1-01] v47_bundle_sha=99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79 manifest_sha=cdf8901739681c61c6dc38798e0d6f13a85d5b2444a3a3f1f8a6d25f0616a5c6 version=soma-v4.7-ternary n_skills=44 fp16=15
+[N1-01] v47 bundle sha == expected 99efe3bc...: True
+[N1-01] v47 1.5B members sha256-verified=44/44 size-verified=44/44
+[N1-01] teacher carts sha-verified=3/3
+[N1-01] GPU run will call benchmark.prepare_cascade(output_dir, fresh_staging_dir) and then build carts15 exactly as benchmark lines 429-436 (fp16 load_soma_cart; ternary pack_ternary_bytes tau=0.9, simd_swar_c99 tau=0.55) -- the exact benchmark Stage-1 cart state.
+[N1-01] prior recovered v4.12 bundle sha (informational only): 048ce0ea81baafda3239af165842a7dd6f97ce8fdc049cffe078897a66b632f7
+[N1-01] engine_sha=d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5 expected_prefix='d89ac6e6' ok=True
+[N1-01] benchmark_sha=450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa
+[N1-01] dry-run benchmark import SKIPPED: ModuleNotFoundError: No module named 'torch'
+[N1-01] expected on a CPU-only box without torch/sklearn/transformers. Static preflight done; no model was loaded and no GPU work was done.
+exit_code=0 (dry-run, no --yes-run-gpu)

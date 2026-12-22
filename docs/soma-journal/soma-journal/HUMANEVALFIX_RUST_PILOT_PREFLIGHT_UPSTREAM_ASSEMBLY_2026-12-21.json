@@ -1,0 +1,3377 @@
+{
+  "schema": "soma.humanevalfix_rust.preflight.v1",
+  "at_utc": "2026-12-21T20:05:51Z",
+  "status": "CPU preflight only; UNRUN on any LLM. No generation, no capability claim.",
+  "frozen_dir": "docs/soma-journal/humanevalfix_rust_2026-12-21",
+  "manifest_sha256": "457790530454491209572490745cb487b15a0a4f3f65fc64b1176ac5c92a9255",
+  "scorer_sha256": "52a7d7d7465b4a6fb72bf9f17e76220517c2d55184435768414cc55398a8ac7e",
+  "preflight_sha256_self": null,
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "flags": [
+    "--edition=2021",
+    "--test",
+    "-O",
+    "--color=never"
+  ],
+  "dependency_rlibs": {
+    "rand": {
+      "file": "librand-c9373ca106c8aedb.rlib",
+      "sha256": "f700306217d732924d02ce3b7cce785958cefd8e3bada436d835a8b6273b9a3c"
+    },
+    "regex": {
+      "file": "libregex-e853d235db016230.rlib",
+      "sha256": "5451336aaeca5efef90129a78e293eb4b67e1f64422b8a026dd97420ac07c2b9"
+    },
+    "md5": {
+      "file": "libmd5-543d48f6646a2043.rlib",
+      "sha256": "5b072cf9b0f530ad9edf2982e4d9006b5a143b30eeee8be3956589f79f12bae6"
+    }
+  },
+  "checks": {
+    "row_count_164": true,
+    "task_ids_contiguous_Rust_0_to_163": true,
+    "prompt_file_sha256_matches_manifest": true,
+    "tests_file_sha256_matches_manifest": true,
+    "solutions_file_sha256_matches_manifest": true,
+    "parquet_sha256_matches_manifest": true,
+    "all_164_prompts_include_official_test_module": true,
+    "all_164_prompts_include_instruction": true,
+    "all_164_prompts_include_buggy_solution": true,
+    "all_164_test_fields_start_with_cfg_test": true,
+    "all_164_test_fields_have_test_attribute": true,
+    "all_164_prompt_sha256_self_consistent": true,
+    "canonical_all_pass": false,
+    "buggy_all_fail": true
+  },
+  "static_counts": {
+    "prompts_with_test_module": 164,
+    "prompts_with_instruction": 164,
+    "prompts_with_buggy_solution": 164,
+    "test_fields_start_cfg_test": 164,
+    "test_fields_with_test_attribute": 164
+  },
+  "expected": {
+    "canonical_passed": 164,
+    "buggy_passed": 0
+  },
+  "observed": {
+    "canonical_passed": 161,
+    "buggy_passed": 0
+  },
+  "wall_seconds": {
+    "canonical": 308.6,
+    "buggy": 323.3,
+    "total": 631.8
+  },
+  "canonical": {
+    "n": 164,
+    "passed": 161,
+    "failed": 3,
+    "pass_rate": 0.9817073170731707,
+    "status_counts": {
+      "passed": 161,
+      "timeout": 1,
+      "compile_error": 2
+    },
+    "seconds_compile_total": 125.38,
+    "seconds_run_total": 320.03,
+    "per_task": [
+      {
+        "task_id": "Rust/0",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.593,
+        "run_seconds": 0.249,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/1",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.605,
+        "run_seconds": 0.357,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/2",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.6,
+        "run_seconds": 0.177,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/3",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.595,
+        "run_seconds": 0.175,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/4",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.583,
+        "run_seconds": 0.372,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/5",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.605,
+        "run_seconds": 0.277,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/6",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.336,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/7",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.48,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/8",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.144,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/9",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.976,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/10",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.084,
+        "run_seconds": 0.125,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/11",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.095,
+        "run_seconds": 0.124,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/12",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.04,
+        "run_seconds": 0.117,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/13",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.358,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/14",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.96,
+        "run_seconds": 0.152,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/15",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.904,
+        "run_seconds": 0.154,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/16",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.272,
+        "run_seconds": 0.173,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/17",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.846,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/18",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.494,
+        "run_seconds": 0.129,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/19",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.686,
+        "run_seconds": 0.129,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/20",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.729,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/21",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.689,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/22",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.91,
+        "run_seconds": 0.131,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/23",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.546,
+        "run_seconds": 0.132,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/24",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.858,
+        "run_seconds": 0.42,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/25",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.274,
+        "run_seconds": 0.13,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/26",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.401,
+        "run_seconds": 0.163,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/27",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.725,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/28",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.154,
+        "run_seconds": 0.169,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/29",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.131,
+        "run_seconds": 0.13,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/30",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.01,
+        "run_seconds": 0.178,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/31",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.668,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/32",
+        "passed": false,
+        "status": "timeout",
+        "compile_returncode": 0,
+        "run_returncode": null,
+        "compile_seconds": 0.654,
+        "run_seconds": 300.348,
+        "error_excerpt": "test execution exceeded the per-task timeout"
+      },
+      {
+        "task_id": "Rust/33",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.274,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/34",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.852,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/35",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.443,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/36",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.708,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/37",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.327,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/38",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.939,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/39",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.325,
+        "run_seconds": 0.119,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/40",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.294,
+        "run_seconds": 0.136,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/41",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.497,
+        "run_seconds": 0.138,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/42",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.454,
+        "run_seconds": 0.139,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/43",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.446,
+        "run_seconds": 0.191,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/44",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.537,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/45",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.328,
+        "run_seconds": 0.118,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/46",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.352,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/47",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.509,
+        "run_seconds": 0.137,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/48",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.361,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/49",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.275,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/50",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.719,
+        "run_seconds": 0.134,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/51",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.628,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/52",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.311,
+        "run_seconds": 0.15,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/53",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.272,
+        "run_seconds": 0.12,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/54",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.751,
+        "run_seconds": 0.09,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/55",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.275,
+        "run_seconds": 0.129,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/56",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.429,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/57",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.371,
+        "run_seconds": 0.151,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/58",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.532,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/59",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.367,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/60",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.285,
+        "run_seconds": 0.109,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/61",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.456,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/62",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.472,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/63",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.314,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/64",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.13,
+        "run_seconds": 0.126,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/65",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.642,
+        "run_seconds": 0.157,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/66",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.43,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/67",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.715,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/68",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.595,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/69",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.851,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/70",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.061,
+        "run_seconds": 0.127,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/71",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.464,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/72",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.431,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/73",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.645,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/74",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.952,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/75",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.548,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/76",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.525,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/77",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.429,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/78",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.42,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/79",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.343,
+        "run_seconds": 0.128,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/80",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.468,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/81",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.637,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/82",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.271,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/83",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.262,
+        "run_seconds": 0.134,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/84",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.409,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/85",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.32,
+        "run_seconds": 0.151,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/86",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.628,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/87",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.568,
+        "run_seconds": 0.135,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/88",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.405,
+        "run_seconds": 0.109,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/89",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.385,
+        "run_seconds": 0.143,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/90",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.027,
+        "run_seconds": 0.119,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/91",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.051,
+        "run_seconds": 0.122,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/92",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.343,
+        "run_seconds": 0.141,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/93",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.532,
+        "run_seconds": 0.124,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/94",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.485,
+        "run_seconds": 0.138,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/95",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.74,
+        "run_seconds": 0.118,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/96",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.349,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/97",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.344,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/98",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.574,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/99",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.385,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/100",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.48,
+        "run_seconds": 0.089,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/101",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.569,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/102",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.315,
+        "run_seconds": 0.088,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/103",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.464,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/104",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.312,
+        "run_seconds": 0.132,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/105",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.167,
+        "run_seconds": 0.112,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/106",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.424,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/107",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.458,
+        "run_seconds": 0.116,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/108",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.361,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/109",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.44,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/110",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.652,
+        "run_seconds": 0.112,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/111",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.568,
+        "run_seconds": 0.171,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/112",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.163,
+        "run_seconds": 0.103,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/113",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.719,
+        "run_seconds": 0.103,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/114",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.947,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/115",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.659,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/116",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.629,
+        "run_seconds": 0.124,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/117",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.43,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/118",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.233,
+        "run_seconds": 0.121,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/119",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.826,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/120",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.961,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/121",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.491,
+        "run_seconds": 0.112,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/122",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.347,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/123",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.773,
+        "run_seconds": 0.139,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/124",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.697,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/125",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.819,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/126",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.392,
+        "run_seconds": 0.15,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/127",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.488,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/128",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.229,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/129",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.35,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/130",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.399,
+        "run_seconds": 0.089,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/131",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.33,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/132",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.268,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/133",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.257,
+        "run_seconds": 0.123,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/134",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.328,
+        "run_seconds": 0.133,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/135",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.32,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/136",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.357,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/137",
+        "passed": false,
+        "status": "compile_error",
+        "compile_returncode": 1,
+        "run_returncode": null,
+        "compile_seconds": 0.398,
+        "run_seconds": 0.0,
+        "error_excerpt": "ror[E0425]: cannot find function, tuple struct or tuple variant `Any_to_f64` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:10:17\n   |\n10 |     let a_f64 = Any_to_f64(a);\n   |                 ^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function, tuple struct or tuple variant `Any_to_f64` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:11:17\n   |\n11 |     let b_f64 = Any_to_f64(b);\n   |                 ^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function `original_type` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:14:16\n   |\n14 |         return original_type(a);\n   |                ^^^^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function `original_type` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:18:16\n   |\n18 |         return original_type(b);\n   |                ^^^^^^^^^^^^^ not found in this scope\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:20:16\n   |\n20 |         return RtnType::String(\"None\".to_string());\n   |                ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:31:41\n   |\n31 |         assert_eq!(compare_one(&1, &2), RtnType::Int(2));\n   |                                         ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:32:43\n   |\n32 |         assert_eq!(compare_one(&1, &2.5), RtnType::Float(2.5));\n   |                                           ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:33:41\n   |\n33 |         assert_eq!(compare_one(&2, &3), RtnType::Int(3));\n   |                                         ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:34:41\n   |\n34 |         assert_eq!(compare_one(&5, &6), RtnType::Int(6));\n   |                                         ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:35:45\n   |\n35 |         assert_eq!(compare_one(&1, &\"2.3\"), RtnType::String(\"2.3\".to_string()));\n   |                                             ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:36:47\n   |\n36 |         assert_eq!(compare_one(&\"5.1\", &\"6\"), RtnType::String(\"6\".to_string()));\n   |                                               ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:37:45\n   |\n37 |         assert_eq!(compare_one(&\"1\", &\"2\"), RtnType::String(\"2\".to_string()));\n   |                                             ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m1tjuczg/main.rs:38:43\n   |\n38 |         assert_eq!(compare_one(&\"1\", &1), RtnType::String(\"None\".to_string()));\n   |                                           ^^^^^^^ use of undeclared type `RtnType`\n\nerror: aborting due to 14 previous errors; 6 warnings emitted\n\nSome errors have detailed explanations: E0425, E0433.\nFor more information about an error, try `rustc --explain E0425`.\n"
+      },
+      {
+        "task_id": "Rust/138",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.31,
+        "run_seconds": 0.144,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/139",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.435,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/140",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.546,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/141",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.387,
+        "run_seconds": 0.128,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/142",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.51,
+        "run_seconds": 0.134,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/143",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.201,
+        "run_seconds": 0.126,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/144",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.013,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/145",
+        "passed": false,
+        "status": "compile_error",
+        "compile_returncode": 1,
+        "run_returncode": null,
+        "compile_seconds": 0.125,
+        "run_seconds": 0.0,
+        "error_excerpt": "warning: unused imports: `HashMap`, `HashSet`, `ascii::AsciiExt`, `max`, `mem::replace`, `ops::Index`, `self`, and `slice::Iter`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:3:11\n  |\n3 | use std::{slice::Iter, cmp::{max, self}, mem::replace, collections::{HashSet, HashMap}, ops::Index, ascii::AsciiExt};\n  |           ^^^^^^^^^^^        ^^^  ^^^^   ^^^^^^^^^^^^                ^^^^^^^  ^^^^^^^   ^^^^^^^^^^  ^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused import: `rand::Rng`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:4:5\n  |\n4 | use rand::Rng;\n  |     ^^^^^^^^^\n\nwarning: unused import: `regex::Regex`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:5:5\n  |\n5 | use regex::Regex;\n  |     ^^^^^^^^^^^^\n\nwarning: unused import: `md5`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:6:5\n  |\n6 | use md5;\n  |     ^^^\n\nwarning: unused imports: `Any` and `TypeId`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:7:16\n  |\n7 | use std::any::{Any, TypeId};\n  |                ^^^  ^^^^^^\n\nwarning: unnecessary parentheses around closure body\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:11:29\n   |\n11 |     result.sort_by_key(|&x| (sum_of_digits(x)));\n   |                             ^                ^\n   |\n   = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default\nhelp: remove these parentheses\n   |\n11 -     result.sort_by_key(|&x| (sum_of_digits(x)));\n11 +     result.sort_by_key(|&x| sum_of_digits(x) );\n   |\n\nwarning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:3:108\n  |\n3 | use std::{slice::Iter, cmp::{max, self}, mem::replace, collections::{HashSet, HashMap}, ops::Index, ascii::AsciiExt};\n  |                                                                                                            ^^^^^^^^\n  |\n  = note: `#[warn(deprecated)]` on by default\n\nerror[E0425]: cannot find function `sum_of_digits` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c5z4jze2/main.rs:11:30\n   |\n11 |     result.sort_by_key(|&x| (sum_of_digits(x)));\n   |                              ^^^^^^^^^^^^^ not found in this scope\n\nerror: aborting due to 1 previous error; 7 warnings emitted\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+      },
+      {
+        "task_id": "Rust/146",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.706,
+        "run_seconds": 0.125,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/147",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.971,
+        "run_seconds": 0.211,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/148",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.853,
+        "run_seconds": 0.138,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/149",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.357,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/150",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.722,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/151",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.626,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/152",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.667,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/153",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.573,
+        "run_seconds": 0.095,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/154",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.714,
+        "run_seconds": 0.089,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/155",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.427,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/156",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.385,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/157",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.18,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/158",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.723,
+        "run_seconds": 0.119,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/159",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.274,
+        "run_seconds": 0.087,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/160",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.35,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/161",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.345,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/162",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.243,
+        "run_seconds": 0.09,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/163",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.245,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      }
+    ]
+  },
+  "buggy": {
+    "n": 164,
+    "passed": 0,
+    "failed": 164,
+    "pass_rate": 0.0,
+    "status_counts": {
+      "test_failure": 159,
+      "timeout": 3,
+      "compile_error": 2
+    },
+    "seconds_compile_total": 96.83,
+    "seconds_run_total": 920.4,
+    "per_task": [
+      {
+        "task_id": "Rust/0",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.357,
+        "run_seconds": 0.106,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_has_close_elements ... FAILED\n\nfailures:\n\n---- tests::test_has_close_elements stdout ----\n\nthread 'tests::test_has_close_elements' (198236217) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4zox5pzh/main.rs:37:9:\nassertion `left == right` failed\n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_has_close_elements\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/1",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.307,
+        "run_seconds": 0.091,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_separate_paren_groups ... FAILED\n\nfailures:\n\n---- tests::test_separate_paren_groups stdout ----\n\nthread 'tests::test_separate_paren_groups' (198236215) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__k2k5wxg/main.rs:42:9:\nassertion `left == right` failed\n  left: []\n right: [\"(()())\", \"((()))\", \"()\", \"((())()())\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_separate_paren_groups\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/2",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.204,
+        "run_seconds": 0.162,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_truncate_number ... FAILED\n\nfailures:\n\n---- tests::test_truncate_number stdout ----\n\nthread 'tests::test_truncate_number' (198236183) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_qpg3movz/main.rs:20:9:\nassertion `left == right` failed\n  left: 1.5\n right: 0.5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_truncate_number\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/3",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.289,
+        "run_seconds": 0.112,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_below_zero ... FAILED\n\nfailures:\n\n---- tests::test_below_zero stdout ----\n\nthread 'tests::test_below_zero' (198236209) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_kykp6oo9/main.rs:29:9:\nassertion `left == right` failed\n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_below_zero\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/4",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.329,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_mean_absolute_deviation ... FAILED\n\nfailures:\n\n---- tests::test_mean_absolute_deviation stdout ----\n\nthread 'tests::test_mean_absolute_deviation' (198236210) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_5dbj08mz/main.rs:21:9:\nassertion failed: mean_absolute_deviation(vec![1.0, 2.0, 3.0]) - 2.0 / 3.0 < 0.000001\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_mean_absolute_deviation\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/5",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.283,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_intersperse ... FAILED\n\nfailures:\n\n---- tests::test_intersperse stdout ----\n\nthread 'tests::test_intersperse' (198236216) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_45wa8qjt/main.rs:23:9:\nassertion failed: intersperse(vec![5, 6, 3, 2], 8) == vec![5, 8, 6, 8, 3, 8, 2]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_intersperse\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/6",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.586,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_parse_nested_parens ... FAILED\n\nfailures:\n\n---- tests::test_parse_nested_parens stdout ----\n\nthread 'tests::test_parse_nested_parens' (198236564) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__k_46dop/main.rs:41:9:\nassertion failed: parse_nested_parens(String::from(\"(()()) ((())) () ((())()())\")) ==\n    vec![2, 3, 1, 3]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_parse_nested_parens\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/7",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.275,
+        "run_seconds": 0.111,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_filter_by_substring ... FAILED\n\nfailures:\n\n---- tests::test_filter_by_substring stdout ----\n\nthread 'tests::test_filter_by_substring' (198236966) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_q1ybd96e/main.rs:22:9:\nassertion failed: filter_by_substring(vec![\"xxx\".to_string(), \"asd\".to_string(),\n            \"xxy\".to_string(), \"john doe\".to_string(), \"xxxAAA\".to_string(),\n            \"xxx\".to_string()], String::from(\"xxx\")) ==\n    vec![\"xxx\", \"xxxAAA\", \"xxx\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_filter_by_substring\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/8",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.553,
+        "run_seconds": 0.138,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sum_product ... FAILED\n\nfailures:\n\n---- tests::test_sum_product stdout ----\n\nthread 'tests::test_sum_product' (198236571) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_rq9ips7a/main.rs:28:9:\nassertion failed: sum_product(vec![]) == (0, 1)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sum_product\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/9",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.54,
+        "run_seconds": 0.139,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_rolling_max ... FAILED\n\nfailures:\n\n---- tests::test_rolling_max stdout ----\n\nthread 'tests::test_rolling_max' (198236570) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_u2frt09a/main.rs:33:9:\nassertion failed: rolling_max(vec![1, 2, 3, 4]) == vec![1, 2, 3, 4]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_rolling_max\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/10",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.719,
+        "run_seconds": 0.15,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_make_palindrome ... FAILED\n\nfailures:\n\n---- tests::test_make_palindrome stdout ----\n\nthread 'tests::test_make_palindrome' (198236645) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_p9n9puf3/main.rs:37:9:\nassertion `left == right` failed\n  left: \"xyzzyx\"\n right: \"xyzyx\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_make_palindrome\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/11",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.824,
+        "run_seconds": 0.117,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_string_xor ... FAILED\n\nfailures:\n\n---- tests::test_string_xor stdout ----\n\nthread 'tests::test_string_xor' (198236707) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_bzxiz876/main.rs:22:9:\nassertion failed: string_xor(\"111000\".to_string(), \"101010\".to_string()) == \"010010\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_string_xor\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/12",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.507,
+        "run_seconds": 0.105,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_longest ... FAILED\n\nfailures:\n\n---- tests::test_longest stdout ----\n\nthread 'tests::test_longest' (198236896) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ftrivqlx/main.rs:33:9:\nassertion failed: longest(vec![\"x\".to_string(), \"y\".to_string(), \"z\".to_string()]) ==\n    Some(\"x\".to_string())\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_longest\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/13",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.363,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_greatest_common_divisor ... FAILED\n\nfailures:\n\n---- tests::test_greatest_common_divisor stdout ----\n\nthread 'tests::test_greatest_common_divisor' (198236821) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__83y58ih/main.rs:23:9:\nassertion failed: greatest_common_divisor(3, 7) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_greatest_common_divisor\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/14",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.721,
+        "run_seconds": 0.104,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_all_prefixes ... FAILED\n\nfailures:\n\n---- tests::test_all_prefixes stdout ----\n\nthread 'tests::test_all_prefixes' (198237042) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_frddcfv_/main.rs:29:9:\nassertion failed: all_prefixes(String::from(\"\")) == v_empty\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_all_prefixes\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/15",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.372,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_string_sequence ... FAILED\n\nfailures:\n\n---- tests::test_string_sequence stdout ----\n\nthread 'tests::test_string_sequence' (198236952) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_x0o5z3y7/main.rs:27:9:\nassertion failed: string_sequence(0) == \"0\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_string_sequence\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/16",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.358,
+        "run_seconds": 0.12,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_count_distinct_characters ... FAILED\n\nfailures:\n\n---- tests::test_count_distinct_characters stdout ----\n\nthread 'tests::test_count_distinct_characters' (198237606) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_yss2twvu/main.rs:23:9:\nassertion failed: count_distinct_characters(\"abcde\".to_string() + &\"cade\".to_string() +\n            &\"CADE\".to_string()) == 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_count_distinct_characters\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/17",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.828,
+        "run_seconds": 0.091,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_parse_music ... FAILED\n\nfailures:\n\n---- tests::test_parse_music stdout ----\n\nthread 'tests::test_parse_music' (198237392) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_smnob7rf/main.rs:29:9:\nassertion failed: parse_music(\"o o o o\".to_string()) == vec![4, 4, 4, 4]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_parse_music\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/18",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.322,
+        "run_seconds": 0.106,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_how_many_times ... FAILED\n\nfailures:\n\n---- tests::test_how_many_times stdout ----\n\nthread 'tests::test_how_many_times' (198237109) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_guf0m0ok/main.rs:28:9:\nassertion failed: how_many_times(\"xyxyxyx\".to_string(), \"x\".to_string()) == 4\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_how_many_times\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/19",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.459,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sort_numbers ... FAILED\n\nfailures:\n\n---- tests::test_sort_numbers stdout ----\n\nthread 'tests::test_sort_numbers' (198237277) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_jxfipa_o/main.rs:53:9:\nassertion failed: sort_numbers(\"five zero four seven nine eight\".to_string()) ==\n    \"zero four five seven eight nine\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sort_numbers\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/20",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.329,
+        "run_seconds": 0.093,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_find_closest_elements ... FAILED\n\nfailures:\n\n---- tests::test_find_closest_elements stdout ----\n\nthread 'tests::test_find_closest_elements' (198237168) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4tawmow4/main.rs:53:9:\nassertion failed: find_closest_elements(vec![1.0, 2.0, 3.9, 4.0, 5.0, 2.2]) == (3.9, 4.0)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_find_closest_elements\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/21",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.458,
+        "run_seconds": 0.103,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_rescale_to_unit ... FAILED\n\nfailures:\n\n---- tests::test_rescale_to_unit stdout ----\n\nthread 'tests::test_rescale_to_unit' (198237418) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_t0_z59vd/main.rs:22:9:\nassertion failed: rescale_to_unit(vec![2.0, 49.9]) == [0.0, 1.0]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_rescale_to_unit\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/22",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.374,
+        "run_seconds": 0.107,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_filter_integers ... FAILED\n\nfailures:\n\n---- tests::test_filter_integers stdout ----\n\nthread 'tests::test_filter_integers' (198237435) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_k9q09uy7/main.rs:29:9:\nassertion `left == right` failed\n  left: [4, 4, 9, 9]\n right: [4, 9]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_filter_integers\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/23",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.247,
+        "run_seconds": 0.106,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_strlen ... FAILED\n\nfailures:\n\n---- tests::test_strlen stdout ----\n\nthread 'tests::test_strlen' (198237441) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_96j7dfnu/main.rs:20:9:\nassertion failed: strlen(\"\".to_string()) == 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_strlen\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/24",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.248,
+        "run_seconds": 0.113,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_largest_divisor ... FAILED\n\nfailures:\n\n---- tests::test_largest_divisor stdout ----\n\nthread 'tests::test_largest_divisor' (198237519) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_uwilidmw/main.rs:30:9:\nassertion failed: largest_divisor(3) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_largest_divisor\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/25",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.418,
+        "run_seconds": 0.113,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_factorize ... FAILED\n\nfailures:\n\n---- tests::test_factorize stdout ----\n\nthread 'tests::test_factorize' (198237694) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c0uayjgd/main.rs:14:15:\nattempt to calculate the remainder with a divisor of zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_factorize\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/26",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.953,
+        "run_seconds": 0.105,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_remove_duplicates ... FAILED\n\nfailures:\n\n---- tests::test_remove_duplicates stdout ----\n\nthread 'tests::test_remove_duplicates' (198238086) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_z0w33s_k/main.rs:27:9:\nassertion failed: remove_duplicates(vec![1, 2, 3, 4]) == vec![1, 2, 3, 4]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_remove_duplicates\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/27",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.516,
+        "run_seconds": 0.112,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_flip_case ... FAILED\n\nfailures:\n\n---- tests::test_flip_case stdout ----\n\nthread 'tests::test_flip_case' (198237826) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_peciak6d/main.rs:21:9:\nassertion failed: flip_case(\"Hello!\".to_string()) == \"hELLO!\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_flip_case\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/28",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.319,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_concatenate ... FAILED\n\nfailures:\n\n---- tests::test_concatenate stdout ----\n\nthread 'tests::test_concatenate' (198237682) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_niu96fyu/main.rs:22:9:\nassertion failed: concatenate(vec![\"x\".to_string(), \"y\".to_string(), \"z\".to_string()]) ==\n    \"xyz\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_concatenate\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/29",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.486,
+        "run_seconds": 0.101,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_filter_by_prefix ... FAILED\n\nfailures:\n\n---- tests::test_filter_by_prefix stdout ----\n\nthread 'tests::test_filter_by_prefix' (198237870) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__9nn7m_p/main.rs:22:9:\nassertion failed: filter_by_prefix(vec![\"xxx\".to_string(), \"asd\".to_string(), \"xxy\".to_string(),\n            \"john doe\".to_string(), \"xxxAAA\".to_string(), \"xxx\".to_string()],\n        \"xxx\".to_string()) == vec![\"xxx\", \"xxxAAA\", \"xxx\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_filter_by_prefix\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/30",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.317,
+        "run_seconds": 0.1,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_get_positive ... FAILED\n\nfailures:\n\n---- tests::test_get_positive stdout ----\n\nthread 'tests::test_get_positive' (198237856) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_b048_cxm/main.rs:21:9:\nassertion failed: get_positive(vec![-1, -2, 4, 5, 6]) == [4, 5, 6]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_get_positive\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/31",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.314,
+        "run_seconds": 0.105,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_prime ... FAILED\n\nfailures:\n\n---- tests::test_is_prime stdout ----\n\nthread 'tests::test_is_prime' (198237982) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_d6auwd46/main.rs:30:9:\nassertion failed: is_prime(101) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_prime\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/32",
+        "passed": false,
+        "status": "timeout",
+        "compile_returncode": 0,
+        "run_returncode": null,
+        "compile_seconds": 0.433,
+        "run_seconds": 300.761,
+        "error_excerpt": "test execution exceeded the per-task timeout"
+      },
+      {
+        "task_id": "Rust/33",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.437,
+        "run_seconds": 0.103,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sort_third ... FAILED\n\nfailures:\n\n---- tests::test_sort_third stdout ----\n\nthread 'tests::test_sort_third' (198238193) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_jsd7551z/main.rs:44:9:\nassertion `left == right` failed\n  left: [5, 3, -5, 2, -3, 3, 9, 0, 123, 1, -10]\n right: [5, 3, -5, 1, -3, 3, 2, 0, 123, 9, -10]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sort_third\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/34",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.376,
+        "run_seconds": 0.102,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_unique ... FAILED\n\nfailures:\n\n---- tests::test_unique stdout ----\n\nthread 'tests::test_unique' (198238195) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ml55jkwp/main.rs:22:9:\nassertion failed: unique(vec![5, 3, 5, 2, 3, 3, 9, 0, 123]) == vec![0, 2, 3, 5, 9, 123]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_unique\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/35",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.223,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_maximum ... FAILED\n\nfailures:\n\n---- tests::test_maximum stdout ----\n\nthread 'tests::test_maximum' (198238127) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_rhc70n1b/main.rs:20:9:\nassertion failed: maximum(vec![1, 2, 3]) == 3\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_maximum\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/36",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.349,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_fizz_buzz ... FAILED\n\nfailures:\n\n---- tests::test_fizz_buzz stdout ----\n\nthread 'tests::test_fizz_buzz' (198238239) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_6hhbmn8z/main.rs:38:9:\nassertion failed: fizz_buzz(78) == 2\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_fizz_buzz\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/37",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.0,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sort_even ... FAILED\n\nfailures:\n\n---- tests::test_sort_even stdout ----\n\nthread 'tests::test_sort_even' (198238700) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_d805k82f/main.rs:42:9:\nassertion `left == right` failed\n  left: [1, 1, 3]\n right: [1, 2, 3]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sort_even\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/38",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.831,
+        "run_seconds": 0.121,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_decode_cyclic ... FAILED\n\nfailures:\n\n---- tests::test_decode_cyclic stdout ----\n\nthread 'tests::test_decode_cyclic' (198238635) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_l6syqgs1/main.rs:61:13:\nassertion `left == right` failed\n  left: \"mdsboinlbvi\"\n right: \"mdssbkoisnlsbvui\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_decode_cyclic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/39",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.294,
+        "run_seconds": 0.114,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_prime_fib ... FAILED\n\nfailures:\n\n---- tests::test_prime_fib stdout ----\n\nthread 'tests::test_prime_fib' (198238381) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_dos3dma9/main.rs:45:9:\nassertion `left == right` failed\n  left: 8\n right: 13\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_prime_fib\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/40",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.287,
+        "run_seconds": 0.116,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_triples_sum_to_zero ... FAILED\n\nfailures:\n\n---- tests::test_triples_sum_to_zero stdout ----\n\nthread 'tests::test_triples_sum_to_zero' (198238382) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4r61hrln/main.rs:32:9:\nassertion failed: triples_sum_to_zero(vec![1, 3, -2, 1]) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_triples_sum_to_zero\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/41",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.21,
+        "run_seconds": 0.098,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_car_race_collision ... FAILED\n\nfailures:\n\n---- tests::test_car_race_collision stdout ----\n\nthread 'tests::test_car_race_collision' (198238387) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_8wm4lt2k/main.rs:20:9:\nassertion failed: car_race_collision(2) == 4\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_car_race_collision\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/42",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.521,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_incr_list ... FAILED\n\nfailures:\n\n---- tests::test_incr_list stdout ----\n\nthread 'tests::test_incr_list' (198238760) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ts61ppgv/main.rs:21:9:\nassertion failed: incr_list(vec![3, 2, 1]) == [4, 3, 2]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_incr_list\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/43",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.352,
+        "run_seconds": 0.116,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_pairs_sum_to_zero ... FAILED\n\nfailures:\n\n---- tests::test_pairs_sum_to_zero stdout ----\n\nthread 'tests::test_pairs_sum_to_zero' (198238676) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_d79civ67/main.rs:28:9:\nassertion failed: pairs_sum_to_zero(vec![1, 3, 5, 0]) == false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_pairs_sum_to_zero\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/44",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.518,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_change_base ... FAILED\n\nfailures:\n\n---- tests::test_change_base stdout ----\n\nthread 'tests::test_change_base' (198238766) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_n7u5j7x0/main.rs:27:9:\nassertion failed: change_base(8, 3) == \"22\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_change_base\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/45",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.381,
+        "run_seconds": 0.106,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_triangle_area ... FAILED\n\nfailures:\n\n---- tests::test_triangle_area stdout ----\n\nthread 'tests::test_triangle_area' (198238969) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_jfw_6hiw/main.rs:20:9:\nassertion failed: triangle_area(5, 3) == 7.5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_triangle_area\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/46",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.404,
+        "run_seconds": 0.11,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_fib4 ... FAILED\n\nfailures:\n\n---- tests::test_fib4 stdout ----\n\nthread 'tests::test_fib4' (198238999) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_77l8017x/main.rs:34:9:\nassertion failed: fib4(5) == 4\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_fib4\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/47",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.891,
+        "run_seconds": 0.114,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_median ... FAILED\n\nfailures:\n\n---- tests::test_median stdout ----\n\nthread 'tests::test_median' (198239238) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_2r4yuhep/main.rs:15:42:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_median\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/48",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.664,
+        "run_seconds": 0.112,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_palindrome ... FAILED\n\nfailures:\n\n---- tests::test_is_palindrome stdout ----\n\nthread 'tests::test_is_palindrome' (198239180) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_a0ia0ptz/main.rs:25:9:\nassertion failed: is_palindrome(\"zbcd\".to_string()) == false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_palindrome\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/49",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": -6,
+        "compile_seconds": 0.298,
+        "run_seconds": 0.11,
+        "error_excerpt": "\nrunning 1 test\n\nthread 'tests::test_modp' (198239014) has overflowed its stack\nfatal runtime error: stack overflow, aborting\n"
+      },
+      {
+        "task_id": "Rust/50",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.26,
+        "run_seconds": 0.1,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_decode_encode ... FAILED\n\nfailures:\n\n---- tests::test_decode_encode stdout ----\nA\nN\nF\ni\ns\ni\nK\nC\nN\nk\np\nv\nC\nr\nG\nI\n\nthread 'tests::test_decode_encode' (198239557) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_x18ip8jf/main.rs:95:13:\nassertion failed: decode_shift(&encoded_str) == str\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_decode_encode\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/51",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.989,
+        "run_seconds": 0.101,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_remove_vowels ... FAILED\n\nfailures:\n\n---- tests::test_remove_vowels stdout ----\n\nthread 'tests::test_remove_vowels' (198239486) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_3yc9l3p8/main.rs:33:9:\nassertion failed: remove_vowels(\"ybcd\") == \"ybcd\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_remove_vowels\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/52",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.293,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_below_threshold ... FAILED\n\nfailures:\n\n---- tests::test_below_threshold stdout ----\n\nthread 'tests::test_below_threshold' (198239200) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_kpu1vgce/main.rs:25:9:\nassertion failed: below_threshold(vec![1, 2, 4, 10], 100)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_below_threshold\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/53",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.24,
+        "run_seconds": 0.104,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_add ... FAILED\n\nfailures:\n\n---- tests::test_add stdout ----\n\nthread 'tests::test_add' (198239334) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ek29svjv/main.rs:20:9:\nassertion failed: add(0, 1) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_add\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/54",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.759,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_same_chars ... FAILED\n\nfailures:\n\n---- tests::test_same_chars stdout ----\n\nthread 'tests::test_same_chars' (198239578) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_w5lpeque/main.rs:27:9:\nassertion failed: same_chars(\"eabcdzzzz\", \"dddzzzzzzzddeddabc\") == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_same_chars\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/55",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.22,
+        "run_seconds": 0.093,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_fib ... FAILED\n\nfailures:\n\n---- tests::test_fib stdout ----\n\nthread 'tests::test_fib' (198239376) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4fd7dmhp/main.rs:30:9:\nassertion failed: fib(10) == 55\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_fib\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/56",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.441,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_correct_bracketing ... FAILED\n\nfailures:\n\n---- tests::test_correct_bracketing stdout ----\n\nthread 'tests::test_correct_bracketing' (198239560) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_f_bol8n1/main.rs:35:9:\nassertion failed: !(correct_bracketing(\"<<<><>>>>\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_correct_bracketing\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/57",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.362,
+        "run_seconds": 0.121,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_monotonic ... FAILED\n\nfailures:\n\n---- tests::test_monotonic stdout ----\n\nthread 'tests::test_monotonic' (198239983) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_1j06munm/main.rs:27:9:\nassertion failed: monotonic(vec![1, 2, 4, 10]) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_monotonic\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/58",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.592,
+        "run_seconds": 0.125,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_common ... FAILED\n\nfailures:\n\n---- tests::test_common stdout ----\n\nthread 'tests::test_common' (198240169) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_btd9fe0w/main.rs:22:9:\nassertion failed: common(vec![1, 4, 3, 34, 653, 2, 5], vec![5, 7, 1, 5, 9, 653, 121]) ==\n    vec![1, 5, 653]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_common\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/59",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.272,
+        "run_seconds": 0.119,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_largest_prime_factor ... FAILED\n\nfailures:\n\n---- tests::test_largest_prime_factor stdout ----\n\nthread 'tests::test_largest_prime_factor' (198239721) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_980_dx0e/main.rs:24:9:\nassertion failed: largest_prime_factor(15) == 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_largest_prime_factor\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/60",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.251,
+        "run_seconds": 0.127,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sum_to_n ... FAILED\n\nfailures:\n\n---- tests::test_sum_to_n stdout ----\n\nthread 'tests::test_sum_to_n' (198239720) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_p1_wkatf/main.rs:20:9:\nassertion failed: sum_to_n(1) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sum_to_n\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/61",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.641,
+        "run_seconds": 0.132,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_correct_bracketing_parenthesis ... FAILED\n\nfailures:\n\n---- tests::test_correct_bracketing_parenthesis stdout ----\n\nthread 'tests::test_correct_bracketing_parenthesis' (198239899) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_uiza2s8j/main.rs:35:9:\nassertion failed: !(correct_bracketing_parenthesis(\"((()())))\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_correct_bracketing_parenthesis\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/62",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.546,
+        "run_seconds": 0.112,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_derivative ... FAILED\n\nfailures:\n\n---- tests::test_derivative stdout ----\n\nthread 'tests::test_derivative' (198239987) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4ehvbogj/main.rs:25:9:\nassertion failed: derivative(vec![3, 1, 2, 4, 5]) == vec![1, 4, 12, 20]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_derivative\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/63",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.481,
+        "run_seconds": 0.123,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_fibfib ... FAILED\n\nfailures:\n\n---- tests::test_fibfib stdout ----\n\nthread 'tests::test_fibfib' (198239951) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ce3_7ntc/main.rs:28:9:\nassertion failed: fibfib(2) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_fibfib\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/64",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.218,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_vowels_count ... FAILED\n\nfailures:\n\n---- tests::test_vowels_count stdout ----\n\nthread 'tests::test_vowels_count' (198240361) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_mk49q9v5/main.rs:33:9:\nassertion failed: vowels_count(\"bye\") == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_vowels_count\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/65",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.116,
+        "run_seconds": 0.112,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_circular_shift ... FAILED\n\nfailures:\n\n---- tests::test_circular_shift stdout ----\n\nthread 'tests::test_circular_shift' (198240420) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_9vgxuy34/main.rs:29:9:\nassertion failed: circular_shift(100, 2) == \"001\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_circular_shift\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/66",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.541,
+        "run_seconds": 0.098,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_digitSum ... FAILED\n\nfailures:\n\n---- tests::test_digitSum stdout ----\n\nthread 'tests::test_digitSum' (198240216) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_3lbp5uou/main.rs:21:9:\nassertion failed: digitSum(\"abAB\") == 131\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_digitSum\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/67",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.829,
+        "run_seconds": 0.104,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_fruit_distribution ... FAILED\n\nfailures:\n\n---- tests::test_fruit_distribution stdout ----\n\nthread 'tests::test_fruit_distribution' (198240303) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_mgdzyigg/main.rs:21:9:\nassertion failed: fruit_distribution(\"5 apples and 6 oranges\", 19) == 8\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_fruit_distribution\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/68",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.595,
+        "run_seconds": 0.109,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_pluck ... FAILED\n\nfailures:\n\n---- tests::test_pluck stdout ----\n\nthread 'tests::test_pluck' (198240424) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_w3hwqkw4/main.rs:28:9:\nassertion failed: pluck(vec![4, 2, 3]) == vec![2, 1]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_pluck\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/69",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.586,
+        "run_seconds": 0.125,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_search ... FAILED\n\nfailures:\n\n---- tests::test_search stdout ----\n\nthread 'tests::test_search' (198240530) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_q0_7al1_/main.rs:40:9:\nassertion failed: search(vec![5, 5, 5, 5, 1]) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_search\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/70",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.547,
+        "run_seconds": 0.097,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_strange_sort_list ... FAILED\n\nfailures:\n\n---- tests::test_strange_sort_list stdout ----\n\nthread 'tests::test_strange_sort_list' (198240677) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_mbifift6/main.rs:35:9:\nassertion failed: strange_sort_list(vec![1, 2, 3, 4]) == vec![1, 4, 2, 3]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_strange_sort_list\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/71",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.34,
+        "run_seconds": 0.091,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_triangle_area_f64 ... FAILED\n\nfailures:\n\n---- tests::test_triangle_area_f64 stdout ----\n\nthread 'tests::test_triangle_area_f64' (198240640) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_qw9l1mex/main.rs:24:9:\nassertion failed: f64::abs(triangle_area_f64(3.0, 4.0, 5.0) - 6.00) < 0.01\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_triangle_area_f64\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/72",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.298,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_will_it_fly ... FAILED\n\nfailures:\n\n---- tests::test_will_it_fly stdout ----\n\nthread 'tests::test_will_it_fly' (198240671) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__9z7tzd4/main.rs:33:9:\nassertion failed: will_it_fly(vec![3, 2, 3], 9) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_will_it_fly\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/73",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.313,
+        "run_seconds": 0.09,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_smallest_change ... FAILED\n\nfailures:\n\n---- tests::test_smallest_change stdout ----\n\nthread 'tests::test_smallest_change' (198240687) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_tt8wryox/main.rs:27:9:\nassertion failed: smallest_change(vec![1, 2, 3, 4, 3, 2, 2]) == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_smallest_change\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/74",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.713,
+        "run_seconds": 0.107,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_total_match ... FAILED\n\nfailures:\n\n---- tests::test_total_match stdout ----\n\nthread 'tests::test_total_match' (198241140) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_khbly1df/main.rs:33:9:\nassertion failed: total_match(vec![\"hi\", \"admin\"], vec![\"hi\", \"hi\"]) == vec![\"hi\", \"hi\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_total_match\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/75",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.212,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_multiply_prime ... FAILED\n\nfailures:\n\n---- tests::test_is_multiply_prime stdout ----\n\nthread 'tests::test_is_multiply_prime' (198240861) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ct3ktl96/main.rs:13:15:\nattempt to calculate the remainder with a divisor of zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_multiply_prime\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/76",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.238,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_simple_power ... FAILED\n\nfailures:\n\n---- tests::test_is_simple_power stdout ----\n\nthread 'tests::test_is_simple_power' (198240941) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_fdww_sla/main.rs:30:9:\nassertion failed: is_simple_power(1, 4) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_simple_power\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/77",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.226,
+        "run_seconds": 0.102,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_iscube ... FAILED\n\nfailures:\n\n---- tests::test_iscube stdout ----\n\nthread 'tests::test_iscube' (198240945) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_6o555gg9/main.rs:24:9:\nassertion failed: iscube(2) == false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_iscube\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/78",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.286,
+        "run_seconds": 0.106,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_hex_key ... FAILED\n\nfailures:\n\n---- tests::test_hex_key stdout ----\n\nthread 'tests::test_hex_key' (198241048) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_f7xfhquq/main.rs:28:9:\nassertion failed: hex_key(\"AB\") == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_hex_key\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/79",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.262,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_decimal_to_binary ... FAILED\n\nfailures:\n\n---- tests::test_decimal_to_binary stdout ----\n\nthread 'tests::test_decimal_to_binary' (198241129) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_3une0o33/main.rs:30:9:\nassertion failed: decimal_to_binary(0) == \"db0db\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_decimal_to_binary\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/80",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.543,
+        "run_seconds": 0.109,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_happy ... FAILED\n\nfailures:\n\n---- tests::test_is_happy stdout ----\n\nthread 'tests::test_is_happy' (198241410) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_we9b0snb/main.rs:32:9:\nassertion failed: is_happy(\"aabb\") == false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_happy\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/81",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.557,
+        "run_seconds": 0.107,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_numerical_letter_grade ... FAILED\n\nfailures:\n\n---- tests::test_numerical_letter_grade stdout ----\n\nthread 'tests::test_numerical_letter_grade' (198241420) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_s65k8btd/main.rs:56:9:\nassertion failed: numerical_letter_grade(vec![0.0]) == vec![\"E\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_numerical_letter_grade\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/82",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.216,
+        "run_seconds": 0.137,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_prime_length ... FAILED\n\nfailures:\n\n---- tests::test_prime_length stdout ----\n\nthread 'tests::test_prime_length' (198241258) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_dwczi5af/main.rs:41:9:\nassertion failed: prime_length(\"gogo\") == false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_prime_length\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/83",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.305,
+        "run_seconds": 0.11,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_starts_one_ends ... FAILED\n\nfailures:\n\n---- tests::test_starts_one_ends stdout ----\n\nthread 'tests::test_starts_one_ends' (198241418) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_90k89mig/main.rs:24:9:\nassertion failed: starts_one_ends(2) == 18\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_starts_one_ends\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/84",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.467,
+        "run_seconds": 0.1,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_solve ... FAILED\n\nfailures:\n\n---- tests::test_solve stdout ----\n\nthread 'tests::test_solve' (198241485) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_7ik9fsrm/main.rs:25:9:\nassertion failed: solve(1000) == \"1\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_solve\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/85",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.404,
+        "run_seconds": 0.102,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_add_even_odd ... FAILED\n\nfailures:\n\n---- tests::test_add_even_odd stdout ----\n\nthread 'tests::test_add_even_odd' (198241566) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_1vol2zbh/main.rs:28:9:\nassertion failed: add_even_odd(vec![4, 5, 6, 7, 2, 122]) == 122\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_add_even_odd\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/86",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.91,
+        "run_seconds": 0.116,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_anti_shuffle ... FAILED\n\nfailures:\n\n---- tests::test_anti_shuffle stdout ----\n\nthread 'tests::test_anti_shuffle' (198241904) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_lqillq46/main.rs:34:9:\nassertion failed: anti_shuffle(\"Hello World!!!\") == \"Hello !!!Wdlor\".to_string()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_anti_shuffle\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/87",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.081,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_get_row ... FAILED\n\nfailures:\n\n---- tests::test_get_row stdout ----\n\nthread 'tests::test_get_row' (198241969) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_pug9yl36/main.rs:28:9:\nassertion failed: get_row(vec![vec![1, 2, 3, 4, 5, 6], vec![1, 2, 3, 4, 1, 6],\n            vec![1, 2, 3, 4, 5, 1]], 1) ==\n    vec![vec![0, 0], vec![1, 0], vec![1, 4], vec![2, 0], vec![2, 5]]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_get_row\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/88",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.717,
+        "run_seconds": 0.124,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sort_array ... FAILED\n\nfailures:\n\n---- tests::test_sort_array stdout ----\n\nthread 'tests::test_sort_array' (198241821) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_l7sivwb7/main.rs:34:9:\nassertion failed: sort_array(vec![2, 4, 3, 0, 1, 5]) == vec![0, 1, 2, 3, 4, 5]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sort_array\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/89",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.586,
+        "run_seconds": 0.109,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_encrypt ... FAILED\n\nfailures:\n\n---- tests::test_encrypt stdout ----\n\nthread 'tests::test_encrypt' (198241820) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_60_z04tk/main.rs:39:9:\nassertion failed: encrypt(\"faewfawefaewg\") == \"jeiajeaijeiak\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_encrypt\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/90",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.34,
+        "run_seconds": 0.105,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_next_smallest ... FAILED\n\nfailures:\n\n---- tests::test_next_smallest stdout ----\n\nthread 'tests::test_next_smallest' (198241740) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_muoldvl7/main.rs:45:9:\nassertion failed: next_smallest(vec![]) == -1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_next_smallest\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/91",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.142,
+        "run_seconds": 0.132,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_bored ... FAILED\n\nfailures:\n\n---- tests::test_is_bored stdout ----\n\nthread 'tests::test_is_bored' (198242366) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_gg1cuo3o/main.rs:30:9:\nassertion failed: is_bored(\"I love It !\") == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_bored\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/92",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.272,
+        "run_seconds": 0.107,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_any_int ... FAILED\n\nfailures:\n\n---- tests::test_any_int stdout ----\n\nthread 'tests::test_any_int' (198241994) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_xyudzaok/main.rs:24:9:\nassertion failed: any_int(2.0, 3.0, 1.0) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_any_int\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/93",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.386,
+        "run_seconds": 0.377,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_encode ... FAILED\n\nfailures:\n\n---- tests::test_encode stdout ----\n\nthread 'tests::test_encode' (198242112) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_xbs_v58_/main.rs:43:9:\nassertion failed: encode(\"TEST\") == \"tgst\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_encode\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/94",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.419,
+        "run_seconds": 0.266,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_skjkasdkd ... FAILED\n\nfailures:\n\n---- tests::test_skjkasdkd stdout ----\n\nthread 'tests::test_skjkasdkd' (198242133) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_fcis0goo/main.rs:44:9:\nassertion failed: skjkasdkd(vec![0, 3, 2, 1, 3, 5, 7, 4, 5, 5, 5, 2, 181, 32, 4, 32, 3, 2, 32,\n            324, 4, 3]) == 10\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_skjkasdkd\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/95",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.669,
+        "run_seconds": 0.128,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_check_dict_case ... FAILED\n\nfailures:\n\n---- tests::test_check_dict_case stdout ----\n\nthread 'tests::test_check_dict_case' (198242339) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_3avxzv5i/main.rs:32:9:\nassertion failed: check_dict_case(HashMap::from([(\"p\", \"pineapple\"), (\"b\", \"banana\")])) == true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_check_dict_case\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/96",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.295,
+        "run_seconds": 0.254,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_count_up_to ... FAILED\n\nfailures:\n\n---- tests::test_count_up_to stdout ----\n\nthread 'tests::test_count_up_to' (198242249) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4g93bd0c/main.rs:36:9:\nassertion failed: count_up_to(5) == vec![2, 3]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_count_up_to\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/97",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.216,
+        "run_seconds": 0.13,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_multiply ... FAILED\n\nfailures:\n\n---- tests::test_multiply stdout ----\n\nthread 'tests::test_multiply' (198242340) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__2fy49ns/main.rs:21:9:\nassertion failed: multiply(19, 28) == 72\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_multiply\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/98",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.41,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_count_upper ... FAILED\n\nfailures:\n\n---- tests::test_count_upper stdout ----\n\nthread 'tests::test_count_upper' (198242511) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_inxa0fep/main.rs:30:9:\nassertion failed: count_upper(\"aBCdEf\") == 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_count_upper\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/99",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.206,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_closest_integer ... FAILED\n\nfailures:\n\n---- tests::test_closest_integer stdout ----\n\nthread 'tests::test_closest_integer' (198242444) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_jqikyguk/main.rs:23:9:\nassertion failed: closest_integer(\"-15.5\") == -16\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_closest_integer\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/100",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.359,
+        "run_seconds": 0.089,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_make_a_pile ... FAILED\n\nfailures:\n\n---- tests::test_make_a_pile stdout ----\n\nthread 'tests::test_make_a_pile' (198242631) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_pw8v24ei/main.rs:26:9:\nassertion failed: make_a_pile(3) == vec![3, 5, 7]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_make_a_pile\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/101",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.633,
+        "run_seconds": 0.109,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_words_string ... FAILED\n\nfailures:\n\n---- tests::test_words_string stdout ----\n\nthread 'tests::test_words_string' (198242809) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_6lqj22xo/main.rs:26:9:\nassertion failed: words_string(\"Hi, my name is John\") == vec![\"Hi\", \"my\", \"name\", \"is\", \"John\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_words_string\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/102",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.217,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_choose_num ... FAILED\n\nfailures:\n\n---- tests::test_choose_num stdout ----\n\nthread 'tests::test_choose_num' (198242582) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_sp6qmw3_/main.rs:29:9:\nassertion failed: choose_num(12, 15) == 14\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_choose_num\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/103",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.303,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_rounded_avg ... FAILED\n\nfailures:\n\n---- tests::test_rounded_avg stdout ----\n\nthread 'tests::test_rounded_avg' (198242658) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_c8ngkmf9/main.rs:31:9:\nassertion failed: rounded_avg(964, 977) == \"1111001010\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_rounded_avg\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/104",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.692,
+        "run_seconds": 0.091,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_unique_digits ... FAILED\n\nfailures:\n\n---- tests::test_unique_digits stdout ----\n\nthread 'tests::test_unique_digits' (198242899) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_yb7ke821/main.rs:39:9:\nassertion failed: unique_digits(vec![15, 33, 1422, 1]) == vec![1, 15, 33]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_unique_digits\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/105",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.962,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_by_length ... FAILED\n\nfailures:\n\n---- tests::test_by_length stdout ----\n\nthread 'tests::test_by_length' (198243121) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ck62w4_7/main.rs:42:9:\nassertion failed: by_length(vec![2, 1, 1, 4, 5, 8, 2, 3]) ==\n    vec![\"Eight\", \"Five\", \"Four\", \"Three\", \"Two\", \"Two\", \"One\", \"One\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_by_length\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/106",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.432,
+        "run_seconds": 0.109,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_f ... FAILED\n\nfailures:\n\n---- tests::test_f stdout ----\n\nthread 'tests::test_f' (198242880) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_l2uqubbx/main.rs:34:9:\nassertion failed: f(5) == vec![1, 2, 6, 24, 15]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_f\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/107",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.456,
+        "run_seconds": 0.119,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_even_odd_palindrome ... FAILED\n\nfailures:\n\n---- tests::test_even_odd_palindrome stdout ----\n\nthread 'tests::test_even_odd_palindrome' (198242951) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_20b4joyf/main.rs:36:9:\nassertion failed: even_odd_palindrome(3) == (1, 2)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_even_odd_palindrome\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/108",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.403,
+        "run_seconds": 0.107,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_count_nums ... FAILED\n\nfailures:\n\n---- tests::test_count_nums stdout ----\n\nthread 'tests::test_count_nums' (198243049) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_5yepargt/main.rs:45:9:\nassertion failed: count_nums(vec![12, 23, 34, -45, -56, 0]) == 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_count_nums\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/109",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.284,
+        "run_seconds": 0.107,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_move_one_ball ... FAILED\n\nfailures:\n\n---- tests::test_move_one_ball stdout ----\n\nthread 'tests::test_move_one_ball' (198243120) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_0oirxgqf/main.rs:15:24:\nindex out of bounds: the len is 5 but the index is 18446744073709551615\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_move_one_ball\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/110",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.46,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_exchange ... FAILED\n\nfailures:\n\n---- tests::test_exchange stdout ----\n\nthread 'tests::test_exchange' (198243191) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_q79xvxea/main.rs:34:9:\nassertion failed: exchange(vec![1, 2, 3, 4], vec![1, 2, 3, 4]) == \"YES\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_exchange\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/111",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.767,
+        "run_seconds": 0.118,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_histogram ... FAILED\n\nfailures:\n\n---- tests::test_histogram stdout ----\n\nthread 'tests::test_histogram' (198243378) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_evw8y5bd/main.rs:43:9:\nassertion failed: histogram(\"a b b a\") == HashMap::from([('a', 2), ('b', 2)])\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_histogram\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/112",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.989,
+        "run_seconds": 0.095,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_reverse_delete ... FAILED\n\nfailures:\n\n---- tests::test_reverse_delete stdout ----\n\nthread 'tests::test_reverse_delete' (198243513) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4ce8kwre/main.rs:33:9:\nassertion failed: reverse_delete(\"abcde\", \"ae\") == [\"bcd\", \"False\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_reverse_delete\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/113",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.497,
+        "run_seconds": 0.111,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_odd_count ... FAILED\n\nfailures:\n\n---- tests::test_odd_count stdout ----\n\nthread 'tests::test_odd_count' (198243377) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_faqalii5/main.rs:42:9:\nassertion failed: odd_count(vec![\"1234567\"]) ==\n    [\"the number of odd elements 4n the str4ng 4 of the 4nput.\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_odd_count\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/114",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.237,
+        "run_seconds": 0.233,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_min_sub_array_sum ... FAILED\n\nfailures:\n\n---- tests::test_min_sub_array_sum stdout ----\n\nthread 'tests::test_min_sub_array_sum' (198243316) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_qbkpd21n/main.rs:36:9:\nassertion failed: min_sub_array_sum(vec![0, 10, 20, 1000000]) == 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_min_sub_array_sum\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/115",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.413,
+        "run_seconds": 0.161,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_max_fill ... FAILED\n\nfailures:\n\n---- tests::test_max_fill stdout ----\n\nthread 'tests::test_max_fill' (198243435) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_n5c1yor7/main.rs:32:9:\nassertion failed: max_fill(vec![vec![0, 0, 1, 0], vec![0, 1, 0, 0], vec![1, 1, 1, 1]], 1) == 6\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_max_fill\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/116",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.626,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sort_array_1 ... FAILED\n\nfailures:\n\n---- tests::test_sort_array_1 stdout ----\n\nthread 'tests::test_sort_array_1' (198243678) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_aq0euoql/main.rs:45:9:\nassertion failed: sort_array_1(vec![1, 5, 2, 3, 4]) == vec![1, 2, 4, 3, 5]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sort_array_1\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/117",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.235,
+        "run_seconds": 0.094,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_select_words ... FAILED\n\nfailures:\n\n---- tests::test_select_words stdout ----\n\nthread 'tests::test_select_words' (198244080) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ibh7gb3q/main.rs:44:9:\nassertion `left == right` failed\n  left: []\n right: [\"little\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_select_words\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/118",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.999,
+        "run_seconds": 0.103,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_get_closest_vowel ... FAILED\n\nfailures:\n\n---- tests::test_get_closest_vowel stdout ----\n\nthread 'tests::test_get_closest_vowel' (198244004) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_phmpi5a_/main.rs:32:9:\nassertion `left == right` failed\n  left: \" u\"\n right: \"u\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_get_closest_vowel\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/119",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.456,
+        "run_seconds": 0.1,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_match_parens ... FAILED\n\nfailures:\n\n---- tests::test_match_parens stdout ----\n\nthread 'tests::test_match_parens' (198243724) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_1zp5blx3/main.rs:56:9:\nassertion `left == right` failed\n  left: \"yes\"\n right: \"Yes\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_match_parens\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/120",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.826,
+        "run_seconds": 0.096,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_maximum_120 ... FAILED\n\nfailures:\n\n---- tests::test_maximum_120 stdout ----\n\nthread 'tests::test_maximum_120' (198244061) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_15tkv2j1/main.rs:25:9:\nassertion `left == right` failed\n  left: [5, -3, -4]\n right: [-4, -3, 5]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_maximum_120\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/121",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.273,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_solutions ... FAILED\n\nfailures:\n\n---- tests::test_solutions stdout ----\n\nthread 'tests::test_solutions' (198243888) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_a295oikt/main.rs:28:9:\nassertion `left == right` failed\n  left: 1\n right: 12\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_solutions\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/122",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.3,
+        "run_seconds": 0.105,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_add_elements ... FAILED\n\nfailures:\n\n---- tests::test_add_elements stdout ----\n\nthread 'tests::test_add_elements' (198244000) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ip5qr5wb/main.rs:26:9:\nassertion `left == right` failed\n  left: 444\n right: -4\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_add_elements\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/123",
+        "passed": false,
+        "status": "timeout",
+        "compile_returncode": 0,
+        "run_returncode": null,
+        "compile_seconds": 0.608,
+        "run_seconds": 300.402,
+        "error_excerpt": "test execution exceeded the per-task timeout"
+      },
+      {
+        "task_id": "Rust/124",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.316,
+        "run_seconds": 0.09,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_valid_date ... FAILED\n\nfailures:\n\n---- tests::test_valid_date stdout ----\n\nthread 'tests::test_valid_date' (198244209) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_3voxj00h/main.rs:52:9:\nassertion `left == right` failed\n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_valid_date\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/125",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.724,
+        "run_seconds": 0.101,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_split_words ... FAILED\n\nfailures:\n\n---- tests::test_split_words stdout ----\n\nthread 'tests::test_split_words' (198244485) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_7elimzx4/main.rs:68:9:\nassertion `left == right` failed\n  left: [\"Hello world!\"]\n right: [\"Hello\", \"world!\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_split_words\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/126",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.225,
+        "run_seconds": 0.131,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_sorted ... FAILED\n\nfailures:\n\n---- tests::test_is_sorted stdout ----\n\nthread 'tests::test_is_sorted' (198244270) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_d34j4_8l/main.rs:27:9:\nassertion `left == right` failed\n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_sorted\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/127",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.371,
+        "run_seconds": 0.102,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_intersection ... FAILED\n\nfailures:\n\n---- tests::test_intersection stdout ----\n\nthread 'tests::test_intersection' (198244423) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_0qn6zqek/main.rs:28:9:\nassertion `left == right` failed\n  left: \"YES\"\n right: \"NO\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_intersection\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/128",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.291,
+        "run_seconds": 0.097,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_prod_signs ... FAILED\n\nfailures:\n\n---- tests::test_prod_signs stdout ----\n\nthread 'tests::test_prod_signs' (198244465) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ax_hbbuv/main.rs:34:9:\nassertion `left == right` failed\n  left: -18\n right: -9\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_prod_signs\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/129",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.034,
+        "run_seconds": 0.099,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_min_path ... FAILED\n\nfailures:\n\n---- tests::test_min_path stdout ----\n\nthread 'tests::test_min_path' (198244842) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_9wrn_on6/main.rs:52:9:\nassertion `left == right` failed\n  left: [1, 1, 1]\n right: [1, 2, 1]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_min_path\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/130",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.532,
+        "run_seconds": 0.127,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_tri ... FAILED\n\nfailures:\n\n---- tests::test_tri stdout ----\n\nthread 'tests::test_tri' (198244707) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_d_qj7lxr/main.rs:31:9:\nassertion failed: tri(3) == vec![1, 3, 2, 8]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_tri\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/131",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.761,
+        "run_seconds": 0.097,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_digits ... FAILED\n\nfailures:\n\n---- tests::test_digits stdout ----\n\nthread 'tests::test_digits' (198244841) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_d7uip4os/main.rs:35:9:\nassertion `left == right` failed\n  left: 25\n right: 5\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_digits\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/132",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.611,
+        "run_seconds": 0.11,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_nested ... FAILED\n\nfailures:\n\n---- tests::test_is_nested stdout ----\n\nthread 'tests::test_is_nested' (198244804) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_4sypv3hx/main.rs:39:9:\nassertion `left == right` failed\n  left: false\n right: true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_nested\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/133",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.256,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sum_squares ... FAILED\n\nfailures:\n\n---- tests::test_sum_squares stdout ----\n\nthread 'tests::test_sum_squares' (198244879) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_lrrdemfi/main.rs:24:9:\nassertion `left == right` failed\n  left: 12\n right: 14\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sum_squares\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/134",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.489,
+        "run_seconds": 0.12,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_check_if_last_char_is_a_letter ... FAILED\n\nfailures:\n\n---- tests::test_check_if_last_char_is_a_letter stdout ----\n\nthread 'tests::test_check_if_last_char_is_a_letter' (198245020) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_k_kirfcl/main.rs:35:9:\nassertion `left == right` failed\n  left: false\n right: true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_check_if_last_char_is_a_letter\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/135",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.529,
+        "run_seconds": 0.103,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_can_arrange ... FAILED\n\nfailures:\n\n---- tests::test_can_arrange stdout ----\n\nthread 'tests::test_can_arrange' (198245048) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_s0t9sh68/main.rs:28:9:\nassertion `left == right` failed\n  left: 2\n right: 3\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_can_arrange\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/136",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.906,
+        "run_seconds": 0.115,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_largest_smallest_integers ... FAILED\n\nfailures:\n\n---- tests::test_largest_smallest_integers stdout ----\n\nthread 'tests::test_largest_smallest_integers' (198245267) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_m_wzfw44/main.rs:31:9:\nassertion `left == right` failed\n  left: [-1, 1]\n right: [0, 1]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_largest_smallest_integers\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/137",
+        "passed": false,
+        "status": "compile_error",
+        "compile_returncode": 1,
+        "run_returncode": null,
+        "compile_seconds": 0.633,
+        "run_seconds": 0.0,
+        "error_excerpt": "ror[E0425]: cannot find function, tuple struct or tuple variant `Any_to_f64` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:10:17\n   |\n10 |     let a_f64 = Any_to_f64(a);\n   |                 ^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function, tuple struct or tuple variant `Any_to_f64` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:11:17\n   |\n11 |     let b_f64 = Any_to_f64(b);\n   |                 ^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function `original_type` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:14:16\n   |\n14 |         return original_type(a);\n   |                ^^^^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function `original_type` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:18:16\n   |\n18 |         return original_type(b);\n   |                ^^^^^^^^^^^^^ not found in this scope\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:20:16\n   |\n20 |         return RtnType::String(\"None\".to_string());\n   |                ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:31:41\n   |\n31 |         assert_eq!(compare_one(&1, &2), RtnType::Int(2));\n   |                                         ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:32:43\n   |\n32 |         assert_eq!(compare_one(&1, &2.5), RtnType::Float(2.5));\n   |                                           ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:33:41\n   |\n33 |         assert_eq!(compare_one(&2, &3), RtnType::Int(3));\n   |                                         ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:34:41\n   |\n34 |         assert_eq!(compare_one(&5, &6), RtnType::Int(6));\n   |                                         ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:35:45\n   |\n35 |         assert_eq!(compare_one(&1, &\"2.3\"), RtnType::String(\"2.3\".to_string()));\n   |                                             ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:36:47\n   |\n36 |         assert_eq!(compare_one(&\"5.1\", &\"6\"), RtnType::String(\"6\".to_string()));\n   |                                               ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:37:45\n   |\n37 |         assert_eq!(compare_one(&\"1\", &\"2\"), RtnType::String(\"2\".to_string()));\n   |                                             ^^^^^^^ use of undeclared type `RtnType`\n\nerror[E0433]: cannot find type `RtnType` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_67peszr3/main.rs:38:43\n   |\n38 |         assert_eq!(compare_one(&\"1\", &1), RtnType::String(\"None\".to_string()));\n   |                                           ^^^^^^^ use of undeclared type `RtnType`\n\nerror: aborting due to 14 previous errors; 6 warnings emitted\n\nSome errors have detailed explanations: E0425, E0433.\nFor more information about an error, try `rustc --explain E0425`.\n"
+      },
+      {
+        "task_id": "Rust/138",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.399,
+        "run_seconds": 0.115,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_is_equal_to_sum_even ... FAILED\n\nfailures:\n\n---- tests::test_is_equal_to_sum_even stdout ----\n\nthread 'tests::test_is_equal_to_sum_even' (198245273) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_91l2isdp/main.rs:26:9:\nassertion `left == right` failed\n  left: false\n right: true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_is_equal_to_sum_even\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n"
+      },
+      {
+        "task_id": "Rust/139",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.553,
+        "run_seconds": 0.134,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_special_factorial ... FAILED\n\nfailures:\n\n---- tests::test_special_factorial stdout ----\n\nthread 'tests::test_special_factorial' (198245415) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ftajzqyk/main.rs:26:9:\nassertion `left == right` failed\n  left: 6912\n right: 288\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_special_factorial\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/140",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.563,
+        "run_seconds": 0.103,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_fix_spaces ... FAILED\n\nfailures:\n\n---- tests::test_fix_spaces stdout ----\n\nthread 'tests::test_fix_spaces' (198245425) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_wu2gca7k/main.rs:54:9:\nassertion `left == right` failed\n  left: \"Exa---mple\"\n right: \"Exa-mple\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_fix_spaces\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/141",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.892,
+        "run_seconds": 0.146,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_file_name_check ... FAILED\n\nfailures:\n\n---- tests::test_file_name_check stdout ----\n\nthread 'tests::test_file_name_check' (198245605) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_17kybt4b/main.rs:42:9:\nassertion `left == right` failed\n  left: \"Yes\"\n right: \"No\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_file_name_check\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/142",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.748,
+        "run_seconds": 0.156,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sum_squares_142 ... FAILED\n\nfailures:\n\n---- tests::test_sum_squares_142 stdout ----\n\nthread 'tests::test_sum_squares_142' (198245567) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_8k0ikox0/main.rs:37:9:\nassertion `left == right` failed\n  left: -6\n right: -126\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sum_squares_142\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/143",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.909,
+        "run_seconds": 0.209,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_words_in_sentence ... FAILED\n\nfailures:\n\n---- tests::test_words_in_sentence stdout ----\n\nthread 'tests::test_words_in_sentence' (198245669) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_n6684qwn/main.rs:48:9:\nassertion `left == right` failed\n  left: \"i\"\n right: \"is\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_words_in_sentence\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/144",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.76,
+        "run_seconds": 0.147,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_simplify ... FAILED\n\nfailures:\n\n---- tests::test_simplify stdout ----\n\nthread 'tests::test_simplify' (198245966) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_nlg0ir53/main.rs:61:9:\nassertion `left == right` failed\n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_simplify\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/145",
+        "passed": false,
+        "status": "compile_error",
+        "compile_returncode": 1,
+        "run_returncode": null,
+        "compile_seconds": 0.246,
+        "run_seconds": 0.0,
+        "error_excerpt": "warning: unused imports: `HashMap`, `HashSet`, `ascii::AsciiExt`, `max`, `mem::replace`, `ops::Index`, `self`, and `slice::Iter`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:3:11\n  |\n3 | use std::{slice::Iter, cmp::{max, self}, mem::replace, collections::{HashSet, HashMap}, ops::Index, ascii::AsciiExt};\n  |           ^^^^^^^^^^^        ^^^  ^^^^   ^^^^^^^^^^^^                ^^^^^^^  ^^^^^^^   ^^^^^^^^^^  ^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused import: `rand::Rng`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:4:5\n  |\n4 | use rand::Rng;\n  |     ^^^^^^^^^\n\nwarning: unused import: `regex::Regex`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:5:5\n  |\n5 | use regex::Regex;\n  |     ^^^^^^^^^^^^\n\nwarning: unused import: `md5`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:6:5\n  |\n6 | use md5;\n  |     ^^^\n\nwarning: unused imports: `Any` and `TypeId`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:7:16\n  |\n7 | use std::any::{Any, TypeId};\n  |                ^^^  ^^^^^^\n\nwarning: unnecessary parentheses around closure body\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:11:29\n   |\n11 |     result.sort_by_key(|&x| (sum_of_digits(x)));\n   |                             ^                ^\n   |\n   = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default\nhelp: remove these parentheses\n   |\n11 -     result.sort_by_key(|&x| (sum_of_digits(x)));\n11 +     result.sort_by_key(|&x| sum_of_digits(x) );\n   |\n\nwarning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:3:108\n  |\n3 | use std::{slice::Iter, cmp::{max, self}, mem::replace, collections::{HashSet, HashMap}, ops::Index, ascii::AsciiExt};\n  |                                                                                                            ^^^^^^^^\n  |\n  = note: `#[warn(deprecated)]` on by default\n\nerror[E0425]: cannot find function `sum_of_digits` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_zkcw2mop/main.rs:11:30\n   |\n11 |     result.sort_by_key(|&x| (sum_of_digits(x)));\n   |                              ^^^^^^^^^^^^^ not found in this scope\n\nerror: aborting due to 1 previous error; 7 warnings emitted\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+      },
+      {
+        "task_id": "Rust/146",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.515,
+        "run_seconds": 0.163,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_special_filter ... FAILED\n\nfailures:\n\n---- tests::test_special_filter stdout ----\n\nthread 'tests::test_special_filter' (198245804) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_ha8fk7sk/main.rs:32:9:\nassertion `left == right` failed\n  left: 0\n right: 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_special_filter\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/147",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.498,
+        "run_seconds": 0.182,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_get_matrix_triples ... FAILED\n\nfailures:\n\n---- tests::test_get_matrix_triples stdout ----\n\nthread 'tests::test_get_matrix_triples' (198245848) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_7_xpsh2b/main.rs:44:9:\nassertion `left == right` failed\n  left: 4\n right: 1\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_get_matrix_triples\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/148",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.474,
+        "run_seconds": 0.213,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_bf ... FAILED\n\nfailures:\n\n---- tests::test_bf stdout ----\n\nthread 'tests::test_bf' (198245900) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_a60ypyp8/main.rs:46:9:\nassertion `left == right` failed\n  left: []\n right: [\"Saturn\", \"Uranus\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_bf\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/149",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.856,
+        "run_seconds": 0.142,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_sorted_list_sum ... FAILED\n\nfailures:\n\n---- tests::test_sorted_list_sum stdout ----\n\nthread 'tests::test_sorted_list_sum' (198246151) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_6fpe4u29/main.rs:42:9:\nassertion `left == right` failed\n  left: [\"dcba\", \"abcd\"]\n right: [\"abcd\", \"dcba\"]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_sorted_list_sum\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/150",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.484,
+        "run_seconds": 0.114,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_x_or_y ... FAILED\n\nfailures:\n\n---- tests::test_x_or_y stdout ----\n\nthread 'tests::test_x_or_y' (198246043) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_s8hsbg51/main.rs:32:9:\nassertion `left == right` failed\n  left: 12\n right: 34\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_x_or_y\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/151",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.411,
+        "run_seconds": 0.128,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_double_the_difference ... FAILED\n\nfailures:\n\n---- tests::test_double_the_difference stdout ----\n\nthread 'tests::test_double_the_difference' (198246118) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_kef02_1k/main.rs:29:9:\nassertion `left == right` failed\n  left: 41\n right: 25\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_double_the_difference\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/152",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.935,
+        "run_seconds": 0.113,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_compare ... FAILED\n\nfailures:\n\n---- tests::test_compare stdout ----\n\nthread 'tests::test_compare' (198246305) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_hzsikgkx/main.rs:24:9:\nassertion `left == right` failed\n  left: [0, 0, 0, 0, 6, 6]\n right: [0, 0, 0, 0, 3, 3]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_compare\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/153",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.952,
+        "run_seconds": 0.105,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_strongest_extension ... FAILED\n\nfailures:\n\n---- tests::test_strongest_extension stdout ----\n\nthread 'tests::test_strongest_extension' (198246390) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_x4jrm9n3/main.rs:38:9:\nassertion `left == right` failed\n  left: \"WatashieIGHt8OKe\"\n right: \"Watashi.eIGHt8OKe\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_strongest_extension\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/154",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.958,
+        "run_seconds": 0.116,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_cycpattern_check ... FAILED\n\nfailures:\n\n---- tests::test_cycpattern_check stdout ----\n\nthread 'tests::test_cycpattern_check' (198246509) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_cl9sqpnj/main.rs:27:9:\nassertion `left == right` failed\n  left: false\n right: true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_cycpattern_check\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/155",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.775,
+        "run_seconds": 0.129,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_even_odd ... FAILED\n\nfailures:\n\n---- tests::test_even_odd stdout ----\n\nthread 'tests::test_even_odd' (198246450) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_vihh2v9m/main.rs:29:9:\nassertion `left == right` failed\n  left: [0, 1]\n right: [1, 1]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_even_odd\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/156",
+        "passed": false,
+        "status": "timeout",
+        "compile_returncode": 0,
+        "run_returncode": null,
+        "compile_seconds": 0.394,
+        "run_seconds": 300.688,
+        "error_excerpt": "test execution exceeded the per-task timeout"
+      },
+      {
+        "task_id": "Rust/157",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.297,
+        "run_seconds": 0.225,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_right_angle_triangle ... FAILED\n\nfailures:\n\n---- tests::test_right_angle_triangle stdout ----\n\nthread 'tests::test_right_angle_triangle' (198246699) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_8t0ox_pd/main.rs:26:9:\nassertion `left == right` failed\n  left: false\n right: true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_right_angle_triangle\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/158",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 1.248,
+        "run_seconds": 0.127,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_find_max ... FAILED\n\nfailures:\n\n---- tests::test_find_max stdout ----\n\nthread 'tests::test_find_max' (198246936) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_3uc7ibr2/main.rs:35:9:\nassertion `left == right` failed\n  left: \"name\"\n right: \"enam\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_find_max\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/159",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.353,
+        "run_seconds": 0.103,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_eat ... FAILED\n\nfailures:\n\n---- tests::test_eat stdout ----\n\nthread 'tests::test_eat' (198246721) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_a8zr5kmg/main.rs:23:9:\nassertion `left == right` failed\n  left: [11, 9]\n right: [11, 4]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_eat\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/160",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.556,
+        "run_seconds": 0.118,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_do_algebra ... FAILED\n\nfailures:\n\n---- tests::test_do_algebra stdout ----\n\nthread 'tests::test_do_algebra' (198246833) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_0aq7n3d1/main.rs:75:9:\nassertion `left == right` failed\n  left: 261\n right: 37\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_do_algebra\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/161",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.465,
+        "run_seconds": 0.1,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_solve_161 ... FAILED\n\nfailures:\n\n---- tests::test_solve_161 stdout ----\n\nthread 'tests::test_solve_161' (198246860) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_5_fl1v_9/main.rs:35:9:\nassertion `left == right` failed\n  left: \"asdf\"\n right: \"aSdF\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_solve_161\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/162",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.412,
+        "run_seconds": 0.132,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_string_to_md5 ... FAILED\n\nfailures:\n\n---- tests::test_string_to_md5 stdout ----\n\nthread 'tests::test_string_to_md5' (198246992) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_8zkngsom/main.rs:25:9:\nassertion `left == right` failed\n  left: \"1cb251ec0d568de6a929b520c4aed8d1\"\n right: \"3e25960a79dbc69b674cd4ec67a72c62\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_string_to_md5\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "task_id": "Rust/163",
+        "passed": false,
+        "status": "test_failure",
+        "compile_returncode": 0,
+        "run_returncode": 101,
+        "compile_seconds": 0.622,
+        "run_seconds": 0.108,
+        "error_excerpt": "\nrunning 1 test\ntest tests::test_generate_integers ... FAILED\n\nfailures:\n\n---- tests::test_generate_integers stdout ----\n\nthread 'tests::test_generate_integers' (198247011) panicked at /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_gf5uqhdf/main.rs:36:9:\nassertion `left == right` failed\n  left: [3, 5, 7, 9]\n right: [2, 4, 6, 8]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::test_generate_integers\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+      }
+    ]
+  },
+  "manifest_sha256_note": "refreshed to final manifest after script-hash metadata was added; dataset/prompt hashes unchanged"
+}

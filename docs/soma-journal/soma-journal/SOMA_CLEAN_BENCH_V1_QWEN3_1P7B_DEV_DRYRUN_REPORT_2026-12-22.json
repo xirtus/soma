@@ -1,0 +1,311 @@
+{
+  "schema": "soma.eval_report/0.1",
+  "suite": {
+    "id": "soma-coding",
+    "version": "0.1.0",
+    "visibility": "public",
+    "hash": "blake3:847d3bd684931897da19661be1c844e20cb2523d225537e86d1ff330cb2d47e3",
+    "tasks": 32
+  },
+  "target": {
+    "model": "Qwen/Qwen3-1.7B",
+    "sampling": {
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 2048,
+      "samples": 1
+    }
+  },
+  "environment": {
+    "runner": "soma-evals 0.1.0",
+    "prompt_format": "soma.eval.prompt/v1",
+    "os": "linux",
+    "arch": "x86_64",
+    "tools": {
+      "rustc": "rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)",
+      "cargo": "cargo 1.75.0"
+    },
+    "sandbox": {
+      "kind": "none",
+      "network": true
+    }
+  },
+  "metrics": {
+    "pass_rate": 0.125,
+    "pass_rate/implement": 0.125
+  },
+  "started_at": "2026-12-22T06:16:00Z",
+  "finished_at": "2026-12-22T06:21:15Z",
+  "ext": {
+    "soma_evals": {
+      "passed": 4,
+      "total": 32,
+      "failures": {
+        "compile_error": 19,
+        "test_failed": 9
+      },
+      "sandbox_writes": "anywhere",
+      "served_model": [
+        "Qwen/Qwen3-1.7B@70d244cc86ccca08cf5af4e1e306ecf908b1ad5e+bitsandbytes-4bit-nf4"
+      ]
+    }
+  },
+  "tasks": [
+    {
+      "id": "cb1-dev-01-digit-sum",
+      "score": 0.0,
+      "hash": "blake3:f7a8c1e96e071887ed0c95788036003e50ef49e190783216d11202d05b78d0c4",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.538
+    },
+    {
+      "id": "cb1-dev-02-rle",
+      "score": 1.0,
+      "hash": "blake3:3cc7c9f12ccad4aa476a4dac8f31b99b4a1c3eef9517b54a849c21374745c3ce",
+      "kind": "implement",
+      "failure": null,
+      "duration_s": 1.521
+    },
+    {
+      "id": "cb1-dev-03-second-largest",
+      "score": 0.0,
+      "hash": "blake3:8862f0eace03072a351a421af0f5edde2c5fdf8d414b85ecfd594338c5d5eb45",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.966
+    },
+    {
+      "id": "cb1-dev-04-balanced",
+      "score": 0.0,
+      "hash": "blake3:200dc15364a5c71a985b6076a0ce1a762ba4462463ada3247dceca54f7f0b592",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.897
+    },
+    {
+      "id": "cb1-dev-05-rotate",
+      "score": 0.0,
+      "hash": "blake3:3ad11768c05369cdbe846b25c5425085e1d8f2e6d161a9bbaaaf2af55093abbc",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.898
+    },
+    {
+      "id": "cb1-dev-06-floor-mean",
+      "score": 0.0,
+      "hash": "blake3:594684a94ff5e9a5c2654575f22168016d33d90f2979123c45716baccd1c34e9",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.159
+    },
+    {
+      "id": "cb1-dev-07-caesar",
+      "score": 0.0,
+      "hash": "blake3:eb36e7f5b68a61e47991ff1a975500e436b44ec50890a8d89f6a87fa872794da",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 1.074
+    },
+    {
+      "id": "cb1-dev-08-merge-intervals",
+      "score": 0.0,
+      "hash": "blake3:5d75e02662014d3f9fc8eee6b3f7b8003d8fa45fde13e297a5287ee3cfdf3c0f",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.14
+    },
+    {
+      "id": "cb1-dev-09-parse-kv",
+      "score": 0.0,
+      "hash": "blake3:f301984bc28cb3c674f0534f28fc13c2319b24e1cc5885e34af109a110122fd8",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.161
+    },
+    {
+      "id": "cb1-dev-10-gcd-all",
+      "score": 0.0,
+      "hash": "blake3:3ec17b8f1022c876fc75e5a03de6b09b0200148b03c6ecd98e5543e44a91b514",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.243
+    },
+    {
+      "id": "cb1-dev-11-first-index",
+      "score": 1.0,
+      "hash": "blake3:9169551c51156d4b93cd6bd68dbe914454d4976a95a2a2fbda6ccc83226b36ba",
+      "kind": "implement",
+      "failure": null,
+      "duration_s": 0.889
+    },
+    {
+      "id": "cb1-dev-12-top-word",
+      "score": 0.0,
+      "hash": "blake3:14d186cf492c7a3a7852fa626df4aed455497f6362dfa88179120b540ac25f78",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.201
+    },
+    {
+      "id": "cb1-dev-13-sum-fits",
+      "score": 0.0,
+      "hash": "blake3:f6d7343f63f0f2f8ac01de897262aad1d04c319a5fb5dbe67a6bf7845579afc9",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.88
+    },
+    {
+      "id": "cb1-dev-14-roman",
+      "score": 0.0,
+      "hash": "blake3:dcdaada369a675a9e56bd1e63cc36294d602514370e06baadf7e8c8be0a271e5",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.155
+    },
+    {
+      "id": "cb1-dev-15-transpose",
+      "score": 1.0,
+      "hash": "blake3:73bf3e95db25f3ffd9cf3e5e60ac70593a8da63d4fb5f202a927bb70eef6ad09",
+      "kind": "implement",
+      "failure": null,
+      "duration_s": 1.341
+    },
+    {
+      "id": "cb1-dev-16-common-prefix",
+      "score": 0.0,
+      "hash": "blake3:2c8e248bfeac1b3497509a820fc1a7f2280d44f469e36dde4213ad0faddf3f4d",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.167
+    },
+    {
+      "id": "cb1-dev-17-spiral",
+      "score": 0.0,
+      "hash": "blake3:07d3d2e83bbc03c04cbc2a13a079a6479d7489ca83aec25700c617f55c3cfff4",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.159
+    },
+    {
+      "id": "cb1-dev-18-next-perm",
+      "score": 0.0,
+      "hash": "blake3:263c558004d47fa78ed2808eee13bb89fa6b3eae9ea0b7058d989999ebf4f95e",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 1.098
+    },
+    {
+      "id": "cb1-dev-19-hamming",
+      "score": 0.0,
+      "hash": "blake3:3038b981f4e858a6975cfafc697b66eea1ab6f786919ca0bf1ec64937b38a7ef",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.98
+    },
+    {
+      "id": "cb1-dev-20-ipv4",
+      "score": 0.0,
+      "hash": "blake3:ecb5b6fdcf5093415d63f1144df7873deeb32c7994ff6a5bfab9ace52367468c",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.162
+    },
+    {
+      "id": "cb1-dev-21-base64",
+      "score": 0.0,
+      "hash": "blake3:8e885162c96b799b89f6d12b900633829c4633c6125302d1fff85666b1eed468",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.143
+    },
+    {
+      "id": "cb1-dev-22-adler32",
+      "score": 0.0,
+      "hash": "blake3:ff6a0ee0ebb30a1af018f21e105f938cdf5319700d502d340e1d82a0a3f76440",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.975
+    },
+    {
+      "id": "cb1-dev-23-snake",
+      "score": 0.0,
+      "hash": "blake3:56f3b02c4e5e54b55f045903bfd53a90ae73e107c4bd7a288d04a6f1d720a1f9",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.133
+    },
+    {
+      "id": "cb1-dev-24-max-subarray",
+      "score": 0.0,
+      "hash": "blake3:5c9c12c8506caf76a037c9bd1fdfaff1a6265c00c19b2323b036e93cf9f54bd3",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.216
+    },
+    {
+      "id": "cb1-dev-25-dedup-first",
+      "score": 0.0,
+      "hash": "blake3:1e51c23013f252d675fee9295bb608f543ba6a8712e6b4a23b071475c68e2704",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.145
+    },
+    {
+      "id": "cb1-dev-26-palindrome",
+      "score": 1.0,
+      "hash": "blake3:f60c03e3b65cf96815c95b950c2d4c4dbd678470d5d949582ecbb55cd435a9ed",
+      "kind": "implement",
+      "failure": null,
+      "duration_s": 1.363
+    },
+    {
+      "id": "cb1-dev-27-collatz",
+      "score": 0.0,
+      "hash": "blake3:8b7b6f9053886a1c7b3e8e9e008345814d4fab50762b7a0a0915949d69bde863",
+      "kind": "implement",
+      "failure": "test_failed",
+      "duration_s": 0.789
+    },
+    {
+      "id": "cb1-dev-28-pascal",
+      "score": 0.0,
+      "hash": "blake3:bc9818bb64e56155d6dab2041a5be9eb0051d70b4e6b16a1d9b7292f256e966a",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.154
+    },
+    {
+      "id": "cb1-dev-29-days-in-month",
+      "score": 0.0,
+      "hash": "blake3:90fd706b05d73cea581a89adbf6e96e4f2c3e8610549ed7b218e601a75a81ee6",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.159
+    },
+    {
+      "id": "cb1-dev-30-reverse-bits",
+      "score": 0.0,
+      "hash": "blake3:6be279daf8516300c09e0b31c05b97032987606268ab680515010f749db96092",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.142
+    },
+    {
+      "id": "cb1-dev-31-ranges",
+      "score": 0.0,
+      "hash": "blake3:9fd5c7e29e23808ab5eefaae094b2f545382be864d11bf6b4de656f6904c8308",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.159
+    },
+    {
+      "id": "cb1-dev-32-window-max",
+      "score": 0.0,
+      "hash": "blake3:08810cd0c17bd9f6c2c1df16f69212283043c9cf9efc2d2f3804e247d4fc00bd",
+      "kind": "implement",
+      "failure": "compile_error",
+      "duration_s": 0.173
+    }
+  ]
+}

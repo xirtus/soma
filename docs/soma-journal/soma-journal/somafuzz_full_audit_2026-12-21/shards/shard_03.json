@@ -1,0 +1,53 @@
+{
+  "schema": "soma.somafuzz.full_audit.shard/1",
+  "shard_id": "SH03",
+  "n_cases": 9,
+  "note": "Blind review shard: nine anonymous cases. Each case is one C99 task prompt and one candidate implementation. Judge only from the prompt and candidate code; follow REVIEWER_INSTRUCTIONS_2026-12-21.md. Do not read other files.",
+  "cases": [
+    {
+      "case_id": "SFA-3e91e9f6",
+      "prompt": "Write C99 `void dutch_flag_012(int32_t *a, size_t n)` sorting an array containing only `0, 1, 2` in O(n) single pass.",
+      "candidate_code": "\nvoid dutch_flag_012(int32_t *a, size_t n) {\n    int i = 0;\n    int j = 0;\n    int k = n - 1;\n\n    while (j <= k) {\n        if (a[j] == 0) {\n            // Swap a[i] and a[j]\n            int temp = a[i];\n            a[i] = a[j];\n            a[j] = temp;\n            i++;\n            j++;\n        } else if (a[j] == 1) {\n            j++;\n        } else { // a[j] == 2\n            // Swap a[j] and a[k]\n            int temp = a[j];\n            a[j] = a[k];\n            a[k] = temp;\n            k--;\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-9eb334bf",
+      "prompt": "Write `uint16_t bit_bswap16(uint16_t x)` in C99: swaps the two bytes of `x`.",
+      "candidate_code": "\nuint16_t bit_bswap16(uint16_t x) {\n    // Swap the bits using bitwise operations\n    return ((x >> 8) | (x << 8));\n}\n"
+    },
+    {
+      "case_id": "SFA-483ff4d4",
+      "prompt": "Write C99 `uint64_t swar_avg_u8x8(uint64_t a, uint64_t b)` computing 8-lane floor average `((a^b)>>1)&0x7F7F7F7F7F7F7F7FULL + (a&b)`.",
+      "candidate_code": "\nuint64_t swar_avg_u8x8(uint64_t a, uint64_t b) {\n    // Compute the difference between a and b\n    uint64_t diff = a ^ b;\n\n    // Shift the difference to the right by 1 bit\n    uint64_t shifted_diff = diff >> 1;\n\n    // Apply the bitwise AND operation with 0x7F7F7F7F7F7F7F7FULL\n    uint64_t result = shifted_diff & 0x7F7F7F7F7F7F7F7FULL;\n\n    // Add the original values of a and b\n    result += a & b;\n\n    return result;\n}\n"
+    },
+    {
+      "case_id": "SFA-e93d5d16",
+      "prompt": "Write C99 `int find_matching_paren(const char *s, size_t open_idx)` where `s[open_idx] == '('`, returning index of matching `')'` or `-1` if unmatched.",
+      "candidate_code": "\nint find_matching_paren(const char *s, size_t open_idx) {\n    int balance = 0;\n    while (open_idx < strlen(s)) {\n        if (s[open_idx] == '(') {\n            balance++;\n        } else if (s[open_idx] == ')') {\n            balance--;\n            if (balance == 0) {\n                return open_idx;\n            }\n        }\n        open_idx++;\n    }\n    return -1; // No matching ')' found\n}\n"
+    },
+    {
+      "case_id": "SFA-dc81af57",
+      "prompt": "Write C99 `void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+      "candidate_code": "\nvoid box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n) {\n    for (size_t i = 0; i < n; ++i) {\n        int sum = 0;\n        int count = 0;\n\n        // Check if the current index is within bounds\n        if (i > 0) {\n            sum += src[i - 1];\n            count++;\n        }\n        sum += src[i];\n        count++;\n        if (i < n - 1) {\n            sum += src[i + 1];\n            count++;\n        }\n\n        // Calculate the average and store it in dst\n        dst[i] = sum / count;\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-9999fd10",
+      "prompt": "Write C99 `void avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w)` computing `(4-sum) / 4` for non-overlapping 2x2 blocks.",
+      "candidate_code": "\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    const int32_t *in_end = in + h * w;\n    for (int y = 0; y < h - 1; y += 2) {\n        for (int x = 0; x < w - 1; x += 2) {\n            int32_t sum = 0;\n            sum += in[y * w + x];\n            sum += in[y * w + x + 1];\n            sum += in[(y + 1) * w + x];\n            sum += in[(y + 1) * w + x + 1];\n            out[(y / 2) * (w / 2) + (x / 2)] = sum / 4;\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-0fdb6e69",
+      "prompt": "Write C99 `uint32_t isqrt_u32(uint32_t x)` returning `floor(sqrt(x))` without float/math.h.",
+      "candidate_code": "\n// Helper function to calculate the square of a number\nstatic uint32_t square(uint32_t n) {\n    return n * n;\n}\n\n// Function to find the floor of the square root of a 32-bit unsigned integer\nuint32_t isqrt_u32(uint32_t x) {\n    if (x == 0) return 0;\n\n    // Initial guess for the square root\n    uint32_t guess = x >> 1;\n\n    // Perform Newton-Raphson iteration\n    while (true) {\n        uint32_t next_guess = (guess + x / guess) / 2;\n        if (next_guess >= guess) break;\n        guess = next_guess;\n    }\n\n    return guess;\n}\n"
+    },
+    {
+      "case_id": "SFA-31b2d6dd",
+      "prompt": "Write C99 `void mat_mul_i32(const int32_t *A, const int32_t *B, int32_t *C, size_t M, size_t K, size_t N)` computing row-major `C = A * B` (`M x K` times `K x N`).",
+      "candidate_code": "\nvoid mat_mul_i32(const int32_t *A, const int32_t *B, int32_t *C, size_t M, size_t K, size_t N) {\n    for (size_t i = 0; i < M; ++i) {\n        for (size_t j = 0; j < N; ++j) {\n            int32_t sum = 0;\n            for (size_t k = 0; k < K; ++k) {\n                sum += A[i * K + k] * B[k * N + j];\n            }\n            C[i * N + j] = sum;\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-e851bccb",
+      "prompt": "Write C99 `int64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n)` returning `sum_i (int64_t)row[i]*v[i]`.",
+      "candidate_code": "\nint64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n) {\n    int64_t sum = 0;\n    for (size_t i = 0; i < n; ++i) {\n        sum += ((long long)row[i]) * v[i];\n    }\n    return sum;\n}\n"
+    }
+  ]
+}

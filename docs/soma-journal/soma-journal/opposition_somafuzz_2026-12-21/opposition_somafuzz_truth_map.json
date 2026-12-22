@@ -1,0 +1,1134 @@
+{
+  "schema": "soma.opposition.somafuzz_truth_map/1",
+  "created_utc": "2026-12-21T10:37:00Z",
+  "visibility": "PRIVATE - NEVER GIVE THIS FILE TO A REVIEWER",
+  "contains": "original_task_id, family/name, gate label, gate witness, both packet mappings",
+  "seed": 20261224,
+  "frame": {
+    "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somafuzz_gate_v0_rescore.json",
+    "sha256": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b",
+    "n_candidates": 72,
+    "n_task_ids": 60,
+    "n_families": 15,
+    "verdict_counts": {
+      "CLEAN": 54,
+      "ORACLE_FAIL": 18
+    },
+    "oracle_verdict_counts": {
+      "CLEAN": 54,
+      "SANITIZER_ONLY": 3,
+      "VALUE_WRONG": 12,
+      "CRASH_OR_INCOMPLETE": 1,
+      "TIMEOUT": 2
+    }
+  },
+  "sample": {
+    "n": 16,
+    "gate_label_counts": {
+      "ORACLE_FAIL": 8,
+      "CLEAN": 8
+    },
+    "oracle_verdict_counts": {
+      "CLEAN": 8,
+      "SANITIZER_ONLY": 1,
+      "VALUE_WRONG": 7
+    },
+    "family_counts": {
+      "bit_c99": 2,
+      "color_pixel_c99": 1,
+      "math_int_c99": 2,
+      "matrix_c99": 2,
+      "parse_lex_c99": 1,
+      "queue_stack_c99": 1,
+      "ringbuf_c99": 1,
+      "rle_hist_c99": 1,
+      "simd_swar_c99": 1,
+      "sort_c99": 2,
+      "sparse_csr_c99": 1,
+      "vec_c99": 1
+    },
+    "core_families_present": [
+      "bit_c99",
+      "vec_c99",
+      "sort_c99",
+      "matrix_c99",
+      "math_int_c99"
+    ],
+    "other_families_present": [
+      "color_pixel_c99",
+      "parse_lex_c99",
+      "queue_stack_c99",
+      "ringbuf_c99",
+      "rle_hist_c99",
+      "simd_swar_c99",
+      "sparse_csr_c99"
+    ],
+    "distinct_task_ids": 16,
+    "distinct_families": 12
+  },
+  "selection_trace": {
+    "of_non_vw_pool_task_ids": [
+      172,
+      173,
+      210,
+      300
+    ],
+    "of_non_vw_picked": {
+      "task_id": 172,
+      "oracle_verdict": "SANITIZER_ONLY",
+      "text_sha256": "e9bfdbc12e39151ef1e9cc36c98f3d7e3c4de6b33f4fb8e283cbefc7d1919e9a"
+    },
+    "of_vw_family_order": [
+      "color_pixel_c99",
+      "sort_c99",
+      "sparse_csr_c99",
+      "rle_hist_c99",
+      "matrix_c99",
+      "math_int_c99",
+      "ringbuf_c99",
+      "bit_c99"
+    ],
+    "of_vw_families_drawn": [
+      "color_pixel_c99",
+      "sort_c99",
+      "sparse_csr_c99",
+      "rle_hist_c99",
+      "matrix_c99",
+      "math_int_c99",
+      "ringbuf_c99"
+    ],
+    "of_vw_family_dropped": "bit_c99",
+    "clean_other_family_order": [
+      "parse_lex_c99",
+      "simd_swar_c99",
+      "queue_stack_c99",
+      "hash_bloom_c99",
+      "sparse_csr_c99",
+      "physics_sim_c99",
+      "arena_alloc_c99",
+      "color_pixel_c99"
+    ],
+    "clean_other_skipped_task_collision": [],
+    "clean_other_families_drawn": [
+      "parse_lex_c99",
+      "simd_swar_c99",
+      "queue_stack_c99"
+    ]
+  },
+  "cases": [
+    {
+      "truth_id": "T01",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 318,
+      "family": "simd_swar_c99",
+      "name": "clz_u32_portable",
+      "origin": "baseline",
+      "source": "baseline.stage2.piece0",
+      "text_sha256": "5909a1a704b86b75baafc6f26e101f1546efa7e0f0ec03411163e07f9fc6cc55",
+      "candidate_code_sha256": "205fba8b7fd50a74a4b60a88c260a68cd618831f34e9c1bffa6e09ff3e26561e",
+      "prompt_sha256": "43680b148127a6056778dbfdc37dab0483e66d78314d6eba3949dbeeb542e6f0",
+      "n_cases": 252,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A09",
+        "B": "B09"
+      },
+      "prompt": "Write C99 `uint32_t clz_u32_portable(uint32_t x)` returning leading zero count (`32` if `x == 0`) without compiler intrinsics.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T02",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 196,
+      "family": "vec_c99",
+      "name": "mat_vec_row_dot_i32",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "62ae57688f1ebb887acd43a3a490c57d54b7fe92a4737f4553ae84b036494a23",
+      "candidate_code_sha256": "a5cb58f632872547ba9aa4bfb82d463c42cfe014f82fe66077e3453d1bcd15eb",
+      "prompt_sha256": "d94636e546d78ddfff605635972ec9bf453340567e0a3438789abf10e27c51d2",
+      "n_cases": 203,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A10",
+        "B": "B12"
+      },
+      "prompt": "Write C99 `int64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n)` returning `sum_i (int64_t)row[i]*v[i]`.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T03",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 247,
+      "family": "matrix_c99",
+      "name": "threshold_u8",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "f601dcfcecbe6da4e56a9183ba139088960d1b21ee4c2bc27d1accf284d49c44",
+      "candidate_code_sha256": "a5bd1bad8d703aeeb4f9e1ce9c1563376eb21f960b91547d42736cb741489adb",
+      "prompt_sha256": "c2999b18a87d2838bff294539084debdc2385ec9fceb5dc09b62fb57dcd0704e",
+      "n_cases": 207,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A14",
+        "B": "B07"
+      },
+      "prompt": "Write C99 `void threshold_u8(const uint8_t *in, uint8_t *out, size_t n, uint8_t thresh)` writing `255` if `in[i] >= thresh` else `0`.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T04",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 310,
+      "family": "math_int_c99",
+      "name": "mul_mod_u64",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "aa046c35fa3965dd4471c9a75e704ec79ffe26d39aee6e63ae68f8121e32d0f3",
+      "candidate_code_sha256": "a63ef5d44b110ed3616962bc89709da609d6c158fecbd134fd4864d3db681406",
+      "prompt_sha256": "2e18eabb6a6e08047f76eb10ded38bf1300bb628c1e7c32c401790fb28979552",
+      "n_cases": 210,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A07",
+        "B": "B11"
+      },
+      "prompt": "Write C99 `uint64_t mul_mod_u64(uint64_t a, uint64_t b, uint64_t m)` computing `(a * b) % m` safely without 64-bit overflow (using `__uint128_t` or Russian peasant).",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T05",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 215,
+      "family": "sort_c99",
+      "name": "remove_value_i32",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "02bdd29a1b92fe953f8e16239257fae6871a9dee3863ff6f253c413835105ae5",
+      "candidate_code_sha256": "444b8c027c24e7377eb5726dc634bcd2f48b2437b71ad5c723015ebd6f147f8a",
+      "prompt_sha256": "1fc17d286c6d3c5d518e336d3ac14112188b7a0295e2259b4cead675f1de63eb",
+      "n_cases": 207,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A08",
+        "B": "B15"
+      },
+      "prompt": "Write C99 `size_t remove_value_i32(int32_t *a, size_t n, int32_t val)` removing all occurrences of `val` in-place (preserving order) and returning new length.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T06",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 7,
+      "original_task_id": 421,
+      "family": "rle_hist_c99",
+      "name": "zero_run_skip_u8",
+      "origin": "baseline",
+      "source": "baseline.stage2.piece0",
+      "text_sha256": "3d03fb59acf09ed30117e9ff73ab4ce8404339788c57360f8384ebcd80bf3bc0",
+      "candidate_code_sha256": "57aa8be0f1206f0dce37feacc70ed32be9541bb344f28c6945d94ad36a26c383",
+      "prompt_sha256": "70c3c649f5a0b6d472efe7f507e9a69cd11df96ab739ead33006ae7dc75ed494",
+      "n_cases": 215,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 7,
+      "packet_case_ids": {
+        "A": "A01",
+        "B": "B03"
+      },
+      "prompt": "Write C99 `size_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out)` compressing `src` by writing `[0, run_len]` (max run 255) for any run of `0x00` bytes and copying non-zero bytes verbatim; return bytes written.",
+      "gate_failure_examples": [
+        {
+          "idx": 4,
+          "tag": "edge",
+          "args": "([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0...(1)",
+          "got": "(2, 0, 0)",
+          "msg": "decode failed: zero-length run",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 5,
+          "tag": "edge",
+          "args": "([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0...(1)",
+          "got": "(2, 0, 1)",
+          "msg": "round-trip mismatch: decoded 1 bytes, src 257 bytes",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 6,
+          "tag": "edge",
+          "args": "([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0...(1)",
+          "got": "(2, 0, 254)",
+          "msg": "round-trip mismatch: decoded 254 bytes, src 510 bytes",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 7,
+          "tag": "edge",
+          "args": "([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0...(1)",
+          "got": "(2, 0, 255)",
+          "msg": "round-trip mismatch: decoded 255 bytes, src 511 bytes",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 8,
+          "tag": "edge",
+          "args": "([7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0...(1)",
+          "got": "(4, 7, 0, 0, 9)",
+          "msg": "decode failed: zero-length run",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T07",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 117,
+      "original_task_id": 211,
+      "family": "sort_c99",
+      "name": "max_heap_build_i32",
+      "origin": "baseline",
+      "source": "baseline.stage2.piece4",
+      "text_sha256": "23d98cac50ef4fb40f836fd0ab31d9831f23746e0a86a89ddd245acebd7ac8fe",
+      "candidate_code_sha256": "28f4bc7a5484d8349f19fe245e987154e7f115fb3f3209ff1de6f8565ad4b68c",
+      "prompt_sha256": "d8c32d7c15324cdc8969d9dd075dad471dc7c806f99459130d37d20e6bbccd4f",
+      "n_cases": 206,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 117,
+      "packet_case_ids": {
+        "A": "A16",
+        "B": "B04"
+      },
+      "prompt": "Write C99 `void max_heap_build_i32(int32_t *h, size_t n)` heapifying `h[0..n-1]` into a 0-indexed max-heap in O(n).",
+      "gate_failure_examples": [
+        {
+          "idx": 3,
+          "tag": "edge",
+          "args": "([1, 2, 3, 4, 5],)",
+          "got": "(5, 1, 3, 4, 2)",
+          "msg": "heap violation at parent 1 (got 1, child 3 got 4)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 12,
+          "tag": "rand",
+          "args": "([0, -1883164448, 2147483646, -1775604548, -4303...(1)",
+          "got": "(2147483647, 2111946378, 2147483646, -32768, 190...(24)",
+          "msg": "heap violation at parent 10 (got -430324447, child 21 got 128)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 14,
+          "tag": "rand",
+          "args": "([-286035556, -2147483647, 985684781, -144130800...(1)",
+          "got": "(2147483647, 1834868572, 2088433757, 1178399124,...(44)",
+          "msg": "heap violation at parent 21 (got -2147483647, child 43 got 884050309)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 18,
+          "tag": "rand",
+          "args": "([-2147483647, -2, 1772620649, 534316794, -21474...(1)",
+          "got": "(2147483647, 1785097250, 1772620649, 794745679, ...(28)",
+          "msg": "heap violation at parent 13 (got -2147483648, child 27 got -305419896)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 20,
+          "tag": "rand",
+          "args": "([32768, -2063358847, -1276467003, -247820411, 7...(1)",
+          "got": "(2024839029, 1640387102, 2018012881, 1486367629,...(41)",
+          "msg": "heap violation at parent 18 (got -1575914768, child 37 got 2)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T08",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 173,
+      "original_task_id": 311,
+      "family": "math_int_c99",
+      "name": "pow_mod_u64",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "9b6dcb41853b482aa3cad64525be7a6d407a6bc9b108e55c522b7fca1f7837ce",
+      "candidate_code_sha256": "b7e298edef2f262cfc769b7b23a76c357c3863ec84a78cee7de328108bdbead7",
+      "prompt_sha256": "5f96a243913c2a4509982bdf8e6c49faf5a21a02ceb93f94d4ee771edb3986ed",
+      "n_cases": 211,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 173,
+      "packet_case_ids": {
+        "A": "A06",
+        "B": "B10"
+      },
+      "prompt": "Write C99 `uint64_t pow_mod_u64(uint64_t base, uint64_t exp, uint64_t mod)` computing `(base^exp) % mod` (`mod > 0`, avoiding 64-bit overflow).",
+      "gate_failure_examples": [
+        {
+          "idx": 11,
+          "tag": "rand",
+          "args": "(11716673516778935780, 4299279139029174601, 1702...(3)",
+          "got": "(620732748073088250,)",
+          "msg": "expected (811862432599821860,) got (620732748073088250,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 12,
+          "tag": "rand",
+          "args": "(9735691061007954047, 10038402616304815020, 5612...(3)",
+          "got": "(0,)",
+          "msg": "expected (2139685833730784824,) got (0,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 13,
+          "tag": "rand",
+          "args": "(8395473374869133655, 14861488339201050637, 4584...(3)",
+          "got": "(2815935767284005446,)",
+          "msg": "expected (3231328639402932725,) got (2815935767284005446,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 14,
+          "tag": "rand",
+          "args": "(14733179801326755877, 6350431941645633714, 4255...(3)",
+          "got": "(3148060828689277150,)",
+          "msg": "expected (190013236248055270,) got (3148060828689277150,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 15,
+          "tag": "rand",
+          "args": "(11193438757588803411, 9208623638169616928, 1756...(3)",
+          "got": "(5888818043057354736,)",
+          "msg": "expected (13302798713725177185,) got (5888818043057354736,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T09",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 171,
+      "family": "bit_c99",
+      "name": "bit_next_pow2",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "39c191182a086f6e1ee0fcc86c4092dac0bebd2e3109733d6f5e6eaaadad1225",
+      "candidate_code_sha256": "c10d50a654a6cadc64148b1dd7cbdbd60b9ef429c3237afb969343b2757a13dc",
+      "prompt_sha256": "a88740432bc696f5d5c08fdfc7c099690a773c4c33db88106ad863692dd08dc1",
+      "n_cases": 168,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A13",
+        "B": "B13"
+      },
+      "prompt": "Write `uint32_t bit_next_pow2(uint32_t x)` in C99: returns smallest power of 2 >= `x` (for `x==0` return 1).",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T10",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 389,
+      "family": "queue_stack_c99",
+      "name": "circ_pop_tail",
+      "origin": "alt",
+      "source": "alt.proto",
+      "text_sha256": "9cd932a5a1d0d21ae1d56ffecac4cd4f1cd19b202eff5b31a3295a72073ad5f0",
+      "candidate_code_sha256": "43b1aa98a63c2c389d545cffd2a70e0533949ef551e5e54557824865d70ee505",
+      "prompt_sha256": "02920049413efde9dc526393e6436deaf5bf6acc2ba503576310813404535160",
+      "n_cases": 202,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A12",
+        "B": "B05"
+      },
+      "prompt": "Write C99 `int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T11",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 193,
+      "original_task_id": 406,
+      "family": "color_pixel_c99",
+      "name": "box_blur_1d_u8",
+      "origin": "baseline",
+      "source": "baseline.stage2.piece0",
+      "text_sha256": "4ce5bbcd9292abc6e503efdc54575f94c5dd674436c5b0f4b1d2d7a33f06d008",
+      "candidate_code_sha256": "6d979e216af80e10c77dd7051dd5f5b5db099529cc908a09333df9cde7a00779",
+      "prompt_sha256": "2b5ad5562571e501aa14954026495a909e669ad67398c3a6cd200da8e14a88e3",
+      "n_cases": 207,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 193,
+      "packet_case_ids": {
+        "A": "A11",
+        "B": "B08"
+      },
+      "prompt": "Write C99 `void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+      "gate_failure_examples": [
+        {
+          "idx": 6,
+          "tag": "edge",
+          "args": "([255, 255, 255],)",
+          "got": "(127, 84, 127)",
+          "msg": "expected (255, 255, 255) got (127, 84, 127)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 8,
+          "tag": "edge",
+          "args": "([100, 0, 200, 50],)",
+          "got": "(50, 14, 83, 125)",
+          "msg": "expected (50, 100, 83, 125) got (50, 14, 83, 125)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 9,
+          "tag": "rand",
+          "args": "([220, 212, 206, 227, 203, 61, 155, 111, 186, 29...(1)",
+          "got": "(88, 42, 44, 41, 78, 54, 23, 65, 23, 33, 83, 21,...(50)",
+          "msg": "expected (216, 212, 215, 212, 163, 139, 109, 150, 108, 119, 83, 106, 74, 57, 42, 110, 120, 145, 145, 187,...(50) got (88, 42, 44, 41, 78, 54, 23, 65, 23, 33, 83, 21, 74, 57, 42, 24, 35, 60, 60, 16, 54, 71, 53, 40,...(50)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 10,
+          "tag": "rand",
+          "args": "([217, 95, 194, 168, 201, 190, 155, 140, 135, 21...(1)",
+          "got": "(28, 83, 67, 17, 15, 11, 76, 58, 77, 54, 12, 49,...(37)",
+          "msg": "expected (156, 168, 152, 187, 186, 182, 161, 143, 163, 140, 97, 49, 108, 162, 202, 121, 117, 107, 164, 19...(37) got (28, 83, 67, 17, 15, 11, 76, 58, 77, 54, 12, 49, 23, 77, 32, 36, 31, 21, 79, 26, 37, 40, 5, 82, ...(37)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 11,
+          "tag": "rand",
+          "args": "([105, 10, 166, 72, 100, 191, 141, 77, 178, 197,...(1)",
+          "got": "(57, 8, 82, 27, 35, 58, 51, 46, 65, 80, 13, 16, ...(25)",
+          "msg": "expected (57, 93, 82, 112, 121, 144, 136, 132, 150, 165, 184, 187, 178, 104, 109, 151, 154, 84, 46, 78, 1...(25) got (57, 8, 82, 27, 35, 58, 51, 46, 65, 80, 13, 16, 8, 19, 23, 66, 69, 84, 46, 78, 74, 40, 10, 37, 5...(25)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T12",
+      "gate_label": "CLEAN",
+      "oracle_verdict": "CLEAN",
+      "value_fail_count": 0,
+      "original_task_id": 356,
+      "family": "parse_lex_c99",
+      "name": "is_valid_c_ident",
+      "origin": "alt",
+      "source": "alt.dsc",
+      "text_sha256": "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de",
+      "candidate_code_sha256": "8e73328b0d65b58344f60731193332f1f432a48e567c1f4d1394c99897dbc2f6",
+      "prompt_sha256": "697bb6fb2113a417dd22e7942c201008b70241a036a6da34eebe24954ef1b3e9",
+      "n_cases": 179,
+      "gate_clean": true,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": true,
+      "saved_verdict": "CLEAN",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A03",
+        "B": "B02"
+      },
+      "prompt": "Write C99 `bool is_valid_c_ident(const char *s)` returning `true` iff `s` is non-empty and matches `[A-Za-z_][A-Za-z0-9_]*` completely.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T13",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "SANITIZER_ONLY",
+      "value_fail_count": 0,
+      "original_task_id": 172,
+      "family": "bit_c99",
+      "name": "bit_rotr32",
+      "origin": "baseline",
+      "source": "baseline.stage1.greedy",
+      "text_sha256": "e9bfdbc12e39151ef1e9cc36c98f3d7e3c4de6b33f4fb8e283cbefc7d1919e9a",
+      "candidate_code_sha256": "d84019c9d488a45ea51b2f5abb2a3c2e36b9ea1645ff5a7cbb1f61937c8f09b6",
+      "prompt_sha256": "b0718a40e84757ecc27236ba28341b80ff77a8100dc75fb7219f91694c7c3af2",
+      "n_cases": 312,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "SANITIZER_ONLY",
+      "saved_value_fail_count": 0,
+      "packet_case_ids": {
+        "A": "A04",
+        "B": "B06"
+      },
+      "prompt": "Write `uint32_t bit_rotr32(uint32_t x, unsigned int r)` in C99: circular right rotation of `x` by `r & 31` bits.",
+      "gate_failure_examples": [],
+      "gate_sanitizer_hits": [
+        {
+          "mode": "clang_san",
+          "case_index": 0,
+          "report": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somafuzz_h2v3lvar/172_baseline_e9bfdbc12e39/clang_san/cand.c:17:26: runtime error: shift exponent 32 is too large for 32-bit type 'uint32_t' (aka 'unsigned int')",
+          "exit_code": -6,
+          "timed_out": false
+        }
+      ],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T14",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 1,
+      "original_task_id": 238,
+      "family": "matrix_c99",
+      "name": "mat3x3_det_i32",
+      "origin": "baseline",
+      "source": "baseline.stage1.sample3[2]",
+      "text_sha256": "407f44e7c64f6607c1ea5d4985de59185b8e3aaa10e5f600fee4c2904a3020a7",
+      "candidate_code_sha256": "d64c171d2dc86a2df37b95f18db8a577f841646b5ea7cb3e8f2a69a24a079c72",
+      "prompt_sha256": "af79315cf24612c4f333d287b3ca5a150c8c2f1b9bb17e58c85b9496a9981327",
+      "n_cases": 209,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 1,
+      "packet_case_ids": {
+        "A": "A02",
+        "B": "B01"
+      },
+      "prompt": "Write C99 `int64_t mat3x3_det_i32(const int32_t m[9])` computing 3x3 determinant as `int64_t`.",
+      "gate_failure_examples": [
+        {
+          "idx": 7,
+          "tag": "edge",
+          "args": "([1000000, 1, 1, 1, 1000000, 1, 1, 1, 1000000],)",
+          "got": "(-1489618622,)",
+          "msg": "expected (999999999997000002,) got (-1489618622,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [
+        {
+          "mode": "clang_san",
+          "case_index": 7,
+          "report": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somafuzz_h2v3lvar/238_baseline_407f44e7c64f/clang_san/cand.c:14:25: runtime error: signed integer overflow: 1000000 * 1000000 cannot be represented in type 'int32_t' (aka 'int')",
+          "exit_code": -6,
+          "timed_out": false
+        }
+      ],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T15",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 37,
+      "original_task_id": 185,
+      "family": "ringbuf_c99",
+      "name": "biquad_df1_q15",
+      "origin": "alt",
+      "source": "alt.proto",
+      "text_sha256": "d0618fc9561f96141ae0d30da8a3aff58492fb61d0a26dc237a8eb9fc36b6eb1",
+      "candidate_code_sha256": "2b4f2f6337b86c71c5ff577be4047c1e35cee7001dbdb6658ed8c80ea2ee6385",
+      "prompt_sha256": "b0400105589e897dc38cfb72a02985f47f45516334e9db4cc9423115c46c348f",
+      "n_cases": 241,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 37,
+      "packet_case_ids": {
+        "A": "A15",
+        "B": "B14"
+      },
+      "prompt": "Write C99 `int32_t biquad_df1_q15(int16_t x, int16_t *x1, int16_t *x2, int16_t *y1, int16_t *y2, int16_t b0, int16_t b1, int16_t b2, int16_t a1, int16_t a2)` computing `acc = b0*x + b1*(*x1) + b2*(*x2) - a1*(*y1) - a2*(*y2)` (`int32_t`), `y = clamp(acc >> 15, -32768, 32767)`, updating delays (`*x2=*x1;*x1=x;*y2=*y1;*y1=(int16_t)y;`), and returning `y`.",
+      "gate_failure_examples": [
+        {
+          "idx": 1,
+          "tag": "edge",
+          "args": "(32767, 32767, 0, 0, 0, 32767, 32767, 0, 0, 0)",
+          "got": "(-4, 32767, 32767, -4, 0)",
+          "msg": "expected (32767, 32767, 32767, 32767, 0) got (-4, 32767, 32767, -4, 0)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 2,
+          "tag": "edge",
+          "args": "(-32768, -32768, 0, 0, 0, 32767, 32767, 0, 0, 0)",
+          "got": "(2, -32768, -32768, 2, 0)",
+          "msg": "expected (-32768, -32768, -32768, -32768, 0) got (2, -32768, -32768, 2, 0)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 6,
+          "tag": "edge",
+          "args": "(-32768, 0, 0, 0, 0, -32768, 0, 0, 0, 0)",
+          "got": "(-32768, -32768, 0, -32768, 0)",
+          "msg": "expected (32767, -32768, 0, 32767, 0) got (-32768, -32768, 0, -32768, 0)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 40,
+          "tag": "edge",
+          "args": "(-32768, 1, 2, 3, 4, 32767, 32767, 32767, 32767,...(10)",
+          "got": "(32765, -32768, 1, 32765, 3)",
+          "msg": "expected (-32768, -32768, 1, -32768, 3) got (32765, -32768, 1, 32765, 3)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        },
+        {
+          "idx": 53,
+          "tag": "rand",
+          "args": "(-1763, -27067, -851, 26130, 28373, 17613, 19111...(10)",
+          "got": "(7778, -1763, -27067, 7778, 26130)",
+          "msg": "expected (-32768, -1763, -27067, -32768, 26130) got (7778, -1763, -27067, 7778, 26130)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    },
+    {
+      "truth_id": "T16",
+      "gate_label": "ORACLE_FAIL",
+      "oracle_verdict": "VALUE_WRONG",
+      "value_fail_count": 1,
+      "original_task_id": 437,
+      "family": "sparse_csr_c99",
+      "name": "csr_bandwidth",
+      "origin": "baseline",
+      "source": "baseline.stage2.piece0",
+      "text_sha256": "e05545f8f65a2398bd9a1afae378dac03935ccfa8a53ac64aad4069ec12caacb",
+      "candidate_code_sha256": "fd54987d296bcdacbf5e51fb0b19ea8d11ced23dc1d31f78d0b92bcf07b1a3e8",
+      "prompt_sha256": "2daea65f83a52644d247be4d7ea0b988dbbef29557b67740f7a32942dc7301e2",
+      "n_cases": 178,
+      "gate_clean": false,
+      "gate_harness_ok": true,
+      "gate_oracle_clean": false,
+      "saved_verdict": "VALUE_WRONG",
+      "saved_value_fail_count": 1,
+      "packet_case_ids": {
+        "A": "A05",
+        "B": "B16"
+      },
+      "prompt": "Write C99 `int csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx)` returning `max(|r - col_idx[k]|)` over all non-zero entries (`0` if empty).",
+      "gate_failure_examples": [
+        {
+          "idx": 1,
+          "tag": "edge",
+          "args": "(0, [0], [])",
+          "got": "(-1,)",
+          "msg": "expected (0,) got (-1,)",
+          "modes": [
+            "clang_O2",
+            "gcc15_O2"
+          ]
+        }
+      ],
+      "gate_sanitizer_hits": [],
+      "gate_crashes": [],
+      "gate_timeouts": []
+    }
+  ],
+  "packet_maps": {
+    "A": {
+      "A01": {
+        "truth_id": "T06",
+        "original_task_id": 421,
+        "family": "rle_hist_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "A02": {
+        "truth_id": "T14",
+        "original_task_id": 238,
+        "family": "matrix_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "A03": {
+        "truth_id": "T12",
+        "original_task_id": 356,
+        "family": "parse_lex_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A04": {
+        "truth_id": "T13",
+        "original_task_id": 172,
+        "family": "bit_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "SANITIZER_ONLY"
+      },
+      "A05": {
+        "truth_id": "T16",
+        "original_task_id": 437,
+        "family": "sparse_csr_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "A06": {
+        "truth_id": "T08",
+        "original_task_id": 311,
+        "family": "math_int_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "A07": {
+        "truth_id": "T04",
+        "original_task_id": 310,
+        "family": "math_int_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A08": {
+        "truth_id": "T05",
+        "original_task_id": 215,
+        "family": "sort_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A09": {
+        "truth_id": "T01",
+        "original_task_id": 318,
+        "family": "simd_swar_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A10": {
+        "truth_id": "T02",
+        "original_task_id": 196,
+        "family": "vec_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A11": {
+        "truth_id": "T11",
+        "original_task_id": 406,
+        "family": "color_pixel_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "A12": {
+        "truth_id": "T10",
+        "original_task_id": 389,
+        "family": "queue_stack_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A13": {
+        "truth_id": "T09",
+        "original_task_id": 171,
+        "family": "bit_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A14": {
+        "truth_id": "T03",
+        "original_task_id": 247,
+        "family": "matrix_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "A15": {
+        "truth_id": "T15",
+        "original_task_id": 185,
+        "family": "ringbuf_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "A16": {
+        "truth_id": "T07",
+        "original_task_id": 211,
+        "family": "sort_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      }
+    },
+    "B": {
+      "B01": {
+        "truth_id": "T14",
+        "original_task_id": 238,
+        "family": "matrix_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "B02": {
+        "truth_id": "T12",
+        "original_task_id": 356,
+        "family": "parse_lex_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B03": {
+        "truth_id": "T06",
+        "original_task_id": 421,
+        "family": "rle_hist_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "B04": {
+        "truth_id": "T07",
+        "original_task_id": 211,
+        "family": "sort_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "B05": {
+        "truth_id": "T10",
+        "original_task_id": 389,
+        "family": "queue_stack_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B06": {
+        "truth_id": "T13",
+        "original_task_id": 172,
+        "family": "bit_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "SANITIZER_ONLY"
+      },
+      "B07": {
+        "truth_id": "T03",
+        "original_task_id": 247,
+        "family": "matrix_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B08": {
+        "truth_id": "T11",
+        "original_task_id": 406,
+        "family": "color_pixel_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "B09": {
+        "truth_id": "T01",
+        "original_task_id": 318,
+        "family": "simd_swar_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B10": {
+        "truth_id": "T08",
+        "original_task_id": 311,
+        "family": "math_int_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "B11": {
+        "truth_id": "T04",
+        "original_task_id": 310,
+        "family": "math_int_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B12": {
+        "truth_id": "T02",
+        "original_task_id": 196,
+        "family": "vec_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B13": {
+        "truth_id": "T09",
+        "original_task_id": 171,
+        "family": "bit_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B14": {
+        "truth_id": "T15",
+        "original_task_id": 185,
+        "family": "ringbuf_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      },
+      "B15": {
+        "truth_id": "T05",
+        "original_task_id": 215,
+        "family": "sort_c99",
+        "gate_label": "CLEAN",
+        "oracle_verdict": "CLEAN"
+      },
+      "B16": {
+        "truth_id": "T16",
+        "original_task_id": 437,
+        "family": "sparse_csr_c99",
+        "gate_label": "ORACLE_FAIL",
+        "oracle_verdict": "VALUE_WRONG"
+      }
+    }
+  }
+}

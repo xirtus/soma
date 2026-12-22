@@ -1,0 +1,1078 @@
+{
+  "schema": "soma.humanevalfix_rust.freeze.v1",
+  "frozen_at_utc": "2026-12-21T20:26:47Z",
+  "status": "UNRUN: dataset freeze + CPU scorer preflight only; no model generation",
+  "benchmark": {
+    "name": "HumanEvalFix-Rust (HumanEvalPack)",
+    "dataset_repo": "bigcode/humanevalpack",
+    "config": "rust",
+    "split": "test"
+  },
+  "dataset": {
+    "repo": "bigcode/humanevalpack",
+    "config": "rust",
+    "split": "test",
+    "revision": "9a41762f73a8cb23bb5811b73d5aab164efcf378",
+    "revision_last_modified": "2025-08-19T20:35:51.000Z",
+    "source_url": "https://huggingface.co/datasets/bigcode/humanevalpack/resolve/9a41762f73a8cb23bb5811b73d5aab164efcf378/rust/test-00000-of-00001.parquet",
+    "parquet_file": "rust_test.parquet",
+    "parquet_sha256": "02570ed6a11d8801d26a9aae0db87cdc0fc6f4a7eb68adb3a9e37fb4f752da57",
+    "parquet_bytes": 168464,
+    "row_count": 164,
+    "columns": [
+      "task_id",
+      "prompt",
+      "declaration",
+      "canonical_solution",
+      "buggy_solution",
+      "bug_type",
+      "failure_symptoms",
+      "entry_point",
+      "import",
+      "test_setup",
+      "test",
+      "example_test",
+      "signature",
+      "docstring",
+      "instruction"
+    ],
+    "task_ids": {
+      "first": "Rust/0",
+      "last": "Rust/163",
+      "contiguous_0_to_163": true
+    },
+    "task_ids_sha256": "d0dddb83b9c3acbabc00ca610e7bdd01849313484399707b9752b7ca27b0ccb8",
+    "all_rows_canonical_json_sha256": "43ffb66c710d3c9915d70c71e9573a236ebbeb5d1ae1d2ce2de0093410ae873a",
+    "column_summary": {
+      "task_id": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 1202,
+        "values_sha256": "d0dddb83b9c3acbabc00ca610e7bdd01849313484399707b9752b7ca27b0ccb8"
+      },
+      "prompt": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 85028,
+        "values_sha256": "b74011ba9afcf40b15590d48c1b4afa073d29aad1e133843e15e8642e1e248ee"
+      },
+      "declaration": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 40504,
+        "values_sha256": "f7fc1480f3b156638505f7894b87316e6abc7705db06a458d8798ed3622050cb"
+      },
+      "canonical_solution": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 55651,
+        "values_sha256": "059370f23c560571a27bfe6f0795e88b895292a892a745ef1f7e3a7a8208b828"
+      },
+      "buggy_solution": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 54789,
+        "values_sha256": "77fec6676fe98a4d9b8669754fe82a5d4e69548b1d1d17ed1a6b2fe23a74a45c"
+      },
+      "bug_type": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 2169,
+        "values_sha256": "84d7f3b8b3b37ece39f7bfc90bfe7926b4a68f94f9011e9b6d53706c8e2f57df"
+      },
+      "failure_symptoms": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 2612,
+        "values_sha256": "2e83d0e28b41dd6afec70f49e34926180deb27e2736c300a8815a68cf8ecd7e5"
+      },
+      "entry_point": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 1960,
+        "values_sha256": "f814ea983a2d329ebac28be5eb8b2ee408b02d334a77b3ca0da24003649912a7"
+      },
+      "import": {
+        "dtype": "string",
+        "n_nonempty": 0,
+        "total_chars": 0,
+        "values_sha256": "aa6c900ecf80d896f7c68851dfc7c0d684db54216ce4bdf1564d38fcf415013b"
+      },
+      "test_setup": {
+        "dtype": "string",
+        "n_nonempty": 0,
+        "total_chars": 0,
+        "values_sha256": "aa6c900ecf80d896f7c68851dfc7c0d684db54216ce4bdf1564d38fcf415013b"
+      },
+      "test": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 98440,
+        "values_sha256": "723f9762b95d1a7b2879123e0881a2bb62f2b4626d90f01e09aad44c55ce5b88"
+      },
+      "example_test": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 656,
+        "values_sha256": "6f0316c479ff7e3703f33be6794d09c0b8fc1cadfc7112440ba0dba0c9f537f0"
+      },
+      "signature": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 6222,
+        "values_sha256": "d13ed9bc4211c37d0be895981f53511d72a1ea55493e4d7d74eb956b62b11407"
+      },
+      "docstring": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 37936,
+        "values_sha256": "515416d96f307a0cfdd0b412559d838d349ce1e1d8b369a7f6c91bfca771d3a4"
+      },
+      "instruction": {
+        "dtype": "string",
+        "n_nonempty": 164,
+        "total_chars": 53506,
+        "values_sha256": "569e97d947e32da33d64ddb9c5ad6af5e611612e63a2dc8b06e41ad5fe2474e1"
+      }
+    }
+  },
+  "prompt_set": {
+    "task_name": "humanevalfixtests-rust",
+    "prompt_mode": "instruct",
+    "with_docs": false,
+    "definition": "bigcode-evaluation-harness HumanEvalFixBase.get_prompt(doc) for task humanevalfixtests-rust with prompt='instruct' and with_docs=False. prompt_base = 'fn main(){}\\n' + declaration; instruction = 'Fix bugs in {entry_point}.'; context = prompt_base + buggy_solution + '\\n' + test; inp = context + '\\n' + instruction; prompt = (inp + '\\n\\n' + prompt_base).strip()",
+    "derived_from_fields": [
+      "declaration",
+      "buggy_solution",
+      "test",
+      "entry_point"
+    ],
+    "file": "prompts_humanevalfixtests_rust.jsonl",
+    "sha256": "73a7a95cc82f576944721a8c20fcd5b946e5a8577818b696aeb2f2ebde0e35d7",
+    "bytes": 273961,
+    "n": 164,
+    "total_chars": 242605,
+    "per_row": [
+      {
+        "task_id": "Rust/0",
+        "prompt_chars": 1565,
+        "prompt_sha256": "fc785a963da5c35384a7c222ff5c6da93e228964402ce6bbae452fe25506c9c8"
+      },
+      {
+        "task_id": "Rust/1",
+        "prompt_chars": 1824,
+        "prompt_sha256": "6a3edc82941b843255fa479117da8f0a04b632d9ea37f0419adaa6852d2d4159"
+      },
+      {
+        "task_id": "Rust/2",
+        "prompt_chars": 869,
+        "prompt_sha256": "f4414a797f41162b50b16cb97daa84d5e77f7c150f4235982c7e765d4ab426e1"
+      },
+      {
+        "task_id": "Rust/3",
+        "prompt_chars": 1155,
+        "prompt_sha256": "15ad58f3509d53b48d1b80309c664d2392f4041fa9e429d8d0e85fa629266701"
+      },
+      {
+        "task_id": "Rust/4",
+        "prompt_chars": 1098,
+        "prompt_sha256": "2ee47864f7e138d4325646a50efddf7ead4a02e0d8ecc25662b44d627a3eacb1"
+      },
+      {
+        "task_id": "Rust/5",
+        "prompt_chars": 986,
+        "prompt_sha256": "1781e94259969df591a856339a185dfef913bef686708d5927b1b07165447d0d"
+      },
+      {
+        "task_id": "Rust/6",
+        "prompt_chars": 1413,
+        "prompt_sha256": "25f410a3cc11b2dd4cde24c4b86b9b0c03488ddd73629177fa65d36c6c5e374d"
+      },
+      {
+        "task_id": "Rust/7",
+        "prompt_chars": 2110,
+        "prompt_sha256": "0059d16575d1659ed8249f3034ece0db64428df76e04ebc73f8a5a68293c0e75"
+      },
+      {
+        "task_id": "Rust/8",
+        "prompt_chars": 1248,
+        "prompt_sha256": "0feef5ebaa2abf33adcc52ba0afe20662717e192acfd0339c48b0af20fdd4340"
+      },
+      {
+        "task_id": "Rust/9",
+        "prompt_chars": 1162,
+        "prompt_sha256": "a24fe78227be5dac385bab5881da242cd44c8be4fe15cf8097527523bb3fe882"
+      },
+      {
+        "task_id": "Rust/10",
+        "prompt_chars": 1545,
+        "prompt_sha256": "529dac8602bd03bbf4b2c9035e50b4da2f70e162818c80f533200e3209071844"
+      },
+      {
+        "task_id": "Rust/11",
+        "prompt_chars": 1060,
+        "prompt_sha256": "618dba15d4620012eee69725dfeea8aadfdcc936f37a12797a6025d1cccfaf85"
+      },
+      {
+        "task_id": "Rust/12",
+        "prompt_chars": 1392,
+        "prompt_sha256": "19b3d4310322050ef8f454795aee3df21fb7d996f47970d0228b4a5bf3cee254"
+      },
+      {
+        "task_id": "Rust/13",
+        "prompt_chars": 951,
+        "prompt_sha256": "660025e16c9e1391fd592ba15351bfe7d0e2e051bcdd1776ff1df1403d37b562"
+      },
+      {
+        "task_id": "Rust/14",
+        "prompt_chars": 1153,
+        "prompt_sha256": "ab6b5aadbf0428f59e2b806fa8459a01bf550c60f6f92d587932d49017d4b5a5"
+      },
+      {
+        "task_id": "Rust/15",
+        "prompt_chars": 969,
+        "prompt_sha256": "8922d6dbe6b4969f32fdcf673e0999807ea891ea23bda906ece24f41b3abd53a"
+      },
+      {
+        "task_id": "Rust/16",
+        "prompt_chars": 1207,
+        "prompt_sha256": "73e425de75521acc6663000b22640b2b3a5d0492f0997a7d04966a1f33d41375"
+      },
+      {
+        "task_id": "Rust/17",
+        "prompt_chars": 1247,
+        "prompt_sha256": "3073d976e786a404ef055417d82f5e2011b2b28c8b788d9bf4d381f158f30426"
+      },
+      {
+        "task_id": "Rust/18",
+        "prompt_chars": 1230,
+        "prompt_sha256": "6a5e17d5ca9bd82622b8832ce4a519474cc3689c3576d66cf75533ed0c2288c4"
+      },
+      {
+        "task_id": "Rust/19",
+        "prompt_chars": 2119,
+        "prompt_sha256": "21663c7013dee685ee50d3f0d3c12c6be07e164e4c845adf3b66d152d8b3b436"
+      },
+      {
+        "task_id": "Rust/20",
+        "prompt_chars": 2166,
+        "prompt_sha256": "4338eb185df3aa4ce8100e0aceb37470fbc325454b53f712d20ddf11787cffd3"
+      },
+      {
+        "task_id": "Rust/21",
+        "prompt_chars": 1331,
+        "prompt_sha256": "7d24eeb4d7277dc802f1e148e355bfa779cb852c0065dcee8a4e0381807091c0"
+      },
+      {
+        "task_id": "Rust/22",
+        "prompt_chars": 1552,
+        "prompt_sha256": "9423829e757974fae854483a3c8b577955e2df35bf52d578e1806ef17977858f"
+      },
+      {
+        "task_id": "Rust/23",
+        "prompt_chars": 771,
+        "prompt_sha256": "104e4540c30ca08f22d16de7fb2072480202b25337f5e19a7f5ea1bbf716e3de"
+      },
+      {
+        "task_id": "Rust/24",
+        "prompt_chars": 990,
+        "prompt_sha256": "3ac22da55c9a4fd7feef03ea12fabc553b2483ef042e904466ccacfac3c56ddc"
+      },
+      {
+        "task_id": "Rust/25",
+        "prompt_chars": 1408,
+        "prompt_sha256": "3e7c1e16e7bd122b3e8335ff550d89ffc5d583c8f4c469a1ea76e75112071537"
+      },
+      {
+        "task_id": "Rust/26",
+        "prompt_chars": 1071,
+        "prompt_sha256": "fc25619d65fcc15e023d05f94faef610d76b37d7dd7d187fbbecd915f5504154"
+      },
+      {
+        "task_id": "Rust/27",
+        "prompt_chars": 1136,
+        "prompt_sha256": "1a3731700a30b170fc7ce89c4274f28707f188f7dc2160be5944ca73daab4a86"
+      },
+      {
+        "task_id": "Rust/28",
+        "prompt_chars": 1168,
+        "prompt_sha256": "cb7d568122e27a96afbd9e0e2c5d2b270da9f4671e0823fdf8f8db625b0b4d70"
+      },
+      {
+        "task_id": "Rust/29",
+        "prompt_chars": 1292,
+        "prompt_sha256": "5645afca570101ac32b1ac943c5af2ea83459a37beff28620f146e1839c81f10"
+      },
+      {
+        "task_id": "Rust/30",
+        "prompt_chars": 986,
+        "prompt_sha256": "e00313d5b624a6f7f47f8725fa0b520c551e9b64a1329bba4c6e337ded34ac16"
+      },
+      {
+        "task_id": "Rust/31",
+        "prompt_chars": 1225,
+        "prompt_sha256": "2bb80c194df35ca195a2bccfc5a23d26b1b0b439c198222669cbdbe790a3154e"
+      },
+      {
+        "task_id": "Rust/32",
+        "prompt_chars": 1893,
+        "prompt_sha256": "cbf9422590bb982e70d3d0aec6f4112ef48c5073ab4ee9f72723cdd84d476052"
+      },
+      {
+        "task_id": "Rust/33",
+        "prompt_chars": 1854,
+        "prompt_sha256": "656e919f6990661f293da92f43d21acc28ca6f312257b790de79dfb0dc767f18"
+      },
+      {
+        "task_id": "Rust/34",
+        "prompt_chars": 760,
+        "prompt_sha256": "251dce8e894b98cf47e2ccfda6aef75061eeef7823876e8296ecc02dce172752"
+      },
+      {
+        "task_id": "Rust/35",
+        "prompt_chars": 755,
+        "prompt_sha256": "253f407797efbbf5c74ef56fe07de5066a7ede2d1622074a810cc983d14bbc85"
+      },
+      {
+        "task_id": "Rust/36",
+        "prompt_chars": 1247,
+        "prompt_sha256": "d120d96edfddc2970da0d43de0172c189ffa276026c686db77f35d11736ba362"
+      },
+      {
+        "task_id": "Rust/37",
+        "prompt_chars": 1454,
+        "prompt_sha256": "90629f026fdf0c4b7767111e256dead7f965fe8e0b050d97116f04ae4fb6e7e7"
+      },
+      {
+        "task_id": "Rust/38",
+        "prompt_chars": 2708,
+        "prompt_sha256": "640731c1485f6b50fba60602b775226f40798ca54d8eb2709a0e49bb5872b528"
+      },
+      {
+        "task_id": "Rust/39",
+        "prompt_chars": 1451,
+        "prompt_sha256": "b1b1fa9bc95b6a5e38e07771d2c715a1232c3727f7964603e95f1a4b4d318b81"
+      },
+      {
+        "task_id": "Rust/40",
+        "prompt_chars": 1527,
+        "prompt_sha256": "635b138ad7dfe62500356811382c6122483ef2f2a90637bfe9beeaee709223eb"
+      },
+      {
+        "task_id": "Rust/41",
+        "prompt_chars": 862,
+        "prompt_sha256": "a98c67acb43b5cb1dca19c197452085d05fe7a49224474f4adffb5482698a84b"
+      },
+      {
+        "task_id": "Rust/42",
+        "prompt_chars": 857,
+        "prompt_sha256": "d14030a37104d0b4dec8f58c6c7a042b52eb5a14f32fc65810079d0a777cb3f4"
+      },
+      {
+        "task_id": "Rust/43",
+        "prompt_chars": 1406,
+        "prompt_sha256": "110c0744738a0133df51c6851d6832f42019eca012a7691c1e8fceda5a77f9cc"
+      },
+      {
+        "task_id": "Rust/44",
+        "prompt_chars": 1142,
+        "prompt_sha256": "65d51a0e02de70921482bf125c51f5b116a9d336b2243625b1f7817f7e202469"
+      },
+      {
+        "task_id": "Rust/45",
+        "prompt_chars": 783,
+        "prompt_sha256": "4cec3c2d59855d2bf06d0648e9caa484ad685403bf88954803fe0dea52597874"
+      },
+      {
+        "task_id": "Rust/46",
+        "prompt_chars": 1121,
+        "prompt_sha256": "9a0e12bb79232ef1896d999c9f1e68ddd5068fb2bd70c05c6a7fe318e9823d6a"
+      },
+      {
+        "task_id": "Rust/47",
+        "prompt_chars": 1099,
+        "prompt_sha256": "2d2a5fdf7db473c4bc4ecd31d524b908f0143dda49b7f84ab8d49c868be8ba1d"
+      },
+      {
+        "task_id": "Rust/48",
+        "prompt_chars": 1108,
+        "prompt_sha256": "de82ab2b9dda54faad31b0e50fb32ffe30595e61fb14fcea139aa5ea28912642"
+      },
+      {
+        "task_id": "Rust/49",
+        "prompt_chars": 929,
+        "prompt_sha256": "524da5d8ad2dde289b9e1f94f29285ccbdba0d8615822ee417dc76008efe4aa8"
+      },
+      {
+        "task_id": "Rust/50",
+        "prompt_chars": 4423,
+        "prompt_sha256": "d5582325d74b3638a0e50df159014f817d10c7aa6bd1d896d1bf410d3827ba32"
+      },
+      {
+        "task_id": "Rust/51",
+        "prompt_chars": 1153,
+        "prompt_sha256": "43fa7b15d4a2eecda4559c645d5b14f43bceabc2183f33c0b3a8580bfd41e6e8"
+      },
+      {
+        "task_id": "Rust/52",
+        "prompt_chars": 1083,
+        "prompt_sha256": "84ad898c13390f660da0622900c8d15336315300c7586700448bd16d8c317415"
+      },
+      {
+        "task_id": "Rust/53",
+        "prompt_chars": 1022,
+        "prompt_sha256": "381a4ab87ac6fe6a787d099c56a3c187f44b264a8dbda2a815b1af84d8eb23ba"
+      },
+      {
+        "task_id": "Rust/54",
+        "prompt_chars": 1238,
+        "prompt_sha256": "3fed86f81db18f57283a6cf967f658da3034a6e81fd07e256ddf433efe58f26d"
+      },
+      {
+        "task_id": "Rust/55",
+        "prompt_chars": 867,
+        "prompt_sha256": "2fbcc39e0b71923b63fc1d4a3d2cf9ea28f63dd280c3430a1010cd0cfa79c8b6"
+      },
+      {
+        "task_id": "Rust/56",
+        "prompt_chars": 1526,
+        "prompt_sha256": "b6926a7a01215a90905f5af524d285dc29dd0e1aa76b60c48bbb142ce4f9bf28"
+      },
+      {
+        "task_id": "Rust/57",
+        "prompt_chars": 1230,
+        "prompt_sha256": "56f7ed53843647c6c1f7fc58ffe97eacd9866c093c91600576d615e6a4d97d0f"
+      },
+      {
+        "task_id": "Rust/58",
+        "prompt_chars": 1024,
+        "prompt_sha256": "1afb7892cf4af68864b9fd58b648804e50efd1a41c724e9d393c7dfefb2c743d"
+      },
+      {
+        "task_id": "Rust/59",
+        "prompt_chars": 986,
+        "prompt_sha256": "a618480d7a9124117d1a0d38302a183f47aceafe0c3de09b3fabc937043822ac"
+      },
+      {
+        "task_id": "Rust/60",
+        "prompt_chars": 779,
+        "prompt_sha256": "8664e637889f9274ebf4f27935c6f87900019a5df54b467d699ee717a857f93a"
+      },
+      {
+        "task_id": "Rust/61",
+        "prompt_chars": 1711,
+        "prompt_sha256": "b938c594756d45768a762db6d1b56ab300f26fcd8911ca4a0705644ab0cf9a8f"
+      },
+      {
+        "task_id": "Rust/62",
+        "prompt_chars": 1049,
+        "prompt_sha256": "ba6f0b12cd24392da8f09746fd8ede72c4e42b93539dc44391e5c9feab2bf965"
+      },
+      {
+        "task_id": "Rust/63",
+        "prompt_chars": 950,
+        "prompt_sha256": "a6b0de81b339f4ba0cb83f253602936fa07ec04f5ddfc348a2421eee6cd39699"
+      },
+      {
+        "task_id": "Rust/64",
+        "prompt_chars": 1127,
+        "prompt_sha256": "1eb545ce0d04d888ff9550acc319fe9a38ac556b473a329fcceb4e9b98fee6b8"
+      },
+      {
+        "task_id": "Rust/65",
+        "prompt_chars": 1296,
+        "prompt_sha256": "e06ecae89eb64985a24f519d9671d5171f507485c23fd44f09fb4454ed487d3c"
+      },
+      {
+        "task_id": "Rust/66",
+        "prompt_chars": 1040,
+        "prompt_sha256": "76e85fcd12259e97b1d2cda06aa05db6db20cbc929732fc4960b0bca1ceac197"
+      },
+      {
+        "task_id": "Rust/67",
+        "prompt_chars": 1303,
+        "prompt_sha256": "29be47daefbc9b4007cf16af3445f5e2f623d49935e0c681c0e842a4ab412fed"
+      },
+      {
+        "task_id": "Rust/68",
+        "prompt_chars": 1237,
+        "prompt_sha256": "242b5ea6f0c2e22a0e077e12518cd40cdce141893744023fa2f6fd519a704f6e"
+      },
+      {
+        "task_id": "Rust/69",
+        "prompt_chars": 3610,
+        "prompt_sha256": "5642c6a8e59a740e5a77a8a6d0f6dfc582f3c71dd3dfff220bea6298cf8bec70"
+      },
+      {
+        "task_id": "Rust/70",
+        "prompt_chars": 1868,
+        "prompt_sha256": "e9c276603b9863cf892e034999103f0a28e22462cc5c4682f38e0d44044e33da"
+      },
+      {
+        "task_id": "Rust/71",
+        "prompt_chars": 1472,
+        "prompt_sha256": "74bf2ba104d5c85aae536a3ee724cd4f6bea1ab750b33d5903644ee77d0d02fe"
+      },
+      {
+        "task_id": "Rust/72",
+        "prompt_chars": 1188,
+        "prompt_sha256": "38fd08109ec4ee90539a2967b09501109ff963193df9dba176cc74046472b6e9"
+      },
+      {
+        "task_id": "Rust/73",
+        "prompt_chars": 1237,
+        "prompt_sha256": "c295000257560e899ff4609ac15fb9019fd954d84e3cb872206e85e641009151"
+      },
+      {
+        "task_id": "Rust/74",
+        "prompt_chars": 1908,
+        "prompt_sha256": "da0f5cd4444a82ce3078fc6e918114d1af72260a542406965bf1edcd07cd3105"
+      },
+      {
+        "task_id": "Rust/75",
+        "prompt_chars": 1364,
+        "prompt_sha256": "44690b8b8b6ae36c3ec5c1a70ec65674008d0e7ad2fff58752a89f7afa311539"
+      },
+      {
+        "task_id": "Rust/76",
+        "prompt_chars": 1615,
+        "prompt_sha256": "032c0e16a36f49eb2c6d91e60c0b108a240fc56bd5406c98de8006bfea412453"
+      },
+      {
+        "task_id": "Rust/77",
+        "prompt_chars": 1003,
+        "prompt_sha256": "2634679a78f64aff2ef31a92ab6413543873ceac0f09b446a9ab6941e1ce09cc"
+      },
+      {
+        "task_id": "Rust/78",
+        "prompt_chars": 1131,
+        "prompt_sha256": "8ab33a4962d66b049392d5db8488127eb525d08862567a5c7c7f58e16060c288"
+      },
+      {
+        "task_id": "Rust/79",
+        "prompt_chars": 1199,
+        "prompt_sha256": "9bfc496371948e6429bc64a6c4a7adc6c2c8163b7bc22fa013da564c996e7e14"
+      },
+      {
+        "task_id": "Rust/80",
+        "prompt_chars": 1187,
+        "prompt_sha256": "aba23b9340533d5e944814b317388d473e78d8192458d3849652702a1a6a9a0f"
+      },
+      {
+        "task_id": "Rust/81",
+        "prompt_chars": 2254,
+        "prompt_sha256": "58c024b4fc2476153b43dad5085eb654de70ff7f0df4bf9592e9bc9a3375a7dd"
+      },
+      {
+        "task_id": "Rust/82",
+        "prompt_chars": 1556,
+        "prompt_sha256": "c048c94cfefb342a00f8bcc0403c5bda89bc714bc3990679465a4f7fede5571a"
+      },
+      {
+        "task_id": "Rust/83",
+        "prompt_chars": 918,
+        "prompt_sha256": "58cac9903a99d98cd15e4b956f02ba78f43e34789bc325270532b0f0c2f0a61c"
+      },
+      {
+        "task_id": "Rust/84",
+        "prompt_chars": 942,
+        "prompt_sha256": "ea768719837f33d178b0c1a5d0fd1bee389665ad14322a51d35e0673f7f0f220"
+      },
+      {
+        "task_id": "Rust/85",
+        "prompt_chars": 993,
+        "prompt_sha256": "2be434d151ad8fa18b768b7a10cabbee520f6b4a83f8b4b55461dfc247e4d728"
+      },
+      {
+        "task_id": "Rust/86",
+        "prompt_chars": 1521,
+        "prompt_sha256": "7afbab9062a5b83e68982a1cc7e9f6ae4c740cabd990abe582cd483e91913640"
+      },
+      {
+        "task_id": "Rust/87",
+        "prompt_chars": 2830,
+        "prompt_sha256": "eb6278e449b678c697818c1c9fead3e33db64f9cef25ff17e324561e9d4c520d"
+      },
+      {
+        "task_id": "Rust/88",
+        "prompt_chars": 1370,
+        "prompt_sha256": "6700a0561cc65a392376db237331e60840ddec72cb0abd02d2015fa8f6338deb"
+      },
+      {
+        "task_id": "Rust/89",
+        "prompt_chars": 1520,
+        "prompt_sha256": "3129c0a8b25d2e796df33a125bf3d8069390232442983f263c78f9f7705e3089"
+      },
+      {
+        "task_id": "Rust/90",
+        "prompt_chars": 1583,
+        "prompt_sha256": "016d49fdc2d5ce8fdc7af09d7b67ed15573b41ac36ee8f5216073e836a1e911e"
+      },
+      {
+        "task_id": "Rust/91",
+        "prompt_chars": 1184,
+        "prompt_sha256": "f63e53c3ef3300ef912c9deaef08240fa0fc7316bd837772791adf6c84dd5221"
+      },
+      {
+        "task_id": "Rust/92",
+        "prompt_chars": 1251,
+        "prompt_sha256": "bb90b491336abe0439c371ceac9b62e64bba51fe8b06d0b1b95cd457a8cce15a"
+      },
+      {
+        "task_id": "Rust/93",
+        "prompt_chars": 1596,
+        "prompt_sha256": "0806b10de08d1fe78fe5af6d6a955ffeaa3f420e6a38b2d819799f6b11135c15"
+      },
+      {
+        "task_id": "Rust/94",
+        "prompt_chars": 2039,
+        "prompt_sha256": "e3ce2ee5604d848f87c3074f4bbbd38632bea027feb3840c22030cebfeae6813"
+      },
+      {
+        "task_id": "Rust/95",
+        "prompt_chars": 2100,
+        "prompt_sha256": "c9763b3341a3388b8e096bef9c44ea18bc1c7cf55b490fdf90704914753a1d64"
+      },
+      {
+        "task_id": "Rust/96",
+        "prompt_chars": 1674,
+        "prompt_sha256": "ce41a4979732052cd26cc503b1a1ba49deca51dfa06f8ab3fa3d811005702e06"
+      },
+      {
+        "task_id": "Rust/97",
+        "prompt_chars": 981,
+        "prompt_sha256": "6e6ba57d9b639b0f702fafc1f45f09d5246a545c8fecb24d2032236a9ead71a5"
+      },
+      {
+        "task_id": "Rust/98",
+        "prompt_chars": 1154,
+        "prompt_sha256": "c72a91190bc9e53869b2197c225961f738e531f07745d9c8e7e74cf988827281"
+      },
+      {
+        "task_id": "Rust/99",
+        "prompt_chars": 912,
+        "prompt_sha256": "16d2606fda09e5a8a29df745249afc946a99de19716bd6b01deb2fc5cb8b1ebf"
+      },
+      {
+        "task_id": "Rust/100",
+        "prompt_chars": 1025,
+        "prompt_sha256": "e7aea7bcece457871bd17eeb706a2b36b48a1f18c7d1c810cee329bc87178515"
+      },
+      {
+        "task_id": "Rust/101",
+        "prompt_chars": 1461,
+        "prompt_sha256": "8c1e5dc8b7d8f1554169a94424d462f67596d7ebc84f4198376fa13aa6234071"
+      },
+      {
+        "task_id": "Rust/102",
+        "prompt_chars": 1065,
+        "prompt_sha256": "80ccda91c3d0ac223e91c68fbfce8991c9a8b14cfac7431300583067e838fc50"
+      },
+      {
+        "task_id": "Rust/103",
+        "prompt_chars": 1471,
+        "prompt_sha256": "315229d68f85a719eed0593309c1faa8f141442518b7251601191d0ee972e904"
+      },
+      {
+        "task_id": "Rust/104",
+        "prompt_chars": 1396,
+        "prompt_sha256": "6575fdcd9aa145bf7e94f5312b37871d17170aca1b5a95ef9e858be9b96c3c1b"
+      },
+      {
+        "task_id": "Rust/105",
+        "prompt_chars": 1607,
+        "prompt_sha256": "a147080bc4a519ee366a86a58c29b1a589f8da808abade249fcfea75388dd8c4"
+      },
+      {
+        "task_id": "Rust/106",
+        "prompt_chars": 1022,
+        "prompt_sha256": "228d07a93a9d60a7900341d7728927e2347a7d0f480fd00100f749640afcad44"
+      },
+      {
+        "task_id": "Rust/107",
+        "prompt_chars": 1374,
+        "prompt_sha256": "e0244ce1bd5ae66c6494401397595effc9c2ea051fbd3a7b5a616071a82e6a7a"
+      },
+      {
+        "task_id": "Rust/108",
+        "prompt_chars": 1462,
+        "prompt_sha256": "b439509f5f5ff91886022f1e71ac0a8df49d17d05d1cfdcea5d16daf5b180e35"
+      },
+      {
+        "task_id": "Rust/109",
+        "prompt_chars": 1197,
+        "prompt_sha256": "fe0a27126ba7019396656a928c031553ec65a254382cfec6b282582bbadce736"
+      },
+      {
+        "task_id": "Rust/110",
+        "prompt_chars": 1439,
+        "prompt_sha256": "d476ec6b269ee037b2c42f4582969fcf0a872f9f2cfe1cd6540bcfcd6adaee32"
+      },
+      {
+        "task_id": "Rust/111",
+        "prompt_chars": 1960,
+        "prompt_sha256": "9e98d889969134f5f731a6afeb1a1ba7745a2a402fb039f88e6ef90917fd2b45"
+      },
+      {
+        "task_id": "Rust/112",
+        "prompt_chars": 1656,
+        "prompt_sha256": "c79f79b23e8621c067dc5306556579f63e00b879ded20e87bb1809159ec20d04"
+      },
+      {
+        "task_id": "Rust/113",
+        "prompt_chars": 2173,
+        "prompt_sha256": "f6aededbb292b6208af79b3cedcb76d87df31604aeb0fc1fb05febb34bf9c5c9"
+      },
+      {
+        "task_id": "Rust/114",
+        "prompt_chars": 1729,
+        "prompt_sha256": "e14ae6c9b0d71945b10d1312c1b89799ae361fc3afcf0f12c4b835e2b80049b5"
+      },
+      {
+        "task_id": "Rust/115",
+        "prompt_chars": 1558,
+        "prompt_sha256": "25cd90e559f9f7660ac2b0ec1c86a9aa65ac449d18eb94bdbda66c980c5a309d"
+      },
+      {
+        "task_id": "Rust/116",
+        "prompt_chars": 1980,
+        "prompt_sha256": "7c02bce230e0008ad2b26a0abd98c722ba8be86e0936521ca457d6c94173ebfa"
+      },
+      {
+        "task_id": "Rust/117",
+        "prompt_chars": 1980,
+        "prompt_sha256": "bfcebda54f6eea797d4cc662c29554f52fae354e6dbeeca5e9221e24ecfe3bce"
+      },
+      {
+        "task_id": "Rust/118",
+        "prompt_chars": 1755,
+        "prompt_sha256": "c1f2e96eec0186abaeab16fd3e4980ee0cfd58403fac626a56131bfce0224f4b"
+      },
+      {
+        "task_id": "Rust/119",
+        "prompt_chars": 2180,
+        "prompt_sha256": "f5a61014f36f39afad96124ea69a2d39883bb84a907792bb946ba25804f27d58"
+      },
+      {
+        "task_id": "Rust/120",
+        "prompt_chars": 1745,
+        "prompt_sha256": "15e3644d0758a84a8744447375031abde1b5f8bd0a7780a0e420baf107f919c2"
+      },
+      {
+        "task_id": "Rust/121",
+        "prompt_chars": 1173,
+        "prompt_sha256": "fc7d9a4a7dcd16f761de8bea0dd4ed7d2c39d352d645ac8e437a531715993f43"
+      },
+      {
+        "task_id": "Rust/122",
+        "prompt_chars": 1159,
+        "prompt_sha256": "b35c0831bddd9ccfe467133a6175c33c818cd290ab5f861ff36a8d2a4b636919"
+      },
+      {
+        "task_id": "Rust/123",
+        "prompt_chars": 1067,
+        "prompt_sha256": "783328e27ff071e06e3d906361f9ab1450bbebbfd2b3719a02897d14054c86f5"
+      },
+      {
+        "task_id": "Rust/124",
+        "prompt_chars": 2263,
+        "prompt_sha256": "90351ba65ea5f09691e8213f916881fe02edfe93af6d44c6416532362b6a6ce8"
+      },
+      {
+        "task_id": "Rust/125",
+        "prompt_chars": 2305,
+        "prompt_sha256": "214b55b9cc73787931926f76d048e6b3259165efa372c1061048fc15ae47874a"
+      },
+      {
+        "task_id": "Rust/126",
+        "prompt_chars": 1488,
+        "prompt_sha256": "c1bd7f480caeefddc1cecbe47e892690df5cb7e48374f5ed10ea9510d59c3eaf"
+      },
+      {
+        "task_id": "Rust/127",
+        "prompt_chars": 1477,
+        "prompt_sha256": "1d8236590c348cbbd08a4308228232f119bb93d2d987e6ba3d91fc54abdd2166"
+      },
+      {
+        "task_id": "Rust/128",
+        "prompt_chars": 1326,
+        "prompt_sha256": "c3542df2f0aa45e5229c71cbdaed701362fa19949eb80c6f776468c7a454ab6d"
+      },
+      {
+        "task_id": "Rust/129",
+        "prompt_chars": 3869,
+        "prompt_sha256": "97869462c8d1849ab5f4a352191191dfd38a371e2f7f754d25b87182f3796c80"
+      },
+      {
+        "task_id": "Rust/130",
+        "prompt_chars": 1467,
+        "prompt_sha256": "174b2083803d95dd08cf2b191f9f90bd9ddc711d35fa67b292443a6815096878"
+      },
+      {
+        "task_id": "Rust/131",
+        "prompt_chars": 1181,
+        "prompt_sha256": "8183e6969bd08a47a489a9f61ba5fb63453a095d034adef11c3400aa0ebac42f"
+      },
+      {
+        "task_id": "Rust/132",
+        "prompt_chars": 1724,
+        "prompt_sha256": "29efeb431238018ef1f812a51c537cf19daab507fae2b66e0692fba60a270904"
+      },
+      {
+        "task_id": "Rust/133",
+        "prompt_chars": 1442,
+        "prompt_sha256": "86bf1d430b7caa66ebe55bb8a2d8952aed2946f78be3b4ac803e5e9720dcbe34"
+      },
+      {
+        "task_id": "Rust/134",
+        "prompt_chars": 1699,
+        "prompt_sha256": "feb8bdc7d9f7487256e96e37271719fbf8508021163d83d5d64aed595788cfde"
+      },
+      {
+        "task_id": "Rust/135",
+        "prompt_chars": 1057,
+        "prompt_sha256": "8e4e838fca516d2d5440ee8f8204f02520c685de754c5e5878159157deff782f"
+      },
+      {
+        "task_id": "Rust/136",
+        "prompt_chars": 2200,
+        "prompt_sha256": "61279a341edae851e86b93d4d657d6723c8cff3f6c953facbddaa5649b187a7c"
+      },
+      {
+        "task_id": "Rust/137",
+        "prompt_chars": 2720,
+        "prompt_sha256": "504e09952859c8fe9bd9061d126c6c41bb1df7c0938a2f704f5a2a7b8192696a"
+      },
+      {
+        "task_id": "Rust/138",
+        "prompt_chars": 1135,
+        "prompt_sha256": "3dbb1939ad5bed69f2ded04b8a40036bf1f89f06d9d243fe75e717a2290db97f"
+      },
+      {
+        "task_id": "Rust/139",
+        "prompt_chars": 976,
+        "prompt_sha256": "1fe8efbd21b8d5cedb8b2970280a9689c042fd68522f2e47e74291fdb5928ae3"
+      },
+      {
+        "task_id": "Rust/140",
+        "prompt_chars": 1618,
+        "prompt_sha256": "b03ac608c009e8a5ef824f4733f017b06f9830af2314a36d5deebe4356e745a3"
+      },
+      {
+        "task_id": "Rust/141",
+        "prompt_chars": 2740,
+        "prompt_sha256": "e3d95232c3e101faa1d36445f576e804600d10831d06140878ff80a0ecb95fbe"
+      },
+      {
+        "task_id": "Rust/142",
+        "prompt_chars": 1791,
+        "prompt_sha256": "4e0beeb5703b0d4bb10bf6265b49a4e23024ab6dcfd16c7952d81e94b3121313"
+      },
+      {
+        "task_id": "Rust/143",
+        "prompt_chars": 1928,
+        "prompt_sha256": "2f5f02be767a70798223f5c10ce00f9cd44ba101fe6c70931f87955689688706"
+      },
+      {
+        "task_id": "Rust/144",
+        "prompt_chars": 2282,
+        "prompt_sha256": "b4b90a6d20cf3bb2b7c68a957a55d01d5aaa06de3e303973b624651120e0e8b7"
+      },
+      {
+        "task_id": "Rust/145",
+        "prompt_chars": 2000,
+        "prompt_sha256": "045de1bdd78502781be3da7097bea27481c4a38c299a3b7261b66be3456c0727"
+      },
+      {
+        "task_id": "Rust/146",
+        "prompt_chars": 1400,
+        "prompt_sha256": "281c6c50b84e38a796710323666e741748d0ef06e3ceb3b61177edbea1592a6a"
+      },
+      {
+        "task_id": "Rust/147",
+        "prompt_chars": 1518,
+        "prompt_sha256": "984cc472802c5e3376a8e7a6761158c74697d2c5be08e840af75c42f7112fbb7"
+      },
+      {
+        "task_id": "Rust/148",
+        "prompt_chars": 1863,
+        "prompt_sha256": "968ff9a99c0e12c336cddbacab9c48ed4d6f8d1bfa3898626a7dba4edd998336"
+      },
+      {
+        "task_id": "Rust/149",
+        "prompt_chars": 1835,
+        "prompt_sha256": "398dfde97c9f624591b6ff0606519fd51eea10b01134d52b81acb6ce3c61e789"
+      },
+      {
+        "task_id": "Rust/150",
+        "prompt_chars": 1260,
+        "prompt_sha256": "0cb637fa01a9f6ed2e5b3d53f0b70c2fca1442b7560e93d1a08680e846cdfe1a"
+      },
+      {
+        "task_id": "Rust/151",
+        "prompt_chars": 1571,
+        "prompt_sha256": "8c81915aec1575fdc9b431d10d4c30fe589a57ddcb811a1689f565835d434294"
+      },
+      {
+        "task_id": "Rust/152",
+        "prompt_chars": 1547,
+        "prompt_sha256": "615449d0b7f630b86c8e9246413954e9cb1552b0db636ef8184b0c9bc91d3d17"
+      },
+      {
+        "task_id": "Rust/153",
+        "prompt_chars": 2561,
+        "prompt_sha256": "38947fe77435b8e12bd2e0037609cc21dd87e574255d99f233525054e921bfa0"
+      },
+      {
+        "task_id": "Rust/154",
+        "prompt_chars": 1172,
+        "prompt_sha256": "5e9e621a7d8298c9e0b0c0ccb16e4cfc4306dc6edd616ff51bb7684f423ceafe"
+      },
+      {
+        "task_id": "Rust/155",
+        "prompt_chars": 1270,
+        "prompt_sha256": "baf6a9c7c49edca016e618f06d8d0591694e99e3c421c6b5de47ce6893be10c0"
+      },
+      {
+        "task_id": "Rust/156",
+        "prompt_chars": 1813,
+        "prompt_sha256": "d33541e638383c9e11f7375a1f02f3fcda5a4c3e617fadf8f4c40f08b2252d47"
+      },
+      {
+        "task_id": "Rust/157",
+        "prompt_chars": 1470,
+        "prompt_sha256": "051341c5dba5b4fdf3641de3dbbe5268d24fb98843dd127fe9417a8c4a60f53d"
+      },
+      {
+        "task_id": "Rust/158",
+        "prompt_chars": 1762,
+        "prompt_sha256": "000b25518e90b3ab3e3e170dbbe4c683be840e4e19979de8b4cf442c0d19248a"
+      },
+      {
+        "task_id": "Rust/159",
+        "prompt_chars": 1055,
+        "prompt_sha256": "77173a507693ec00bdcea83e6c302b9a512bc8bdd395e1383bd505abaad4204a"
+      },
+      {
+        "task_id": "Rust/160",
+        "prompt_chars": 3030,
+        "prompt_sha256": "b0817d91edac18981f657361f82b2b7762406168c871f3a93640740255e33bcc"
+      },
+      {
+        "task_id": "Rust/161",
+        "prompt_chars": 1330,
+        "prompt_sha256": "86ac1dc3b699dc3543a235528e80c272f2c03fa0e5e593cb954dfc0fa9ade0a7"
+      },
+      {
+        "task_id": "Rust/162",
+        "prompt_chars": 1123,
+        "prompt_sha256": "8ffd406e9444dd9e9dd29d9605c21372ee6a868be8a7a1c915429702ccf4c283"
+      },
+      {
+        "task_id": "Rust/163",
+        "prompt_chars": 1144,
+        "prompt_sha256": "36935f1fc79daf3200909960b64598849d86e32c5be46165bb90f8325c00d5c0"
+      }
+    ]
+  },
+  "tests_file": {
+    "file": "tests_rust.jsonl",
+    "sha256": "bf0f5757bf5b5f8f9991f580a9ff678391ae2c28e2857ab0d2496b2d13967fe7",
+    "bytes": 122530,
+    "n": 164,
+    "field": "test",
+    "note": "raw dataset test field, one #[cfg(test)] mod tests per task"
+  },
+  "solutions_file": {
+    "file": "solutions_rust.jsonl",
+    "sha256": "f8ede52353c692c12a9ab8f8c243f0c39c0af90ff8bddd993c2dac90b06dd617",
+    "bytes": 207028,
+    "n": 164,
+    "fields": [
+      "entry_point",
+      "declaration",
+      "canonical_solution",
+      "buggy_solution"
+    ],
+    "note": "CPU preflight only; canonical_solution is the oracle fix, buggy_solution the seed bug"
+  },
+  "harness_authority": {
+    "repo": "bigcode-project/bigcode-evaluation-harness",
+    "commit": "8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd",
+    "commit_date": "2025-07-22T13:18:09Z",
+    "files": [
+      {
+        "path": "bigcode_eval/tasks/humanevalpack.py",
+        "sha256": "27fdc677637febcac9d6cb6687c7f7df6f7a9f8102b4b508685eac5ec5557b7a",
+        "url": "https://raw.githubusercontent.com/bigcode-project/bigcode-evaluation-harness/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd/bigcode_eval/tasks/humanevalpack.py"
+      },
+      {
+        "path": "bigcode_eval/tasks/__init__.py",
+        "sha256": "4d1d1737e7875d67374b9ae68b5b23d9b53c6a3f328534d6c8262f0b1542ea3f",
+        "url": "https://raw.githubusercontent.com/bigcode-project/bigcode-evaluation-harness/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd/bigcode_eval/tasks/__init__.py"
+      },
+      {
+        "path": "docs/README.md",
+        "sha256": "f1e053349a400ebf49f64108624caba3d25c716c3d3b968406dac38b486b3493",
+        "url": "https://raw.githubusercontent.com/bigcode-project/bigcode-evaluation-harness/8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd/docs/README.md"
+      }
+    ],
+    "metric_space": "Muennighoff/code_eval_octopack",
+    "metric_revision": "fee8e8d8ff689a4489e153233778dd36f865e7aa",
+    "metric_files": [
+      {
+        "path": "execute.py",
+        "sha256": "2143dc31471b777b37214376b9b48ec95baf5b00e501a8b9bff6bff96d267b4a",
+        "url": "https://huggingface.co/spaces/Muennighoff/code_eval_octopack/resolve/fee8e8d8ff689a4489e153233778dd36f865e7aa/execute.py"
+      },
+      {
+        "path": "code_eval_octopack.py",
+        "sha256": "ed2534cdddc4f295a5b5f079a2e20012ec3021c9f9b74dd77969606fc24dab44",
+        "url": "https://huggingface.co/spaces/Muennighoff/code_eval_octopack/resolve/fee8e8d8ff689a4489e153233778dd36f865e7aa/code_eval_octopack.py"
+      }
+    ],
+    "official_rust_timeout_s": 300,
+    "official_rust_cargo_toml_deps": {
+      "rand": "0.4",
+      "regex": "1",
+      "md5": "0.7.0"
+    },
+    "official_rust_edition": "2021",
+    "note": "Official harness scores via cargo check + cargo test in the Muennighoff/code_eval_octopack metric. This repo's CPU scorer uses rustc directly (--test, edition 2021) with the same three crates pinned in Cargo.lock; that is a local adaptation, not the upstream runner."
+  },
+  "local_scorer": {
+    "directory": "scripts/humanevalfix_pilot",
+    "entrypoint": "score.py",
+    "rust_flags": [
+      "--edition=2021",
+      "--test",
+      "-O"
+    ],
+    "assembly_default": "direct",
+    "assembly_options": [
+      "direct",
+      "upstream"
+    ],
+    "assembly_note": "direct = prompt_base + generation.rstrip() + declaration backfill + test; it deliberately skips upstream HumanEvalFixBase.postprocess_generation's remove_last_block cut, which drops post-function helper definitions (Rust/137, Rust/145). upstream is kept only for comparison.",
+    "dependency_lock": "scripts/humanevalfix_pilot/rust_deps/Cargo.lock",
+    "files_sha256": {
+      "fetch_freeze.py": "ff15791ad52fc413d4db1812b8157206c91e977ba38a4520faac56e6ae532c49",
+      "score.py": "6145684a844dc8a0642aa93e86d99db6e5f48fd07163f8dbc025899337c6089f",
+      "preflight.py": "f66a42a142866c24aeb7afd9ae271e694b890aa57469b8c775aae8536985a25e",
+      "diagnose.py": "5728e4c3b34ac9a94dddc727b3adb55da930f97ade3f6663c18249804b653736",
+      "prepare_deps.sh": "bbbc0b2762f73eea29da264ef65a46aa849ce90f82ab8c5d9d24a0e1476f00bc",
+      "requirements.txt": "55568324e94cc352296c18773acd3ccb9eca04b44e72defea7922cefb80e00aa",
+      "rust_deps/Cargo.toml": "e9e89d752d27bbd85da2d1a03d2e713c8e5311d26048cd20c87e3f24602a4596",
+      "rust_deps/Cargo.lock": "5d5d93ccea910822b8854e70dc880884b938cb244fe3c2597fd150b42af94fc7",
+      "rust_deps/src/lib.rs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "environment": {
+    "python": "3.12.13",
+    "pyarrow": "21.0.0",
+    "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "machine": "arm64",
+    "platform": "macOS-27.0.1-arm64-arm-64bit"
+  },
+  "workspace_git_head": null
+}

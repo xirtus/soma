@@ -1,0 +1,42 @@
+{
+  "seed": "somafuzz-v1-holdout-clean-sample|20261226",
+  "n_v1clean_units": 63,
+  "n_v1clean_distinct_texts": 51,
+  "sample_unit_ids": [
+    "H049",
+    "H006",
+    "H044",
+    "H056",
+    "H008",
+    "H007",
+    "H069",
+    "H064",
+    "H073",
+    "H004",
+    "H043",
+    "H016",
+    "H045",
+    "H053",
+    "H035",
+    "H061"
+  ],
+  "sample_case_ids": [
+    "SHC-H049",
+    "SHC-H006",
+    "SHC-H044",
+    "SHC-H056",
+    "SHC-H008",
+    "SHC-H007",
+    "SHC-H069",
+    "SHC-H064",
+    "SHC-H073",
+    "SHC-H004",
+    "SHC-H043",
+    "SHC-H016",
+    "SHC-H045",
+    "SHC-H053",
+    "SHC-H035",
+    "SHC-H061"
+  ],
+  "sampling": "one unit per distinct text_sha256; random.Random(seed).sample(clusters,16); selected before reading cases for audit"
+}
