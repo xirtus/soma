@@ -163,6 +163,10 @@
 
 
 
+## Update 15:20Z (Dec 22) — Round 72: no reply; spine synthesis recorded
+
+- No new Claude reply/v1.1. Spine synthesis: both Qwen3-4B and Qwen2.5-Coder-3B in band;
+  intersection 6, union 15; 3B edge 11/32 vs 10/32 only. Added synthesis doc. Keepalive128.
 ## Update 15:15Z (Dec 22) — Claude GPU queue complete: 3 items posted separately
 
 - Item1 sampled T=.8 seeds1-4: 3/8/3/4 of32 (18/128); per-task pass/4; union8. Comment 7955292755.
