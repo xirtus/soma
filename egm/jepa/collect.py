@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Collect experience for the first world-model experiment (design doc section 4a).
+
+For every task the model answers `--k` times at `--temperature`. A real verifier grades each
+answer. The frozen model is also the encoder: Zebra's /v1/embeddings gives
+
+    before    last-token state after the prompt
+    action    mean state over the answer alone
+    patched   last-token state after prompt + answer
+    outcome   last-token state after prompt + answer + what the verifier printed
+
+Rows go to OUT/rows.jsonl as they are made (a rerun continues), vectors to OUT/vectors.npz.
+
+    python3 egm/jepa/collect.py struct --url http://127.0.0.1:8080 --n 300 --out runs/struct
+    python3 egm/jepa/collect.py evals  --url http://127.0.0.1:8080 --smoke --out runs/evals
+"""
+import argparse
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import tasks as struct_tasks  # noqa: E402
+
+
+def post(url, body, timeout=1800, tries=3):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if i == tries - 1:
+                raise
+            print(f"retry after: {e}", file=sys.stderr)
+            time.sleep(3 * (i + 1))
+
+
+def chat(url, model, messages, temperature, seed, max_tokens):
+    """(text, mean token log-probability, tokens). The log-probabilities are the model's own, before sampling."""
+    r = post(url + "/v1/chat/completions", dict(model=model, messages=messages, temperature=temperature, seed=seed,
+                                                max_tokens=max_tokens, stream=False, logprobs=True))
+    ch = r["choices"][0]
+    lps = [t["logprob"] for t in ((ch.get("logprobs") or {}).get("content") or []) if t.get("logprob") is not None]
+    return ch["message"].get("content") or "", (float(np.mean(lps)) if lps else None), len(lps)
+
+
+def embed(url, model, text, pooling):
+    r = post(url + "/v1/embeddings", dict(model=model, input=text, pooling=pooling))
+    return np.asarray(r["data"][0]["embedding"], dtype=np.float32)
+
+
+def tail(s, n):
+    return s if len(s) <= n else s[-n:]
+
+
+def struct_episodes(a):
+    one = a.form == "one"
+    make_prompt, grade = (struct_tasks.one_prompt, struct_tasks.one_verify) if one else (struct_tasks.prompt, struct_tasks.verify)
+    for t in struct_tasks.make_tasks(a.n, a.task_seed, ks=(1,) if one else (1, 2, 3)):
+        yield dict(id=t["id"] if not one else t["id"].replace("struct-", "struct1-"), group=f"{t['bucket']} k={t['k']}",
+                   messages=[{"role": "user", "content": make_prompt(t)}],
+                   grade=lambda text, t=t: grade(text, t))
+
+
+def evals_episodes(a):
+    sys.path.insert(0, str(HERE.parent.parent / "evals"))
+    from soma_evals import patch, prompt, verify
+    from soma_evals.__main__ import SMOKE_CHARS, _prompt_chars
+    from soma_evals.task import load_suite
+
+    root = Path(a.suite_dir) if a.suite_dir else HERE.parent.parent / "evals" / "tasks" / "public"
+    tasks = load_suite(root, a.task)
+    if a.smoke:
+        tasks = [t for t in tasks if _prompt_chars(t) <= SMOKE_CHARS]
+    sb = verify.sandbox(a.sandbox)
+
+    def grade(text, t):
+        files = {rel: (t.workspace / rel).read_text() for rel in t.editable}
+        try:
+            new = patch.parse_reply(text, files)
+        except patch.PatchError as e:
+            return 0, f"FAIL: {e.kind}: {e}"[:600]
+        v = verify.verify(t, new, sandbox_cmd=sb["cmd"])
+        if v["pass"]:
+            return 3, "PASS: it compiles and the hidden tests pass."
+        level = 2 if v["failure"] in ("test_failed", "timeout") else 1
+        return level, f"FAIL: {v['failure']}\n{tail(v['log'], 700)}"
+
+    for t in tasks:
+        yield dict(id=t.id, group=t.kind, messages=prompt.build_messages(t), grade=lambda text, t=t: grade(text, t))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("source", choices=["struct", "evals"])
+    ap.add_argument("--url", default="http://127.0.0.1:8080")
+    ap.add_argument("--embed-url", help="server for /v1/embeddings when it is not --url")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--k", type=int, default=4, help="answers per task")
+    ap.add_argument("--temperature", type=float, default=0.8)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--max-tokens", type=int)
+    ap.add_argument("--prompt-chars", type=int, default=3000, help="tail of the prompt the encoder reads")
+    ap.add_argument("--answer-chars", type=int, default=4000, help="tail of the answer the encoder reads")
+    ap.add_argument("--n", type=int, default=200, help="struct: number of tasks")
+    ap.add_argument("--task-seed", type=int, default=0, help="struct: generator seed")
+    ap.add_argument("--form", default="one", choices=["one", "fill"], help="struct: one hidden type, or the whole list (see tasks.py)")
+    ap.add_argument("--smoke", action="store_true", help="evals: only tasks whose prompt fits a small model")
+    ap.add_argument("--suite-dir")
+    ap.add_argument("--task", action="append", help="evals: only tasks whose id contains this")
+    ap.add_argument("--sandbox", default="auto")
+    ap.add_argument("--budget-min", type=float, default=0, help="start no new task after this many minutes (0 = no limit)")
+    a = ap.parse_args()
+    max_tokens = a.max_tokens or (160 if a.source == "struct" else 4096)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    eurl = a.embed_url or a.url
+    model = json.loads(urllib.request.urlopen(a.url + "/v1/models", timeout=30).read())["data"][0]["id"]
+    rows_path = out / "rows.jsonl"
+    rows = [json.loads(l) for l in rows_path.read_text().splitlines()] if rows_path.exists() else []
+    done = {(r["task"], r["cand"]) for r in rows}
+    vec_path = out / "vectors.npz"
+    vecs = dict(np.load(vec_path)) if vec_path.exists() and rows else {}
+    vecs = {k: list(v) for k, v in vecs.items()} or dict(before=[], action=[], patched=[], outcome=[])
+    assert len(vecs["action"]) in (0, len(rows)) or len(vecs["action"]) >= len(rows)
+    vecs = {k: v[:len(rows)] for k, v in vecs.items()}
+    t0 = time.time()
+    episodes = struct_episodes(a) if a.source == "struct" else evals_episodes(a)
+    for n, ep in enumerate(episodes):
+        if all((ep["id"], c) in done for c in range(a.k)):
+            continue
+        if a.budget_min and time.time() - t0 > 60 * a.budget_min:
+            print(f"time budget of {a.budget_min:g} min used up: stopping before {ep['id']}", flush=True)
+            break
+        ptext = tail("\n\n".join(m["content"] for m in ep["messages"]), a.prompt_chars)
+        before = embed(eurl, model, ptext, "last")
+        levels, seen = [], {}
+        for c in range(a.k):
+            if (ep["id"], c) in done:
+                continue
+            text, lp, ntok = chat(a.url, model, ep["messages"], a.temperature, 2 * (a.seed + 1000 * n + c) + 1, max_tokens)  # Zebra's sampler ors the seed with 1
+            if text not in seen:  # the same answer again: same verdict, same states
+                level, msg = ep["grade"](text)
+                ans = tail(text, a.answer_chars) or "(empty)"
+                patched = ptext + "\n\n# Answer\n" + ans
+                seen[text] = (level, msg, embed(eurl, model, ans, "mean"), embed(eurl, model, patched, "last"),
+                              embed(eurl, model, patched + "\n\n# Verifier\n" + tail(msg, 1000), "last"))
+            level, msg = seen[text][:2]
+            vecs["before"].append(before)
+            for name, v in zip(("action", "patched", "outcome"), seen[text][2:]):
+                vecs[name].append(v)
+            rows.append(dict(source=a.source, task=ep["id"], group=ep["group"], cand=c, level=level, outcome=msg,
+                             logprob=lp, tokens=ntok, answer=text, model=model, temperature=a.temperature))
+            levels.append(level)
+            with open(rows_path, "a") as f:
+                f.write(json.dumps(rows[-1]) + "\n")
+        np.savez(vec_path, **{k: np.stack(v) for k, v in vecs.items()})
+        print(f"[{n + 1}] {ep['id']} levels={levels} {time.time() - t0:.0f}s", flush=True)
+    lv = np.array([r["level"] for r in rows])
+    print(f"{len(rows)} rows, {len({r['task'] for r in rows})} tasks; level counts {np.bincount(lv, minlength=4).tolist()}")
+
+
+if __name__ == "__main__":
+    main()
