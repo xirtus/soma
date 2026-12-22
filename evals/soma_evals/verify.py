@@ -11,6 +11,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from . import rustlex
+
 _TEST_OK = re.compile(r"^test (\S+) \.\.\. ok$", re.M)
 _KEEP_ENV = ("PATH", "HOME", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "TMPDIR", "LANG",
              "SSL_CERT_FILE", "USER")
@@ -213,6 +215,16 @@ def verify(task, files=None, sandbox_cmd=None, keep=None):
     timeout = float(v.get("timeout_s", 180))
     res = {"pass": False, "failure": None, "duration_s": 0.0, "tests_ok": [], "log": ""}
     # Resolved, because the macOS sandbox matches real paths and /var is a link to /private/var.
+    # Identifiers an answer may not use anywhere in its code (comments and strings are not code).
+    # Clean-bench tasks set this so an answer cannot, for example, print fake "test ... ok" lines and
+    # call std::process::exit(0) to pass without running the hidden tests.
+    forbid = set(v.get("forbid_idents", []))
+    if forbid and files:
+        for rel, content in files.items():
+            hits = sorted(forbid & rustlex.code_idents(content))
+            if hits:
+                res.update(failure="forbidden", log=f"{rel} uses forbidden identifiers: {hits}")
+                return res
     tmp = (Path(keep) if keep else Path(tempfile.mkdtemp(prefix="soma-eval-"))).resolve()
     try:
         tree = tmp / "crate"

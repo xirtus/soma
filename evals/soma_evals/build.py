@@ -38,6 +38,8 @@ def task_toml(spec):
         lines.append(f"image = {_s(v['image'])}")
     if "expect_serial" in v:
         lines.append(f"expect_serial = {_arr(v['expect_serial'])}")
+    if v.get("forbid_idents"):
+        lines.append(f"forbid_idents = {_arr(v['forbid_idents'])}")
     if "forbid_serial" in v:
         lines.append(f"forbid_serial = {_arr(v['forbid_serial'])}")
     if "require_exit_zero" in v:

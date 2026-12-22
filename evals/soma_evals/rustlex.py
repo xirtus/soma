@@ -91,3 +91,23 @@ def split_tests(src):
 def rename_mod(mod_text, new_name):
     m = _MOD_RE.match(mod_text)
     return mod_text[: m.start(1)] + new_name + mod_text[m.end(1):]
+
+
+_IDENT_RE = re.compile(r"(?:r#)?[A-Za-z_][A-Za-z0-9_]*")
+
+
+def code_idents(src):
+    """Identifiers in code, skipping comments, strings and char literals (`r#x` counts as `x`)."""
+    out, i, n = set(), 0, len(src)
+    while i < n:
+        j = _skip(src, i)
+        if j != i:
+            i = j
+            continue
+        m = _IDENT_RE.match(src, i)
+        if m and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] == "_")):
+            out.add(m.group(0).removeprefix("r#"))
+            i = m.end()
+            continue
+        i += 1
+    return out
