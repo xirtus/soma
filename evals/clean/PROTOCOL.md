@@ -84,3 +84,22 @@ pre-swap dev split and does not count.
   every raw reply is kept (`--transcripts`) and published with the report so the run can be re-scored
   under a full sandbox; the report shows `sandbox: none` and cites this amendment. The 48 public
   tasks are not covered and still need a real sandbox.
+
+### Amendment 2 (2026-12-22, after dev calibration, before any held-out answer)
+
+The original spine, `Qwen/Qwen3-1.7B` revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`, scored
+7/32 (21.875%) on the dev split. That is below the 30–70% calibration band, so Step B was not run.
+No held-out answer existed when this amendment was written.
+
+The pre-registered dev scan already found two in-band small spines on the same dev suite hash and
+settings. To avoid waiting for a new task set and without selecting on held-out outcomes, use
+`Qwen/Qwen2.5-Coder-3B-Instruct` revision
+`488639f1ff808d1d3d0ba301aef8c11461451ec5` as the spine for the v1 run. Its dev greedy score is
+11/32 (34.375%), inside the band. `Qwen/Qwen3-4B` revision
+`1cfa9a7208912126459214e8b04321603b3df60c` (dev 10/32 = 31.25%) is the fallback only. The original
+1.7B calibration is retained in the record as a failed Step A, not erased or re-scored.
+
+All other conditions above are unchanged. Before Step B, collect the four sampled dev passes for
+the chosen spine (temperature 0.8, seeds 1–4) to form the 160-answer dev set used only to fit the
+M-S2 threshold. That is a dev-only preparation and never a capability claim. The suite hashes
+(dev `62572767…`, held-out `9b4622f2…`) and the held-out split are unchanged by this amendment.
