@@ -1,0 +1,47 @@
+{
+ "config": {
+  "ckpt": "results/round9/sudoku_best.pt",
+  "data": "/mnt/project-files/egm/data/sudoku-hard-palm",
+  "givens": "17,18,19,20",
+  "per_givens": 50,
+  "steps": 128,
+  "samples": 8,
+  "etas": "0.005,0.02,0.1",
+  "where": "all,broken",
+  "threads": 1,
+  "out": "results/round11/curiosity_pilot_weak.json"
+ },
+ "n": 200,
+ "results": {
+  "eta=0.005 all": {
+   "solved": 0.7250000238418579,
+   "mean_restarts": 3.7249999046325684,
+   "sec": 44.25496578216553
+  },
+  "eta=0.005 broken": {
+   "solved": 0.6499999761581421,
+   "mean_restarts": 3.9149999618530273,
+   "sec": 48.478883266448975
+  },
+  "eta=0.02 all": {
+   "solved": 0.7200000286102295,
+   "mean_restarts": 3.8350000381469727,
+   "sec": 46.23522162437439
+  },
+  "eta=0.02 broken": {
+   "solved": 0.699999988079071,
+   "mean_restarts": 3.8550000190734863,
+   "sec": 43.27697253227234
+  },
+  "eta=0.1 all": {
+   "solved": 0.5699999928474426,
+   "mean_restarts": 4.559999942779541,
+   "sec": 48.88709902763367
+  },
+  "eta=0.1 broken": {
+   "solved": 0.6549999713897705,
+   "mean_restarts": 4.179999828338623,
+   "sec": 46.362346172332764
+  }
+ }
+}
