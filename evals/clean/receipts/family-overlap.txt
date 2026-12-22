@@ -1,0 +1,27 @@
+Clean Bench v1 task families vs function names in the lanes' C99 banks (branch lanes/dsh-2026-12-22, soma-next/, 1,536 names).
+Held-out tasks are listed by id only, so the sealed split's contents stay private.
+held-out with a family match: 42 of 64; family-free held-out: ho-01 ho-02 ho-03 ho-14 ho-20 ho-21 ho-23 ho-28 ho-31 ho-32 ho-34 ho-35 ho-44 ho-45 ho-46 ho-48 ho-51 ho-54 ho-57 ho-61 ho-65 ho-66
+dev with a family match (dev is public):
+dev-01 ['scc_6bd7_decimal_digit_sum_u64', 'scc_6bd7_digit_sum_u64', 'scr_digit_sum_base', 'scr_digit_sum_base_oa']
+dev-02 ['rle_encode_bytes', 'rle_encode_pairs', 'rle_encode_runs_u8', 'rle_encode_u8']
+dev-03 ['second_largest_i32', 'second_max_c']
+dev-04 ['balanced_parens', 'brackets_balanced', 'check_balanced_parens_c', 'fsm_balanced_parens']
+dev-05 ['rotate_left', 'rotate_left_c', 'scc_6fc3_rotate_left32', 'scr_rotate_left_bytes']
+dev-06 ['sbi_009e_floor_avg', 'sbi_009e_floor_avg_alt']
+dev-09 ['parse_kv_pair']
+dev-10 ['ext_gcd_i64', 'gcd_cpp', 'gcd_i64', 'gcd_u32']
+dev-11 ['binary_search_first', 'bsearch_lower_bound_i32', 'lower_bound_c', 'lower_bound_i32']
+dev-15 ['csr_transpose_spmv_i64', 'mat_transpose_i32', 'transpose_i32']
+dev-19 ['bit_hamming_dist', 'hamming_dist', 'hamming_dist_bytes']
+dev-20 ['ipv4_in_cidr', 'is_ipv4_quad_str', 'parse_ipv4_u32']
+dev-21 ['base64_encode']
+dev-22 ['adler32', 'adler32_c', 'adler32_simple', 'adler32_sum']
+dev-24 ['kadane_max', 'max_subarray_kadane', 'max_subarray_kadane_i32']
+dev-26 ['is_palin_c', 'is_palindrome_str', 'scc_3bda_is_palindrome_ascii', 'scc_3bda_palindrome_check']
+dev-27 ['collatz_steps_u32', 'scc_02ad_collatz_length_u32', 'scc_02ad_collatz_steps_u32', 'scv2_66d2_collatz_length_u32']
+dev-29 ['days_in_month']
+dev-30 ['bit_reverse32', 'bit_reverse_u32', 'reverse_bits_u32', 'scc_c416_bit_reverse32']
+dev-32 ['sliding_window_max_i32']
+dev-33 ['remove_adjacent_duplicates']
+dev-34 ['glob_match', 'glob_match_c', 'glob_star_only']
+dev family-free: dev-07 dev-12 dev-13 dev-14 dev-17 dev-23 dev-25 dev-28 dev-31 dev-35

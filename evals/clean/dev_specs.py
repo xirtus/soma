@@ -186,39 +186,6 @@ T(task(
     107))
 
 T(task(
-    "cb1-dev-08-merge-intervals", "Merge overlapping intervals", "merge",
-    "pub fn merge(v: &[(i32, i32)]) -> Vec<(i32, i32)>",
-    "Each `(start, end)` is a closed interval with `start <= end`. Merge every pair of intervals that share at "
-    "least one point, and return the result sorted by start. Intervals that only touch end-to-end with a gap of "
-    "one, like (1, 2) and (3, 4), stay separate.",
-    """pub fn merge(v: &[(i32, i32)]) -> Vec<(i32, i32)> {
-    let mut v = v.to_vec();
-    v.sort();
-    let mut out: Vec<(i32, i32)> = Vec::new();
-    for (s, e) in v {
-        if let Some(last) = out.last_mut() {
-            if s <= last.1 {
-                if e > last.1 {
-                    last.1 = e;
-                }
-                continue;
-            }
-        }
-        out.push((s, e));
-    }
-    out
-}""",
-    "(Vec<(i32, i32)>,)", "{f}(&a.0)",
-    [("(vec![(5, 6), (1, 3), (2, 4)],)", "vec![(1, 4), (5, 6)]"), ("(vec![(1, 2), (3, 4)],)", "vec![(1, 2), (3, 4)]"),
-     ("(vec![(1, 10), (2, 3)],)", "vec![(1, 10)]"), ("(vec![(1, 2), (2, 5)],)", "vec![(1, 5)]")],
-    ["merge(&[(5, 6), (1, 3), (2, 4)]) == vec![(1, 4), (5, 6)]", "merge(&[(1, 2), (3, 4)]) == vec![(1, 2), (3, 4)]",
-     "merge(&[(1, 10), (2, 3)]) == vec![(1, 10)]"],
-    ["(vec![],)", "(vec![(i32::MIN, i32::MAX), (0, 0)],)", "(vec![(3, 3), (3, 3)],)", "(vec![(0, 0), (1, 1)],)"],
-    "{ let n = r.usz(0, 7); ((0..n).map(|_| { let s = r.i32r(-10, 10); (s, s + r.i32r(0, 4)) }).collect::<Vec<_>>(),) }",
-    [("if e > last.1 {", "if e > last.0 {"), ("if s <= last.1 {", "if s <= last.1 + 1 {"), ("if s <= last.1 {", "if s < last.1 {")],
-    108))
-
-T(task(
     "cb1-dev-09-parse-kv", "Parse key=value pairs", "parse_kv",
     "pub fn parse_kv(s: &str) -> Vec<(String, String)>",
     "`s` holds segments separated by `;`. A segment that contains `=` is a pair: the key is the text before the "
@@ -390,33 +357,6 @@ T(task(
     115))
 
 T(task(
-    "cb1-dev-16-common-prefix", "Longest common prefix", "common_prefix",
-    "pub fn common_prefix(ws: &[String]) -> String",
-    "Return the longest string that is a prefix of every string in `ws`, compared character by character. "
-    "For an empty list return the empty string.",
-    """pub fn common_prefix(ws: &[String]) -> String {
-    if ws.is_empty() {
-        return String::new();
-    }
-    let first: Vec<char> = ws[0].chars().collect();
-    let mut n = first.len();
-    for w in &ws[1..] {
-        let k = w.chars().zip(first.iter()).take_while(|(a, b)| a == *b).count();
-        if k < n {
-            n = k;
-        }
-    }
-    first[..n].iter().collect()
-}""",
-    "(Vec<String>,)", "{f}(&a.0)",
-    [(f'(vec![{S}("flower"), {S}("flow"), {S}("flight")],)', f'{S}("fl")'), ("(vec![],)", f'{S}("")'), (f'(vec![{S}("abc")],)', f'{S}("abc")')],
-    ['common_prefix(&["flower", "flow", "flight"]) == "fl"', 'common_prefix(&["abc"]) == "abc"'],
-    [f'(vec![{S}("")],)', f'(vec![{S}("a"), {S}("")],)', f'(vec![{S}("éa"), {S}("éb")],)', f'(vec![{S}("ab"), {S}("abc")],)'],
-    '{ let n = r.usz(0, 4); ((0..n).map(|_| r.s(5, "aab")).collect::<Vec<String>>(),) }',
-    [("if k < n {", "if k > n {"), ("for w in &ws[1..] {", "for w in &ws[1..ws.len().max(2) - 1] {")],
-    116))
-
-T(task(
     "cb1-dev-17-spiral", "Spiral order of a matrix", "spiral",
     "pub fn spiral(m: &[Vec<i32>]) -> Vec<i32>",
     "`m` is rectangular. Return its elements in clockwise spiral order starting at the top-left corner: along the "
@@ -462,42 +402,6 @@ T(task(
     "{ let rows = r.usz(0, 5); let cols = r.usz(1, 5); let mut k = 0; ((0..rows).map(|_| (0..cols).map(|_| { k += 1; k }).collect()).collect::<Vec<Vec<i32>>>(),) }",
     [("if top < bottom {", "if true {"), ("if left < right {", "if true {"), ("for i in top + 1..=bottom {", "for i in top + 1..bottom {")],
     117))
-
-T(task(
-    "cb1-dev-18-next-perm", "Next permutation", "next_permutation",
-    "pub fn next_permutation(xs: &mut Vec<i32>) -> bool",
-    "Rearrange `xs` in place into the next permutation in lexicographic order and return true. If `xs` is already "
-    "the last permutation (sorted in non-increasing order), rearrange it into the first one (ascending order) and "
-    "return false. Duplicates are allowed.",
-    """pub fn next_permutation(xs: &mut Vec<i32>) -> bool {
-    let n = xs.len();
-    if n < 2 {
-        return false;
-    }
-    let mut i = n - 1;
-    while i > 0 && xs[i - 1] >= xs[i] {
-        i -= 1;
-    }
-    if i == 0 {
-        xs.reverse();
-        return false;
-    }
-    let mut j = n - 1;
-    while xs[j] <= xs[i - 1] {
-        j -= 1;
-    }
-    xs.swap(i - 1, j);
-    xs[i..].reverse();
-    true
-}""",
-    "(Vec<i32>,)", "{{ let mut v = a.0.clone(); let b = {f}(&mut v); (b, v) }}",
-    [("(vec![1, 2, 3],)", "(true, vec![1, 3, 2])"), ("(vec![3, 2, 1],)", "(false, vec![1, 2, 3])"), ("(vec![1, 1, 5],)", "(true, vec![1, 5, 1])")],
-    ["[1, 2, 3] becomes [1, 3, 2] and returns true", "[3, 2, 1] becomes [1, 2, 3] and returns false", "[1, 1, 5] becomes [1, 5, 1]"],
-    ["(vec![],)", "(vec![4],)", "(vec![2, 2, 2],)", "(vec![1, 3, 2],)"],
-    "(r.vec_i32(6, 0, 3),)",
-    [("while i > 0 && xs[i - 1] >= xs[i] {", "while i > 0 && xs[i - 1] > xs[i] {"), ("while xs[j] <= xs[i - 1] {", "while xs[j] < xs[i - 1] {"),
-     ("    xs[i..].reverse();\n    true", "    xs[i..].sort();\n    xs[i..].reverse();\n    true")],
-    118))
 
 T(task(
     "cb1-dev-19-hamming", "Hamming distance of byte strings", "hamming",
@@ -828,3 +732,89 @@ T(task(
     [("if k == 0 || k > xs.len() {", "if k > xs.len() {"),
      ("map(|w| *w.iter().max().unwrap())", "map(|w| *w.iter().min().unwrap())")],
     132))
+
+T(task(
+    "cb1-dev-33-cancel-pairs", "Cancel adjacent equal pairs", "cancel_pairs",
+    "pub fn cancel_pairs(s: &str) -> String",
+    "Repeatedly remove two adjacent equal characters from `s` until no such pair is left, and return the result. "
+    "The order of removals does not change the result (for example `abbaca` becomes `ca`).",
+    """pub fn cancel_pairs(s: &str) -> String {
+    let mut st: Vec<char> = Vec::new();
+    for c in s.chars() {
+        if st.last() == Some(&c) {
+            st.pop();
+        } else {
+            st.push(c);
+        }
+    }
+    st.into_iter().collect()
+}""",
+    "(String,)", "{f}(&a.0)",
+    [(f'({S}("abbaca"),)', f'{S}("ca")'), (f'({S}("aaa"),)', f'{S}("a")'), (f'({S}(""),)', f'{S}("")')],
+    ['cancel_pairs("abbaca") == "ca"', 'cancel_pairs("aaa") == "a"'],
+    [f'({S}("aa"),)', f'({S}("éé"),)', f'({S}("abba"),)', f'({S}("ab"),)'],
+    '(r.s(14, "abc"),)',
+    [("if st.last() == Some(&c) {", "if st.first() == Some(&c) {"),
+     ("    let mut st: Vec<char> = Vec::new();\n    for c in s.chars() {",
+      "    let mut st: Vec<char> = Vec::new();\n    let mut prev: Option<char> = None;\n    for c in s.chars() {\n        if prev == Some(c) { prev = None; st.pop(); continue; }\n        prev = Some(c);")],
+    133))
+
+T(task(
+    "cb1-dev-34-glob", "Wildcard match", "glob_match",
+    "pub fn glob_match(pat: &str, s: &str) -> bool",
+    "Return true if the whole of `s` matches the pattern `pat`, where `?` matches exactly one character, `*` "
+    "matches any sequence of characters (including none) and every other character matches only itself. "
+    "Matching is by character, not by byte.",
+    """pub fn glob_match(pat: &str, s: &str) -> bool {
+    let p: Vec<char> = pat.chars().collect();
+    let t: Vec<char> = s.chars().collect();
+    let mut d = vec![vec![false; t.len() + 1]; p.len() + 1];
+    d[0][0] = true;
+    for i in 1..=p.len() {
+        if p[i - 1] == '*' {
+            d[i][0] = d[i - 1][0];
+        }
+        for j in 1..=t.len() {
+            d[i][j] = match p[i - 1] {
+                '*' => d[i - 1][j] || d[i][j - 1],
+                '?' => d[i - 1][j - 1],
+                c => c == t[j - 1] && d[i - 1][j - 1],
+            };
+        }
+    }
+    d[p.len()][t.len()]
+}""",
+    "(String, String)", "{f}(&a.0, &a.1)",
+    [(f'({S}("a*c?"), {S}("abbcd"))', "true"), (f'({S}("a?"), {S}("a"))', "false"), (f'({S}("*"), {S}(""))', "true"), (f'({S}(""), {S}("x"))', "false")],
+    ['glob_match("a*c?", "abbcd") == true', 'glob_match("a?", "a") == false', 'glob_match("*", "") == true'],
+    [f'({S}(""), {S}(""))', f'({S}("**"), {S}("ab"))', f'({S}("?"), {S}("é"))', f'({S}("*a"), {S}("ba"))', f'({S}("a*"), {S}("ba"))'],
+    '(r.s(5, "ab*?"), r.s(6, "ab"))',
+    [("'*' => d[i - 1][j] || d[i][j - 1],", "'*' => d[i - 1][j] || d[i - 1][j - 1],"),
+     ("        if p[i - 1] == '*' {\n            d[i][0] = d[i - 1][0];\n        }\n", ""),
+     ("let t: Vec<char> = s.chars().collect();", "let t: Vec<char> = s.bytes().map(|b| b as char).collect();")],
+    134))
+
+T(task(
+    "cb1-dev-35-group-bits", "Binary with nibble separators", "group_bits",
+    "pub fn group_bits(x: u32) -> String",
+    "Write `x` in binary without leading zeros (0 is `0`), inserting `_` between every group of four digits "
+    "counted from the right, so 0b1_0110 is written `1_0110`.",
+    """pub fn group_bits(x: u32) -> String {
+    let b = format!("{:b}", x);
+    let n = b.len();
+    let mut out = String::new();
+    for (i, c) in b.chars().enumerate() {
+        if i > 0 && (n - i) % 4 == 0 {
+            out.push('_');
+        }
+        out.push(c);
+    }
+    out
+}""",
+    "(u32,)", "{f}(a.0)",
+    [("(22,)", f'{S}("1_0110")'), ("(0,)", f'{S}("0")'), ("(15,)", f'{S}("1111")'), ("(16,)", f'{S}("1_0000")')],
+    ['group_bits(22) == "1_0110"', 'group_bits(0) == "0"', 'group_bits(15) == "1111"', 'group_bits(16) == "1_0000"'],
+    ["(u32::MAX,)", "(255,)", "(256,)", "(1,)"],
+    "(r.u32_any(),)",
+    [("if i > 0 && (n - i) % 4 == 0 {", "if i > 0 && i % 4 == 0 {"), ("if i > 0 && (n - i) % 4 == 0 {", "if (n - i) % 4 == 0 {")],
+    135))

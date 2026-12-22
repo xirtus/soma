@@ -1,0 +1,21 @@
+{
+  "schema": "soma.clean.mutant_receipt_summary/v1",
+  "split": "held-out (sealed)",
+  "suite_hash": "blake3:9b4622f21aa4141264ae74689c0e863a9a9d6fb1e39c53ad6ab6f4260880d1dd",
+  "tasks": 64,
+  "hand_mutants": 133,
+  "hand_rejected": 133,
+  "fake_output_rejected": 64,
+  "auto_total": 628,
+  "auto_compiled": 582,
+  "auto_killed": 570,
+  "auto_survived": 12,
+  "auto_survivors_adjudicated_equivalent": 12,
+  "notes": "3 hand mutants found equivalent in run 2 were replaced; the replacements were rerun and all rejected (run 3). Per-task detail stays with the sealed split.",
+  "host": {
+    "platform": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+  },
+  "generated_utc": "2026-12-22T05:47:41Z"
+}
