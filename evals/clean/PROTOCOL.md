@@ -66,4 +66,21 @@ hardware, compute time) and posts it on issue #70, KILLs included.
 
 ## Amendments
 
-None.
+### Amendment 1 (2026-12-22, before any valid run)
+
+Asked for by the lanes on issue #70, approved by Andreas. No model result on the current suite existed
+when it was written; the only earlier number (4/32) was a 4-bit, unsandboxed diagnostic on the
+pre-swap dev split and does not count.
+
+- **Dev suite hash:** `blake3:62572767d1846fb93ef6de824fef34f03f1b3cd49fad68f1980b76115a9435be`
+  (commit `149190e`). Reports on any other dev hash do not count for step A.
+- **Weights:** the named revision in fp16 or bf16. Quantized weights (for example NF4) do not count.
+- **Request timeout:** 300 s per request (`--request-timeout 300`).
+- **Toolchain:** rustc/cargo 1.75.0 or later. Every dev and held-out reference passes, and every stub
+  fails, under both 1.75.0 and current stable. Record the version in the report.
+- **Sandbox on hosts without user namespaces or Landlock** (such as the Colab T4): `--sandbox none` is
+  allowed for clean-bench suites only, because the `forbid_idents` gate in `verify.verify` runs for
+  every answer whatever the sandbox. Conditions: the host holds no secrets on disk while scoring;
+  every raw reply is kept (`--transcripts`) and published with the report so the run can be re-scored
+  under a full sandbox; the report shows `sandbox: none` and cites this amendment. The 48 public
+  tasks are not covered and still need a real sandbox.
