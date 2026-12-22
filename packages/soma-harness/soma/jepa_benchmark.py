@@ -490,7 +490,7 @@ def _run_planner_stage(seed: int = 42) -> dict[str, Any]:
             ],
         },
     ]
-    train_stats = planner.train_transitions(trajectories, epochs=30, lr=1e-2)
+    train_stats = planner.train_transitions(trajectories, epochs=30, lr=3e-3)
     selection = planner.select_best_plan(
         "syntax error in parser",
         candidate_plans=[
