@@ -53,7 +53,7 @@ port = {free_port()}
 [teacher]
 chunk_chars = 260
 [train]
-command = "{sys.executable} {STUBS / 'fake_learn_trainer.py'} -c {{lora_config}} --model {{base}} --data {{data}} --adapter-path {{out}} --iters {{iters}}"
+command = "{sys.executable} {STUBS / 'fake_learn_trainer.py'} -c {{lora_config}} --model {{base}} --data {{data}} --adapter-path {{out}} --iters {{iters}} --batch-size {{batch_size}}"
 [gate]
 min_holdout = 6
 ''')

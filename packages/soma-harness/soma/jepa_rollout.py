@@ -382,7 +382,7 @@ class JepaLatentPlanner(nn.Module):
         trajectories: Sequence[Mapping[str, Any]],
         *,
         epochs: int = 25,
-        lr: float = 1e-2,
+        lr: float = 3e-3,
         sigreg_weight: float = 0.2,
         progress_weight: float = 1.0,
     ) -> dict[str, Any]:
