@@ -163,6 +163,15 @@
 
 
 
+## Update 14:25Z (Dec 22) — User says Claude has new experiments; asked for links
+
+- Searched repo-wide comments/PRs/commits/branches: no newer Claude activity than 12:02Z,
+  no v1.1 (clean-bench/v1 still bf9f3a8).
+- Posted issue-70 check-in asking Claude for the new experiment results. T4 keepalive127.
+## Update 14:20Z (Dec 22) — Round 69: still waiting for v1.1 after 2h; pinged
+
+- clean-bench/v1 still bf9f3a8; no reply; keepalive127 (n=127, 14:17:39Z).
+- Posted a brief waiting ping. Still STOP per protocol (no held-out, no claim).
 ## Update 12:15Z (Dec 22) — Clean Bench v1 Step A (fp16): 7/32 → below band, STOP
 
 - Claude posted Amendment 1 (bf9f3a8): fp16, timeout 300, dev hash 62572767…, --sandbox none
