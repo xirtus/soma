@@ -1,0 +1,30 @@
+{'experiment': 'MB179_r003', 'pilot_sha256': '0e5a1ed12014fd6c1e214c55c3aae141ea5a57baeb1786d5ba95f0bc13b5bc3a', 'seed': 188, 'model': 'Qwen/Qwen2.5-Coder-14B-Instruct', 'torch': '2.14.1+cu130', 'transformers': '5.24.1', 'gpu': 'NVIDIA A100-SXM4-80GB', 'dtype': 'torch.bfloat16', 'revision': None, 'script_sha256': 'e227c0dfb22dcf2a834d44d3c67ddeef81a58ce2de7f245c11ecf2874c3fe4c3', 'base_sha256': 'c92e346bcad685758c9166e11b6b184b9458a15079f5d6057dbb88ae15af89c1', 'cap': 192, 'batch_size': 8, 'systems': {'answer': 'You produce numerical answers for a spreadsheet. Output exactly one signed decimal integer. No explanation, units, TeX or punctuation.', 'compact': 'Use a short arithmetic scratchpad, then give the integer. At most three short lines. Use compact formulas and digits, no words, prose or TeX. Last line must be FINAL: <integer>.', 'program': 'Translate the question to a compact integer calculator script. Output only code ending print(expr). Available: integer variables, tuple assignments, if/else, for i in range(...), break, + - * // % **, bitwise operators, comparisons, and/or/not, abs, min, max, gcd, lcm, isqrt, factorial, comb(n,k), pow, rev(n) for decimal digit reversal. All are built in. No strings, lists, imports, functions, recursion or attributes. Use scalar variables even for a stack. Prefer formulas to enumeration.'}, 'user_suffix': {'answer': 'Return just the integer.', 'compact': 'Use <=2 lines of arithmetic. Finish with FINAL: <integer>.', 'program': 'Use the calculator language only. End with print(expr).'}, 'examples': (('An invoice has 24 items at 13 cents and a 37 cent rebate. Net cents?', '275', '24*13=312\n312-37=275\nFINAL: 275', 'print(24*13-37)'), ('How many different teams of 3 people can be chosen from 8 people?', '56', '8*7*6//6=56\nFINAL: 56', 'print(comb(8,3))'), ('Start a savings account with 11 units. Triple it and subtract 2 each year for 3 years. Final amount?', '271', '11*3-2=31\n31*3-2=91; 91*3-2=271\nFINAL: 271', 'x = 11\nfor i in range(3):\n    x = 3*x - 2\nprint(x)')), 'gate': 'All arms >=58/72 valid. >=36 arithmetic program hits. >=8 net wins and exact paired one-sided p<.025 against each control. Seed 179 development only.', 'timing': 'Batched throughput only. Wall includes prompt rendering, tokenization, synchronization, generation, decoding and checking. File I/O excluded.', 'rows': [], 'batches': [], 'verdict': 'INCOMPLETE'}
+0 answer hits 0 valid 8 0.634
+1 compact hits 0 valid 8 3.694
+2 program hits 6 valid 8 4.626
+3 compact hits 1 valid 8 10.273
+4 program hits 5 valid 8 4.918
+5 answer hits 0 valid 8 0.601
+6 program hits 7 valid 8 5.9
+7 answer hits 0 valid 8 0.645
+8 compact hits 0 valid 7 11.339
+9 answer hits 0 valid 8 0.526
+10 compact hits 1 valid 8 10.952
+11 program hits 6 valid 8 3.683
+12 compact hits 1 valid 8 7.899
+13 program hits 6 valid 8 5.202
+14 answer hits 0 valid 8 0.599
+15 program hits 8 valid 8 3.701
+16 answer hits 0 valid 8 0.651
+17 compact hits 0 valid 7 11.251
+18 answer hits 0 valid 8 0.779
+19 compact hits 1 valid 7 11.217
+20 program hits 6 valid 8 6.13
+21 compact hits 0 valid 8 7.967
+22 program hits 5 valid 8 5.859
+23 answer hits 0 valid 8 0.646
+24 program hits 7 valid 8 5.488
+25 answer hits 0 valid 8 0.773
+26 compact hits 1 valid 7 11.253
+PASS 216 ordered rows, 27 batch timings, independent keys, rescoring and paired gates
+CONFIRMED_QUALITY {'answer': {'n': 72, 'hits': 0, 'valid': 72, 'truncated': 0, 'wall_s': 5.853609874029644, 'batch_seconds_per_correct': None, 'tokens': 348}, 'compact': {'n': 72, 'hits': 5, 'valid': 68, 'truncated': 4, 'wall_s': 85.84671109898773, 'batch_seconds_per_correct': 17.169342219797546, 'tokens': 4758}, 'program': {'n': 72, 'hits': 56, 'valid': 72, 'truncated': 0, 'wall_s': 45.50788696498785, 'batch_seconds_per_correct': 0.8126408386604973, 'tokens': 3177}, 'program_nonliteral_hits': 56, 'families': {'bits': {'answer': 0, 'compact': 5, 'program': 5}, 'checksum': {'answer': 0, 'compact': 0, 'program': 6}, 'coins': {'answer': 0, 'compact': 0, 'program': 4}, 'crt': {'answer': 0, 'compact': 0, 'program': 6}, 'digits': {'answer': 0, 'compact': 0, 'program': 6}, 'divisibility': {'answer': 0, 'compact': 0, 'program': 6}, 'pairs': {'answer': 0, 'compact': 0, 'program': 5}, 'paths': {'answer': 0, 'compact': 0, 'program': 3}, 'recurrence': {'answer': 0, 'compact': 0, 'program': 6}, 'rotate': {'answer': 0, 'compact': 0, 'program': 3}, 'squares': {'answer': 0, 'compact': 0, 'program': 6}, 'stack': {'answer': 0, 'compact': 0, 'program': 0}}, 'paired': {'answer': {'wins': 56, 'losses': 0, 'one_sided_p': 1.3877787807814457e-17}, 'compact': {'wins': 51, 'losses': 0, 'one_sided_p': 4.440892098500626e-16}}}

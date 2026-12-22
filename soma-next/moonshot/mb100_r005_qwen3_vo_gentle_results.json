@@ -1,0 +1,21 @@
+{
+  "experiment": "MB-100_r005",
+  "title": "Wild Bet #3 \u2014 Intelligence Without a Permanent Model (Qwen2.5-3B -> Qwen3-1.7B Gentle Null-Space VO)",
+  "new_backbone": "Qwen/Qwen3-1.7B",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 124.1,
+  "scale": 0.45,
+  "base_total": 27,
+  "base_pct": 75.0,
+  "reborn": {
+    "wgsl": 12,
+    "docker": 12,
+    "sql": 11,
+    "total": 35,
+    "pct": 97.22
+  },
+  "lift_pp": 22.22,
+  "drift_pct": -0.005,
+  "fold_ms": 75.71,
+  "verdict": "KEEP"
+}

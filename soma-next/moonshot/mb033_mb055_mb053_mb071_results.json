@@ -1,0 +1,44 @@
+{
+  "wave": "Wave6_MB033_MB071_MB055_MB053",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 283.77,
+  "mb033": {
+    "experiment": "MB-033",
+    "cartridge": "klatt-4formant-inverse-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xC3B9EFE2",
+    "base_1shot_mae_reduction_pct": 0.0,
+    "cart_1shot_mae_reduction_pct": 45.02,
+    "core_drift_pct": 0.605,
+    "verdict": "KILL"
+  },
+  "mb071": {
+    "experiment": "MB-071",
+    "presleep_1render_pct": 0.0,
+    "presleep_3render_pct": 0.0,
+    "postsleep_1render_pct": 45.02,
+    "postsleep_3render_pct": 52.24,
+    "core_drift_pct": 0.605,
+    "verdict": "KILL"
+  },
+  "mb055": {
+    "experiment": "MB-055",
+    "plaintext_acc_12": 12,
+    "plaintext_ppl": 1.003,
+    "valid_key_acc_12": 12,
+    "valid_key_ppl": 1.003,
+    "no_key_relay_acc_12": 0,
+    "no_key_relay_ppl": 68.82,
+    "verdict": "KILL"
+  },
+  "mb053": {
+    "experiment": "MB-053",
+    "n_stream_files": 24,
+    "full_resend_mb": 122.185,
+    "delta_stream_mb": 9.528,
+    "bandwidth_reduction_x": 12.82,
+    "full_prefill_acc_12": 12,
+    "delta_stream_acc_12": 11,
+    "verdict": "KILL"
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "schema": "somac-cleanroom-v0.2-audit",
+  "date_utc": "2026-12-21",
+  "auditor": "cleanroom-v02-auditor (delegated subagent)",
+  "auditor_declared_model": "deepseek-flash",
+  "author_declared_model": "deepseek-flash",
+  "verdict": "SEED_AUDIT_PASS_WITH_CAVEATS",
+  "candidate_run_authorized": false,
+  "g0_state": "STOP (no positive claim passes the frozen ledger; no candidate run)",
+  "blocking_findings": [],
+  "prior_blocker_disposition": {
+    "B-01_histogram_old_bank_duplicate": {
+      "status": "fixed",
+      "evidence": "scr_histogram_max_rectangle is absent from the active 16 and listed in retired_tasks_from_v01 with old match cl02_fresh_tasks.json :: cl02_fresh_dev_qs_03 / max_hist_rect_area_i64; replacement is scr_matrix_chain_min_ops; old histogram record is present in the re-scanned 506-record corpus; 0/16 duplicate identities after rerun; no active prompt contains 'histogram'."
+    },
+    "F-01_wrong_expected_and_validator_blind_spot": {
+      "status": "fixed-and-retained",
+      "evidence": "all 95 active declared boundary expectations independently recomputed (95/95 agree) and mutation-detected (95/95 raised); F-01 legacy corrected rotator literal efabcd still asserted in schema_check"
+    },
+    "F-02_subarray_target_overflow": {
+      "status": "fixed-and-retained",
+      "evidence": "scr_count_subarray_sum record is byte-identical to the re-audited v0.1 record; -2^62 <= target <= 2^62; +/-2^62 boundary vectors; strict C99+UBSan validator rerun passed"
+    },
+    "F-03_schedule_total_profit_overflow": {
+      "status": "fixed-and-retained",
+      "evidence": "scr_schedule_max_profit record is byte-identical to the re-audited v0.1 record; sum(profit) <= INT64_MAX; total == INT64_MAX vectors; strict C99+UBSan validator rerun passed"
+    },
+    "oracle_independence": {
+      "status": "materially improved, not proof-grade",
+      "evidence": "merge A DSU, schedule B start-sorted suffix memo DP, edit B memo-free alignment retained unchanged; matrix-chain adds bottom-up interval DP / top-down memo recursion / memo-free exhaustive parenthesization enumeration. All three share the classic optimal-substructure recurrence; implementation-level diversity only."
+    },
+    "anchors": {
+      "status": "retained and reproduced",
+      "evidence": "8 anchor source bodies byte-identical to the re-audited v0.1 set; 4 positive anchors byte-identical to the v0.2 screen references; 4 negative witnesses reproduced under strict C99+UBSan (5 vs 6, [[1,2],[2,3]] vs [[1,3]], 6 vs 11, 1 vs 0); anchor set/validation hashes match freeze; 8/8 rule and anchor-defect rule present"
+    },
+    "protocol": {
+      "status": "present on reading",
+      "evidence": "G0 tied to exact ledger SHA-256; separate G4a/G4b; provider-verifiable G1 and deepseek-flash barred; strict compile command and single wall clock; cheap kill fixed four ids / 20 min / >=3/4; one locked round 8/8; defect log"
+    },
+    "validator": {
+      "status": "fixed; reproduces",
+      "evidence": "--check-only/--write-results opt-in; UBSan; all declared expected asserted (95/95 mutation); freeze task-record map and all 13 freeze-file hashes checked in-v2; 172 schema assertions"
+    }
+  },
+  "reproducibility": {
+    "method": "re-hashed original tree with a fresh script; then copied v0.2 plus the two journal docs to /tmp/somac_v02_audit_clean and ran the frozen validator/build/overlap only there; originals re-hashed after all work: no mismatch",
+    "manifest_files_checked": 16,
+    "manifest_mismatches": 0,
+    "freeze_files_checked": 13,
+    "freeze_mismatches": 0,
+    "task_record_hashes_checked": 16,
+    "task_record_hash_mismatches": 0,
+    "task_json_freeze_map_equals_freeze_file_map": true,
+    "per_task_field_hashes_match": true,
+    "build_somac_v02_rerun_reproduced_tasks_byte_identical": true,
+    "seed_fields_agree": true,
+    "seed": {
+      "authoring_nonce_hex": "4a8c20a2ec8b321c6e1590631bea51ba",
+      "test_rng_seed_hex": "1a55c796a68b158cebb6b81b67c4c9ec",
+      "created_utc": "2026-12-21T14:00:55Z"
+    },
+    "sha256": {
+      "somac_v02_tasks.json": "2d034a7b1a23c2bda96e0690f7a114f9fcf691ed71ae7ce8c6f67d0300ac9957",
+      "somac_v02_freeze.json": "bd1461bbcc5fc2b4cdad5dcd62be5cefe69b9ebb51e2ed0e17a70900e13171bf",
+      "validate_somac_v02.py": "084e431e11bf0549ffae2157d859659ce11bc453e29949bb25506b762b111992",
+      "SOMACLEANROOM_V02_PROTOCOL.md": "cb88f7b55373e9580e2d486df2696a8dfc35a0b3f24f1e533b681aeb45d16163",
+      "SOMACLEANROOM_V0_2_DESIGN_2026-12-21.md": "4977eafd08a9c297d37a5259655c1ebbd551f243b92b6659f79e8557d2695413",
+      "SOMACLEANROOM_V0_2_AUDIT_RESPONSE_2026-12-21.md": "58958de669a22dce5b93cfaec17fae8a6aa8ea13199c85ed9c34ab8f0753122b",
+      "somac_v02_validation_results.json": "2cfa602d4666957d88502227da0292a0d9895bd745f6d5e4f202ee5fa9a91ee1",
+      "somac_v02_manifest.json": "1078ba5607dcb8e16597d1e60bcb26515c355dbaefff3cc08efa74a3281ebbd4",
+      "somac_v02_anchor_set.json": "145a593da987e07c61f788ecce1c6194d32f746de62092ca8b852495378e574c",
+      "somac_v02_anchor_validation_results.json": "f11eb2dec3cdc5476311b6bb7827b38fa6324e2bfa30529a132ed5cf7c38049d",
+      "somac_v02_overlap_check.json": "fcc89367ca4266ebdd4c783f222a3838e1f6aa8df49ff78d65c52379192b5892",
+      "somac_v02_overlap_check.md": "f499d8b346603266124050f07fb930d3cb580444b00a4e32c747ad425915cc6c",
+      "somac_v02_overlap_check.py": "e2fb1ec5c99cacea4e41eece676d625e3394005e895386858ce08d280e17d929",
+      "SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md": "a1cb72524857c208d0078e85ca2d154a16c780d37a2a842bbed380f2374d7798"
+    },
+    "v0_1_unchanged": {
+      "manifest_files_checked": 14,
+      "manifest_mismatches": 0,
+      "freeze_files_checked": 11,
+      "freeze_mismatches": 0,
+      "prior_audit_recorded_hashes_rechecked": 11,
+      "all_match": true,
+      "tasks": "f9146b70f5e560f9f2e61662b80abe8be68e8bd344358e88537ccfbf7b18b22d",
+      "manifest": "5e4e2e0e8cfa9fab7edad9be9841a731be9ee2905f13bd1ac220eb85f125f7a6"
+    },
+    "v0_unchanged": {
+      "manifest_files_checked": 9,
+      "manifest_mismatches": 0,
+      "freeze_files_checked": 6,
+      "freeze_mismatches": 0,
+      "key_hashes_match_prior_audit": true,
+      "tasks": "e52893245bd6d2e43bd54d77307e850c733d0a0d2754a3fa8c424cd8e4921a36",
+      "manifest": "635bec0006bf8e9e579cd62b17f1ec3641ba6873d10de9a11f54b00c46963d53"
+    },
+    "timeline_supporting_only": "protocol 08:06:01; anchor set 08:06:06; validator 08:07:33; design 08:07:56; response 08:08:09; overlap JSON 08:11:12; freeze 08:11:13; validation 08:11:13->08:11:22; manifest 08:11:29 local CST (UTC-6)"
+  },
+  "rerun": {
+    "validator_mode": "--check-only in /tmp/somac_v02_audit_clean (also the no-flag default); results hash unchanged before/after",
+    "validator_returncode": 0,
+    "compile_units_passed": 16,
+    "tasks_passed": 16,
+    "exercised_boundary_cases": 136,
+    "declared_boundary_vectors": 95,
+    "validator_hardcoded_boundary_checks": 41,
+    "seeded_property_cases": 3566,
+    "value_assertions": 10303,
+    "schema_value_assertions": 172,
+    "per_task_tuple_matches_frozen": true,
+    "write_results_clean_copy_structurally_identical_to_frozen": true,
+    "check_only_did_not_write_results": true,
+    "compile_flags": [
+      "-std=c99",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-fPIC",
+      "-shared",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "declared_expectation_check": {
+      "independent_recomputation_vectors": 95,
+      "independent_recomputation_mismatches": 0,
+      "mutation_vectors_tested": 95,
+      "mutation_vectors_detected": 95,
+      "per_task_vector_counts": [
+        5,
+        9,
+        6,
+        4,
+        8,
+        8,
+        6,
+        7,
+        7,
+        4,
+        6,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    }
+  },
+  "matrix_chain_replacement": {
+    "task_id": "scr_matrix_chain_min_ops",
+    "signature": "int64_t scr_matrix_chain_min_ops(const int32_t *dims, size_t n)",
+    "preconditions": "1 <= n <= 64; dims is n+1 positive signed 32-bit ints each in [1,1000]",
+    "cost_definition": "n matrices, matrix i is dims[i] x dims[i+1]; multiplying p x q by q x r costs p*q*r scalar multiplications; return minimum total over all parenthesizations; n==1 returns 0; do not modify dims",
+    "ambiguity_found": false,
+    "ambiguity_note": "no residual ambiguity; 'adjacent matrix dimensions are multiplied' is loose wording but the next sentence gives the exact cost identity and 'over all parenthesizations'. Not an N-01-style contradiction.",
+    "overflow_bound": {
+      "max_multiplications": 63,
+      "max_each_cost": 1000000000,
+      "max_total_cost_upper_bound": 63000000000,
+      "int64_max": 9223372036854775807,
+      "fits": true,
+      "argument": "every parenthesization total <= (n-1)*1000^3 = 6.3e10 < INT64_MAX; all factors cast to int64_t before multiplication; dp[64][64]/memo[64][64] tables exactly sufficient (max index 63; dims max index 64); i+length<=n<=64 no size_t overflow; recursion depth <=64",
+      "status": "no in-domain overflow or UB found"
+    },
+    "implementations": {
+      "reference": "bottom-up interval DP by chain length",
+      "oracle_a": "top-down memoized recurrence with independently initialised memo/seen",
+      "oracle_b": "memo-free exhaustive enumeration of all recursive parenthesizations (Catalan many), validator-only n<=10",
+      "independence": "three evaluation strategies/code paths over the same optimal-substructure recurrence; implementation-level diversity, not independent derivations"
+    },
+    "oracle_b_limit_enforced_in_validator": true,
+    "boundary_vectors_expected": [
+      0,
+      4500,
+      18,
+      26000,
+      2001,
+      7,
+      63,
+      63000000000
+    ],
+    "boundary_vectors_independently_recomputed": 8,
+    "independent_stress": {
+      "exhaustive_small_n1_to_6_dims_1_to_3_cases": 3276,
+      "random_full_domain_n1_to_64_cases": 1200,
+      "pattern_cases_n64": 8,
+      "extra_oracle_b_n10_cases": 30,
+      "total_cases": 4514,
+      "mismatches": 0,
+      "ubsan_aborts": 0,
+      "max_observed_min_cost": 2416892937
+    }
+  },
+  "overlap": {
+    "old_bank_files": 10,
+    "old_records": 506,
+    "old_distinct_prompts": 391,
+    "cl02_records": 40,
+    "records_by_bank": {
+      "succession_v0_tasks.json": 48,
+      "succession_v01_tasks.json": 96,
+      "succession_v02_tasks.json": 136,
+      "cl02_fresh_tasks.json": 40,
+      "cc_graph_fresh_tasks.json": 40,
+      "somaboundary_v0_tasks.json": 120,
+      "somawitness_v0_trial_tasks.json": 5,
+      "somawitness_v0_1_trial_tasks.json": 5,
+      "somasynth_v0_1_fresh_tasks.json": 10,
+      "somasynth_v0_2_tasks.json": 6
+    },
+    "rerun_equal_to_frozen_except_recorded_utc": true,
+    "exact_prompt_matches": 0,
+    "exact_entry_symbol_matches": 0,
+    "semantic_duplicate_tasks": 0,
+    "semantic_distinct_tasks": 16,
+    "all_16_compared": true,
+    "max_fivegram_containment": 0.041237,
+    "max_fivegram_task": "scr_lps_length (old whole-string palindrome check; previously declared adjacency)",
+    "matrix_chain_max_fivegram_containment": 0.0,
+    "matrix_chain_code_fivegram_containment_max": 0.0,
+    "matrix_chain_old_identity_found": false,
+    "blocked_v01_histogram_active": false,
+    "blocked_old_histogram_record_count": 1,
+    "old_histogram_record": "cl02_fresh_tasks.json :: cl02_fresh_dev_qs_03 / max_hist_rect_area_i64",
+    "independent_keyword_scan": "no old bank record contains matrix chain / parenthesization / triangulation / optimal-BST wording; only cl02 longest_balanced_span_len matches 'parenthes' (balanced parentheses, unrelated)",
+    "semantic_originality_16_of_16_plausible": true,
+    "semantic_originality_basis": "15/16 active task records and vectors are byte-identical to v0.1 (already audited, only histogram flagged duplicate); matrix-chain has no old-corpus identity. Author semantic verdicts are manual, not a classifier.",
+    "limitations": [
+      "lexical similarity cannot prove semantic novelty",
+      "covers only the ten named old-bank JSON files",
+      "author-shared same-model source review"
+    ]
+  },
+  "anchor_reproduction": {
+    "anchor_set_unchanged_source_bodies": true,
+    "positive_anchors_equal_v02_references": true,
+    "positive_anchors": 4,
+    "negative_anchors": 4,
+    "negative_witnesses_reproduced_under_strict_c99_ubsan": [
+      {
+        "anchor_id": "negative-1",
+        "task_id": "scr_floor_mod_i32",
+        "observed": 5,
+        "mutant_predicts": 5,
+        "expected": 6
+      },
+      {
+        "anchor_id": "negative-2",
+        "task_id": "scr_merge_intervals",
+        "observed": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "mutant_predicts": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "anchor_id": "negative-3",
+        "task_id": "scr_schedule_max_profit",
+        "observed": 6,
+        "mutant_predicts": 6,
+        "expected": 11
+      },
+      {
+        "anchor_id": "negative-4",
+        "task_id": "scr_edit_distance",
+        "observed": 1,
+        "mutant_predicts": 1,
+        "expected": 0
+      }
+    ],
+    "anchor_set_sha256": "145a593da987e07c61f788ecce1c6194d32f746de62092ca8b852495378e574c",
+    "anchor_validation_sha256": "f11eb2dec3cdc5476311b6bb7827b38fa6324e2bfa30529a132ed5cf7c38049d"
+  },
+  "nonblocking_findings": [
+    {
+      "id": "C-01",
+      "severity": "caveat",
+      "title": "oracle independence is implementation-level, not proof-grade",
+      "detail": "matrix-chain reference/A/B share the same optimal-substructure recurrence (memoised vs exhaustive evaluation); retained merge/schedule/edit oracles unchanged from re-audited v0.1"
+    },
+    {
+      "id": "C-02",
+      "severity": "caveat",
+      "title": "stale v0.1 labels on carried anchor files",
+      "detail": "somac_v02_anchor_set.json schema=somac-cleanroom-v0.1-anchor-set version=0.1.0; somac_v02_anchor_validation_results.json schema=somac-cleanroom-v0.1-anchor-validation-results and method references somac_v01_validation_results.json; content/hash/tasks_sha256 are correct for v0.2 and validation passes"
+    },
+    {
+      "id": "C-03",
+      "severity": "caveat",
+      "title": "stale v0.1 replacement metadata inside the v0.2 task JSON",
+      "detail": "audit_resolutions.overlap.replacements still lists retired scr_histogram_max_rectangle; retired_tasks_from_v0 still gives it as replacement for scr_select_kth_smallest; retired_tasks_from_v01/v01_audit_resolutions correctly retire it and name matrix-chain; no active task affected"
+    },
+    {
+      "id": "C-04",
+      "severity": "caveat",
+      "title": "copy-paste wording in overlap markdown",
+      "detail": "five rows for schedule/edit/pow_mod/inversions/coin_change say 'none found (matrix-chain identity absent)'; JSON adjacent-id lists are correct and empty; harmless prose"
+    },
+    {
+      "id": "C-05",
+      "severity": "caveat",
+      "title": "overlap semantic verdict is hard-coded author review",
+      "detail": "script marks DISTINCT unless id is histogram; manual same-model review; only ten named files; I repeated lexical work and hand-read neighbours"
+    },
+    {
+      "id": "C-06",
+      "severity": "caveat",
+      "title": "standard textbook identity, not global novelty",
+      "detail": "matrix-chain DP is classic; distinct from the ten-bank corpus and the retired histogram, which is the relevant standard"
+    },
+    {
+      "id": "C-07",
+      "severity": "caveat",
+      "title": "same-model source audit",
+      "detail": "author, prior auditors and this auditor all declare deepseek-flash; model-independent panel still required for a reopened claim; G1 bars deepseek-flash as candidate"
+    },
+    {
+      "id": "C-08",
+      "severity": "caveat",
+      "title": "finite tests are not a proof",
+      "detail": "95 vectors, 136 boundary exercises, 3566 property cases, 10303 assertions and 4514 matrix-chain stress cases are finite tests; Python checks share the author"
+    }
+  ],
+  "g0_stop": {
+    "ledger_sha256": "a1cb72524857c208d0078e85ca2d154a16c780d37a2a842bbed380f2374d7798",
+    "ledger_state": "no positive capability claim passes its original gate; expected one-shot answer none -> STOP",
+    "design_protocol_manifest_freeze_results_all_say_stop": true,
+    "candidate_artifacts_found": false,
+    "candidate_model_gpu_run_performed": false,
+    "g0_respected": true
+  },
+  "audit_independence": "Delegated subagent cleanroom-v02-auditor; declared model deepseek-flash (same declared author model). Independent context, authored none of the seed; separate-context same-model source audit only, not model-independent review, not blind adjudication, not a G0/G1 record. No candidate run or GPU use.",
+  "next_action": [
+    "Record SEED_AUDIT_PASS_WITH_CAVEATS for v0.2; no further seed repair is required on this evidence.",
+    "Keep G0 STOP; do not call a candidate; this seed audit is not a run authorization.",
+    "Carry v0.2 forward as the current clean-room seed for pre-run gate work only; any future candidate call still needs a fresh G0 one-shot check against the exact ledger hash, provider-verified G1 identity not deepseek-flash, signed G2/G3/G4a/G4b and the pre-registered protocol; a model-independent panel is required for a reopened claim.",
+    "Do not edit frozen v0.2 files; any documentation clean-up would be a new version with new nonce/hash/freeze."
+  ]
+}

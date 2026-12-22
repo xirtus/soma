@@ -1,0 +1,23 @@
+candidate = "soma-v4.11-ternary-44skill"
+candidate_hash = "blake3:c8dc6530215ec79c14ceee801be43ae5a32ef701ddab73543b884a1bccf962d1"
+wave = 336
+task_id = "cascade448:wave336:full"
+step_hash = "blake3:a3a007525ef25e3fb6b1b7576f82b66f733336dd830920ddb34d268a9480d3c0"
+task_cluster = "cascade448"
+root_cause_tag = "single_skill_cart_swap_regression"
+step_sig = "full448_gate"
+source_kind = "eval_kill"
+severity = "high"
+summary = "v4.7 + rle_hist_c99 14B-teacher cartridge @alpha 0.35 (v4.11) -> Stage1 343, total 422 (v4.7 354/423). Replacing one cartridge caused an 11-task Stage-1 regression."
+step_span = "stage1=343;stage2_3b=79;total=422;gate_stage1=354;gate_total=423"
+evidence_path = "soma-next/moonshot/wave336_v411_ternary_results.json"
+evidence_hash = "blake3:c8dc6530215ec79c14ceee801be43ae5a32ef701ddab73543b884a1bccf962d1"
+script_path = "soma-next/moonshot/experiment_wave336_soma_v411_ternary_44skill.py"
+script_hash = "blake3:0d3f6ddb0a1a7a1b1b18b6733ad5dbfe83cb17bbb4dbc5c69d7c3ec4ae4c0cd5"
+verdict = "KILL"
+created_at = "2026-12-19T13:10:00Z"
+stage1_1p5b_ok = 343
+cascade_total = 422
+schema = "soma.failure_wiki.incident/0.1"
+incident_id = "blake3:de8346e62361e1cbec55b39f075252289726123cbef719b51af6c3cf49001cbc"
+knob_fingerprint = { mechanism = "single_skill_lora_cart_swap", adapter_set = ["rle_hist_c99"], adapter_set_key = "rle_hist_c99", alpha_band = [0.35, 0.35], fingerprint = "blake3:ffc6e8cc67d10db79fe909d4b7739b733148c0903d08da690e71cb5670222391" }

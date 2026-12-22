@@ -1,0 +1,24 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 642.16,
+  "teacher_14b_verified": 6,
+  "pristine": {
+    "train_greedy": 2,
+    "heldout_greedy": 1,
+    "heldout_bo4": 2,
+    "core_ppl": 1.7799
+  },
+  "cartridge_r8": {
+    "path": "/tmp/p9_1_14b_to_3b_rustc_r8.soma_cart",
+    "bytes": 254512,
+    "kb": 248.55,
+    "compression_vs_14b_bf16_x": 116065.0,
+    "crc32_hex": "0x0F7111A9",
+    "algebraic_fold_ms": 19.42,
+    "train_greedy": 3,
+    "heldout_greedy": 1,
+    "heldout_bo4": 3,
+    "core_ppl": 1.7799,
+    "core_drift_pct": -0.0
+  }
+}

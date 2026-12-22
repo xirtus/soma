@@ -1,0 +1,41 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 513.48,
+  "stock_ettca_s": 14.853,
+  "stock_passed": 8,
+  "sweeps": [
+    {
+      "name": "selective_q50",
+      "thresh": 1.0239,
+      "looped_tok_pct": 41.6,
+      "passed": 8,
+      "pass_rate": 0.6667,
+      "tps": 15.8,
+      "ettca_s": 15.909,
+      "w2r": 1,
+      "r2w": 1
+    },
+    {
+      "name": "selective_q75",
+      "thresh": 1.143,
+      "looped_tok_pct": 20.2,
+      "passed": 6,
+      "pass_rate": 0.5,
+      "tps": 16.5,
+      "ettca_s": 20.442,
+      "w2r": 0,
+      "r2w": 2
+    },
+    {
+      "name": "selective_q85",
+      "thresh": 1.1929,
+      "looped_tok_pct": 13.0,
+      "passed": 7,
+      "pass_rate": 0.5833,
+      "tps": 16.7,
+      "ettca_s": 17.455,
+      "w2r": 1,
+      "r2w": 2
+    }
+  ]
+}

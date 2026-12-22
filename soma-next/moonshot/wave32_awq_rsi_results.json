@@ -1,0 +1,42 @@
+{
+  "wave": "wave32_forged_awq_rsi_and_ttca",
+  "hardware": "Tesla T4",
+  "awq_base_ppl": 1.7439,
+  "gen_curve": [
+    {
+      "gen": 0,
+      "unseen_16": 0,
+      "core_drift_pct": 0.0,
+      "rolled_back": false,
+      "canary_4": 0
+    },
+    {
+      "gen": 1,
+      "unseen_16": 0,
+      "core_drift_pct": 0.4308,
+      "rolled_back": true,
+      "canary_4": 3
+    },
+    {
+      "gen": 2,
+      "unseen_16": 0,
+      "core_drift_pct": 0.4308,
+      "rolled_back": true,
+      "canary_4": 3
+    }
+  ],
+  "harvested_train_16": 12,
+  "fused_unseen_16": 0,
+  "fused_core_ppl": 1.753,
+  "fused_core_drift_pct": 0.5188,
+  "ttca_fused": {
+    "label": "AWQ_Forged_RSI+CoTProxy",
+    "passed": 4,
+    "total": 12,
+    "pass_pct": 33.33,
+    "ettca_s": 27.263,
+    "mean_toks": 148.2
+  },
+  "verdict": "KILL",
+  "elapsed_s": 715.55
+}

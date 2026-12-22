@@ -1,0 +1,23 @@
+candidate = "soma-v4.14-ternary-44skill"
+candidate_hash = "blake3:af8385d6b335996c09c1d5f673397513215f02953c2a37715b486a0b8e5558c6"
+wave = 343
+task_id = "cascade448:wave343:full"
+step_hash = "blake3:8432c2e915b6f2af5473c0c5aaab1066292cd8b2813322fa594406fdd71e5b0c"
+task_cluster = "cascade448"
+root_cause_tag = "linear_alpha_blend_regression"
+step_sig = "full448_gate"
+source_kind = "eval_kill"
+severity = "high"
+summary = "v4.12 champion + SQL 14B @alpha 0.45 (v4.14) -> Stage1 352, total 424; below v4.12 355/427 and below both gates. SQL alpha repair did not recover."
+step_span = "stage1=352;stage2_3b=72;total=424;gate_stage1=354;gate_total=423"
+evidence_path = "soma-next/moonshot/wave343_v414_ternary_results.json"
+evidence_hash = "blake3:af8385d6b335996c09c1d5f673397513215f02953c2a37715b486a0b8e5558c6"
+script_path = "soma-next/moonshot/experiment_wave343_soma_v414_ternary_44skill.py"
+script_hash = "blake3:446234ef2959f2bbaab32bd3265e67595364cd81d56bd0ba88b2a5af397cc0a9"
+verdict = "KILL"
+created_at = "2026-12-19T13:10:00Z"
+stage1_1p5b_ok = 352
+cascade_total = 424
+schema = "soma.failure_wiki.incident/0.1"
+incident_id = "blake3:51557ab5557691b70d71e55ef956c088cdda91006232b01065fb1b618a2dfa55"
+knob_fingerprint = { mechanism = "linear_alpha_merge_cascade", adapter_set = ["dsu_graph_c99", "rle_hist_c99", "sort_c99", "sql"], adapter_set_key = "dsu_graph_c99|rle_hist_c99|sort_c99|sql", alpha_band = [0.45, 0.45], fingerprint = "blake3:4f1b25dda4036020e2c3831124decba308f2983e5d59602f6df9a50b698c3a1f" }

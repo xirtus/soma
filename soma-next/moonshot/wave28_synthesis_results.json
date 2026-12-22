@@ -1,0 +1,25 @@
+{
+  "wave": "Wave28_Grand_LocalFastRSI_Synthesis",
+  "hardware": "Tesla T4",
+  "elapsed_s": 289.01,
+  "awq_core_ppl": 1.7439,
+  "fused_core_ppl": 1.7566,
+  "rust_unseen_1x_16": 10,
+  "ttca_awq_base": {
+    "label": "AWQ_Q4_1_Base",
+    "passed": 4,
+    "total": 12,
+    "pass_pct": 33.33,
+    "ettca_s": 29.881,
+    "mean_toks": 162.3
+  },
+  "ttca_awq_rsi_cotproxy": {
+    "label": "AWQ_RSI_CoTProxy_3B",
+    "passed": 5,
+    "total": 12,
+    "pass_pct": 41.67,
+    "ettca_s": 18.856,
+    "mean_toks": 125.1
+  },
+  "verdict": "KILL"
+}

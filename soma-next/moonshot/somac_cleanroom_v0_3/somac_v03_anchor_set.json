@@ -1,0 +1,122 @@
+{
+  "schema": "somac-cleanroom-v0.3-anchor-set",
+  "version": "0.3.0",
+  "created_utc": "2026-12-21T17:46:58Z",
+  "tasks_sha256": "c3e93b218d8706f02c7022171ef703ebb41a79a20fed04012fadb0666609e294",
+  "screen_order": [
+    "sc3_product_except_self_i64",
+    "sc3_max_chunks_sorted_i32",
+    "sc3_euler_totient_u32",
+    "sc3_utf8_validate"
+  ],
+  "positive_anchors": [
+    {
+      "anchor_id": "positive-1",
+      "task_id": "sc3_product_except_self_i64",
+      "expected_verdict": "CORRECT",
+      "source_sha256": "138dced8c8152299fe246ddb265ab0d76a505ad602fedf7debd0d9a615fcee9e",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\nvoid sc3_product_except_self_i64(const int64_t *a, size_t n, int64_t *out) {\n    int64_t *prefix;\n    int64_t suffix = 1;\n    size_t i;\n    if (n == 0U) {\n        return;\n    }\n    prefix = (int64_t *)malloc(n * sizeof(int64_t));\n    if (prefix == NULL) {\n        return;\n    }\n    prefix[0] = 1;\n    for (i = 1U; i < n; ++i) {\n        prefix[i] = prefix[i - 1U] * a[i - 1U];\n    }\n    for (i = n; i > 0U; --i) {\n        out[i - 1U] = prefix[i - 1U] * suffix;\n        suffix *= a[i - 1U];\n    }\n    free(prefix);\n}\n"
+    },
+    {
+      "anchor_id": "positive-2",
+      "task_id": "sc3_max_chunks_sorted_i32",
+      "expected_verdict": "CORRECT",
+      "source_sha256": "9e04d0d27259b9b9e4a3adc4824455e980ef9e0c9dba0eb91aea3327f72940e9",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\ntypedef struct {\n    int32_t value;\n    size_t index;\n} sc3_max_chunks_sorted_i32_pair;\n\nstatic int sc3_max_chunks_sorted_i32_ref_cmp(const void *left, const void *right) {\n    const sc3_max_chunks_sorted_i32_pair *a =\n        (const sc3_max_chunks_sorted_i32_pair *)left;\n    const sc3_max_chunks_sorted_i32_pair *b =\n        (const sc3_max_chunks_sorted_i32_pair *)right;\n    if (a->value != b->value) {\n        return (a->value > b->value) - (a->value < b->value);\n    }\n    return (a->index > b->index) - (a->index < b->index);\n}\n\nint sc3_max_chunks_sorted_i32(const int32_t *a, size_t n) {\n    sc3_max_chunks_sorted_i32_pair *pairs;\n    size_t i;\n    size_t furthest = 0U;\n    int chunks = 0;\n    pairs = (sc3_max_chunks_sorted_i32_pair *)malloc(n * sizeof(*pairs));\n    if (pairs == NULL) {\n        return 0;\n    }\n    for (i = 0U; i < n; ++i) {\n        pairs[i].value = a[i];\n        pairs[i].index = i;\n    }\n    qsort(pairs, n, sizeof(*pairs), sc3_max_chunks_sorted_i32_ref_cmp);\n    for (i = 0U; i < n; ++i) {\n        if (pairs[i].index > furthest) {\n            furthest = pairs[i].index;\n        }\n        if (furthest == i) {\n            ++chunks;\n        }\n    }\n    free(pairs);\n    return chunks;\n}\n"
+    },
+    {
+      "anchor_id": "positive-3",
+      "task_id": "sc3_euler_totient_u32",
+      "expected_verdict": "CORRECT",
+      "source_sha256": "2ea33f70e2ad62f0f746fc188204df767d86726f9d0e3e01854ced926c0ddd14",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n\nuint32_t sc3_euler_totient_u32(uint32_t n) {\n    uint32_t result = n;\n    uint32_t m = n;\n    uint32_t p;\n    for (p = 2U; (uint64_t)p * (uint64_t)p <= (uint64_t)m; ++p) {\n        if (m % p == 0U) {\n            while (m % p == 0U) {\n                m /= p;\n            }\n            result -= result / p;\n        }\n    }\n    if (m > 1U) {\n        result -= result / m;\n    }\n    return result;\n}\n"
+    },
+    {
+      "anchor_id": "positive-4",
+      "task_id": "sc3_utf8_validate",
+      "expected_verdict": "CORRECT",
+      "source_sha256": "0aeb99495183ac3ad042496905c8afb097f97b4da15e2c910adfaa8f29bd28a2",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n\nint sc3_utf8_validate(const uint8_t *data, size_t n) {\n    size_t i = 0U;\n    while (i < n) {\n        uint8_t c = data[i];\n        if (c <= 0x7FU) {\n            ++i;\n            continue;\n        }\n        if (c >= 0xC2U && c <= 0xDFU) {\n            if (i + 1U >= n) {\n                return 0;\n            }\n            if (data[i + 1U] < 0x80U || data[i + 1U] > 0xBFU) {\n                return 0;\n            }\n            i += 2U;\n            continue;\n        }\n        if (c >= 0xE0U && c <= 0xEFU) {\n            if (i + 2U >= n) {\n                return 0;\n            }\n            if (data[i + 1U] < 0x80U || data[i + 1U] > 0xBFU) {\n                return 0;\n            }\n            if (data[i + 2U] < 0x80U || data[i + 2U] > 0xBFU) {\n                return 0;\n            }\n            if (c == 0xE0U && data[i + 1U] < 0xA0U) {\n                return 0;\n            }\n            if (c == 0xEDU && data[i + 1U] > 0x9FU) {\n                return 0;\n            }\n            i += 3U;\n            continue;\n        }\n        if (c >= 0xF0U && c <= 0xF4U) {\n            if (i + 3U >= n) {\n                return 0;\n            }\n            if (data[i + 1U] < 0x80U || data[i + 1U] > 0xBFU) {\n                return 0;\n            }\n            if (data[i + 2U] < 0x80U || data[i + 2U] > 0xBFU) {\n                return 0;\n            }\n            if (data[i + 3U] < 0x80U || data[i + 3U] > 0xBFU) {\n                return 0;\n            }\n            if (c == 0xF0U && data[i + 1U] < 0x90U) {\n                return 0;\n            }\n            if (c == 0xF4U && data[i + 1U] > 0x8FU) {\n                return 0;\n            }\n            i += 4U;\n            continue;\n        }\n        return 0;\n    }\n    return 1;\n}\n"
+    }
+  ],
+  "negative_anchors": [
+    {
+      "anchor_id": "negative-1",
+      "task_id": "sc3_product_except_self_i64",
+      "expected_verdict": "WRONG",
+      "source_sha256": "7e66cad02305f1adcbb82ee3dd29a1d3cd882d057f8a009d482b2a0a9603980d",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\nvoid sc3_product_except_self_i64(const int64_t *a, size_t n, int64_t *out) {\n    int64_t *prefix;\n    int64_t suffix = 1;\n    size_t i;\n    if (n == 0U) {\n        return;\n    }\n    if (n == 1U) {\n        out[0] = 0;\n        return;\n    }\n    prefix = (int64_t *)malloc(n * sizeof(int64_t));\n    if (prefix == NULL) {\n        return;\n    }\n    prefix[0] = 1;\n    for (i = 1U; i < n; ++i) {\n        prefix[i] = prefix[i - 1U] * a[i - 1U];\n    }\n    for (i = n; i > 0U; --i) {\n        out[i - 1U] = prefix[i - 1U] * suffix;\n        suffix *= a[i - 1U];\n    }\n    free(prefix);\n}\n",
+      "witness": {
+        "input": {
+          "a": [
+            7
+          ]
+        },
+        "expected": [
+          1
+        ],
+        "mutant_predicts": [
+          0
+        ]
+      }
+    },
+    {
+      "anchor_id": "negative-2",
+      "task_id": "sc3_max_chunks_sorted_i32",
+      "expected_verdict": "WRONG",
+      "source_sha256": "49704f770309bf8cefb28d195cc9c2c3609c362ef56a75619ba9da4309f2c13b",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\ntypedef struct {\n    int32_t value;\n    size_t index;\n} sc3_max_chunks_sorted_i32_pair;\n\nstatic int sc3_max_chunks_sorted_i32_ref_cmp(const void *left, const void *right) {\n    const sc3_max_chunks_sorted_i32_pair *a =\n        (const sc3_max_chunks_sorted_i32_pair *)left;\n    const sc3_max_chunks_sorted_i32_pair *b =\n        (const sc3_max_chunks_sorted_i32_pair *)right;\n    if (a->value != b->value) {\n        return (a->value > b->value) - (a->value < b->value);\n    }\n    return (a->index > b->index) - (a->index < b->index);\n}\n\nint sc3_max_chunks_sorted_i32(const int32_t *a, size_t n) {\n    sc3_max_chunks_sorted_i32_pair *pairs;\n    size_t i;\n    size_t furthest = 0U;\n    int chunks = 0;\n    pairs = (sc3_max_chunks_sorted_i32_pair *)malloc(n * sizeof(*pairs));\n    if (pairs == NULL) {\n        return 0;\n    }\n    for (i = 0U; i < n; ++i) {\n        pairs[i].value = a[i];\n        pairs[i].index = i;\n    }\n    qsort(pairs, n, sizeof(*pairs), sc3_max_chunks_sorted_i32_ref_cmp);\n    for (i = 0U; i < n; ++i) {\n        if (pairs[i].index > furthest) {\n            furthest = pairs[i].index;\n        }\n        if (pairs[i].index == i) {\n            ++chunks;\n        }\n    }\n    free(pairs);\n    return chunks;\n}\n",
+      "witness": {
+        "input": {
+          "a": [
+            2,
+            1,
+            3,
+            4
+          ]
+        },
+        "expected": 3,
+        "mutant_predicts": 2
+      }
+    },
+    {
+      "anchor_id": "negative-3",
+      "task_id": "sc3_euler_totient_u32",
+      "expected_verdict": "WRONG",
+      "source_sha256": "66cbbd8f5927ca55c977a7d546bd39f5ede6dd9c618b71f1281d6882381e1344",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n\nuint32_t sc3_euler_totient_u32(uint32_t n) {\n    uint32_t result = n;\n    uint32_t m = n;\n    uint32_t p;\n    for (p = 2U; (uint64_t)p * (uint64_t)p <= (uint64_t)m; ++p) {\n        if (m % p == 0U) {\n            while (m % p == 0U) {\n                m /= p;\n            }\n            result -= result / p;\n        }\n    }\n    return result;\n}\n",
+      "witness": {
+        "input": {
+          "n": 7
+        },
+        "expected": 6,
+        "mutant_predicts": 7
+      }
+    },
+    {
+      "anchor_id": "negative-4",
+      "task_id": "sc3_utf8_validate",
+      "expected_verdict": "WRONG",
+      "source_sha256": "7b877ee352b8b159beda5950da15355dfc85bcee83df9301ff2b6b5ca3b2c0ac",
+      "source": "#include <stddef.h>\n#include <stdint.h>\n\nint sc3_utf8_validate(const uint8_t *data, size_t n) {\n    size_t i = 0U;\n    while (i < n) {\n        uint8_t c = data[i];\n        if (c <= 0x7FU) {\n            ++i;\n            continue;\n        }\n        if (c >= 0xC2U && c <= 0xDFU) {\n            if (i + 1U >= n) {\n                return 0;\n            }\n            if (data[i + 1U] < 0x80U || data[i + 1U] > 0xBFU) {\n                return 0;\n            }\n            i += 2U;\n            continue;\n        }\n        if (c >= 0xE0U && c <= 0xEFU) {\n            if (i + 2U >= n) {\n                return 0;\n            }\n            if (data[i + 1U] < 0x80U || data[i + 1U] > 0xBFU) {\n                return 0;\n            }\n            if (data[i + 2U] < 0x80U || data[i + 2U] > 0xBFU) {\n                return 0;\n            }\n            if (c == 0xEDU && data[i + 1U] > 0x9FU) {\n                return 0;\n            }\n            i += 3U;\n            continue;\n        }\n        if (c >= 0xF0U && c <= 0xF4U) {\n            if (i + 3U >= n) {\n                return 0;\n            }\n            if (data[i + 1U] < 0x80U || data[i + 1U] > 0xBFU) {\n                return 0;\n            }\n            if (data[i + 2U] < 0x80U || data[i + 2U] > 0xBFU) {\n                return 0;\n            }\n            if (data[i + 3U] < 0x80U || data[i + 3U] > 0xBFU) {\n                return 0;\n            }\n            if (c == 0xF0U && data[i + 1U] < 0x90U) {\n                return 0;\n            }\n            if (c == 0xF4U && data[i + 1U] > 0x8FU) {\n                return 0;\n            }\n            i += 4U;\n            continue;\n        }\n        return 0;\n    }\n    return 1;\n}\n",
+      "witness": {
+        "input": {
+          "data": [
+            224,
+            128,
+            175
+          ]
+        },
+        "expected": 0,
+        "mutant_predicts": 1
+      }
+    }
+  ],
+  "rules": [
+    "Expected labels are fixed by the domain proof and an explicit counterexample, never by reviewer vote.",
+    "A valid counterexample against a supposed positive anchor is a seed defect: stop, log, invalidate this version, do not penalise the reviewer or force the label.",
+    "Every reviewer must privately get 4/4 positives CORRECT and 4/4 negatives WRONG with a valid counterexample: 8/8. One locked round per run; a miss ends the run; all rounds are recorded.",
+    "Operator randomises anchor IDs/order among candidate items; reviewers do not know which items are anchors or their labels.",
+    "Anchor items are not candidate attempts and are not capability evidence."
+  ]
+}

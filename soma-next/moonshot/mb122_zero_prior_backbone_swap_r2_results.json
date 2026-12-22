@@ -1,0 +1,15 @@
+{
+  "experiment": "MB-122_zero_prior_survives_backbone_replacement",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 52.59,
+  "replacement_backbone": "Qwen/Qwen3-1.7B",
+  "placement": "QK-Norm-Safe (v_proj, o_proj) Rank-4",
+  "fold_ms": 1.48,
+  "base_fence_stripped": 0,
+  "reborn_unseen_12": 10,
+  "pure_zero_prior_lift_pp": 83.33,
+  "base_ppl": 3.6975,
+  "after_ppl": 4.0736,
+  "drift_pct": 10.1742,
+  "verdict": "KILL"
+}

@@ -1,0 +1,94 @@
+{
+  "hardware": "Tesla T4",
+  "vram_gb": 14.6,
+  "wall_clock_s": 222.33,
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "draft_model": "NONE (0 extra RAM, pure early-exit self-speculation!)",
+  "ep_thresh": -0.0303,
+  "sweep": [
+    {
+      "exit_layer": 16,
+      "static_g4": {
+        "exit_layer": 16,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 1.12,
+        "mean_tokens_per_verify_tau": 1.04,
+        "effective_layer_bw_speedup_x": 0.32,
+        "epistemic_early_halts": 0
+      },
+      "eagle4_epistemic": {
+        "exit_layer": 16,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 2.13,
+        "mean_tokens_per_verify_tau": 1.04,
+        "effective_layer_bw_speedup_x": 0.51,
+        "epistemic_early_halts": 181
+      }
+    },
+    {
+      "exit_layer": 20,
+      "static_g4": {
+        "exit_layer": 20,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 6.75,
+        "mean_tokens_per_verify_tau": 1.25,
+        "effective_layer_bw_speedup_x": 0.33,
+        "epistemic_early_halts": 0
+      },
+      "eagle4_epistemic": {
+        "exit_layer": 20,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 12.46,
+        "mean_tokens_per_verify_tau": 1.23,
+        "effective_layer_bw_speedup_x": 0.52,
+        "epistemic_early_halts": 150
+      }
+    },
+    {
+      "exit_layer": 22,
+      "static_g4": {
+        "exit_layer": 22,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 10.71,
+        "mean_tokens_per_verify_tau": 1.41,
+        "effective_layer_bw_speedup_x": 0.35,
+        "epistemic_early_halts": 0
+      },
+      "eagle4_epistemic": {
+        "exit_layer": 22,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 16.72,
+        "mean_tokens_per_verify_tau": 1.33,
+        "effective_layer_bw_speedup_x": 0.51,
+        "epistemic_early_halts": 136
+      }
+    },
+    {
+      "exit_layer": 24,
+      "static_g4": {
+        "exit_layer": 24,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 33.84,
+        "mean_tokens_per_verify_tau": 2.29,
+        "effective_layer_bw_speedup_x": 0.53,
+        "epistemic_early_halts": 0
+      },
+      "eagle4_epistemic": {
+        "exit_layer": 24,
+        "exact_match": "4/4",
+        "exact_match_pct": 100.0,
+        "accept_rate_pct": 40.17,
+        "mean_tokens_per_verify_tau": 1.94,
+        "effective_layer_bw_speedup_x": 0.63,
+        "epistemic_early_halts": 85
+      }
+    }
+  ]
+}

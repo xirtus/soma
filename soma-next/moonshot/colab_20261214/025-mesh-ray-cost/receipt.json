@@ -1,0 +1,22 @@
+{
+  "job": "025-mesh-ray-cost",
+  "pid": 191256,
+  "start": 1797289664.7523544,
+  "timeout": false,
+  "elapsed": 17.5,
+  "tail": [
+    "pass 3 wall 1.7041",
+    "pass 4 wall 1.7083",
+    "pass 5 wall 1.6918",
+    "pass 6 wall 1.682",
+    "{'torch_cpu_24': {'fn': 0, 'fp': 0, 'wrong_face': 0, 'wrong_ties': 0, 'max_depth_error': 1.021405182655144e-14}, 'cuda_24': {'fn': 0, 'fp': 0, 'wrong_face': 0, 'wrong_ties': 0, 'max_depth_error': 1.4210854715202004e-14}, 'torch_cpu_48': {'fn': 0, 'fp': 0, 'wrong_face': 0, 'wrong_ties': 0, 'max_depth_error': 2.5757174171303632e-14}, 'cuda_48': {'fn': 0, 'fp': 0, 'wrong_face': 0, 'wrong_ties': 0, 'max_depth_error': 2.5757174171303632e-14}, 'torch_cpu_96': {'fn': 0, 'fp': 0, 'wrong_face': 0, 'wrong_ties': 0, 'max_depth_error': 2.0805579481475434e-13}, 'cuda_96': {'fn': 0, 'fp': 0, 'wrong_face': 0, 'wrong_ties': 0, 'max_depth_error': 1.9562129693895258e-13}} {'24': {'median_s': {'numpy': 0.11910631450155051, 'torch_cpu': 0.06516622049821308, 'cuda': 0.02430628950241953}, 'pairs': {'numpy': {'cuda_wins': 6, 'host_to_cuda': 4.900226111833905, 'speed_gate': True}, 'torch_cpu': {'cuda_wins': 6, 'host_to_cuda': 2.681043541908205, 'speed_gate': True}}}, '48': {'median_s': {'numpy': 0.23592332749831257, 'torch_cpu': 0.12760587249795208, 'cuda': 0.024856012998498045}, 'pairs': {'numpy': {'cuda_wins': 6, 'host_to_cuda': 9.49159977960136, 'speed_gate': True}, 'torch_cpu': {'cuda_wins': 6, 'host_to_cuda': 5.133802935557799, 'speed_gate': True}}}, '96': {'median_s': {'numpy': 0.6907406149948656, 'torch_cpu': 0.3757061114993121, 'cuda': 0.02768909849692136}, 'pairs': {'numpy': {'cuda_wins': 6, 'host_to_cuda': 24.946302064390657, 'speed_gate': True}, 'torch_cpu': {'cuda_wins': 6, 'host_to_cuda': 13.568737586060642, 'speed_gate': True}}}} 8830856"
+  ],
+  "code": 0,
+  "errors": [],
+  "output_hashes": {
+    "result.json": "841170d74bdebcac41fa92033d0a8fc04a53da58c07430ddb134a9731963b038",
+    "ray_arrays.npz": "f4503a81c1139fc362a8e8e7453f5f720512541bb30a3866b45faaffd95bd849"
+  },
+  "complete": true,
+  "finish": 1797289682.250159
+}

@@ -1,0 +1,109 @@
+{
+  "experiment": "MB-110",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 157.1,
+  "compile_ms": 546.4,
+  "pure_neural": {
+    "passed": 5,
+    "pct": 41.67,
+    "total_tokens": 3345,
+    "wall_ms": 142756.1
+  },
+  "soma_compiled_self": {
+    "passed": 10,
+    "pct": 83.33,
+    "total_tokens": 152,
+    "neural_ms": 6597.4,
+    "rust_exec_ms": 14.88
+  },
+  "neural_token_reduction_pct": 95.46,
+  "wall_speedup_x": 21.59,
+  "accuracy_lift_pp": 41.67,
+  "details": [
+    {
+      "id": "ho_mod_pow",
+      "call": "CALL: mod_pow(3, 17, 100)  \nANSWER: 49",
+      "want": 63,
+      "got": 63,
+      "ok": true
+    },
+    {
+      "id": "ho_gcd_lcm",
+      "call": "CALL: gcd_plus_lcm(144, 210)",
+      "want": 5046,
+      "got": 5046,
+      "ok": true
+    },
+    {
+      "id": "ho_comb",
+      "call": "CALL: ncr(11, 2)",
+      "want": 45,
+      "got": 55,
+      "ok": false
+    },
+    {
+      "id": "ho_fib_mod",
+      "call": "CALL: fib_mod(15, 100)",
+      "want": 10,
+      "got": 10,
+      "ok": true
+    },
+    {
+      "id": "ho_sum_cu",
+      "call": "CALL: sum_powers(9, 3)",
+      "want": 2025,
+      "got": 2025,
+      "ok": true
+    },
+    {
+      "id": "ho_divisors",
+      "call": "CALL: count_divisors(840)",
+      "want": 32,
+      "got": 32,
+      "ok": true
+    },
+    {
+      "id": "ho_crt",
+      "call": "CALL: crt2(3, 5, 4, 8)",
+      "want": 28,
+      "got": 28,
+      "ok": true
+    },
+    {
+      "id": "ho_stair",
+      "call": "CALL: stairs(10)",
+      "want": 89,
+      "got": 89,
+      "ok": true
+    },
+    {
+      "id": "ho_grid",
+      "call": "CALL: stairs(5)",
+      "want": 252,
+      "got": 8,
+      "ok": false
+    },
+    {
+      "id": "ho_totient",
+      "call": "CALL: totient(72)",
+      "want": 24,
+      "got": 24,
+      "ok": true
+    },
+    {
+      "id": "ho_inv_mod",
+      "call": "CALL: mod_inv(17, 31)",
+      "want": 11,
+      "got": 11,
+      "ok": true
+    },
+    {
+      "id": "ho_catalan",
+      "call": "CALL: catalan(6)",
+      "want": 132,
+      "got": 132,
+      "ok": true
+    }
+  ],
+  "verdict": "KEEP"
+}

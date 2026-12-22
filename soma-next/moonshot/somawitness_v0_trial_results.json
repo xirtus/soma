@@ -1,0 +1,134 @@
+{
+  "schema": "soma.somawitness.v0.trial/1",
+  "trial_version": "somawitness-v0-trial/1.0.0",
+  "created_utc": "2026-12-21T09:17:45Z",
+  "run_id": "swt_6240b60b97f2e21f",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "scope": "discharged_subset",
+  "gate_claim_allowed": false,
+  "tasks_sha256": "cf0f3ec78d7769925347da55e5dd0a317c7dc6799caff1b2a9f3860ec929543d",
+  "generation_sha256": "d39100ec91e03bba5b80fdcf1074a327bf2b2e654a37babc280878f17f3653ff",
+  "summary": {
+    "n_tasks": 5,
+    "accepted": 1,
+    "accepted_ids": [
+      "W05"
+    ],
+    "verdict_counts": {
+      "ACCEPTED": 1,
+      "ANNOTATION_INCOMPLETE": 2,
+      "COMPILE_ERROR": 2
+    },
+    "gate_claim_allowed": false,
+    "decision": "DESCRIPTIVE_ONLY",
+    "gate_min_accepted_for_full_10": 4
+  },
+  "records": [
+    {
+      "task_id": "W01",
+      "name": "isqrt_u16",
+      "backend": "sat",
+      "contract_source": "candidate_verbatim",
+      "has_loop": true,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": false,
+      "code_chars": 381,
+      "verdict": "ANNOTATION_INCOMPLETE",
+      "detail": "candidate has a loop but supplies no __CPROVER_loop_invariant; rejected as a proof (not called wrong)",
+      "tokens_generated": 159,
+      "generation_seconds": 8.492,
+      "raw_answer_sha256": "c918d52cc22be662e45156e2670fa4e5f2b2a41c36967f4c382b05da3973d6b1"
+    },
+    {
+      "task_id": "W02",
+      "name": "biquad_q15_value",
+      "backend": "smt2",
+      "contract_source": "candidate_verbatim",
+      "has_loop": false,
+      "loop_invariant_clauses": 1,
+      "decreases_clauses": 1,
+      "annotation_complete": true,
+      "code_chars": 1023,
+      "verdict": "COMPILE_ERROR",
+      "detail": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_score_9a022ram/W02/W02.c: In function 'biquad_q15_value':\n/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_score_9a022ram/W02/W02.c:16:1: error: syntax error before '__CPROVER_loop_invariant'\n     __CPROVER_loop_invariant(-2147483648LL <= acc && acc <= 2147483647LL);\nPARSING ERROR\n",
+      "tokens_generated": 491,
+      "generation_seconds": 24.184,
+      "raw_answer_sha256": "ba20d5a11c4f9039b05ac927fa54ee924487c7525f53f851fbd8b6d0b77779b4"
+    },
+    {
+      "task_id": "W03",
+      "name": "slab_alloc_u32",
+      "backend": "sat",
+      "contract_source": "candidate_verbatim",
+      "has_loop": true,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": false,
+      "code_chars": 1027,
+      "verdict": "ANNOTATION_INCOMPLETE",
+      "detail": "candidate has a loop but supplies no __CPROVER_loop_invariant; rejected as a proof (not called wrong)",
+      "tokens_generated": 381,
+      "generation_seconds": 18.402,
+      "raw_answer_sha256": "f86cde900add9207150a535192aac050b7f9c0defe662234c3d4aa9b47e32e35"
+    },
+    {
+      "task_id": "W04",
+      "name": "sum_multiples_below_u64",
+      "backend": "smt2",
+      "contract_source": "candidate_verbatim",
+      "has_loop": true,
+      "loop_invariant_clauses": 1,
+      "decreases_clauses": 1,
+      "annotation_complete": true,
+      "code_chars": 554,
+      "verdict": "COMPILE_ERROR",
+      "detail": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_score_9a022ram/W04/W04.c: In function 'sum_multiples_below_u64':\n/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_score_9a022ram/W04/W04.c:12:1: error: syntax error before '__CPROVER_loop_invariant'\n     __CPROVER_loop_invariant(sum <= bound);\nPARSING ERROR\n",
+      "tokens_generated": 235,
+      "generation_seconds": 11.571,
+      "raw_answer_sha256": "23e87b8bf24669152ce8147bd845a3971c9eee62868a06a3db0570033fbd2a67"
+    },
+    {
+      "task_id": "W05",
+      "name": "dot2_i32_exact",
+      "backend": "smt2",
+      "contract_source": "candidate_verbatim",
+      "has_loop": false,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": true,
+      "code_chars": 698,
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.138,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.033,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 0,
+          "seconds": 9.968,
+          "timed_out": false
+        }
+      ],
+      "cbmc_wall_seconds": 9.968,
+      "properties_total": 10,
+      "properties_failed": 0,
+      "failed_property_names": [],
+      "verification_successful": true,
+      "verification_failed": false,
+      "verdict": "ACCEPTED",
+      "tokens_generated": 343,
+      "generation_seconds": 16.932,
+      "raw_answer_sha256": "f672f98b9918aa2a3229faddfbdc96858fdf35ab652599cfdb83c5841128af1c"
+    }
+  ],
+  "note": "Scope is the 5-task discharged subset. No capability claim and no >=4/10 gate claim: decision is DESCRIPTIVE_ONLY (accepted/5)."
+}

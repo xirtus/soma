@@ -1,0 +1,52 @@
+{
+  "moonshot": "M6_r002_Sign_Newton_Hadamard_ZO_vs_Backprop",
+  "model": "Qwen/Qwen2.5-Coder-0.5B",
+  "hardware": "M5-Metal",
+  "base_mean_ppl": 1.8306,
+  "wall_clock_s": 61.23,
+  "backprop_adamw_gain_pct": 2.38,
+  "best_zero_backprop_mode": "Sign_Newton_Hadamard_Nesterov_R4",
+  "best_zero_backprop_gain_pct": 1.79,
+  "pct_of_backprop_adamw": 75.0,
+  "ratio_vs_m6_r001_mezo_x": 35.8,
+  "results": {
+    "Backprop_AdamW_10step": {
+      "mean_ppl": 1.7871,
+      "mean_gain_pct": 2.38,
+      "mean_ms": 1540.5,
+      "zero_backprop": false
+    },
+    "Sign_Hadamard_Cosine_R2": {
+      "mean_ppl": 1.8024,
+      "mean_gain_pct": 1.54,
+      "pct_of_backprop_adamw": 64.6,
+      "mean_ms": 2262.0,
+      "mean_fwds": 35.8,
+      "zero_backprop": true
+    },
+    "Sign_Newton_Hadamard_ZO_R2": {
+      "mean_ppl": 1.8092,
+      "mean_gain_pct": 1.17,
+      "pct_of_backprop_adamw": 49.0,
+      "mean_ms": 1828.2,
+      "mean_fwds": 35.8,
+      "zero_backprop": true
+    },
+    "Sign_Newton_Hadamard_Nesterov_R2": {
+      "mean_ppl": 1.8034,
+      "mean_gain_pct": 1.48,
+      "pct_of_backprop_adamw": 62.2,
+      "mean_ms": 1929.2,
+      "mean_fwds": 36.5,
+      "zero_backprop": true
+    },
+    "Sign_Newton_Hadamard_Nesterov_R4": {
+      "mean_ppl": 1.7978,
+      "mean_gain_pct": 1.79,
+      "pct_of_backprop_adamw": 75.0,
+      "mean_ms": 3031.6,
+      "mean_fwds": 71.5,
+      "zero_backprop": true
+    }
+  }
+}

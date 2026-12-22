@@ -1,0 +1,21 @@
+{
+  "job": "012d-mb180-r001",
+  "pid": 131833,
+  "start": 1797276172.6873195,
+  "timeout": false,
+  "elapsed": 111.17,
+  "tail": [
+    "scan 1 {'second': (17, 2766), 'lru': (17, 3201), 'full': (17, 2081), 'split': (17, 3061), 'lexical': (16, 7)}",
+    "rotate 2 {'lexical': (17, 7), 'full': (20, 2093), 'lru': (20, 3239), 'split': (20, 3076), 'second': (20, 3126)}",
+    "scan 2 {'lexical': (16, 7), 'split': (17, 3147), 'full': (17, 2060), 'second': (17, 2765), 'lru': (17, 3227)}",
+    "shift 2 {'second': (17, 2695), 'full': (17, 2086), 'split': (17, 3035), 'lru': (17, 2437), 'lexical': (15, 6)}",
+    "{'correct_per_72': {'full': [54, 54, 54], 'split': [54, 54, 54], 'lru': [54, 54, 54], 'second': [54, 54, 54], 'lexical': [48, 48, 48]}, 'full_all_valid': True, 'scan_full_over_second': [0.7521287149211384, 0.7524103391823006, 0.745109678990211], 'scan_lru_over_second': [1.1755235452201735, 1.157015274578534, 1.167143243101671], 'aggregate_full_over_second': [0.7233767277687669, 0.7248582984304162, 0.7267372444624743], 'scan_policy_gate': False, 'regressions': ['scan', 'shift', 'rotate'], 'cpu_dominates': False, 'general_gate': False}"
+  ],
+  "code": 0,
+  "errors": [],
+  "output_hashes": {
+    "result.json": "226324364a36ad34ee91868057ab4b97632f0a00dcb37a38dafd34fb985c413b"
+  },
+  "complete": true,
+  "finish": 1797276283.858554
+}

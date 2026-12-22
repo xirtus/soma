@@ -1,0 +1,32 @@
+{
+  "experiment": "SF-08",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 73.1,
+  "n_domains": 8,
+  "loo_overlap_grand_pct": 0.1,
+  "loo_overlap_per_skill": {
+    "rust_systems": 0.08,
+    "rust_borrow": 0.09,
+    "math": 0.04,
+    "voice": 0.14,
+    "json_mcp": 0.23,
+    "shell_devops": 0.03,
+    "python_cot": 0.08,
+    "doumi_yaml": 0.11
+  },
+  "packed_genome_bytes": 72,
+  "compression_vs_14b_bf16_x": 410277778,
+  "json_genome": {
+    "unseen": 12,
+    "cos": 0.99936,
+    "drift_pct": 0.223,
+    "fold_ms": 1.08
+  },
+  "yaml_genome": {
+    "unseen": 8,
+    "cos": 0.99943,
+    "drift_pct": 0.154,
+    "fold_ms": 1.11
+  },
+  "verdict": "KILL"
+}

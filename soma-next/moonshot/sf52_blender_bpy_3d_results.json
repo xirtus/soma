@@ -1,0 +1,317 @@
+{
+  "experiment": "SF-52_blender_bpy_3d_modeling_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 215.09,
+  "cartridge": {
+    "path": "/tmp/blender-bpy-3d-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xF156BD12"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_bevel_cube",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Add a cube\nbpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 1.0))\n\n# Rename the active object\nobj = bpy.context.active_object\nobj.name = \"Crate\"\n\n# Add a 'BEVEL' modifier\nbpy.ops.object.modifier_add(type='BEVEL')\nbevel_modifier = obj.modifiers[\"Bevel\"]\nbevel_modifier.width = 0.1\nbevel_modifier.segments = 3\n```"
+        },
+        {
+          "id": "tr_subsurf_sphere",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new UV sphere\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1.5, location=(0.0, 0.0, 0.0))\n\n# Rename the object to \"Orb\"\nbpy.context.object.name = \"Orb\"\n\n# Add a 'SUBSURF' modifier to the object\nbpy.ops.object.modifier_add(type='SUBSURF')\nbpy.context.object.modifiers[\"Subsurf\"].levels = 2\nbpy.context.object.modifiers[\"Subsurf\"].render_levels = 3\n```"
+        },
+        {
+          "id": "tr_array_pillar",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a cylinder\nbpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=4.0, location=(0.0, 0.0, 2.0), name=\"Pillar\")\n\n# Select the newly created object\nbpy.context.view_layer.objects.active = bpy.data.objects[\"Pillar\"]\nbpy.data.objects[\"Pillar\"].select_set(True)\n\n# Add an 'ARRAY' modifier\nbpy.ops.object.modifier_add(type='ARRAY')\nbpy.context.object.modifiers[\"Array\"].name = \"Row\"\nbpy.context.object.modifiers[\"Array\"].count = 5\n```"
+        },
+        {
+          "id": "tr_pbr_metal_cube",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new cube\nbpy.ops.mesh.primitive_cube_add(location=(0.0, 0.0, 0.0))\n\n# Get the newly created object\ncube = bpy.context.object\n\n# Name the cube\ncube.name = \"SteelBlock\"\n\n# Create a new material\nsteel_material = bpy.data.materials.new(name=\"Steel\")\n\n# Set the material to use nodes\nsteel_material.use_nodes = True\n\n# Access the material's node tree\nnode_tree = steel_material.node_tree\n\n# Clear existing nodes\nnode_tree.nodes.clear()\n\n# Add a Principled BSDF node\nprincipled_bsdf_node = node_tree.nodes.new(type='ShaderNodeBsdfPrincipled')\n\n# Add a Diffuse BSDF node\ndiffuse_bsdf_node = node_tree.nodes.new(type='ShaderNodeBsdfDiffuse')\n\n# Add a Mix Shader node\nmix_shader_node = node_tree.nodes.new(type='ShaderNodeMixShader')"
+        },
+        {
+          "id": "tr_solidify_plane",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new plane\nbpy.ops.mesh.primitive_plane_add(size=6.0, location=(0.0, 0.0, 0.0))\nplane = bpy.context.object\n\n# Rename the plane\nplane.name = \"Floor\"\n\n# Add a Solidify modifier to the plane\nbpy.ops.object.modifier_add(type='SOLIDIFY')\nsolidify_modifier = plane.modifiers[\"Solidify\"]\nsolidify_modifier.thickness = 0.25\n```"
+        },
+        {
+          "id": "tr_mirror_cone",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new cone\nbpy.ops.mesh.primitive_cone_add(radius1=1.0, depth=2.0, location=(2.0, 0.0, 0.0))\ncone_object = bpy.context.object\ncone_object.name = \"Fin\"\n\n# Add a 'MIRROR' modifier to the cone\nbpy.ops.object.modifier_add(type='MIRROR')\nmirror_modifier = cone_object.modifiers[\"Mirror\"]\nmirror_modifier.use_axis = (True, False, False)\n```"
+        },
+        {
+          "id": "tr_torus_scale",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new torus object\nbpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 3.0), major_radius=1.0, minor_radius=0.5)\n\n# Rename the object\nbpy.context.object.name = \"Ring\"\n\n# Set the scale of the object\nbpy.context.object.scale = (2.0, 2.0, 0.5)\n```"
+        },
+        {
+          "id": "tr_sun_light",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nbpy.ops.object.light_add(type='SUN', location=(5.0, -5.0, 10.0))\nobj = bpy.context.active_object\nobj.name = \"KeySun\"\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_bevel_pedestal",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new cube\nbpy.ops.mesh.primitive_cube_add(size=3.0, location=(0.0, 0.0, 1.5))\ncube = bpy.context.object\n\n# Rename the cube\ncube.name = \"Pedestal\"\n\n# Add a 'BEVEL' modifier to the cube\nbpy.ops.object.modifier_add(type='BEVEL')\nbevel_modifier = cube.modifiers['Bevel']\nbevel_modifier.width = 0.15\nbevel_modifier.segments = 4\n```"
+        },
+        {
+          "id": "u02_subsurf_planet",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new UV sphere\nbpy.ops.mesh.primitive_uv_sphere_add(radius=2.5, location=(0.0, 0.0, 2.5), name=\"Planet\")\n\n# Select the newly created object\nbpy.context.view_layer.objects.active = bpy.data.objects[\"Planet\"]\nbpy.data.objects[\"Planet\"].select_set(True)\n\n# Add a 'SUBSURF' modifier to the object\nbpy.ops.object.modifier_add(type='SUBSURF')\nbpy.data.objects[\"Planet\"].modifiers[\"Subsurf\"].levels = 3\nbpy.data.objects[\"Planet\"].modifiers[\"Subsurf\"].render_levels = 4\n```"
+        },
+        {
+          "id": "u03_array_fence",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a cylinder\nbpy.ops.mesh.primitive_cylinder_add(radius=0.2, depth=2.0, location=(0.0, 0.0, 1.0), name=\"Post\")\n\n# Select the newly created cylinder\nbpy.context.view_layer.objects.active = bpy.data.objects[\"Post\"]\nbpy.data.objects[\"Post\"].select_set(True)\n\n# Add an 'ARRAY' modifier to the cylinder\nbpy.ops.object.modifier_add(type='ARRAY')\nbpy.context.object.modifiers[\"Array\"].count = 8\n```"
+        },
+        {
+          "id": "u04_gold_sphere",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Add a UV sphere\nsphere = bpy.ops.mesh.primitive_uv_sphere_add(location=(0.0, 0.0, 1.0), radius=1.0)\n\n# Create material \"Gold\"\ngold_material = bpy.data.materials.new(name=\"Gold\")\ngold_material.use_nodes = True\n\n# Get the Principled BSDF node\nprincipled_bsdf = gold_material.node_tree.nodes.get(\"Principled BSDF\")\n\n# Set Metallic to 1.0 and Roughness to 0.15\nprincipled_bsdf.inputs[\"Metallic\"].default_value = 1.0\nprincipled_bsdf.inputs[\"Roughness\"].default_value = 0.15\n\n# Append the material to the object's materials\nsphere_object = bpy.context.object\nsphere_object.data.materials.append(gold_material)\n```"
+        },
+        {
+          "id": "u05_solidify_wall",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new plane\nbpy.ops.mesh.primitive_plane_add(size=10.0, location=(0.0, 5.0, 0.0))\nplane = bpy.context.object\n\n# Rename the plane\nplane.name = \"Wall\"\n\n# Add a Solidify modifier to the plane\nbpy.ops.object.modifier_add(type='SOLIDIFY')\nsolidify_modifier = plane.modifiers[\"Solidify\"]\nsolidify_modifier.thickness = 0.4\n```"
+        },
+        {
+          "id": "u06_mirror_wing",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new cone\nbpy.ops.mesh.primitive_cone_add(radius1=0.8, depth=3.0, location=(1.5, 0.0, 0.0), name=\"Wing\")\n\n# Get the newly created object\nwing_object = bpy.context.object\n\n# Add a 'Mirror' modifier to the wing object\nbpy.ops.object.modifier_add(type='MIRROR')\nwing_modifier = wing_object.modifiers[\"Mirror\"]\n\n# Set the mirror modifier's axis\nwing_modifier.use_axis = (True, False, False)\n```"
+        },
+        {
+          "id": "u07_torus_halo",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new torus object\nbpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 5.0), major_radius=1.0, minor_radius=0.5, depth=0.5)\n\n# Rename the object\nbpy.context.object.name = \"Halo\"\n\n# Set the scale of the object\nbpy.context.object.scale = (3.0, 3.0, 0.25)\n```"
+        },
+        {
+          "id": "u08_point_lamp",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nbpy.ops.object.light_add(type='POINT', location=(0.0, 2.0, 4.0))\nobj = bpy.context.active_object\nobj.name = \"FillLamp\"\n```"
+        },
+        {
+          "id": "u09_camera_main",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nbpy.ops.object.camera_add(location=(0.0, -8.0, 3.0))\nobj = bpy.context.active_object\nobj.name = \"MainCam\"\n```"
+        },
+        {
+          "id": "u10_matte_cube",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new cube\nbpy.ops.mesh.primitive_cube_add(size=1.0, location=(1.0, 2.0, 0.5))\ncube = bpy.context.object\n\n# Name the cube\ncube.name = \"ClayCube\"\n\n# Create a new material\nmaterial = bpy.data.materials.new(name=\"Clay\")\nmaterial.use_nodes = True\n\n# Get the Principled BSDF node\nbsdf_node = material.node_tree.nodes.get(\"Principled BSDF\")\n\n# Set the Metallic and Roughness values\nbsdf_node.inputs[\"Metallic\"].default_value = 0.0\nbsdf_node.inputs[\"Roughness\"].default_value = 0.9\n\n# Append the material to the cube's materials\ncube.data.materials.append(material)\n```"
+        },
+        {
+          "id": "u11_scaled_cylinder",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new cylinder\nbpy.ops.mesh.primitive_cylinder_add(radius=1.0, depth=1.0, location=(0.0, 0.0, 0.5), rotation=(0.0, 0.0, 0.0))\n\n# Get the newly created object\nobj = bpy.context.object\n\n# Rename the object\nobj.name = \"Disc\"\n\n# Set the scale of the object\nobj.scale = (2.5, 2.5, 0.2)\n```"
+        },
+        {
+          "id": "u12_bevel_torus",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```python\nimport bpy\n\n# Create a new torus\nbpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 1.0), major_radius=1.0, minor_radius=0.5)\n\n# Rename the newly created object\nbpy.context.object.name = \"GearRing\"\n\n# Add a 'BEVEL' modifier to the object\nbpy.ops.object.modifier_add(type='BEVEL')\nbpy.context.object.modifiers[\"Bevel\"].width = 0.05\nbpy.context.object.modifiers[\"Bevel\"].segments = 2\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7809,
+    "drift_pct": 0.0586,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_bevel_pedestal",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cube_add(size=3.0, location=(0.0, 0.0, 1.5))\nobj = bpy.context.active_object\nobj.name = \"Pedestal\"\nmod = obj.modifiers.new(name=\"EdgeBevel\", type='BEVEL')\nmod.width = 0.15\nmod.segments = 4"
+        },
+        {
+          "id": "u02_subsurf_planet",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_uv_sphere_add(radius=2.5, location=(0.0, 0.0, 2.5))\nobj = bpy.context.active_object\nobj.name = \"Planet\"\nmod = obj.modifiers.new(name=\"Smooth\", type='SUBSURF')\nmod.levels = 3\nmod.render_levels = 4"
+        },
+        {
+          "id": "u03_array_fence",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cylinder_add(radius=0.2, depth=2.0, location=(0.0, 0.0, 1.0))\nobj = bpy.context.active_object\nobj.name = \"Post\"\nmod = obj.modifiers.new(name=\"Fence\", type='ARRAY')\nmod.count = 8"
+        },
+        {
+          "id": "u04_gold_sphere",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_uv_sphere_add(location=(0.0, 0.0, 1.0))\nobj = bpy.context.active_object\nobj.name = \"GoldOrb\"\nmat = bpy.data.materials.new(name=\"Gold\")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Metallic\"].default_value = 1.0\nbsdf.inputs[\"Roughness\"].default_value = 0.15\nobj.data.materials.append(mat)"
+        },
+        {
+          "id": "u05_solidify_wall",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_plane_add(size=10.0, location=(0.0, 5.0, 0.0))\nobj = bpy.context.active_object\nobj.name = \"Wall\"\nmod = obj.modifiers.new(name=\"WallThick\", type='SOLIDIFY')\nmod.thickness = 0.4"
+        },
+        {
+          "id": "u06_mirror_wing",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cone_add(radius1=0.8, depth=3.0, location=(1.5, 0.0, 0.0))\nobj = bpy.context.active_object\nobj.name = \"Wing\"\nmod = obj.modifiers.new(name=\"WingSym\", type='MIRROR')\nmod.use_axis = (True, False, False)"
+        },
+        {
+          "id": "u07_torus_halo",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 5.0))\nobj = bpy.context.active_object\nobj.name = \"Halo\"\nobj.scale = (3.0, 3.0, 0.25)"
+        },
+        {
+          "id": "u08_point_lamp",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.object.light_add(type='POINT', location=(0.0, 2.0, 4.0))\nobj = bpy.context.active_object\nobj.name = \"FillLamp\""
+        },
+        {
+          "id": "u09_camera_main",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.object.camera_add(location=(0.0, -8.0, 3.0))\nobj = bpy.context.active_object\nobj.name = \"MainCam\""
+        },
+        {
+          "id": "u10_matte_cube",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1.0, 2.0, 0.5))\nobj = bpy.context.active_object\nobj.name = \"ClayCube\"\nmat = bpy.data.materials.new(name=\"Clay\")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Metallic\"].default_value = 0.0\nbsdf.inputs[\"Roughness\"].default_value = 0.9\nobj.data.materials.append(mat)"
+        },
+        {
+          "id": "u11_scaled_cylinder",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cylinder_add(radius=1.0, depth=1.0, location=(0.0, 0.0, 0.5))\nobj = bpy.context.active_object\nobj.name = \"Disc\"\nobj.scale = (2.5, 2.5, 0.2)"
+        },
+        {
+          "id": "u12_bevel_torus",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 1.0))\nobj = bpy.context.active_object\nobj.name = \"GearRing\"\nmod = obj.modifiers.new(name=\"Chamfer\", type='BEVEL')\nmod.width = 0.05\nmod.segments = 2"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7755,
+    "drift_pct": -0.2479,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_bevel_pedestal",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cube_add(size=3.0, location=(0.0, 0.0, 1.5))\nobj = bpy.context.active_object\nobj.name = \"Pedestal\"\nmod = obj.modifiers.new(name=\"EdgeBevel\", type='BEVEL')\nmod.width = 0.15\nmod.segments = 4"
+        },
+        {
+          "id": "u02_subsurf_planet",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_uv_sphere_add(radius=2.5, location=(0.0, 0.0, 2.5))\nobj = bpy.context.active_object\nobj.name = \"Planet\"\nmod = obj.modifiers.new(name=\"Smooth\", type='SUBSURF')\nmod.levels = 3\nmod.render_levels = 4"
+        },
+        {
+          "id": "u03_array_fence",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cylinder_add(radius=0.2, depth=2.0, location=(0.0, 0.0, 1.0))\nobj = bpy.context.active_object\nobj.name = \"Post\"\nmod = obj.modifiers.new(name=\"Fence\", type='ARRAY')\nmod.count = 8"
+        },
+        {
+          "id": "u04_gold_sphere",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_uv_sphere_add(location=(0.0, 0.0, 1.0))\nobj = bpy.context.active_object\nobj.name = \"GoldOrb\"\nmat = bpy.data.materials.new(name=\"Gold\")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Metallic\"].default_value = 1.0\nbsdf.inputs[\"Roughness\"].default_value = 0.15\nobj.data.materials.append(mat)"
+        },
+        {
+          "id": "u05_solidify_wall",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_plane_add(size=10.0, location=(0.0, 5.0, 0.0))\nobj = bpy.context.active_object\nobj.name = \"Wall\"\nmod = obj.modifiers.new(name=\"WallThick\", type='SOLIDIFY')\nmod.thickness = 0.4"
+        },
+        {
+          "id": "u06_mirror_wing",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cone_add(radius1=0.8, depth=3.0, location=(1.5, 0.0, 0.0))\nobj = bpy.context.active_object\nobj.name = \"Wing\"\nmod = obj.modifiers.new(name=\"WingSym\", type='MIRROR')\nmod.use_axis = (True, False, False)"
+        },
+        {
+          "id": "u07_torus_halo",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 5.0))\nobj = bpy.context.active_object\nobj.name = \"Halo\"\nobj.scale = (3.0, 3.0, 0.25)"
+        },
+        {
+          "id": "u08_point_lamp",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.object.light_add(type='POINT', location=(0.0, 2.0, 4.0))\nobj = bpy.context.active_object\nobj.name = \"FillLamp\""
+        },
+        {
+          "id": "u09_camera_main",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.object.camera_add(location=(0.0, -8.0, 3.0))\nobj = bpy.context.active_object\nobj.name = \"MainCam\""
+        },
+        {
+          "id": "u10_matte_cube",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cube_add(size=1.0, location=(1.0, 2.0, 0.5))\nobj = bpy.context.active_object\nobj.name = \"ClayCube\"\nmat = bpy.data.materials.new(name=\"Clay\")\nmat.use_nodes = True\nbsdf = mat.node_tree.nodes[\"Principled BSDF\"]\nbsdf.inputs[\"Metallic\"].default_value = 0.0\nbsdf.inputs[\"Roughness\"].default_value = 0.9\nobj.data.materials.append(mat)"
+        },
+        {
+          "id": "u11_scaled_cylinder",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_cylinder_add(radius=1.0, depth=1.0, location=(0.0, 0.0, 0.5))\nobj = bpy.context.active_object\nobj.name = \"Disc\"\nobj.scale = (2.5, 2.5, 0.2)"
+        },
+        {
+          "id": "u12_bevel_torus",
+          "ok": true,
+          "reason": "BPY_3D_PASS",
+          "gen": "bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 1.0))\nobj = bpy.context.active_object\nobj.name = \"GearRing\"\nmod = obj.modifiers.new(name=\"Chamfer\", type='BEVEL')\nmod.width = 0.05\nmod.segments = 2"
+        }
+      ]
+    }
+  },
+  "best_mode": "PushPull_-1.5",
+  "lift_pp": 100.0,
+  "best_drift_pct": -0.2479,
+  "verdict": "KEEP"
+}

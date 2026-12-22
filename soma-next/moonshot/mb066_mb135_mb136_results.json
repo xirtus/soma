@@ -1,0 +1,45 @@
+{
+  "wave": "Wave10_MB135_MB066_MB136",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 369.85,
+  "mb135": {
+    "experiment": "MB-150",
+    "bf16_ppl": 1.69,
+    "mxfp4_raw_ppl": 1.7364,
+    "awq_mxfp4_ppl": 1.8168,
+    "mxfp4_gap_cut_pct": -173.49,
+    "nvfp4_raw_ppl": 1.7288,
+    "awq_nvfp4_ppl": 1.7329,
+    "nvfp4_gap_cut_pct": -10.48,
+    "game_12": 12,
+    "verdict": "KILL"
+  },
+  "mb066": {
+    "experiment": "MB-068_r002_and_MB-066",
+    "spine_bpp": 3.19,
+    "spine_gb": 1.03,
+    "sub3_base_ppl": 2.8008,
+    "game_12": 10,
+    "ir_12": 0,
+    "total_24": 10,
+    "zero_prior_lift_pp": 41.67,
+    "mean_drift_pct": -0.2464,
+    "verdict": "KILL"
+  },
+  "mb136": {
+    "experiment": "MB-151",
+    "route_72": 70,
+    "route_us": 12.34,
+    "e2e_72": 65,
+    "e2e_pct": 90.28,
+    "breakdown": {
+      "soma_ir": 11,
+      "soma_geo": 10,
+      "soma_dsp": 12,
+      "soma_game": 12,
+      "voice_acoustics": 11,
+      "algo_math": 9
+    },
+    "verdict": "KEEP"
+  }
+}

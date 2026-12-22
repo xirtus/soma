@@ -1,0 +1,496 @@
+{
+  "schema": "soma.tier1.t1_02_null_control/0.1",
+  "wave": "T1-02",
+  "roster_sha256": "19d84bb625e43b7514fe569364ab6c1f97477eb288802a767ba078e7aab52c90",
+  "roster_path": "/content/roster_v1.json",
+  "determinism": {
+    "ok": true,
+    "reasons": [],
+    "baseline_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+    "current_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1"
+  },
+  "determinism_baseline": {
+    "n_prompts": 5,
+    "scale": 1000,
+    "checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+    "per_prompt": [
+      {
+        "prompt_index": 0,
+        "digest": "22f38462f509b85bb46d69817fd7a0988d317b7db9fa005d4da2d53088d1b823",
+        "top1": 15,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 1,
+        "digest": "b9140ff0a5b74cd2d9e81573457848ecbf42028bae2106381c5b304b4fac5060",
+        "top1": 16,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 2,
+        "digest": "cf560e80ea302f70891926a47290fd9ddfe2cbdd10bf8c0c4fb8cf5809971da5",
+        "top1": 264,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 3,
+        "digest": "f78729828b9aec97bd5209b23d703b8473628f6bc02a788e09ad71da7468a9a7",
+        "top1": 18,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 4,
+        "digest": "688d85ad5685d54c192e8b2e3bf11199c3d1a32cce6b6f7c5548068a2fb92bfa",
+        "top1": 330,
+        "vocab": 151936
+      }
+    ]
+  },
+  "determinism_current": {
+    "n_prompts": 5,
+    "scale": 1000,
+    "checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+    "per_prompt": [
+      {
+        "prompt_index": 0,
+        "digest": "22f38462f509b85bb46d69817fd7a0988d317b7db9fa005d4da2d53088d1b823",
+        "top1": 15,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 1,
+        "digest": "b9140ff0a5b74cd2d9e81573457848ecbf42028bae2106381c5b304b4fac5060",
+        "top1": 16,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 2,
+        "digest": "cf560e80ea302f70891926a47290fd9ddfe2cbdd10bf8c0c4fb8cf5809971da5",
+        "top1": 264,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 3,
+        "digest": "f78729828b9aec97bd5209b23d703b8473628f6bc02a788e09ad71da7468a9a7",
+        "top1": 18,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 4,
+        "digest": "688d85ad5685d54c192e8b2e3bf11199c3d1a32cce6b6f7c5548068a2fb92bfa",
+        "top1": 330,
+        "vocab": 151936
+      }
+    ]
+  },
+  "canary": {
+    "canary_ok": false,
+    "canary_size": 35,
+    "confirmed_regressions": [
+      {
+        "task_id": "164",
+        "attempts": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "task_id": "320",
+        "attempts": [
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "task_id": "350",
+        "attempts": [
+          false,
+          false,
+          true
+        ]
+      }
+    ],
+    "n_confirmed_regressions": 3,
+    "retried_tasks": 3,
+    "attempts_total": 41
+  },
+  "canary_attempt_details": {
+    "14": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910140,
+        "arm": "bug"
+      }
+    ],
+    "19": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910190,
+        "arm": "rs_alg"
+      }
+    ],
+    "37": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910370,
+        "arm": "py_alg"
+      }
+    ],
+    "41": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910410,
+        "arm": "sql"
+      }
+    ],
+    "53": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910530,
+        "arm": "json"
+      }
+    ],
+    "69": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910690,
+        "arm": "regex"
+      }
+    ],
+    "94": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910940,
+        "arm": "proto"
+      }
+    ],
+    "102": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911020,
+        "arm": "awk"
+      }
+    ],
+    "108": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911080,
+        "arm": "proto"
+      }
+    ],
+    "137": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911370,
+        "arm": "num_c"
+      }
+    ],
+    "145": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911450,
+        "arm": "sed"
+      }
+    ],
+    "154": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911540,
+        "arm": "dsc"
+      }
+    ],
+    "164": [
+      {
+        "attempt": 0,
+        "pass": false,
+        "seed": 911640,
+        "arm": "repo_edit"
+      },
+      {
+        "attempt": 1,
+        "pass": false,
+        "seed": 911641,
+        "arm": "repo_edit"
+      },
+      {
+        "attempt": 2,
+        "pass": false,
+        "seed": 911642,
+        "arm": "repo_edit"
+      }
+    ],
+    "173": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911730,
+        "arm": "bit_c99"
+      }
+    ],
+    "184": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911840,
+        "arm": "ringbuf_c99"
+      }
+    ],
+    "190": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911900,
+        "arm": "vec_c99"
+      }
+    ],
+    "216": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912160,
+        "arm": "sort_c99"
+      }
+    ],
+    "220": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912200,
+        "arm": "toml_py"
+      }
+    ],
+    "228": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912280,
+        "arm": "crypto_c99"
+      }
+    ],
+    "244": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912440,
+        "arm": "matrix_c99"
+      }
+    ],
+    "269": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912690,
+        "arm": "fixed_q16_c99"
+      }
+    ],
+    "294": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912940,
+        "arm": "interval_sched_c99"
+      }
+    ],
+    "301": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913010,
+        "arm": "arena_alloc_c99"
+      }
+    ],
+    "314": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913140,
+        "arm": "math_int_c99"
+      }
+    ],
+    "320": [
+      {
+        "attempt": 0,
+        "pass": false,
+        "seed": 913200,
+        "arm": "simd_swar_c99"
+      },
+      {
+        "attempt": 1,
+        "pass": true,
+        "seed": 913201,
+        "arm": "simd_swar_c99"
+      },
+      {
+        "attempt": 2,
+        "pass": false,
+        "seed": 913202,
+        "arm": "simd_swar_c99"
+      }
+    ],
+    "335": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913350,
+        "arm": "graph_bfs_c99"
+      }
+    ],
+    "343": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913430,
+        "arm": "codec_c99"
+      }
+    ],
+    "350": [
+      {
+        "attempt": 0,
+        "pass": false,
+        "seed": 913500,
+        "arm": "parse_lex_c99"
+      },
+      {
+        "attempt": 1,
+        "pass": false,
+        "seed": 913501,
+        "arm": "parse_lex_c99"
+      },
+      {
+        "attempt": 2,
+        "pass": true,
+        "seed": 913502,
+        "arm": "parse_lex_c99"
+      }
+    ],
+    "361": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913610,
+        "arm": "pid_ctrl_c99"
+      }
+    ],
+    "373": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913730,
+        "arm": "dsp_filter_c99"
+      }
+    ],
+    "405": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914050,
+        "arm": "color_pixel_c99"
+      }
+    ],
+    "415": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914150,
+        "arm": "dsu_graph_c99"
+      }
+    ],
+    "419": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914190,
+        "arm": "rle_hist_c99"
+      }
+    ],
+    "435": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914350,
+        "arm": "sparse_csr_c99"
+      }
+    ],
+    "446": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914460,
+        "arm": "img_conv_c99"
+      }
+    ]
+  },
+  "frontier": null,
+  "frontier_records": [],
+  "task_records_sha256": null,
+  "residual13_evidence_path": "/tmp/t1_02_frontier_residual_evidence.json",
+  "report": {
+    "schema": "soma.tier1.wave_report/0.1",
+    "wave": "T1-02",
+    "candidate": "same_v4.12_checkpoint_null_control",
+    "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d",
+    "cited_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "determinism": {
+      "ok": true,
+      "baseline_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+      "current_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+      "reasons": []
+    },
+    "canary": {
+      "ok": false,
+      "confirmed_regressions": [
+        {
+          "task_id": "164",
+          "attempts": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "task_id": "320",
+          "attempts": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "task_id": "350",
+          "attempts": [
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "n_confirmed_regressions": 3,
+      "size": 35,
+      "retried_tasks": 3
+    },
+    "frontier": null,
+    "causal_flip_steps": [],
+    "verdict": "NULL_CONTROL_ABORT_CANARY"
+  },
+  "elapsed_s": 329.71,
+  "verdict": "NULL_CONTROL_ABORT_CANARY"
+}

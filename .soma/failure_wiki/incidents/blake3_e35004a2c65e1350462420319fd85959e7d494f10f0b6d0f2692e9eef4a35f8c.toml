@@ -1,0 +1,23 @@
+candidate = "soma-v4.9-r002-turn5-ternary"
+candidate_hash = "blake3:b2f328a10b07d4d3e5c5ef9263f6b83f61eceaf294ed509fcb3bddb77aa1f774"
+wave = 329
+task_id = "cascade448:wave329:full"
+step_hash = "blake3:196cd4b8a7ba4187591aff068ebc2758cae838520c6820e9ad6be1cb1e2066a1"
+task_cluster = "cascade448"
+root_cause_tag = "stage2_turn_extension_no_gain"
+step_sig = "full448_gate"
+source_kind = "eval_kill"
+severity = "high"
+summary = "v4.9 + a fifth Stage-2 3B escalation turn -> Stage1 343 (unchanged), total 427; gate stage1>=354 failed. Extra Stage-2 turns cannot recover Stage-1 regressions."
+step_span = "stage1=343;stage2_3b=84;total=427;extra_turn=5;gate_stage1=354"
+evidence_path = "soma-next/moonshot/wave329_v49_r002_results.json"
+evidence_hash = "blake3:b2f328a10b07d4d3e5c5ef9263f6b83f61eceaf294ed509fcb3bddb77aa1f774"
+script_path = "soma-next/moonshot/experiment_wave329_soma_v49_r002_turn5.py"
+script_hash = "blake3:2061f51fd19d6d06826e4eabbea19a02c900c2f58152fe48196d2459ddb53b42"
+verdict = "KILL"
+created_at = "2026-12-19T13:10:00Z"
+stage1_1p5b_ok = 343
+cascade_total = 427
+schema = "soma.failure_wiki.incident/0.1"
+incident_id = "blake3:e35004a2c65e1350462420319fd85959e7d494f10f0b6d0f2692e9eef4a35f8c"
+knob_fingerprint = { mechanism = "extra_stage2_escalation_turn", adapter_set = ["sort_c99"], adapter_set_key = "sort_c99", alpha_band = [0.45, 0.45], fingerprint = "blake3:1ef77450ee1efe1b5a0b69f87e310f132d350f57237daf19ea7a0ea99aa9efc6" }

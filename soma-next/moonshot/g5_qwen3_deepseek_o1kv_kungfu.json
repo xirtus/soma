@@ -1,0 +1,54 @@
+{
+  "hardware": "Tesla T4",
+  "models": {
+    "Qwen/Qwen3-1.7B": {
+      "model": "Qwen/Qwen3-1.7B",
+      "n_layers": 28,
+      "causal_layers": [
+        5,
+        10,
+        11,
+        15,
+        16,
+        18,
+        19
+      ],
+      "uniform_4x_1024": 90.54,
+      "causal_4x_1024": 93.78,
+      "gain_1024_pp": 3.24,
+      "uniform_4x_2048": 74.51,
+      "causal_4x_2048": 81.06,
+      "gain_2048_pp": 6.55,
+      "base_held_ppl": 2.4102,
+      "unprot_core_drift_pct": -1.59,
+      "nullspace_kf_ms": 15.62,
+      "nullspace_held_ppl": 2.4056,
+      "nullspace_core_drift_pct": -0.0
+    },
+    "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B": {
+      "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "n_layers": 28,
+      "causal_layers": [
+        5,
+        6,
+        8,
+        9,
+        19,
+        23,
+        25
+      ],
+      "uniform_4x_1024": 80.02,
+      "causal_4x_1024": 96.24,
+      "gain_1024_pp": 16.22,
+      "uniform_4x_2048": 39.97,
+      "causal_4x_2048": 77.16,
+      "gain_2048_pp": 37.19,
+      "base_held_ppl": 11.3247,
+      "unprot_core_drift_pct": -0.93,
+      "nullspace_kf_ms": 2.04,
+      "nullspace_held_ppl": 11.3039,
+      "nullspace_core_drift_pct": -0.05
+    }
+  },
+  "wall_clock_s": 141.56
+}

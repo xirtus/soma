@@ -1,0 +1,51 @@
+{
+  "wave": "wave326_bigteacher_sort_distill",
+  "hardware": "NVIDIA L4",
+  "teacher": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "teacher_sort_greedy_10": 7,
+  "teacher_sort_bo4_10": 7,
+  "harvested_8": 8,
+  "cart_kb": 94.42,
+  "crc32": "0x104B9A24",
+  "gen0_v47_sort_greedy_10": 6,
+  "gen0_v47_sort_bo4_10": 6,
+  "gen0_v47_sort_drift_pct": 0.0297,
+  "sweep": [
+    {
+      "alpha": 0.35,
+      "greedy_10": 6,
+      "bo4_10": 6,
+      "drift_pct": 0.0247
+    },
+    {
+      "alpha": 0.45,
+      "greedy_10": 6,
+      "bo4_10": 8,
+      "drift_pct": -0.0506
+    },
+    {
+      "alpha": 0.65,
+      "greedy_10": 6,
+      "bo4_10": 6,
+      "drift_pct": 0.0893
+    },
+    {
+      "alpha": 0.85,
+      "greedy_10": 6,
+      "bo4_10": 7,
+      "drift_pct": -0.0583
+    },
+    {
+      "alpha": 1.25,
+      "greedy_10": 7,
+      "bo4_10": 7,
+      "drift_pct": 0.2206
+    }
+  ],
+  "best_dora_alpha": 0.45,
+  "core_drift_pct": -0.0506,
+  "gen1_greedy_10": 6,
+  "gen1_sort_bo4_10": 8,
+  "verdict": "KEEP",
+  "elapsed_s": 262.99
+}

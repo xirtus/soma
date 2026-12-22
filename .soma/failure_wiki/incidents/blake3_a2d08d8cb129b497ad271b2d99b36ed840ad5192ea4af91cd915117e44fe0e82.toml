@@ -1,0 +1,23 @@
+candidate = "soma-v4.9-ternary-seeded-20261219"
+candidate_hash = "blake3:102fa65acaf1c72dd06b858e325c8560ec01e3e844116f3bc82fe5bed485460f"
+wave = 333
+task_id = "cascade448:wave333:full"
+step_hash = "blake3:573332fd24121442f313d9be56d3f4e542e71e22bf6ed21eea8fa82205f9c664"
+task_cluster = "cascade448"
+root_cause_tag = "seed_variance_unreplicated_gain"
+step_sig = "full448_gate"
+source_kind = "eval_kill"
+severity = "high"
+summary = "v4.9 (sort_c99 14B-teacher cart alpha 0.45) at predeclared seed 20261219: Stage1 347, total 428; the paired A/B Stage1 356 did not replicate; gate stage1>=354 failed."
+step_span = "seed=20261219;stage1=347;stage2_3b=81;total=428;gate_stage1=354"
+evidence_path = "soma-next/moonshot/wave333_v49_seeded_results.json"
+evidence_hash = "blake3:102fa65acaf1c72dd06b858e325c8560ec01e3e844116f3bc82fe5bed485460f"
+script_path = "soma-next/moonshot/experiment_wave333_soma_v49_seeded.py"
+script_hash = "blake3:35d967e8955f7e7c133b0a4a1b76c181367b28306a459338bd931514aaaec7e1"
+verdict = "KILL"
+created_at = "2026-12-19T13:10:00Z"
+stage1_1p5b_ok = 347
+cascade_total = 428
+schema = "soma.failure_wiki.incident/0.1"
+incident_id = "blake3:a2d08d8cb129b497ad271b2d99b36ed840ad5192ea4af91cd915117e44fe0e82"
+knob_fingerprint = { mechanism = "single_skill_lora_cart_swap", adapter_set = ["sort_c99"], adapter_set_key = "sort_c99", alpha_band = [0.45, 0.45], fingerprint = "blake3:191b416eb112cbe92b18464f72f764c9c75bfe04311ac80f10f9fb7e9ed778c7" }

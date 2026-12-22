@@ -1,0 +1,109 @@
+{
+  "wave": "Wave19_7Bet_Frontier_Sweep",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 1272.75,
+  "mb057_progressive_kv": {
+    "ttft_4b_ms": 1063.2,
+    "ttft_prog_2b_ms": 574.3,
+    "ttft_cut_pct": 45.98,
+    "refines_triggered_12": 12,
+    "acc_prog_12": 11,
+    "acc_4b_12": 11,
+    "verdict": "KEEP"
+  },
+  "mb056_cross_lingual_kv": {
+    "translated_en_12": 11,
+    "zero_translation_cnjp_kv_12": 12,
+    "parity_pct": 109.09,
+    "verdict": "KEEP"
+  },
+  "mb107_sparse_4head_graft": {
+    "top4_heads": [
+      [
+        23,
+        1
+      ],
+      [
+        28,
+        1
+      ],
+      [
+        28,
+        0
+      ],
+      [
+        23,
+        0
+      ]
+    ],
+    "graft_kb": 43.66,
+    "base_12": 0,
+    "graft_12": 8,
+    "lift_pp": 66.67,
+    "drift_pct": -0.2359,
+    "verdict": "KEEP"
+  },
+  "mb104_sigma_steering": {
+    "base_12": 5,
+    "sweep": {
+      "0.95": {
+        "ppl": 1.779,
+        "math_12": 5
+      },
+      "1.05": {
+        "ppl": 1.781,
+        "math_12": 5
+      },
+      "1.08": {
+        "ppl": 1.7798,
+        "math_12": 5
+      }
+    },
+    "best_lift_pp": 0.0,
+    "verdict": "KILL"
+  },
+  "mb051_4agent_kv_tree": {
+    "english_debate_12": 6,
+    "english_debate_tokens": 11253,
+    "kv_tree_12": 6,
+    "kv_tree_tokens": 1969,
+    "lift_vs_debate_pp": 0.0,
+    "token_reduction_x": 5.72,
+    "verdict": "KEEP"
+  },
+  "mb040_red_blue_coevo": {
+    "round_progression_12": [
+      0,
+      10,
+      11,
+      12
+    ],
+    "lift_pp": 100.0,
+    "drift_pct": -0.191,
+    "verdict": "KEEP"
+  },
+  "mb083_heterogeneous_hive": {
+    "tiers": {
+      "3B": {
+        "base_12": 0,
+        "cart_12": 12,
+        "lift_pp": 100.0
+      },
+      "0.5B": {
+        "base_12": 0,
+        "cart_12": 12,
+        "lift_pp": 100.0,
+        "size_kb": 55.42,
+        "crc32": "0xE5B6565B"
+      },
+      "1.5B": {
+        "base_12": 0,
+        "cart_12": 12,
+        "lift_pp": 100.0,
+        "size_kb": 94.42,
+        "crc32": "0x310273B3"
+      }
+    },
+    "verdict": "KEEP"
+  }
+}

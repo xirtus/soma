@@ -1,0 +1,71 @@
+{
+  "experiment": "MB-003",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 110.7,
+  "results": [
+    {
+      "config": "1Bit_SignOnly_6L_r8",
+      "kb": 62.36,
+      "comp_x": 461977.0,
+      "unseen_n": 7,
+      "unseen_pct": 58.33,
+      "core_ppl": 1.7793,
+      "core_drift_pct": -0.03
+    },
+    {
+      "config": "1Bit_SignOnly_6L_r4",
+      "kb": 31.33,
+      "comp_x": 919576.0,
+      "unseen_n": 8,
+      "unseen_pct": 66.67,
+      "core_ppl": 1.7796,
+      "core_drift_pct": -0.02
+    },
+    {
+      "config": "1Bit_SignOnly_4L_r4",
+      "kb": 20.89,
+      "comp_x": 1379020.0,
+      "unseen_n": 8,
+      "unseen_pct": 66.67,
+      "core_ppl": 1.7814,
+      "core_drift_pct": 0.08
+    },
+    {
+      "config": "1Bit_SignOnly_6L_r2",
+      "kb": 15.81,
+      "comp_x": 1821887.0,
+      "unseen_n": 7,
+      "unseen_pct": 58.33,
+      "core_ppl": 1.7815,
+      "core_drift_pct": 0.09
+    },
+    {
+      "config": "1Bit_SignOnly_4L_r2",
+      "kb": 10.55,
+      "comp_x": 2731481.0,
+      "unseen_n": 7,
+      "unseen_pct": 58.33,
+      "core_ppl": 1.7802,
+      "core_drift_pct": 0.02
+    },
+    {
+      "config": "1Bit_SignOnly_4L_r1_5KB",
+      "kb": 5.38,
+      "comp_x": 5359738.0,
+      "unseen_n": 7,
+      "unseen_pct": 58.33,
+      "core_ppl": 1.7796,
+      "core_drift_pct": -0.02
+    }
+  ],
+  "best_sub35kb": {
+    "config": "1Bit_SignOnly_4L_r4",
+    "kb": 20.89,
+    "comp_x": 1379020.0,
+    "unseen_n": 8,
+    "unseen_pct": 66.67,
+    "core_ppl": 1.7814,
+    "core_drift_pct": 0.08
+  },
+  "verdict": "KILL"
+}

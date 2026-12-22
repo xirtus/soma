@@ -1,0 +1,52 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "wall_clock_s": 565.13,
+  "stock_k1": {
+    "label": "14b_stock_k1",
+    "passed": 8,
+    "total": 12,
+    "pass_rate": 0.6667,
+    "mean_toks": 171.1,
+    "tps": 17.4,
+    "ettca_s": 14.841,
+    "w2r": 0,
+    "r2w": 0
+  },
+  "sweeps": [
+    {
+      "label": "14b_mid_14_24_raw",
+      "passed": 7,
+      "total": 12,
+      "pass_rate": 0.5833,
+      "mean_toks": 166.4,
+      "tps": 14.4,
+      "ettca_s": 19.83,
+      "w2r": 1,
+      "r2w": 2
+    },
+    {
+      "label": "14b_mid_18_28_raw",
+      "passed": 7,
+      "total": 12,
+      "pass_rate": 0.5833,
+      "mean_toks": 168.8,
+      "tps": 14.5,
+      "ettca_s": 19.994,
+      "w2r": 0,
+      "r2w": 1
+    },
+    {
+      "label": "14b_mid_14_24_procrustes",
+      "passed": 9,
+      "total": 12,
+      "pass_rate": 0.75,
+      "mean_toks": 168.9,
+      "tps": 14.1,
+      "ettca_s": 15.996,
+      "w2r": 1,
+      "r2w": 0,
+      "bridge_kb": 40.19
+    }
+  ]
+}

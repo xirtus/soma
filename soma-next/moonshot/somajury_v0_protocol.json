@@ -1,0 +1,298 @@
+{
+ "schema": "soma.somajury.v0/1.protocol/1",
+ "experiment": "somajury-v0",
+ "evaluator_version": "somajury-v0/1.0.0",
+ "written_utc": "2026-12-21T05:38:39Z",
+ "status": "DESIGN_ONLY_EXPLORATORY_DEV_PILOT",
+ "exploratory_only": true,
+ "generalisation_claim": false,
+ "panel_sha256": "23238a31506cd297e8d39850000fd21358e76f35ea73017aef1f8a9d5dd86d2c",
+ "frame_sha256": "c99f445439b4d631ef13364ceed08e35db1329b3ab6d53a60cd570fc73042667",
+ "panel_counts": {
+  "total": 69,
+  "by_family": {
+   "color_pixel_c99": 8,
+   "graph_bfs_c99": 28,
+   "math_int_c99": 13,
+   "matrix_c99": 6,
+   "ringbuf_c99": 9,
+   "rle_hist_c99": 5
+  },
+  "by_rung": {
+   "base": 17,
+   "coverage": 18,
+   "invariant": 15,
+   "silent_change": 19
+  }
+ },
+ "per_cohort": {
+  "v01": {
+   "n_tasks": 28,
+   "task_ids": [
+    "SX1-02/coverage",
+    "SX1-02/silent_change",
+    "SX1-16/coverage",
+    "SX1-24/base",
+    "SX1-24/invariant",
+    "SX1-24/coverage",
+    "SX1-24/silent_change",
+    "SX1-01/base",
+    "SX1-01/invariant",
+    "SX1-01/coverage",
+    "SX1-04/base",
+    "SX1-04/invariant",
+    "SX1-04/coverage",
+    "SX1-04/silent_change",
+    "SX1-05/base",
+    "SX1-06/base",
+    "SX1-06/invariant",
+    "SX1-06/coverage",
+    "SX1-06/silent_change",
+    "SX1-13/base",
+    "SX1-13/invariant",
+    "SX1-13/coverage",
+    "SX1-13/silent_change",
+    "SX1-17/silent_change",
+    "SX1-15/base",
+    "SX1-15/invariant",
+    "SX1-15/coverage",
+    "SX1-15/silent_change"
+   ],
+   "n_corpora": 16,
+   "n_battery_task_cases": 2667,
+   "n_eval_task_cases": 4202
+  },
+  "v02": {
+   "n_tasks": 41,
+   "task_ids": [
+    "SX2-16/silent_change",
+    "SX2-19/coverage",
+    "SX2-20/base",
+    "SX2-20/invariant",
+    "SX2-20/coverage",
+    "SX2-20/silent_change",
+    "SX2-05/base",
+    "SX2-05/invariant",
+    "SX2-05/coverage",
+    "SX2-08/base",
+    "SX2-08/invariant",
+    "SX2-08/coverage",
+    "SX2-08/silent_change",
+    "SX2-11/invariant",
+    "SX2-28/base",
+    "SX2-28/invariant",
+    "SX2-28/coverage",
+    "SX2-28/silent_change",
+    "SX2-31/silent_change",
+    "SX2-34/base",
+    "SX2-34/invariant",
+    "SX2-34/coverage",
+    "SX2-34/silent_change",
+    "SX2-04/base",
+    "SX2-04/invariant",
+    "SX2-04/coverage",
+    "SX2-04/silent_change",
+    "SX2-12/base",
+    "SX2-12/silent_change",
+    "SX2-27/base",
+    "SX2-27/coverage",
+    "SX2-27/silent_change",
+    "SX2-30/base",
+    "SX2-30/invariant",
+    "SX2-30/coverage",
+    "SX2-30/silent_change",
+    "SX2-06/base",
+    "SX2-06/invariant",
+    "SX2-06/coverage",
+    "SX2-06/silent_change",
+    "SX2-09/silent_change"
+   ],
+   "n_corpora": 24,
+   "n_battery_task_cases": 3282,
+   "n_eval_task_cases": 5503
+  }
+ },
+ "battery_sha256": "f586b2e60f716fd0d6ea9af8e2c28143d03a2b33b300762d12c21d212970b226",
+ "battery": {
+  "version": "sj0-battery-v1",
+  "seal_seed_template": "somajury-v0-seal|20261221|{issue}|{variant}",
+  "seal_n_rand": 24,
+  "eval_n_rand": 80,
+  "n_corpora": 40,
+  "n_battery_cases_distinct": 3422,
+  "n_battery_cases_task_total": 5949,
+  "n_eval_cases_distinct": 5596,
+  "n_eval_cases_task_total": 9705,
+  "n_overlap_args_distinct": 2497,
+  "n_overlap_args_task_total": 4352
+ },
+ "arms_pairs_by_kind": {
+  "is_prime": [
+   "math_int_c99",
+   "bit_c99"
+  ],
+  "sum_multiples": [
+   "math_int_c99",
+   "bit_c99"
+  ],
+  "collatz": [
+   "math_int_c99",
+   "bit_c99"
+  ],
+  "digit_sum": [
+   "math_int_c99",
+   "bit_c99"
+  ],
+  "isqrt": [
+   "math_int_c99",
+   "bit_c99"
+  ],
+  "boundary_sum": [
+   "matrix_c99",
+   "vec_c99"
+  ],
+  "matvec": [
+   "matrix_c99",
+   "vec_c99"
+  ],
+  "diag_skew": [
+   "matrix_c99",
+   "vec_c99"
+  ],
+  "prefix_sum": [
+   "matrix_c99",
+   "vec_c99"
+  ],
+  "rotate": [
+   "matrix_c99",
+   "vec_c99"
+  ],
+  "has_cycle": [
+   "graph_bfs_c99",
+   "dsu_graph_c99"
+  ],
+  "count_reachable": [
+   "graph_bfs_c99",
+   "dsu_graph_c99"
+  ],
+  "flood_fill": [
+   "graph_bfs_c99",
+   "dsu_graph_c99"
+  ],
+  "bfs_farthest": [
+   "graph_bfs_c99",
+   "dsu_graph_c99"
+  ],
+  "count_components": [
+   "graph_bfs_c99",
+   "dsu_graph_c99"
+  ],
+  "pack_rgb565": [
+   "color_pixel_c99",
+   "img_conv_c99"
+  ],
+  "alpha_blend": [
+   "color_pixel_c99",
+   "img_conv_c99"
+  ],
+  "add_rgb888": [
+   "color_pixel_c99",
+   "img_conv_c99"
+  ],
+  "checkerboard": [
+   "color_pixel_c99",
+   "img_conv_c99"
+  ],
+  "luma": [
+   "color_pixel_c99",
+   "img_conv_c99"
+  ],
+  "ringbuf_oldest_k_sum": [
+   "ringbuf_c99",
+   "queue_stack_c99"
+  ],
+  "ringbuf_count_ge": [
+   "ringbuf_c99",
+   "queue_stack_c99"
+  ],
+  "ringbuf_push_evict": [
+   "ringbuf_c99",
+   "queue_stack_c99"
+  ],
+  "ringbuf_rotate": [
+   "ringbuf_c99",
+   "queue_stack_c99"
+  ],
+  "ringbuf_at": [
+   "ringbuf_c99",
+   "queue_stack_c99"
+  ],
+  "rle_encode_runs": [
+   "rle_hist_c99",
+   "codec_c99"
+  ],
+  "rle_decode_runs": [
+   "rle_hist_c99",
+   "codec_c99"
+  ],
+  "rle_longest_run": [
+   "rle_hist_c99",
+   "codec_c99"
+  ],
+  "hist_lower_median": [
+   "rle_hist_c99",
+   "stats_prob_c99"
+  ],
+  "hist_count_ge": [
+   "rle_hist_c99",
+   "stats_prob_c99"
+  ]
+ },
+ "generation": {
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "decode": "sampled",
+  "temperature": 0.55,
+  "top_p": 0.92,
+  "max_new_tokens": "task.max_new_tokens (220 for all C tasks)",
+  "seed_base": 20261221,
+  "carts": "frozen v4.12 reconstructed bundle; prepared by benchmark.prepare_cascade",
+  "router": "none: the arm pair is fixed per issue kind",
+  "budget_per_task": {
+   "single_arm": 1,
+   "retry": 2,
+   "jury": 2
+  },
+  "retry": "same arm, prompt + harness-error feedback, T=0.55 top_p=0.92, n=1"
+ },
+ "acceptance": {
+  "SJ-O_primary": "agree on sealed battery AND both battery-oracle-clean AND at least one harness pass",
+  "SJ-A_diagnostic": "agree on sealed battery AND at least one harness pass (no oracle expectations)",
+  "B3_samegate": "one arm: harness pass AND its sealed battery oracle-clean",
+  "B5_no_harness": "both battery-oracle-clean AND agree (harness not required)",
+  "candidate_tiebreak": "arm A if hA, else arm B if hB"
+ },
+ "gate_dev": {
+  "primary_metric": "oracle_clean_solves = # tasks whose accepted answer is CLEAN on the full SomaFuzz audit corpus (verdict==CLEAN)",
+  "false_accept": "accepted but full-audit verdict != CLEAN",
+  "pass_if_all": [
+   "clean(SJ-O) > clean(single_A) and > clean(single_B)   [best single arm, harness gate]",
+   "clean(SJ-O) > clean(retry_A) and > clean(retry_B)    [equal-budget retry, harness gate]",
+   "clean(SJ-O) > clean(samegate_A) and > clean(samegate_B)  [same sealed-battery gate, one arm: ensemble attribution]",
+   "false_accept(SJ-O) <= min(false_accept over single_A, single_B, retry_A, retry_B)  [no extra false accepts]"
+  ],
+  "otherwise": "KILL / NO-GO for SomaJury v0 at this budget",
+  "exploratory": "development panel is consumed v0.1/v0.2 tasks: no generalisation claim; PASS only unlocks a fresh replication"
+ },
+ "fresh_replication_required": {
+  "needed_for_any_claim": true,
+  "min_tasks": 30,
+  "requirements": [
+   "newly minted oracle-labelled C tasks (new seed, new issues; no v0.1/v0.2 task text copied)",
+   "frozen before generation: manifest hash, arm pairs, battery seed + battery hash, gate",
+   "checker-chosen sealed battery built at mint time from an independent prompt-spec oracle; never shown to the model",
+   "same protocol/gate; additionally clean(SJ-O) - max(clean single, clean retry) >= 3, and exact one-sided McNemar p <= 0.05",
+   "no extra false accepts: false_accept(SJ-O) <= every baseline false accepts"
+  ],
+  "prior_outcomes": "consumed v0.1/v0.2 tasks are allowed only as this exploratory dev pilot"
+ }
+}

@@ -1,0 +1,44 @@
+{
+  "experiment": "MB-121_two_factor_cartridge_decomposition",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 720.86,
+  "u1_18B_core_ppl_drift_pct": 0.1802,
+  "per_domain": {
+    "OpenSCAD": {
+      "base_raw": 0,
+      "base_fence_stripped": 12,
+      "u1_18B_zeroshot": 11,
+      "cart_124KB": 12,
+      "true_semantic_gain_over_strip": 0
+    },
+    "CppDSP": {
+      "base_raw": 0,
+      "base_fence_stripped": 11,
+      "u1_18B_zeroshot": 11,
+      "cart_124KB": 12,
+      "true_semantic_gain_over_strip": 1
+    },
+    "UE5_Cpp": {
+      "base_raw": 0,
+      "base_fence_stripped": 0,
+      "u1_18B_zeroshot": 4,
+      "cart_124KB": 8,
+      "true_semantic_gain_over_strip": 8
+    },
+    "WGSL": {
+      "base_raw": 0,
+      "base_fence_stripped": 0,
+      "u1_18B_zeroshot": 0,
+      "cart_124KB": 12,
+      "true_semantic_gain_over_strip": 12
+    }
+  },
+  "totals_48": {
+    "base_raw": 0,
+    "base_fence_stripped": 23,
+    "u1_18B_zeroshot": 26,
+    "cart_124KB": 44,
+    "true_semantic_lift_vs_strip_pp": 43.75
+  },
+  "verdict": "KEEP"
+}

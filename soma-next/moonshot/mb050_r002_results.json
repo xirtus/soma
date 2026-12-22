@@ -1,0 +1,34 @@
+{
+  "experiment": "MB-050_r002",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 16.2,
+  "cold_ppl": 11.9197,
+  "native_14b_ppl": 2.7019,
+  "results": [
+    {
+      "src_layer": 0,
+      "teleport_ppl": 7.9025,
+      "top1_pct": 73.73,
+      "recovery_pct": 43.58
+    },
+    {
+      "src_layer": 18,
+      "teleport_ppl": 7.8976,
+      "top1_pct": 70.34,
+      "recovery_pct": 43.63
+    },
+    {
+      "src_layer": 36,
+      "teleport_ppl": 10.6344,
+      "top1_pct": 66.1,
+      "recovery_pct": 13.94
+    }
+  ],
+  "best": {
+    "src_layer": 18,
+    "teleport_ppl": 7.8976,
+    "top1_pct": 70.34,
+    "recovery_pct": 43.63
+  },
+  "verdict": "KILL"
+}

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "compact_ablation.py",
+    "infer",
+    "--input",
+    "tool.json",
+    "--commit",
+    "precommit.json",
+    "--adapters",
+    "mesh_adapters.safetensors",
+    "--out",
+    "result.json"
+  ],
+  "hashes": {
+    "compact_ablation.py": "ca4c943c87388c5d8a117fb7c6da57d5d4b39ec18ddd24cb3973ff5ec718646e",
+    "mesh_adapters.safetensors": "f7b4ce0c4544f5766a806ef5eb63c9112a77a89fd798e42fc10d1397af4f7c5b",
+    "mesh_infer.py": "b0bbb5f5de5341cbc8462e7531a67fdc95242121f61e724ec996608d4643003b",
+    "mesh_train.py": "94d694177733197bebbb90b2b6d3d03ca2f173850d6f1fa00f52f762f0ff7a98",
+    "precommit.json": "541b4a3b6bc8aa3673ff10129bb8cc152c6b99e9b0514d9919a129e906df779c",
+    "tool.json": "291a864d49eb29bb963eaac3d4380957205576206bb15cfe62bc03dacf654515"
+  },
+  "id": "008i-compact-tool",
+  "outputs": [
+    "result.json"
+  ],
+  "timeout": 3600
+}

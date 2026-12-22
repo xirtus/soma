@@ -1,0 +1,47 @@
+{
+  "wave": "wave357_teacher32b_rescue4",
+  "target_ids": [
+    176,
+    243,
+    336,
+    399
+  ],
+  "n_targets": 4,
+  "teacher_solved_ids": [
+    243,
+    399
+  ],
+  "teacher_solved_count": 2,
+  "per_task": {
+    "176": {
+      "skill": "bit_c99",
+      "greedy": false,
+      "sampled": false,
+      "solved": false,
+      "max_tokens": 220
+    },
+    "243": {
+      "skill": "matrix_c99",
+      "greedy": false,
+      "sampled": true,
+      "solved": true,
+      "max_tokens": 220
+    },
+    "336": {
+      "skill": "graph_bfs_c99",
+      "greedy": false,
+      "sampled": false,
+      "solved": false,
+      "max_tokens": 280
+    },
+    "399": {
+      "skill": "color_pixel_c99",
+      "greedy": false,
+      "sampled": true,
+      "solved": true,
+      "max_tokens": 220
+    }
+  },
+  "elapsed_s": 2081.09,
+  "job_elapsed_s": 2266.87
+}

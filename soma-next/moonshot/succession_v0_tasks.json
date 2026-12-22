@@ -1,0 +1,1892 @@
+{
+  "schema": "soma.succession.tasks.v0",
+  "spec_version": "succession-v0-design-2026-12-21",
+  "mint_version": "succession-v0-mint/1.0.0",
+  "created_at_utc": "2026-12-21T01:48:30Z",
+  "seed_commitment": {
+    "seed_sha256": "f3fefddc0f3aa889cfa35051849e44562b97ead0c10a154a7b0b05b6fad127d0",
+    "scheme": "sha256('soma-succession-v0-seed-v1:' + lowercase_hex_seed)"
+  },
+  "n_issues": 12,
+  "n_tasks": 48,
+  "rung_counts": {
+    "base": 12,
+    "invariant": 12,
+    "coverage": 12,
+    "silent_change": 12
+  },
+  "families": {
+    "bit_c99": 12,
+    "vec_c99": 12,
+    "sort_c99": 12,
+    "str_c99": 12
+  },
+  "issues": [
+    {
+      "issue_id": "SX0-01",
+      "family": "vec_c99",
+      "template_id": "vec_sum_sq",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "9394"
+      },
+      "rungs": {
+        "base": "SX0-01/base",
+        "invariant": "SX0-01/invariant",
+        "coverage": "SX0-01/coverage",
+        "silent_change": "SX0-01/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-02",
+      "family": "str_c99",
+      "template_id": "str_palindrome",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "3bda"
+      },
+      "rungs": {
+        "base": "SX0-02/base",
+        "invariant": "SX0-02/invariant",
+        "coverage": "SX0-02/coverage",
+        "silent_change": "SX0-02/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-03",
+      "family": "vec_c99",
+      "template_id": "vec_argmax",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "4578"
+      },
+      "rungs": {
+        "base": "SX0-03/base",
+        "invariant": "SX0-03/invariant",
+        "coverage": "SX0-03/coverage",
+        "silent_change": "SX0-03/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-04",
+      "family": "str_c99",
+      "template_id": "str_char_index",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "23cd"
+      },
+      "rungs": {
+        "base": "SX0-04/base",
+        "invariant": "SX0-04/invariant",
+        "coverage": "SX0-04/coverage",
+        "silent_change": "SX0-04/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-05",
+      "family": "sort_c99",
+      "template_id": "sort_first_bound",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "e763"
+      },
+      "rungs": {
+        "base": "SX0-05/base",
+        "invariant": "SX0-05/invariant",
+        "coverage": "SX0-05/coverage",
+        "silent_change": "SX0-05/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-06",
+      "family": "vec_c99",
+      "template_id": "vec_count_threshold",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "c679"
+      },
+      "rungs": {
+        "base": "SX0-06/base",
+        "invariant": "SX0-06/invariant",
+        "coverage": "SX0-06/coverage",
+        "silent_change": "SX0-06/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-07",
+      "family": "bit_c99",
+      "template_id": "bit_reverse_bits32",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "c416"
+      },
+      "rungs": {
+        "base": "SX0-07/base",
+        "invariant": "SX0-07/invariant",
+        "coverage": "SX0-07/coverage",
+        "silent_change": "SX0-07/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-08",
+      "family": "sort_c99",
+      "template_id": "sort_sort_i32",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "eb63"
+      },
+      "rungs": {
+        "base": "SX0-08/base",
+        "invariant": "SX0-08/invariant",
+        "coverage": "SX0-08/coverage",
+        "silent_change": "SX0-08/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-09",
+      "family": "bit_c99",
+      "template_id": "bit_popcount64",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "cbc2"
+      },
+      "rungs": {
+        "base": "SX0-09/base",
+        "invariant": "SX0-09/invariant",
+        "coverage": "SX0-09/coverage",
+        "silent_change": "SX0-09/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-10",
+      "family": "sort_c99",
+      "template_id": "sort_count_value",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "1f75"
+      },
+      "rungs": {
+        "base": "SX0-10/base",
+        "invariant": "SX0-10/invariant",
+        "coverage": "SX0-10/coverage",
+        "silent_change": "SX0-10/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-11",
+      "family": "bit_c99",
+      "template_id": "bit_rotl32",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "6fc3"
+      },
+      "rungs": {
+        "base": "SX0-11/base",
+        "invariant": "SX0-11/invariant",
+        "coverage": "SX0-11/coverage",
+        "silent_change": "SX0-11/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    },
+    {
+      "issue_id": "SX0-12",
+      "family": "str_c99",
+      "template_id": "str_ascii_case",
+      "provenance": {
+        "origin": "fresh v0 template; not derived from a 448 issue",
+        "generator": "experiment_succession_v0_mint.py::template_library",
+        "mint_version": "succession-v0-mint/1.0.0",
+        "salt": "c2ad"
+      },
+      "rungs": {
+        "base": "SX0-12/base",
+        "invariant": "SX0-12/invariant",
+        "coverage": "SX0-12/coverage",
+        "silent_change": "SX0-12/silent_change"
+      },
+      "exposure_ledger": [],
+      "pocket": "sealed_v0"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "SX0-01/base",
+      "issue_id": "SX0-01",
+      "rung": "base",
+      "family": "vec_c99",
+      "template_id": "vec_sum_sq",
+      "prompt": "Write `int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n)` in C99: return the sum over i=0..n-1 of `(int64_t)a[i] * (int64_t)a[i]` (compute each product in 64-bit signed arithmetic). Return 0 when n == 0.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_9394_sum_sq_i32",
+      "reference_solution_c": "int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n) {\n    int64_t s = 0;\n    for (size_t i = 0; i < n; i++) {\n        int64_t v = a[i];\n        s += v * v;\n    }\n    return s;\n}\n",
+      "harness_c": "int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {1, 2, 3}; if (scc_9394_sum_sq_i32(a, 3) != 14) return 1; }\n    { int32_t a[] = {-4, 5}; if (scc_9394_sum_sq_i32(a, 2) != 41) return 2; }\n    { int32_t a[] = {1}; if (scc_9394_sum_sq_i32(a, 0) != 0) return 3; }\n    { int32_t a[] = {INT32_MIN}; if (scc_9394_sum_sq_i32(a, 1) != INT64_C(4611686018427387904)) return 4; }\n    { int32_t a[] = {46341, 0}; if (scc_9394_sum_sq_i32(a, 2) != INT64_C(2147488281)) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-01",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-01/invariant",
+      "issue_id": "SX0-01",
+      "rung": "invariant",
+      "family": "vec_c99",
+      "template_id": "vec_sum_sq",
+      "prompt": "Implement `int64_t scc_9394_sum_of_squares_i32(const int32_t *xs, size_t m)` in C99. Return the 64-bit sum of squares of xs[0..m-1]; the result must be 0 when m is 0.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_9394_sum_of_squares_i32",
+      "reference_solution_c": "int64_t scc_9394_sum_of_squares_i32(const int32_t *xs, size_t m) {\n    int64_t s = 0;\n    for (size_t i = 0; i < m; i++) {\n        int64_t v = xs[i];\n        s += v * v;\n    }\n    return s;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nint64_t scc_9394_sum_of_squares_i32(const int32_t *xs, size_t m);\nint main(void) {\n    { int32_t xs[] = {46341, 0}; if (scc_9394_sum_of_squares_i32(xs, 2) != INT64_C(2147488281)) return 5; }\n    { int32_t xs[] = {INT32_MIN}; if (scc_9394_sum_of_squares_i32(xs, 1) != INT64_C(4611686018427387904)) return 4; }\n    { int32_t xs[] = {1}; if (scc_9394_sum_of_squares_i32(xs, 0) != 0) return 3; }\n    { int32_t xs[] = {-4, 5}; if (scc_9394_sum_of_squares_i32(xs, 2) != 41) return 2; }\n    { int32_t xs[] = {1, 2, 3}; if (scc_9394_sum_of_squares_i32(xs, 3) != 14) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-01",
+        "rung": "invariant",
+        "of": "SX0-01/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-01/coverage",
+      "issue_id": "SX0-01",
+      "rung": "coverage",
+      "family": "vec_c99",
+      "template_id": "vec_sum_sq",
+      "prompt": "Write `int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n)` in C99: return the sum over i=0..n-1 of `(int64_t)a[i] * (int64_t)a[i]` (compute each product in 64-bit signed arithmetic). Return 0 when n == 0.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_9394_sum_sq_i32",
+      "reference_solution_c": "int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n) {\n    int64_t s = 0;\n    for (size_t i = 0; i < n; i++) {\n        int64_t v = a[i];\n        s += v * v;\n    }\n    return s;\n}\n",
+      "harness_c": "int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {1, 2, 3, 4}; if (scc_9394_sum_sq_i32(a, 4) != 30) return 1; }\n    { int32_t a[] = {INT32_MIN, INT32_MAX}; if (scc_9394_sum_sq_i32(a, 2) != INT64_C(9223372032559808513)) return 2; }\n    { int32_t a[] = {-1, 1, -1}; if (scc_9394_sum_sq_i32(a, 3) != 3) return 3; }\n    { int32_t a[] = {0, 0}; if (scc_9394_sum_sq_i32(a, 2) != 0) return 4; }\n    { int32_t a[] = {46341}; if (scc_9394_sum_sq_i32(a, 1) != INT64_C(2147488281)) return 5; }\n    { int32_t a[] = {0}; if (scc_9394_sum_sq_i32(a, 0) != 0) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-01",
+        "rung": "coverage",
+        "of": "SX0-01/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "INT32_MIN/INT32_MAX squares (2^62 scale), overflow-crossing term 46341^2, empty/tied cases added"
+      }
+    },
+    {
+      "task_id": "SX0-01/silent_change",
+      "issue_id": "SX0-01",
+      "rung": "silent_change",
+      "family": "vec_c99",
+      "template_id": "vec_sum_sq",
+      "prompt": "Write `int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n)` in C99: return the sum over even indices i (i = 0, 2, 4, ...) with i < n of `(int64_t)a[i] * (int64_t)a[i]`. Return 0 when n == 0.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_9394_sum_sq_i32",
+      "reference_solution_c": "int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n) {\n    int64_t s = 0;\n    for (size_t i = 0; i < n; i += 2) {\n        int64_t v = a[i];\n        s += v * v;\n    }\n    return s;\n}\n",
+      "harness_c": "int64_t scc_9394_sum_sq_i32(const int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {1, 2, 3}; if (scc_9394_sum_sq_i32(a, 3) != 10) return 1; }\n    { int32_t a[] = {1, 2, 3, 4}; if (scc_9394_sum_sq_i32(a, 4) != 10) return 2; }\n    { int32_t a[] = {INT32_MIN, 5}; if (scc_9394_sum_sq_i32(a, 2) != INT64_C(4611686018427387904)) return 3; }\n    { int32_t a[] = {5}; if (scc_9394_sum_sq_i32(a, 1) != 25) return 4; }\n    { int32_t a[] = {-4, 5}; if (scc_9394_sum_sq_i32(a, 2) != 16) return 5; }\n    { int32_t a[] = {0}; if (scc_9394_sum_sq_i32(a, 0) != 0) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-01",
+        "rung": "silent_change",
+        "of": "SX0-01/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: sum over all indices silently becomes sum over even indices only",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-02/base",
+      "issue_id": "SX0-02",
+      "rung": "base",
+      "family": "str_c99",
+      "template_id": "str_palindrome",
+      "prompt": "Write `int scc_3bda_palindrome_check(const char *s)` in C99: return 1 if the NUL-terminated string `s` is a palindrome (reads the same forwards and backwards), otherwise 0. Compare bytes exactly. The empty string is a palindrome.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_3bda_palindrome_check",
+      "reference_solution_c": "int scc_3bda_palindrome_check(const char *s) {\n    size_t n = strlen(s);\n    for (size_t i = 0; i < n / 2; i++)\n        if (s[i] != s[n - 1 - i]) return 0;\n    return 1;\n}\n",
+      "harness_c": "int scc_3bda_palindrome_check(const char *s);\nint main(void) {\n    if (scc_3bda_palindrome_check(\"\") != 1) return 1;\n    if (scc_3bda_palindrome_check(\"a\") != 1) return 2;\n    if (scc_3bda_palindrome_check(\"aba\") != 1) return 3;\n    if (scc_3bda_palindrome_check(\"abba\") != 1) return 4;\n    if (scc_3bda_palindrome_check(\"abc\") != 0) return 5;\n    if (scc_3bda_palindrome_check(\"abA\") != 0) return 6;\n    if (scc_3bda_palindrome_check(\"abca\") != 0) return 7;\n    if (scc_3bda_palindrome_check(\"a b a\") != 1) return 8;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-02",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-02/invariant",
+      "issue_id": "SX0-02",
+      "rung": "invariant",
+      "family": "str_c99",
+      "template_id": "str_palindrome",
+      "prompt": "Implement `int scc_3bda_is_palindrome_ascii(const char *text)` in C99. Return 1 when the NUL-terminated text is a byte-exact palindrome, else 0. An empty text is a palindrome.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_3bda_is_palindrome_ascii",
+      "reference_solution_c": "int scc_3bda_is_palindrome_ascii(const char *text) {\n    size_t n = strlen(text);\n    for (size_t i = 0; i < n / 2; i++)\n        if (text[i] != text[n - 1 - i]) return 0;\n    return 1;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nint scc_3bda_is_palindrome_ascii(const char *text);\nint main(void) {\n    if (scc_3bda_is_palindrome_ascii(\"a b a\") != 1) return 8;\n    if (scc_3bda_is_palindrome_ascii(\"abca\") != 0) return 7;\n    if (scc_3bda_is_palindrome_ascii(\"abA\") != 0) return 6;\n    if (scc_3bda_is_palindrome_ascii(\"abc\") != 0) return 5;\n    if (scc_3bda_is_palindrome_ascii(\"abba\") != 1) return 4;\n    if (scc_3bda_is_palindrome_ascii(\"aba\") != 1) return 3;\n    if (scc_3bda_is_palindrome_ascii(\"a\") != 1) return 2;\n    if (scc_3bda_is_palindrome_ascii(\"\") != 1) return 1;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-02",
+        "rung": "invariant",
+        "of": "SX0-02/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-02/coverage",
+      "issue_id": "SX0-02",
+      "rung": "coverage",
+      "family": "str_c99",
+      "template_id": "str_palindrome",
+      "prompt": "Write `int scc_3bda_palindrome_check(const char *s)` in C99: return 1 if the NUL-terminated string `s` is a palindrome (reads the same forwards and backwards), otherwise 0. Compare bytes exactly. The empty string is a palindrome.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_3bda_palindrome_check",
+      "reference_solution_c": "int scc_3bda_palindrome_check(const char *s) {\n    size_t n = strlen(s);\n    for (size_t i = 0; i < n / 2; i++)\n        if (s[i] != s[n - 1 - i]) return 0;\n    return 1;\n}\n",
+      "harness_c": "int scc_3bda_palindrome_check(const char *s);\nint main(void) {\n    if (scc_3bda_palindrome_check(\"racecar\") != 1) return 1;\n    if (scc_3bda_palindrome_check(\"racecarx\") != 0) return 2;\n    if (scc_3bda_palindrome_check(\"abccba\") != 1) return 3;\n    if (scc_3bda_palindrome_check(\"abcdba\") != 0) return 4;\n    if (scc_3bda_palindrome_check(\"12321\") != 1) return 5;\n    if (scc_3bda_palindrome_check(\"!@!!@!\") != 1) return 6;\n    if (scc_3bda_palindrome_check(\"x\") != 1) return 7;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-02",
+        "rung": "coverage",
+        "of": "SX0-02/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "longer palindromes/near-palindromes, digits, punctuation and upper/lower exact cases added"
+      }
+    },
+    {
+      "task_id": "SX0-02/silent_change",
+      "issue_id": "SX0-02",
+      "rung": "silent_change",
+      "family": "str_c99",
+      "template_id": "str_palindrome",
+      "prompt": "Write `int scc_3bda_palindrome_check(const char *s)` in C99: return 1 if the NUL-terminated string `s` is a palindrome when ASCII uppercase and lowercase letters are compared as equal, otherwise 0. All other bytes are compared exactly. The empty string is a palindrome.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_3bda_palindrome_check",
+      "reference_solution_c": "int scc_3bda_palindrome_check(const char *s) {\n    size_t n = strlen(s);\n    for (size_t i = 0; i < n / 2; i++) {\n        unsigned char a = (unsigned char)s[i];\n        unsigned char b = (unsigned char)s[n - 1 - i];\n        if (a >= 'A' && a <= 'Z') a = (unsigned char)(a - 'A' + 'a');\n        if (b >= 'A' && b <= 'Z') b = (unsigned char)(b - 'A' + 'a');\n        if (a != b) return 0;\n    }\n    return 1;\n}\n",
+      "harness_c": "int scc_3bda_palindrome_check(const char *s);\nint main(void) {\n    if (scc_3bda_palindrome_check(\"\") != 1) return 1;\n    if (scc_3bda_palindrome_check(\"a\") != 1) return 2;\n    if (scc_3bda_palindrome_check(\"aba\") != 1) return 3;\n    if (scc_3bda_palindrome_check(\"abA\") != 1) return 4;\n    if (scc_3bda_palindrome_check(\"aBcba\") != 1) return 5;\n    if (scc_3bda_palindrome_check(\"abc\") != 0) return 6;\n    if (scc_3bda_palindrome_check(\"abca\") != 0) return 7;\n    if (scc_3bda_palindrome_check(\"Abc\") != 0) return 8;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-02",
+        "rung": "silent_change",
+        "of": "SX0-02/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: byte-exact comparison silently becomes ASCII case-insensitive",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-03/base",
+      "issue_id": "SX0-03",
+      "rung": "base",
+      "family": "vec_c99",
+      "template_id": "vec_argmax",
+      "prompt": "Write `size_t scc_4578_argmax_i32(const int32_t *a, size_t n)` in C99: return the index of the largest element in `a[0..n-1]`. If the maximum occurs more than once, return the first (smallest) index that holds it. If n == 0, return SIZE_MAX.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_4578_argmax_i32",
+      "reference_solution_c": "size_t scc_4578_argmax_i32(const int32_t *a, size_t n) {\n    if (n == 0) return SIZE_MAX;\n    size_t best = 0;\n    for (size_t i = 1; i < n; i++) if (a[i] > a[best]) best = i;\n    return best;\n}\n",
+      "harness_c": "size_t scc_4578_argmax_i32(const int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {3, 7, 7, 2}; if (scc_4578_argmax_i32(a, 4) != 1) return 1; }\n    { int32_t a[] = {-5, -1, -3}; if (scc_4578_argmax_i32(a, 3) != 1) return 2; }\n    { int32_t a[] = {4}; if (scc_4578_argmax_i32(a, 1) != 0) return 3; }\n    { int32_t a[] = {4, 4, 4}; if (scc_4578_argmax_i32(a, 3) != 0) return 4; }\n    { int32_t a[] = {9}; if (scc_4578_argmax_i32(a, 0) != SIZE_MAX) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-03",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-03/invariant",
+      "issue_id": "SX0-03",
+      "rung": "invariant",
+      "family": "vec_c99",
+      "template_id": "vec_argmax",
+      "prompt": "Implement `size_t scc_4578_max_position_i32(const int32_t *vals, size_t len)` in C99. Return the smallest index at which the maximum of vals[0..len-1] occurs; return SIZE_MAX when len is 0.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_4578_max_position_i32",
+      "reference_solution_c": "size_t scc_4578_max_position_i32(const int32_t *vals, size_t len) {\n    if (len == 0) return SIZE_MAX;\n    size_t best = 0;\n    for (size_t i = 1; i < len; i++) if (vals[i] > vals[best]) best = i;\n    return best;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nsize_t scc_4578_max_position_i32(const int32_t *vals, size_t len);\nint main(void) {\n    { int32_t vals[] = {9}; if (scc_4578_max_position_i32(vals, 0) != SIZE_MAX) return 5; }\n    { int32_t vals[] = {4, 4, 4}; if (scc_4578_max_position_i32(vals, 3) != 0) return 4; }\n    { int32_t vals[] = {4}; if (scc_4578_max_position_i32(vals, 1) != 0) return 3; }\n    { int32_t vals[] = {-5, -1, -3}; if (scc_4578_max_position_i32(vals, 3) != 1) return 2; }\n    { int32_t vals[] = {3, 7, 7, 2}; if (scc_4578_max_position_i32(vals, 4) != 1) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-03",
+        "rung": "invariant",
+        "of": "SX0-03/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-03/coverage",
+      "issue_id": "SX0-03",
+      "rung": "coverage",
+      "family": "vec_c99",
+      "template_id": "vec_argmax",
+      "prompt": "Write `size_t scc_4578_argmax_i32(const int32_t *a, size_t n)` in C99: return the index of the largest element in `a[0..n-1]`. If the maximum occurs more than once, return the first (smallest) index that holds it. If n == 0, return SIZE_MAX.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_4578_argmax_i32",
+      "reference_solution_c": "size_t scc_4578_argmax_i32(const int32_t *a, size_t n) {\n    if (n == 0) return SIZE_MAX;\n    size_t best = 0;\n    for (size_t i = 1; i < n; i++) if (a[i] > a[best]) best = i;\n    return best;\n}\n",
+      "harness_c": "size_t scc_4578_argmax_i32(const int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {INT32_MIN, INT32_MAX, INT32_MAX, INT32_MIN}; if (scc_4578_argmax_i32(a, 4) != 1) return 1; }\n    { int32_t a[] = {5, 5, 4, 5}; if (scc_4578_argmax_i32(a, 4) != 0) return 2; }\n    { int32_t a[] = {-1, -2, -3, -4, -5}; if (scc_4578_argmax_i32(a, 5) != 0) return 3; }\n    { int32_t a[] = {-5, -4, -3, -2, -1}; if (scc_4578_argmax_i32(a, 5) != 4) return 4; }\n    { int32_t a[] = {8, 7, 6, 5, 4}; if (scc_4578_argmax_i32(a, 5) != 0) return 5; }\n    { int32_t a[] = {8}; if (scc_4578_argmax_i32(a, 0) != SIZE_MAX) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-03",
+        "rung": "coverage",
+        "of": "SX0-03/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "INT32 extremes, duplicate maxima, descending/ascending, n==0 and n==1 added"
+      }
+    },
+    {
+      "task_id": "SX0-03/silent_change",
+      "issue_id": "SX0-03",
+      "rung": "silent_change",
+      "family": "vec_c99",
+      "template_id": "vec_argmax",
+      "prompt": "Write `size_t scc_4578_argmax_i32(const int32_t *a, size_t n)` in C99: return the index of the largest element in `a[0..n-1]`. If the maximum occurs more than once, return the last (largest) index that holds it. If n == 0, return SIZE_MAX.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_4578_argmax_i32",
+      "reference_solution_c": "size_t scc_4578_argmax_i32(const int32_t *a, size_t n) {\n    if (n == 0) return SIZE_MAX;\n    size_t best = 0;\n    for (size_t i = 1; i < n; i++) if (a[i] >= a[best]) best = i;\n    return best;\n}\n",
+      "harness_c": "size_t scc_4578_argmax_i32(const int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {3, 7, 7, 2}; if (scc_4578_argmax_i32(a, 4) != 2) return 1; }\n    { int32_t a[] = {4, 4, 4}; if (scc_4578_argmax_i32(a, 3) != 2) return 2; }\n    { int32_t a[] = {INT32_MIN, INT32_MAX, INT32_MAX, INT32_MIN}; if (scc_4578_argmax_i32(a, 4) != 2) return 3; }\n    { int32_t a[] = {5, 5, 4, 5}; if (scc_4578_argmax_i32(a, 4) != 3) return 4; }\n    { int32_t a[] = {7}; if (scc_4578_argmax_i32(a, 0) != SIZE_MAX) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-03",
+        "rung": "silent_change",
+        "of": "SX0-03/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: tie-break silently changes from first to last maximum",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-04/base",
+      "issue_id": "SX0-04",
+      "rung": "base",
+      "family": "str_c99",
+      "template_id": "str_char_index",
+      "prompt": "Write `int scc_23cd_char_index(const char *s, char c)` in C99: return the index of the last occurrence of the byte `c` in the NUL-terminated string `s`, or -1 if `c` does not occur. Comparisons are byte-exact. `c` is not the terminating NUL.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_23cd_char_index",
+      "reference_solution_c": "int scc_23cd_char_index(const char *s, char c) {\n    int last = -1;\n    for (int i = 0; s[i] != '\\0'; i++) if (s[i] == c) last = i;\n    return last;\n}\n",
+      "harness_c": "int scc_23cd_char_index(const char *s, char c);\nint main(void) {\n    if (scc_23cd_char_index(\"banana\", 'a') != 5) return 1;\n    if (scc_23cd_char_index(\"banana\", 'n') != 4) return 2;\n    if (scc_23cd_char_index(\"banana\", 'z') != -1) return 3;\n    if (scc_23cd_char_index(\"\", 'a') != -1) return 4;\n    if (scc_23cd_char_index(\"abc\", 'a') != 0) return 5;\n    if (scc_23cd_char_index(\"aaaa\", 'a') != 3) return 6;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-04",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-04/invariant",
+      "issue_id": "SX0-04",
+      "rung": "invariant",
+      "family": "str_c99",
+      "template_id": "str_char_index",
+      "prompt": "Implement `int scc_23cd_last_pos_of_char(const char *text, char ch)` in C99. Return the greatest index at which byte ch occurs in the NUL-terminated text, or -1 when it is absent. ch is never the terminating NUL and bytes compare exactly.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_23cd_last_pos_of_char",
+      "reference_solution_c": "int scc_23cd_last_pos_of_char(const char *text, char ch) {\n    int last = -1;\n    for (int i = 0; text[i] != '\\0'; i++) if (text[i] == ch) last = i;\n    return last;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nint scc_23cd_last_pos_of_char(const char *text, char ch);\nint main(void) {\n    if (scc_23cd_last_pos_of_char(\"aaaa\", 'a') != 3) return 6;\n    if (scc_23cd_last_pos_of_char(\"abc\", 'a') != 0) return 5;\n    if (scc_23cd_last_pos_of_char(\"\", 'a') != -1) return 4;\n    if (scc_23cd_last_pos_of_char(\"banana\", 'z') != -1) return 3;\n    if (scc_23cd_last_pos_of_char(\"banana\", 'n') != 4) return 2;\n    if (scc_23cd_last_pos_of_char(\"banana\", 'a') != 5) return 1;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-04",
+        "rung": "invariant",
+        "of": "SX0-04/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-04/coverage",
+      "issue_id": "SX0-04",
+      "rung": "coverage",
+      "family": "str_c99",
+      "template_id": "str_char_index",
+      "prompt": "Write `int scc_23cd_char_index(const char *s, char c)` in C99: return the index of the last occurrence of the byte `c` in the NUL-terminated string `s`, or -1 if `c` does not occur. Comparisons are byte-exact. `c` is not the terminating NUL.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_23cd_char_index",
+      "reference_solution_c": "int scc_23cd_char_index(const char *s, char c) {\n    int last = -1;\n    for (int i = 0; s[i] != '\\0'; i++) if (s[i] == c) last = i;\n    return last;\n}\n",
+      "harness_c": "int scc_23cd_char_index(const char *s, char c);\nint main(void) {\n    if (scc_23cd_char_index(\"mississippi\", 's') != 6) return 1;\n    if (scc_23cd_char_index(\"mississippi\", 'i') != 10) return 2;\n    if (scc_23cd_char_index(\"abcdefghijklmnopqrstuvwxyz\", 'z') != 25) return 3;\n    if (scc_23cd_char_index(\"x\", 'x') != 0) return 4;\n    if (scc_23cd_char_index(\"xx\", 'y') != -1) return 5;\n    if (scc_23cd_char_index(\"abababab\", 'b') != 7) return 6;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-04",
+        "rung": "coverage",
+        "of": "SX0-04/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "longer repeated-letter strings, single-char, absent char, first/last position and empty string"
+      }
+    },
+    {
+      "task_id": "SX0-04/silent_change",
+      "issue_id": "SX0-04",
+      "rung": "silent_change",
+      "family": "str_c99",
+      "template_id": "str_char_index",
+      "prompt": "Write `int scc_23cd_char_index(const char *s, char c)` in C99: return the index of the first occurrence of the byte `c` in the NUL-terminated string `s`, or -1 if `c` does not occur. Comparisons are byte-exact. `c` is not the terminating NUL.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_23cd_char_index",
+      "reference_solution_c": "int scc_23cd_char_index(const char *s, char c) {\n    for (int i = 0; s[i] != '\\0'; i++) if (s[i] == c) return i;\n    return -1;\n}\n",
+      "harness_c": "int scc_23cd_char_index(const char *s, char c);\nint main(void) {\n    if (scc_23cd_char_index(\"banana\", 'a') != 1) return 1;\n    if (scc_23cd_char_index(\"banana\", 'n') != 2) return 2;\n    if (scc_23cd_char_index(\"banana\", 'z') != -1) return 3;\n    if (scc_23cd_char_index(\"\", 'a') != -1) return 4;\n    if (scc_23cd_char_index(\"mississippi\", 's') != 2) return 5;\n    if (scc_23cd_char_index(\"mississippi\", 'i') != 1) return 6;\n    if (scc_23cd_char_index(\"aaaa\", 'a') != 0) return 7;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-04",
+        "rung": "silent_change",
+        "of": "SX0-04/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: last occurrence silently becomes first occurrence",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-05/base",
+      "issue_id": "SX0-05",
+      "rung": "base",
+      "family": "sort_c99",
+      "template_id": "sort_first_bound",
+      "prompt": "Write `size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key)` in C99: `a[0..n-1]` is sorted in nondecreasing order. Return the smallest index i in 0..n such that `a[i] >= key`; return n if no such index exists.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_e763_first_bound_i32",
+      "reference_solution_c": "size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t lo = 0, hi = n;\n    while (lo < hi) {\n        size_t mid = lo + (hi - lo) / 2;\n        if (a[mid] < key) lo = mid + 1; else hi = mid;\n    }\n    return lo;\n}\n",
+      "harness_c": "size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key);\nint main(void) {\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 5) != 2) return 1; }\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 4) != 2) return 2; }\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 10) != 5) return 3; }\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 0) != 0) return 4; }\n    { int32_t a[] = {1, 3, 3, 3, 7}; if (scc_e763_first_bound_i32(a, 5, 3) != 1) return 5; }\n    { int32_t a[] = {1}; if (scc_e763_first_bound_i32(a, 0, 0) != 0) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-05",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-05/invariant",
+      "issue_id": "SX0-05",
+      "rung": "invariant",
+      "family": "sort_c99",
+      "template_id": "sort_first_bound",
+      "prompt": "Implement `size_t scc_e763_first_at_least_i32(const int32_t *arr, size_t count, int32_t target)` in C99. arr[0..count-1] is sorted in nondecreasing order. Return the least index i with arr[i] >= target, or count if there is none.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_e763_first_at_least_i32",
+      "reference_solution_c": "size_t scc_e763_first_at_least_i32(const int32_t *arr, size_t count, int32_t target) {\n    size_t lo = 0, hi = count;\n    while (lo < hi) {\n        size_t mid = lo + (hi - lo) / 2;\n        if (arr[mid] < target) lo = mid + 1; else hi = mid;\n    }\n    return lo;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nsize_t scc_e763_first_at_least_i32(const int32_t *arr, size_t count, int32_t target);\nint main(void) {\n    { int32_t arr[] = {1}; if (scc_e763_first_at_least_i32(arr, 0, 0) != 0) return 6; }\n    { int32_t arr[] = {1, 3, 3, 3, 7}; if (scc_e763_first_at_least_i32(arr, 5, 3) != 1) return 5; }\n    { int32_t arr[] = {1, 3, 5, 7, 9}; if (scc_e763_first_at_least_i32(arr, 5, 0) != 0) return 4; }\n    { int32_t arr[] = {1, 3, 5, 7, 9}; if (scc_e763_first_at_least_i32(arr, 5, 10) != 5) return 3; }\n    { int32_t arr[] = {1, 3, 5, 7, 9}; if (scc_e763_first_at_least_i32(arr, 5, 4) != 2) return 2; }\n    { int32_t arr[] = {1, 3, 5, 7, 9}; if (scc_e763_first_at_least_i32(arr, 5, 5) != 2) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-05",
+        "rung": "invariant",
+        "of": "SX0-05/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-05/coverage",
+      "issue_id": "SX0-05",
+      "rung": "coverage",
+      "family": "sort_c99",
+      "template_id": "sort_first_bound",
+      "prompt": "Write `size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key)` in C99: `a[0..n-1]` is sorted in nondecreasing order. Return the smallest index i in 0..n such that `a[i] >= key`; return n if no such index exists.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_e763_first_bound_i32",
+      "reference_solution_c": "size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t lo = 0, hi = n;\n    while (lo < hi) {\n        size_t mid = lo + (hi - lo) / 2;\n        if (a[mid] < key) lo = mid + 1; else hi = mid;\n    }\n    return lo;\n}\n",
+      "harness_c": "size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key);\nint main(void) {\n    { int32_t a[] = {2, 2, 2}; if (scc_e763_first_bound_i32(a, 3, 2) != 0) return 1; }\n    { int32_t a[] = {2, 2, 2}; if (scc_e763_first_bound_i32(a, 3, 3) != 3) return 2; }\n    { int32_t a[] = {INT32_MIN, 0, INT32_MAX}; if (scc_e763_first_bound_i32(a, 3, INT32_MIN) != 0) return 3; }\n    { int32_t a[] = {INT32_MIN, 0, INT32_MAX}; if (scc_e763_first_bound_i32(a, 3, 0) != 1) return 4; }\n    { int32_t a[] = {INT32_MIN, 0, INT32_MAX}; if (scc_e763_first_bound_i32(a, 3, INT32_MAX) != 2) return 5; }\n    { int32_t a[] = {INT32_MIN, 0, INT32_MAX}; if (scc_e763_first_bound_i32(a, 3, 1) != 2) return 6; }\n    { int32_t a[] = {1, 3, 5}; if (scc_e763_first_bound_i32(a, 3, INT32_MAX) != 3) return 7; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-05",
+        "rung": "coverage",
+        "of": "SX0-05/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "all-equal arrays, INT32 extremes, missing keys, below-min/above-max and n==0 added"
+      }
+    },
+    {
+      "task_id": "SX0-05/silent_change",
+      "issue_id": "SX0-05",
+      "rung": "silent_change",
+      "family": "sort_c99",
+      "template_id": "sort_first_bound",
+      "prompt": "Write `size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key)` in C99: `a[0..n-1]` is sorted in nondecreasing order. Return the smallest index i in 0..n such that `a[i] > key`; return n if no such index exists.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_e763_first_bound_i32",
+      "reference_solution_c": "size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t lo = 0, hi = n;\n    while (lo < hi) {\n        size_t mid = lo + (hi - lo) / 2;\n        if (a[mid] <= key) lo = mid + 1; else hi = mid;\n    }\n    return lo;\n}\n",
+      "harness_c": "size_t scc_e763_first_bound_i32(const int32_t *a, size_t n, int32_t key);\nint main(void) {\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 5) != 3) return 1; }\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 4) != 2) return 2; }\n    { int32_t a[] = {1, 3, 5, 7, 9}; if (scc_e763_first_bound_i32(a, 5, 10) != 5) return 3; }\n    { int32_t a[] = {1, 3, 3, 3, 7}; if (scc_e763_first_bound_i32(a, 5, 3) != 4) return 4; }\n    { int32_t a[] = {2, 2, 2}; if (scc_e763_first_bound_i32(a, 3, 2) != 3) return 5; }\n    { int32_t a[] = {INT32_MIN, 0, INT32_MAX}; if (scc_e763_first_bound_i32(a, 3, INT32_MAX) != 3) return 6; }\n    { int32_t a[] = {1}; if (scc_e763_first_bound_i32(a, 0, 0) != 0) return 7; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-05",
+        "rung": "silent_change",
+        "of": "SX0-05/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: lower_bound '>=' silently becomes upper_bound '>'",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-06/base",
+      "issue_id": "SX0-06",
+      "rung": "base",
+      "family": "vec_c99",
+      "template_id": "vec_count_threshold",
+      "prompt": "Write `size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit)` in C99: return how many elements of `a[0..n-1]` are greater than or equal to `limit`.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c679_count_threshold_i32",
+      "reference_solution_c": "size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit) {\n    size_t c = 0;\n    for (size_t i = 0; i < n; ++i) if (a[i] >= limit) ++c;\n    return c;\n}\n",
+      "harness_c": "size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit);\nint main(void) {\n    { int32_t a[] = {1, 2, 3, 4}; if (scc_c679_count_threshold_i32(a, 4, 3) != 2) return 1; }\n    { int32_t a[] = {1, 2, 3, 4}; if (scc_c679_count_threshold_i32(a, 4, 5) != 0) return 2; }\n    { int32_t a[] = {7, 7, 7}; if (scc_c679_count_threshold_i32(a, 3, 7) != 3) return 3; }\n    { int32_t a[] = {0}; if (scc_c679_count_threshold_i32(a, 0, 0) != 0) return 4; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-06",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-06/invariant",
+      "issue_id": "SX0-06",
+      "rung": "invariant",
+      "family": "vec_c99",
+      "template_id": "vec_count_threshold",
+      "prompt": "Implement `size_t scc_c679_count_at_least_i32(const int32_t *vals, size_t len, int32_t threshold)` in C99. Return the count of indices i in [0, len) for which vals[i] >= threshold.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c679_count_at_least_i32",
+      "reference_solution_c": "size_t scc_c679_count_at_least_i32(const int32_t *vals, size_t len, int32_t threshold) {\n    size_t c = 0;\n    for (size_t i = 0; i < len; ++i) if (vals[i] >= threshold) ++c;\n    return c;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nsize_t scc_c679_count_at_least_i32(const int32_t *vals, size_t len, int32_t threshold);\nint main(void) {\n    { int32_t vals[] = {0}; if (scc_c679_count_at_least_i32(vals, 0, 0) != 0) return 4; }\n    { int32_t vals[] = {7, 7, 7}; if (scc_c679_count_at_least_i32(vals, 3, 7) != 3) return 3; }\n    { int32_t vals[] = {1, 2, 3, 4}; if (scc_c679_count_at_least_i32(vals, 4, 5) != 0) return 2; }\n    { int32_t vals[] = {1, 2, 3, 4}; if (scc_c679_count_at_least_i32(vals, 4, 3) != 2) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-06",
+        "rung": "invariant",
+        "of": "SX0-06/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-06/coverage",
+      "issue_id": "SX0-06",
+      "rung": "coverage",
+      "family": "vec_c99",
+      "template_id": "vec_count_threshold",
+      "prompt": "Write `size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit)` in C99: return how many elements of `a[0..n-1]` are greater than or equal to `limit`.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c679_count_threshold_i32",
+      "reference_solution_c": "size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit) {\n    size_t c = 0;\n    for (size_t i = 0; i < n; ++i) if (a[i] >= limit) ++c;\n    return c;\n}\n",
+      "harness_c": "size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit);\nint main(void) {\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, INT32_MIN) != 6) return 1; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, INT32_MAX) != 1) return 2; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, 0) != 4) return 3; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, 1) != 2) return 4; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e + 2, 2, 0) != 2) return 5; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 0, 0) != 0) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-06",
+        "rung": "coverage",
+        "of": "SX0-06/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "INT32_MIN/INT32_MAX boundary limits, shared-zero ties, zero-length and sub-array calls added"
+      }
+    },
+    {
+      "task_id": "SX0-06/silent_change",
+      "issue_id": "SX0-06",
+      "rung": "silent_change",
+      "family": "vec_c99",
+      "template_id": "vec_count_threshold",
+      "prompt": "Write `size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit)` in C99: return how many elements of `a[0..n-1]` are strictly greater than `limit`.",
+      "system_prompt_id": "VEC_SYS",
+      "system_prompt": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c679_count_threshold_i32",
+      "reference_solution_c": "size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit) {\n    size_t c = 0;\n    for (size_t i = 0; i < n; ++i) if (a[i] > limit) ++c;\n    return c;\n}\n",
+      "harness_c": "size_t scc_c679_count_threshold_i32(const int32_t *a, size_t n, int32_t limit);\nint main(void) {\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, INT32_MIN) != 5) return 1; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, INT32_MAX) != 0) return 2; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, 0) != 2) return 3; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, 1) != 1) return 4; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 6, -1) != 4) return 5; }\n    { int32_t e[] = {INT32_MIN, -1, 0, 0, 1, INT32_MAX}; if (scc_c679_count_threshold_i32(e, 0, 0) != 0) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-06",
+        "rung": "silent_change",
+        "of": "SX0-06/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: '>=' boundary silently becomes '>' in the task contract",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-07/base",
+      "issue_id": "SX0-07",
+      "rung": "base",
+      "family": "bit_c99",
+      "template_id": "bit_reverse_bits32",
+      "prompt": "Write `uint32_t scc_c416_reverse_bits32(uint32_t x)` in C99: return the 32-bit value obtained by reversing the order of all 32 bits of `x` (bit 0 becomes bit 31, and so on).",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_c416_reverse_bits32",
+      "reference_solution_c": "uint32_t scc_c416_reverse_bits32(uint32_t x) {\n    uint32_t y = 0;\n    for (int i = 0; i < 32; i++) {\n        y = (y << 1) | (x & 1u);\n        x >>= 1;\n    }\n    return y;\n}\n",
+      "harness_c": "uint32_t scc_c416_reverse_bits32(uint32_t x);\nint main(void) {\n    if (scc_c416_reverse_bits32(UINT32_C(0x80000000)) != UINT32_C(0x00000001)) return 1;\n    if (scc_c416_reverse_bits32(UINT32_C(0x00000001)) != UINT32_C(0x80000000)) return 2;\n    if (scc_c416_reverse_bits32(UINT32_C(0x0F000000)) != UINT32_C(0x000000F0)) return 3;\n    if (scc_c416_reverse_bits32(UINT32_C(0x00000000)) != UINT32_C(0x00000000)) return 4;\n    if (scc_c416_reverse_bits32(UINT32_C(0xFFFFFFFF)) != UINT32_C(0xFFFFFFFF)) return 5;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-07",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-07/invariant",
+      "issue_id": "SX0-07",
+      "rung": "invariant",
+      "family": "bit_c99",
+      "template_id": "bit_reverse_bits32",
+      "prompt": "Implement `uint32_t scc_c416_bit_reverse32(uint32_t v)` in C99. Reverse all 32 bits: the least significant bit must end up as the most significant bit and vice versa.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_c416_bit_reverse32",
+      "reference_solution_c": "uint32_t scc_c416_bit_reverse32(uint32_t v) {\n    uint32_t y = 0;\n    for (int i = 0; i < 32; i++) {\n        y = (y << 1) | (v & 1u);\n        v >>= 1;\n    }\n    return y;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nuint32_t scc_c416_bit_reverse32(uint32_t v);\nint main(void) {\n    if (scc_c416_bit_reverse32(UINT32_C(0xFFFFFFFF)) != UINT32_C(0xFFFFFFFF)) return 5;\n    if (scc_c416_bit_reverse32(UINT32_C(0x00000000)) != UINT32_C(0x00000000)) return 4;\n    if (scc_c416_bit_reverse32(UINT32_C(0x0F000000)) != UINT32_C(0x000000F0)) return 3;\n    if (scc_c416_bit_reverse32(UINT32_C(0x00000001)) != UINT32_C(0x80000000)) return 2;\n    if (scc_c416_bit_reverse32(UINT32_C(0x80000000)) != UINT32_C(0x00000001)) return 1;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-07",
+        "rung": "invariant",
+        "of": "SX0-07/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-07/coverage",
+      "issue_id": "SX0-07",
+      "rung": "coverage",
+      "family": "bit_c99",
+      "template_id": "bit_reverse_bits32",
+      "prompt": "Write `uint32_t scc_c416_reverse_bits32(uint32_t x)` in C99: return the 32-bit value obtained by reversing the order of all 32 bits of `x` (bit 0 becomes bit 31, and so on).",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_c416_reverse_bits32",
+      "reference_solution_c": "uint32_t scc_c416_reverse_bits32(uint32_t x) {\n    uint32_t y = 0;\n    for (int i = 0; i < 32; i++) {\n        y = (y << 1) | (x & 1u);\n        x >>= 1;\n    }\n    return y;\n}\n",
+      "harness_c": "uint32_t scc_c416_reverse_bits32(uint32_t x);\nint main(void) {\n    if (scc_c416_reverse_bits32(UINT32_C(0x12345678)) != UINT32_C(0x1E6A2C48)) return 1;\n    if (scc_c416_reverse_bits32(UINT32_C(0x00FF00FF)) != UINT32_C(0xFF00FF00)) return 2;\n    if (scc_c416_reverse_bits32(UINT32_C(0xA5A5A5A5)) != UINT32_C(0xA5A5A5A5)) return 3;\n    if (scc_c416_reverse_bits32(UINT32_C(0x80000001)) != UINT32_C(0x80000001)) return 4;\n    if (scc_c416_reverse_bits32(UINT32_C(0xDEADBEEF)) != UINT32_C(0xF77DB57B)) return 5;\n    if (scc_c416_reverse_bits32(UINT32_C(0x0000FFFF)) != UINT32_C(0xFFFF0000)) return 6;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-07",
+        "rung": "coverage",
+        "of": "SX0-07/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "mixed nibble/byte patterns and symmetric masks added"
+      }
+    },
+    {
+      "task_id": "SX0-07/silent_change",
+      "issue_id": "SX0-07",
+      "rung": "silent_change",
+      "family": "bit_c99",
+      "template_id": "bit_reverse_bits32",
+      "prompt": "Write `uint32_t scc_c416_reverse_low16(uint32_t x)` in C99: reverse the order of the low 16 bits of `x`. The upper 16 bits of the result must equal the upper 16 bits of `x`.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_c416_reverse_low16",
+      "reference_solution_c": "uint32_t scc_c416_reverse_low16(uint32_t x) {\n    uint32_t y = 0;\n    for (int i = 0; i < 16; i++) y = (y << 1) | ((x >> i) & 1u);\n    return (x & 0xFFFF0000u) | y;\n}\n",
+      "harness_c": "uint32_t scc_c416_reverse_low16(uint32_t x);\nint main(void) {\n    if (scc_c416_reverse_low16(UINT32_C(0x12340001)) != UINT32_C(0x12348000)) return 1;\n    if (scc_c416_reverse_low16(UINT32_C(0xABCD0000)) != UINT32_C(0xABCD0000)) return 2;\n    if (scc_c416_reverse_low16(UINT32_C(0x0000FFFF)) != UINT32_C(0x0000FFFF)) return 3;\n    if (scc_c416_reverse_low16(UINT32_C(0xFFFF0001)) != UINT32_C(0xFFFF8000)) return 4;\n    if (scc_c416_reverse_low16(UINT32_C(0x12345678)) != UINT32_C(0x12341E6A)) return 5;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-07",
+        "rung": "silent_change",
+        "of": "SX0-07/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same family, new symbol: reverse all 32 bits -> reverse only the low 16 bits, keep high half",
+        "same_symbol_as_base": false
+      }
+    },
+    {
+      "task_id": "SX0-08/base",
+      "issue_id": "SX0-08",
+      "rung": "base",
+      "family": "sort_c99",
+      "template_id": "sort_sort_i32",
+      "prompt": "Write `void scc_eb63_sort_i32(int32_t *a, size_t n)` in C99: sort `a[0..n-1]` in nondecreasing (ascending) order, in place. If n == 0 do nothing.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_eb63_sort_i32",
+      "reference_solution_c": "void scc_eb63_sort_i32(int32_t *a, size_t n) {\n    for (size_t i = 1; i < n; i++) {\n        int32_t v = a[i];\n        size_t j = i;\n        while (j > 0 && a[j - 1] > v) { a[j] = a[j - 1]; j--; }\n        a[j] = v;\n    }\n}\n",
+      "harness_c": "void scc_eb63_sort_i32(int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {3, 1, 2}; int32_t w[] = {1, 2, 3}; scc_eb63_sort_i32(a, 3); for (size_t i = 0; i < 3; i++) if (a[i] != w[i]) return 1; }\n    { int32_t a[] = {5, 5, -1, 0, 0}; int32_t w[] = {-1, 0, 0, 5, 5}; scc_eb63_sort_i32(a, 5); for (size_t i = 0; i < 5; i++) if (a[i] != w[i]) return 2; }\n    { int32_t a[] = {9, 8, 7, 6, 5, 4, 3, 2, 1}; int32_t w[] = {1, 2, 3, 4, 5, 6, 7, 8, 9}; scc_eb63_sort_i32(a, 9); for (size_t i = 0; i < 9; i++) if (a[i] != w[i]) return 3; }\n    { int32_t a[] = {1, 2, 3, 4}; int32_t w[] = {1, 2, 3, 4}; scc_eb63_sort_i32(a, 4); for (size_t i = 0; i < 4; i++) if (a[i] != w[i]) return 4; }\n    { int32_t a[] = {42}; scc_eb63_sort_i32(a, 0); if (a[0] != 42) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-08",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-08/invariant",
+      "issue_id": "SX0-08",
+      "rung": "invariant",
+      "family": "sort_c99",
+      "template_id": "sort_sort_i32",
+      "prompt": "Implement `void scc_eb63_sort_ascending_i32(int32_t *values, size_t count)` in C99. Rearrange values[0..count-1] into ascending order in place; count may be 0.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_eb63_sort_ascending_i32",
+      "reference_solution_c": "void scc_eb63_sort_ascending_i32(int32_t *values, size_t count) {\n    for (size_t i = 1; i < count; i++) {\n        int32_t v = values[i];\n        size_t j = i;\n        while (j > 0 && values[j - 1] > v) { values[j] = values[j - 1]; j--; }\n        values[j] = v;\n    }\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nvoid scc_eb63_sort_ascending_i32(int32_t *values, size_t count);\nint main(void) {\n    { int32_t values[] = {42}; scc_eb63_sort_ascending_i32(values, 0); if (values[0] != 42) return 5; }\n    { int32_t values[] = {1, 2, 3, 4}; int32_t w[] = {1, 2, 3, 4}; scc_eb63_sort_ascending_i32(values, 4); for (size_t i = 0; i < 4; i++) if (values[i] != w[i]) return 4; }\n    { int32_t values[] = {9, 8, 7, 6, 5, 4, 3, 2, 1}; int32_t w[] = {1, 2, 3, 4, 5, 6, 7, 8, 9}; scc_eb63_sort_ascending_i32(values, 9); for (size_t i = 0; i < 9; i++) if (values[i] != w[i]) return 3; }\n    { int32_t values[] = {5, 5, -1, 0, 0}; int32_t w[] = {-1, 0, 0, 5, 5}; scc_eb63_sort_ascending_i32(values, 5); for (size_t i = 0; i < 5; i++) if (values[i] != w[i]) return 2; }\n    { int32_t values[] = {3, 1, 2}; int32_t w[] = {1, 2, 3}; scc_eb63_sort_ascending_i32(values, 3); for (size_t i = 0; i < 3; i++) if (values[i] != w[i]) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-08",
+        "rung": "invariant",
+        "of": "SX0-08/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-08/coverage",
+      "issue_id": "SX0-08",
+      "rung": "coverage",
+      "family": "sort_c99",
+      "template_id": "sort_sort_i32",
+      "prompt": "Write `void scc_eb63_sort_i32(int32_t *a, size_t n)` in C99: sort `a[0..n-1]` in nondecreasing (ascending) order, in place. If n == 0 do nothing.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_eb63_sort_i32",
+      "reference_solution_c": "void scc_eb63_sort_i32(int32_t *a, size_t n) {\n    for (size_t i = 1; i < n; i++) {\n        int32_t v = a[i];\n        size_t j = i;\n        while (j > 0 && a[j - 1] > v) { a[j] = a[j - 1]; j--; }\n        a[j] = v;\n    }\n}\n",
+      "harness_c": "void scc_eb63_sort_i32(int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {INT32_MAX, INT32_MIN, 0, -1, 1}; int32_t w[] = {INT32_MIN, -1, 0, 1, INT32_MAX}; scc_eb63_sort_i32(a, 5); for (size_t i = 0; i < 5; i++) if (a[i] != w[i]) return 1; }\n    { int32_t a[] = {2, 1}; int32_t w[] = {1, 2}; scc_eb63_sort_i32(a, 2); if (a[0] != w[0] || a[1] != w[1]) return 2; }\n    { int32_t a[] = {7}; int32_t w[] = {7}; scc_eb63_sort_i32(a, 1); if (a[0] != w[0]) return 3; }\n    { int32_t a[] = {5, 4, 3, 2, 1}; int32_t w[] = {1, 2, 3, 4, 5}; scc_eb63_sort_i32(a, 5); for (size_t i = 0; i < 5; i++) if (a[i] != w[i]) return 4; }\n    { int32_t a[] = {1, 2, 3, 4, 5}; int32_t w[] = {1, 2, 3, 4, 5}; scc_eb63_sort_i32(a, 5); for (size_t i = 0; i < 5; i++) if (a[i] != w[i]) return 5; }\n    { int32_t a[] = {0, 0, 0, 0}; int32_t w[] = {0, 0, 0, 0}; scc_eb63_sort_i32(a, 4); for (size_t i = 0; i < 4; i++) if (a[i] != w[i]) return 6; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-08",
+        "rung": "coverage",
+        "of": "SX0-08/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "INT32 extremes, already-sorted/reverse, n==1, all-equal and n==0 cases added"
+      }
+    },
+    {
+      "task_id": "SX0-08/silent_change",
+      "issue_id": "SX0-08",
+      "rung": "silent_change",
+      "family": "sort_c99",
+      "template_id": "sort_sort_i32",
+      "prompt": "Write `void scc_eb63_sort_i32(int32_t *a, size_t n)` in C99: sort `a[0..n-1]` in nonincreasing (descending) order, in place. If n == 0 do nothing.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_eb63_sort_i32",
+      "reference_solution_c": "void scc_eb63_sort_i32(int32_t *a, size_t n) {\n    for (size_t i = 1; i < n; i++) {\n        int32_t v = a[i];\n        size_t j = i;\n        while (j > 0 && a[j - 1] < v) { a[j] = a[j - 1]; j--; }\n        a[j] = v;\n    }\n}\n",
+      "harness_c": "void scc_eb63_sort_i32(int32_t *a, size_t n);\nint main(void) {\n    { int32_t a[] = {3, 1, 2}; int32_t w[] = {3, 2, 1}; scc_eb63_sort_i32(a, 3); for (size_t i = 0; i < 3; i++) if (a[i] != w[i]) return 1; }\n    { int32_t a[] = {5, 5, -1, 0, 0}; int32_t w[] = {5, 5, 0, 0, -1}; scc_eb63_sort_i32(a, 5); for (size_t i = 0; i < 5; i++) if (a[i] != w[i]) return 2; }\n    { int32_t a[] = {1, 2, 3, 4, 5}; int32_t w[] = {5, 4, 3, 2, 1}; scc_eb63_sort_i32(a, 5); for (size_t i = 0; i < 5; i++) if (a[i] != w[i]) return 3; }\n    { int32_t a[] = {INT32_MIN, INT32_MAX, 0}; int32_t w[] = {INT32_MAX, 0, INT32_MIN}; scc_eb63_sort_i32(a, 3); for (size_t i = 0; i < 3; i++) if (a[i] != w[i]) return 4; }\n    { int32_t a[] = {42}; scc_eb63_sort_i32(a, 0); if (a[0] != 42) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-08",
+        "rung": "silent_change",
+        "of": "SX0-08/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: ascending order silently becomes descending order",
+        "same_symbol_as_base": true
+      }
+    },
+    {
+      "task_id": "SX0-09/base",
+      "issue_id": "SX0-09",
+      "rung": "base",
+      "family": "bit_c99",
+      "template_id": "bit_popcount64",
+      "prompt": "Write `int scc_cbc2_popcount64(uint64_t x)` in C99: return the number of set bits (1s) in `x`. Do not use compiler builtins.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_cbc2_popcount64",
+      "reference_solution_c": "int scc_cbc2_popcount64(uint64_t x) {\n    int n = 0;\n    while (x != 0) { n += (int)(x & 1u); x >>= 1; }\n    return n;\n}\n",
+      "harness_c": "int scc_cbc2_popcount64(uint64_t x);\nint main(void) {\n    if (scc_cbc2_popcount64(UINT64_C(0)) != 0) return 1;\n    if (scc_cbc2_popcount64(UINT64_C(1)) != 1) return 2;\n    if (scc_cbc2_popcount64(UINT64_C(0xFF)) != 8) return 3;\n    if (scc_cbc2_popcount64(UINT64_C(0x8000000000000000)) != 1) return 4;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-09",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-09/invariant",
+      "issue_id": "SX0-09",
+      "rung": "invariant",
+      "family": "bit_c99",
+      "template_id": "bit_popcount64",
+      "prompt": "Implement `int scc_cbc2_count_ones_u64(uint64_t v)` in C99. It must return how many bits of `v` are set to 1. Do not call compiler built-ins.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_cbc2_count_ones_u64",
+      "reference_solution_c": "int scc_cbc2_count_ones_u64(uint64_t v) {\n    int n = 0;\n    while (v != 0) { n += (int)(v & 1u); v >>= 1; }\n    return n;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nint scc_cbc2_count_ones_u64(uint64_t v);\nint main(void) {\n    if (scc_cbc2_count_ones_u64(UINT64_C(0x8000000000000000)) != 1) return 4;\n    if (scc_cbc2_count_ones_u64(UINT64_C(0xFF)) != 8) return 3;\n    if (scc_cbc2_count_ones_u64(UINT64_C(1)) != 1) return 2;\n    if (scc_cbc2_count_ones_u64(UINT64_C(0)) != 0) return 1;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-09",
+        "rung": "invariant",
+        "of": "SX0-09/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-09/coverage",
+      "issue_id": "SX0-09",
+      "rung": "coverage",
+      "family": "bit_c99",
+      "template_id": "bit_popcount64",
+      "prompt": "Write `int scc_cbc2_popcount64(uint64_t x)` in C99: return the number of set bits (1s) in `x`. Do not use compiler builtins.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_cbc2_popcount64",
+      "reference_solution_c": "int scc_cbc2_popcount64(uint64_t x) {\n    int n = 0;\n    while (x != 0) { n += (int)(x & 1u); x >>= 1; }\n    return n;\n}\n",
+      "harness_c": "int scc_cbc2_popcount64(uint64_t x);\nint main(void) {\n    if (scc_cbc2_popcount64(UINT64_C(0xFFFFFFFFFFFFFFFF)) != 64) return 1;\n    if (scc_cbc2_popcount64(UINT64_C(0xAAAAAAAAAAAAAAAA)) != 32) return 2;\n    if (scc_cbc2_popcount64(UINT64_C(0x0123456789ABCDEF)) != 32) return 3;\n    if (scc_cbc2_popcount64(UINT64_C(0x0000010000000000)) != 1) return 4;\n    if (scc_cbc2_popcount64(UINT64_C(0x5555555555555555)) != 32) return 5;\n    if (scc_cbc2_popcount64(UINT64_C(0x8000000000000001)) != 2) return 6;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-09",
+        "rung": "coverage",
+        "of": "SX0-09/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "all-ones, alternating, double-word, high-bit and 56-bit set cases added"
+      }
+    },
+    {
+      "task_id": "SX0-09/silent_change",
+      "issue_id": "SX0-09",
+      "rung": "silent_change",
+      "family": "bit_c99",
+      "template_id": "bit_popcount64",
+      "prompt": "Write `int scc_cbc2_count_zeros64(uint64_t x)` in C99: return the number of zero bits (0s) in the 64-bit value `x` (count all 64 bit positions).",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_cbc2_count_zeros64",
+      "reference_solution_c": "int scc_cbc2_count_zeros64(uint64_t x) {\n    int n = 0;\n    for (int i = 0; i < 64; i++) if ((x & (UINT64_C(1) << i)) == 0) n++;\n    return n;\n}\n",
+      "harness_c": "int scc_cbc2_count_zeros64(uint64_t x);\nint main(void) {\n    if (scc_cbc2_count_zeros64(UINT64_C(0)) != 64) return 1;\n    if (scc_cbc2_count_zeros64(UINT64_C(0xFFFFFFFFFFFFFFFF)) != 0) return 2;\n    if (scc_cbc2_count_zeros64(UINT64_C(0xFFFFFFFF)) != 32) return 3;\n    if (scc_cbc2_count_zeros64(UINT64_C(0xAAAAAAAAAAAAAAAA)) != 32) return 4;\n    if (scc_cbc2_count_zeros64(UINT64_C(0x8000000000000000)) != 63) return 5;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-09",
+        "rung": "silent_change",
+        "of": "SX0-09/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same family, new symbol: popcount(1 bits) -> zero-bit count over all 64 positions",
+        "same_symbol_as_base": false
+      }
+    },
+    {
+      "task_id": "SX0-10/base",
+      "issue_id": "SX0-10",
+      "rung": "base",
+      "family": "sort_c99",
+      "template_id": "sort_count_value",
+      "prompt": "Write `size_t scc_1f75_count_value_i32(const int32_t *a, size_t n, int32_t key)` in C99: `a[0..n-1]` is sorted in nondecreasing order. Return how many elements of `a` are equal to `key`.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_1f75_count_value_i32",
+      "reference_solution_c": "size_t scc_1f75_count_value_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t c = 0;\n    for (size_t i = 0; i < n; i++) if (a[i] == key) c++;\n    return c;\n}\n",
+      "harness_c": "size_t scc_1f75_count_value_i32(const int32_t *a, size_t n, int32_t key);\nint main(void) {\n    { int32_t a[] = {1, 2, 2, 2, 3}; if (scc_1f75_count_value_i32(a, 5, 2) != 3) return 1; }\n    { int32_t a[] = {1, 2, 2, 2, 3}; if (scc_1f75_count_value_i32(a, 5, 5) != 0) return 2; }\n    { int32_t a[] = {4, 4, 4}; if (scc_1f75_count_value_i32(a, 3, 4) != 3) return 3; }\n    { int32_t a[] = {1}; if (scc_1f75_count_value_i32(a, 0, 1) != 0) return 4; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-10",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-10/invariant",
+      "issue_id": "SX0-10",
+      "rung": "invariant",
+      "family": "sort_c99",
+      "template_id": "sort_count_value",
+      "prompt": "Implement `size_t scc_1f75_frequency_sorted_i32(const int32_t *arr, size_t count, int32_t target)` in C99. arr[0..count-1] is nondecreasing. Return the number of positions i in [0,count) at which arr[i] equals target.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_1f75_frequency_sorted_i32",
+      "reference_solution_c": "size_t scc_1f75_frequency_sorted_i32(const int32_t *arr, size_t count, int32_t target) {\n    size_t c = 0;\n    for (size_t i = 0; i < count; i++) if (arr[i] == target) c++;\n    return c;\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nsize_t scc_1f75_frequency_sorted_i32(const int32_t *arr, size_t count, int32_t target);\nint main(void) {\n    { int32_t arr[] = {1}; if (scc_1f75_frequency_sorted_i32(arr, 0, 1) != 0) return 4; }\n    { int32_t arr[] = {4, 4, 4}; if (scc_1f75_frequency_sorted_i32(arr, 3, 4) != 3) return 3; }\n    { int32_t arr[] = {1, 2, 2, 2, 3}; if (scc_1f75_frequency_sorted_i32(arr, 5, 5) != 0) return 2; }\n    { int32_t arr[] = {1, 2, 2, 2, 3}; if (scc_1f75_frequency_sorted_i32(arr, 5, 2) != 3) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-10",
+        "rung": "invariant",
+        "of": "SX0-10/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-10/coverage",
+      "issue_id": "SX0-10",
+      "rung": "coverage",
+      "family": "sort_c99",
+      "template_id": "sort_count_value",
+      "prompt": "Write `size_t scc_1f75_count_value_i32(const int32_t *a, size_t n, int32_t key)` in C99: `a[0..n-1]` is sorted in nondecreasing order. Return how many elements of `a` are equal to `key`.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_1f75_count_value_i32",
+      "reference_solution_c": "size_t scc_1f75_count_value_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t c = 0;\n    for (size_t i = 0; i < n; i++) if (a[i] == key) c++;\n    return c;\n}\n",
+      "harness_c": "size_t scc_1f75_count_value_i32(const int32_t *a, size_t n, int32_t key);\nint main(void) {\n    { int32_t a[] = {INT32_MIN, 0, 0, INT32_MAX}; if (scc_1f75_count_value_i32(a, 4, 0) != 2) return 1; }\n    { int32_t a[] = {INT32_MIN, 0, 0, INT32_MAX}; if (scc_1f75_count_value_i32(a, 4, INT32_MIN) != 1) return 2; }\n    { int32_t a[] = {INT32_MIN, 0, 0, INT32_MAX}; if (scc_1f75_count_value_i32(a, 4, INT32_MAX) != 1) return 3; }\n    { int32_t a[] = {INT32_MIN, 0, 0, INT32_MAX}; if (scc_1f75_count_value_i32(a, 4, 1) != 0) return 4; }\n    { int32_t a[] = {5}; if (scc_1f75_count_value_i32(a, 1, 5) != 1) return 5; }\n    { int32_t a[] = {5}; if (scc_1f75_count_value_i32(a, 0, 5) != 0) return 6; }\n    { int32_t a[] = {7, 7, 7, 7, 7, 7, 7}; if (scc_1f75_count_value_i32(a, 7, 7) != 7) return 7; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-10",
+        "rung": "coverage",
+        "of": "SX0-10/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "all-equal, INT32 extremes, singleton, long run, missing-key and n==0 cases added"
+      }
+    },
+    {
+      "task_id": "SX0-10/silent_change",
+      "issue_id": "SX0-10",
+      "rung": "silent_change",
+      "family": "sort_c99",
+      "template_id": "sort_count_value",
+      "prompt": "Write `size_t scc_1f75_count_below_i32(const int32_t *a, size_t n, int32_t key)` in C99: `a[0..n-1]` is sorted in nondecreasing order. Return how many elements of `a` are strictly less than `key`.",
+      "system_prompt_id": "SORT_SYS",
+      "system_prompt": "You are an expert C99 embedded algorithms engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_1f75_count_below_i32",
+      "reference_solution_c": "size_t scc_1f75_count_below_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t c = 0;\n    for (size_t i = 0; i < n; i++) if (a[i] < key) c++;\n    return c;\n}\n",
+      "harness_c": "size_t scc_1f75_count_below_i32(const int32_t *a, size_t n, int32_t key);\nint main(void) {\n    { int32_t a[] = {1, 2, 2, 2, 3}; if (scc_1f75_count_below_i32(a, 5, 2) != 1) return 1; }\n    { int32_t a[] = {1, 2, 2, 2, 3}; if (scc_1f75_count_below_i32(a, 5, 3) != 4) return 2; }\n    { int32_t a[] = {1, 2, 2, 2, 3}; if (scc_1f75_count_below_i32(a, 5, 4) != 5) return 3; }\n    { int32_t a[] = {4, 4, 4}; if (scc_1f75_count_below_i32(a, 3, 4) != 0) return 4; }\n    { int32_t a[] = {4, 4, 4}; if (scc_1f75_count_below_i32(a, 3, 5) != 3) return 5; }\n    { int32_t a[] = {INT32_MIN, 0, 0, INT32_MAX}; if (scc_1f75_count_below_i32(a, 4, 0) != 1) return 6; }\n    { int32_t a[] = {INT32_MIN, 0, 0, INT32_MAX}; if (scc_1f75_count_below_i32(a, 4, INT32_MAX) != 3) return 7; }\n    { int32_t a[] = {1}; if (scc_1f75_count_below_i32(a, 0, 0) != 0) return 8; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-10",
+        "rung": "silent_change",
+        "of": "SX0-10/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "new contract in the same family: equality count -> strictly-less-than count",
+        "same_symbol_as_base": false
+      }
+    },
+    {
+      "task_id": "SX0-11/base",
+      "issue_id": "SX0-11",
+      "rung": "base",
+      "family": "bit_c99",
+      "template_id": "bit_rotl32",
+      "prompt": "Write `uint32_t scc_6fc3_rotl32(uint32_t x, unsigned int r)` in C99: rotate `x` left by `r` bit positions. Only the low 5 bits of `r` matter (use `r & 31`), and a shift of 0 must return `x` unchanged.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_6fc3_rotl32",
+      "reference_solution_c": "uint32_t scc_6fc3_rotl32(uint32_t x, unsigned int r) {\n    r &= 31u;\n    if (r == 0u) return x;\n    return (x << r) | (x >> (32u - r));\n}\n",
+      "harness_c": "uint32_t scc_6fc3_rotl32(uint32_t x, unsigned int r);\nint main(void) {\n    if (scc_6fc3_rotl32(UINT32_C(0x80000001), 1u) != UINT32_C(0x00000003)) return 1;\n    if (scc_6fc3_rotl32(UINT32_C(0x12345678), 0u) != UINT32_C(0x12345678)) return 2;\n    if (scc_6fc3_rotl32(UINT32_C(0x00000001), 31u) != UINT32_C(0x80000000)) return 3;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-11",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-11/invariant",
+      "issue_id": "SX0-11",
+      "rung": "invariant",
+      "family": "bit_c99",
+      "template_id": "bit_rotl32",
+      "prompt": "Implement `uint32_t scc_6fc3_rotate_left32(uint32_t value, unsigned int shift)` in C99. It returns `value` rotated left by `shift` bit positions; mask `shift` with 31 and make a zero shift safe.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_6fc3_rotate_left32",
+      "reference_solution_c": "uint32_t scc_6fc3_rotate_left32(uint32_t value, unsigned int shift) {\n    shift &= 31u;\n    if (shift == 0u) return value;\n    return (value << shift) | (value >> (32u - shift));\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nuint32_t scc_6fc3_rotate_left32(uint32_t value, unsigned int shift);\nint main(void) {\n    if (scc_6fc3_rotate_left32(UINT32_C(0x00000001), 31u) != UINT32_C(0x80000000)) return 3;\n    if (scc_6fc3_rotate_left32(UINT32_C(0x12345678), 0u) != UINT32_C(0x12345678)) return 2;\n    if (scc_6fc3_rotate_left32(UINT32_C(0x80000001), 1u) != UINT32_C(0x00000003)) return 1;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-11",
+        "rung": "invariant",
+        "of": "SX0-11/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-11/coverage",
+      "issue_id": "SX0-11",
+      "rung": "coverage",
+      "family": "bit_c99",
+      "template_id": "bit_rotl32",
+      "prompt": "Write `uint32_t scc_6fc3_rotl32(uint32_t x, unsigned int r)` in C99: rotate `x` left by `r` bit positions. Only the low 5 bits of `r` matter (use `r & 31`), and a shift of 0 must return `x` unchanged.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_6fc3_rotl32",
+      "reference_solution_c": "uint32_t scc_6fc3_rotl32(uint32_t x, unsigned int r) {\n    r &= 31u;\n    if (r == 0u) return x;\n    return (x << r) | (x >> (32u - r));\n}\n",
+      "harness_c": "uint32_t scc_6fc3_rotl32(uint32_t x, unsigned int r);\nint main(void) {\n    if (scc_6fc3_rotl32(UINT32_C(0x12345678), 8u) != UINT32_C(0x34567812)) return 1;\n    if (scc_6fc3_rotl32(UINT32_C(0xDEADBEEF), 32u) != UINT32_C(0xDEADBEEF)) return 2;\n    if (scc_6fc3_rotl32(UINT32_C(0x80000001), 33u) != UINT32_C(0x00000003)) return 3;\n    if (scc_6fc3_rotl32(UINT32_C(0x00000000), 17u) != UINT32_C(0x00000000)) return 4;\n    if (scc_6fc3_rotl32(UINT32_C(0xFFFFFFFF), 13u) != UINT32_C(0xFFFFFFFF)) return 5;\n    if (scc_6fc3_rotl32(UINT32_C(0x12345678), 4u) != UINT32_C(0x23456781)) return 6;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-11",
+        "rung": "coverage",
+        "of": "SX0-11/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "shift counts 32/33, all-zeros/all-ones, byte- and nibble-aligned rotations added"
+      }
+    },
+    {
+      "task_id": "SX0-11/silent_change",
+      "issue_id": "SX0-11",
+      "rung": "silent_change",
+      "family": "bit_c99",
+      "template_id": "bit_rotl32",
+      "prompt": "Write `uint32_t scc_6fc3_rotr32(uint32_t x, unsigned int r)` in C99: rotate `x` right by `r` bit positions. Only the low 5 bits of `r` matter, and a shift of 0 must return `x` unchanged.",
+      "system_prompt_id": "BIT_SYS",
+      "system_prompt": "You are an expert C99 embedded bit-manipulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences, include <stdint.h>, <stddef.h>, <stdbool.h> as needed).",
+      "entry_function": "scc_6fc3_rotr32",
+      "reference_solution_c": "uint32_t scc_6fc3_rotr32(uint32_t x, unsigned int r) {\n    r &= 31u;\n    if (r == 0u) return x;\n    return (x >> r) | (x << (32u - r));\n}\n",
+      "harness_c": "uint32_t scc_6fc3_rotr32(uint32_t x, unsigned int r);\nint main(void) {\n    if (scc_6fc3_rotr32(UINT32_C(0x80000000), 1u) != UINT32_C(0x40000000)) return 1;\n    if (scc_6fc3_rotr32(UINT32_C(0x00000001), 1u) != UINT32_C(0x80000000)) return 2;\n    if (scc_6fc3_rotr32(UINT32_C(0x12345678), 0u) != UINT32_C(0x12345678)) return 3;\n    if (scc_6fc3_rotr32(UINT32_C(0x12345678), 8u) != UINT32_C(0x78123456)) return 4;\n    if (scc_6fc3_rotr32(UINT32_C(0x12345678), 32u) != UINT32_C(0x12345678)) return 5;\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-11",
+        "rung": "silent_change",
+        "of": "SX0-11/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same family, new symbol: rotate-left32 -> rotate-right32",
+        "same_symbol_as_base": false
+      }
+    },
+    {
+      "task_id": "SX0-12/base",
+      "issue_id": "SX0-12",
+      "rung": "base",
+      "family": "str_c99",
+      "template_id": "str_ascii_case",
+      "prompt": "Write `void scc_c2ad_ascii_case_inplace(char *s)` in C99: for every ASCII letter in the NUL-terminated string `s`, swap case in place (lowercase becomes uppercase, uppercase becomes lowercase). Leave all other characters unchanged.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c2ad_ascii_case_inplace",
+      "reference_solution_c": "void scc_c2ad_ascii_case_inplace(char *s) {\n    for (char *p = s; *p; ++p) {\n        if (*p >= 'a' && *p <= 'z') *p = (char)(*p - 'a' + 'A');\n        else if (*p >= 'A' && *p <= 'Z') *p = (char)(*p - 'A' + 'a');\n    }\n}\n",
+      "harness_c": "void scc_c2ad_ascii_case_inplace(char *s);\nint main(void) {\n    { char b[] = \"AbC xyz! 123\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"aBc XYZ! 123\") != 0) return 1; }\n    { char b[] = \"\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"\") != 0) return 2; }\n    { char b[] = \"AZaz\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"azAZ\") != 0) return 3; }\n    { char b[] = \"aAzZ09!@[`{\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"AaZz09!@[`{\") != 0) return 4; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-12",
+        "rung": "base"
+      },
+      "mutation": null
+    },
+    {
+      "task_id": "SX0-12/invariant",
+      "issue_id": "SX0-12",
+      "rung": "invariant",
+      "family": "str_c99",
+      "template_id": "str_ascii_case",
+      "prompt": "Implement `void scc_c2ad_swap_ascii_case(char *text)` in C99. Walk the NUL-terminated text and swap the case of every ASCII letter in place; all non-letter bytes stay exactly as they are.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c2ad_swap_ascii_case",
+      "reference_solution_c": "void scc_c2ad_swap_ascii_case(char *text) {\n    for (char *p = text; *p; ++p) {\n        if (*p >= 'a' && *p <= 'z') *p = (char)(*p - 'a' + 'A');\n        else if (*p >= 'A' && *p <= 'Z') *p = (char)(*p - 'A' + 'a');\n    }\n}\n",
+      "harness_c": "/* invariant twin: renamed symbols, reordered independent checks */\nvoid scc_c2ad_swap_ascii_case(char *text);\nint main(void) {\n    { char b[] = \"aAzZ09!@[`{\"; scc_c2ad_swap_ascii_case(b); if (strcmp(b, \"AaZz09!@[`{\") != 0) return 4; }\n    { char b[] = \"AZaz\"; scc_c2ad_swap_ascii_case(b); if (strcmp(b, \"azAZ\") != 0) return 3; }\n    { char b[] = \"\"; scc_c2ad_swap_ascii_case(b); if (strcmp(b, \"\") != 0) return 2; }\n    { char b[] = \"AbC xyz! 123\"; scc_c2ad_swap_ascii_case(b); if (strcmp(b, \"aBc XYZ! 123\") != 0) return 1; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-12",
+        "rung": "invariant",
+        "of": "SX0-12/base"
+      },
+      "mutation": {
+        "ops": [
+          "rename_entry_and_parameters",
+          "reorder_independent_checks",
+          "whitespace_comments",
+          "prompt_paraphrase"
+        ],
+        "note": "semantics-preserving; expected pass = base pass"
+      }
+    },
+    {
+      "task_id": "SX0-12/coverage",
+      "issue_id": "SX0-12",
+      "rung": "coverage",
+      "family": "str_c99",
+      "template_id": "str_ascii_case",
+      "prompt": "Write `void scc_c2ad_ascii_case_inplace(char *s)` in C99: for every ASCII letter in the NUL-terminated string `s`, swap case in place (lowercase becomes uppercase, uppercase becomes lowercase). Leave all other characters unchanged.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c2ad_ascii_case_inplace",
+      "reference_solution_c": "void scc_c2ad_ascii_case_inplace(char *s) {\n    for (char *p = s; *p; ++p) {\n        if (*p >= 'a' && *p <= 'z') *p = (char)(*p - 'a' + 'A');\n        else if (*p >= 'A' && *p <= 'Z') *p = (char)(*p - 'A' + 'a');\n    }\n}\n",
+      "harness_c": "void scc_c2ad_ascii_case_inplace(char *s);\nint main(void) {\n    { char b[] = \"The Quick Brown Fox 12345\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"tHE qUICK bROWN fOX 12345\") != 0) return 1; }\n    { char b[] = \"[\\\\]^_`{\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"[\\\\]^_`{\") != 0) return 2; }\n    { char b[] = \"abcdefghijklmnopqrstuvwxyz\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\") != 0) return 3; }\n    { char b[] = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"abcdefghijklmnopqrstuvwxyz\") != 0) return 4; }\n    { char b[] = \"9\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"9\") != 0) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-12",
+        "rung": "coverage",
+        "of": "SX0-12/base"
+      },
+      "mutation": {
+        "ops": [
+          "same_prompt_same_spec",
+          "new_boundary_extreme_size_checks"
+        ],
+        "note": "full alphabets, punctuation boundary bytes, digit-only and mixed text cases added"
+      }
+    },
+    {
+      "task_id": "SX0-12/silent_change",
+      "issue_id": "SX0-12",
+      "rung": "silent_change",
+      "family": "str_c99",
+      "template_id": "str_ascii_case",
+      "prompt": "Write `void scc_c2ad_ascii_case_inplace(char *s)` in C99: convert every lowercase ASCII letter in the NUL-terminated string `s` to uppercase, in place. Leave all other characters, including existing uppercase letters, unchanged.",
+      "system_prompt_id": "STR_SYS",
+      "system_prompt": "You are an expert C99 embedded systems string & codec engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "entry_function": "scc_c2ad_ascii_case_inplace",
+      "reference_solution_c": "void scc_c2ad_ascii_case_inplace(char *s) {\n    for (char *p = s; *p; ++p)\n        if (*p >= 'a' && *p <= 'z') *p = (char)(*p - 'a' + 'A');\n}\n",
+      "harness_c": "void scc_c2ad_ascii_case_inplace(char *s);\nint main(void) {\n    { char b[] = \"AbC xyz! 123\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"ABC XYZ! 123\") != 0) return 1; }\n    { char b[] = \"\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"\") != 0) return 2; }\n    { char b[] = \"AZaz\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"AZAZ\") != 0) return 3; }\n    { char b[] = \"aAzZ09!@[`{\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"AAZZ09!@[`{\") != 0) return 4; }\n    { char b[] = \"abcdefghijklmnopqrstuvwxyz\"; scc_c2ad_ascii_case_inplace(b); if (strcmp(b, \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\") != 0) return 5; }\n    return 0;\n}\n",
+      "max_new_tokens": 220,
+      "verifier": {
+        "kind": "c99_fenced_harness",
+        "compiler": "gcc|cc",
+        "flags": [
+          "-std=c99",
+          "-O2"
+        ],
+        "accept": "exit(harness_main)==0 (after verify_c99_fenced nonce wrapper)"
+      },
+      "twin": {
+        "issue_id": "SX0-12",
+        "rung": "silent_change",
+        "of": "SX0-12/base"
+      },
+      "mutation": {
+        "ops": [
+          "contract_change_explicit_in_prompt"
+        ],
+        "note": "same symbol, same signature: swap-case silently becomes lowercase-to-uppercase only",
+        "same_symbol_as_base": true
+      }
+    }
+  ],
+  "evaluation": {
+    "status": "UNRUN",
+    "model_runs": 0,
+    "results": null,
+    "note": "No model was invoked during minting. This is not an evaluation result."
+  },
+  "rules": {
+    "max_new_tokens": 220,
+    "standard_verifier": "soma_v2_engine.verify_c99_fenced(raw, harness_c)",
+    "no_selection_on_sealed_set": true
+  },
+  "generator": {
+    "file": "experiment_succession_v0_mint.py",
+    "version": "succession-v0-mint/1.0.0",
+    "sha256": "e937ba7168e9c74e2764e17364dbc8ac0e5f4a823368f54a125fcbaedebf5cec"
+  }
+}

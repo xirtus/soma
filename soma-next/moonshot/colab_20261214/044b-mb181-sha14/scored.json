@@ -1,0 +1,190 @@
+{
+  "host": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "available": 12,
+    "cpu_max": "max 100000",
+    "cpus": 12,
+    "machine": "x86_64",
+    "os": "linux",
+    "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]"
+  },
+  "eligible": true,
+  "durations": {
+    "1": [
+      83.332728835,
+      83.441938622,
+      83.357829158
+    ],
+    "2": [
+      41.957450293,
+      41.962710843,
+      41.950381952
+    ],
+    "4": [
+      27.974366733,
+      27.966831998,
+      27.936619502
+    ]
+  },
+  "comparisons": {
+    "2": {
+      "gain": 0.4967845250361932,
+      "later_gain": 0.49692320372006205,
+      "paired_saved_s": [
+        41.375278542,
+        41.47922777899999,
+        41.407447206
+      ]
+    },
+    "4": {
+      "gain": 0.6646664493094496,
+      "later_gain": 0.6648469464673735,
+      "paired_saved_s": [
+        55.358362102,
+        55.47510662399999,
+        55.421209656
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "rep": 0,
+      "width": 1,
+      "seconds": 83.332728835,
+      "observed_overlap": 1,
+      "cpu_s": 83.324023,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670058,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 0,
+      "width": 2,
+      "seconds": 41.957450293,
+      "observed_overlap": 2,
+      "cpu_s": 83.504482,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670071,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 0,
+      "width": 4,
+      "seconds": 27.974366733,
+      "observed_overlap": 4,
+      "cpu_s": 83.534178,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670073,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 1,
+      "width": 2,
+      "seconds": 41.962710843,
+      "observed_overlap": 2,
+      "cpu_s": 83.70494400000001,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670074,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 1,
+      "width": 4,
+      "seconds": 27.966831998,
+      "observed_overlap": 4,
+      "cpu_s": 83.58344900000003,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670075,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 1,
+      "width": 1,
+      "seconds": 83.441938622,
+      "observed_overlap": 1,
+      "cpu_s": 83.43355600000001,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670075,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 2,
+      "width": 4,
+      "seconds": 27.936619502,
+      "observed_overlap": 4,
+      "cpu_s": 83.44796699999999,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670075,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 2,
+      "width": 1,
+      "seconds": 83.357829158,
+      "observed_overlap": 1,
+      "cpu_s": 83.34953699999997,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670076,
+        "read_bytes": 0
+      }
+    },
+    {
+      "rep": 2,
+      "width": 2,
+      "seconds": 41.950381952,
+      "observed_overlap": 2,
+      "cpu_s": 83.36415500000001,
+      "rss_peak": 79680,
+      "io": {
+        "rchar": 29551670077,
+        "read_bytes": 0
+      }
+    }
+  ],
+  "worker_s": 460.096960141,
+  "passed": true,
+  "promotion": false,
+  "archive": {
+    "session": "soma-a100-lane2",
+    "job": "044b-mb181-sha14",
+    "start": "2026-12-15T02:25:32+00:00",
+    "finish": "2026-12-15T02:33:13+00:00",
+    "elapsed_s": 460.22,
+    "complete": true,
+    "inputs": "eb3265157bb01a12bcf23939b2b3f85c143ea25774f3614b59d28c5f9121a7fb",
+    "outputs": {
+      "receipt.json": "c5d501a9b3d7eed726b8bd14594097f2dd94cef9a603862aeea739150851a1e1",
+      "job.json": "a7dc1019fde1c24c17c727f8015aec43ec74361925c33ba33ccefa7d7b58ae4f",
+      "stdout.log": "f107585a54400bac707cdb3b008e3934e458f953431386c8aae07d3f9d0e32d4",
+      "result.json": "839a54aae2e806ff1b7ec4ca7ea107562fe8a3a4ef299756420f7a1afa1f7a1a"
+    }
+  }
+}

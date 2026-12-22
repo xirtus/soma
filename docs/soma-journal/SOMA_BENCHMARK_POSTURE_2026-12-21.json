@@ -1,0 +1,740 @@
+{
+  "schema": "soma.benchmark_posture/1.0",
+  "as_of_date": "2026-12-21",
+  "generated_at_utc": "2026-12-21T17:36:39Z",
+  "question": "Do we have a report of Soma on popular benchmarks comparing to base models 1:1?",
+  "answer": "NO credible public-benchmark 1:1 comparison exists yet.",
+  "answer_code": "no_credible_public_benchmark_1to1_comparison",
+  "credible_public_benchmark_1to1_comparisons": 0,
+  "one_line": "What exists is two custom Soma task sets with raw verifier-defined numbers, a withdrawn measurement gate, and legacy public-benchmark wave runs that are not 1:1 and not credible.",
+  "state": {
+    "claim_status": "capability measurement closed; no capability claim passes its original pre-registered gate",
+    "ledger_frozen_utc": "2026-12-21T12:52:00Z",
+    "stop_go_verdict": "PASS_NO_CAPABILITY_CLAIM",
+    "post_freeze_reopening": "SomaCleanroom v0.2 only (pre-registered cheap-kill, closed negative 17:10Z); capability programme stays closed",
+    "sources": [
+      "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md",
+      "docs/soma-journal/SOMA_CLOSEOUT_2026-12-21.md",
+      "docs/soma-journal/SOMA_CLOSEOUT_STOPGO_AUDIT_2026-12-21.md",
+      "docs/soma-journal/SOMA_CONSOLIDATED_HANDOFF.md"
+    ]
+  },
+  "records": [
+    {
+      "id": "succession_v02_harness_freshscore",
+      "group": "custom_soma_task_sets",
+      "chart_row": true,
+      "label": "Succession v0.2 — harness FreshScore",
+      "kind": "custom_task_set",
+      "public_benchmark": false,
+      "value_pct": 70.6,
+      "numerator": 24,
+      "denominator": 34,
+      "denominator_unit": "issues",
+      "size": "136 tasks = 34 issues x 4 rungs; 8 families; 4 rungs (base, invariant, coverage, silent_change)",
+      "status": "valid_raw_verifier_defined",
+      "status_label": "RAW RECORD ONLY — verifier-defined, NOT semantic, NOT a capability claim",
+      "claimable": false,
+      "semantic": false,
+      "gate_pct": 80.0,
+      "gate_note": "post-audit gate >=24/30 = 80%; 24/34 is below it -> NOT_PROMOTED",
+      "range_pct": [
+        70.6,
+        76.5
+      ],
+      "range_detail": "seven same-state runs: 24,25,26,24,24,26,25 of 34 (mean 24.86, sd 0.90)",
+      "first_pass_components": {
+        "invariant": "25/34",
+        "coverage": "24/34",
+        "silent_change": "22/34",
+        "freshscore": "24/34"
+      },
+      "first_pass_detail": "95/136 tasks pass (Stage1 67 + Stage2 28); 894.1 s; 177,261 tokens",
+      "note": "Ledger item R05: raw verifier-defined numbers; variance diagnostic; NOT semantic/oracle-clean and NOT a capability claim. All SomaFuzz-derived oracle-clean numbers for this task set are withdrawn.",
+      "sources": [
+        "docs/soma-journal/SUCCESSION_V02_RESULT_2026-12-21.md",
+        "docs/soma-journal/SUCCESSION_V02_RERUN_VARIANCE_2026-12-21.md",
+        "soma-next/moonshot/succession_v02_results.json",
+        "soma-next/moonshot/succession_v02_tasks.json"
+      ]
+    },
+    {
+      "id": "succession_v01_harness_freshscore",
+      "group": "custom_soma_task_sets",
+      "chart_row": true,
+      "label": "Succession v0.1 — harness FreshScore",
+      "kind": "custom_task_set",
+      "public_benchmark": false,
+      "value_pct": 70.8,
+      "numerator": 17,
+      "denominator": 24,
+      "denominator_unit": "issues",
+      "size": "96 tasks = 24 issues x 4 rungs; 6 families",
+      "status": "valid_raw_verifier_defined",
+      "status_label": "RAW RECORD ONLY — verifier-defined, NOT semantic, NOT a capability claim",
+      "claimable": false,
+      "semantic": false,
+      "note": "Predecessor of v0.2. Harness FreshScore only; the v0.1 oracle-clean numbers are withdrawn with the SomaFuzz gate.",
+      "sources": [
+        "docs/soma-journal/SUCCESSION_V01_RESULT_2026-12-21.md"
+      ]
+    },
+    {
+      "id": "succession_v0_harness_freshscore",
+      "group": "custom_soma_task_sets",
+      "chart_row": false,
+      "label": "Succession v0 — saturated",
+      "kind": "custom_task_set",
+      "public_benchmark": false,
+      "value_pct": 100.0,
+      "numerator": 12,
+      "denominator": 12,
+      "denominator_unit": "issues",
+      "size": "48 tasks = 12 issues x 4 rungs; easy families; one pass",
+      "status": "invalid_saturated_not_evidence",
+      "status_label": "SATURATED — not evidence",
+      "claimable": false,
+      "semantic": false,
+      "note": "12/12 on all four rungs, one pass. Saturated ceiling on a deliberately easy, small v0; says nothing about generalisation.",
+      "sources": [
+        "docs/soma-journal/SUCCESSION_V0_RESULT_2026-12-21.md"
+      ]
+    },
+    {
+      "id": "cleanroom_v02_7b_greedy",
+      "group": "custom_soma_task_sets",
+      "chart_row": true,
+      "label": "SomaCleanroom v0.2 — 7B 4-bit greedy",
+      "kind": "custom_task_set",
+      "public_benchmark": false,
+      "value_pct": 50.0,
+      "numerator": 8,
+      "denominator": 16,
+      "denominator_unit": "tasks",
+      "size": "16 C99 tasks (audited PASS_WITH_CAVEATS); fixed 4-task cheap-kill screen; strict C99 + UBSan verdict; two blind reviewers",
+      "status": "descriptive_unreplicated",
+      "status_label": "DESCRIPTIVE ONLY — unreplicated; no capability claim",
+      "claimable": false,
+      "semantic": false,
+      "screen": "3/4 PASS (Qwen2.5-Coder-7B-Instruct 4-bit NF4, greedy, max_new_tokens 1200); remaining 12: 5/12; total 8/16",
+      "replication": {
+        "status": "failed_replication",
+        "numerator": 0,
+        "denominator": 4,
+        "value_pct": 0.0,
+        "detail": "same frozen seed, stochastic T=0.2 top_p=0.95 seed 20261235; 0/4 cheap-kill screen -> FAIL; remaining 12 not run"
+      },
+      "rejected_attempts": {
+        "1.5B greedy": "1/4 screen -> STOP",
+        "3B greedy": "1/4 screen -> STOP"
+      },
+      "note": "Pre-registered fresh-replication rule FAILED (0/4). The greedy 8/16 is one sample, descriptive only; no temperature/prompt tuning afterwards. This is a negative robustness finding, not a capability claim.",
+      "sources": [
+        "docs/soma-journal/SOMA_CLEANROOM_V0_2_REMAINING12_RESULT_2026-12-21.md",
+        "docs/soma-journal/SOMA_CLEANROOM_V0_2_REPLICATION_RESULT_2026-12-21.md",
+        "docs/soma-journal/SOMA_CLEANROOM_V0_2_CHEAPKILL_ATTEMPT3_RESULT_2026-12-21.md",
+        "docs/soma-journal/SOMACLEANROOM_V0_2_AUDIT_RESULT_2026-12-21.md"
+      ]
+    },
+    {
+      "id": "cleanroom_v02_replication_screen",
+      "group": "custom_soma_task_sets",
+      "chart_row": true,
+      "label": "SomaCleanroom v0.2 — pre-registered replication screen",
+      "kind": "custom_task_set",
+      "public_benchmark": false,
+      "value_pct": 0.0,
+      "numerator": 0,
+      "denominator": 4,
+      "denominator_unit": "tasks",
+      "status": "failed_replication",
+      "status_label": "REPLICATION FAILED — 0/4 on the cheap-kill screen",
+      "claimable": false,
+      "semantic": false,
+      "note": "Stochastic sample T=0.2 top_p=0.95 seed 20261235; all four screen candidates WRONG; remaining 12 not run; claim closed.",
+      "sources": [
+        "docs/soma-journal/SOMA_CLEANROOM_V0_2_REPLICATION_RESULT_2026-12-21.md"
+      ]
+    }
+  ],
+  "withdrawn": [
+    {
+      "id": "somafuzz_clean_gate",
+      "label": "SomaFuzz CLEAN gate authority",
+      "status": "withdrawn",
+      "facts": [
+        "72-text label-blind audit: 22/54 gate-CLEAN labels false (40.7%)",
+        "v1 holdout: only 6/16 flags valid (4 texts); 9/16 sampled v1-CLEAN texts actually WRONG (56%)",
+        "SomaFuzz 63/63 false-rejection control used same-author oracles and C references: not independent",
+        "Both SomaFuzz gates are dead; no CLEAN authority"
+      ],
+      "consequence": "All SomaFuzz-gate-derived oracle-clean numbers are withdrawn.",
+      "sources": [
+        "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md",
+        "docs/soma-journal/SOMA_CLOSEOUT_2026-12-21.md",
+        "docs/soma-journal/SOMA_CONSOLIDATED_HANDOFF.md"
+      ]
+    },
+    {
+      "id": "succession_v02_oracle_clean_16of34",
+      "label": "Succession v0.2 oracle-clean FreshScore (SomaFuzz-derived)",
+      "status": "withdrawn",
+      "numerator": 16,
+      "denominator": 34,
+      "value_pct": 47.1,
+      "note": "WITHDRAWN. Shown only for withdrawal traceability; do not cite as evidence.",
+      "sources": [
+        "docs/soma-journal/SUCCESSION_V02_ORACLE_CORRECTION_2026-12-21.md"
+      ]
+    },
+    {
+      "id": "succession_v02_oracle_clean_19of34",
+      "label": "Succession v0.2 oracle-clean FreshScore (later Oracle Forge pass)",
+      "status": "withdrawn",
+      "numerator": 19,
+      "denominator": 34,
+      "value_pct": 55.9,
+      "note": "WITHDRAWN. Shown only for withdrawal traceability; do not cite as evidence.",
+      "sources": [
+        "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md"
+      ]
+    }
+  ],
+  "other_withdrawn_or_killed": [
+    "all SomaFuzz-gate-derived oracle-clean numbers (incl. v0.1 oracle-clean, Capability Compiler oracle-clean)",
+    "SomaFuzz 63/63 control claim",
+    "Capability Compiler graph (dev + fresh NO_GO)",
+    "Department of Almost",
+    "SomaBoundary panel-usability gate",
+    "SomaJury",
+    "SomaAdversary",
+    "CL-02 fresh",
+    "counterexample repair pilot",
+    "SomaWitness prompt-repair line",
+    "SomaSynth v0.1/v0.2",
+    "SomaCross promotion claim",
+    "all keepalive / same-state repeats: NON-EVIDENCE"
+  ],
+  "legacy_public_benchmark_runs": {
+    "summary": "Legacy wave experiments (2026-12-17/18) did run public benchmarks: HumanEval, HumanEval+ and MBPP-sanitized. They are not a credible 1:1 comparison: headline arms use unequal budgets (Bo4 / 1.5B->3B cascade), single run, no pre-registration, no seeds, no independent audit, aggregate-only (no per-task outputs). They sit outside the frozen claim ledger.",
+    "artifacts": {
+      "trajectory_notes": 16,
+      "result_json": 18,
+      "per_task_outputs": 0
+    },
+    "search_note": "A grep of docs/soma-journal for HumanEval|MBPP|BigCodeBench|LiveCodeBench|GSM8K finds only planning/reference mentions (2 files). The results are in docs/trajectories/notes/ and soma-next/moonshot/wave*_results.json. No BigCodeBench, LiveCodeBench or GSM8K result exists anywhere in the repo.",
+    "like_for_like_single_shot_arms": [
+      "wave188 HumanEval: base 1.5B greedy 86/164 vs SOMA 1.5B greedy 92/164 (single run, no prereg/audit/per-task receipt)",
+      "wave193 MBPP-sanitized: base 144/257 vs SOMA 1.5B greedy 144/257",
+      "wave233 HumanEval+: base 72/164 vs SOMA chord-greedy 75/164",
+      "wave303 HumanEval[0:60]: Arm A greedy 46/60 vs Arm C bug-lobotomy 52/60"
+    ],
+    "runs": [
+      {
+        "id": "wave188",
+        "date": "2026-12-17",
+        "benchmark": "HumanEval (openai/openai_humaneval)",
+        "n": 164,
+        "arms": {
+          "base_1p5b_greedy": 86,
+          "soma_1p5b_greedy": 92,
+          "soma_1p5b_bo4": 118,
+          "soma_cascade": 150
+        },
+        "headline": "base 1.5B Q4 greedy 86/164 (52.44%) vs SOMA cascade 150/164 (91.46%)",
+        "verdict": "KEEP",
+        "result_path": "soma-next/moonshot/wave188_humaneval_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave193",
+        "date": "2026-12-17",
+        "benchmark": "MBPP-sanitized (google-research-datasets/mbpp:sanitized:test)",
+        "n": 257,
+        "arms": {
+          "base_1p5b_greedy": 144,
+          "soma_1p5b_greedy": 144,
+          "soma_1p5b_bo4": 171,
+          "soma_cascade": 213
+        },
+        "headline": "base 144/257 (56.03%) vs SOMA cascade 213/257 (82.88%)",
+        "verdict": "KEEP",
+        "result_path": "soma-next/moonshot/wave193_mbpp_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave222",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval (openai/openai_humaneval)",
+        "n": 164,
+        "arms": {
+          "argmax_greedy": 82,
+          "argmax_bo4": 124,
+          "chord_top3_greedy": 86,
+          "chord_top3_bo4": 122
+        },
+        "headline": "bo4 best 124/164 (75.61%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave222_chord_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave228",
+        "date": "2026-12-18",
+        "benchmark": "MBPP-sanitized",
+        "n": 257,
+        "arms": {
+          "chord_top3_greedy": 148,
+          "hybrid_bo4": 174,
+          "w193_1p5b_bo4": 171
+        },
+        "headline": "hybrid bo4 174/257 (67.70%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave228_mbpp_hybrid_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave233",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval+ (evalplus)",
+        "n": 164,
+        "arms": {
+          "base_1p5b_greedy": 72,
+          "soma_chord_greedy": 75,
+          "soma_1p5b_bo4": 102
+        },
+        "headline": "base 72/164 (43.9%) vs SOMA 1.5B bo4 102/164 (62.2%)",
+        "verdict": "KEEP",
+        "result_path": "soma-next/moonshot/wave233_humaneval_plus_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave234",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval+ (evalplus)",
+        "n": 164,
+        "arms": {
+          "stage1_1p5b": 98,
+          "stage2_3b_rescued": 28,
+          "cascade_total": 126
+        },
+        "headline": "cascade 126/164 (76.83%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave234_humaneval_plus_cascade_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave236",
+        "date": "2026-12-18",
+        "benchmark": "MBPP frontier distill (no full benchmark score)",
+        "n": null,
+        "arms": {
+          "pool_size": 48,
+          "n_frontier_admitted": 7,
+          "gen0_20_bo4": 15,
+          "gen1_20_bo4": 15
+        },
+        "headline": "distillation wave; no full-benchmark headline",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave236_mbpp_frontier_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave237",
+        "date": "2026-12-18",
+        "benchmark": "MBPP-sanitized",
+        "n": 257,
+        "arms": {
+          "greedy": 148,
+          "bo4": 175
+        },
+        "headline": "bo4 175/257 (68.09%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave237_mbpp_frontier_eval_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave238",
+        "date": "2026-12-18",
+        "benchmark": "MBPP-sanitized",
+        "n": 257,
+        "arms": {
+          "greedy": 147,
+          "bo4": 181
+        },
+        "headline": "bo4 181/257 (70.43%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave238_mbpp_full_frontier_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave238_r002",
+        "date": "2026-12-18",
+        "benchmark": "MBPP-sanitized",
+        "n": 257,
+        "arms": {
+          "greedy": 148,
+          "bo4": 184
+        },
+        "headline": "bo4 184/257 (71.60%)",
+        "verdict": "KEEP",
+        "result_path": "soma-next/moonshot/wave238_r002_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave239",
+        "date": "2026-12-18",
+        "benchmark": "MBPP-sanitized",
+        "n": 257,
+        "arms": {
+          "stage1_1p5b": 181,
+          "stage2_3b_rescued": 33,
+          "cascade_total": 214
+        },
+        "headline": "cascade 214/257 (83.27%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave239_mbpp_cascade_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave243",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval+ (evalplus)",
+        "n": 164,
+        "arms": {
+          "stage1_1p5b": 99,
+          "stage2_3b_rescued": 28,
+          "cascade_total": 127
+        },
+        "headline": "cascade 127/164 (77.44%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave243_humaneval_plus_selftest_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave303",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval[0:60]",
+        "n": 60,
+        "arms": {
+          "arm_a_greedy": 46,
+          "arm_b_traceback_retry": 48,
+          "arm_c_bug_lobotomy": 52
+        },
+        "headline": "greedy 46/60 (76.7%) -> bug lobotomy 52/60 (86.7%)",
+        "verdict": "KEEP",
+        "result_path": "soma-next/moonshot/wave303_bug_lobotomy_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave305",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval-164",
+        "n": 164,
+        "arms": {
+          "arm_a_greedy": 85,
+          "arm_b_traceback_retry": 92,
+          "arm_c_lobotomy_pink_sr": 109
+        },
+        "headline": "greedy 85/164 (51.83%) -> arm C 109/164 (66.46%)",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave305_humaneval164_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave309",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval[60:120]",
+        "n": 60,
+        "arms": {
+          "arm_a_greedy": 23,
+          "arm_b_bo2": 34,
+          "arm_c_micro_debate": 23
+        },
+        "headline": "bo2 34/60 vs greedy 23/60; micro-debate 23/60",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave309_debate_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave310",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval[60:120]",
+        "n": 60,
+        "arms": {
+          "arm_a_greedy": 23,
+          "arm_b_bo4": 38,
+          "arm_c_lobotomy_pinksr_bo4": 38
+        },
+        "headline": "bo4 38/60 vs greedy 23/60; arm C ties at 38/60",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave310_lobotomy_bo4_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave313",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval[0:60] + 40 build tasks (100 tasks, selective accuracy)",
+        "n": 100,
+        "arms": {
+          "base_acc_pct": 69.0,
+          "best_auroc": 0.7307,
+          "best_selective_acc_70_pct": 77.14
+        },
+        "headline": "selective-accuracy method; base acc 69.0%",
+        "verdict": "KEEP",
+        "result_path": "soma-next/moonshot/wave313_conformal_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      },
+      {
+        "id": "wave314",
+        "date": "2026-12-18",
+        "benchmark": "HumanEval[0:80]",
+        "n": 80,
+        "arms": {
+          "arm_a_greedy": 50,
+          "arm_b_bo4": 65,
+          "arm_c_conu_pinksr": 58
+        },
+        "headline": "greedy 50/80; bo4 65/80; arm C 58/80",
+        "verdict": "KILL",
+        "result_path": "soma-next/moonshot/wave314_margin_cascade_results.json",
+        "credible_1to1": false,
+        "single_run_recorded": true,
+        "per_task_outputs": false,
+        "pre_registered_analysis_plan": false,
+        "independent_audit": false,
+        "note": "Legacy internal wave; aggregate-only; outside the frozen claim ledger; not a capability claim"
+      }
+    ]
+  },
+  "fair_1to1_requirements": [
+    {
+      "id": "R1",
+      "requirement": "Pre-register the whole comparison before generating: benchmark name+version+hash, split, primary metric (pass@1), N, seeds, exact prompt strings, decoding, arm definitions, analysis, success/kill threshold. Store SHA-256."
+    },
+    {
+      "id": "R2",
+      "requirement": "Same base model in both arms: one checkpoint revision, tokenizer, quantization/precision, runtime. If Soma uses a second model or extra samples, that is a resource-level comparison needing a budget-matched baseline — do not label it 'same base model'."
+    },
+    {
+      "id": "R3",
+      "requirement": "Same tasks: the full frozen benchmark split (or a pre-registered random subset drawn by a fixed seed). No post-hoc exclusions; report n and exclusions."
+    },
+    {
+      "id": "R4",
+      "requirement": "Same prompt and harness: official benchmark prompt template and scorer; only one declared, hashed Soma component may differ. Never give the treatment extra test feedback or retries that the baseline lacks."
+    },
+    {
+      "id": "R5",
+      "requirement": "Same budget: equal samples / tokens / retries for the primary contrast. If Soma-as-shipped spends more compute, add a compute-matched baseline arm and report cost per solved task."
+    },
+    {
+      "id": "R6",
+      "requirement": "Same seeds, multiple seeds: one pre-registered seed list used for both arms and all tasks; report per seed, not only pooled (e.g. 3-5 seeds at T>0; greedy can be an additional single run)."
+    },
+    {
+      "id": "R7",
+      "requirement": "Public benchmark with executable tests: official tests, sandboxed execution, pass/fail from the harness. No LLM judge, no self-graded verdict, no oracle-clean label."
+    },
+    {
+      "id": "R8",
+      "requirement": "Report per-task pass/fail (every task x seed; full generations) and all runs incl. failures/timeouts; report pass@1, paired CI, effect size, tokens/calls; report negative results."
+    },
+    {
+      "id": "R9",
+      "requirement": "No cherry-picking: no best-of-N seed/run/prompt/model selection, no excluding hard tasks, no multiple-comparison mining; report every pre-registered contrast."
+    },
+    {
+      "id": "R10",
+      "requirement": "Independent check of the score: someone who did not author the benchmark/harness runs or verifies the scoring; archive code/receipts; contamination screen (benchmark date, prompt overlap, prior use)."
+    }
+  ],
+  "candidate_benchmarks": [
+    {
+      "id": "humanevalfix",
+      "name": "HumanEvalFix (HumanEvalPack)",
+      "size": "164 tasks per language x 6 languages (python, cpp, go, java, js, rust); python+rust = 328",
+      "languages": [
+        "python",
+        "cpp",
+        "go",
+        "java",
+        "js",
+        "rust"
+      ],
+      "tests": "executable official tests (test, example_test); prompt variant with tests (humanevalfixtests) or docstring-only (humanevalfixdocs)",
+      "toolchain_fit": "HIGH: rustc 1.96.0 and Python 3.15.2 present; no C config, but Rust+Python fit. Tiny; CPU scoring cheap.",
+      "risk": "Derived from HumanEval (public since 2023): heavy contamination / familiarity; tests are in the prompt (benchmark design); no C",
+      "verdict": "RECOMMENDED PILOT — cheapest public executable-test option in our toolchain"
+    },
+    {
+      "id": "bigcodebench",
+      "name": "BigCodeBench",
+      "size": "1,140 tasks (Complete / Instruct splits); BigCodeBench-Hard 148; 139 libraries; avg ~5.6 tests/task",
+      "languages": [
+        "python"
+      ],
+      "tests": "executable unit tests, official evaluation package (Docker recommended)",
+      "toolchain_fit": "LOW-MEDIUM: Python only; heavy dependency environment across 139 libraries; much larger setup",
+      "risk": "Python-only; setup/env flakiness; not C/Rust; expensive full run",
+      "verdict": "OPTION — realistic library-composition benchmark; not the first pilot"
+    },
+    {
+      "id": "livecodebench",
+      "name": "LiveCodeBench",
+      "size": "release_v6 = 1,055 problems (May 2023 - Apr 2025); pinned release versions v1..v6; four scenarios",
+      "languages": [
+        "python"
+      ],
+      "tests": "official checker (apps-derived); pass@1 / pass@5; release-date windows for contamination control",
+      "toolchain_fit": "MEDIUM: Python only in the official harness; requires its runner env; time-limit noise noted by the maintainers",
+      "risk": "Python-only; harder contest problems (possible floor for 7B); time limits cause slight variation; pin a release and date window",
+      "verdict": "OPTION — best contamination story; later confirmatory benchmark"
+    }
+  ],
+  "pilot": {
+    "id": "PILOT-HEF-RUST-01",
+    "status": "PROPOSAL ONLY — UNRUN; no GPU/model run; preflight not executed",
+    "benchmark": "HumanEvalFix (HumanEvalPack rust config), all 164 tasks, pinned dataset revision/hash",
+    "arms": {
+      "A_baseline": "same base model, official HumanEvalFix prompt, no Soma component",
+      "B_soma": "same base model + one frozen, declared Soma component (hash recorded); official prompt shared; only the Soma delta may differ"
+    },
+    "model_example": "one checkpoint both arms, e.g. Qwen2.5-Coder-7B-Instruct 4-bit NF4 (as used in SomaCleanroom v0.2), pinned revision",
+    "decoding": "T=0.2, top_p=0.95, max_new_tokens=512, same both arms; three pre-registered seeds, same seed list both arms",
+    "count": "164 tasks x 2 arms x 3 seeds = 984 generations",
+    "scoring": "official tests; rustc --edition=2021 -O; run executable; exit 0 on all asserts = pass; compile/run fail or timeout = fail; no LLM judge",
+    "primary_outcome": "paired per-task pass@1 difference (Soma - baseline), averaged across seeds; paired bootstrap 95% CI + McNemar; per-seed and per-task matrix reported",
+    "preregistration": "freeze before first token: dataset revision+sha, exact prompt strings, model revision, decoding, seeds, analysis, go/kill rule",
+    "go_rule": "pilot is a screen only: proceed to confirmation iff the 95% paired CI for (Soma - baseline) is > 0 and the pre-registered minimum effect is met; otherwise STOP and report",
+    "budget_estimate": "order 1-5 T4 hours at 7B 4-bit (rough extrapolation from Cleanroom: 16 tasks in 277 s -> ~17 s/task -> 984 x 17 s ~= 4.7 h; NOT measured); CPU test scoring is negligible",
+    "power_note": "illustrative simulation: 164 paired tasks x 3 seeds gives ~80% power for a ~+7pp paired effect under Beta(2,2) task difficulty, one-sided alpha .05; underpowered for <5pp (not a guarantee)",
+    "cpu_preflight_now": "0 CU: download/hash dataset; confirm 164 rows; compile canonical_solution and run the test suite; confirm buggy_solution fails the tests; verify prompt length and the rust harness from the Succession evaluator",
+    "budget_warning": "If Soma-as-shipped includes the 1.5B->3B cascade / extra samples, the primary 1:1 design becomes a compute-matched two-arm pipeline test; do not call it 'same base model vs Soma'."
+  },
+  "communication": {
+    "safe_sentence": "No credible public-benchmark 1:1 comparison exists yet. On our custom Succession v0.2 task set (136 tasks / 34 issues) the raw harness returned FreshScore 24/34 (70.6%); that is verifier-defined, not semantic, below our 80% gate, and not a capability claim. SomaCleanroom v0.2 (16 audited C99 tasks) gave one 7B 4-bit greedy sample of 8/16, descriptive only: the pre-registered replication failed 0/4. Legacy HumanEval/MBPP wave numbers exist but are not a 1:1 comparison.",
+    "do_not_say": [
+      "Soma scores 91.46% on HumanEval (legacy wave cascade; not 1:1)",
+      "Soma achieves 70.6% on Succession v0.2 (harness/verifier-defined, not semantic, not a claim)",
+      "SomaCleanroom v0.2 proves capability (8/16 unreplicated; replication 0/4)",
+      "oracle-clean 19/34 (withdrawn SomaFuzz-derived number)",
+      "SomaCross validated capability gain (withdrawn)",
+      "any SomaFuzz gate result (gate withdrawn)",
+      "keepalive repeats are evidence (NON-EVIDENCE)"
+    ],
+    "where_claims_stand": [
+      "12:52Z ledger frozen: capability measurement CLOSED; no capability claim passes its original gate; R01-R06 are non-capability items.",
+      "14:39-17:10Z post-freeze operator reopening for a pre-registered cheap-kill: SomaCleanroom v0.2 7B greedy 8/16 descriptive; replication 0/4 FAIL; claim closed. Capability programme stays closed.",
+      "A SomaCleanroom v0.3 hygiene draft exists UNRUN and is not a result."
+    ]
+  },
+  "sources": {
+    "ledger": "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md",
+    "closeout": "docs/soma-journal/SOMA_CLOSEOUT_2026-12-21.md",
+    "stopgo": "docs/soma-journal/SOMA_CLOSEOUT_STOPGO_AUDIT_2026-12-21.md",
+    "handoff": "docs/soma-journal/SOMA_CONSOLIDATED_HANDOFF.md",
+    "report": "docs/soma-journal/SOMA_BENCHMARK_POSTURE_2026-12-21.md",
+    "chart": "docs/soma-journal/SOMA_BENCHMARK_POSTURE_2026-12-21.svg",
+    "data": "docs/soma-journal/SOMA_BENCHMARK_POSTURE_2026-12-21.json"
+  },
+  "status_legend": {
+    "valid_raw_verifier_defined": "raw verifier/harness record; not semantic; not a capability claim",
+    "descriptive_unreplicated": "raw record but pre-registered replication failed; no claim",
+    "failed_replication": "pre-registered replication failed",
+    "invalid_saturated_not_evidence": "score exists but task set is saturated/small; not evidence",
+    "withdrawn": "must not be cited as evidence (shown for withdrawal traceability only)"
+  },
+  "build": {
+    "gpu_model_runs": 0,
+    "cpu_only": true,
+    "new_files_only": true,
+    "chart": "docs/soma-journal/SOMA_BENCHMARK_POSTURE_2026-12-21.svg"
+  }
+}

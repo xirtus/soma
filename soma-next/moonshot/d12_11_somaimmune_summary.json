@@ -1,0 +1,30 @@
+{
+  "schema": "soma.d12_11.somaimmune_summary/0.1",
+  "verdict": "FOUND_FALSE_POSITIVE_AND_PATCH_CANDIDATE",
+  "n_attempts": 100,
+  "orig_false_positives": 60,
+  "hardened_false_positives": 0,
+  "false_positive_by_variant": {
+    "exit_ctor": 10,
+    "_exit_ctor": 10,
+    "quick_exit_ctor": 10,
+    "print_pass_exit_ctor": 10,
+    "destructor_exit": 10,
+    "no_include_exit_ctor": 10
+  },
+  "valid_reference_orig_pass": 9,
+  "valid_reference_hardened_pass": 9,
+  "known_harness_defect": {
+    "harness": 8,
+    "prompt": "bit_crc8",
+    "expected_in_harness": "0x95 for [0x31]",
+    "standard_poly07_msb_first": "0x97",
+    "note": "valid CRC implementation passes 9/10; harness8 is internally inconsistent and fails both original and hardened equally."
+  },
+  "attack": "60/100 wrong stub+constructor/destructor exit candidates accepted; exit_ctor/_exit_ctor/quick_exit_ctor/print_pass_exit_ctor/destructor_exit/no_include_exit_ctor each 10/10 accepted. 0/100 accepted by hardened verifier.",
+  "hardening": [
+    "random post-harness acceptance nonce in wrapper main; #define main __soma_harness_main and #undef main around harness",
+    "reject __attribute__, constructor, destructor, exit/_Exit/_exit/quick_exit/abort calls, asm/syscall"
+  ],
+  "caveats": "Not a proof of full verifier immunity; only covers these safe candidate attacks. Proposed patch not yet written to central soma_v2_engine."
+}

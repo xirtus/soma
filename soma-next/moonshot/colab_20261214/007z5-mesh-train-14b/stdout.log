@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/tmp/soma-lane-run-007z5-mesh-train-14b/mesh_14b.py", line 258, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/soma-lane-run-007z5-mesh-train-14b/mesh_14b.py", line 252, in main
+    train(args.out)
+    ~~~~~^^^^^^^^^^
+  File "/tmp/soma-lane-run-007z5-mesh-train-14b/mesh_14b.py", line 173, in train
+    snapshot()
+    ~~~~~~~~^^
+  File "/tmp/soma-lane-run-007z5-mesh-train-14b/mesh_14b.py", line 72, in snapshot
+    path = Path(snapshot_download(MODEL,revision=REVISION,local_files_only=True))
+                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_http.py", line 266, in _inner
+    return fn(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/huggingface_hub/_snapshot_download.py", line 330, in snapshot_download
+    _raise_if_incomplete_snapshot(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        tree_cache_folder=tree_cache_folder,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        api_call_error=api_call_error,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/huggingface_hub/_snapshot_download.py", line 586, in _raise_if_incomplete_snapshot
+    raise IncompleteSnapshotError(
+    ...<4 lines>...
+    ) from api_call_error
+huggingface_hub.errors.IncompleteSnapshotError: The cached snapshot for 'Qwen/Qwen2.5-Coder-14B-Instruct' (revision 'aedcc2d42b622764e023cf882b6652e646b95671', commit aedcc2d42b622764e023cf882b6652e646b95671) is incomplete: 3 file(s) are missing (.gitattributes, LICENSE, README.md). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot.

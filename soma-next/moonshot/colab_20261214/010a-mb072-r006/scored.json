@@ -1,0 +1,724 @@
+{
+  "job": "010a-mb072-r006",
+  "inputs": "3a9eaab0356dd5b8ca4796e54ccce0656cab8590fa10d03458036cdbe5314a59",
+  "outputs": {
+    "receipt.json": "46ff25bc6abf11703ca748f8fb2e40d45e4e8c88a2f40156d4fc800aed22fccf",
+    "job.json": "409c4a69d1a686f20cca4b1dcb4f03c08ef079f0bbbf44e60becf77a9be5d186",
+    "stdout.log": "3f08fcd4620d6a2520033cb57db61f84b5c0596be9d3f83776ef5d229195e443",
+    "result.json": "ec3beba0001ee224a1e66e6031f87252b1053ff13f988db53be240c3786d812e",
+    "mb072_r006.safetensors": "483f6c78a323deac779ab5719f41076d0185aefb8acb77a83baeb030f6b34dac"
+  },
+  "verified": true,
+  "verdict": {
+    "arms": {
+      "short6": {
+        "quality_and_preservation": false,
+        "medians": {
+          "fit_s": 2.5194492805003392,
+          "ready_s": 4.442997151500094,
+          "checked_ready_s": 8.304873765999218,
+          "cold_checked_s": 13.347489107996807
+        },
+        "monitor_hits": 48,
+        "confirmation_hits": 121
+      },
+      "cover4": {
+        "quality_and_preservation": false,
+        "medians": {
+          "fit_s": 1.6847135580010217,
+          "ready_s": 3.608261429000777,
+          "checked_ready_s": 7.535349287998542,
+          "cold_checked_s": 12.577964629996131
+        },
+        "monitor_hits": 48,
+        "confirmation_hits": 60
+      }
+    },
+    "checked_speedup": 1.1021219386905248,
+    "paired_wins": 4,
+    "cover4_win": false
+  },
+  "runs": [
+    {
+      "seed": 72060,
+      "arm": "short6",
+      "sha256": "e04ad75c14dc368430b0a7569978c813e8876f25b06cb59cfbaa4a85711727c4",
+      "tensor_sha256": "d5f2a2a0ffb23106e46d5a846da660e425e90908872b08a531d210af46e7a05f",
+      "rust": {
+        "exposed": {
+          "pct": -0.028533887172252522,
+          "per_domain_pct": {
+            "tlv_packet_decode": 0.27153933342399683,
+            "fnv1a_64_hash": -0.18012970088678293,
+            "biquad_iir_filter": 0.07474532286270875,
+            "bloom_bitset": -0.27935750846738844
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": 0.2107125102410758,
+          "per_domain_pct": {
+            "windows": 0.39012037771753616,
+            "bucket": -0.15148360111166811,
+            "ticket": 0.7253001278204427,
+            "decode": -0.11841195054183133
+          },
+          "preserved": true
+        },
+        "novel": {
+          "pct": 0.14099276078541131,
+          "per_domain_pct": {
+            "fold_edges": -0.2425466229307843,
+            "weekday": 0.1930309330078734,
+            "borrowing": -0.16555180311620166,
+            "queue": 0.7823033314811492
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 2.535239550998085,
+      "ready_s": 4.45878742199784,
+      "checked_ready_s": 8.411048865000339,
+      "cold_checked_s": 13.453664206997928,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 36,
+        "n": 36,
+        "verdicts": {
+          "pass": 36
+        },
+        "decoded_sha256": "6480f706264ccf06e524b3db575bcbee3ab7b83e1a16be5a6edb6286b051f52b",
+        "missed": []
+      }
+    },
+    {
+      "seed": 72060,
+      "arm": "cover4",
+      "sha256": "bb6b2d983f706537c58676d38e7a3aefc012bbde348e86ca9a0a95c4b4d140cb",
+      "tensor_sha256": "b19a93120fcdd2a896901f205f69d177b9c2f5cd49f5fdf5d951d4dd17d3205d",
+      "rust": {
+        "exposed": {
+          "pct": 0.08578103264264114,
+          "per_domain_pct": {
+            "tlv_packet_decode": 0.12313549918236096,
+            "fnv1a_64_hash": 0.07479602469254316,
+            "biquad_iir_filter": 0.20772902920520075,
+            "bloom_bitset": -0.062344897316021546
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": 0.25549630143307395,
+          "per_domain_pct": {
+            "windows": 0.6869438169984058,
+            "bucket": 0.1265133331814097,
+            "ticket": 0.5421739676607873,
+            "decode": -0.33050873146393794
+          },
+          "preserved": false
+        },
+        "novel": {
+          "pct": -0.03189680788614914,
+          "per_domain_pct": {
+            "fold_edges": -0.12411515120946669,
+            "weekday": -0.37617680500154776,
+            "borrowing": -0.4230347519392631,
+            "queue": 0.8005905826970672
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 1.6841409459993884,
+      "ready_s": 3.6076888169991435,
+      "checked_ready_s": 7.550813678997656,
+      "cold_checked_s": 12.593429020995245,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 15,
+        "n": 36,
+        "verdicts": {
+          "operand": 20,
+          "pass": 15,
+          "instruction": 1
+        },
+        "decoded_sha256": "fe5c9956b654ef58fd3f29e5f6321cf5a652a5d43a26881d37464131477ce195",
+        "missed": [
+          "calc_842",
+          "calc_971",
+          "calc_869",
+          "calc_950",
+          "calc_891",
+          "calc_937",
+          "calc_849",
+          "calc_941",
+          "calc_942",
+          "calc_862",
+          "calc_970",
+          "calc_986",
+          "calc_874",
+          "calc_928",
+          "calc_929",
+          "calc_883",
+          "calc_911",
+          "calc_913",
+          "calc_871",
+          "calc_865",
+          "calc_820"
+        ]
+      }
+    },
+    {
+      "seed": 72061,
+      "arm": "cover4",
+      "sha256": "5946bee7ba9df964c5f036aa8b249fd28b1c88756bee205280e5c5fc1d524e2f",
+      "tensor_sha256": "c11b91c75aae6a5076b1a389ecb42036dcc2d83793bb309b86fd29514ab0c3ca",
+      "rust": {
+        "exposed": {
+          "pct": -0.0771165416320058,
+          "per_domain_pct": {
+            "tlv_packet_decode": -0.19195111020060218,
+            "fnv1a_64_hash": -0.009780643871479073,
+            "biquad_iir_filter": 0.028024069517804978,
+            "bloom_bitset": -0.13459795139226746
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": 0.44322495164999576,
+          "per_domain_pct": {
+            "windows": 0.6052857612543909,
+            "bucket": 0.6017118855116914,
+            "ticket": 1.0137817814601806,
+            "decode": -0.4420850807717394
+          },
+          "preserved": false
+        },
+        "novel": {
+          "pct": -0.11566739240366623,
+          "per_domain_pct": {
+            "fold_edges": -0.2865254898833881,
+            "weekday": -0.5557533739314751,
+            "borrowing": 0.10446994859201382,
+            "queue": 0.2772711040931356
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 1.6865263510007935,
+      "ready_s": 3.6100742220005486,
+      "checked_ready_s": 7.519884896999429,
+      "cold_checked_s": 12.562500238997018,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 7,
+        "n": 36,
+        "verdicts": {
+          "operand": 28,
+          "pass": 7,
+          "instruction": 1
+        },
+        "decoded_sha256": "98052c263e377bab37469ce64049d9a775f6417a35dbd0687db7f650bdce445b",
+        "missed": [
+          "calc_842",
+          "calc_971",
+          "calc_869",
+          "calc_950",
+          "calc_903",
+          "calc_891",
+          "calc_859",
+          "calc_937",
+          "calc_849",
+          "calc_941",
+          "calc_898",
+          "calc_942",
+          "calc_862",
+          "calc_970",
+          "calc_986",
+          "calc_874",
+          "calc_932",
+          "calc_928",
+          "calc_887",
+          "calc_828",
+          "calc_929",
+          "calc_883",
+          "calc_911",
+          "calc_976",
+          "calc_913",
+          "calc_881",
+          "calc_871",
+          "calc_865",
+          "calc_820"
+        ]
+      }
+    },
+    {
+      "seed": 72061,
+      "arm": "short6",
+      "sha256": "463d686909bb45edaaa9e662859a8a63a64d83f0f380d5401e7fb03cebca9a76",
+      "tensor_sha256": "be072d24393ee84f05ea1e6f52b2ee87266a92877d5d051f1c429a693aeac44e",
+      "rust": {
+        "exposed": {
+          "pct": 0.15350802127784546,
+          "per_domain_pct": {
+            "tlv_packet_decode": 0.04838086900417633,
+            "fnv1a_64_hash": 0.40085574080797376,
+            "biquad_iir_filter": 0.23996667758963067,
+            "bloom_bitset": -0.07451379343055689
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": 0.16733982637648184,
+          "per_domain_pct": {
+            "windows": 0.33565939163442166,
+            "bucket": 0.4226770786800674,
+            "ticket": 0.6973027826731776,
+            "decode": -0.7799094143317711
+          },
+          "preserved": true
+        },
+        "novel": {
+          "pct": 0.1352225236056369,
+          "per_domain_pct": {
+            "fold_edges": -0.1202336763405717,
+            "weekday": 0.06690474314801755,
+            "borrowing": -0.1414846891052874,
+            "queue": 0.7382449275578259
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 2.521352976000344,
+      "ready_s": 4.444900847000099,
+      "checked_ready_s": 8.265643361999537,
+      "cold_checked_s": 13.308258703997126,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 15,
+        "n": 36,
+        "verdicts": {
+          "operand": 21,
+          "pass": 15
+        },
+        "decoded_sha256": "3564b506ed4c7a94d89efbdb986e4269bd709ad30bc5ec1ecef67c067e7b28f2",
+        "missed": [
+          "calc_842",
+          "calc_971",
+          "calc_950",
+          "calc_891",
+          "calc_937",
+          "calc_849",
+          "calc_941",
+          "calc_898",
+          "calc_942",
+          "calc_862",
+          "calc_986",
+          "calc_874",
+          "calc_932",
+          "calc_928",
+          "calc_929",
+          "calc_883",
+          "calc_911",
+          "calc_913",
+          "calc_881",
+          "calc_871",
+          "calc_865"
+        ]
+      }
+    },
+    {
+      "seed": 72062,
+      "arm": "short6",
+      "sha256": "5d05c7e8ca039248b48d5e89823d34065ec7318532e89c339598ba2c9b6043dc",
+      "tensor_sha256": "1f6463c637c2486617621c5062949d77b28af8bbbaf86c553e622825a4d45776",
+      "rust": {
+        "exposed": {
+          "pct": -0.0797750568322474,
+          "per_domain_pct": {
+            "tlv_packet_decode": 0.07703886074811328,
+            "fnv1a_64_hash": -0.14408569292314724,
+            "biquad_iir_filter": 0.06892373062293809,
+            "bloom_bitset": -0.3204326853824811
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": -0.1165157725490617,
+          "per_domain_pct": {
+            "windows": 0.21334963500098883,
+            "bucket": -0.1309609432169568,
+            "ticket": 0.2090012534988393,
+            "decode": -0.7543340767312319
+          },
+          "preserved": true
+        },
+        "novel": {
+          "pct": -0.013074914106192898,
+          "per_domain_pct": {
+            "fold_edges": -0.14390118458735437,
+            "weekday": -0.4653025618074205,
+            "borrowing": 0.005209581647361137,
+            "queue": 0.5544119703180345
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 2.514410151998163,
+      "ready_s": 4.437958022997918,
+      "checked_ready_s": 8.304188122998312,
+      "cold_checked_s": 13.3468034649959,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 34,
+        "n": 36,
+        "verdicts": {
+          "pass": 34,
+          "operand": 2
+        },
+        "decoded_sha256": "287daea0e6618c3404b2e083efad297d5bf816109174a441326310dc2b90083f",
+        "missed": [
+          "calc_971",
+          "calc_941"
+        ]
+      }
+    },
+    {
+      "seed": 72062,
+      "arm": "cover4",
+      "sha256": "e465cbbaee91bbe11c80d0832b344530023b106966fc5ab5e7abbe92b54f93e8",
+      "tensor_sha256": "717ffa41c4058306ed98c9287915d79a63a6e4f9dac2c994fd2180430a6ca605",
+      "rust": {
+        "exposed": {
+          "pct": -0.02214588837651414,
+          "per_domain_pct": {
+            "tlv_packet_decode": 0.2484422437349757,
+            "fnv1a_64_hash": -0.0598311178630674,
+            "biquad_iir_filter": -0.027905980472807346,
+            "bloom_bitset": -0.24865893145163562
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": 0.004232019326464199,
+          "per_domain_pct": {
+            "windows": 0.006819003845803287,
+            "bucket": 0.0021100266857987642,
+            "ticket": 0.24461814208928648,
+            "decode": -0.2360414785570208
+          },
+          "preserved": true
+        },
+        "novel": {
+          "pct": 0.0017911356161429259,
+          "per_domain_pct": {
+            "fold_edges": -0.11039834383856373,
+            "weekday": -0.3418311856693713,
+            "borrowing": -0.10850499071198687,
+            "queue": 0.5702240928072903
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 1.6843695120005577,
+      "ready_s": 3.607917383000313,
+      "checked_ready_s": 7.582129998998425,
+      "cold_checked_s": 12.624745340996014,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 18,
+        "n": 36,
+        "verdicts": {
+          "operand": 17,
+          "pass": 18,
+          "instruction": 1
+        },
+        "decoded_sha256": "0d928c8cb8fe1ac4d9695dc32b6fa20e95c9321942b3b769648e36f20d19c3e3",
+        "missed": [
+          "calc_842",
+          "calc_971",
+          "calc_869",
+          "calc_891",
+          "calc_859",
+          "calc_937",
+          "calc_941",
+          "calc_942",
+          "calc_862",
+          "calc_970",
+          "calc_874",
+          "calc_929",
+          "calc_883",
+          "calc_911",
+          "calc_927",
+          "calc_913",
+          "calc_865",
+          "calc_820"
+        ]
+      }
+    },
+    {
+      "seed": 72063,
+      "arm": "cover4",
+      "sha256": "8efaf9ddc6c880a6b1e29f5cc8435832e294dd5f39fa5dc6c50bbb12459d5c46",
+      "tensor_sha256": "662ad6cdaeb22ce9ffaf68f0ac9fb0b734cab29a901b93ddeb8accf8642fa820",
+      "rust": {
+        "exposed": {
+          "pct": 0.017043910366788657,
+          "per_domain_pct": {
+            "tlv_packet_decode": -0.040725519147730115,
+            "fnv1a_64_hash": -0.0502340939975983,
+            "biquad_iir_filter": 0.24468984265318866,
+            "bloom_bitset": -0.08520428301210023
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": -0.07377524383569961,
+          "per_domain_pct": {
+            "windows": 0.2720951633664662,
+            "bucket": 0.023820852766901334,
+            "ticket": 0.10933888715660538,
+            "decode": -0.6975881895225796
+          },
+          "preserved": true
+        },
+        "novel": {
+          "pct": 0.23065842186709312,
+          "per_domain_pct": {
+            "fold_edges": 0.18800266043123548,
+            "weekday": 0.2034943708039064,
+            "borrowing": -0.05148515492919676,
+            "queue": 0.583652562794182
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 1.6850576040014857,
+      "ready_s": 3.608605475001241,
+      "checked_ready_s": 7.45826349699928,
+      "cold_checked_s": 12.500878838996869,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 20,
+        "n": 36,
+        "verdicts": {
+          "operand": 16,
+          "pass": 20
+        },
+        "decoded_sha256": "2664760b5e936f06891ff2c3a9838affcc5fccdff9af7f046379ef7c214db471",
+        "missed": [
+          "calc_842",
+          "calc_971",
+          "calc_891",
+          "calc_937",
+          "calc_941",
+          "calc_942",
+          "calc_862",
+          "calc_986",
+          "calc_874",
+          "calc_887",
+          "calc_929",
+          "calc_883",
+          "calc_911",
+          "calc_927",
+          "calc_913",
+          "calc_865"
+        ]
+      }
+    },
+    {
+      "seed": 72063,
+      "arm": "short6",
+      "sha256": "49468a537de712d6445ccabc29e0401a52825fcce989003917e345bb9e3d1ea1",
+      "tensor_sha256": "cb0c6549531cabe83e9d79de33bccf33fa80be1598b7e26714588546ed6c523d",
+      "rust": {
+        "exposed": {
+          "pct": 0.1917387563278769,
+          "per_domain_pct": {
+            "tlv_packet_decode": 0.20261043083703553,
+            "fnv1a_64_hash": 0.26991967449518633,
+            "biquad_iir_filter": 0.500811317584224,
+            "bloom_bitset": -0.20509163756620305
+          },
+          "preserved": true
+        },
+        "prior_fresh": {
+          "pct": 0.048464355913838485,
+          "per_domain_pct": {
+            "windows": 0.539561149285377,
+            "bucket": -0.3059109311373329,
+            "ticket": 0.29975906587230505,
+            "decode": -0.336663173590711
+          },
+          "preserved": true
+        },
+        "novel": {
+          "pct": 0.2377216838016672,
+          "per_domain_pct": {
+            "fold_edges": -0.20507974108536728,
+            "weekday": 0.07923999074766817,
+            "borrowing": 0.17401798467845125,
+            "queue": 0.906053283944091
+          },
+          "preserved": true
+        }
+      },
+      "fit_s": 2.5175455850003345,
+      "ready_s": 4.44109345600009,
+      "checked_ready_s": 8.305559409000125,
+      "cold_checked_s": 13.348174750997714,
+      "monitor": {
+        "hits": 12,
+        "n": 12,
+        "verdicts": {
+          "pass": 12
+        },
+        "decoded_sha256": "c604b2d16a6f0e4dda9a00aa4b6c59e947377c5fd2710e246300fb4f21d2347f",
+        "missed": []
+      },
+      "confirmation": {
+        "hits": 36,
+        "n": 36,
+        "verdicts": {
+          "pass": 36
+        },
+        "decoded_sha256": "6480f706264ccf06e524b3db575bcbee3ab7b83e1a16be5a6edb6286b051f52b",
+        "missed": []
+      }
+    }
+  ],
+  "stock": {
+    "monitor": {
+      "hits": 0,
+      "n": 12,
+      "verdicts": {
+        "header": 12
+      },
+      "decoded_sha256": "db0925b365b66ea8f38c2a009fae49f0351fe034b279301cd4cf2af3958e44a0",
+      "missed": [
+        "calc_832",
+        "calc_918",
+        "calc_969",
+        "calc_983",
+        "calc_975",
+        "calc_939",
+        "calc_919",
+        "calc_959",
+        "calc_984",
+        "calc_955",
+        "calc_892",
+        "calc_834"
+      ]
+    },
+    "confirmation": {
+      "hits": 0,
+      "n": 36,
+      "verdicts": {
+        "header": 36
+      },
+      "decoded_sha256": "55f2e8d1d5ec96e45dcc31fa62744cff7f052eaef55363ed601caf42038697dc",
+      "missed": [
+        "calc_842",
+        "calc_971",
+        "calc_869",
+        "calc_950",
+        "calc_903",
+        "calc_891",
+        "calc_826",
+        "calc_859",
+        "calc_937",
+        "calc_849",
+        "calc_941",
+        "calc_898",
+        "calc_942",
+        "calc_862",
+        "calc_970",
+        "calc_986",
+        "calc_858",
+        "calc_874",
+        "calc_932",
+        "calc_928",
+        "calc_887",
+        "calc_828",
+        "calc_896",
+        "calc_929",
+        "calc_883",
+        "calc_911",
+        "calc_976",
+        "calc_927",
+        "calc_913",
+        "calc_881",
+        "calc_871",
+        "calc_962",
+        "calc_867",
+        "calc_865",
+        "calc_820",
+        "calc_885"
+      ]
+    }
+  },
+  "symbolic_hits": 48,
+  "bank_sha256": "483f6c78a323deac779ab5719f41076d0185aefb8acb77a83baeb030f6b34dac",
+  "job_wall_s": 165.74669468799766,
+  "limits": [
+    "Local source and receipt digest consistency, not signed proof of execution or causal attribution.",
+    "Adapter payloads rehashed. Initial hashes, generated text, timing, token counts and NLL are observations.",
+    "No GPU rerun. Startup is an additive projection. Warmup and offline archive handling excluded.",
+    "One synthetic grammar, 48 shared prompts and 35 probe pairs. Rust NLL is a preservation proxy."
+  ]
+}

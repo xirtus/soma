@@ -1,0 +1,54 @@
+{
+  "experiment": "MB-135_sub20kb_layer_sparse_rank1_shannon_floor",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 299.4,
+  "base_fence_stripped_24": 0,
+  "sweep": {
+    "5L_R1": {
+      "layers": [
+        8,
+        13,
+        18,
+        28,
+        32
+      ],
+      "kb_per_lang": 26.11,
+      "scores": {
+        "SOMA-ANIM": 11,
+        "SOMA-SDF": 12
+      },
+      "total_24": 23,
+      "pct_24": 95.83,
+      "mean_drift_pct": 0.0464
+    },
+    "3L_R1": {
+      "layers": [
+        8,
+        18,
+        32
+      ],
+      "kb_per_lang": 15.67,
+      "scores": {
+        "SOMA-ANIM": 12,
+        "SOMA-SDF": 11
+      },
+      "total_24": 23,
+      "pct_24": 95.83,
+      "mean_drift_pct": -0.1358
+    },
+    "1L_R1": {
+      "layers": [
+        23
+      ],
+      "kb_per_lang": 5.23,
+      "scores": {
+        "SOMA-ANIM": 10,
+        "SOMA-SDF": 10
+      },
+      "total_24": 20,
+      "pct_24": 83.33,
+      "mean_drift_pct": -0.222
+    }
+  },
+  "verdict": "KEEP"
+}

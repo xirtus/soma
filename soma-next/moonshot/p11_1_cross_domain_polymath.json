@@ -1,0 +1,81 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 988.02,
+  "results": [
+    {
+      "label": "Pristine_Q4_1_3B",
+      "fold_ms": 0.0,
+      "voice_unseen": {
+        "side_pct": 66.67,
+        "pert_pct": 75.0,
+        "joint_pct": 58.33,
+        "joint_n": 7,
+        "total": 12
+      },
+      "rust_train": 2,
+      "rust_unseen_bo4": 2,
+      "core_ppl": 1.7799,
+      "core_drift_pct": 0.0
+    },
+    {
+      "label": "Rust_Only_248KB",
+      "fold_ms": 82.1,
+      "voice_unseen": {
+        "side_pct": 66.67,
+        "pert_pct": 75.0,
+        "joint_pct": 58.33,
+        "joint_n": 7,
+        "total": 12
+      },
+      "rust_train": 3,
+      "rust_unseen_bo4": 3,
+      "core_ppl": 1.7786,
+      "core_drift_pct": -0.07
+    },
+    {
+      "label": "Voice_Only_248KB",
+      "fold_ms": 19.2,
+      "voice_unseen": {
+        "side_pct": 100.0,
+        "pert_pct": 100.0,
+        "joint_pct": 100.0,
+        "joint_n": 12,
+        "total": 12
+      },
+      "rust_train": 1,
+      "rust_unseen_bo4": 1,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "label": "Naive_Rust_plus_Voice",
+      "fold_ms": 19.7,
+      "voice_unseen": {
+        "side_pct": 100.0,
+        "pert_pct": 100.0,
+        "joint_pct": 100.0,
+        "joint_n": 12,
+        "total": 12
+      },
+      "rust_train": 4,
+      "rust_unseen_bo4": 3,
+      "core_ppl": 1.7729,
+      "core_drift_pct": -0.39
+    },
+    {
+      "label": "Orthogonal_Polymath_Fusion",
+      "fold_ms": 85.24,
+      "voice_unseen": {
+        "side_pct": 100.0,
+        "pert_pct": 100.0,
+        "joint_pct": 100.0,
+        "joint_n": 12,
+        "total": 12
+      },
+      "rust_train": 3,
+      "rust_unseen_bo4": 2,
+      "core_ppl": 1.7782,
+      "core_drift_pct": -0.1
+    }
+  ]
+}

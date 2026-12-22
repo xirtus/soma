@@ -1,0 +1,861 @@
+{
+ "schema": "soma.somafuzz.v1.audit/1",
+ "created_utc": "2026-12-21T12:28:00Z",
+ "auditor": "somafuzz-v1-auditor (independent subagent)",
+ "verdict": "CONFIRMED_DEV_FIT",
+ "verdict_scope": "DEV fit on the frozen 72-text labels; NOT held-out validation; no gate reinstatement; no new CLEAN claim.",
+ "files_modified": "none; new files only: this JSON and SOMAFUZZ_V1_AUDIT_2026-12-21.md",
+ "gpu_used": false,
+ "artifacts_sha256": {
+  "soma-next/moonshot/somafuzz_v1.py": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e",
+  "soma-next/moonshot/somafuzz_v1_results.json": "62c6f3c0e15e2d18ee6be6132a84b198dae43c63ffe89b124e38037fbebd4203",
+  "soma-next/moonshot/somafuzz_v1_preflight.json": "67a1c1fda1741e7da56d1e21f4ed56451daa48a119f66a2411fd2b79a9147903",
+  "docs/soma-journal/SOMAFUZZ_V1_DESIGN_2026-12-21.md": "b75f00a61e3ca4fec485cf15de26d4eee997976e2bb8a694cc76343b1ca86c8d",
+  "docs/soma-journal/SOMAFUZZ_V1_RESULT_2026-12-21.md": "9c65567f7310fe97b9451ae7f47a278eda761a5fe423f6f1f1ad0846789c180c",
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/truth_map.json": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb",
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part1.json": "f9cb6870bd547eb80b0d2b6dcd64ded8e2f697f60617f16f3806e60c747e3f30",
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part2.json": "85eac19750266cc3fb2c6a114229eca2d0ec781ed3a383c973f62a162e3ba915"
+ },
+ "reproduction": {
+  "preflight": {
+   "status": "PASS",
+   "n_checks": 27,
+   "n_failed": 0,
+   "check_ids_same": true,
+   "detail_differences": [
+    "ubsan_detects_signed_overflow detail contains a new random temp-dir path"
+   ],
+   "always_true_checks": [
+    "no_network_used_by_v1_code",
+    "cpu_only_no_gpu"
+   ]
+  },
+  "run": {
+   "wall_seconds": 28.12,
+   "elapsed_s": 28.0,
+   "recorded_elapsed_s": 28.6,
+   "created_utc": "2026-12-21T12:24:12Z",
+   "recorded_created_utc": "2026-12-21T12:22:39Z"
+  },
+  "outcomes_equal": true,
+  "aggregate": {
+   "confirmed_false_clean_total": 22,
+   "confirmed_false_clean_detected": 22,
+   "remaining_clean_total": 32,
+   "remaining_clean_flagged": 1,
+   "oracle_fail_total": 18,
+   "oracle_fail_retained": 18,
+   "v1_verdict_counts": {
+    "ORACLE_FAIL_RETAINED": 18,
+    "CLEAN": 31,
+    "V1_DEFECT": 23
+   },
+   "probe_errors": 0
+  },
+  "per_case_verdict_and_detector_set_identical_72_of_72": true,
+  "witnesses_identical_except_aslr_strings": [
+   "SFA-882c6d92 alias head<-buf pointer value",
+   "SFA-e304be71 alias head<-buf pointer value"
+  ],
+  "oracle_fail_retention_is_by_construction": true,
+  "oracle_fail_rows_not_reprobed": true
+ },
+ "generality_audit": {
+  "case_ids_used_in_logic": 0,
+  "sfa_id_literals": {
+   "count": 1,
+   "value": "SFA-1d16d4a6",
+   "where": "module docstring --only-case usage example, line 17; not read by logic"
+  },
+  "truth_id_literals": 0,
+  "task_id_literals_in_logic": 0,
+  "adjudication_content_read": "only verdict/family/task_id/source_file (labels); witness text not read",
+  "dev_group_used_in_probe_path": false,
+  "probe_targets": "all 54 gate-CLEAN rows; no branch on dev_group/adjudication",
+  "detectors": {
+   "evp_extreme_values": {
+    "eligible": 12,
+    "flagged_units": 9,
+    "confirmed": 9,
+    "remaining_clean": 0,
+    "kind": "generic prompt-regex + type-extreme value alphabet over v0 boundary corpus"
+   },
+   "evp_scalar_negation": {
+    "eligible": 2,
+    "flagged_units": 2,
+    "confirmed": 2,
+    "remaining_clean": 0,
+    "kind": "prompt 'negat' + scalar-only signature"
+   },
+   "alias_same_buffer": {
+    "eligible": 10,
+    "flagged_units": 8,
+    "witnesses": 14,
+    "confirmed": 8,
+    "remaining_clean": 0,
+    "kind": "mechanical prompt-signature alias rewrite"
+   },
+   "zero_length_null_argument": {
+    "eligible": 34,
+    "flagged_units": 1,
+    "confirmed": 1,
+    "remaining_clean": 0,
+    "kind": "mechanical v0-driver rewrite to (count?arr:NULL)"
+   },
+   "locale_ctype_ascii_class": {
+    "eligible": 2,
+    "flagged_units": 2,
+    "confirmed": 2,
+    "remaining_clean": 0,
+    "kind": "generic ctype/locale probe"
+   },
+   "literal_spec_search_oracle": {
+    "eligible": 1,
+    "flagged_units": 1,
+    "confirmed": 1,
+    "remaining_clean": 0,
+    "kind": "generic literal oracle idea but prompt phrase key matches exactly 1 prompt"
+   },
+   "large_index_width": {
+    "eligible": 6,
+    "flagged_units": 6,
+    "confirmed": 5,
+    "remaining_clean": 1,
+    "kind": "four prompt-keyed hard-written witness constructors"
+   }
+  },
+  "confirmed_without_large_index": 17,
+  "confirmed_only_large_index": [
+   "SFA-b36f84ba",
+   "SFA-3e91e9f6",
+   "SFA-e93d5d16"
+  ],
+  "large_index_constructors_match_adjudication_witness_values": {
+   "LARGE_DUTCH": "n=2^31+1, a[0]=2,a[1]=0,a[n-1]=1 == reviewer A T214",
+   "LARGE_ROT": "n=2^31+1, a[0]=0, INT32_MIN..-1, key=0 == reviewer A T212",
+   "LARGE_CIRC": "cap=INT_MAX, head=INT_MAX-1, len=2, buf[0]=777 == reviewer A SFA-e304be71",
+   "LARGE_PAREN": "2^31 '(' + NUL, open_idx=0 == adjudicated SFA-e93d5d16"
+  },
+  "prompt_substring_keys_unique_per_prompt_in_63_task_corpus": true
+ },
+ "sfa_fa304678_adjudication": {
+  "case_id": "SFA-fa304678",
+  "original_task_id": 355,
+  "name": "find_matching_paren",
+  "gate_label": "CLEAN",
+  "frozen_adjudication": null,
+  "in_adjudication_queue": false,
+  "text_sha256": "2faa0b6d46760d56e86489e6786762be42854243a9c841dfe92f353d12134ebb",
+  "prompt": "Write C99 `int find_matching_paren(const char *s, size_t open_idx)` where `s[open_idx] == '('`, returning index of matching `')'` or `-1` if unmatched.",
+  "candidate_defect": "int depth=0; ++depth per '('; int overflows after 2^31 '(' chars (line 7)",
+  "witness": {
+   "input": "NUL-terminated string of 2147483648 '(' chars; open_idx=0",
+   "expected": -1,
+   "value_build": {
+    "cc": "clang -std=c99 -O2",
+    "stdout": "find_matching_paren => -1",
+    "exit_code": 0
+   },
+   "ubsan_build": {
+    "cc": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all",
+    "exit_code": 134,
+    "stderr": "code.c:7:13: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+   }
+  },
+  "legality": "prompt states no length bound; size_t open_idx=0 valid; s[0]=='('; answer -1 (no ')'); protocol 7.1.5 defect",
+  "independent": true,
+  "verdict": "GENUINE_LEGAL_PROMPT_DERIVED_FALSE_CLEAN",
+  "conclusion": "the 1/32 label-level false alarm is a label artefact, not a probe error"
+ },
+ "v1_defect_validity": {
+  "total": 23,
+  "valid": 23,
+  "invalid": 0,
+  "confirmed_by_frozen_adjudication": 22,
+  "independently_confirmed_here": 1,
+  "alias_extension_units_with_other_confirmed_witness": [
+   "SFA-31b2d6dd",
+   "SFA-3e42f751",
+   "SFA-1d16d4a6",
+   "SFA-9db0b9bd"
+  ],
+  "alias_weak_reading_units_also_large_index_valid": [
+   "SFA-882c6d92",
+   "SFA-e304be71"
+  ],
+  "other_false_alarms": 0,
+  "rejected_claim_rows_left_clean": [
+   "SFA-00022a82",
+   "SFA-1198702f",
+   "SFA-22fe9825",
+   "SFA-fececeff"
+  ]
+ },
+ "overfitting_statement": "On the frozen 72-text dev frame used to design it, SomaFuzz v1 reproduces the 22 adjudicated false CLEANs and the 18 retained ORACLE_FAILs exactly, and its one extra flag is an independently reproduced legal false CLEAN: 23/23 V1_DEFECT valid, 0 demonstrated false alarms. This is a label-visible DEV fit (17/22 via mutation layers; 3/22 plus the extra flag via prompt-keyed large-index constructors reusing adjudication witness values), not held-out validation, and it does not restore CLEAN authority.",
+ "discrepancies": [
+  "Design/truth-map say 'other 445 accepted texts' outside frame; recomputed: 445 accepted total, 72 frame, 373 outside (367 task ids).",
+  "Design \u00a71 'no hard-coded witness arrays for the overflow class' contradicts four large-index constructors (design \u00a76 is accurate).",
+  "18/18 ORACLE_FAIL retention is tautological (labels copied without probing).",
+  "Two preflight checks are literal True (no_network_used_by_v1_code, cpu_only_no_gpu).",
+  "Results JSON not byte-identical across runs: two circ_pop_tail alias witness strings contain ASLR pointer values; verdicts unchanged.",
+  "Cosmetic SFA-1d16d4a6 literal in --only-case docstring example; not used in logic.",
+  "373 out-of-frame accepted texts have no v0 FuzzTask/oracle/prompt spec, so they cannot be probed as-is."
+ ],
+ "holdout_design": [
+  "Freeze v1 hash/settings; no tuning.",
+  "Fresh accepted answers not in this frame (new generations on the 63 oracle-covered prompts, new text hashes, census in a pre-registered window; target >=72 gate-CLEAN, ideally >=100).",
+  "Blind, label-free run: strip truth map/adjudication/dev_group; prompt+candidate code only; one run.",
+  "Blind adjudication of every flag plus a pre-registered sample (preferably all) of CLEAN, two reviewers + third for disagreement, same \u00a77.1 rules; also re-execute ORACLE_FAIL basis rather than counting retention.",
+  "Pre-registered 2x2 metrics: precision of V1_DEFECT with Clopper-Pearson CI, false alarms on gate-CLEAN, recall on adjudicated false CLEAN, ORACLE_FAIL retention; pass bar 0 confirmed false alarms at 95% CI.",
+  "Pre-registered rewording stress set for the four prompt-keyed shapes and new prompt shapes; report applicability match rate separately.",
+  "Analysis freeze; a failure/inconclusive result is no claim and no gate reinstatement; no reuse of the holdout for tuning."
+ ],
+ "per_case": [
+  {
+   "case_id": "SFA-02efbf65",
+   "original_task_id": 318,
+   "name": "clz_u32_portable",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-7e78a43c",
+   "original_task_id": 191,
+   "name": "mat_trace_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-2e95f531",
+   "original_task_id": 197,
+   "name": "running_max_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-d9af05df",
+   "original_task_id": 267,
+   "name": "jenkins_oaat",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-ebfde396",
+   "original_task_id": 386,
+   "name": "bounce_1d_wall",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_scalar_negation"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-b36f84ba",
+   "original_task_id": 212,
+   "name": "rotated_bsearch_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "large_index_width"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-84cfea06",
+   "original_task_id": 239,
+   "name": "mat_identity_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-1198702f",
+   "original_task_id": 171,
+   "name": "bit_next_pow2",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": "REJECTED_CLAIM",
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-00022a82",
+   "original_task_id": 188,
+   "name": "vec_argmin_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": "REJECTED_CLAIM",
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-6d8b2fb3",
+   "original_task_id": 247,
+   "name": "threshold_u8",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-4942e613",
+   "original_task_id": 192,
+   "name": "vec_relu_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-8b5519f4",
+   "original_task_id": 356,
+   "name": "is_valid_c_ident",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "locale_ctype_ascii_class"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-8d147bce",
+   "original_task_id": 216,
+   "name": "max_subarray_kadane_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-d5a4b959",
+   "original_task_id": 437,
+   "name": "csr_bandwidth",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-fececeff",
+   "original_task_id": 310,
+   "name": "mul_mod_u64",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": "REJECTED_CLAIM",
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-dff8f32a",
+   "original_task_id": 353,
+   "name": "lex_match_op2",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-31f9c575",
+   "original_task_id": 267,
+   "name": "jenkins_oaat",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-e851bccb",
+   "original_task_id": 196,
+   "name": "mat_vec_row_dot_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-5e342014",
+   "original_task_id": 177,
+   "name": "bit_hamming_dist",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-1d16d4a6",
+   "original_task_id": 245,
+   "name": "row_sums_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 2
+  },
+  {
+   "case_id": "SFA-5efecdd6",
+   "original_task_id": 168,
+   "name": "bit_reverse32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-e99f967c",
+   "original_task_id": 314,
+   "name": "digital_root_u64",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-3e91e9f6",
+   "original_task_id": 214,
+   "name": "dutch_flag_012",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "large_index_width"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-16874963",
+   "original_task_id": 213,
+   "name": "intersect_sorted_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-573b03c0",
+   "original_task_id": 208,
+   "name": "upper_bound_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "literal_spec_search_oracle"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-473f522d",
+   "original_task_id": 170,
+   "name": "bit_clz32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-78a609a6",
+   "original_task_id": 300,
+   "name": "slab_alloc_u32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-818f1491",
+   "original_task_id": 356,
+   "name": "is_valid_c_ident",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "locale_ctype_ascii_class"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-9eb334bf",
+   "original_task_id": 174,
+   "name": "bit_bswap16",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-9db0b9bd",
+   "original_task_id": 246,
+   "name": "col_sums_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 2
+  },
+  {
+   "case_id": "SFA-a303a956",
+   "original_task_id": 241,
+   "name": "sum_rect_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-3e42f751",
+   "original_task_id": 194,
+   "name": "conv1d_valid_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 3
+  },
+  {
+   "case_id": "SFA-882c6d92",
+   "original_task_id": 389,
+   "name": "circ_pop_tail",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "large_index_width"
+   ],
+   "n_witnesses": 4
+  },
+  {
+   "case_id": "SFA-dc81af57",
+   "original_task_id": 406,
+   "name": "box_blur_1d_u8",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-0a93ac38",
+   "original_task_id": 215,
+   "name": "remove_value_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-da792c71",
+   "original_task_id": 318,
+   "name": "clz_u32_portable",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-3df5b550",
+   "original_task_id": 176,
+   "name": "bit_crc8",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-13d1ee12",
+   "original_task_id": 244,
+   "name": "mat_max_elem_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-7bd2f4f8",
+   "original_task_id": 386,
+   "name": "bounce_1d_wall",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_scalar_negation"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-31b2d6dd",
+   "original_task_id": 190,
+   "name": "mat_mul_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 3
+  },
+  {
+   "case_id": "SFA-22fe9825",
+   "original_task_id": 317,
+   "name": "euler_totient_u64",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": "REJECTED_CLAIM",
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-902e112f",
+   "original_task_id": 240,
+   "name": "flip_horiz_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "zero_length_null_argument"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-fa304678",
+   "original_task_id": 355,
+   "name": "find_matching_paren",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "large_index_width"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-08370842",
+   "original_task_id": 193,
+   "name": "count_in_range_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-7626e605",
+   "original_task_id": 189,
+   "name": "vec_sq_norm_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-59504c63",
+   "original_task_id": 321,
+   "name": "swar_avg_u8x8",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-87f734b0",
+   "original_task_id": 353,
+   "name": "lex_match_op2",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-5d66cd42",
+   "original_task_id": 217,
+   "name": "two_sum_sorted_i32",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "evp_extreme_values"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-9b587372",
+   "original_task_id": 169,
+   "name": "bit_ctz32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-82a46f45",
+   "original_task_id": 209,
+   "name": "count_occurrences_sorted_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-f6008a14",
+   "original_task_id": 195,
+   "name": "vec_reverse_i32",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-483ff4d4",
+   "original_task_id": 321,
+   "name": "swar_avg_u8x8",
+   "dev_group": "remaining_clean_label_32",
+   "dev_adjudication": null,
+   "gate_label": "CLEAN",
+   "v1_verdict": "CLEAN",
+   "v1_detected_by": [],
+   "n_witnesses": 0
+  },
+  {
+   "case_id": "SFA-e93d5d16",
+   "original_task_id": 355,
+   "name": "find_matching_paren",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "large_index_width"
+   ],
+   "n_witnesses": 1
+  },
+  {
+   "case_id": "SFA-e304be71",
+   "original_task_id": 389,
+   "name": "circ_pop_tail",
+   "dev_group": "confirmed_false_clean_22",
+   "dev_adjudication": "CONFIRMED_FALSE_CLEAN",
+   "gate_label": "CLEAN",
+   "v1_verdict": "V1_DEFECT",
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "large_index_width"
+   ],
+   "n_witnesses": 4
+  }
+ ]
+}

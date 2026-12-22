@@ -1,0 +1,66 @@
+{
+  "pilot": "skill_graph_tuition_pilot",
+  "prior": "queue_stack_c99",
+  "target": "dsu_graph_c99",
+  "steps": 32,
+  "alphas": [
+    0.35,
+    0.65,
+    0.95
+  ],
+  "prior_alpha": 1.05,
+  "seed": 20261218,
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "harvested": 7,
+  "baseline": {
+    "greedy": 4,
+    "bo4": 5
+  },
+  "arms": {
+    "no_prior": {
+      "zero_shot_before_training": {
+        "greedy": 4,
+        "bo4": 8
+      },
+      "learned_cart_kb": 94.42,
+      "learned_crc32": "0x4FD7F418",
+      "after_training_by_alpha": {
+        "0.35": {
+          "greedy": 5,
+          "bo4": 7
+        },
+        "0.65": {
+          "greedy": 5,
+          "bo4": 8
+        },
+        "0.95": {
+          "greedy": 7,
+          "bo4": 8
+        }
+      }
+    },
+    "with_prior": {
+      "zero_shot_before_training": {
+        "greedy": 6,
+        "bo4": 9
+      },
+      "learned_cart_kb": 94.42,
+      "learned_crc32": "0x312B281A",
+      "after_training_by_alpha": {
+        "0.35": {
+          "greedy": 7,
+          "bo4": 9
+        },
+        "0.65": {
+          "greedy": 7,
+          "bo4": 7
+        },
+        "0.95": {
+          "greedy": 7,
+          "bo4": 8
+        }
+      }
+    }
+  },
+  "elapsed_s": 257.18
+}

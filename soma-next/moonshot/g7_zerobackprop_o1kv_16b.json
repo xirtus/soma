@@ -1,0 +1,32 @@
+{
+  "hardware": "Tesla T4",
+  "wall_clock_s": 323.06,
+  "qwen25_15b_7xkv": {
+    "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "kv_regime": "7.0x_Causal_O1KV",
+    "backward_calls": 0,
+    "capsule_bytes": 16,
+    "base_held_ppl": 1.7594,
+    "mezo_train_drop_pct": 0.03,
+    "mezo_held_ppl": 1.759,
+    "newton_zo_train_drop_pct": -0.0,
+    "newton_zo_held_ppl": 1.7591,
+    "newton_vs_mezo_ratio": -0.13,
+    "unmount_drift_pct": 0.0,
+    "zo_wall_s": 18.44
+  },
+  "qwen3_17b_4xkv": {
+    "model": "Qwen/Qwen3-1.7B",
+    "kv_regime": "4.0x_Causal_O1KV",
+    "backward_calls": 0,
+    "capsule_bytes": 16,
+    "base_held_ppl": 2.406,
+    "mezo_train_drop_pct": 0.01,
+    "mezo_held_ppl": 2.4063,
+    "newton_zo_train_drop_pct": 0.04,
+    "newton_zo_held_ppl": 2.4057,
+    "newton_vs_mezo_ratio": 3.72,
+    "unmount_drift_pct": 0.0,
+    "zo_wall_s": 22.9
+  }
+}

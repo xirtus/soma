@@ -1,0 +1,22 @@
+{
+  "experiment": "MB-127_075gb_routed_triple_zero_prior_os",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 80.99,
+  "backbone": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_fence_stripped_36": 0,
+  "scores": {
+    "SOMA-IR": 11,
+    "SOMA-GEO": 12,
+    "SOMA-DSP": 11
+  },
+  "total_36": 34,
+  "pct_36": 94.44,
+  "mean_fold_ms": 4.24,
+  "drifts_pct": [
+    0.8644,
+    0.6109,
+    1.9268
+  ],
+  "mean_drift_pct": 1.1341,
+  "verdict": "KILL"
+}

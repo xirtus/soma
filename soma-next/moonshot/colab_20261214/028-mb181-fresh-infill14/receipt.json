@@ -1,0 +1,21 @@
+{
+  "job": "028-mb181-fresh-infill14",
+  "pid": 202786,
+  "start": 1797292349.6703286,
+  "timeout": false,
+  "elapsed": 17.07,
+  "tail": [
+    "    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/tmp/soma-lane-run-028-mb181-fresh-infill14/fresh_worker.py\", line 19, in check",
+    "    if not ok:raise ValueError(why)",
+    "              ^^^^^^^^^^^^^^^^^^^^^",
+    "ValueError: snapshot model-00001-of-00006.safetensors"
+  ],
+  "code": 1,
+  "errors": [
+    "result.json: [Errno 2] No such file or directory: '/tmp/soma-lane-run-028-mb181-fresh-infill14/result.json'"
+  ],
+  "output_hashes": {},
+  "complete": false,
+  "finish": 1797292366.7371867
+}

@@ -1,0 +1,1785 @@
+{
+  "experiment": "MB068_r006",
+  "policy": {
+    "primary": "q2 under 1.4 billion serialized bytes including unique vocabulary, vectors, metadata. All MLP projections use dual-coset 2.25 effective bits plus channel scale/header. Attention Q4.",
+    "diagnostics": "q2_raw_vocab isolates vocabulary compression. q4 applies Q4 to all matrices. edge and shuffle share r005's 44 Q3/6 Q4 MLP upgrades by type. Only layer indices differ.",
+    "gate": "At least 14/24 new tasks and >=5/12 in each kind. No more than two net hits below BF16 overall or in either kind. Macro PPL <=1.30x BF16 in each of three fresh domains. All requirements conjunctive. Report every arm independently, no selection. Old PPL domains are diagnostic only.",
+    "generation": "Greedy batches of four with left padding. Measured GPU-synchronized generate time per batch. Aggregate seconds per hit includes unsuccessful batches. Not single-request latency.",
+    "limits": "One predeclared panel, no confidence or generalization claims. Shared public calibration. Raw packets decoded into BF16. Stream excludes tokenizer, runtime, KV and implementation."
+  },
+  "arms": {
+    "bf16": {
+      "hits": 9,
+      "total": 24,
+      "answers": [
+        {
+          "id": "r00",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5561677082441747,
+          "text_sha256": "c48c8edf260eb40ec1a9f92b3cd5f673aca6cb2483eb4a27a11add9647843c6e"
+        },
+        {
+          "id": "r01",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.06896349973976612,
+          "text_sha256": "d39ecbf2311b482d79cdc01b54648b2ec02af88d8fabb56cc255b49da453a1a3"
+        },
+        {
+          "id": "r02",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 1.088869750034064,
+          "text_sha256": "143e2b7725081e90ae00215a0fd26d7edec75b8ad66cf3ccf810b02f8afde39f"
+        },
+        {
+          "id": "r03",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5459140832535923,
+          "text_sha256": "ccb184cf37782c73f32a6634d14a870e7e1e4f4e01f12f16e5ca8afcf66fb000"
+        },
+        {
+          "id": "r04",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.48315116576850414,
+          "text_sha256": "fd026cd573926323b87c40db41e0b8a423d39c264dec94e5be300b30396c6fff"
+        },
+        {
+          "id": "r05",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5345426672138274,
+          "text_sha256": "1f3909028229712116f13ef624b4db581a71f4155df411e57106ae2a3143fea0"
+        },
+        {
+          "id": "r06",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.9215710838325322,
+          "text_sha256": "c8e4b1bb2d69ccae6dafd70678809b9a85b07b81d71aecb1fed2e02dd76924cd"
+        },
+        {
+          "id": "r07",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.47570945927873254,
+          "text_sha256": "92456a0505be03a233365307ce8412819142f17b764a843a74fcfcf12de2e1c3"
+        },
+        {
+          "id": "r08",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.057792000006884336,
+          "text_sha256": "e532b5ed23a73b1ae4c4b980f9780b8d724261415fbcc8c2fe7eac867b0e5ec8"
+        },
+        {
+          "id": "r09",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.7853335840627551,
+          "text_sha256": "a9a070b9d3e4d3715f3c36a637bb00eb65dcb1016a4bc05c223c3a3ca7087ca4"
+        },
+        {
+          "id": "r10",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.08053529215976596,
+          "text_sha256": "1a568b38b290e8d3b91b00f1230e935c5f465517547c3e4d083389686ef27b56"
+        },
+        {
+          "id": "r11",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.6139936670660973,
+          "text_sha256": "9f920e5994116ec864ce3f221ce58b6da0316e51e77d20aeb6e90461c89ebb42"
+        },
+        {
+          "id": "m00",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 2.016732469201088e-05,
+          "text_sha256": "ec54421079f6961f70893091d32260845e3f9560d01bf1eaaa50404ffda27ded"
+        },
+        {
+          "id": "m01",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.4292152374982834e-05,
+          "text_sha256": "6a6c190fa365e3b44be82918d7bca11659df0d569e0f33234629da37217b4872"
+        },
+        {
+          "id": "m02",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.7909485399723053e-06,
+          "text_sha256": "c739ad8f9e39201fec05337c0a6abd39b599c4ff906bf67063c4f5a7e5cf07ba"
+        },
+        {
+          "id": "m03",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 6.500165909528732e-06,
+          "text_sha256": "b05f88e8d923c030023eec1ca2f953d9b8e8273651d354630d3aaa3ec2d759b8"
+        },
+        {
+          "id": "m04",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 5.334150046110153e-06,
+          "text_sha256": "d5862c97858b035d8b4081dc3161381b6c563fc473276a5c1c55745bbc23499f"
+        },
+        {
+          "id": "m05",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.25031578540802e-06,
+          "text_sha256": "ffd4ff66b09db793e2695822397f0caaab82404da508a7a71c933eb99fe118ff"
+        },
+        {
+          "id": "m06",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.3331882655620575e-06,
+          "text_sha256": "3b78f7168cfded32a174a35eb7cb8579955ad9a057a8e9ff0a805da8864d22d6"
+        },
+        {
+          "id": "m07",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.125052899122238e-06,
+          "text_sha256": "600604d88e63117a53f2607729c8288487ed65069456b9c69f82508045877498"
+        },
+        {
+          "id": "m08",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.7497299015522003e-06,
+          "text_sha256": "cd35abd42c9bede4a2fe1521bcf8dd1f4ab11aafd75b19e236aab17131594e38"
+        },
+        {
+          "id": "m09",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.2922100722789764e-06,
+          "text_sha256": "1d98e2e59181cc41a7631704c70b7b69663e83edc7742792fd0862cdf67445e7"
+        },
+        {
+          "id": "m10",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.2079253792762756e-06,
+          "text_sha256": "6800871a65b4d42e83e5e75ddfc9d8cd3dc1e368583d3af63eaf9651bb40512a"
+        },
+        {
+          "id": "m11",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.4156103134155273e-06,
+          "text_sha256": "fe38b7cf59d85f2308d1ab90ce43e5cc27875b4caccd6750ce7a28b7eb16f89e"
+        }
+      ],
+      "generation_s": 69.87862906200098,
+      "batch_seconds_per_hit": 7.764292118000109,
+      "generated_tokens": 5020,
+      "at_cap": 11,
+      "by_kind": {
+        "rust": 6,
+        "math": 3
+      },
+      "ppl_ratio": {
+        "rust": 1.0,
+        "python": 1.0,
+        "prose": 1.0,
+        "old_rust": 1.0,
+        "old_prose": 1.0,
+        "old_rust_fresh": 1.0,
+        "old_prose_fresh": 1.0
+      },
+      "projection_bpp": 16.000000680475097,
+      "projection_bytes": 5549064428,
+      "stream_bytes": 6171903467,
+      "bpp": 16.000067638414468,
+      "within_limit": false,
+      "passes": false,
+      "paired": {
+        "bf16": {
+          "gain": [],
+          "loss": []
+        },
+        "q4": {
+          "gain": [
+            "r02",
+            "r03",
+            "r04",
+            "m03",
+            "m05"
+          ],
+          "loss": [
+            "r06",
+            "r10",
+            "m08"
+          ]
+        },
+        "q2_raw_vocab": {
+          "gain": [
+            "r00",
+            "r02",
+            "r04",
+            "r05",
+            "r07",
+            "m03"
+          ],
+          "loss": [
+            "r01",
+            "r10"
+          ]
+        },
+        "q2": {
+          "gain": [
+            "r00",
+            "r02",
+            "r04",
+            "m03",
+            "m05"
+          ],
+          "loss": [
+            "r01",
+            "r09",
+            "r10"
+          ]
+        },
+        "edge": {
+          "gain": [
+            "r00",
+            "r03",
+            "m03",
+            "m05"
+          ],
+          "loss": [
+            "m01",
+            "m04",
+            "m08",
+            "m11"
+          ]
+        },
+        "shuffle": {
+          "gain": [
+            "r03",
+            "m03",
+            "m05"
+          ],
+          "loss": [
+            "r10",
+            "m04",
+            "m08"
+          ]
+        }
+      }
+    },
+    "q4": {
+      "hits": 7,
+      "total": 24,
+      "answers": [
+        {
+          "id": "r00",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5527192084118724,
+          "text_sha256": "d831656f6646bc40169079701344e1cf5d72253b7327ee7ea8d2064af3928952"
+        },
+        {
+          "id": "r01",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.0644638747908175,
+          "text_sha256": "7d76e41ca84f4c6e90d0b89fa8f9913fde342fea85e16b9bc88da4bd9ba15bde"
+        },
+        {
+          "id": "r02",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.0799896246753633,
+          "text_sha256": "462c75d7f0aa99b5e3fb8c29907022dc371daf4fb88d297515c44397206644d0"
+        },
+        {
+          "id": "r03",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.9118329999037087,
+          "text_sha256": "45911d7d3963d3dfb27af93efde0d9652c5277a20b5eee6d58bbac26b0113b98"
+        },
+        {
+          "id": "r04",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.051398541778326035,
+          "text_sha256": "e31fcdb597a63d7fe3065ea5bcf60c7a6a4c87aaa69323b1c36facb892ed66ae"
+        },
+        {
+          "id": "r05",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5432267086580396,
+          "text_sha256": "76229fc8eaa34d291f58a2d369d2086a556e9dbd070fbf078cef7bb6335ca524"
+        },
+        {
+          "id": "r06",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.6163462502881885,
+          "text_sha256": "f1e243de6cb937eb306730af13a2f0d924b5c4a401ad29aed658626e52858eff"
+        },
+        {
+          "id": "r07",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.6361578749492764,
+          "text_sha256": "28194e8b86572e1e7511e6a1b3d72b7d669dde35d031aa6a8f2ad298b9b9f043"
+        },
+        {
+          "id": "r08",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04756358312442899,
+          "text_sha256": "d50bb3827b629dc9755b3c595cda6a6d706570f5f68268bad568bbaf6aa4fd10"
+        },
+        {
+          "id": "r09",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5703923339024186,
+          "text_sha256": "731b90015df2452cfdcbba02b78b51b226e54b9822ecd01940d0416f6ac8ec67"
+        },
+        {
+          "id": "r10",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.6588820000179112,
+          "text_sha256": "e2cb766081241aceb7f05b10979ac506ab28545c09429aba12c96fa4f9062c4f"
+        },
+        {
+          "id": "r11",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.05206595780327916,
+          "text_sha256": "afb13bb70f6f165300e881b7af780b625a206dfd2bbd67572dbd3d31c84084ce"
+        },
+        {
+          "id": "m00",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.537489101290703e-05,
+          "text_sha256": "9173a068ba5f51f9cbf474756bcf8f1497435992244b84c16c6643e54900d36f"
+        },
+        {
+          "id": "m01",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 6.2086619436740875e-06,
+          "text_sha256": "af53d9a9d7fb9445e5f9008a1bf9c4111fdf661c108394a09685639426cc8d63"
+        },
+        {
+          "id": "m02",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.5418045222759247e-06,
+          "text_sha256": "d84cdaa4b80d6795128db688d098b00b29f1a160180eef18624b0b69cc729067"
+        },
+        {
+          "id": "m03",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.000255674123764e-06,
+          "text_sha256": "4661cbd8c2f4c43634d6ab88a91784bdbc4c11061c15b2f1286ae4bf1ef5ec36"
+        },
+        {
+          "id": "m04",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.2079406082630157e-06,
+          "text_sha256": "cbee7acc498312cbd134e6d471fe2ad8042e8fb482defb0a5e266524f9a70c36"
+        },
+        {
+          "id": "m05",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.375097781419754e-06,
+          "text_sha256": "a6022435ebce48ca7e3f0cb2838c7cf8f9a0830f84903c045f207c9885e29546"
+        },
+        {
+          "id": "m06",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.7497299015522003e-06,
+          "text_sha256": "e65fb41c5ca24c4486538b9a36180a78a1be2ba228b6f9e46cc82b95a8b7db46"
+        },
+        {
+          "id": "m07",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.0416842997074127e-06,
+          "text_sha256": "eb89953ba7c85b1f67c01d415dc32ff25ad6502eecfc9bd721a79bda5e8d9ac0"
+        },
+        {
+          "id": "m08",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.1669624149799347e-06,
+          "text_sha256": "f71f3be7a0db90e04600fd775177d83e4c8fd39f91499751b4953b6e3548accd"
+        },
+        {
+          "id": "m09",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.2498348951339722e-06,
+          "text_sha256": "a3b20c313f6e6854a6db269c51a78d623398ab64f92656fc79f85bb2a99dca5c"
+        },
+        {
+          "id": "m10",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.125037670135498e-06,
+          "text_sha256": "5b64e662aee7b7c4e92194e06a448026fcbdce7d696cc155ced8c3dca2d7732c"
+        },
+        {
+          "id": "m11",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.0831281542778015e-06,
+          "text_sha256": "8bce4515547e92bc62b6eb86be8f3597cdd57007f69eeecea011f0a416440ed1"
+        }
+      ],
+      "generation_s": 61.34554565999497,
+      "batch_seconds_per_hit": 8.763649379999281,
+      "generated_tokens": 4908,
+      "at_cap": 9,
+      "by_kind": {
+        "rust": 5,
+        "math": 2
+      },
+      "ppl_ratio": {
+        "rust": 0.9897571153271896,
+        "python": 1.0367978932365502,
+        "prose": 1.1291308966839624,
+        "old_rust": 1.0128866331841317,
+        "old_prose": 1.0771586278996037,
+        "old_rust_fresh": 0.9389988404662051,
+        "old_prose_fresh": 1.0464295387041433
+      },
+      "projection_bpp": 4.504843529479935,
+      "projection_bytes": 1562354120,
+      "stream_bytes": 1738049312,
+      "bpp": 4.505726102099407,
+      "within_limit": false,
+      "passes": false,
+      "paired": {
+        "bf16": {
+          "gain": [
+            "r06",
+            "r10",
+            "m08"
+          ],
+          "loss": [
+            "r02",
+            "r03",
+            "r04",
+            "m03",
+            "m05"
+          ]
+        },
+        "q4": {
+          "gain": [],
+          "loss": []
+        },
+        "q2_raw_vocab": {
+          "gain": [
+            "r00",
+            "r05",
+            "r06",
+            "r07",
+            "m08"
+          ],
+          "loss": [
+            "r01",
+            "r03",
+            "m05"
+          ]
+        },
+        "q2": {
+          "gain": [
+            "r00",
+            "r06",
+            "m08"
+          ],
+          "loss": [
+            "r01",
+            "r03",
+            "r09"
+          ]
+        },
+        "edge": {
+          "gain": [
+            "r00",
+            "r06",
+            "r10"
+          ],
+          "loss": [
+            "r02",
+            "r04",
+            "m01",
+            "m04",
+            "m11"
+          ]
+        },
+        "shuffle": {
+          "gain": [
+            "r06"
+          ],
+          "loss": [
+            "r02",
+            "r04",
+            "m04"
+          ]
+        }
+      }
+    },
+    "q2_raw_vocab": {
+      "hits": 5,
+      "total": 24,
+      "answers": [
+        {
+          "id": "r00",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 8.483277633786201e-05,
+          "text_sha256": "842434439ea2a48561602e14c6af58d29a60363eb5b19a80b3e3e2caf3b8a21a"
+        },
+        {
+          "id": "r01",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.9092357088811696,
+          "text_sha256": "54e338b4db237a39489da265648b3070f326cbfd9b24d1e11ea99026409a8d4d"
+        },
+        {
+          "id": "r02",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.6901695001870394,
+          "text_sha256": "13c86a8af6e8280c4058ec45678aefa3c2afb044259a07e28a75048291f058fa"
+        },
+        {
+          "id": "r03",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.6278448328375816,
+          "text_sha256": "0f2246c7d2ebe28f8f1e6867e5c0a664a5085a97df38e695799da1bd8f84eb2e"
+        },
+        {
+          "id": "r04",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.4040494170039892,
+          "text_sha256": "e409357228a618fc2318572b084aaee9bed3f8f2d6bef846f2b02879ad33406f"
+        },
+        {
+          "id": "r05",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 0.00011991709470748901,
+          "text_sha256": "37f46187eb5f47deab01262166e6a4ff27962316d4448dd17f588c5adf899ca8"
+        },
+        {
+          "id": "r06",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 2.6500318199396133e-05,
+          "text_sha256": "19eb9ac10a49d69922d70ec87860a99a49dfe2a119df573992cba3a70937ade2"
+        },
+        {
+          "id": "r07",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5030682920478284,
+          "text_sha256": "334580a6e2039bffa0adf8e60ad33692a0c85d6edf8ef119319c3351a8732506"
+        },
+        {
+          "id": "r08",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04267983417958021,
+          "text_sha256": "6c39bf3b9184fdfc73638c98ec06ded6a709827e0c314e82b99dba310021798c"
+        },
+        {
+          "id": "r09",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 0.00013850023970007896,
+          "text_sha256": "8ba33a01cca316c355385cc2821dd169395756e224f29da67586de6c2a88a7f3"
+        },
+        {
+          "id": "r10",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5145140001550317,
+          "text_sha256": "875df1ff1ca3379f8a18c3e43579ca58d4fe023988d21c4a449de3db9ef6a1f8"
+        },
+        {
+          "id": "r11",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.047587957698851824,
+          "text_sha256": "c4abdf69d7bac1fcb9cadca9f2654a5704507c3b989fd6e93df4f8e10dfc04de"
+        },
+        {
+          "id": "m00",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.5999808460474014e-05,
+          "text_sha256": "d32d40aa5e9f361dc29893e53525dcd6fa1d47664a559ce6f2d9bcbe019e2589"
+        },
+        {
+          "id": "m01",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.917142748832703e-06,
+          "text_sha256": "485aaab03a6876aa3a348c3d2de065ca05fd9cb718400a3407de8fad7dc08d19"
+        },
+        {
+          "id": "m02",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.1245872378349304e-06,
+          "text_sha256": "907d6a0f12eb4b6aeb4b3f9d201cad8d15464c6f597d7ee7cc3d9f4575f2fb74"
+        },
+        {
+          "id": "m03",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 4.00003045797348e-06,
+          "text_sha256": "0393b2838944f41b04e9640bc6feb575eb55c5b476961f90f211d24b41f8218b"
+        },
+        {
+          "id": "m04",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.457760274410248e-06,
+          "text_sha256": "ca777a55c97aa58214386c1fae3617c6aa9b5fccd3f26f7b4832bc5952f77ce7"
+        },
+        {
+          "id": "m05",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 5.125068128108978e-06,
+          "text_sha256": "bfea8cf55f2794b065178420519773f453294771b09cd8aad24aa23af4fbd770"
+        },
+        {
+          "id": "m06",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.4579854905605316e-06,
+          "text_sha256": "1ef3508c3e00d950c9e58d25c5e64a3567b2a114b3bc446adb2da23e12c662af"
+        },
+        {
+          "id": "m07",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 8.749775588512421e-07,
+          "text_sha256": "58449c504a0560455128e9b8995815df433932d97d9d8e8a569ce66f4ed18b9c"
+        },
+        {
+          "id": "m08",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.2919848561286926e-06,
+          "text_sha256": "68a0580b27aeb4710254fa68f7b60b5feffaf0c4b943dd4b45605e4578ad54af"
+        },
+        {
+          "id": "m09",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.0826624929904938e-06,
+          "text_sha256": "25a2404680fd8a352aff4a741c5b5be59b676b1026649b60c9d707466f5773bb"
+        },
+        {
+          "id": "m10",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.7080608308315277e-06,
+          "text_sha256": "5e846d32e73b714a3c0c5dfe7e6aa5063739a50b0da045f43efcd7cd576ac77a"
+        },
+        {
+          "id": "m11",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.9159709811210632e-06,
+          "text_sha256": "ce7827772ed592f3c9433ee18574fb3566a001673972c7107051169afaa7bdcf"
+        }
+      ],
+      "generation_s": 64.88153277100355,
+      "batch_seconds_per_hit": 12.97630655420071,
+      "generated_tokens": 4919,
+      "at_cap": 10,
+      "by_kind": {
+        "rust": 3,
+        "math": 2
+      },
+      "ppl_ratio": {
+        "rust": 1.4336947935222968,
+        "python": 1.4742646011292462,
+        "prose": 1.4335318403486323,
+        "old_rust": 1.3304807985597749,
+        "old_prose": 1.5596711768993285,
+        "old_rust_fresh": 1.0533497557562437,
+        "old_prose_fresh": 1.3014078615688378
+      },
+      "projection_bpp": 2.530353733561567,
+      "projection_bytes": 877568456,
+      "stream_bytes": 1500407243,
+      "bpp": 3.8896618363404114,
+      "within_limit": false,
+      "passes": false,
+      "paired": {
+        "bf16": {
+          "gain": [
+            "r01",
+            "r10"
+          ],
+          "loss": [
+            "r00",
+            "r02",
+            "r04",
+            "r05",
+            "r07",
+            "m03"
+          ]
+        },
+        "q4": {
+          "gain": [
+            "r01",
+            "r03",
+            "m05"
+          ],
+          "loss": [
+            "r00",
+            "r05",
+            "r06",
+            "r07",
+            "m08"
+          ]
+        },
+        "q2_raw_vocab": {
+          "gain": [],
+          "loss": []
+        },
+        "q2": {
+          "gain": [
+            "m05"
+          ],
+          "loss": [
+            "r05",
+            "r07",
+            "r09"
+          ]
+        },
+        "edge": {
+          "gain": [
+            "r01",
+            "r03",
+            "r10",
+            "m05"
+          ],
+          "loss": [
+            "r02",
+            "r04",
+            "r05",
+            "r07",
+            "m01",
+            "m04",
+            "m08",
+            "m11"
+          ]
+        },
+        "shuffle": {
+          "gain": [
+            "r01",
+            "r03",
+            "m05"
+          ],
+          "loss": [
+            "r00",
+            "r02",
+            "r04",
+            "r05",
+            "r07",
+            "m04",
+            "m08"
+          ]
+        }
+      }
+    },
+    "q2": {
+      "hits": 7,
+      "total": 24,
+      "answers": [
+        {
+          "id": "r00",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 8.66670161485672e-05,
+          "text_sha256": "5cd751b2bc6126360de8b32fdacd138c0c6cebf2408126b42b9b46cf3aba9038"
+        },
+        {
+          "id": "r01",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.6381471669301391,
+          "text_sha256": "6972b5007cff0321c9b8af318a1e9913dbba100a6c8a45b9a9072035501301fb"
+        },
+        {
+          "id": "r02",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 0.00017283298075199127,
+          "text_sha256": "c18ef54bef799b448a9398fe5bed0faa52171edf24552bc1399df6ae6fc4bb00"
+        },
+        {
+          "id": "r03",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.576446000020951,
+          "text_sha256": "0f2246c7d2ebe28f8f1e6867e5c0a664a5085a97df38e695799da1bd8f84eb2e"
+        },
+        {
+          "id": "r04",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5187888750806451,
+          "text_sha256": "ba7936d131089aa8246b1bfa4c25235d35a83e6239097e28be2f9bbdf564e00f"
+        },
+        {
+          "id": "r05",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.4863634998910129,
+          "text_sha256": "a2530163e1d4bb48d3073e322cef2f2f11d61cfe6048b7d1e9b3facbe31e67e8"
+        },
+        {
+          "id": "r06",
+          "passed": false,
+          "kind": "rust",
+          "reason": "outside_pure_function_policy",
+          "verify_s": 0.00021125003695487976,
+          "text_sha256": "0fa2eb598c241e0a6cd960fd9a0345451131875fec87317e53d37c81f50829ae"
+        },
+        {
+          "id": "r07",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.3933997922576964,
+          "text_sha256": "ff80c7d9dfdae255eb0412082473444f4ace25ca4b9f3f4a839d4dc7262bb7e6"
+        },
+        {
+          "id": "r08",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.041902124881744385,
+          "text_sha256": "1635e72b502c3318b94ec27435a75f62f331546a58b13f40a51158a7a0e4e14d"
+        },
+        {
+          "id": "r09",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.48759704222902656,
+          "text_sha256": "24deaf9e74c28634243fe410a78b956dc3af8a4c4af8584344431dde0acb7cf1"
+        },
+        {
+          "id": "r10",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5770724168978631,
+          "text_sha256": "de34678710c7f4265e340d319b53bee5c4dd023f0609616838d1c09958c61e97"
+        },
+        {
+          "id": "r11",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.05023058271035552,
+          "text_sha256": "2208a30caa06ab64c11d2551b1639ebfcb32176cae58340b0cfaba4a4baa1e8f"
+        },
+        {
+          "id": "m00",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.3082906156778336e-05,
+          "text_sha256": "f23641d8ff17ba4a0f5197236209d03fbec18dd9884f76a79c7c43520d9078d5"
+        },
+        {
+          "id": "m01",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 4.875008016824722e-06,
+          "text_sha256": "923159b05d7a3e55c8622d4aabfdc639936184aa293e7378e45ea7548cc32754"
+        },
+        {
+          "id": "m02",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.541338860988617e-06,
+          "text_sha256": "4b4f8befad2e274417ba1381f6fd8aa6b42ae762618f12f51fa5f206d56a160d"
+        },
+        {
+          "id": "m03",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.375097781419754e-06,
+          "text_sha256": "16821281e2d358a72e4d28cf23e5a3a78a47aaa18af4db42f1ee3422c97c4c83"
+        },
+        {
+          "id": "m04",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.9171275198459625e-06,
+          "text_sha256": "72711129382bdc2a465db17e880009bdd739d9017706eda889fff795abf57782"
+        },
+        {
+          "id": "m05",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 4.458241164684296e-06,
+          "text_sha256": "aee7f655c9b103301522c65353ba913d3810e64a7430d79dbc4b1a4378c9cbaa"
+        },
+        {
+          "id": "m06",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.291278749704361e-06,
+          "text_sha256": "32602aa4bc9094aaf0c5280ea1ad88be1ea247be6ab184ab66c72254cca7d043"
+        },
+        {
+          "id": "m07",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.2922100722789764e-06,
+          "text_sha256": "e5107d9b5b1117d9dc0f772f7f336504c4f589d29a84fb8d25dfb40fd0bf5b87"
+        },
+        {
+          "id": "m08",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.0829029381275177e-06,
+          "text_sha256": "e65df8d180628d9f98208a84bfed9f2f6dfcc9dfeb28ca9808caf4024d078eb6"
+        },
+        {
+          "id": "m09",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.084059476852417e-06,
+          "text_sha256": "1e1968c84fcf6db351d8ad6d9c206fd7b132ed52f65966b7c7bea2bd1a590672"
+        },
+        {
+          "id": "m10",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.8330832719802856e-06,
+          "text_sha256": "ca589bcf5f99b8aaa49804259832043a605371d23c31fc3094b5a3b5ca5db6d0"
+        },
+        {
+          "id": "m11",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.9578804969787598e-06,
+          "text_sha256": "784408671b22c8082332b4c65aa8ebcf7ec40d7a38501c7aa9a2390b1adf2951"
+        }
+      ],
+      "generation_s": 64.9547030390022,
+      "batch_seconds_per_hit": 9.279243291286027,
+      "generated_tokens": 4977,
+      "at_cap": 9,
+      "by_kind": {
+        "rust": 6,
+        "math": 1
+      },
+      "ppl_ratio": {
+        "rust": 1.4248314090949525,
+        "python": 1.507778077916061,
+        "prose": 1.5115650063383854,
+        "old_rust": 1.352006431792343,
+        "old_prose": 1.618881997182359,
+        "old_rust_fresh": 1.068147348183659,
+        "old_prose_fresh": 1.349281393899145
+      },
+      "projection_bpp": 2.530353733561567,
+      "projection_bytes": 877568456,
+      "stream_bytes": 1053263648,
+      "bpp": 2.7304849628950243,
+      "within_limit": true,
+      "passes": false,
+      "paired": {
+        "bf16": {
+          "gain": [
+            "r01",
+            "r09",
+            "r10"
+          ],
+          "loss": [
+            "r00",
+            "r02",
+            "r04",
+            "m03",
+            "m05"
+          ]
+        },
+        "q4": {
+          "gain": [
+            "r01",
+            "r03",
+            "r09"
+          ],
+          "loss": [
+            "r00",
+            "r06",
+            "m08"
+          ]
+        },
+        "q2_raw_vocab": {
+          "gain": [
+            "r05",
+            "r07",
+            "r09"
+          ],
+          "loss": [
+            "m05"
+          ]
+        },
+        "q2": {
+          "gain": [],
+          "loss": []
+        },
+        "edge": {
+          "gain": [
+            "r01",
+            "r03",
+            "r09",
+            "r10"
+          ],
+          "loss": [
+            "r02",
+            "r04",
+            "m01",
+            "m04",
+            "m08",
+            "m11"
+          ]
+        },
+        "shuffle": {
+          "gain": [
+            "r01",
+            "r03",
+            "r09"
+          ],
+          "loss": [
+            "r00",
+            "r02",
+            "r04",
+            "m04",
+            "m08"
+          ]
+        }
+      }
+    },
+    "edge": {
+      "hits": 9,
+      "total": 24,
+      "answers": [
+        {
+          "id": "r00",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.051844332832843065,
+          "text_sha256": "9e6ba7dda6e929c7fb764d6084ecc9fbe7f68f1399a9261cf441793524d27128"
+        },
+        {
+          "id": "r01",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04953579185530543,
+          "text_sha256": "f466a691aa59a6d5a59c1cb643e7a6b4e23f5fc134517d7e0137298f9d55697b"
+        },
+        {
+          "id": "r02",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5475446251221001,
+          "text_sha256": "bdbce51a68702068b504c34c1d58c2804de0b607a9f4361c380bcad890289ade"
+        },
+        {
+          "id": "r03",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04186762496829033,
+          "text_sha256": "15a5bdf099c2dd490416e85cf73b5019c0f5dbfe9bc9ace6e31f0fbc7fc2bf77"
+        },
+        {
+          "id": "r04",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5888011250644922,
+          "text_sha256": "7c6fd6ae7d20d4c8331a38e21be70d8d2a200a37d195e233a52940bc20998778"
+        },
+        {
+          "id": "r05",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.9619170418009162,
+          "text_sha256": "5a59ce3338c5b2f1058b609c13981b70596b02af630ffbf0b3646529a2be6b15"
+        },
+        {
+          "id": "r06",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04978191666305065,
+          "text_sha256": "6c890cb9b3c0da2a5a4b0096aceece31c40f322a7a77fe9ab7cabf32615506df"
+        },
+        {
+          "id": "r07",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5000108340755105,
+          "text_sha256": "5d70ff4f2ac0eb2e7fdf9a9e264829ac61cc5a35018fdfaa9156e80eb37325e9"
+        },
+        {
+          "id": "r08",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04111187485978007,
+          "text_sha256": "1fb1eb3f903faa6798719952ec68bd96a870db4bb6aa4abd15ea66a5b1b73161"
+        },
+        {
+          "id": "r09",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5061355419456959,
+          "text_sha256": "cadee52cd7f9fbbc13f04abee5fc1873530f8ca3ace9877d8ce14a035497dfe2"
+        },
+        {
+          "id": "r10",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5173797090537846,
+          "text_sha256": "130ad222aec917c2ad0d3a349cf56d0b105e426591735216309db2d279f37208"
+        },
+        {
+          "id": "r11",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5519036250188947,
+          "text_sha256": "12bd87ead6f1bdec4d9c40969e7d9f0e4c427fb828367540bb4b3de4b8b89374"
+        },
+        {
+          "id": "m00",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 2.0541716367006302e-05,
+          "text_sha256": "c4e5e4ac87b96854aa5837bb3e824bb1ce8c06346ca920e8686ecaa4d4f2d907"
+        },
+        {
+          "id": "m01",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 5.458947271108627e-06,
+          "text_sha256": "a9c4421d366583812e36499e53ed0d5bf38203d1221441dab0ab728810758a7d"
+        },
+        {
+          "id": "m02",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.2919848561286926e-06,
+          "text_sha256": "4b2c8aff86f7c4564020167ebcef55c8a2b1c39c17b8d9e67cd19c76b62bc0cd"
+        },
+        {
+          "id": "m03",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.2919848561286926e-06,
+          "text_sha256": "d008005b03ac7c45162693c75e9f1722ea6fdf6c106a0a55e4e8b2df99e7919f"
+        },
+        {
+          "id": "m04",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.334134817123413e-06,
+          "text_sha256": "6536864b8a7a3c2a4f0e3ae1d52fe7757e18bae8ee124a6531e686e11d5fe268"
+        },
+        {
+          "id": "m05",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.6668421924114227e-06,
+          "text_sha256": "e8184f63ce7b783698106f8595651659ed3a749ec23877034b41bfa7a1729db0"
+        },
+        {
+          "id": "m06",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 3.4999102354049683e-06,
+          "text_sha256": "9b20df198239bbd355dbf97ba17665a6a02e0dcaf97f89db4927230e3fc0f6cb"
+        },
+        {
+          "id": "m07",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.0831281542778015e-06,
+          "text_sha256": "2553176dc59ef84e3ac61b04031fc201d41ef642bed714f08b8dd6dd4dc07976"
+        },
+        {
+          "id": "m08",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.25031578540802e-06,
+          "text_sha256": "27efd57210a29383cb5bd32539c7ed1c2d42bbdf3f9fb6886908490ae53e34b4"
+        },
+        {
+          "id": "m09",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.375097781419754e-06,
+          "text_sha256": "ee33b4228d226ca62dfa85518595e1bef9d5094abbb4f4025f6e342f00ca995d"
+        },
+        {
+          "id": "m10",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.2922100722789764e-06,
+          "text_sha256": "43b48a7c0c88fa39f0c150e904d8701e265a4997e69c1a77fb0a0abc40c296f1"
+        },
+        {
+          "id": "m11",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.375113010406494e-06,
+          "text_sha256": "c170798ef6e9162611a091c874dea4f127283c3c17d51daefeb1b31c087baad1"
+        }
+      ],
+      "generation_s": 51.19902714899945,
+      "batch_seconds_per_hit": 5.688780794333272,
+      "generated_tokens": 3808,
+      "at_cap": 7,
+      "by_kind": {
+        "rust": 4,
+        "math": 5
+      },
+      "ppl_ratio": {
+        "rust": 1.0806483013412536,
+        "python": 1.1638946212409296,
+        "prose": 1.1220055220596385,
+        "old_rust": 1.1531165735100608,
+        "old_prose": 1.1863813777661842,
+        "old_rust_fresh": 1.0259411509194942,
+        "old_prose_fresh": 1.1692511337284937
+      },
+      "projection_bpp": 2.997568397204802,
+      "projection_bytes": 1039606216,
+      "stream_bytes": 1215301408,
+      "bpp": 3.150552310649148,
+      "within_limit": true,
+      "passes": false,
+      "paired": {
+        "bf16": {
+          "gain": [
+            "m01",
+            "m04",
+            "m08",
+            "m11"
+          ],
+          "loss": [
+            "r00",
+            "r03",
+            "m03",
+            "m05"
+          ]
+        },
+        "q4": {
+          "gain": [
+            "r02",
+            "r04",
+            "m01",
+            "m04",
+            "m11"
+          ],
+          "loss": [
+            "r00",
+            "r06",
+            "r10"
+          ]
+        },
+        "q2_raw_vocab": {
+          "gain": [
+            "r02",
+            "r04",
+            "r05",
+            "r07",
+            "m01",
+            "m04",
+            "m08",
+            "m11"
+          ],
+          "loss": [
+            "r01",
+            "r03",
+            "r10",
+            "m05"
+          ]
+        },
+        "q2": {
+          "gain": [
+            "r02",
+            "r04",
+            "m01",
+            "m04",
+            "m08",
+            "m11"
+          ],
+          "loss": [
+            "r01",
+            "r03",
+            "r09",
+            "r10"
+          ]
+        },
+        "edge": {
+          "gain": [],
+          "loss": []
+        },
+        "shuffle": {
+          "gain": [
+            "m01",
+            "m11"
+          ],
+          "loss": [
+            "r00",
+            "r10"
+          ]
+        }
+      }
+    },
+    "shuffle": {
+      "hits": 9,
+      "total": 24,
+      "answers": [
+        {
+          "id": "r00",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5802862080745399,
+          "text_sha256": "e9f75242e44e5bc081ba60a1c62f5a6735e64e49a9e9cb674f53f3d09c4ebdfb"
+        },
+        {
+          "id": "r01",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04546429216861725,
+          "text_sha256": "4251fe1d194c787916d96164d492c00cc9381e30ed2f7fa0d5656f0ce763f4ed"
+        },
+        {
+          "id": "r02",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.40739004081115127,
+          "text_sha256": "143e2b7725081e90ae00215a0fd26d7edec75b8ad66cf3ccf810b02f8afde39f"
+        },
+        {
+          "id": "r03",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.047880709171295166,
+          "text_sha256": "551a992769798f7e9b388ff3d33d1fb8845857ba7d52b4db92ee3a69d365dc76"
+        },
+        {
+          "id": "r04",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5284349168650806,
+          "text_sha256": "da7c569530c3abb3fa1deb04dfb2885d694f7a9800fcf44623da9e3b5abfb999"
+        },
+        {
+          "id": "r05",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5981944580562413,
+          "text_sha256": "75649ad7a263f713361a2710059f98c1c6604c6111ad6e94e40dfdc6b72522a5"
+        },
+        {
+          "id": "r06",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04004720784723759,
+          "text_sha256": "59af8d8e2b409599e8977ecbeae3993c581bd1465db28e8801fb363382c0bb40"
+        },
+        {
+          "id": "r07",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.4865402081049979,
+          "text_sha256": "8f6a9302d7c33441e7dacdbdbc9138fc0a2c94303749a028b3d153529909580f"
+        },
+        {
+          "id": "r08",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.04567416710779071,
+          "text_sha256": "a29bb92511abd4a451449f8b7247c4d74096e9ce3a437e83c9cbc0b8c018eaa9"
+        },
+        {
+          "id": "r09",
+          "passed": false,
+          "kind": "rust",
+          "reason": "compile_error",
+          "verify_s": 0.047789666801691055,
+          "text_sha256": "07fdebe9951d58dcb847a94c47c14e74e17e7c569fd65469cb683eb8dd67b24c"
+        },
+        {
+          "id": "r10",
+          "passed": true,
+          "kind": "rust",
+          "reason": "",
+          "verify_s": 0.5132169160060585,
+          "text_sha256": "bc20928927071353b3d0d6ae0bc0e802c1d4acaeb3b9bbbaf535039723f34d57"
+        },
+        {
+          "id": "r11",
+          "passed": false,
+          "kind": "rust",
+          "reason": "test_failed",
+          "verify_s": 0.5372977908700705,
+          "text_sha256": "52860bf0418ef5792d038a6b45769a569a92c93db8bf0ec7c1d8610209c469de"
+        },
+        {
+          "id": "m00",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 1.4208722859621048e-05,
+          "text_sha256": "60685863a46eb44306963d0c52297da326ff2d0736fdd5ddb76a47073d16e499"
+        },
+        {
+          "id": "m01",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 4.20818105340004e-06,
+          "text_sha256": "9f9071aabb81d241b56781460b641a5c9c83b6539716a96c6d95bb64c265ceb1"
+        },
+        {
+          "id": "m02",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.7918646335601807e-06,
+          "text_sha256": "b0eccd200d71d3d592efc65db63ac07313a6d5f74665c19cadf2685e1ceb0dfe"
+        },
+        {
+          "id": "m03",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 2.459157258272171e-06,
+          "text_sha256": "c1df2b7fb4c2ad4eedacfdb57d488ea50961b0f232c579a8cc59183af58de635"
+        },
+        {
+          "id": "m04",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 2.1657906472682953e-06,
+          "text_sha256": "8e17406f352552f7c938710c5120da002801c497a2480e5ffa64417dc9b5c923"
+        },
+        {
+          "id": "m05",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 8.33999365568161e-07,
+          "text_sha256": "72c08871cbcbf25c6ff7f616ad6b59c442dddb88cd971b2746f1ad191ad281bb"
+        },
+        {
+          "id": "m06",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.000240445137024e-06,
+          "text_sha256": "32a81138180d71205e0ef5f7e4e3252610e48f982d6e2967f3092401f121a500"
+        },
+        {
+          "id": "m07",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 7.082708179950714e-07,
+          "text_sha256": "6d893995584fa575d54a3db4eafed88314e20df97a23ca40fd586d2bed218a5d"
+        },
+        {
+          "id": "m08",
+          "passed": true,
+          "kind": "math",
+          "reason": "",
+          "verify_s": 3.25031578540802e-06,
+          "text_sha256": "bc84ade965a7dcd02f1faf0ff87a0aa16958b5dfd222fd52d6bef12e98e3d2e2"
+        },
+        {
+          "id": "m09",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 7.91158527135849e-07,
+          "text_sha256": "8ab60fc904c6714ceda491cc6f678e6e5242dd0b3eb63b6a1112623dba191a7f"
+        },
+        {
+          "id": "m10",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 7.497146725654602e-07,
+          "text_sha256": "c737c3a9e487021db292415516121a852e15bbd1d353b9d3a93d60fa8f6f491a"
+        },
+        {
+          "id": "m11",
+          "passed": false,
+          "kind": "math",
+          "reason": "expected one correct final boxed integer",
+          "verify_s": 1.62515789270401e-06,
+          "text_sha256": "0997449fcce9bbfa84ed6a025762fdb05708e101047d0eef977264eadda099e8"
+        }
+      ],
+      "generation_s": 52.61957834400164,
+      "batch_seconds_per_hit": 5.846619816000182,
+      "generated_tokens": 3868,
+      "at_cap": 7,
+      "by_kind": {
+        "rust": 6,
+        "math": 3
+      },
+      "ppl_ratio": {
+        "rust": 1.1980871342492074,
+        "python": 1.1873570050638629,
+        "prose": 1.2393366097918332,
+        "old_rust": 1.2044187569998797,
+        "old_prose": 1.3306207522945994,
+        "old_rust_fresh": 0.999131599843819,
+        "old_prose_fresh": 1.286224636585749
+      },
+      "projection_bpp": 2.997568397204802,
+      "projection_bytes": 1039606216,
+      "stream_bytes": 1215301408,
+      "bpp": 3.150552310649148,
+      "within_limit": true,
+      "passes": false,
+      "paired": {
+        "bf16": {
+          "gain": [
+            "r10",
+            "m04",
+            "m08"
+          ],
+          "loss": [
+            "r03",
+            "m03",
+            "m05"
+          ]
+        },
+        "q4": {
+          "gain": [
+            "r02",
+            "r04",
+            "m04"
+          ],
+          "loss": [
+            "r06"
+          ]
+        },
+        "q2_raw_vocab": {
+          "gain": [
+            "r00",
+            "r02",
+            "r04",
+            "r05",
+            "r07",
+            "m04",
+            "m08"
+          ],
+          "loss": [
+            "r01",
+            "r03",
+            "m05"
+          ]
+        },
+        "q2": {
+          "gain": [
+            "r00",
+            "r02",
+            "r04",
+            "m04",
+            "m08"
+          ],
+          "loss": [
+            "r01",
+            "r03",
+            "r09"
+          ]
+        },
+        "edge": {
+          "gain": [
+            "r00",
+            "r10"
+          ],
+          "loss": [
+            "m01",
+            "m11"
+          ]
+        },
+        "shuffle": {
+          "gain": [],
+          "loss": []
+        }
+      }
+    }
+  },
+  "primary_pass": false,
+  "scorer_sha256": "f39b76337bcb2d5e0c085035bead4ff6a32e4f156a87e2f7a2bca426b19d6583",
+  "inputs_sha256": "40e2fbb473380f63419326f9e23235db17f27ddddb70e1277e1ad1e2fa9f0e82",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "limitations": "Lengths and packet reuse checked. Streams, tokenizer, timings and losses not independently regenerated.",
+  "result_sha256": "528a059a4040392360407173ddaac058da8068b45b03d1a0e6183a5ae5baf762",
+  "receipt_checked": true
+}

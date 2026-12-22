@@ -1,0 +1,46 @@
+{
+  "experiment": "MB-050_r003",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 17.8,
+  "fit_ms": 640.7,
+  "cold_ppl": 11.9197,
+  "native_14b_ppl": 2.7019,
+  "results": [
+    {
+      "label": "VocabMap_Full_3B_L0->14B",
+      "rank": 2048,
+      "teleport_ppl": 3.3938,
+      "top1_pct": 82.2,
+      "recovery_pct": 92.49
+    },
+    {
+      "label": "VocabMap_Rank512_3B_L0->14B",
+      "rank": 512,
+      "teleport_ppl": 3.4436,
+      "top1_pct": 83.05,
+      "recovery_pct": 91.95
+    },
+    {
+      "label": "VocabMap_Rank256_3B_L0->14B",
+      "rank": 256,
+      "teleport_ppl": 3.886,
+      "top1_pct": 77.97,
+      "recovery_pct": 87.15
+    },
+    {
+      "label": "VocabMap_Full_3B_L1->14B",
+      "rank": 2048,
+      "teleport_ppl": 26204.4644,
+      "top1_pct": 7.63,
+      "recovery_pct": -284150.43
+    }
+  ],
+  "best": {
+    "label": "VocabMap_Full_3B_L0->14B",
+    "rank": 2048,
+    "teleport_ppl": 3.3938,
+    "top1_pct": 82.2,
+    "recovery_pct": 92.49
+  },
+  "verdict": "KILL"
+}

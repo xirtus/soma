@@ -1,0 +1,56 @@
+SomaWitness v0 preflight 2026-12-21T08:57:08.569008+00:00
+platform: macOS-27.0.1-arm64-arm-64bit-Mach-O arm64
+checkers found: cbmc
+
+cbmc: 6.11.0 (cbmc-6.11.0)
+goto-cc: clang version 21.0.0 (goto-cc 6.11.0 (cbmc-6.11.0))
+goto-instrument: 6.11.0 (cbmc-6.11.0)
+frama-c: NOT FOUND
+frama-c-gui: NOT FOUND
+esbmc: NOT FOUND
+klee: NOT FOUND
+z3: Z3 version 5.3.3 - 64 bit
+boolector: NOT FOUND
+cvc5: NOT FOUND
+yices-smt2: NOT FOUND
+lean: NOT FOUND
+boogie: NOT FOUND
+
+W01 isqrt_u16 role=reference verdict=DISCHARGED props=14 failed=0 backend=sat seconds=0.669
+W02 biquad_q15_value role=reference verdict=DISCHARGED props=30 failed=0 backend=smt2 seconds=15.697
+W03 slab_alloc_u32 role=reference verdict=DISCHARGED props=102 failed=0 backend=sat seconds=0.082
+W04 sum_multiples_below_u64 role=reference verdict=DISCHARGED props=5 failed=0 backend=smt2 seconds=0.02
+W05 dot2_i32_exact role=reference verdict=DISCHARGED props=10 failed=0 backend=smt2 seconds=18.751
+W06 isqrt_u32 role=reference verdict=TIMEOUT props=None failed=None backend=smt2 seconds=60.005
+W07  role=reference verdict=DESIGN_ONLY props=None failed=None backend=None seconds=None
+W08  role=reference verdict=DESIGN_ONLY props=None failed=None backend=None seconds=None
+W09  role=reference verdict=DESIGN_ONLY props=None failed=None backend=None seconds=None
+W10  role=reference verdict=DESIGN_ONLY props=None failed=None backend=None seconds=None
+R185 185 clamp-omitted mutant (same contract, int16 return without clamp) role=known_bad_mutant verdict=REJECTED props=29 failed=1 backend=smt2 seconds=14.438
+   FAILED: biquad_q15_value.postcondition.1
+R308 observed 308 isqrt_u32 candidate at x=1 (bounded unwinding) role=known_bad_bounded_witness verdict=REJECTED props=1 failed=1 backend=sat seconds=0.007
+   FAILED: isqrt_u32.division-by-zero.1
+
+{
+  "reference_discharged": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05"
+  ],
+  "reference_not_discharged": [],
+  "reference_timeout": [
+    "W06"
+  ],
+  "reference_design_only": [
+    "W07",
+    "W08",
+    "W09",
+    "W10"
+  ],
+  "known_bad_rejected": [
+    "R185",
+    "R308"
+  ]
+}

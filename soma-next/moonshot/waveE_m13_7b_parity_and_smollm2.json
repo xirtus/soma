@@ -1,0 +1,120 @@
+{
+  "hardware": "NVIDIA L4",
+  "wall_clock_s": 393.17,
+  "giant_7b_harvest": {
+    "greedy": 7,
+    "bo4": 7
+  },
+  "m13_r003_qwen15b_7b_parity": {
+    "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "organs_remaining": 0,
+    "adapters_remaining": 0,
+    "fold_steps": 26,
+    "final_loss": 0.0077,
+    "pre_greedy": 2,
+    "post_greedy": 7,
+    "pre_held_greedy": 2,
+    "post_held_greedy": 3,
+    "pre_core_ppl": 1.7555,
+    "post_core_ppl": 1.7709,
+    "core_drift_pct": 0.88,
+    "post_per_task": {
+      "t1_crc16_ccitt": {
+        "split": "train",
+        "greedy": true,
+        "bo": true
+      },
+      "t2_uleb128_codec": {
+        "split": "train",
+        "greedy": true,
+        "bo": true
+      },
+      "t3_ring_buffer": {
+        "split": "train",
+        "greedy": true,
+        "bo": true
+      },
+      "t4_q15_saturating": {
+        "split": "train",
+        "greedy": true,
+        "bo": true
+      },
+      "h1_fnv1a_64": {
+        "split": "held_out",
+        "greedy": true,
+        "bo": true
+      },
+      "h2_rle_pairs_255": {
+        "split": "held_out",
+        "greedy": true,
+        "bo": true
+      },
+      "h3_tlv_frame_parse": {
+        "split": "held_out",
+        "greedy": true,
+        "bo": true
+      },
+      "h4_bitpack_u5": {
+        "split": "held_out",
+        "greedy": false,
+        "bo": false
+      }
+    }
+  },
+  "m13_r004_cross_family_7b_to_smollm2": {
+    "host": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "organs_remaining": 0,
+    "adapters_remaining": 0,
+    "fold_steps": 50,
+    "final_loss": 0.0938,
+    "pre_greedy": 2,
+    "post_greedy": 3,
+    "pre_held_greedy": 0,
+    "post_held_greedy": 1,
+    "pre_core_ppl": 1.793,
+    "post_core_ppl": 1.8166,
+    "core_drift_pct": 1.32,
+    "post_per_task": {
+      "t1_crc16_ccitt": {
+        "split": "train",
+        "greedy": false,
+        "bo": false
+      },
+      "t2_uleb128_codec": {
+        "split": "train",
+        "greedy": false,
+        "bo": false
+      },
+      "t3_ring_buffer": {
+        "split": "train",
+        "greedy": true,
+        "bo": true
+      },
+      "t4_q15_saturating": {
+        "split": "train",
+        "greedy": true,
+        "bo": true
+      },
+      "h1_fnv1a_64": {
+        "split": "held_out",
+        "greedy": true,
+        "bo": true
+      },
+      "h2_rle_pairs_255": {
+        "split": "held_out",
+        "greedy": false,
+        "bo": false
+      },
+      "h3_tlv_frame_parse": {
+        "split": "held_out",
+        "greedy": false,
+        "bo": false
+      },
+      "h4_bitpack_u5": {
+        "split": "held_out",
+        "greedy": false,
+        "bo": false
+      }
+    }
+  }
+}

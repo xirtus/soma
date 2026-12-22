@@ -1,0 +1,330 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B",
+  "device": "mps",
+  "architecture": {
+    "num_hidden_layers": 24,
+    "hidden_size": 896,
+    "num_attention_heads": 14,
+    "num_key_value_heads": 2,
+    "head_dim": 64,
+    "eidetic_layers": [
+      0,
+      1,
+      8,
+      9,
+      11,
+      16
+    ],
+    "linear_ssm_layers": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      10,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "ratio": "3:1 (18 GLA+Conv1d O(1)-state : 6 Full Eidetic Attention)",
+    "gla_feat_dim": 64,
+    "conv_kernel": 4,
+    "ssm_fixed_state_bytes": 4290048,
+    "recurrent_vs_parallel_max_abs_diff": 0.007812
+  },
+  "corpus": {
+    "calib_files": 235,
+    "calib_tokens": 4096,
+    "heldout_files": 234,
+    "heldout_tokens": 8192,
+    "heldout_predicted_tokens": 8176
+  },
+  "sensitivity": {
+    "scoring_seconds": 65.85,
+    "layer_scores": [
+      {
+        "layer": 0,
+        "kl_delta": 0.77349,
+        "ce_delta": 0.8058,
+        "attn_entropy": 2.2202,
+        "long_range_mass": 0.2555
+      },
+      {
+        "layer": 1,
+        "kl_delta": 0.2797,
+        "ce_delta": 0.30999,
+        "attn_entropy": 2.7073,
+        "long_range_mass": 0.2705
+      },
+      {
+        "layer": 2,
+        "kl_delta": 0.17464,
+        "ce_delta": 0.18725,
+        "attn_entropy": 2.4457,
+        "long_range_mass": 0.2381
+      },
+      {
+        "layer": 3,
+        "kl_delta": 0.14293,
+        "ce_delta": 0.15209,
+        "attn_entropy": 1.5608,
+        "long_range_mass": 0.5446
+      },
+      {
+        "layer": 4,
+        "kl_delta": 0.09028,
+        "ce_delta": 0.08459,
+        "attn_entropy": 1.999,
+        "long_range_mass": 0.4687
+      },
+      {
+        "layer": 5,
+        "kl_delta": 0.05899,
+        "ce_delta": 0.05283,
+        "attn_entropy": 1.8737,
+        "long_range_mass": 0.5579
+      },
+      {
+        "layer": 6,
+        "kl_delta": 0.04471,
+        "ce_delta": 0.05326,
+        "attn_entropy": 2.2196,
+        "long_range_mass": 0.4605
+      },
+      {
+        "layer": 7,
+        "kl_delta": 0.06142,
+        "ce_delta": 0.07731,
+        "attn_entropy": 1.1585,
+        "long_range_mass": 0.5529
+      },
+      {
+        "layer": 8,
+        "kl_delta": 0.17882,
+        "ce_delta": 0.15011,
+        "attn_entropy": 1.7448,
+        "long_range_mass": 0.2757
+      },
+      {
+        "layer": 9,
+        "kl_delta": 0.2187,
+        "ce_delta": 0.25843,
+        "attn_entropy": 1.1244,
+        "long_range_mass": 0.6091
+      },
+      {
+        "layer": 10,
+        "kl_delta": 0.07208,
+        "ce_delta": 0.06681,
+        "attn_entropy": 2.2051,
+        "long_range_mass": 0.41
+      },
+      {
+        "layer": 11,
+        "kl_delta": 0.41756,
+        "ce_delta": 0.41267,
+        "attn_entropy": 1.3556,
+        "long_range_mass": 0.6732
+      },
+      {
+        "layer": 12,
+        "kl_delta": 0.05778,
+        "ce_delta": 0.0494,
+        "attn_entropy": 2.3875,
+        "long_range_mass": 0.3704
+      },
+      {
+        "layer": 13,
+        "kl_delta": 0.05112,
+        "ce_delta": 0.05018,
+        "attn_entropy": 1.5643,
+        "long_range_mass": 0.5451
+      },
+      {
+        "layer": 14,
+        "kl_delta": 0.11024,
+        "ce_delta": 0.10061,
+        "attn_entropy": 2.1398,
+        "long_range_mass": 0.3708
+      },
+      {
+        "layer": 15,
+        "kl_delta": 0.09869,
+        "ce_delta": 0.0756,
+        "attn_entropy": 2.2424,
+        "long_range_mass": 0.4118
+      },
+      {
+        "layer": 16,
+        "kl_delta": 0.28704,
+        "ce_delta": 0.24833,
+        "attn_entropy": 0.9734,
+        "long_range_mass": 0.7219
+      },
+      {
+        "layer": 17,
+        "kl_delta": 0.09853,
+        "ce_delta": 0.11285,
+        "attn_entropy": 1.656,
+        "long_range_mass": 0.6277
+      },
+      {
+        "layer": 18,
+        "kl_delta": 0.03377,
+        "ce_delta": 0.05873,
+        "attn_entropy": 1.3938,
+        "long_range_mass": 0.594
+      },
+      {
+        "layer": 19,
+        "kl_delta": 0.02831,
+        "ce_delta": 0.02986,
+        "attn_entropy": 1.5797,
+        "long_range_mass": 0.4908
+      },
+      {
+        "layer": 20,
+        "kl_delta": 0.15238,
+        "ce_delta": 0.16498,
+        "attn_entropy": 1.7771,
+        "long_range_mass": 0.6185
+      },
+      {
+        "layer": 21,
+        "kl_delta": 0.07126,
+        "ce_delta": 0.08413,
+        "attn_entropy": 1.3579,
+        "long_range_mass": 0.7056
+      },
+      {
+        "layer": 22,
+        "kl_delta": 0.05811,
+        "ce_delta": 0.02937,
+        "attn_entropy": 3.135,
+        "long_range_mass": 0.5996
+      },
+      {
+        "layer": 23,
+        "kl_delta": 0.06939,
+        "ce_delta": 0.06683,
+        "attn_entropy": 2.8228,
+        "long_range_mass": 0.5019
+      }
+    ]
+  },
+  "priming": {
+    "blockwise_only_seconds": 309.48,
+    "blockwise_only_heldout_ppl": 16.6433,
+    "linear_refine_seconds": 1943.65,
+    "linear_refine_heldout_ppl": 20.0543,
+    "used_linear_refine": false,
+    "priming_wall_clock_sec": 309.48,
+    "blockwise_final_mse": {
+      "2": 0.00171,
+      "3": 0.00207,
+      "4": 0.00246,
+      "5": 0.00311,
+      "6": 0.00278,
+      "7": 0.00432,
+      "10": 0.00457,
+      "12": 0.00399,
+      "13": 0.00388,
+      "14": 0.00754,
+      "15": 0.00594,
+      "17": 0.00553,
+      "18": 0.00548,
+      "19": 0.00917,
+      "20": 0.01861,
+      "21": 0.0235,
+      "22": 0.02166,
+      "23": 0.03619
+    },
+    "frozen_components": [
+      "embed_tokens",
+      "lm_head",
+      "rms_norms",
+      "all_24_mlps",
+      "6_eidetic_attns"
+    ]
+  },
+  "regimes": {
+    "Stock_FP16_FullAttn": {
+      "heldout_ppl": 6.1511,
+      "heldout_nll": 1.81664,
+      "tokens": 8176,
+      "eval_seconds": 338.841,
+      "full_attn_layers": 24,
+      "linear_ssm_layers": 0,
+      "ssm_fixed_state_bytes": 0,
+      "kv_bytes_per_token_4k": 12288.0,
+      "kv_bytes_per_token_128k": 12288.0,
+      "total_state_plus_kv_bytes_per_token_4k": 12288.0,
+      "total_state_plus_kv_bytes_per_token_128k": 12288.0,
+      "kv_compression_vs_fp16_4k": 1.0,
+      "kv_compression_vs_fp16_128k": 1.0,
+      "total_compression_vs_fp16_4k": 1.0,
+      "total_compression_vs_fp16_128k": 1.0
+    },
+    "Stock_KIVI_INT3_FullAttn": {
+      "heldout_ppl": 7.663,
+      "heldout_nll": 2.0364,
+      "tokens": 8176,
+      "eval_seconds": 336.682,
+      "full_attn_layers": 24,
+      "linear_ssm_layers": 0,
+      "ssm_fixed_state_bytes": 0,
+      "kv_bytes_per_token_4k": 2572.5,
+      "kv_bytes_per_token_128k": 2498.39,
+      "total_state_plus_kv_bytes_per_token_4k": 2572.5,
+      "total_state_plus_kv_bytes_per_token_128k": 2498.39,
+      "kv_compression_vs_fp16_4k": 4.78,
+      "kv_compression_vs_fp16_128k": 4.92,
+      "total_compression_vs_fp16_4k": 4.78,
+      "total_compression_vs_fp16_128k": 4.92
+    },
+    "Primed_3to1_Hybrid_FP16_Eidetic": {
+      "heldout_ppl": 16.6256,
+      "heldout_nll": 2.81094,
+      "tokens": 8176,
+      "eval_seconds": 182.515,
+      "full_attn_layers": 6,
+      "linear_ssm_layers": 18,
+      "ssm_fixed_state_bytes": 4290048,
+      "kv_bytes_per_token_4k": 3072.0,
+      "kv_bytes_per_token_128k": 3072.0,
+      "total_state_plus_kv_bytes_per_token_4k": 4119.38,
+      "total_state_plus_kv_bytes_per_token_128k": 3104.73,
+      "kv_compression_vs_fp16_4k": 4.0,
+      "kv_compression_vs_fp16_128k": 4.0,
+      "total_compression_vs_fp16_4k": 2.98,
+      "total_compression_vs_fp16_128k": 3.96
+    },
+    "Primed_3to1_Hybrid_KIVI_INT3_Eidetic": {
+      "heldout_ppl": 20.482,
+      "heldout_nll": 3.01954,
+      "tokens": 8176,
+      "eval_seconds": 189.281,
+      "full_attn_layers": 6,
+      "linear_ssm_layers": 18,
+      "ssm_fixed_state_bytes": 4290048,
+      "kv_bytes_per_token_4k": 643.12,
+      "kv_bytes_per_token_128k": 624.6,
+      "total_state_plus_kv_bytes_per_token_4k": 1690.5,
+      "total_state_plus_kv_bytes_per_token_128k": 657.33,
+      "kv_compression_vs_fp16_4k": 19.11,
+      "kv_compression_vs_fp16_128k": 19.67,
+      "total_compression_vs_fp16_4k": 7.27,
+      "total_compression_vs_fp16_128k": 18.69
+    }
+  },
+  "peak_rss_mb": 321.23
+}

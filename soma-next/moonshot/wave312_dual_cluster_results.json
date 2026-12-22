@@ -1,0 +1,154 @@
+{
+  "wave": "wave312_dual_cluster_32skill_super_cart",
+  "total_kb": 120.4,
+  "kb_per_skill": 3.76,
+  "total_greedy_320": 217,
+  "total_bo4_320": 262,
+  "max_core_drift_pct": 0.0024,
+  "cluster_a": {
+    "kb": 59.36,
+    "greedy_160": 111,
+    "bo4_160": 134,
+    "drift_pct": 0.0024,
+    "per_arm": {
+      "pid_ctrl_c99": {
+        "greedy_10": 7,
+        "bo4_10": 10
+      },
+      "dsp_filter_c99": {
+        "greedy_10": 7,
+        "bo4_10": 10
+      },
+      "queue_stack_c99": {
+        "greedy_10": 7,
+        "bo4_10": 9
+      },
+      "sparse_csr_c99": {
+        "greedy_10": 7,
+        "bo4_10": 9
+      },
+      "physics_sim_c99": {
+        "greedy_10": 5,
+        "bo4_10": 6
+      },
+      "color_pixel_c99": {
+        "greedy_10": 7,
+        "bo4_10": 7
+      },
+      "dsu_graph_c99": {
+        "greedy_10": 5,
+        "bo4_10": 7
+      },
+      "img_conv_c99": {
+        "greedy_10": 7,
+        "bo4_10": 7
+      },
+      "rle_hist_c99": {
+        "greedy_10": 8,
+        "bo4_10": 8
+      },
+      "vec_c99": {
+        "greedy_10": 8,
+        "bo4_10": 9
+      },
+      "crypto_c99": {
+        "greedy_10": 7,
+        "bo4_10": 9
+      },
+      "matrix_c99": {
+        "greedy_10": 7,
+        "bo4_10": 8
+      },
+      "stats_prob_c99": {
+        "greedy_10": 9,
+        "bo4_10": 9
+      },
+      "fixed_q16_c99": {
+        "greedy_10": 7,
+        "bo4_10": 9
+      },
+      "endian_pack_c99": {
+        "greedy_10": 8,
+        "bo4_10": 8
+      },
+      "arena_alloc_c99": {
+        "greedy_10": 5,
+        "bo4_10": 9
+      }
+    }
+  },
+  "cluster_b": {
+    "kb": 61.04,
+    "greedy_160": 106,
+    "bo4_160": 128,
+    "drift_pct": -0.0508,
+    "per_arm": {
+      "rs_alg": {
+        "greedy_10": 4,
+        "bo4_10": 8
+      },
+      "py_alg": {
+        "greedy_10": 5,
+        "bo4_10": 7
+      },
+      "sql": {
+        "greedy_10": 5,
+        "bo4_10": 7
+      },
+      "json": {
+        "greedy_10": 10,
+        "bo4_10": 10
+      },
+      "math": {
+        "greedy_10": 2,
+        "bo4_10": 4
+      },
+      "regex": {
+        "greedy_10": 4,
+        "bo4_10": 5
+      },
+      "bash": {
+        "greedy_10": 8,
+        "bo4_10": 9
+      },
+      "c99": {
+        "greedy_10": 9,
+        "bo4_10": 10
+      },
+      "awk": {
+        "greedy_10": 7,
+        "bo4_10": 9
+      },
+      "proto": {
+        "greedy_10": 8,
+        "bo4_10": 10
+      },
+      "graph_dp": {
+        "greedy_10": 8,
+        "bo4_10": 9
+      },
+      "num_c": {
+        "greedy_10": 6,
+        "bo4_10": 8
+      },
+      "sed": {
+        "greedy_10": 8,
+        "bo4_10": 8
+      },
+      "dsc": {
+        "greedy_10": 8,
+        "bo4_10": 10
+      },
+      "hash_bloom_c99": {
+        "greedy_10": 7,
+        "bo4_10": 7
+      },
+      "interval_sched_c99": {
+        "greedy_10": 7,
+        "bo4_10": 7
+      }
+    }
+  },
+  "verdict": "KILL",
+  "elapsed_s": 512.92
+}

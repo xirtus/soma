@@ -1,0 +1,27 @@
+{
+  "experiment": "SF-59_40domain_routed_soma_os",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 135.15,
+  "n_domains": 40,
+  "n_studios": 13,
+  "total_kb": 5101.0,
+  "fold_10a_ms": 163.0,
+  "fold_10b_ms": 57.6,
+  "mean_fold_ms": 110.3,
+  "base_ppl": 1.7799,
+  "drift_10a_pct": 0.0854,
+  "drift_10b_pct": 0.2261,
+  "mean_drift_pct": 0.1557,
+  "studio10_total": {
+    "passed": 45,
+    "total": 48,
+    "rate": 0.9375
+  },
+  "breakdown": {
+    "openscad": 12,
+    "svg": 12,
+    "cpp_physmod_dsp": 11,
+    "rust_3d_physics": 10
+  },
+  "verdict": "KEEP"
+}

@@ -1,0 +1,23 @@
+{
+  "experiment": "SF-46",
+  "skill_id": "nvidia-cuda-kernel",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 212.4,
+  "base_ppl": 1.7799,
+  "base_unseen": 0,
+  "solo_pos": {
+    "unseen": 11,
+    "drift_pct": 0.08,
+    "fold_ms": 19.9
+  },
+  "push_pull_1p50": {
+    "unseen": 11,
+    "drift_pct": 0.122,
+    "fold_ms": 37.3
+  },
+  "best_unseen": 11,
+  "lift_pp": 91.67,
+  "cart_bytes": 127408,
+  "cart_crc32": "0xB531A819",
+  "verdict": "KEEP"
+}

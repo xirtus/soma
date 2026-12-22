@@ -1,0 +1,38 @@
+{
+  "experiment": "MB-005",
+  "hw": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 581.9,
+  "vram_32b_gb": 18.16,
+  "teacher_32b_verified": 9,
+  "cart_kb": 124.42,
+  "comp_vs_32b_x": 513312.0,
+  "cart_crc32": "0xBC40526A",
+  "results": [
+    {
+      "label": "Pristine_Q4_1_3B",
+      "unseen_n": 3,
+      "unseen_pct": 37.5,
+      "core_ppl": 1.7799,
+      "core_drift_pct": 0.0
+    },
+    {
+      "label": "32B_Solo_124KB",
+      "fold_ms": 20.87,
+      "unseen_n": 7,
+      "unseen_pct": 87.5,
+      "lift_pp": 50.0,
+      "core_ppl": 1.7778,
+      "core_drift_pct": -0.12
+    },
+    {
+      "label": "32B_PushPull_a1.5",
+      "fold_ms": 55.88,
+      "unseen_n": 6,
+      "unseen_pct": 75.0,
+      "lift_pp": 37.5,
+      "core_ppl": 1.7813,
+      "core_drift_pct": 0.08
+    }
+  ],
+  "verdict": "KEEP"
+}

@@ -1,0 +1,23 @@
+{
+  "experiment": "MB-100_r003",
+  "title": "Wild Bet #3 Repair \u2014 Core-Null-Space Projected Qwen3-1.7B Backbone Replacement",
+  "new_backbone": "Qwen/Qwen3-1.7B",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 146.0,
+  "scale": 0.7,
+  "base_total": 27,
+  "unprojected_mb100_r002": {
+    "total": 32,
+    "drift_pct": 1.22
+  },
+  "reborn_nullspace": {
+    "wgsl": 10,
+    "docker": 11,
+    "sql": 8,
+    "total": 29,
+    "pct": 80.56
+  },
+  "drift_pct": 1.534,
+  "fold_ms": 109.31,
+  "verdict": "KILL"
+}

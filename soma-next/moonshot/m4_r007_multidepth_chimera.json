@@ -1,0 +1,33 @@
+{
+  "moonshot": "M4_r007_3Depth_MultiFamily_Chimera",
+  "grafted_host_layers": [
+    6,
+    12,
+    18
+  ],
+  "hardware": "M5-Metal",
+  "wall_clock_s": 17.58,
+  "trainable_params": 51462,
+  "host_intact_ppl": 1.8306,
+  "graft_final_ppl": 1.7764,
+  "gain_vs_intact_pct": 2.96,
+  "survival_pct": 103.05,
+  "per_domain": {
+    "tlv_packet_decode": {
+      "intact": 1.8873,
+      "graft": 1.8132
+    },
+    "fnv1a_64_hash": {
+      "intact": 1.6995,
+      "graft": 1.6431
+    },
+    "biquad_iir_filter": {
+      "intact": 1.831,
+      "graft": 1.8146
+    },
+    "bloom_bitset": {
+      "intact": 1.9048,
+      "graft": 1.8347
+    }
+  }
+}

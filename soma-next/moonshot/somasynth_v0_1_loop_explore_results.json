@@ -1,0 +1,350 @@
+{
+  "schema": "soma.somasynth.v0_1.loop_explore/1",
+  "created_utc": "2026-12-21T10:09:38.228902+00:00",
+  "label": "EXPLORATORY \u2014 NOT PART OF THE FRESH-10 PRE-REGISTERED CLAIM",
+  "design": "docs/soma-journal/SOMASYNTH_V0_1_FRESH10_DESIGN_2026-12-21.md",
+  "tasks_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somawitness_v0_trial_tasks.json",
+  "tasks_sha256": "cf0f3ec78d7769925347da55e5dd0a317c7dc6799caff1b2a9f3860ec929543d",
+  "script_sha256": "22ef966313234fa679c6536ab1aa29cb7b35bf6306cf79dfb493fd5ad02c1f1e",
+  "cbmc_timeout_per_candidate_s": 20,
+  "budget_s_per_task": 300.0,
+  "records": [
+    {
+      "task_id": "W01",
+      "name": "isqrt_u16",
+      "fn": "isqrt16",
+      "label": "EXPLORATORY_LOOP_INVARIANT_SEARCH_NOT_FRESH10_CLAIM",
+      "atom_library": [
+        "lo <= hi",
+        "hi <= 255u",
+        "lo * lo <= (uint32_t)x",
+        "(hi + 1u) * (hi + 1u) > (uint32_t)x"
+      ],
+      "n_atoms": 4,
+      "sweep": [
+        {
+          "atom_indices": [
+            0,
+            1,
+            2
+          ],
+          "n_atoms": 3,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 1,
+          "cbmc_wall_seconds": 0.475
+        },
+        {
+          "atom_indices": [
+            0,
+            1,
+            3
+          ],
+          "n_atoms": 3,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 1,
+          "cbmc_wall_seconds": 1.291
+        },
+        {
+          "atom_indices": [
+            0,
+            2,
+            3
+          ],
+          "n_atoms": 3,
+          "use_decreases": false,
+          "verdict": "TIMEOUT",
+          "properties_total": null,
+          "properties_failed": null,
+          "cbmc_wall_seconds": 20.019
+        },
+        {
+          "atom_indices": [
+            1,
+            2,
+            3
+          ],
+          "n_atoms": 3,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 3,
+          "cbmc_wall_seconds": 0.359
+        },
+        {
+          "atom_indices": [
+            0,
+            1
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 2,
+          "cbmc_wall_seconds": 0.039
+        },
+        {
+          "atom_indices": [
+            0,
+            2
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "TIMEOUT",
+          "properties_total": null,
+          "properties_failed": null,
+          "cbmc_wall_seconds": 20.013
+        },
+        {
+          "atom_indices": [
+            0,
+            3
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "TIMEOUT",
+          "properties_total": null,
+          "properties_failed": null,
+          "cbmc_wall_seconds": 20.012
+        },
+        {
+          "atom_indices": [
+            1,
+            2
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 3,
+          "cbmc_wall_seconds": 0.15
+        },
+        {
+          "atom_indices": [
+            1,
+            3
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 3,
+          "cbmc_wall_seconds": 0.097
+        },
+        {
+          "atom_indices": [
+            2,
+            3
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "TIMEOUT",
+          "properties_total": null,
+          "properties_failed": null,
+          "cbmc_wall_seconds": 20.016
+        },
+        {
+          "atom_indices": [
+            0
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 3,
+          "cbmc_wall_seconds": 0.144
+        },
+        {
+          "atom_indices": [
+            1
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 13,
+          "properties_failed": 3,
+          "cbmc_wall_seconds": 0.028
+        },
+        {
+          "atom_indices": [
+            2
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "TIMEOUT",
+          "properties_total": null,
+          "properties_failed": null,
+          "cbmc_wall_seconds": 20.021
+        },
+        {
+          "atom_indices": [
+            3
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "TIMEOUT",
+          "properties_total": null,
+          "properties_failed": null,
+          "cbmc_wall_seconds": 20.017
+        }
+      ],
+      "baseline": [
+        {
+          "atoms": "ALL",
+          "use_decreases": true,
+          "verdict": "ACCEPTED",
+          "properties_total": 14,
+          "properties_failed": 0,
+          "cbmc_wall_seconds": 1.537,
+          "failed_property_names": []
+        },
+        {
+          "atoms": "ALL",
+          "use_decreases": false,
+          "verdict": "ACCEPTED",
+          "properties_total": 13,
+          "properties_failed": 0,
+          "cbmc_wall_seconds": 1.673,
+          "failed_property_names": []
+        }
+      ],
+      "subset_sweep_seconds": 126.06,
+      "subset_sweep_counts": {
+        "tested": 14,
+        "accepted": 0,
+        "rejected": 8,
+        "timeout": 6,
+        "other": 0
+      },
+      "proper_subset_accepted": null,
+      "full_set_accepted": true
+    },
+    {
+      "task_id": "W03",
+      "name": "slab_alloc_u32",
+      "fn": "slab_alloc_u32",
+      "label": "EXPLORATORY_LOOP_INVARIANT_SEARCH_NOT_FRESH10_CLAIM",
+      "atom_library": [
+        "i <= 32u",
+        "i == 32u || (b & ((1u << i) - 1u)) == ((1u << i) - 1u)",
+        "i == 32u ==> b == 0xFFFFFFFFu"
+      ],
+      "n_atoms": 3,
+      "sweep": [
+        {
+          "atom_indices": [
+            0,
+            1
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 101,
+          "properties_failed": 1,
+          "cbmc_wall_seconds": 0.109
+        },
+        {
+          "atom_indices": [
+            0,
+            2
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 97,
+          "properties_failed": 2,
+          "cbmc_wall_seconds": 0.132
+        },
+        {
+          "atom_indices": [
+            1,
+            2
+          ],
+          "n_atoms": 2,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 101,
+          "properties_failed": 8,
+          "cbmc_wall_seconds": 0.098
+        },
+        {
+          "atom_indices": [
+            0
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 97,
+          "properties_failed": 2,
+          "cbmc_wall_seconds": 0.135
+        },
+        {
+          "atom_indices": [
+            1
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 101,
+          "properties_failed": 8,
+          "cbmc_wall_seconds": 0.085
+        },
+        {
+          "atom_indices": [
+            2
+          ],
+          "n_atoms": 1,
+          "use_decreases": false,
+          "verdict": "REJECTED",
+          "properties_total": 97,
+          "properties_failed": 8,
+          "cbmc_wall_seconds": 0.1
+        }
+      ],
+      "baseline": [
+        {
+          "atoms": "ALL",
+          "use_decreases": true,
+          "verdict": "ACCEPTED",
+          "properties_total": 102,
+          "properties_failed": 0,
+          "cbmc_wall_seconds": 0.114,
+          "failed_property_names": []
+        },
+        {
+          "atoms": "ALL",
+          "use_decreases": false,
+          "verdict": "ACCEPTED",
+          "properties_total": 101,
+          "properties_failed": 0,
+          "cbmc_wall_seconds": 0.144,
+          "failed_property_names": []
+        }
+      ],
+      "subset_sweep_seconds": 2.022,
+      "subset_sweep_counts": {
+        "tested": 6,
+        "accepted": 0,
+        "rejected": 6,
+        "timeout": 0,
+        "other": 0
+      },
+      "proper_subset_accepted": null,
+      "full_set_accepted": true
+    }
+  ],
+  "summary": {
+    "exploratory_full_atom_set_accepted": [
+      "W01",
+      "W03"
+    ],
+    "proper_subset_accepted": {
+      "W01": null,
+      "W03": null
+    },
+    "note": "Loop sketch bodies are hand-written; invariant atoms are the SomaWitness reference annotations. This is a feasibility look at invariant-candidate completion, not automatic invariant synthesis."
+  }
+}

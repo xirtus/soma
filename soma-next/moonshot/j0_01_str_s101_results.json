@@ -1,0 +1,236 @@
+{
+  "schema": "soma.j0_01.jepa_controls/0.1",
+  "wave": "J0-01",
+  "base_bundle": "/tmp/soma_v412_ternary_44skill.soma_cascade",
+  "arms": [
+    "dpo_only",
+    "vis_surprisal",
+    "vis_uniform",
+    "shuffled_shift1",
+    "masked_50"
+  ],
+  "skills": {
+    "str_c99": {
+      "sys": "see module",
+      "alpha": 0.95,
+      "harvested": 8,
+      "teacher_chars": [
+        385,
+        803,
+        359,
+        560,
+        626,
+        496,
+        569,
+        627
+      ],
+      "base_ppl": 1.8370963335037231,
+      "base_greedy": 3,
+      "base_bo4": 6,
+      "base_per_task": {
+        "greedy": [
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "bo4": [
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        "greedy_ok": 3,
+        "bo4_ok": 6
+      },
+      "seeds": {
+        "101": {
+          "dpo_only": {
+            "seed": 101,
+            "arm": "dpo_only",
+            "alpha": 0.95,
+            "greedy_ok": 5,
+            "bo4_ok": 7,
+            "greedy": [
+              false,
+              false,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true
+            ],
+            "bo4": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "elapsed_s": 72.3
+          },
+          "vis_surprisal": {
+            "seed": 101,
+            "arm": "vis_surprisal",
+            "alpha": 0.95,
+            "greedy_ok": 6,
+            "bo4_ok": 7,
+            "greedy": [
+              false,
+              false,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "bo4": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "elapsed_s": 72.4
+          },
+          "vis_uniform": {
+            "seed": 101,
+            "arm": "vis_uniform",
+            "alpha": 0.95,
+            "greedy_ok": 6,
+            "bo4_ok": 7,
+            "greedy": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              true,
+              true,
+              true
+            ],
+            "bo4": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "elapsed_s": 72.9
+          },
+          "shuffled_shift1": {
+            "seed": 101,
+            "arm": "shuffled_shift1",
+            "alpha": 0.95,
+            "greedy_ok": 5,
+            "bo4_ok": 6,
+            "greedy": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              true,
+              true,
+              false
+            ],
+            "bo4": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "elapsed_s": 73.6
+          },
+          "masked_50": {
+            "seed": 101,
+            "arm": "masked_50",
+            "alpha": 0.95,
+            "greedy_ok": 5,
+            "bo4_ok": 7,
+            "greedy": [
+              false,
+              false,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false
+            ],
+            "bo4": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "elapsed_s": 100.8
+          }
+        }
+      }
+    }
+  },
+  "seeds": [
+    101
+  ],
+  "alpha_by_skill": {
+    "str_c99": 0.95,
+    "sparse_csr_c99": 0.35,
+    "bit_c99": 0.55,
+    "sort_c99": 0.95
+  },
+  "note": "Attribution controls; not a champion candidate. v4.12 3B teacher carts; fresh 1.5B adapter from QERA base.",
+  "skill_elapsed_s": 440.9,
+  "elapsed_s": 441.0
+}

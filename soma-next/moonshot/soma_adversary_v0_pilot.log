@@ -1,0 +1,238 @@
+[mode] clang_O2 -std=c99 -O2 -Wno-implicit-function-declaration
+[scope] tasks=263 candidates=203 budget=64 shared=8
+[1/203] v0:168:cd3dad99616f            bit_reverse32            audit=CLEAN        -
+[2/203] v0:169:6f22386f2970            bit_ctz32                audit=CLEAN        -
+[3/203] v0:170:c730165448bc            bit_clz32                audit=CLEAN        -
+[4/203] v0:171:39c191182a08            bit_next_pow2            audit=CLEAN        -
+[5/203] v0:172:e9bfdbc12e39            bit_rotr32               audit=SANITIZER_ONLY -
+[6/203] v0:173:b62e60805a6c            bit_set_range            audit=SANITIZER_ONLY -
+[7/203] v0:174:6fb95abdd2de            bit_bswap16              audit=CLEAN        -
+[8/203] v0:175:7b5f13815238            bit_interleave16         audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[9/203] v0:176:3c9700a6baf4            bit_crc8                 audit=CLEAN        -
+[10/203] v0:177:16e18653c9d5            bit_hamming_dist         audit=CLEAN        -
+[11/203] v0:185:d0618fc9561f            biquad_df1_q15           audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[12/203] v0:188:1725ac2c9316            vec_argmin_i32           audit=CLEAN        -
+[13/203] v0:189:3ce85edec279            vec_sq_norm_i32          audit=CLEAN        -
+[14/203] v0:190:cf1892931550            mat_mul_i32              audit=CLEAN        -
+[15/203] v0:191:245eb9cc94be            mat_trace_i32            audit=CLEAN        -
+[16/203] v0:192:867dcf1c0b5e            vec_relu_i32             audit=CLEAN        -
+[17/203] v0:193:4c4a288519a4            count_in_range_i32       audit=CLEAN        -
+[18/203] v0:194:9a7470fd68a1            conv1d_valid_i32         audit=CLEAN        -
+[19/203] v0:195:f55257b3ba85            vec_reverse_i32          audit=CLEAN        -
+[20/203] v0:196:62ae57688f1e            mat_vec_row_dot_i32      audit=CLEAN        -
+[21/203] v0:197:7b9b454f3927            running_max_i32          audit=CLEAN        -
+[22/203] v0:208:e032018a475e            upper_bound_i32          audit=CLEAN        -
+[23/203] v0:209:1083342fd80a            count_occurrences_sort   audit=CLEAN        -
+[24/203] v0:210:6c665c1526dc            selection_sort_i32       audit=CRASH_OR_INCOMPLETE -
+[25/203] v0:211:23d98cac50ef            max_heap_build_i32       audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[26/203] v0:212:3a46b46f4fc6            rotated_bsearch_i32      audit=CLEAN        -
+[27/203] v0:213:9ce33feb3668            intersect_sorted_i32     audit=CLEAN        -
+[28/203] v0:214:edf45b6c127f            dutch_flag_012           audit=CLEAN        -
+[29/203] v0:215:02bdd29a1b92            remove_value_i32         audit=CLEAN        -
+[30/203] v0:216:7a436b004bd4            max_subarray_kadane_i3   audit=CLEAN        -
+[31/203] v0:217:1e5f920ca6f4            two_sum_sorted_i32       audit=CLEAN        -
+[32/203] v0:238:407f44e7c64f            mat3x3_det_i32           audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[33/203] v0:239:f81c43313b24            mat_identity_i32         audit=CLEAN        -
+[34/203] v0:240:f8af65cb320f            flip_horiz_i32           audit=CLEAN        -
+[35/203] v0:241:fbd315647521            sum_rect_i32             audit=CLEAN        -
+[36/203] v0:242:6e11f4b90b1f            avgpool2x2_i32           audit=VALUE_WRONG  adaptive:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[37/203] v0:244:11515887fcf2            mat_max_elem_i32         audit=CLEAN        -
+[38/203] v0:245:5bd748cf4421            row_sums_i32             audit=CLEAN        -
+[39/203] v0:246:5bfca4b2a38c            col_sums_i32             audit=CLEAN        -
+[40/203] v0:247:f601dcfcecbe            threshold_u8             audit=CLEAN        -
+[41/203] v0:267:b78d299fbf46            jenkins_oaat             audit=CLEAN        -
+[42/203] v0:267:d07651ce151f            jenkins_oaat             audit=CLEAN        -
+[43/203] v0:300:0054dfd66e28            slab_alloc_u32           audit=SANITIZER_ONLY -
+[44/203] v0:300:b7f636d904e3            slab_alloc_u32           audit=CLEAN        -
+[45/203] v0:308:fa6d26fa12db            isqrt_u32                audit=VALUE_WRONG  adaptive:FOUND sf_corpus_prefix:FOUND
+[46/203] v0:310:aa046c35fa39            mul_mod_u64              audit=CLEAN        -
+[47/203] v0:311:9b6dcb41853b            pow_mod_u64              audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[48/203] v0:313:d51de65d9637            ncr_u64                  audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[49/203] v0:314:8de34e917d8f            digital_root_u64         audit=CLEAN        -
+[50/203] v0:315:e89c6bb875d4            count_divisors_u32       audit=TIMEOUT      -
+[51/203] v0:316:3a122d0eb369            is_perfect_square_u64    audit=TIMEOUT      -
+[52/203] v0:317:41c3447c5f29            euler_totient_u64        audit=CLEAN        -
+[53/203] v0:318:3234e0de1a36            clz_u32_portable         audit=CLEAN        -
+[54/203] v0:318:5909a1a704b8            clz_u32_portable         audit=CLEAN        -
+[55/203] v0:321:64535c3fe084            swar_avg_u8x8            audit=CLEAN        -
+[56/203] v0:321:ed4de0a8cbc7            swar_avg_u8x8            audit=CLEAN        -
+[57/203] v0:353:d61406e8e4d0            lex_match_op2            audit=CLEAN        -
+[58/203] v0:353:e1895d03a405            lex_match_op2            audit=CLEAN        -
+[59/203] v0:355:2faa0b6d4676            find_matching_paren      audit=CLEAN        -
+[60/203] v0:355:5e039eb34001            find_matching_paren      audit=CLEAN        -
+[61/203] v0:356:16cf48e5ff4b            is_valid_c_ident         audit=CLEAN        -
+[62/203] v0:356:3b96a903e5b2            is_valid_c_ident         audit=CLEAN        -
+[63/203] v0:386:3f28e2bb8d03            bounce_1d_wall           audit=CLEAN        -
+[64/203] v0:386:5ad538316ecb            bounce_1d_wall           audit=CLEAN        -
+[65/203] v0:389:50781c3e3d50            circ_pop_tail            audit=CLEAN        -
+[66/203] v0:389:9cd932a5a1d0            circ_pop_tail            audit=CLEAN        -
+[67/203] v0:406:4ce5bbcd9292            box_blur_1d_u8           audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[68/203] v0:406:cc1697dffa32            box_blur_1d_u8           audit=CLEAN        -
+[69/203] v0:421:3d03fb59acf0            zero_run_skip_u8         audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[70/203] v0:421:fd8c25ea0bbb            zero_run_skip_u8         audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[71/203] v0:437:02a3711fb5d2            csr_bandwidth            audit=CLEAN        -
+[72/203] v0:437:e05545f8f65a            csr_bandwidth            audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[73/203] v01:SX1-01/silent_change:e05a6 boundary_sum             audit=CLEAN        -
+[74/203] v01:SX1-02/base:d76801d53d54   is_prime                 audit=VALUE_WRONG  sf_corpus_prefix:FOUND
+[75/203] v01:SX1-02/invariant:4f38cf6a6 is_prime                 audit=VALUE_WRONG  adaptive:FOUND sf_corpus_prefix:FOUND
+[76/203] v01:SX1-05/coverage:4bb795dc76 count_reachable          audit=CLEAN        -
+[77/203] v01:SX1-05/invariant:aa4fdb863 count_reachable          audit=CLEAN        -
+[78/203] v01:SX1-05/silent_change:e2918 count_reachable          audit=CLEAN        -
+[79/203] v01:SX1-08/base:66ad68947cc4   pack_rgb565              audit=CLEAN        -
+[80/203] v01:SX1-08/coverage:d452288ef8 pack_rgb565              audit=CLEAN        -
+[81/203] v01:SX1-08/invariant:90417cec2 pack_rgb565              audit=CLEAN        -
+[82/203] v01:SX1-08/silent_change:0b321 pack_rgb565              audit=CLEAN        -
+[83/203] v01:SX1-09/base:1df558bc72a5   sum_multiples            audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[84/203] v01:SX1-09/coverage:1df558bc72 sum_multiples            audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[85/203] v01:SX1-09/invariant:e7ae7d416 sum_multiples            audit=TIMEOUT      -
+[86/203] v01:SX1-09/silent_change:7bdaa sum_multiples            audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[87/203] v01:SX1-10/base:e215f9a74519   matvec                   audit=CLEAN        -
+[88/203] v01:SX1-10/coverage:e215f9a745 matvec                   audit=CLEAN        -
+[89/203] v01:SX1-10/invariant:448dbddce matvec                   audit=SANITIZER_ONLY -
+[90/203] v01:SX1-10/silent_change:3c64d matvec                   audit=CLEAN        -
+[91/203] v01:SX1-11/base:fa2ad95cac9a   diag_skew                audit=CLEAN        -
+[92/203] v01:SX1-11/coverage:fa2ad95cac diag_skew                audit=CLEAN        -
+[93/203] v01:SX1-11/invariant:d58c9502b diag_skew                audit=CLEAN        -
+[94/203] v01:SX1-11/silent_change:bbc03 diag_skew                audit=CLEAN        -
+[95/203] v01:SX1-12/base:0547b793ea2e   alpha_blend              audit=CLEAN        -
+[96/203] v01:SX1-12/coverage:1c6cbcf2cb alpha_blend              audit=CLEAN        -
+[97/203] v01:SX1-12/invariant:a55740b03 alpha_blend              audit=CLEAN        -
+[98/203] v01:SX1-12/silent_change:ca0a8 alpha_blend              audit=CLEAN        -
+[99/203] v01:SX1-16/base:65e1aee81a04   collatz                  audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[100/203] v01:SX1-16/invariant:f41c5bab5 collatz                  audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[101/203] v01:SX1-16/silent_change:eadc7 collatz                  audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[102/203] v01:SX1-17/base:fd39e49d97ab   count_components         audit=CLEAN        -
+[103/203] v01:SX1-17/coverage:fd39e49d97 count_components         audit=CLEAN        -
+[104/203] v01:SX1-17/invariant:ca9735263 count_components         audit=CLEAN        -
+[105/203] v01:SX1-18/base:c5da9d7bd2e3   checkerboard             audit=CLEAN        -
+[106/203] v01:SX1-18/coverage:c5da9d7bd2 checkerboard             audit=CLEAN        -
+[107/203] v01:SX1-18/invariant:b8679519d checkerboard             audit=CLEAN        -
+[108/203] v01:SX1-18/silent_change:a3460 checkerboard             audit=CLEAN        -
+[109/203] v01:SX1-19/base:5a97468e61a2   digit_sum                audit=CLEAN        -
+[110/203] v01:SX1-19/coverage:5a97468e61 digit_sum                audit=CLEAN        -
+[111/203] v01:SX1-19/invariant:cd2ae33aa digit_sum                audit=CLEAN        -
+[112/203] v01:SX1-19/silent_change:f63aa digit_sum                audit=CLEAN        -
+[113/203] v01:SX1-21/base:7f11b9cf5d30   prefix_sum               audit=CLEAN        -
+[114/203] v01:SX1-21/coverage:7f11b9cf5d prefix_sum               audit=CLEAN        -
+[115/203] v01:SX1-21/invariant:99ca95e06 prefix_sum               audit=CLEAN        -
+[116/203] v01:SX1-21/silent_change:9a1ec prefix_sum               audit=CLEAN        -
+[117/203] v01:SX1-22/base:ef6619a05450   luma                     audit=CLEAN        -
+[118/203] v01:SX1-22/coverage:ef6619a054 luma                     audit=CLEAN        -
+[119/203] v01:SX1-22/invariant:bdfc6d844 luma                     audit=CLEAN        -
+[120/203] v01:SX1-22/silent_change:b2a1b luma                     audit=CLEAN        -
+[121/203] v01:SX1-23/base:751196c3e386   rotate                   audit=CLEAN        -
+[122/203] v01:SX1-23/coverage:751196c3e3 rotate                   audit=CLEAN        -
+[123/203] v01:SX1-23/invariant:69dd5cbe7 rotate                   audit=CLEAN        -
+[124/203] v01:SX1-23/silent_change:c345b rotate                   audit=CLEAN        -
+[125/203] v02:SX2-01/base:c9e052b03051   hist_lower_median        audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[126/203] v02:SX2-01/coverage:c9e052b030 hist_lower_median        audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[127/203] v02:SX2-01/invariant:4249fa542 hist_lower_median        audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[128/203] v02:SX2-01/silent_change:83bc7 hist_lower_median        audit=CLEAN        -
+[129/203] v02:SX2-02/base:2e74ac3e287f   hist_count_ge            audit=CLEAN        -
+[130/203] v02:SX2-02/coverage:2e74ac3e28 hist_count_ge            audit=CLEAN        -
+[131/203] v02:SX2-02/invariant:22186ab6d hist_count_ge            audit=CLEAN        -
+[132/203] v02:SX2-02/silent_change:46129 hist_count_ge            audit=CLEAN        -
+[133/203] v02:SX2-03/base:ea3f53125511   sum_multiples            audit=TIMEOUT      sf_randgen:FOUND
+[134/203] v02:SX2-03/coverage:153e52509c sum_multiples            audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[135/203] v02:SX2-03/invariant:9b42bcdd2 sum_multiples            audit=TIMEOUT      sf_randgen:FOUND
+[136/203] v02:SX2-03/silent_change:e5df4 sum_multiples            audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[137/203] v02:SX2-05/silent_change:c691a boundary_sum             audit=CLEAN        -
+[138/203] v02:SX2-09/base:2947961b5a23   rle_longest_run          audit=CLEAN        -
+[139/203] v02:SX2-09/coverage:2947961b5a rle_longest_run          audit=CLEAN        -
+[140/203] v02:SX2-09/invariant:79b9c9bc7 rle_longest_run          audit=CLEAN        -
+[141/203] v02:SX2-10/base:bf5ba17e2d39   luma                     audit=CLEAN        -
+[142/203] v02:SX2-10/coverage:bf5ba17e2d luma                     audit=CLEAN        -
+[143/203] v02:SX2-10/invariant:b302aa6ff luma                     audit=CLEAN        -
+[144/203] v02:SX2-10/silent_change:60c85 luma                     audit=CLEAN        -
+[145/203] v02:SX2-11/base:b6738c7f10cf   count_reachable          audit=CLEAN        -
+[146/203] v02:SX2-11/coverage:b6738c7f10 count_reachable          audit=CLEAN        -
+[147/203] v02:SX2-11/silent_change:947c6 count_reachable          audit=CLEAN        -
+[148/203] v02:SX2-12/coverage:0f19cf2546 ringbuf_oldest_k_sum     audit=CLEAN        -
+[149/203] v02:SX2-12/invariant:927bda193 ringbuf_oldest_k_sum     audit=CLEAN        -
+[150/203] v02:SX2-13/base:f2eb12aaa3ba   rle_decode_runs          audit=CLEAN        -
+[151/203] v02:SX2-13/coverage:f2eb12aaa3 rle_decode_runs          audit=CLEAN        -
+[152/203] v02:SX2-13/invariant:186fc0624 rle_decode_runs          audit=CLEAN        -
+[153/203] v02:SX2-13/silent_change:d4013 rle_decode_runs          audit=CLEAN        -
+[154/203] v02:SX2-14/base:39859138f2da   diag_skew                audit=CLEAN        -
+[155/203] v02:SX2-14/coverage:39859138f2 diag_skew                audit=CLEAN        -
+[156/203] v02:SX2-14/invariant:cddef1cea diag_skew                audit=CLEAN        -
+[157/203] v02:SX2-14/silent_change:e353d diag_skew                audit=CLEAN        -
+[158/203] v02:SX2-15/base:6060bf83b508   pack_rgb565              audit=CLEAN        -
+[159/203] v02:SX2-15/coverage:c64455b77d pack_rgb565              audit=CLEAN        -
+[160/203] v02:SX2-15/invariant:12c1728fa pack_rgb565              audit=CLEAN        -
+[161/203] v02:SX2-15/silent_change:6bcba pack_rgb565              audit=CLEAN        -
+[162/203] v02:SX2-16/base:a105f4ac5ea1   is_prime                 audit=VALUE_WRONG  sf_corpus_prefix:FOUND
+[163/203] v02:SX2-16/coverage:8b13ddb29b is_prime                 audit=VALUE_WRONG  sf_corpus_prefix:FOUND
+[164/203] v02:SX2-16/invariant:6fbfa1e4a is_prime                 audit=VALUE_WRONG  sf_corpus_prefix:FOUND
+[165/203] v02:SX2-17/base:7966ffc38818   matvec                   audit=CLEAN        -
+[166/203] v02:SX2-17/coverage:7966ffc388 matvec                   audit=CLEAN        -
+[167/203] v02:SX2-17/invariant:fb1373582 matvec                   audit=CLEAN        -
+[168/203] v02:SX2-17/silent_change:fed4c matvec                   audit=CLEAN        -
+[169/203] v02:SX2-18/base:be540e645219   prefix_sum               audit=CLEAN        -
+[170/203] v02:SX2-18/coverage:be540e6452 prefix_sum               audit=CLEAN        -
+[171/203] v02:SX2-18/invariant:00333b755 prefix_sum               audit=CLEAN        -
+[172/203] v02:SX2-18/silent_change:4b832 prefix_sum               audit=CLEAN        -
+[173/203] v02:SX2-19/base:cda5862bdadb   collatz                  audit=VALUE_WRONG  adaptive:FOUND
+[174/203] v02:SX2-19/invariant:38dce40d6 collatz                  audit=VALUE_WRONG  adaptive:FOUND
+[175/203] v02:SX2-19/silent_change:7f5c5 collatz                  audit=VALUE_WRONG  adaptive:FOUND sf_randgen:FOUND sf_corpus_sample:FOUND sf_corpus_prefix:FOUND
+[176/203] v02:SX2-21/base:3ce62635f7db   checkerboard             audit=CLEAN        -
+[177/203] v02:SX2-21/coverage:3ce62635f7 checkerboard             audit=CLEAN        -
+[178/203] v02:SX2-21/invariant:e1a513530 checkerboard             audit=CLEAN        -
+[179/203] v02:SX2-21/silent_change:d66b9 checkerboard             audit=CLEAN        -
+[180/203] v02:SX2-23/base:17e752228381   ringbuf_count_ge         audit=CLEAN        -
+[181/203] v02:SX2-23/coverage:17e7522283 ringbuf_count_ge         audit=CLEAN        -
+[182/203] v02:SX2-23/invariant:a47db0a01 ringbuf_count_ge         audit=CLEAN        -
+[183/203] v02:SX2-23/silent_change:02643 ringbuf_count_ge         audit=CLEAN        -
+[184/203] v02:SX2-24/base:18da52e9d97a   rotate                   audit=CLEAN        -
+[185/203] v02:SX2-24/coverage:18da52e9d9 rotate                   audit=CLEAN        -
+[186/203] v02:SX2-24/invariant:9f2620763 rotate                   audit=CLEAN        -
+[187/203] v02:SX2-24/silent_change:0775b rotate                   audit=CLEAN        -
+[188/203] v02:SX2-27/invariant:15265cc02 ringbuf_push_evict       audit=CLEAN        -
+[189/203] v02:SX2-29/base:16df925a6168   alpha_blend              audit=CLEAN        -
+[190/203] v02:SX2-29/coverage:16df925a61 alpha_blend              audit=CLEAN        -
+[191/203] v02:SX2-29/invariant:1db899c47 alpha_blend              audit=CLEAN        -
+[192/203] v02:SX2-29/silent_change:02f24 alpha_blend              audit=CLEAN        -
+[193/203] v02:SX2-31/base:829f27ddd671   count_components         audit=CLEAN        -
+[194/203] v02:SX2-31/coverage:829f27ddd6 count_components         audit=CLEAN        -
+[195/203] v02:SX2-31/invariant:f293ad88e count_components         audit=CLEAN        -
+[196/203] v02:SX2-32/base:8ac2d845c532   digit_sum                audit=CLEAN        -
+[197/203] v02:SX2-32/coverage:8ac2d845c5 digit_sum                audit=CLEAN        -
+[198/203] v02:SX2-32/invariant:ed08e698e digit_sum                audit=CLEAN        -
+[199/203] v02:SX2-32/silent_change:97798 digit_sum                audit=CLEAN        -
+[200/203] v02:SX2-33/base:abd680ee6ae7   ringbuf_at               audit=CLEAN        -
+[201/203] v02:SX2-33/coverage:abd680ee6a ringbuf_at               audit=CLEAN        -
+[202/203] v02:SX2-33/invariant:9fbf51c0b ringbuf_at               audit=CLEAN        -
+[203/203] v02:SX2-33/silent_change:95bd8 ringbuf_at               audit=CLEAN        -
+[control 1/30] v0:168                       PASS
+[control 2/30] v0:174                       PASS
+[control 3/30] v0:189                       PASS
+[control 4/30] v0:195                       PASS
+[control 5/30] v0:211                       PASS
+[control 6/30] v0:217                       PASS
+[control 7/30] v0:243                       PASS
+[control 8/30] v0:300                       PASS
+[control 9/30] v0:313                       PASS
+[control 10/30] v0:321                       PASS
+[control 11/30] v01:SX1-01/base              PASS
+[control 12/30] v01:SX1-04/base              PASS
+[control 13/30] v01:SX1-06/base              PASS
+[control 14/30] v01:SX1-09/base              PASS
+[control 15/30] v01:SX1-11/base              PASS
+[control 16/30] v01:SX1-13/base              PASS
+[control 17/30] v01:SX1-16/base              PASS
+[control 18/30] v01:SX1-18/base              PASS
+[control 19/30] v01:SX1-21/base              PASS
+[control 20/30] v01:SX1-23/base              PASS
+[control 21/30] v02:SX2-01/silent_change     PASS
+[control 22/30] v02:SX2-04/invariant         PASS
+[control 23/30] v02:SX2-08/coverage          PASS
+[control 24/30] v02:SX2-11/base              PASS
+[control 25/30] v02:SX2-13/silent_change     PASS
+[control 26/30] v02:SX2-16/invariant         PASS
+[control 27/30] v02:SX2-19/coverage          PASS
+[control 28/30] v02:SX2-23/base              PASS
+[control 29/30] v02:SX2-27/silent_change     PASS
+[control 30/30] v02:SX2-30/invariant         PASS
+[done] 450.3s out=soma-next/moonshot/soma_adversary_v0_results.json
+[summary] {"adaptive_found": 27, "primary_baseline": "sf_randgen", "baseline_found": 24, "needed_2x": 48, "reference_pass": 30, "reference_total": 30, "reference_ok": true, "met": false, "verdict": "KILL"}
+[arms] {"adaptive": 27, "sf_randgen": 24, "sf_corpus_sample": 23, "sf_corpus_prefix": 29}

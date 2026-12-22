@@ -1,0 +1,63 @@
+{'experiment': 'MB179_r004', 'size': 'both', 'seed': 179004, 'fixture_sha256': '86db720e1c5e1a818f01298cb274f9f4a062fbe593e54bed16e02f13edc56830', 'script_sha256': '7e296d666f1cebda9b1e753c6440cd0f07bb8d7aee584f6037911b2c414db2ad', 'dependencies': {'experiment_mb179_r003_bounded.py': 'e227c0dfb22dcf2a834d44d3c67ddeef81a58ce2de7f245c11ecf2874c3fe4c3', 'experiment_mb179_r002_practical.py': '0e5a1ed12014fd6c1e214c55c3aae141ea5a57baeb1786d5ba95f0bc13b5bc3a', 'experiment_mb179_verified_math_code.py': 'c92e346bcad685758c9166e11b6b184b9458a15079f5d6057dbb88ae15af89c1'}, 'gpu': 'NVIDIA A100-SXM4-80GB', 'torch': '2.14.1+cu130', 'transformers': '5.24.1', 'pins': {'3B': '488639f1ff808d1d3d0ba301aef8c11461451ec5', '14B': 'aedcc2d42b622764e023cf882b6652e646b95671'}, 'cap': 192, 'batch': 8, 'gate': 'Per size: >=77/96 valid programs, >=58/96 correct with arithmetic, >=4 hits in >=9 families, >=10 net wins over compact with one-sided exact paired p<.025. Cascade: both sizes tested live, 14B quality gate passes, 1..95 retries, >=77 valid, at most 2 hits behind 14B program and <=80% of its synchronized total batch wall.', 'routing': 'Retry once on 14B program only for 3B parser rejection or truncation. No access to target or family.', 'timing': 'Batch wall includes tokenization, generation, detokenization, interpreter, routing and synchronous retries. Colocated resident models. Excludes loading, warmup and receipt writing. First-pass cost charged to both 3B program and cascade. No single-request latency claim.', 'rows': [], 'batches': [], 'complete': False}
+0 3B.compact 2.581
+retry 0 [1, 2, 6] 6.065
+0 3B.program 8.55
+0 14B.compact 6.264
+0 14B.program 6.978
+retry 1 [0, 7] 3.762
+1 3B.program 5.134
+1 14B.compact 5.159
+1 14B.program 6.004
+1 3B.compact 3.746
+2 14B.compact 5.852
+2 14B.program 8.989
+2 3B.compact 2.966
+retry 2 [1] 4.732
+2 3B.program 4.929
+3 14B.program 9.227
+3 3B.compact 2.431
+retry 3 [0, 3] 1.966
+3 3B.program 3.161
+3 14B.compact 5.506
+4 3B.compact 2.681
+retry 4 [2, 5] 2.524
+4 3B.program 3.238
+4 14B.compact 5.498
+4 14B.program 6.625
+retry 5 [4, 6, 7] 3.783
+5 3B.program 2.671
+5 14B.compact 4.678
+5 14B.program 10.086
+5 3B.compact 2.652
+6 14B.compact 6.299
+6 14B.program 10.434
+6 3B.compact 2.689
+retry 6 [3, 6, 7] 3.922
+6 3B.program 4.22
+7 14B.program 4.12
+7 3B.compact 3.398
+retry 7 [0, 6] 3.829
+7 3B.program 2.433
+7 14B.compact 5.308
+8 3B.compact 2.335
+retry 8 [4] 6.693
+8 3B.program 3.43
+8 14B.compact 6.954
+8 14B.program 7.822
+retry 9 [1] 2.432
+9 3B.program 4.158
+9 14B.compact 7.059
+9 14B.program 8.836
+9 3B.compact 3.593
+10 14B.compact 4.792
+10 14B.program 6.107
+10 3B.compact 2.709
+retry 10 [1, 2, 3, 5] 5.829
+10 3B.program 5.066
+11 14B.program 5.687
+11 3B.compact 2.626
+retry 11 [2, 3, 5, 7] 3.945
+11 3B.program 4.305
+11 14B.compact 4.96
+PASS frozen fixture, exact paired order, bounded rescoring and retry cost 480 rows
+{'3B.compact': {'n': 96, 'valid': 95, 'hits': 3, 'arithmetic_hits': 0, 'truncated': 0, 'wall_s': 34.40792002399394, 'seconds_per_correct': 11.469306674664645, 'tokens': 3521, 'by_family': {'cutout': 0, 'determinant': 0, 'interval': 0, 'postfix': 1, 'quadratic': 0, 'shortest': 0, 'signed_floor': 1, 'tiered': 0, 'trimmed': 0, 'volume': 1, 'weekday': 0, 'weighted': 0}}, '3B.program': {'n': 96, 'valid': 68, 'hits': 9, 'arithmetic_hits': 9, 'truncated': 1, 'wall_s': 51.29537980997702, 'seconds_per_correct': 5.699486645553002, 'tokens': 4193, 'by_family': {'cutout': 8, 'determinant': 0, 'interval': 1, 'postfix': 0, 'quadratic': 0, 'shortest': 0, 'signed_floor': 0, 'tiered': 0, 'trimmed': 0, 'volume': 0, 'weekday': 0, 'weighted': 0}, 'vs_3B.compact': {'wins': 9, 'losses': 3, 'paired_one_sided_p': 0.072998046875, 'wall_fraction': 1.4908015298282147, 'median_batch_fraction': 1.4198631477780839}}, '14B.compact': {'n': 96, 'valid': 96, 'hits': 38, 'arithmetic_hits': 0, 'truncated': 0, 'wall_s': 68.32980178200523, 'seconds_per_correct': 1.798152678473822, 'tokens': 5320, 'by_family': {'cutout': 6, 'determinant': 3, 'interval': 8, 'postfix': 3, 'quadratic': 0, 'shortest': 8, 'signed_floor': 7, 'tiered': 0, 'trimmed': 0, 'volume': 2, 'weekday': 0, 'weighted': 1}}, '14B.program': {'n': 96, 'valid': 77, 'hits': 39, 'arithmetic_hits': 39, 'truncated': 0, 'wall_s': 90.91534097999102, 'seconds_per_correct': 2.331162589230539, 'tokens': 5708, 'by_family': {'cutout': 8, 'determinant': 4, 'interval': 1, 'postfix': 2, 'quadratic': 2, 'shortest': 3, 'signed_floor': 0, 'tiered': 3, 'trimmed': 0, 'volume': 8, 'weekday': 0, 'weighted': 8}, 'vs_14B.compact': {'wins': 22, 'losses': 21, 'paired_one_sided_p': 0.5, 'wall_fraction': 1.330537168394563, 'median_batch_fraction': 1.2283934545674293}}, 'cascade': {'n': 96, 'valid': 81, 'hits': 12, 'arithmetic_hits': 12, 'truncated': 0, 'wall_s': 100.7779442199826, 'seconds_per_correct': 8.398162018331883, 'tokens': 5731, 'by_family': {'cutout': 8, 'determinant': 0, 'interval': 1, 'postfix': 0, 'quadratic': 0, 'shortest': 0, 'signed_floor': 0, 'tiered': 3, 'trimmed': 0, 'volume': 0, 'weekday': 0, 'weighted': 0}, 'vs_3B.program': {'wins': 3, 'losses': 0, 'paired_one_sided_p': 0.125, 'wall_fraction': 1.9646592849748459, 'median_batch_fraction': 1.9227987263258632}, 'vs_14B.program': {'wins': 1, 'losses': 28, 'paired_one_sided_p': 0.9999999981373549, 'wall_fraction': 1.1084811774743515, 'median_batch_fraction': 1.1845565191675216}, 'retries': 28, 'wrong_accepted_small': 59}} {'3B': False, '14B': False, 'cascade': False}

@@ -1,0 +1,83 @@
+{
+  "wave": "Wave18_InLoopDPO_Titans_Tropical_Synesthesia_Consensus",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "mb073_r003_titans_fast_weights": {
+    "fast_weight_kb": 64.0,
+    "haystack_tokens": 4714,
+    "strict_o1kv_12": 0,
+    "titans_o1kv_12": 12,
+    "verdict": "KEEP"
+  },
+  "mb101_r002_tropical_attention": {
+    "decoys": 4096,
+    "diluted_softmax_24": 0,
+    "tropical_maxplus_24": 24,
+    "lift_pp": 100.0,
+    "verdict": "KEEP"
+  },
+  "mb034_r002_industrial_anomaly": {
+    "base_24": 0,
+    "r001_24": 7,
+    "inloop_dpo_24": 16,
+    "accuracy_pct": 66.67,
+    "drift_pct": 0.481,
+    "crc32": "0xE96B0753",
+    "verdict": "KILL"
+  },
+  "mb042_r003_formal_smt": {
+    "base_12": 6,
+    "r001_12": 6,
+    "r002_12": 8,
+    "inloop_dpo_12": 10,
+    "lift_pp": 33.33,
+    "drift_pct": 0.251,
+    "crc32": "0xB018F617",
+    "verdict": "KEEP"
+  },
+  "mb047_r002_proptest_fuzz": {
+    "base_ok_12": 0,
+    "base_panics": 12,
+    "inloop_dpo_ok_12": 12,
+    "inloop_dpo_panics": 0,
+    "panic_reduction_pct": 100.0,
+    "drift_pct": 0.242,
+    "crc32": "0xCC977760",
+    "verdict": "KEEP"
+  },
+  "mb054_latent_consensus": {
+    "english_vote_18": 7,
+    "english_vote_tokens": 2310,
+    "latent_consensus_18": 9,
+    "latent_emitted_tokens": 756,
+    "lift_pp": 11.11,
+    "token_reduction_x": 3.06,
+    "verdict": "KEEP"
+  },
+  "mb077_r002_rem_analogy_sleep": {
+    "base_12": 0,
+    "isolated_sleep_12": 9,
+    "rem_recombination_12": 8,
+    "lift_vs_isolated_pp": -8.33,
+    "drift_pct": 0.299,
+    "crc32": "0xCC96270A",
+    "verdict": "KILL"
+  },
+  "mb103_code_synesthesia": {
+    "text_only_f1_pct": 0.0,
+    "text_only_32": 0,
+    "synesthetic_f1_pct": 90.91,
+    "synesthetic_32": 29,
+    "f1_lift_pp": 90.91,
+    "verdict": "KEEP"
+  },
+  "mb106_layer_permutation": {
+    "canonical_ppl": 1.7822,
+    "canonical_math_12": 5,
+    "unbridged_swap_ppl": 1.8333,
+    "unbridged_math_12": 6,
+    "bridged_swap_ppl": 1.8259,
+    "bridged_math_12": 6,
+    "lift_pp": 8.33,
+    "verdict": "KEEP"
+  }
+}

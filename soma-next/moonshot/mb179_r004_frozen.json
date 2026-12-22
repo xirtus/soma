@@ -1,0 +1,691 @@
+{
+  "batch": 8,
+  "cap": 192,
+  "cases": [
+    {
+      "check": 46,
+      "expected": 46,
+      "family": "weighted",
+      "id": "weighted_2",
+      "question": "Each inspection group is listed as number of samples at a score: 3 at 74, 2 at 24, 9 at 29 (void), 10 at 64, 6 at 12. Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 1479,
+      "expected": 1479,
+      "family": "tiered",
+      "id": "tiered_6",
+      "question": "A print shop allows the first 18 pages free, the next 48 pages cost 3 credits each, and later pages cost 15 credits each. Job #376 has 155 pages. Total credits?"
+    },
+    {
+      "check": 50837,
+      "expected": 50837,
+      "family": "weekday",
+      "id": "weekday_6",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 1 at 22:50 on a 24-hour clock. A timer runs for 4907 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": 475,
+      "expected": 475,
+      "family": "determinant",
+      "id": "determinant_7",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [5, 9, 7], [-1, 7, -2], [-7, 2, 0]."
+    },
+    {
+      "check": 28,
+      "expected": 28,
+      "family": "weighted",
+      "id": "weighted_7",
+      "question": "Each inspection group is listed as number of samples at a score: 3 at 48, 2 at 59, 12 at 24, 4 at 13, 7 at 90 (void). Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 50233,
+      "expected": 50233,
+      "family": "weekday",
+      "id": "weekday_4",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 7 at 17:59 on a 24-hour clock. A timer runs for 6274 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": 158,
+      "expected": 158,
+      "family": "trimmed",
+      "id": "trimmed_5",
+      "question": "Sensor #805 produced seven readings: 28, 17, 46, 85, 21, 18, 45. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": -1850,
+      "expected": -1850,
+      "family": "postfix",
+      "id": "postfix_5",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 54, PUSH 23, PUSH 56, SUB, MUL, PUSH 68, SUB. Return top."
+    },
+    {
+      "check": -29,
+      "expected": -29,
+      "family": "signed_floor",
+      "id": "signed_floor_4",
+      "question": "The game started at zero, lost 412 points, then gained 17. Divide the resulting signed score by 14, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": 1326,
+      "expected": 1326,
+      "family": "cutout",
+      "id": "cutout_1",
+      "question": "A solid rectangular tile has face 23 by 20 cm, thickness 3 cm. Cut a rectangular hole of face 6 by 3 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 368,
+      "expected": 368,
+      "family": "cutout",
+      "id": "cutout_2",
+      "question": "A solid rectangular tile has face 17 by 14 cm, thickness 2 cm. Cut a rectangular hole of face 6 by 9 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 25964,
+      "expected": 25964,
+      "family": "volume",
+      "id": "volume_4",
+      "question": "Tank T-104 contains 28 liters plus 434 milliliters. Fill 19 bottles with 130 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 10,
+      "expected": 10,
+      "family": "determinant",
+      "id": "determinant_3",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [4, 2, -6], [3, 0, 4], [3, -1, 8]."
+    },
+    {
+      "check": 20849,
+      "expected": 20849,
+      "family": "weekday",
+      "id": "weekday_1",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 7 at 20:26 on a 24-hour clock. A timer runs for 2183 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": 41208,
+      "expected": 41208,
+      "family": "weekday",
+      "id": "weekday_0",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 2 at 19:21 on a 24-hour clock. A timer runs for 2447 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": 219,
+      "expected": 219,
+      "family": "trimmed",
+      "id": "trimmed_4",
+      "question": "Sensor #804 produced seven readings: 74, 12, 95, 15, 77, 10, 41. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": 42728,
+      "expected": 42728,
+      "family": "volume",
+      "id": "volume_1",
+      "question": "Tank T-101 contains 45 liters plus 353 milliliters. Fill 15 bottles with 175 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 70740,
+      "expected": 70740,
+      "family": "weekday",
+      "id": "weekday_3",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 5 at 18:10 on a 24-hour clock. A timer runs for 2250 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": 34,
+      "expected": 34,
+      "family": "shortest",
+      "id": "shortest_7",
+      "question": "Directed network #100 has exactly five arcs with costs A->B 21, A->C 11, B->C 22, B->D 30, C->D 23. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": -96,
+      "expected": -96,
+      "family": "determinant",
+      "id": "determinant_2",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [-8, 0, -4], [-8, -4, 4], [2, 0, -2]."
+    },
+    {
+      "check": 15,
+      "expected": 15,
+      "family": "interval",
+      "id": "interval_7",
+      "question": "Two machines run during minute intervals [20,58) and [29,84). Both pause during [40,54). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 4397,
+      "expected": 4397,
+      "family": "quadratic",
+      "id": "quadratic_7",
+      "question": "A quadratic polynomial f satisfies f(0)=29, f(1)=47, f(2)=77. Compute f(26)."
+    },
+    {
+      "check": 453,
+      "expected": 453,
+      "family": "postfix",
+      "id": "postfix_7",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 27, PUSH 51, PUSH 32, SUB, MUL, PUSH 60, SUB. Return top."
+    },
+    {
+      "check": 39668,
+      "expected": 39668,
+      "family": "volume",
+      "id": "volume_3",
+      "question": "Tank T-103 contains 42 liters plus 412 milliliters. Fill 8 bottles with 343 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 1825,
+      "expected": 1825,
+      "family": "tiered",
+      "id": "tiered_2",
+      "question": "A print shop allows the first 17 pages free, the next 41 pages cost 5 credits each, and later pages cost 18 credits each. Job #372 has 148 pages. Total credits?"
+    },
+    {
+      "check": 14491,
+      "expected": 14491,
+      "family": "volume",
+      "id": "volume_6",
+      "question": "Tank T-106 contains 15 liters plus 266 milliliters. Fill 5 bottles with 155 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 31,
+      "expected": 31,
+      "family": "interval",
+      "id": "interval_1",
+      "question": "Two machines run during minute intervals [5,63) and [27,63). Both pause during [41,46). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 3109,
+      "expected": 3109,
+      "family": "tiered",
+      "id": "tiered_3",
+      "question": "A print shop allows the first 14 pages free, the next 26 pages cost 9 credits each, and later pages cost 25 credits each. Job #373 has 155 pages. Total credits?"
+    },
+    {
+      "check": 1768,
+      "expected": 1768,
+      "family": "quadratic",
+      "id": "quadratic_3",
+      "question": "A quadratic polynomial f satisfies f(0)=-12, f(1)=1, f(2)=22. Compute f(20)."
+    },
+    {
+      "check": 46,
+      "expected": 46,
+      "family": "shortest",
+      "id": "shortest_1",
+      "question": "Directed network #94 has exactly five arcs with costs A->B 2, A->C 14, B->C 55, B->D 57, C->D 32. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 15,
+      "expected": 15,
+      "family": "interval",
+      "id": "interval_6",
+      "question": "Two machines run during minute intervals [17,63) and [33,88). Both pause during [42,57). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 3,
+      "expected": 3,
+      "family": "interval",
+      "id": "interval_2",
+      "question": "Two machines run during minute intervals [10,56) and [24,80). Both pause during [27,57). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 54,
+      "expected": 54,
+      "family": "interval",
+      "id": "interval_4",
+      "question": "Two machines run during minute intervals [8,87) and [22,87). Both pause during [41,52). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 2450,
+      "expected": 2450,
+      "family": "cutout",
+      "id": "cutout_5",
+      "question": "A solid rectangular tile has face 14 by 29 cm, thickness 7 cm. Cut a rectangular hole of face 8 by 7 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 3201,
+      "expected": 3201,
+      "family": "tiered",
+      "id": "tiered_7",
+      "question": "A print shop allows the first 16 pages free, the next 27 pages cost 11 credits each, and later pages cost 24 credits each. Job #377 has 164 pages. Total credits?"
+    },
+    {
+      "check": 78,
+      "expected": 78,
+      "family": "weighted",
+      "id": "weighted_1",
+      "question": "Each inspection group is listed as number of samples at a score: 12 at 88, 10 at 90, 7 at 80, 11 at 56, 4 at 37 (void). Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 38788,
+      "expected": 38788,
+      "family": "volume",
+      "id": "volume_7",
+      "question": "Tank T-107 contains 41 liters plus 878 milliliters. Fill 10 bottles with 309 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 2412,
+      "expected": 2412,
+      "family": "tiered",
+      "id": "tiered_1",
+      "question": "A print shop allows the first 14 pages free, the next 23 pages cost 4 credits each, and later pages cost 16 credits each. Job #371 has 182 pages. Total credits?"
+    },
+    {
+      "check": 57,
+      "expected": 57,
+      "family": "shortest",
+      "id": "shortest_5",
+      "question": "Directed network #98 has exactly five arcs with costs A->B 55, A->C 36, B->C 40, B->D 2, C->D 39. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 624,
+      "expected": 624,
+      "family": "cutout",
+      "id": "cutout_0",
+      "question": "A solid rectangular tile has face 16 by 23 cm, thickness 2 cm. Cut a rectangular hole of face 8 by 7 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 24,
+      "expected": 24,
+      "family": "interval",
+      "id": "interval_0",
+      "question": "Two machines run during minute intervals [7,73) and [33,77). Both pause during [28,49). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 6318,
+      "expected": 6318,
+      "family": "cutout",
+      "id": "cutout_3",
+      "question": "A solid rectangular tile has face 30 by 25 cm, thickness 9 cm. Cut a rectangular hole of face 6 by 8 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 2631,
+      "expected": 2631,
+      "family": "quadratic",
+      "id": "quadratic_4",
+      "question": "A quadratic polynomial f satisfies f(0)=-9, f(1)=9, f(2)=39. Compute f(20)."
+    },
+    {
+      "check": 39453,
+      "expected": 39453,
+      "family": "volume",
+      "id": "volume_5",
+      "question": "Tank T-105 contains 41 liters plus 854 milliliters. Fill 7 bottles with 343 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 119,
+      "expected": 119,
+      "family": "trimmed",
+      "id": "trimmed_1",
+      "question": "Sensor #801 produced seven readings: 14, 57, 42, 50, 18, -11, -5. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": 845,
+      "expected": 845,
+      "family": "postfix",
+      "id": "postfix_1",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 40, PUSH 46, PUSH 24, SUB, MUL, PUSH 35, SUB. Return top."
+    },
+    {
+      "check": -106,
+      "expected": -106,
+      "family": "signed_floor",
+      "id": "signed_floor_0",
+      "question": "The game started at zero, lost 555 points, then gained 29. Divide the resulting signed score by 5, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": -76,
+      "expected": -76,
+      "family": "signed_floor",
+      "id": "signed_floor_5",
+      "question": "The game started at zero, lost 809 points, then gained 56. Divide the resulting signed score by 10, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": 36,
+      "expected": 36,
+      "family": "determinant",
+      "id": "determinant_4",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [0, -5, -2], [-4, 3, 8], [2, 8, -2]."
+    },
+    {
+      "check": 47,
+      "expected": 47,
+      "family": "shortest",
+      "id": "shortest_3",
+      "question": "Directed network #96 has exactly five arcs with costs A->B 36, A->C 23, B->C 30, B->D 31, C->D 24. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 2575,
+      "expected": 2575,
+      "family": "quadratic",
+      "id": "quadratic_6",
+      "question": "A quadratic polynomial f satisfies f(0)=1, f(1)=25, f(2)=63. Compute f(18)."
+    },
+    {
+      "check": 442,
+      "expected": 442,
+      "family": "determinant",
+      "id": "determinant_1",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [8, 9, 5], [-5, -2, -7], [-6, 4, 0]."
+    },
+    {
+      "check": 33,
+      "expected": 33,
+      "family": "interval",
+      "id": "interval_3",
+      "question": "Two machines run during minute intervals [14,60) and [24,67). Both pause during [43,46). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": -1029,
+      "expected": -1029,
+      "family": "postfix",
+      "id": "postfix_3",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 20, PUSH 3, PUSH 53, SUB, MUL, PUSH 29, SUB. Return top."
+    },
+    {
+      "check": 17,
+      "expected": 17,
+      "family": "trimmed",
+      "id": "trimmed_2",
+      "question": "Sensor #802 produced seven readings: 100, 34, 38, -22, -21, -28, -12. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": 3658,
+      "expected": 3658,
+      "family": "tiered",
+      "id": "tiered_0",
+      "question": "A print shop allows the first 11 pages free, the next 34 pages cost 3 credits each, and later pages cost 28 credits each. Job #370 has 172 pages. Total credits?"
+    },
+    {
+      "check": -29,
+      "expected": -29,
+      "family": "signed_floor",
+      "id": "signed_floor_3",
+      "question": "The game started at zero, lost 485 points, then gained 34. Divide the resulting signed score by 16, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": -240,
+      "expected": -240,
+      "family": "postfix",
+      "id": "postfix_2",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 38, PUSH 42, SUB, PUSH 10, PUSH 50, ADD, MUL. Return top."
+    },
+    {
+      "check": 52,
+      "expected": 52,
+      "family": "shortest",
+      "id": "shortest_2",
+      "question": "Directed network #95 has exactly five arcs with costs A->B 49, A->C 10, B->C 26, B->D 37, C->D 42. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 48,
+      "expected": 48,
+      "family": "shortest",
+      "id": "shortest_4",
+      "question": "Directed network #97 has exactly five arcs with costs A->B 27, A->C 8, B->C 39, B->D 56, C->D 40. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 1538,
+      "expected": 1538,
+      "family": "quadratic",
+      "id": "quadratic_2",
+      "question": "A quadratic polynomial f satisfies f(0)=-22, f(1)=-2, f(2)=38. Compute f(12)."
+    },
+    {
+      "check": 45,
+      "expected": 45,
+      "family": "weighted",
+      "id": "weighted_3",
+      "question": "Each inspection group is listed as number of samples at a score: 4 at 45, 11 at 42, 12 at 30, 9 at 70, 7 at 28 (void). Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 217,
+      "expected": 217,
+      "family": "trimmed",
+      "id": "trimmed_7",
+      "question": "Sensor #807 produced seven readings: 90, 43, 53, -14, 20, 11, 101. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": -528,
+      "expected": -528,
+      "family": "postfix",
+      "id": "postfix_4",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 13, PUSH 57, SUB, PUSH 3, PUSH 9, ADD, MUL. Return top."
+    },
+    {
+      "check": 38284,
+      "expected": 38284,
+      "family": "volume",
+      "id": "volume_2",
+      "question": "Tank T-102 contains 38 liters plus 788 milliliters. Fill 4 bottles with 126 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 848,
+      "expected": 848,
+      "family": "quadratic",
+      "id": "quadratic_5",
+      "question": "A quadratic polynomial f satisfies f(0)=-4, f(1)=-21, f(2)=-22. Compute f(12)."
+    },
+    {
+      "check": 26,
+      "expected": 26,
+      "family": "shortest",
+      "id": "shortest_6",
+      "question": "Directed network #99 has exactly five arcs with costs A->B 15, A->C 12, B->C 55, B->D 37, C->D 14. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 23,
+      "expected": 23,
+      "family": "shortest",
+      "id": "shortest_0",
+      "question": "Directed network #93 has exactly five arcs with costs A->B 2, A->C 54, B->C 42, B->D 21, C->D 3. What is the minimum total cost from A to D?"
+    },
+    {
+      "check": 2190,
+      "expected": 2190,
+      "family": "tiered",
+      "id": "tiered_5",
+      "question": "A print shop allows the first 9 pages free, the next 50 pages cost 3 credits each, and later pages cost 15 credits each. Job #375 has 195 pages. Total credits?"
+    },
+    {
+      "check": -412,
+      "expected": -412,
+      "family": "determinant",
+      "id": "determinant_0",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [-2, 2, -5], [6, -8, -3], [8, 1, -2]."
+    },
+    {
+      "check": 5382,
+      "expected": 5382,
+      "family": "cutout",
+      "id": "cutout_4",
+      "question": "A solid rectangular tile has face 27 by 24 cm, thickness 9 cm. Cut a rectangular hole of face 5 by 10 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 70202,
+      "expected": 70202,
+      "family": "weekday",
+      "id": "weekday_5",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 7 at 19:33 on a 24-hour clock. A timer runs for 9029 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": 69,
+      "expected": 69,
+      "family": "weighted",
+      "id": "weighted_5",
+      "question": "Each inspection group is listed as number of samples at a score: 6 at 83, 11 at 94, 9 at 63 (void), 8 at 56, 7 at 35. Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 2174,
+      "expected": 2174,
+      "family": "tiered",
+      "id": "tiered_4",
+      "question": "A print shop allows the first 15 pages free, the next 32 pages cost 4 credits each, and later pages cost 22 credits each. Job #374 has 140 pages. Total credits?"
+    },
+    {
+      "check": -264,
+      "expected": -264,
+      "family": "determinant",
+      "id": "determinant_5",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [-6, 2, -8], [4, 9, 7], [1, -4, 5]."
+    },
+    {
+      "check": 1736,
+      "expected": 1736,
+      "family": "cutout",
+      "id": "cutout_6",
+      "question": "A solid rectangular tile has face 22 by 22 cm, thickness 4 cm. Cut a rectangular hole of face 10 by 5 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": 19212,
+      "expected": 19212,
+      "family": "volume",
+      "id": "volume_0",
+      "question": "Tank T-100 contains 24 liters plus 129 milliliters. Fill 11 bottles with 447 milliliters each. There are 40 empty bottles on the shelf. How many milliliters remain in the tank?"
+    },
+    {
+      "check": 156,
+      "expected": 156,
+      "family": "determinant",
+      "id": "determinant_6",
+      "question": "Compute the signed determinant of the 3 by 3 matrix with rows [-8, 7, 8], [-1, -2, -4], [-2, -1, 4]."
+    },
+    {
+      "check": 3653,
+      "expected": 3653,
+      "family": "quadratic",
+      "id": "quadratic_1",
+      "question": "A quadratic polynomial f satisfies f(0)=-22, f(1)=5, f(2)=42. Compute f(25)."
+    },
+    {
+      "check": 31,
+      "expected": 31,
+      "family": "interval",
+      "id": "interval_5",
+      "question": "Two machines run during minute intervals [9,70) and [18,83). Both pause during [32,53). Intervals include the starting minute but exclude the ending minute. How many whole minutes do they run simultaneously?"
+    },
+    {
+      "check": 80,
+      "expected": 80,
+      "family": "weighted",
+      "id": "weighted_4",
+      "question": "Each inspection group is listed as number of samples at a score: 12 at 94, 5 at 82, 2 at 46, 10 at 54 (void), 4 at 56. Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 30802,
+      "expected": 30802,
+      "family": "weekday",
+      "id": "weekday_2",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 7 at 16:20 on a 24-hour clock. A timer runs for 3822 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": -32,
+      "expected": -32,
+      "family": "signed_floor",
+      "id": "signed_floor_6",
+      "question": "The game started at zero, lost 677 points, then gained 51. Divide the resulting signed score by 20, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": 291,
+      "expected": 291,
+      "family": "trimmed",
+      "id": "trimmed_0",
+      "question": "Sensor #800 produced seven readings: 45, 105, -27, 51, 55, 35, 109. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": 1980,
+      "expected": 1980,
+      "family": "postfix",
+      "id": "postfix_6",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 49, PUSH 13, SUB, PUSH 19, PUSH 36, ADD, MUL. Return top."
+    },
+    {
+      "check": 123,
+      "expected": 123,
+      "family": "trimmed",
+      "id": "trimmed_6",
+      "question": "Sensor #806 produced seven readings: 32, -8, 8, 93, 16, 66, 1. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": 51,
+      "expected": 51,
+      "family": "weighted",
+      "id": "weighted_0",
+      "question": "Each inspection group is listed as number of samples at a score: 7 at 66, 12 at 48, 3 at 13 (void), 4 at 25, 6 at 61. Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 2269,
+      "expected": 2269,
+      "family": "quadratic",
+      "id": "quadratic_0",
+      "question": "A quadratic polynomial f satisfies f(0)=-8, f(1)=-19, f(2)=-20. Compute f(23)."
+    },
+    {
+      "check": 59,
+      "expected": 59,
+      "family": "weighted",
+      "id": "weighted_6",
+      "question": "Each inspection group is listed as number of samples at a score: 2 at 35, 5 at 96, 11 at 21, 12 at 83, 8 at 52 (void). Exclude the void group. What is the mean score across all remaining individual samples, rounded down?"
+    },
+    {
+      "check": 42311,
+      "expected": 42311,
+      "family": "weekday",
+      "id": "weekday_7",
+      "question": "Days of the week are numbered Monday=1 through Sunday=7. It is day 5 at 16:31 on a 24-hour clock. A timer runs for 9040 minutes. Return 10000*ending_day + 100*ending_hour + ending_minute."
+    },
+    {
+      "check": -27,
+      "expected": -27,
+      "family": "signed_floor",
+      "id": "signed_floor_7",
+      "question": "The game started at zero, lost 517 points, then gained 38. Divide the resulting signed score by 18, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": 247,
+      "expected": 247,
+      "family": "trimmed",
+      "id": "trimmed_3",
+      "question": "Sensor #803 produced seven readings: 31, 67, 65, 51, 108, 6, 33. Discard the single highest and single lowest reading. Sum the remaining readings."
+    },
+    {
+      "check": -765,
+      "expected": -765,
+      "family": "postfix",
+      "id": "postfix_0",
+      "question": "Empty operand stack. Each binary instruction pops the RIGHT operand first, then LEFT, and pushes the result. SUB means LEFT minus RIGHT. Run: PUSH 39, PUSH 48, SUB, PUSH 60, PUSH 25, ADD, MUL. Return top."
+    },
+    {
+      "check": -119,
+      "expected": -119,
+      "family": "signed_floor",
+      "id": "signed_floor_2",
+      "question": "The game started at zero, lost 651 points, then gained 59. Divide the resulting signed score by 5, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    },
+    {
+      "check": 1239,
+      "expected": 1239,
+      "family": "cutout",
+      "id": "cutout_7",
+      "question": "A solid rectangular tile has face 23 by 21 cm, thickness 3 cm. Cut a rectangular hole of face 7 by 10 cm entirely through the thickness. Remaining volume in cubic centimeters?"
+    },
+    {
+      "check": -28,
+      "expected": -28,
+      "family": "signed_floor",
+      "id": "signed_floor_1",
+      "question": "The game started at zero, lost 604 points, then gained 24. Divide the resulting signed score by 21, rounding down toward negative infinity. Do not round toward zero. What integer results?"
+    }
+  ],
+  "dependencies": {
+    "experiment_mb179_r002_practical.py": "0e5a1ed12014fd6c1e214c55c3aae141ea5a57baeb1786d5ba95f0bc13b5bc3a",
+    "experiment_mb179_r003_bounded.py": "e227c0dfb22dcf2a834d44d3c67ddeef81a58ce2de7f245c11ecf2874c3fe4c3",
+    "experiment_mb179_verified_math_code.py": "c92e346bcad685758c9166e11b6b184b9458a15079f5d6057dbb88ae15af89c1"
+  },
+  "gate": "Per size: >=77/96 valid programs, >=58/96 correct with arithmetic, >=4 hits in >=9 families, >=10 net wins over compact with one-sided exact paired p<.025. Cascade: both sizes tested live, 14B quality gate passes, 1..95 retries, >=77 valid, at most 2 hits behind 14B program and <=80% of its synchronized total batch wall.",
+  "models": {
+    "14B": "aedcc2d42b622764e023cf882b6652e646b95671",
+    "3B": "488639f1ff808d1d3d0ba301aef8c11461451ec5"
+  },
+  "routing": "Retry once on 14B program only for 3B parser rejection or truncation. No access to target or family.",
+  "schema": "mb179.transfer.1",
+  "seed": 179004
+}

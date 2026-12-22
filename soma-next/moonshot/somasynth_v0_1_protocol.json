@@ -1,0 +1,146 @@
+{
+  "schema": "soma.somasynth.v0_1.protocol/1",
+  "created_utc": "2026-12-21T09:55:35.877869+00:00",
+  "sealed_utc": "2026-12-21T09:55:35.878129+00:00",
+  "purpose": "SomaSynth v0.1: preregistered fresh-10 contract-first CEGIS expansion after the loop-free SomaSynth v0 gate was met on W02/W04/W05.",
+  "fresh_only": true,
+  "task_ids": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10"
+  ],
+  "fresh_task_names": [
+    "clamp_i32",
+    "max3_i32",
+    "median3_i32",
+    "signum_i32",
+    "sat_add_i32",
+    "abs_diff_u32",
+    "avg_floor_u32",
+    "swap16_u32",
+    "clamp_i32_to_i16",
+    "align_down_8_u32"
+  ],
+  "claim_scope_note": "F01-F10 are new functions; no W01-W05 contract is reused for this claim. W01/W03 loop-bearing attempts are a separate, clearly labelled exploratory add-on and are NOT part of the fresh-10 gate.",
+  "seed": 20261222,
+  "budget_s_per_task": 600.0,
+  "cbmc_timeout_s": 120,
+  "max_z3_checks_per_cegis_round": 12,
+  "gate": {
+    "rule": "GO iff >=4 of the 10 fresh contracts F01-F10 yield SYNTHESIZED_CBMC_VERIFIED within the fixed 600 s/task budget, with no manual per-input patch, no manual body edit, and the sealed protocol hashes intact; else KILL.",
+    "go_threshold": 4,
+    "denominator": 10,
+    "decision_GO": "GO_FRESH10",
+    "decision_otherwise": "KILL_OR_INCOMPLETE",
+    "partial_run_cannot_claim": true
+  },
+  "acceptance_definition": "SYNTHESIZED_CBMC_VERIFIED = CEGIS found a candidate in the hand-written family within budget; Z3 QF_BV says (precondition AND candidate != frozen postcondition) is UNSAT; the emitted C spliced into the frozen prefix+suffix is scored ACCEPTED by the frozen SomaWitness trial CBMC 6.11.0 scorer (VERIFICATION SUCCESSFUL, properties_failed==0); and the independent oracle boundary+random C harness (clang, UBSan) PASSes.",
+  "scoring_notes": [
+    "Success counts only CBMC ACCEPTED + boundary PASS; timeout/unknown never counts.",
+    "All 10 tasks are attempted in one deterministic pass; no retry, no seed search, no post-hoc gate change.",
+    "Manual per-input patches: 0 allowed; reference_body is never read by the synthesis path (post-hoc text comparison only).",
+    "Sketch families are hand-written per task: this measures contract-guided completion within a supplied grammar, not open-ended synthesis."
+  ],
+  "sketch_families": {
+    "F01": {
+      "family": "nested ternary over 10 comparison predicates x 3 values (x,lo,hi): 10*3*10*3*3 = 2700",
+      "size": 2700
+    },
+    "F02": {
+      "family": "imax3/imin3 expression trees over a permutation of a,b,c: 2 shapes * 6 perms * 2 * 2 = 48",
+      "size": 48
+    },
+    "F03": {
+      "family": "3 compare-exchanges on 3 registers (6 ordered pairs each) and a final register index: 6^3*3 = 648",
+      "size": 648
+    },
+    "F04": {
+      "family": "nested ternary over 6 sign predicates x values {-1,0,1}: 6*3*6*3*3 = 972",
+      "size": 972
+    },
+    "F05": {
+      "family": "int64 sum then two-bound clamp: upper U in {2^31-2,2^31-1,2^31} x cmp {>,>=} x lower L in {-2^31-1,-2^31,-2^31+1} x cmp {<,<=}: 36",
+      "size": 36
+    },
+    "F06": {
+      "family": "compare (4 predicates) then choose a-b or b-a: 16",
+      "size": 16
+    },
+    "F07": {
+      "family": "bitwise average identities: AND/XOR, OR/XOR, shift+c 1bit, (a+b)>>K, shifted-remainder form; K over 0..31: 158",
+      "size": 158
+    },
+    "F08": {
+      "family": "return (x >> K) OP (x << L), OP in {|,^,+}, K,L in 0..31: 3072",
+      "size": 3072
+    },
+    "F09": {
+      "family": "i16 clamp thresholds U in {32766,32767,32768} cmp {>,>=} x L in {-32769,-32768,-32767} cmp {<,<=}: 36",
+      "size": 36
+    },
+    "F10": {
+      "family": "mask x & ~lowK, shift (x>>K)<<K (K 1..31); x-x%K and x-(x&(K-1)) for K in 13 powers of two: 88",
+      "size": 88
+    }
+  },
+  "inputs": {
+    "tasks_path": "soma-next/moonshot/somasynth_v0_1_fresh_tasks.json",
+    "tasks_sha256": "72d8da36c5e04e830a1c10a6af9fee2bebb3c9e35d7786bc4aab14e1643f97f0",
+    "reference_validation_path": "soma-next/moonshot/somasynth_v0_1_reference_validation.json",
+    "reference_validation_sha256": "6a8f1bf2415c66103f4303f1fb5ddf967daec45898eeb90ea57b0949bcb1c4f5",
+    "tasks_json_schema": "soma.somasynth.v0_1.fresh_tasks/1",
+    "validation_summary": {
+      "n_tasks": 10,
+      "references_accepted": 10,
+      "oracle_boundary_pass": 10,
+      "known_bad_rejected": 10,
+      "all_reference_cbmc_ok": true,
+      "all_oracle_boundary_ok": true,
+      "all_known_bad_rejected": true,
+      "validation_ok": true
+    }
+  },
+  "files": {
+    "tasks": {
+      "path": "soma-next/moonshot/somasynth_v0_1_fresh_tasks.json",
+      "sha256": "72d8da36c5e04e830a1c10a6af9fee2bebb3c9e35d7786bc4aab14e1643f97f0"
+    },
+    "script": {
+      "path": "soma-next/moonshot/experiment_somasynth_v0_1_fresh.py",
+      "sha256": "387e39e23a799834d992574aa183b3caa92c8b396e00ab2734d6a8705985d454"
+    },
+    "validation": {
+      "path": "soma-next/moonshot/somasynth_v0_1_reference_validation.json",
+      "sha256": "6a8f1bf2415c66103f4303f1fb5ddf967daec45898eeb90ea57b0949bcb1c4f5"
+    },
+    "frozen_somawitness_scorer": {
+      "path": "soma-next/moonshot/experiment_somawitness_v0_trial.py",
+      "sha256": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b"
+    }
+  },
+  "disclosure_pre_seal_development": {
+    "note": "Two pipeline bugs were found and fixed during development BEFORE this seal: (1) the F03 median contract was too weak (any input passed) - strengthened to 'at least two inputs <= ret and two >= ret'; (2) F06 Z3 condition used signed comparison for a uint32 C comparison - fixed to unsigned U* ops. Both fixes were followed by re-validation (10/10 refs accepted, 10/10 oracle boundary PASS, 10/10 known-bad REJECTED).",
+    "smoke_test": "After the fixes, a pre-seal pipeline smoke test (dummy protocol, 60 s/task budget, same seed/tasks/script) produced 10/10 SYNTHESIZED_CBMC_VERIFIED in 4.39 s total. That smoke is NOT the sealed claim; this seal freezes the exact files for the official 600 s/task run. Because the smoke outcome was observed before sealing, this is a frozen-protocol confirmation, not a blinded prediction.",
+    "smoke_output_discarded": true
+  },
+  "post_seal_commitments": [
+    "No edits to tasks, script, validation or family definitions after sealing.",
+    "Report all 10 records, including failures, timings and counts.",
+    "Evaluate gate exactly with go_threshold=4 and denominator=10.",
+    "Separate exploratory W01/W03 loop-sketch results must not be mixed into the fresh-10 count."
+  ],
+  "not_claiming": [
+    "capability",
+    "general program synthesis",
+    "LLM performance",
+    "GPU use",
+    "that hand-written sketch families discovered algorithms"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "soma.d12_06.somaresect_summary/0.1",
+  "verdict": "KILL_D12_06_ONE_DIRECTION_ABLATION",
+  "protocol": "v4.7 1.5B carts vec/dsu/sparse; layer14 one-vs-rest mean h_mid direction removed via hook; random orthogonal control; remount intact cart; UNSEEN_10 each.",
+  "base_no_cart": {
+    "vec_c99": 7,
+    "dsu_graph_c99": 4,
+    "sparse_csr_c99": 7
+  },
+  "per_skill_summary": {
+    "vec_c99": {
+      "intact_self": 10,
+      "ablated_self": 9,
+      "drop_self": 1,
+      "collateral_drop_other": {
+        "dsu_graph_c99": 0,
+        "sparse_csr_c99": 0
+      },
+      "remount_self": 10,
+      "recovery_tasks": 1,
+      "recovery_frac": 1.0,
+      "control_self": 10,
+      "control_self_drop": 0
+    },
+    "dsu_graph_c99": {
+      "intact_self": 5,
+      "ablated_self": 6,
+      "drop_self": -1,
+      "collateral_drop_other": {
+        "vec_c99": 0,
+        "sparse_csr_c99": -1
+      },
+      "remount_self": 5,
+      "recovery_tasks": -1,
+      "recovery_frac": null,
+      "control_self": 5,
+      "control_self_drop": 0
+    },
+    "sparse_csr_c99": {
+      "intact_self": 8,
+      "ablated_self": 5,
+      "drop_self": 3,
+      "collateral_drop_other": {
+        "vec_c99": 5,
+        "dsu_graph_c99": 2
+      },
+      "remount_self": 8,
+      "recovery_tasks": 3,
+      "recovery_frac": 1.0,
+      "control_self": 9,
+      "control_self_drop": -1
+    }
+  },
+  "gate": {
+    "require": ">=3 task self drop and minimal collateral; then >=80% remount recovery with clean control",
+    "passed": false,
+    "why": "vec drop1; dsu improves +1; only sparse drops3 but collateral vec-5 dsu-2 (sparse-direction) and random control also drops vec2; recovery is 100% for all (hook off + same cart) but the resection is not selective."
+  },
+  "caveats": [
+    "one direction only; one-vs-rest mean hmid from D12-01 dump (QERA bf16 host), applied via layer14 hook on quantized host",
+    "deterministic greedy eval, seed fixed; no sampling",
+    "remount restores because only hook removed and same cart re-applied; non-trivial recovery not tested"
+  ]
+}

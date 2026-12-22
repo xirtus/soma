@@ -1,0 +1,396 @@
+{
+  "experiment": "Track3_SomaNext_Skill_Handbook_25pct_KIVI_INT3_Hybrid",
+  "model": "Qwen/Qwen2.5-Coder-0.5B",
+  "hardware": "Apple Silicon Metal (MLX, 0.00 CU)",
+  "duration_s": 4963.95,
+  "basis_build_s": 3165.62,
+  "eidetic_layers": [
+    4,
+    5,
+    14,
+    17,
+    20,
+    22
+  ],
+  "eidetic_layer_fraction": 0.25,
+  "kivi_bits_effective": 3.25,
+  "sink_tokens": 4,
+  "mean_context_tokens": 493.2,
+  "mean_digest_tokens": 95.0,
+  "mean_digest_bytes": 298.2,
+  "mean_digest_token_reduction_x": 5.4,
+  "summary_methods": {
+    "No_Context": {
+      "mean_ppl": 7.8513,
+      "mean_fullkv_gain_recovered_pct": 0.0,
+      "macro_fullkv_gain_recovered_pct": 0.0,
+      "mean_kv_bytes": 0,
+      "mean_total_state_bytes": 0,
+      "mean_kv_compression_x": null,
+      "mean_eval_ms": 53.6,
+      "mean_eval_speedup_x": 3.25
+    },
+    "ProofA_8B_Capsule_Only": {
+      "mean_ppl": 7.8413,
+      "mean_fullkv_gain_recovered_pct": 0.28,
+      "macro_fullkv_gain_recovered_pct": 0.21,
+      "mean_kv_bytes": 0,
+      "mean_total_state_bytes": 8,
+      "mean_kv_compression_x": 757632.0,
+      "mean_eval_ms": 6202.31,
+      "mean_eval_speedup_x": 2.42
+    },
+    "ZeroKV_Handbook_Logit_Clamp_Plus_Capsule": {
+      "mean_ppl": 6.4965,
+      "mean_fullkv_gain_recovered_pct": 27.4,
+      "macro_fullkv_gain_recovered_pct": 27.78,
+      "mean_kv_bytes": 0,
+      "mean_total_state_bytes": 314,
+      "mean_kv_compression_x": 20262.12,
+      "mean_eval_ms": 9019.39,
+      "mean_eval_speedup_x": 2.01
+    },
+    "Handbook_Digest_Plus_Capsule_FP16KV": {
+      "mean_ppl": 3.6536,
+      "mean_fullkv_gain_recovered_pct": 85.79,
+      "macro_fullkv_gain_recovered_pct": 86.06,
+      "mean_kv_bytes": 1167360,
+      "mean_total_state_bytes": 1167376,
+      "mean_kv_compression_x": 5.4,
+      "mean_eval_ms": 7639.43,
+      "mean_eval_speedup_x": 1.38
+    },
+    "Handbook_Digest_Plus_Capsule_25pct_KIVI_INT3": {
+      "mean_ppl": 6.1771,
+      "mean_fullkv_gain_recovered_pct": 36.05,
+      "macro_fullkv_gain_recovered_pct": 34.32,
+      "mean_kv_bytes": 69072,
+      "mean_total_state_bytes": 69088,
+      "mean_kv_compression_x": 90.19,
+      "mean_eval_ms": 4457.57,
+      "mean_eval_speedup_x": 1.35
+    },
+    "Full_Hybrid_3Channel_Plus_Logit_Clamp": {
+      "mean_ppl": 5.2763,
+      "mean_fullkv_gain_recovered_pct": 53.8,
+      "macro_fullkv_gain_recovered_pct": 52.79,
+      "mean_kv_bytes": 69072,
+      "mean_total_state_bytes": 69386,
+      "mean_kv_compression_x": 89.8,
+      "mean_eval_ms": 8276.97,
+      "mean_eval_speedup_x": 1.46
+    },
+    "Full_Context_FP16_KV": {
+      "mean_ppl": 2.9736,
+      "mean_fullkv_gain_recovered_pct": 100.0,
+      "macro_fullkv_gain_recovered_pct": 100.0,
+      "mean_kv_bytes": 6061056,
+      "mean_total_state_bytes": 6061056,
+      "mean_kv_compression_x": 1.0,
+      "mean_eval_ms": 139.78,
+      "mean_eval_speedup_x": 1.0
+    }
+  },
+  "rows": [
+    {
+      "domain": "strata_dma_pager",
+      "context_tokens": 545,
+      "digest_tokens": 109,
+      "digest_bytes": 312,
+      "digest_token_reduction_x": 5.0,
+      "query_tokens": 158,
+      "num_handbook_symbols": 14,
+      "compile_ms": 5281.5,
+      "methods": {
+        "No_Context": {
+          "ppl": 8.8238,
+          "fullkv_gain_recovered_pct": 0.0,
+          "kv_bytes": 0,
+          "total_state_bytes": 0,
+          "kv_compression_x": null,
+          "eval_ms": 84.64,
+          "eval_speedup_x": 1.45
+        },
+        "ProofA_8B_Capsule_Only": {
+          "ppl": 8.8226,
+          "fullkv_gain_recovered_pct": 0.02,
+          "kv_bytes": 0,
+          "total_state_bytes": 8,
+          "kv_compression_x": 837120.0,
+          "eval_ms": 31.18,
+          "eval_speedup_x": 3.95
+        },
+        "ZeroKV_Handbook_Logit_Clamp_Plus_Capsule": {
+          "ppl": 7.2359,
+          "fullkv_gain_recovered_pct": 26.45,
+          "kv_bytes": 0,
+          "total_state_bytes": 328,
+          "kv_compression_x": 20417.6,
+          "eval_ms": 33.34,
+          "eval_speedup_x": 3.69
+        },
+        "Handbook_Digest_Plus_Capsule_FP16KV": {
+          "ppl": 3.6979,
+          "fullkv_gain_recovered_pct": 85.37,
+          "kv_bytes": 1339392,
+          "total_state_bytes": 1339408,
+          "kv_compression_x": 5.0,
+          "eval_ms": 70.35,
+          "eval_speedup_x": 1.75
+        },
+        "Handbook_Digest_Plus_Capsule_25pct_KIVI_INT3": {
+          "ppl": 6.7409,
+          "fullkv_gain_recovered_pct": 34.69,
+          "kv_bytes": 77808,
+          "total_state_bytes": 77824,
+          "kv_compression_x": 86.07,
+          "eval_ms": 54.09,
+          "eval_speedup_x": 2.27
+        },
+        "Full_Hybrid_3Channel_Plus_Logit_Clamp": {
+          "ppl": 5.6934,
+          "fullkv_gain_recovered_pct": 52.13,
+          "kv_bytes": 77808,
+          "total_state_bytes": 78136,
+          "kv_compression_x": 85.71,
+          "eval_ms": 58.22,
+          "eval_speedup_x": 2.11
+        },
+        "Full_Context_FP16_KV": {
+          "ppl": 2.8192,
+          "fullkv_gain_recovered_pct": 100.0,
+          "kv_bytes": 6696960,
+          "total_state_bytes": 6696960,
+          "kv_compression_x": 1.0,
+          "eval_ms": 123.01,
+          "eval_speedup_x": 1.0
+        }
+      }
+    },
+    {
+      "domain": "looped_kv_budgeter",
+      "context_tokens": 531,
+      "digest_tokens": 116,
+      "digest_bytes": 372,
+      "digest_token_reduction_x": 4.58,
+      "query_tokens": 179,
+      "num_handbook_symbols": 17,
+      "compile_ms": 5284.8,
+      "methods": {
+        "No_Context": {
+          "ppl": 6.4423,
+          "fullkv_gain_recovered_pct": 0.0,
+          "kv_bytes": 0,
+          "total_state_bytes": 0,
+          "kv_compression_x": null,
+          "eval_ms": 34.17,
+          "eval_speedup_x": 6.52
+        },
+        "ProofA_8B_Capsule_Only": {
+          "ppl": 6.4252,
+          "fullkv_gain_recovered_pct": 0.57,
+          "kv_bytes": 0,
+          "total_state_bytes": 8,
+          "kv_compression_x": 815616.0,
+          "eval_ms": 24702.31,
+          "eval_speedup_x": 0.01
+        },
+        "ZeroKV_Handbook_Logit_Clamp_Plus_Capsule": {
+          "ppl": 5.8276,
+          "fullkv_gain_recovered_pct": 20.68,
+          "kv_bytes": 0,
+          "total_state_bytes": 388,
+          "kv_compression_x": 16816.8,
+          "eval_ms": 35932.69,
+          "eval_speedup_x": 0.01
+        },
+        "Handbook_Digest_Plus_Capsule_FP16KV": {
+          "ppl": 4.0307,
+          "fullkv_gain_recovered_pct": 81.14,
+          "kv_bytes": 1425408,
+          "total_state_bytes": 1425424,
+          "kv_compression_x": 4.58,
+          "eval_ms": 30369.15,
+          "eval_speedup_x": 0.01
+        },
+        "Handbook_Digest_Plus_Capsule_25pct_KIVI_INT3": {
+          "ppl": 5.384,
+          "fullkv_gain_recovered_pct": 35.61,
+          "kv_bytes": 82176,
+          "total_state_bytes": 82192,
+          "kv_compression_x": 79.4,
+          "eval_ms": 17641.02,
+          "eval_speedup_x": 0.01
+        },
+        "Full_Hybrid_3Channel_Plus_Logit_Clamp": {
+          "ppl": 4.9473,
+          "fullkv_gain_recovered_pct": 50.3,
+          "kv_bytes": 82176,
+          "total_state_bytes": 82564,
+          "kv_compression_x": 79.03,
+          "eval_ms": 32932.64,
+          "eval_speedup_x": 0.01
+        },
+        "Full_Context_FP16_KV": {
+          "ppl": 3.4701,
+          "fullkv_gain_recovered_pct": 100.0,
+          "kv_bytes": 6524928,
+          "total_state_bytes": 6524928,
+          "kv_compression_x": 1.0,
+          "eval_ms": 222.7,
+          "eval_speedup_x": 1.0
+        }
+      }
+    },
+    {
+      "domain": "spectral_craft_codec",
+      "context_tokens": 556,
+      "digest_tokens": 69,
+      "digest_bytes": 207,
+      "digest_token_reduction_x": 8.06,
+      "query_tokens": 189,
+      "num_handbook_symbols": 7,
+      "compile_ms": 1313931.8,
+      "methods": {
+        "No_Context": {
+          "ppl": 5.6786,
+          "fullkv_gain_recovered_pct": 0.0,
+          "kv_bytes": 0,
+          "total_state_bytes": 0,
+          "kv_compression_x": null,
+          "eval_ms": 35.25,
+          "eval_speedup_x": 3.53
+        },
+        "ProofA_8B_Capsule_Only": {
+          "ppl": 5.6667,
+          "fullkv_gain_recovered_pct": 0.38,
+          "kv_bytes": 0,
+          "total_state_bytes": 8,
+          "kv_compression_x": 854016.0,
+          "eval_ms": 35.38,
+          "eval_speedup_x": 3.52
+        },
+        "ZeroKV_Handbook_Logit_Clamp_Plus_Capsule": {
+          "ppl": 4.6495,
+          "fullkv_gain_recovered_pct": 32.97,
+          "kv_bytes": 0,
+          "total_state_bytes": 223,
+          "kv_compression_x": 30637.3,
+          "eval_ms": 40.43,
+          "eval_speedup_x": 3.08
+        },
+        "Handbook_Digest_Plus_Capsule_FP16KV": {
+          "ppl": 2.8843,
+          "fullkv_gain_recovered_pct": 89.53,
+          "kv_bytes": 847872,
+          "total_state_bytes": 847888,
+          "kv_compression_x": 8.06,
+          "eval_ms": 52.08,
+          "eval_speedup_x": 2.39
+        },
+        "Handbook_Digest_Plus_Capsule_25pct_KIVI_INT3": {
+          "ppl": 4.2794,
+          "fullkv_gain_recovered_pct": 44.83,
+          "kv_bytes": 52848,
+          "total_state_bytes": 52864,
+          "kv_compression_x": 129.28,
+          "eval_ms": 73.46,
+          "eval_speedup_x": 1.69
+        },
+        "Full_Hybrid_3Channel_Plus_Logit_Clamp": {
+          "ppl": 3.727,
+          "fullkv_gain_recovered_pct": 62.53,
+          "kv_bytes": 52848,
+          "total_state_bytes": 53071,
+          "kv_compression_x": 128.74,
+          "eval_ms": 53.88,
+          "eval_speedup_x": 2.31
+        },
+        "Full_Context_FP16_KV": {
+          "ppl": 2.5574,
+          "fullkv_gain_recovered_pct": 100.0,
+          "kv_bytes": 6832128,
+          "total_state_bytes": 6832128,
+          "kv_compression_x": 1.0,
+          "eval_ms": 124.39,
+          "eval_speedup_x": 1.0
+        }
+      }
+    },
+    {
+      "domain": "jepa_energy_breaker",
+      "context_tokens": 341,
+      "digest_tokens": 86,
+      "digest_bytes": 302,
+      "digest_token_reduction_x": 3.97,
+      "query_tokens": 157,
+      "num_handbook_symbols": 13,
+      "compile_ms": 3881.1,
+      "methods": {
+        "No_Context": {
+          "ppl": 10.4603,
+          "fullkv_gain_recovered_pct": 0.0,
+          "kv_bytes": 0,
+          "total_state_bytes": 0,
+          "kv_compression_x": null,
+          "eval_ms": 60.33,
+          "eval_speedup_x": 1.48
+        },
+        "ProofA_8B_Capsule_Only": {
+          "ppl": 10.4505,
+          "fullkv_gain_recovered_pct": 0.13,
+          "kv_bytes": 0,
+          "total_state_bytes": 8,
+          "kv_compression_x": 523776.0,
+          "eval_ms": 40.36,
+          "eval_speedup_x": 2.21
+        },
+        "ZeroKV_Handbook_Logit_Clamp_Plus_Capsule": {
+          "ppl": 8.2729,
+          "fullkv_gain_recovered_pct": 29.51,
+          "kv_bytes": 0,
+          "total_state_bytes": 318,
+          "kv_compression_x": 13176.8,
+          "eval_ms": 71.11,
+          "eval_speedup_x": 1.25
+        },
+        "Handbook_Digest_Plus_Capsule_FP16KV": {
+          "ppl": 4.0014,
+          "fullkv_gain_recovered_pct": 87.13,
+          "kv_bytes": 1056768,
+          "total_state_bytes": 1056784,
+          "kv_compression_x": 3.97,
+          "eval_ms": 66.12,
+          "eval_speedup_x": 1.35
+        },
+        "Handbook_Digest_Plus_Capsule_25pct_KIVI_INT3": {
+          "ppl": 8.3042,
+          "fullkv_gain_recovered_pct": 29.09,
+          "kv_bytes": 63456,
+          "total_state_bytes": 63472,
+          "kv_compression_x": 66.03,
+          "eval_ms": 61.73,
+          "eval_speedup_x": 1.44
+        },
+        "Full_Hybrid_3Channel_Plus_Logit_Clamp": {
+          "ppl": 6.7374,
+          "fullkv_gain_recovered_pct": 50.22,
+          "kv_bytes": 63456,
+          "total_state_bytes": 63774,
+          "kv_compression_x": 65.7,
+          "eval_ms": 63.14,
+          "eval_speedup_x": 1.41
+        },
+        "Full_Context_FP16_KV": {
+          "ppl": 3.0477,
+          "fullkv_gain_recovered_pct": 100.0,
+          "kv_bytes": 4190208,
+          "total_state_bytes": 4190208,
+          "kv_compression_x": 1.0,
+          "eval_ms": 89.02,
+          "eval_speedup_x": 1.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,3338 @@
+{
+  "experiment": "CL-02_SG_DOSE_02",
+  "schema": "soma.cl02.sg_dose_02.v1",
+  "dry_run": false,
+  "status": "completed",
+  "created_utc": "2026-12-21T01:56:55Z",
+  "design_doc": "docs/soma-journal/CL_02_SG_DOSE_DESIGN.md",
+  "result_schema_doc": "docs/soma-journal/CL_02_SG_DOSE_RESULT_SCHEMA.md",
+  "queue_ticket": "docs/soma-journal/COLAB_QUEUE_SKILL_GRAPH_NEXT.md CL-02",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "host_revision": {
+    "model_commit_hash": null,
+    "tokenizer_commit_hash": null,
+    "note": "W300/probe called from_pretrained without a pinned revision."
+  },
+  "seed": 20261218,
+  "device": {
+    "name": "NVIDIA L4",
+    "capability": [
+      8,
+      9
+    ],
+    "dtype": "torch.bfloat16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "cuda": "13.0",
+    "peak_gpu_mem_gb": 3.15
+  },
+  "protocol": {
+    "active_skills": [
+      "queue_stack_c99",
+      "vec_c99",
+      "sparse_csr_c99",
+      "dsu_graph_c99"
+    ],
+    "alphas": [
+      0.35,
+      0.65,
+      1.05
+    ],
+    "tasks_per_cell": 10,
+    "n_dose_cells": 48,
+    "n_dose_task_evals": 480,
+    "n_baseline_cells": 4,
+    "n_baseline_task_evals": 40,
+    "total_task_evals": 520,
+    "self_pairs_included": true,
+    "self_pair_note": "The 16 directed pairs are the full 4x4 grid (4x4x3=48); the 4 diagonal self-cells are a diagnostic positive control and are not cycle candidates.",
+    "dose_definition": "common DoRA alpha applied via apply_dora_weights after apply_svd_guarded_hive(host, base_weights, [cart], orthogonal=True) from the bare host weight state",
+    "delta_definition": "greedy_total(prior, target, alpha) - greedy_total(bare host, target)",
+    "dose_average_delta": "arithmetic mean of the three per-dose deltas",
+    "worst_dose_delta": "minimum of the three per-dose deltas",
+    "gate": "candidate cycle counts only if both directions have dose-average delta > 0 and delta >= 0 at every one of the three doses",
+    "candidate_pairs_of_interest": [
+      [
+        "queue_stack_c99",
+        "vec_c99"
+      ],
+      [
+        "queue_stack_c99",
+        "dsu_graph_c99"
+      ]
+    ],
+    "decoding": "greedy only (do_sample=False), max_new_tokens=220, no Bo4",
+    "seed_scope": "torch.manual_seed(SEED)/cuda.manual_seed_all(SEED) at start and before each prior's dose sweep; greedy decoding consumes no RNG",
+    "panels": "reused *_UNSEEN_10 panels (same as skill_graph_probe_v0); exploratory only; fresh-panel replication required before calling a cycle",
+    "verifier_mode": "w300",
+    "verifier_routing": {
+      "queue_stack_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+      "sparse_csr_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+      "dsu_graph_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+      "vec_c99": "W295 verify -> verify_35 -> verify_34 -> verify_33 -> verify_32 -> ... -> W157 verify (arm == vec_c99) -> W155 run_vec_c_test (gcc -std=c99 -O2)"
+    },
+    "verifier_routing_source": "AST trace of verify_44 -> verify_alias chain in the v4.7-era scripts; see CL_02_SG_DOSE_DESIGN.md section on verifiers",
+    "task_sources": {
+      "queue_stack_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave269_queue_stack_c99_rsi.py",
+        "present": true,
+        "sha256": "f1dbb9e0cad1e1d09d978b6f5ab4c6d976d3a305852e5b44ae25cf1515d7cadc",
+        "system_prompt_name": "QS_SYS",
+        "task_list_name": "QS_UNSEEN_10"
+      },
+      "vec_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave155_vec_c99_rsi.py",
+        "present": true,
+        "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+        "system_prompt_name": "VEC_SYS",
+        "task_list_name": "VEC_UNSEEN_10"
+      },
+      "sparse_csr_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave289_sparse_csr_c99_rsi.py",
+        "present": true,
+        "sha256": "4c0f2923b3d2d5053b01c5ede88b158f86e15fce3eb4d0f214c5fd9d3db4c703",
+        "system_prompt_name": "CSR_SYS",
+        "task_list_name": "CSR_UNSEEN_10"
+      },
+      "dsu_graph_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave275_dsu_graph_c99_rsi.py",
+        "present": true,
+        "sha256": "0dfa8d895d4b2fcb789ce42ddf8602ec0eb8e87ea150cf24e759f8aa8c26fd49",
+        "system_prompt_name": "DSU_SYS",
+        "task_list_name": "DSU_UNSEEN_10"
+      }
+    },
+    "task_system_prompts": {
+      "queue_stack_c99": "You are an expert C99 embedded data-structures and systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "vec_c99": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "sparse_csr_c99": "You are an expert C99 sparse-linear-algebra and HPC kernel engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "dsu_graph_c99": "You are an expert C99 graph-algorithms and union-find systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences)."
+    }
+  },
+  "verifiers": {
+    "mode": "w300",
+    "label": "w300_pre_t1_03_snapshot",
+    "w300_verify_routing": {
+      "queue_stack_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+      "sparse_csr_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+      "dsu_graph_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+      "vec_c99": "W295 verify -> verify_35 -> verify_34 -> verify_33 -> verify_32 -> ... -> W157 verify (arm == vec_c99) -> W155 run_vec_c_test (gcc -std=c99 -O2)"
+    },
+    "per_skill": {
+      "queue_stack_c99": "verify_c99_fenced",
+      "vec_c99": "run_vec_c_test",
+      "sparse_csr_c99": "verify_c99_fenced",
+      "dsu_graph_c99": "verify_c99_fenced"
+    },
+    "c99_verifier": {
+      "function": "verify_c99_fenced",
+      "path": "/tmp/soma-cl02-xkn5th_6/soma_v2_engine.py.pre_t1_03",
+      "label": "w300_pre_t1_03_snapshot",
+      "sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+      "expected_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+      "matches_expected": true
+    },
+    "vec_verifier": {
+      "function": "run_vec_c_test",
+      "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave155_vec_c99_rsi.py",
+      "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+      "expected_sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+      "matches_expected": true,
+      "compiler": "/usr/bin/gcc",
+      "command": "gcc/cc -std=c99 -O2 (compile timeout 8s; run timeout 4s)"
+    },
+    "notes": [
+      "W300 eval_arm_tasks calls verify_44(arm, raw, target); for queue_stack/sparse_csr/dsu_graph the W295 branch is verify_c99_fenced, for vec_c99 the verify_* alias chain ends at W157 verify -> W155 run_vec_c_test.",
+      "Primary c99 scoring uses the W300-time pre-T1-03 snapshot, matching CL-01's choice, so W300-time behaviour is not silently confounded with later verifier hardening."
+    ]
+  },
+  "cascade": {
+    "path": "/tmp/soma-cl02-xkn5th_6/soma_v47_ternary_44skill.soma_cascade",
+    "source": "v47_repo_copy",
+    "scan": {
+      "path": "/tmp/soma-cl02-xkn5th_6/soma_v47_ternary_44skill.soma_cascade",
+      "present": true,
+      "bytes": 5743793,
+      "sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+      "members": {
+        "queue_stack_c99": {
+          "member": "1p5b_queue_stack_c99.tcart",
+          "loader": "ternary",
+          "bytes": 64237,
+          "sha256": "f71ee71c49db428b9a0d55e8b35f9f5925d95222e0af46cf8a4417fd8f70ca39"
+        },
+        "vec_c99": {
+          "member": "1p5b_vec_c99.tcart",
+          "loader": "ternary",
+          "bytes": 65261,
+          "sha256": "ef317b9e77ccbd236a1c7e32c03d036a77a854cae53119972774309c920f28c1"
+        },
+        "sparse_csr_c99": {
+          "member": "1p5b_sparse_csr_c99.soma_cart",
+          "loader": "fp16",
+          "bytes": 96688,
+          "sha256": "ef4dc03894779324dbb7d87bd0c79065f28b69a6b83a52590574c155ae221b22"
+        },
+        "dsu_graph_c99": {
+          "member": "1p5b_dsu_graph_c99.soma_cart",
+          "loader": "fp16",
+          "bytes": 96688,
+          "sha256": "cb75915cefcbc6ee3bd68ffd7ff1a2120b3b73e3e72bcce92391d161ed1d61b6"
+        }
+      },
+      "error": null
+    },
+    "pinned_v47_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+    "pinned_v47_match": true,
+    "note": "Primary state is the v4.7 cascade. The v4.12 reconstructed cascade is NOT state-equivalent for this 4-skill set and must not be pooled with primary results."
+  },
+  "host_state": {
+    "description": "bare Qwen2.5-Coder-1.5B-Instruct + Q4_1(g64) + O1MaskWrapper (sink=4, win=128; full layers excluded); NO cartridge until a prior is mounted for a cell",
+    "quantization": {
+      "function": "quantize_spine_asym_4bit_inplace",
+      "group_size": 64,
+      "matrices_quantized": 196
+    },
+    "o1_kv": {
+      "class": "O1MaskWrapper",
+      "sink": 4,
+      "win": 128,
+      "enabled_layers": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26
+      ],
+      "full_layers": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        27
+      ],
+      "n_layers": 28
+    },
+    "n_params": 1543714304,
+    "cartridge_keys_count": 18,
+    "base_state": "bare host (no cartridge); prior cartridges mounted one at a time"
+  },
+  "preflight": {
+    "experiment": "CL-02_SG_DOSE_02",
+    "created_utc": "2026-12-21T01:48:40Z",
+    "python": "3.13.18",
+    "torch_installed_in_this_python": true,
+    "transformers_installed_in_this_python": true,
+    "vec_verifier_c_compiler": "/usr/bin/gcc",
+    "host_model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "host_model_local_cache_found": false,
+    "host_model_cache_candidates": [
+      "/root/.cache/huggingface/hub/models--Qwen--Qwen2.5-Coder-1.5B-Instruct"
+    ],
+    "verifiers": {
+      "c99_w300_snapshot": {
+        "path": "/tmp/soma-cl02-xkn5th_6/soma_v2_engine.py.pre_t1_03",
+        "present": true,
+        "sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+        "expected_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+        "matches_expected": true
+      },
+      "c99_current_engine": {
+        "path": "/tmp/soma-cl02-xkn5th_6/soma_v2_engine.py",
+        "present": true,
+        "sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "expected_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "matches_expected": true
+      },
+      "vec_run_vec_c_test_file": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave155_vec_c99_rsi.py",
+        "present": true,
+        "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+        "expected_sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+        "matches_expected": true
+      },
+      "w300_verify_routing": {
+        "queue_stack_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+        "sparse_csr_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+        "dsu_graph_c99": "W295 verify -> verify_c99_fenced (W300-time branch)",
+        "vec_c99": "W295 verify -> verify_35 -> verify_34 -> verify_33 -> verify_32 -> ... -> W157 verify (arm == vec_c99) -> W155 run_vec_c_test (gcc -std=c99 -O2)"
+      }
+    },
+    "task_sources": {
+      "queue_stack_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave269_queue_stack_c99_rsi.py",
+        "present": true,
+        "sha256": "f1dbb9e0cad1e1d09d978b6f5ab4c6d976d3a305852e5b44ae25cf1515d7cadc",
+        "system_prompt_name": "QS_SYS",
+        "task_list_name": "QS_UNSEEN_10"
+      },
+      "vec_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave155_vec_c99_rsi.py",
+        "present": true,
+        "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+        "system_prompt_name": "VEC_SYS",
+        "task_list_name": "VEC_UNSEEN_10"
+      },
+      "sparse_csr_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave289_sparse_csr_c99_rsi.py",
+        "present": true,
+        "sha256": "4c0f2923b3d2d5053b01c5ede88b158f86e15fce3eb4d0f214c5fd9d3db4c703",
+        "system_prompt_name": "CSR_SYS",
+        "task_list_name": "CSR_UNSEEN_10"
+      },
+      "dsu_graph_c99": {
+        "path": "/tmp/soma-cl02-xkn5th_6/experiment_wave275_dsu_graph_c99_rsi.py",
+        "present": true,
+        "sha256": "0dfa8d895d4b2fcb789ce42ddf8602ec0eb8e87ea150cf24e759f8aa8c26fd49",
+        "system_prompt_name": "DSU_SYS",
+        "task_list_name": "DSU_UNSEEN_10"
+      }
+    },
+    "task_panel_lengths": {
+      "queue_stack_c99": 10,
+      "vec_c99": 10,
+      "sparse_csr_c99": 10,
+      "dsu_graph_c99": 10
+    },
+    "cascade": {
+      "v47_repo_copy": {
+        "path": "/tmp/soma-cl02-xkn5th_6/soma_v47_ternary_44skill.soma_cascade",
+        "present": true,
+        "bytes": 5743793,
+        "sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+        "members": {
+          "queue_stack_c99": {
+            "member": "1p5b_queue_stack_c99.tcart",
+            "loader": "ternary",
+            "bytes": 64237,
+            "sha256": "f71ee71c49db428b9a0d55e8b35f9f5925d95222e0af46cf8a4417fd8f70ca39"
+          },
+          "vec_c99": {
+            "member": "1p5b_vec_c99.tcart",
+            "loader": "ternary",
+            "bytes": 65261,
+            "sha256": "ef317b9e77ccbd236a1c7e32c03d036a77a854cae53119972774309c920f28c1"
+          },
+          "sparse_csr_c99": {
+            "member": "1p5b_sparse_csr_c99.soma_cart",
+            "loader": "fp16",
+            "bytes": 96688,
+            "sha256": "ef4dc03894779324dbb7d87bd0c79065f28b69a6b83a52590574c155ae221b22"
+          },
+          "dsu_graph_c99": {
+            "member": "1p5b_dsu_graph_c99.soma_cart",
+            "loader": "fp16",
+            "bytes": 96688,
+            "sha256": "cb75915cefcbc6ee3bd68ffd7ff1a2120b3b73e3e72bcce92391d161ed1d61b6"
+          }
+        },
+        "error": null
+      },
+      "v47_tmp_copy": {
+        "path": "/tmp/soma_v47_ternary_44skill.soma_cascade",
+        "present": false,
+        "bytes": null,
+        "sha256": null,
+        "members": {},
+        "error": null
+      },
+      "v412_reconstructed": {
+        "path": "/.soma-colab-runtime/wave338-recovery/soma_v412_reconstructed_ternary_44skill.soma_cascade",
+        "present": false,
+        "bytes": null,
+        "sha256": null,
+        "members": {},
+        "error": null
+      },
+      "v412_matched_repack": {
+        "path": "/.soma-colab-runtime/wave338-recovery/soma_v412_reconstructed_matched_remote_repack.soma_cascade",
+        "present": false,
+        "bytes": null,
+        "sha256": null,
+        "members": {},
+        "error": null
+      },
+      "v47_pinned_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+      "v47_pinned_bytes": 5743793,
+      "v47_repo_copy_matches_pinned": true,
+      "v47_members_match_pinned": true,
+      "v47_vs_v412_member_sha256_equal": {
+        "queue_stack_c99": false,
+        "vec_c99": false,
+        "sparse_csr_c99": false,
+        "dsu_graph_c99": false
+      },
+      "v412_reconstructed_pinned_sha256": "048ce0ea81baafda3239af165842a7dd6f97ce8fdc049cffe078897a66b632f7",
+      "default_selected_path": "/tmp/soma-cl02-xkn5th_6/soma_v47_ternary_44skill.soma_cascade",
+      "default_selected_source": "v47_repo_copy",
+      "assumptions": [
+        "The repo copy of soma_v47_ternary_44skill.soma_cascade is the v4.7 base cascade (sha256 pinned above) from which the original skill-graph probe loaded its 4 cartridges; the historical /tmp copy is not available locally.",
+        "The reconstructed v4.12 cascade is present but NOT state-equivalent for this 4-skill set: dsu_graph_c99 is the 14B teacher .soma_cart and the queue_stack/vec .tcart members differ from v4.7 (re-encoding). It is never used by default.",
+        "There is no portable 4-skill merged 'super-cartridge' base state for this active set (Wave 297's 4-skill merge used pid_ctrl/dsp_filter/queue_stack/sparse_csr; W300's 32-skill super-cartridge was scored in memory). CL-02 mounts exactly one prior skill at a time on the bare W300/Q4_1/O(1)-KV host.",
+        "Host weights are not in the local HF cache; the GPU run downloads Qwen/Qwen2.5-Coder-1.5B-Instruct unpinned exactly as W300/probe did and records the commit hashes."
+      ]
+    },
+    "w300_supercart_context": {
+      "path": "/tmp/soma-cl02-xkn5th_6/wave300_super_32_results.json",
+      "present": true,
+      "per_arm_active4": {
+        "queue_stack_c99": {
+          "greedy_10": 8,
+          "bo4_10": 9
+        },
+        "vec_c99": {
+          "greedy_10": 10,
+          "bo4_10": 10
+        },
+        "sparse_csr_c99": {
+          "greedy_10": 9,
+          "bo4_10": 10
+        },
+        "dsu_graph_c99": {
+          "greedy_10": 6,
+          "bo4_10": 8
+        }
+      },
+      "best_dora_alpha": 0.65,
+      "total_greedy_320": 225,
+      "total_bo4_320": 257,
+      "note": "Context only: these are W300 32-skill MERGED super-cartridge scores at one alpha, not the CL-02 bare-host baseline nor a CL-02 state."
+    },
+    "existing_result_files": {
+      "skill_graph_v0_results.json": {
+        "path": "/tmp/soma-cl02-xkn5th_6/skill_graph_v0_results.json",
+        "sha256": null
+      },
+      "skill_graph_v0_uniform065_results.json": {
+        "path": "/tmp/soma-cl02-xkn5th_6/skill_graph_v0_uniform065_results.json",
+        "sha256": null
+      }
+    }
+  },
+  "baseline": {
+    "queue_stack_c99": {
+      "greedy": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 6,
+      "elapsed_s": 10.24
+    },
+    "vec_c99": {
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 7,
+      "elapsed_s": 8.97
+    },
+    "sparse_csr_c99": {
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 7,
+      "elapsed_s": 9.25
+    },
+    "dsu_graph_c99": {
+      "greedy": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 4,
+      "elapsed_s": 9.03
+    }
+  },
+  "cells": [
+    {
+      "prior": "queue_stack_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 9.2
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "vec_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 9,
+      "baseline_total": 7,
+      "delta": 2,
+      "gains": [
+        2,
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 8.7
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 7,
+      "baseline_total": 7,
+      "delta": 0,
+      "gains": [],
+      "losses": [],
+      "elapsed_s": 9.15
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 3,
+      "baseline_total": 4,
+      "delta": -1,
+      "gains": [],
+      "losses": [
+        0
+      ],
+      "elapsed_s": 9.03
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 9.19
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "vec_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 9,
+      "baseline_total": 7,
+      "delta": 2,
+      "gains": [
+        2,
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 8.92
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 8,
+      "baseline_total": 7,
+      "delta": 1,
+      "gains": [
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.19
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.08
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "queue_stack_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 6,
+      "baseline_total": 6,
+      "delta": 0,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        0,
+        5
+      ],
+      "elapsed_s": 9.22
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "vec_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 10,
+      "baseline_total": 7,
+      "delta": 3,
+      "gains": [
+        2,
+        6,
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 6.39
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 8,
+      "baseline_total": 7,
+      "delta": 1,
+      "gains": [
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.25
+    },
+    {
+      "prior": "queue_stack_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.08
+    },
+    {
+      "prior": "vec_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3
+      ],
+      "losses": [],
+      "elapsed_s": 9.12
+    },
+    {
+      "prior": "vec_c99",
+      "target": "vec_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 10,
+      "baseline_total": 7,
+      "delta": 3,
+      "gains": [
+        2,
+        6,
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 6.67
+    },
+    {
+      "prior": "vec_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 7,
+      "baseline_total": 7,
+      "delta": 0,
+      "gains": [],
+      "losses": [],
+      "elapsed_s": 9.05
+    },
+    {
+      "prior": "vec_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 4,
+      "baseline_total": 4,
+      "delta": 0,
+      "gains": [],
+      "losses": [],
+      "elapsed_s": 8.97
+    },
+    {
+      "prior": "vec_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 8.25
+    },
+    {
+      "prior": "vec_c99",
+      "target": "vec_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 10,
+      "baseline_total": 7,
+      "delta": 3,
+      "gains": [
+        2,
+        6,
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 6.44
+    },
+    {
+      "prior": "vec_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 8,
+      "baseline_total": 7,
+      "delta": 1,
+      "gains": [
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 9.11
+    },
+    {
+      "prior": "vec_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 4,
+      "baseline_total": 4,
+      "delta": 0,
+      "gains": [],
+      "losses": [],
+      "elapsed_s": 9.13
+    },
+    {
+      "prior": "vec_c99",
+      "target": "queue_stack_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 7.64
+    },
+    {
+      "prior": "vec_c99",
+      "target": "vec_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 10,
+      "baseline_total": 7,
+      "delta": 3,
+      "gains": [
+        2,
+        6,
+        9
+      ],
+      "losses": [],
+      "elapsed_s": 6.61
+    },
+    {
+      "prior": "vec_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 7,
+      "baseline_total": 7,
+      "delta": 0,
+      "gains": [],
+      "losses": [],
+      "elapsed_s": 9.01
+    },
+    {
+      "prior": "vec_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 5,
+      "baseline_total": 4,
+      "delta": 1,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [
+        0
+      ],
+      "elapsed_s": 9.02
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 9.18
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "vec_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 5,
+      "baseline_total": 7,
+      "delta": -2,
+      "gains": [],
+      "losses": [
+        4,
+        7
+      ],
+      "elapsed_s": 9.08
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 8,
+      "baseline_total": 7,
+      "delta": 1,
+      "gains": [
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.13
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.03
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 9,
+      "baseline_total": 6,
+      "delta": 3,
+      "gains": [
+        1,
+        3,
+        6
+      ],
+      "losses": [],
+      "elapsed_s": 9.04
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "vec_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "greedy_total": 1,
+      "baseline_total": 7,
+      "delta": -6,
+      "gains": [],
+      "losses": [
+        0,
+        1,
+        3,
+        4,
+        7,
+        8
+      ],
+      "elapsed_s": 8.49
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 9,
+      "baseline_total": 7,
+      "delta": 2,
+      "gains": [
+        5,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.14
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.17
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "queue_stack_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 9,
+      "baseline_total": 6,
+      "delta": 3,
+      "gains": [
+        1,
+        3,
+        6
+      ],
+      "losses": [],
+      "elapsed_s": 9.11
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "vec_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "greedy_total": 0,
+      "baseline_total": 7,
+      "delta": -7,
+      "gains": [],
+      "losses": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "elapsed_s": 8.63
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 8,
+      "baseline_total": 7,
+      "delta": 1,
+      "gains": [
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.19
+    },
+    {
+      "prior": "sparse_csr_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.05
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 9.24
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "vec_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 7,
+      "delta": -1,
+      "gains": [],
+      "losses": [
+        3
+      ],
+      "elapsed_s": 9.07
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "greedy_total": 7,
+      "baseline_total": 7,
+      "delta": 0,
+      "gains": [],
+      "losses": [],
+      "elapsed_s": 9.12
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.35,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 5,
+      "baseline_total": 4,
+      "delta": 1,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [
+        0
+      ],
+      "elapsed_s": 9.29
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 7,
+      "baseline_total": 6,
+      "delta": 1,
+      "gains": [
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 9.22
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "vec_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "greedy_total": 1,
+      "baseline_total": 7,
+      "delta": -6,
+      "gains": [],
+      "losses": [
+        0,
+        1,
+        3,
+        4,
+        7,
+        8
+      ],
+      "elapsed_s": 7.69
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 8,
+      "baseline_total": 7,
+      "delta": 1,
+      "gains": [
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.27
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.1
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "queue_stack_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 8,
+      "baseline_total": 6,
+      "delta": 2,
+      "gains": [
+        1,
+        3,
+        6
+      ],
+      "losses": [
+        5
+      ],
+      "elapsed_s": 9.06
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "vec_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "greedy_total": 0,
+      "baseline_total": 7,
+      "delta": -7,
+      "gains": [],
+      "losses": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "elapsed_s": 7.85
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "sparse_csr_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 9,
+      "baseline_total": 7,
+      "delta": 2,
+      "gains": [
+        5,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.19
+    },
+    {
+      "prior": "dsu_graph_c99",
+      "target": "dsu_graph_c99",
+      "alpha": 1.05,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "greedy_total": 6,
+      "baseline_total": 4,
+      "delta": 2,
+      "gains": [
+        3,
+        7
+      ],
+      "losses": [],
+      "elapsed_s": 9.04
+    }
+  ],
+  "summary": {
+    "alphas": [
+      0.35,
+      0.65,
+      1.05
+    ],
+    "active_skills": [
+      "queue_stack_c99",
+      "vec_c99",
+      "sparse_csr_c99",
+      "dsu_graph_c99"
+    ],
+    "tasks_per_cell": 10,
+    "baseline": {
+      "queue_stack_c99": {
+        "greedy": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "greedy_total": 6
+      },
+      "vec_c99": {
+        "greedy": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false
+        ],
+        "greedy_total": 7
+      },
+      "sparse_csr_c99": {
+        "greedy": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "greedy_total": 7
+      },
+      "dsu_graph_c99": {
+        "greedy": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "greedy_total": 4
+      }
+    },
+    "edges": [
+      {
+        "prior": "queue_stack_c99",
+        "target": "queue_stack_c99",
+        "is_self": true,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          },
+          {
+            "alpha": 1.05,
+            "total": 6,
+            "baseline_total": 6,
+            "delta": 0,
+            "gains": 2,
+            "losses": 2,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              0,
+              5
+            ]
+          }
+        ],
+        "dose_deltas": [
+          1,
+          1,
+          0
+        ],
+        "dose_average_delta": 0.6666666666666666,
+        "worst_dose_delta": 0,
+        "worst_dose_alphas": [
+          1.05
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "queue_stack_c99",
+        "target": "vec_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 9,
+            "baseline_total": 7,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              2,
+              9
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 9,
+            "baseline_total": 7,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              2,
+              9
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 10,
+            "baseline_total": 7,
+            "delta": 3,
+            "gains": 3,
+            "losses": 0,
+            "gain_task_indices": [
+              2,
+              6,
+              9
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          2,
+          2,
+          3
+        ],
+        "dose_average_delta": 2.3333333333333335,
+        "worst_dose_delta": 2,
+        "worst_dose_alphas": [
+          0.35,
+          0.65
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "queue_stack_c99",
+        "target": "sparse_csr_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 7,
+            "delta": 0,
+            "gains": 0,
+            "losses": 0,
+            "gain_task_indices": [],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 8,
+            "baseline_total": 7,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 8,
+            "baseline_total": 7,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              7
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          0,
+          1,
+          1
+        ],
+        "dose_average_delta": 0.6666666666666666,
+        "worst_dose_delta": 0,
+        "worst_dose_alphas": [
+          0.35
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "queue_stack_c99",
+        "target": "dsu_graph_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 3,
+            "baseline_total": 4,
+            "delta": -1,
+            "gains": 0,
+            "losses": 1,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              0
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          -1,
+          2,
+          2
+        ],
+        "dose_average_delta": 1.0,
+        "worst_dose_delta": -1,
+        "worst_dose_alphas": [
+          0.35
+        ],
+        "defeat_alphas": [
+          0.35
+        ],
+        "all_doses_nonnegative": false,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": false
+      },
+      {
+        "prior": "vec_c99",
+        "target": "queue_stack_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              3
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          },
+          {
+            "alpha": 1.05,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          }
+        ],
+        "dose_deltas": [
+          1,
+          1,
+          1
+        ],
+        "dose_average_delta": 1.0,
+        "worst_dose_delta": 1,
+        "worst_dose_alphas": [
+          0.35,
+          0.65,
+          1.05
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "vec_c99",
+        "target": "vec_c99",
+        "is_self": true,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 10,
+            "baseline_total": 7,
+            "delta": 3,
+            "gains": 3,
+            "losses": 0,
+            "gain_task_indices": [
+              2,
+              6,
+              9
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 10,
+            "baseline_total": 7,
+            "delta": 3,
+            "gains": 3,
+            "losses": 0,
+            "gain_task_indices": [
+              2,
+              6,
+              9
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 10,
+            "baseline_total": 7,
+            "delta": 3,
+            "gains": 3,
+            "losses": 0,
+            "gain_task_indices": [
+              2,
+              6,
+              9
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          3,
+          3,
+          3
+        ],
+        "dose_average_delta": 3.0,
+        "worst_dose_delta": 3,
+        "worst_dose_alphas": [
+          0.35,
+          0.65,
+          1.05
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "vec_c99",
+        "target": "sparse_csr_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 7,
+            "delta": 0,
+            "gains": 0,
+            "losses": 0,
+            "gain_task_indices": [],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 8,
+            "baseline_total": 7,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              9
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 7,
+            "baseline_total": 7,
+            "delta": 0,
+            "gains": 0,
+            "losses": 0,
+            "gain_task_indices": [],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          0,
+          1,
+          0
+        ],
+        "dose_average_delta": 0.3333333333333333,
+        "worst_dose_delta": 0,
+        "worst_dose_alphas": [
+          0.35,
+          1.05
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "vec_c99",
+        "target": "dsu_graph_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 4,
+            "baseline_total": 4,
+            "delta": 0,
+            "gains": 0,
+            "losses": 0,
+            "gain_task_indices": [],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 4,
+            "baseline_total": 4,
+            "delta": 0,
+            "gains": 0,
+            "losses": 0,
+            "gain_task_indices": [],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 5,
+            "baseline_total": 4,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": [
+              0
+            ]
+          }
+        ],
+        "dose_deltas": [
+          0,
+          0,
+          1
+        ],
+        "dose_average_delta": 0.3333333333333333,
+        "worst_dose_delta": 0,
+        "worst_dose_alphas": [
+          0.35,
+          0.65
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "sparse_csr_c99",
+        "target": "queue_stack_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 9,
+            "baseline_total": 6,
+            "delta": 3,
+            "gains": 3,
+            "losses": 0,
+            "gain_task_indices": [
+              1,
+              3,
+              6
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 9,
+            "baseline_total": 6,
+            "delta": 3,
+            "gains": 3,
+            "losses": 0,
+            "gain_task_indices": [
+              1,
+              3,
+              6
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          1,
+          3,
+          3
+        ],
+        "dose_average_delta": 2.3333333333333335,
+        "worst_dose_delta": 1,
+        "worst_dose_alphas": [
+          0.35
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "sparse_csr_c99",
+        "target": "vec_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 5,
+            "baseline_total": 7,
+            "delta": -2,
+            "gains": 0,
+            "losses": 2,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              4,
+              7
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 1,
+            "baseline_total": 7,
+            "delta": -6,
+            "gains": 0,
+            "losses": 6,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              0,
+              1,
+              3,
+              4,
+              7,
+              8
+            ]
+          },
+          {
+            "alpha": 1.05,
+            "total": 0,
+            "baseline_total": 7,
+            "delta": -7,
+            "gains": 0,
+            "losses": 7,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7,
+              8
+            ]
+          }
+        ],
+        "dose_deltas": [
+          -2,
+          -6,
+          -7
+        ],
+        "dose_average_delta": -5.0,
+        "worst_dose_delta": -7,
+        "worst_dose_alphas": [
+          1.05
+        ],
+        "defeat_alphas": [
+          0.35,
+          0.65,
+          1.05
+        ],
+        "all_doses_nonnegative": false,
+        "dose_average_positive": false,
+        "direction_passes_dose_gate": false
+      },
+      {
+        "prior": "sparse_csr_c99",
+        "target": "sparse_csr_c99",
+        "is_self": true,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 8,
+            "baseline_total": 7,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 9,
+            "baseline_total": 7,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              5,
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 8,
+            "baseline_total": 7,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              7
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          1,
+          2,
+          1
+        ],
+        "dose_average_delta": 1.3333333333333333,
+        "worst_dose_delta": 1,
+        "worst_dose_alphas": [
+          0.35,
+          1.05
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "sparse_csr_c99",
+        "target": "dsu_graph_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          2,
+          2,
+          2
+        ],
+        "dose_average_delta": 2.0,
+        "worst_dose_delta": 2,
+        "worst_dose_alphas": [
+          0.35,
+          0.65,
+          1.05
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "dsu_graph_c99",
+        "target": "queue_stack_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 7,
+            "baseline_total": 6,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          },
+          {
+            "alpha": 1.05,
+            "total": 8,
+            "baseline_total": 6,
+            "delta": 2,
+            "gains": 3,
+            "losses": 1,
+            "gain_task_indices": [
+              1,
+              3,
+              6
+            ],
+            "loss_task_indices": [
+              5
+            ]
+          }
+        ],
+        "dose_deltas": [
+          1,
+          1,
+          2
+        ],
+        "dose_average_delta": 1.3333333333333333,
+        "worst_dose_delta": 1,
+        "worst_dose_alphas": [
+          0.35,
+          0.65
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "dsu_graph_c99",
+        "target": "vec_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 6,
+            "baseline_total": 7,
+            "delta": -1,
+            "gains": 0,
+            "losses": 1,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              3
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 1,
+            "baseline_total": 7,
+            "delta": -6,
+            "gains": 0,
+            "losses": 6,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              0,
+              1,
+              3,
+              4,
+              7,
+              8
+            ]
+          },
+          {
+            "alpha": 1.05,
+            "total": 0,
+            "baseline_total": 7,
+            "delta": -7,
+            "gains": 0,
+            "losses": 7,
+            "gain_task_indices": [],
+            "loss_task_indices": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7,
+              8
+            ]
+          }
+        ],
+        "dose_deltas": [
+          -1,
+          -6,
+          -7
+        ],
+        "dose_average_delta": -4.666666666666667,
+        "worst_dose_delta": -7,
+        "worst_dose_alphas": [
+          1.05
+        ],
+        "defeat_alphas": [
+          0.35,
+          0.65,
+          1.05
+        ],
+        "all_doses_nonnegative": false,
+        "dose_average_positive": false,
+        "direction_passes_dose_gate": false
+      },
+      {
+        "prior": "dsu_graph_c99",
+        "target": "sparse_csr_c99",
+        "is_self": false,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 7,
+            "baseline_total": 7,
+            "delta": 0,
+            "gains": 0,
+            "losses": 0,
+            "gain_task_indices": [],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 0.65,
+            "total": 8,
+            "baseline_total": 7,
+            "delta": 1,
+            "gains": 1,
+            "losses": 0,
+            "gain_task_indices": [
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 9,
+            "baseline_total": 7,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              5,
+              7
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          0,
+          1,
+          2
+        ],
+        "dose_average_delta": 1.0,
+        "worst_dose_delta": 0,
+        "worst_dose_alphas": [
+          0.35
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      },
+      {
+        "prior": "dsu_graph_c99",
+        "target": "dsu_graph_c99",
+        "is_self": true,
+        "by_alpha": [
+          {
+            "alpha": 0.35,
+            "total": 5,
+            "baseline_total": 4,
+            "delta": 1,
+            "gains": 2,
+            "losses": 1,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": [
+              0
+            ]
+          },
+          {
+            "alpha": 0.65,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          },
+          {
+            "alpha": 1.05,
+            "total": 6,
+            "baseline_total": 4,
+            "delta": 2,
+            "gains": 2,
+            "losses": 0,
+            "gain_task_indices": [
+              3,
+              7
+            ],
+            "loss_task_indices": []
+          }
+        ],
+        "dose_deltas": [
+          1,
+          2,
+          2
+        ],
+        "dose_average_delta": 1.6666666666666667,
+        "worst_dose_delta": 1,
+        "worst_dose_alphas": [
+          0.35
+        ],
+        "defeat_alphas": [],
+        "all_doses_nonnegative": true,
+        "dose_average_positive": true,
+        "direction_passes_dose_gate": true
+      }
+    ],
+    "pairs": [
+      {
+        "pair": [
+          "queue_stack_c99",
+          "vec_c99"
+        ],
+        "pre_registered_candidate": true,
+        "a_to_b": {
+          "prior": "queue_stack_c99",
+          "target": "vec_c99",
+          "dose_deltas": [
+            2,
+            2,
+            3
+          ],
+          "dose_average_delta": 2.3333333333333335,
+          "worst_dose_delta": 2,
+          "worst_dose_alphas": [
+            0.35,
+            0.65
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "b_to_a": {
+          "prior": "vec_c99",
+          "target": "queue_stack_c99",
+          "dose_deltas": [
+            1,
+            1,
+            1
+          ],
+          "dose_average_delta": 1.0,
+          "worst_dose_delta": 1,
+          "worst_dose_alphas": [
+            0.35,
+            0.65,
+            1.05
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "gate": {
+          "rule": "BOTH directions: dose-average delta > 0 AND delta >= 0 at every dose (never negative at any dose)",
+          "a_to_b_dose_average_positive": true,
+          "a_to_b_nonnegative_at_all_doses": true,
+          "b_to_a_dose_average_positive": true,
+          "b_to_a_nonnegative_at_all_doses": true,
+          "passes_dose_gate": true
+        },
+        "verdict": "DOSE_GATE_PASS_ON_REUSED_PANELS__NOT_FRESH_CONFIRMED",
+        "fresh_panel_confirmed": false,
+        "note": "All panels are REUSED *_UNSEEN_10 panels. A gate pass is an exploratory candidate only; fresh-panel replication is required before calling it a cycle."
+      },
+      {
+        "pair": [
+          "queue_stack_c99",
+          "sparse_csr_c99"
+        ],
+        "pre_registered_candidate": false,
+        "a_to_b": {
+          "prior": "queue_stack_c99",
+          "target": "sparse_csr_c99",
+          "dose_deltas": [
+            0,
+            1,
+            1
+          ],
+          "dose_average_delta": 0.6666666666666666,
+          "worst_dose_delta": 0,
+          "worst_dose_alphas": [
+            0.35
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "b_to_a": {
+          "prior": "sparse_csr_c99",
+          "target": "queue_stack_c99",
+          "dose_deltas": [
+            1,
+            3,
+            3
+          ],
+          "dose_average_delta": 2.3333333333333335,
+          "worst_dose_delta": 1,
+          "worst_dose_alphas": [
+            0.35
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "gate": {
+          "rule": "BOTH directions: dose-average delta > 0 AND delta >= 0 at every dose (never negative at any dose)",
+          "a_to_b_dose_average_positive": true,
+          "a_to_b_nonnegative_at_all_doses": true,
+          "b_to_a_dose_average_positive": true,
+          "b_to_a_nonnegative_at_all_doses": true,
+          "passes_dose_gate": true
+        },
+        "verdict": "DOSE_GATE_PASS_ON_REUSED_PANELS__NOT_FRESH_CONFIRMED",
+        "fresh_panel_confirmed": false,
+        "note": "All panels are REUSED *_UNSEEN_10 panels. A gate pass is an exploratory candidate only; fresh-panel replication is required before calling it a cycle."
+      },
+      {
+        "pair": [
+          "queue_stack_c99",
+          "dsu_graph_c99"
+        ],
+        "pre_registered_candidate": true,
+        "a_to_b": {
+          "prior": "queue_stack_c99",
+          "target": "dsu_graph_c99",
+          "dose_deltas": [
+            -1,
+            2,
+            2
+          ],
+          "dose_average_delta": 1.0,
+          "worst_dose_delta": -1,
+          "worst_dose_alphas": [
+            0.35
+          ],
+          "defeat_alphas": [
+            0.35
+          ],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": false,
+          "direction_passes_dose_gate": false
+        },
+        "b_to_a": {
+          "prior": "dsu_graph_c99",
+          "target": "queue_stack_c99",
+          "dose_deltas": [
+            1,
+            1,
+            2
+          ],
+          "dose_average_delta": 1.3333333333333333,
+          "worst_dose_delta": 1,
+          "worst_dose_alphas": [
+            0.35,
+            0.65
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "gate": {
+          "rule": "BOTH directions: dose-average delta > 0 AND delta >= 0 at every dose (never negative at any dose)",
+          "a_to_b_dose_average_positive": true,
+          "a_to_b_nonnegative_at_all_doses": false,
+          "b_to_a_dose_average_positive": true,
+          "b_to_a_nonnegative_at_all_doses": true,
+          "passes_dose_gate": false
+        },
+        "verdict": "DOSE_GATE_FAIL",
+        "fresh_panel_confirmed": false,
+        "note": "All panels are REUSED *_UNSEEN_10 panels. A gate pass is an exploratory candidate only; fresh-panel replication is required before calling it a cycle."
+      },
+      {
+        "pair": [
+          "vec_c99",
+          "sparse_csr_c99"
+        ],
+        "pre_registered_candidate": false,
+        "a_to_b": {
+          "prior": "vec_c99",
+          "target": "sparse_csr_c99",
+          "dose_deltas": [
+            0,
+            1,
+            0
+          ],
+          "dose_average_delta": 0.3333333333333333,
+          "worst_dose_delta": 0,
+          "worst_dose_alphas": [
+            0.35,
+            1.05
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "b_to_a": {
+          "prior": "sparse_csr_c99",
+          "target": "vec_c99",
+          "dose_deltas": [
+            -2,
+            -6,
+            -7
+          ],
+          "dose_average_delta": -5.0,
+          "worst_dose_delta": -7,
+          "worst_dose_alphas": [
+            1.05
+          ],
+          "defeat_alphas": [
+            0.35,
+            0.65,
+            1.05
+          ],
+          "dose_average_positive": false,
+          "all_doses_nonnegative": false,
+          "direction_passes_dose_gate": false
+        },
+        "gate": {
+          "rule": "BOTH directions: dose-average delta > 0 AND delta >= 0 at every dose (never negative at any dose)",
+          "a_to_b_dose_average_positive": true,
+          "a_to_b_nonnegative_at_all_doses": true,
+          "b_to_a_dose_average_positive": false,
+          "b_to_a_nonnegative_at_all_doses": false,
+          "passes_dose_gate": false
+        },
+        "verdict": "DOSE_GATE_FAIL",
+        "fresh_panel_confirmed": false,
+        "note": "All panels are REUSED *_UNSEEN_10 panels. A gate pass is an exploratory candidate only; fresh-panel replication is required before calling it a cycle."
+      },
+      {
+        "pair": [
+          "vec_c99",
+          "dsu_graph_c99"
+        ],
+        "pre_registered_candidate": false,
+        "a_to_b": {
+          "prior": "vec_c99",
+          "target": "dsu_graph_c99",
+          "dose_deltas": [
+            0,
+            0,
+            1
+          ],
+          "dose_average_delta": 0.3333333333333333,
+          "worst_dose_delta": 0,
+          "worst_dose_alphas": [
+            0.35,
+            0.65
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "b_to_a": {
+          "prior": "dsu_graph_c99",
+          "target": "vec_c99",
+          "dose_deltas": [
+            -1,
+            -6,
+            -7
+          ],
+          "dose_average_delta": -4.666666666666667,
+          "worst_dose_delta": -7,
+          "worst_dose_alphas": [
+            1.05
+          ],
+          "defeat_alphas": [
+            0.35,
+            0.65,
+            1.05
+          ],
+          "dose_average_positive": false,
+          "all_doses_nonnegative": false,
+          "direction_passes_dose_gate": false
+        },
+        "gate": {
+          "rule": "BOTH directions: dose-average delta > 0 AND delta >= 0 at every dose (never negative at any dose)",
+          "a_to_b_dose_average_positive": true,
+          "a_to_b_nonnegative_at_all_doses": true,
+          "b_to_a_dose_average_positive": false,
+          "b_to_a_nonnegative_at_all_doses": false,
+          "passes_dose_gate": false
+        },
+        "verdict": "DOSE_GATE_FAIL",
+        "fresh_panel_confirmed": false,
+        "note": "All panels are REUSED *_UNSEEN_10 panels. A gate pass is an exploratory candidate only; fresh-panel replication is required before calling it a cycle."
+      },
+      {
+        "pair": [
+          "sparse_csr_c99",
+          "dsu_graph_c99"
+        ],
+        "pre_registered_candidate": false,
+        "a_to_b": {
+          "prior": "sparse_csr_c99",
+          "target": "dsu_graph_c99",
+          "dose_deltas": [
+            2,
+            2,
+            2
+          ],
+          "dose_average_delta": 2.0,
+          "worst_dose_delta": 2,
+          "worst_dose_alphas": [
+            0.35,
+            0.65,
+            1.05
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "b_to_a": {
+          "prior": "dsu_graph_c99",
+          "target": "sparse_csr_c99",
+          "dose_deltas": [
+            0,
+            1,
+            2
+          ],
+          "dose_average_delta": 1.0,
+          "worst_dose_delta": 0,
+          "worst_dose_alphas": [
+            0.35
+          ],
+          "defeat_alphas": [],
+          "dose_average_positive": true,
+          "all_doses_nonnegative": true,
+          "direction_passes_dose_gate": true
+        },
+        "gate": {
+          "rule": "BOTH directions: dose-average delta > 0 AND delta >= 0 at every dose (never negative at any dose)",
+          "a_to_b_dose_average_positive": true,
+          "a_to_b_nonnegative_at_all_doses": true,
+          "b_to_a_dose_average_positive": true,
+          "b_to_a_nonnegative_at_all_doses": true,
+          "passes_dose_gate": true
+        },
+        "verdict": "DOSE_GATE_PASS_ON_REUSED_PANELS__NOT_FRESH_CONFIRMED",
+        "fresh_panel_confirmed": false,
+        "note": "All panels are REUSED *_UNSEEN_10 panels. A gate pass is an exploratory candidate only; fresh-panel replication is required before calling it a cycle."
+      }
+    ],
+    "pre_registered_candidates": [
+      {
+        "pair": [
+          "queue_stack_c99",
+          "vec_c99"
+        ],
+        "passes_dose_gate": true,
+        "verdict": "DOSE_GATE_PASS_ON_REUSED_PANELS__NOT_FRESH_CONFIRMED",
+        "direction_a_to_b": {
+          "dose_deltas": [
+            2,
+            2,
+            3
+          ],
+          "dose_average_delta": 2.3333333333333335,
+          "worst_dose_delta": 2,
+          "defeat_alphas": []
+        },
+        "direction_b_to_a": {
+          "dose_deltas": [
+            1,
+            1,
+            1
+          ],
+          "dose_average_delta": 1.0,
+          "worst_dose_delta": 1,
+          "defeat_alphas": []
+        },
+        "fresh_panel_confirmed": false
+      },
+      {
+        "pair": [
+          "queue_stack_c99",
+          "dsu_graph_c99"
+        ],
+        "passes_dose_gate": false,
+        "verdict": "DOSE_GATE_FAIL",
+        "direction_a_to_b": {
+          "dose_deltas": [
+            -1,
+            2,
+            2
+          ],
+          "dose_average_delta": 1.0,
+          "worst_dose_delta": -1,
+          "defeat_alphas": [
+            0.35
+          ]
+        },
+        "direction_b_to_a": {
+          "dose_deltas": [
+            1,
+            1,
+            2
+          ],
+          "dose_average_delta": 1.3333333333333333,
+          "worst_dose_delta": 1,
+          "defeat_alphas": []
+        },
+        "fresh_panel_confirmed": false
+      }
+    ],
+    "overall": {
+      "n_unordered_pairs": 6,
+      "n_pre_registered_candidate_pairs": 2,
+      "n_dose_cells": 48,
+      "n_dose_task_evals": 480,
+      "n_baseline_task_evals": 40,
+      "pairs_passing_dose_gate": [
+        [
+          "queue_stack_c99",
+          "vec_c99"
+        ],
+        [
+          "queue_stack_c99",
+          "sparse_csr_c99"
+        ],
+        [
+          "sparse_csr_c99",
+          "dsu_graph_c99"
+        ]
+      ],
+      "pre_registered_candidates_passing_dose_gate": [
+        [
+          "queue_stack_c99",
+          "vec_c99"
+        ]
+      ],
+      "fresh_panel_replication_performed": false,
+      "cycle_claimed": false,
+      "note": "Dose-gate pass is NOT a cycle claim: all panels are reused and a fresh-panel replication is required before calling any pair a cycle."
+    }
+  },
+  "elapsed_s": 495.28,
+  "notes": [
+    "All four *_UNSEEN_10 panels are REUSED exploration panels (same as the skill-graph probe). A gate pass is a candidate only until fresh-panel replication; cycle_claimed is therefore false by construction.",
+    "Greedy only was run (queue: greedy first). No Bo4 and no repeat seeds were run; greedy is deterministic and consumes no RNG; seed is recorded.",
+    "W300's eval path mixes verifiers: 3 skills use verify_c99_fenced (pinned W300-time snapshot), vec_c99 uses gcc-based run_vec_c_test.",
+    "Every dose is reported, including negative deltas (defeat_alphas / by_alpha[*].delta). No best-alpha selection is used for the gate."
+  ]
+}

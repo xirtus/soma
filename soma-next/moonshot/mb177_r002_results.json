@@ -1,0 +1,64 @@
+{
+  "experiment": "MB177_r002",
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "encoder": "BF16 layer 16, no AWQ",
+  "bindings": 96,
+  "rows": 16384,
+  "results": {
+    "Fetch telemetry {}": {
+      "scores": {
+        "cosine_top1": {
+          "correct_keys": 24,
+          "exact_values": 24
+        },
+        "l1_top1": {
+          "correct_keys": 24,
+          "exact_values": 24
+        },
+        "softmax_label_mass": {
+          "correct_keys": 0,
+          "exact_values": 0
+        },
+        "direct_known_key": {
+          "correct_keys": null,
+          "exact_values": 24
+        }
+      },
+      "queries": 24,
+      "accuracy_pass": false
+    },
+    "Look up the reading for {}": {
+      "scores": {
+        "cosine_top1": {
+          "correct_keys": 24,
+          "exact_values": 24
+        },
+        "l1_top1": {
+          "correct_keys": 24,
+          "exact_values": 24
+        },
+        "softmax_label_mass": {
+          "correct_keys": 0,
+          "exact_values": 0
+        },
+        "direct_known_key": {
+          "correct_keys": null,
+          "exact_values": 24
+        }
+      },
+      "queries": 24,
+      "accuracy_pass": false
+    }
+  },
+  "bytes": {
+    "rls": 65536,
+    "canonical_codes": 49152,
+    "persistent_decoder": 114688,
+    "retrieval_index": 134348800,
+    "persistent_total": 134463488,
+    "cuda_read_peak_above_baseline": 5383168
+  },
+  "accuracy_pass": false,
+  "memory_pass": false,
+  "verdict": "KILL"
+}

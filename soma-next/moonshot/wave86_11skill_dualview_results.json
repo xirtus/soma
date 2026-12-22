@@ -1,0 +1,86 @@
+{
+  "wave": "wave86_11skill_dualview_router_and_eval",
+  "hardware": "Tesla T4",
+  "single_view_acc_118": 113,
+  "dual_view_acc_118": 112,
+  "dual_view_errs": [
+    {
+      "idx": 71,
+      "true": "regex",
+      "pred": "math"
+    },
+    {
+      "idx": 88,
+      "true": "c99",
+      "pred": "proto"
+    },
+    {
+      "idx": 89,
+      "true": "c99",
+      "pred": "proto"
+    },
+    {
+      "idx": 91,
+      "true": "c99",
+      "pred": "proto"
+    },
+    {
+      "idx": 94,
+      "true": "c99",
+      "pred": "proto"
+    },
+    {
+      "idx": 96,
+      "true": "c99",
+      "pred": "proto"
+    }
+  ],
+  "bundle_bytes": 1417188,
+  "sha256_ok": true,
+  "mean_hotswap_ms": 2.324,
+  "turn1_total_118": 98,
+  "turn3_total_118": 102,
+  "turn5_total_118": 105,
+  "turn1_breakdown": {
+    "bug": 13,
+    "rs_alg": 10,
+    "py_alg": 7,
+    "sql": 7,
+    "json": 10,
+    "math": 7,
+    "regex": 6,
+    "bash": 10,
+    "c99": 10,
+    "awk": 9,
+    "proto": 9
+  },
+  "turn3_breakdown": {
+    "bug": 13,
+    "rs_alg": 12,
+    "py_alg": 7,
+    "sql": 7,
+    "json": 10,
+    "math": 7,
+    "regex": 6,
+    "bash": 10,
+    "c99": 10,
+    "awk": 10,
+    "proto": 10
+  },
+  "turn5_breakdown": {
+    "bug": 13,
+    "rs_alg": 12,
+    "py_alg": 8,
+    "sql": 8,
+    "json": 10,
+    "math": 8,
+    "regex": 6,
+    "bash": 10,
+    "c99": 10,
+    "awk": 10,
+    "proto": 10
+  },
+  "total_model_calls": 184,
+  "verdict": "KILL",
+  "elapsed_s": 521.06
+}

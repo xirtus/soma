@@ -1,0 +1,48 @@
+{
+  "schema": "soma.d12_01.somasplat/0.1",
+  "wave": "D12-01",
+  "n": 320,
+  "n_skills": 32,
+  "layer": 14,
+  "feature_primary": "h_mean_layer14",
+  "results": {
+    "mean_cosine": {
+      "top1_mean": 0.7949999999999999,
+      "top1_sd": 0.027027185388049595,
+      "top2_mean": 0.9112499999999999,
+      "top2_sd": 0.03289424341735193
+    },
+    "euclidean": {
+      "top1_mean": 0.78875,
+      "top1_sd": 0.025155764746872627,
+      "top2_mean": 0.89875,
+      "top2_sd": 0.02666341125962693
+    },
+    "gaussian_diag": {
+      "top1_mean": 0.7850000000000001,
+      "top1_sd": 0.02850438562747846,
+      "top2_mean": 0.8987499999999999,
+      "top2_sd": 0.03229502670690957
+    },
+    "gaussian_rank4": {
+      "top1_mean": 0.7787499999999999,
+      "top1_sd": 0.011353688827865553,
+      "top2_mean": 0.8987499999999999,
+      "top2_sd": 0.022707377655731203
+    },
+    "logistic": {
+      "top1_mean": 0.8550000000000001,
+      "top1_sd": 0.02137828922060882,
+      "top2_mean": 0.9574999999999999,
+      "top2_sd": 0.01617772388193098
+    }
+  },
+  "best_baseline": "logistic",
+  "best_gaussian": "gaussian_diag",
+  "gate_pass": false,
+  "gate": "best gaussian top1 >= best baseline +5pp OR top2 >= top1+2pp",
+  "elapsed_s": 12.9,
+  "note": "5-shots per class, 5 splits; random seed 20261219+split; StandardScaler fit on train split. Gaussian rank4 uses shared diagonal lam0=0.02*mean_global_var plus top4 class covariance eigens.",
+  "gate_pass_naive_top2_coverage_branch": true,
+  "gate_note": "top2 coverage >= top1+2pp is tautological (top2 includes top1); not accepted as a gate pass. Top-1 gaussian loses to logistic and top2 gaussian is also below logistic. See d12_01_somasplat_summary.json"
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "soma.somasynth.v0_2.protocol/1",
+  "created_utc": "2026-12-21T10:22:00.948816+00:00",
+  "sealed_utc": "2026-12-21T10:22:00.948816+00:00",
+  "purpose": "SomaSynth v0.2 REPAIR: contract-first CEGIS on fresh contracts whose postconditions are relational/quantified CHARACTERISATIONS, not answer expressions; mandatory postcondition-transcription anti-triviality control; protocol sealed BEFORE any validation, control or synthesis run.",
+  "repair_context": "Responds to v0.1 audit: 6/10 ensures had a literal answer RHS and a postcondition-transcription probe got 10/10; v0.1's protocol was sealed after a 60s smoke. v0.1 results are NOT reused as evidence for this claim.",
+  "fresh_only": true,
+  "task_ids": [
+    "V01",
+    "V02",
+    "V03",
+    "V04",
+    "V05",
+    "V06"
+  ],
+  "task_names": [
+    "align_up_8_u32",
+    "avg_ceil_u32",
+    "is_pow2_u32",
+    "sort3_i32",
+    "reverse_bytes_u32",
+    "max3_u32"
+  ],
+  "not_reusing_prior_tasks": [
+    "W01-W05 (SomaWitness)",
+    "F01-F10 (v0.1) are NOT part of this claim"
+  ],
+  "seed": 20261223,
+  "budget_s_per_task": 600.0,
+  "cbmc_timeout_s": 120,
+  "max_z3_checks_per_cegis_round": 12,
+  "gate": {
+    "rule": "GO_REPAIR iff (a) the mandatory postcondition-transcription control accepts ZERO of its harvested candidate bodies (accepted_total == 0), (b) at least 3 of the 6 fresh tasks V01-V06 are SYNTHESIZED_CBMC_VERIFIED within the fixed 600 s/task budget with no manual patch/edit, and (c) the pre-run reference/oracle validation is ok. Else REPAIR_NOT_MET.",
+    "go_threshold": 3,
+    "denominator": 6,
+    "control_required_accepted_max": 0,
+    "decision_GO": "REPAIR_FEASIBLE",
+    "decision_otherwise": "REPAIR_NOT_MET",
+    "partial_run_cannot_claim": true
+  },
+  "acceptance_definition": "SYNTHESIZED_CBMC_VERIFIED = CEGIS found a candidate in the hand-written family within budget; Z3 QF_BV says (precondition AND candidate != frozen postcondition) is UNSAT; the emitted C spliced into the frozen prefix+suffix is ACCEPTED by the frozen SomaWitness trial CBMC 6.11.0 scorer (VERIFICATION SUCCESSFUL, properties_failed==0); and the independent Python-oracle boundary+random C harness (clang, UBSan) PASSes.",
+  "mandatory_transcription_control": {
+    "purpose": "anti-triviality: if copying the postcondition RHS into the body already passes, the contract reveals the answer and the task must not count.",
+    "definition": "Purely syntactic harvest from the frozen ensures text: for every top-level || disjunct of the form `__CPROVER_return_value == EXPR`, emit `return (EXPR);`; for every `COND ==> __CPROVER_return_value == EXPR` clause (excluding quantifier clauses), emit `if (COND) return (EXPR);`. Build prefix+body+suffix and send to the SAME frozen CBMC scorer. No oracle, no search.",
+    "expected": "control must fail to produce an accepted implementation; required accepted_total == 0",
+    "strict_zero_required": true
+  },
+  "validation_required_before_claim": {
+    "reference_cbmc": "all 6 reference bodies ACCEPTED by frozen CBMC scorer",
+    "oracle_boundary": "independent Python spec oracle boundary+64 random vectors per task, compiled C harness with UBSan PASSES against compiled reference",
+    "known_bad": "a trivial wrong mutant (return 0; or empty pointer body for V04) is REJECTED by CBMC and its boundary harness fails"
+  },
+  "sketch_families": {
+    "V01": {
+      "family": "alignment forms: (x+C)&maskK, ((x+C)>>K)<<K (K 1..5), ((x+C)/D)*D (D 2,4,8,16,32), x+(0-x)%D, x+(D-x%D)%D: 250",
+      "size": 250
+    },
+    "V02": {
+      "family": "ceil-average bit identities: (a|b)-((a^b)>>K), (a&b)+((a^b)>>K)+((a^b)&1), (a>>K)+(b>>K)+((a|b)&1), (a+b+1)>>K; K 0..31: 128",
+      "size": 128
+    },
+    "V03": {
+      "family": "10 hand-written power-of-two condition templates, returned as cond ? 1 : 0: 10",
+      "size": 10
+    },
+    "V04": {
+      "family": "3 compare-exchanges over 6 ordered pairs of 3 local values, then write back *a,*b,*c: 6^3 = 216",
+      "size": 216
+    },
+    "V05": {
+      "family": "all 24 assignments of the 4 source bytes to the 4 output byte positions (shift/mask/OR expression): 24",
+      "size": 24
+    },
+    "V06": {
+      "family": "umax3/umin3 expression trees over a permutation of a,b,c (2 shapes x 6 perms x 2 x 2): 48",
+      "size": 48
+    }
+  },
+  "inputs": {
+    "tasks_path": "soma-next/moonshot/somasynth_v0_2_tasks.json",
+    "tasks_sha256": "f9a3a7ec5a5ff748a7177230ac5a20401452ef3d082d0114894b4b77a10c2fb3"
+  },
+  "files": {
+    "tasks": {
+      "path": "soma-next/moonshot/somasynth_v0_2_tasks.json",
+      "sha256": "f9a3a7ec5a5ff748a7177230ac5a20401452ef3d082d0114894b4b77a10c2fb3"
+    },
+    "script": {
+      "path": "soma-next/moonshot/experiment_somasynth_v0_2.py",
+      "sha256": "9366a7ff06ba719e35d2f93b8f08bc90e843b091f9ee8cb3aecdb642df11b33b"
+    },
+    "frozen_somawitness_scorer": {
+      "path": "soma-next/moonshot/experiment_somawitness_v0_trial.py",
+      "sha256": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b"
+    }
+  },
+  "pre_seal_development_disclosure": {
+    "authoring_checks": "While authoring, the NL specs were written first, then contracts, then reference bodies. CBMC was used only to confirm that each reference body DISCHARGES its contract (contract validity). No synthesis family outcome, no CEGIS run, no oracle-boundary validation, no transcription-control run, and no smoke of the synthesis was executed before this seal.",
+    "no_smoke": "There is NO pre-seal smoke/first-run for v0.2. This seal precedes --validate, --control and --run.",
+    "tasks_are_new": "V01-V06 are new functions with new relational/quantified contracts; no task or result from v0.1 is an input to this claim."
+  },
+  "post_seal_commitments": [
+    "No edits to tasks or script after this seal (the run verifies their sha256).",
+    "Report all 6 records including failures/timings and the transcription control.",
+    "Evaluate the gate exactly: zero accepted transcription candidates, >=3/6 verified, validation ok.",
+    "No retry, no seed search, no post-hoc task or family change."
+  ],
+  "not_claiming": [
+    "capability",
+    "general program synthesis",
+    "LLM performance",
+    "GPU use",
+    "blind prediction beyond the sealed protocol",
+    "that hand-written sketch families discover algorithms"
+  ],
+  "amendments": [
+    {
+      "utc": "2026-12-21T10:22:24.901174+00:00",
+      "stage": "after --validate, BEFORE --control and BEFORE any synthesis run",
+      "what": "script MACRO_SHIM: __CPROVER_requires/ensures/assigns/... changed from single-argument to variadic macros (fix: __CPROVER_assigns(*a,*b,*c) has commas; V04 boundary harness failed to compile)",
+      "why": "the v0.2 validation --validate reported oracle_boundary_pass 5/6 because V04 reference boundary harness COMPILED_ERROR (undeclared sort3_i32, due to the 1-arg assigns macro); references were all 6/6 CBMC ACCEPTED, mutants 6/6 REJECTED",
+      "task_contracts_changed": false,
+      "gate_changed": false,
+      "seed_changed": false,
+      "family_definitions_changed": false,
+      "script_sha256_before": "7138140c8dfaba4de005f45a62275df6b1cc2f6b490cee7ffd625b51b4bcc300",
+      "script_sha256_after": "9366a7ff06ba719e35d2f93b8f08bc90e843b091f9ee8cb3aecdb642df11b33b",
+      "disclosure": "This is a post-seal amendment of the script hash only. The protocol's gate, tasks, families, seed and budget are unchanged. No synthesis candidate search/CEGIS outcome existed when this was made (only the reference validation had run)."
+    }
+  ]
+}

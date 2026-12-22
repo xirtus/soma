@@ -1,0 +1,30 @@
+{
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "vram_gb": 39.5,
+  "wall_clock_s": 915.39,
+  "giant_teacher": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "draft": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "quantized_projections": 252,
+  "weight_bits": "4-bit g64 native (~1.6 GB, 0 FP16 master, 0 adapters)",
+  "kv_compression": "4.0x Causal-dPPL O(1)-KV [5,7,12,16,18,19,21,25,33]",
+  "giant_harvest_count": 9,
+  "fold_steps": 40,
+  "final_4bit_loss": 0.2614,
+  "pre_train_greedy": 0,
+  "post_train_greedy": 0,
+  "pre_heldout_greedy": 0,
+  "post_heldout_greedy": 0,
+  "pre_heldout_bo4": 0,
+  "post_heldout_bo4": 0,
+  "pre_core_ppl": 2.9352,
+  "post_core_ppl": 2.9367,
+  "core_drift_pct": 0.05,
+  "speculative_decode_05b_to_4bit_3b": {
+    "exact_match": "4/4",
+    "exact_match_pct": 100.0,
+    "accept_rate_pct": 49.2,
+    "mean_tokens_per_step_tau": 4.57,
+    "wall_speedup_x": 0.76
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "experiment": "MB-001",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 1523.0,
+  "teacher_verified_math_n": 16,
+  "cartridges": {
+    "rust": {
+      "bytes": 254512,
+      "crc32": "0x0F7111A9"
+    },
+    "voice": {
+      "bytes": 254512,
+      "crc32": "0x7677B48B"
+    },
+    "math_r4": {
+      "bytes": 127408,
+      "crc32": "0x4FB4D9BD"
+    },
+    "total_kb": 621.52
+  },
+  "results": [
+    {
+      "label": "Pristine_Q4_1_3B",
+      "fold_ms": 0.0,
+      "voice_unseen_n": 7,
+      "voice_unseen_pct": 58.33,
+      "rust_train": 2,
+      "rust_unseen_bo4": 2,
+      "math_unseen_n": 5,
+      "math_unseen_pct": 41.67,
+      "core_ppl": 1.7799,
+      "core_drift_pct": 0.0
+    },
+    {
+      "label": "Math_Only_r4_124KB",
+      "fold_ms": 19.15,
+      "voice_unseen_n": 8,
+      "voice_unseen_pct": 66.67,
+      "rust_train": 3,
+      "rust_unseen_bo4": 2,
+      "math_unseen_n": 8,
+      "math_unseen_pct": 66.67,
+      "core_ppl": 1.7822,
+      "core_drift_pct": 0.13
+    },
+    {
+      "label": "Naive_3Domain_R+V+M",
+      "fold_ms": 20.19,
+      "voice_unseen_n": 12,
+      "voice_unseen_pct": 100.0,
+      "rust_train": 4,
+      "rust_unseen_bo4": 2,
+      "math_unseen_n": 8,
+      "math_unseen_pct": 66.67,
+      "core_ppl": 1.7762,
+      "core_drift_pct": -0.21
+    },
+    {
+      "label": "Soma_Orth_3Domain_Polymath",
+      "fold_ms": 49.02,
+      "voice_unseen_n": 12,
+      "voice_unseen_pct": 100.0,
+      "rust_train": 4,
+      "rust_unseen_bo4": 2,
+      "math_unseen_n": 9,
+      "math_unseen_pct": 75.0,
+      "core_ppl": 1.779,
+      "core_drift_pct": -0.05
+    }
+  ],
+  "math_lift_pp": 33.33,
+  "verdict": "KILL"
+}

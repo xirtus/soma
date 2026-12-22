@@ -1,0 +1,110 @@
+{
+  "schema": "somac-cleanroom-v0.2-freeze",
+  "version": "0.2.0",
+  "frozen_utc": "2026-12-21T14:11:13Z",
+  "seed": {
+    "authoring_nonce_hex": "4a8c20a2ec8b321c6e1590631bea51ba",
+    "test_rng_seed_hex": "1a55c796a68b158cebb6b81b67c4c9ec",
+    "created_utc": "2026-12-21T14:00:55Z",
+    "task_order": "frozen list order, 1..16",
+    "test_rng_rule": "For each task id, seed = first 16 bytes of SHA-256(\"somac-v0.2|\" + test_rng_seed_hex + \"|\" + task_id), interpreted big-endian; use Python random.Random(seed)."
+  },
+  "task_count": 16,
+  "task_record_sha256": {
+    "scr_floor_mod_i32": "885147785d6a9ff1c2ec00289f98607add11706a848e2f4d4dc38015f06e99b9",
+    "scr_count_bits_upto": "118f2f3941967e0aa776b256bbc0b094697cc96b8756eae35d8ab9a0f7ea6675",
+    "scr_count_primes_leq": "86671d203f559e698370841ab6eaaab99a4549cf62145cc372560641b228a21f",
+    "scr_merge_intervals": "49b2c4e1f6e8bf1fabf633681216e854256590dd0f2b61c6c3bfd3949e7c7150",
+    "scr_count_subarray_sum": "0e62acaabceaffd2d1ae35c1d8ddbc151f7d793a4b0ddea538cb0bfc0de6abd2",
+    "scr_matrix_chain_min_ops": "799815809677972ebfeab6d290b9f41453d839f231d1bd3fe17f5dab029e7367",
+    "scr_zero_matrix": "ee18e4d1e2c0cec5a95d1b7cb848bf1577ac380b987c85a2aa9f23774aa632f4",
+    "scr_min_swaps_perm": "a7fe6c0ae684361649090cc47ffae24cc45387c10c7744fd67063af2af6deee5",
+    "scr_max_product_subarray": "3d6d3e7b2db823a4342b4aa44379721eb899af42ae72ae1aaa87c9f7f2c188e3",
+    "scr_min_path_sum": "3a9131a8075ca31a391e0d7c8d1a3c5c9abb88217836f5856927238b3a6cbe25",
+    "scr_schedule_max_profit": "62cdabc3dd076889b09aca17a516f53042248998428a40bcf1a348feeee56806",
+    "scr_edit_distance": "f68e18ef8718a8dc6f27fa24b0fc4628f4d18a567bfda074d541322ccb1b8c68",
+    "scr_pow_mod_u64": "ae6aea4bec18cee19330176138f8780faa9a88c1a63a6554481b6011525527a6",
+    "scr_count_inversions": "41a8244f9e866cd9b66d12286d94389b3aec7ba521f088e3830843430a89338b",
+    "scr_lps_length": "e64f090a91fe8b6b2c7babdfe5ce40c1e37b668755b7dc5e5df767eb36e8aa5e",
+    "scr_coin_change_min": "0166f1eedcb04290682d675b2d1bebf0dfbe25227a076dcbed291ef6dd8fb204"
+  },
+  "files": {
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_tasks.json": {
+      "sha256": "2d034a7b1a23c2bda96e0690f7a114f9fcf691ed71ae7ce8c6f67d0300ac9957",
+      "bytes": 111499
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/build_somac_v02.py": {
+      "sha256": "fbf9ff704d5a4d738e1e7c131766d41373603a9247195834ed890afc58f6eba3",
+      "bytes": 14288
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/validate_somac_v02.py": {
+      "sha256": "084e431e11bf0549ffae2157d859659ce11bc453e29949bb25506b762b111992",
+      "bytes": 44095
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/SOMACLEANROOM_V02_PROTOCOL.md": {
+      "sha256": "cb88f7b55373e9580e2d486df2696a8dfc35a0b3f24f1e533b681aeb45d16163",
+      "bytes": 11087
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_oracle_defect_log.md": {
+      "sha256": "3194ff59ec01e17e823eab838c4d3f16b7d981c1de28f6da24948bb5e30b93f1",
+      "bytes": 873
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_anchor_set.json": {
+      "sha256": "145a593da987e07c61f788ecce1c6194d32f746de62092ca8b852495378e574c",
+      "bytes": 12146
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/build_anchor_set_v02.py": {
+      "sha256": "a837d641813b1f8833579ae98b047bab3a919f89c347d06da1b18de02af8b299",
+      "bytes": 4466
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_anchor_validation_results.json": {
+      "sha256": "f11eb2dec3cdc5476311b6bb7827b38fa6324e2bfa30529a132ed5cf7c38049d",
+      "bytes": 1627
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_overlap_check.py": {
+      "sha256": "e2fb1ec5c99cacea4e41eece676d625e3394005e895386858ce08d280e17d929",
+      "bytes": 12024
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_overlap_check.json": {
+      "sha256": "fcc89367ca4266ebdd4c783f222a3838e1f6aa8df49ff78d65c52379192b5892",
+      "bytes": 24063
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_overlap_check.md": {
+      "sha256": "f499d8b346603266124050f07fb930d3cb580444b00a4e32c747ad425915cc6c",
+      "bytes": 3072
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_2_DESIGN_2026-12-21.md": {
+      "sha256": "4977eafd08a9c297d37a5259655c1ebbd551f243b92b6659f79e8557d2695413",
+      "bytes": 5338
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_2_AUDIT_RESPONSE_2026-12-21.md": {
+      "sha256": "58958de669a22dce5b93cfaec17fae8a6aa8ea13199c85ed9c34ab8f0753122b",
+      "bytes": 5628
+    }
+  },
+  "author": {
+    "agent_role": "cleanroom-benchmark-builder",
+    "agent_id": "somac-cleanroom-v0.2-author",
+    "declared_model": "deepseek-flash",
+    "source_basis": [
+      "the two close-out files permitted for v0",
+      "the v0 and v0.1 independent audit documents",
+      "the author's own immutable v0/v0.1 seed files",
+      "the 10 old Soma task-bank JSON files, read solely for the directed v0.2 full old-bank overlap check"
+    ],
+    "clean_room_attestation": "v0.2 is a revision of this author's own immutable v0.1 seed. For this revision the author was explicitly directed by the lead to run a full old-bank overlap check, so it read the ten named old task-bank JSON files for that check and no prompt-spec generator, prior result log, or candidate answer. No candidate model, GPU, or capability trial was run.",
+    "scoring_eligibility_rule": "The measured candidate model version must be independently recorded and must NOT be the declared author model 'deepseek-flash', regardless of agent name. The author agent_id is also ineligible. A self-declared model label alone is not sufficient evidence for independence.",
+    "independence_limit": "The v0 audit was authored in a separate context by the same declared model, deepseek-flash; it is a source audit, not a model-independent human review and not G0/G1."
+  },
+  "supersedes": {
+    "version": "v0.1",
+    "tasks_sha256": "f9146b70f5e560f9f2e61662b80abe8be68e8bd344358e88537ccfbf7b18b22d",
+    "audit_verdict": "SEED_AUDIT_FAIL",
+    "audit_document": "docs/soma-journal/SOMACLEANROOM_V0_1_AUDIT_2026-12-21.md",
+    "migration_rule": "v0.1 files were read only; v0.2 is new, separately hashed, and never edits v0.1 in place"
+  },
+  "freeze_rule": "No authored prompt, reference, oracle, boundary vector, test, anchor, overlap report, protocol, or design edit may follow this seal for the recorded final validation run; an edit requires a new version and a new freeze. This seal precedes the final CPU-only reference/oracle validation (with UBSan).",
+  "no_candidate_model_or_gpu_run": true,
+  "g0_state": "STOP; no positive claim passes the frozen ledger",
+  "claim": "none; seed design only"
+}

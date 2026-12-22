@@ -1,0 +1,116 @@
+{
+  "experiment": "MB-049_r002",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 7.9,
+  "results": [
+    {
+      "config": "Masked_KIVI4b_4Pillars_SW64",
+      "seq_len": 4096,
+      "wire_kb": 5381.75,
+      "compression_x": 27.4,
+      "teleport_ms": 42.26,
+      "speedup_x": 10.83,
+      "ref_ppl": 3.3421,
+      "teleport_ppl": 13.0882,
+      "survival_pct": 25.54,
+      "top1_agreement_pct": 61.86
+    },
+    {
+      "config": "Masked_KIVI2b_4Pillars_SW64",
+      "seq_len": 4096,
+      "wire_kb": 3367.75,
+      "compression_x": 43.78,
+      "teleport_ms": 5.53,
+      "speedup_x": 82.76,
+      "ref_ppl": 3.3421,
+      "teleport_ppl": 254.9317,
+      "survival_pct": 1.31,
+      "top1_agreement_pct": 24.58
+    },
+    {
+      "config": "Masked_KIVI2b_4Pillars_SW32",
+      "seq_len": 4096,
+      "wire_kb": 2989.75,
+      "compression_x": 49.32,
+      "teleport_ms": 5.38,
+      "speedup_x": 85.15,
+      "ref_ppl": 3.3421,
+      "teleport_ppl": 78.8018,
+      "survival_pct": 4.24,
+      "top1_agreement_pct": 35.59
+    },
+    {
+      "config": "Masked_KIVI2b_Had_4Pillars_SW64",
+      "seq_len": 4096,
+      "wire_kb": 3367.75,
+      "compression_x": 43.78,
+      "teleport_ms": 67.32,
+      "speedup_x": 6.8,
+      "ref_ppl": 3.3421,
+      "teleport_ppl": 13005.0501,
+      "survival_pct": 0.03,
+      "top1_agreement_pct": 3.39
+    },
+    {
+      "config": "Masked_KIVI4b_4Pillars_SW64",
+      "seq_len": 8192,
+      "wire_kb": 9989.75,
+      "compression_x": 29.52,
+      "teleport_ms": 5.44,
+      "speedup_x": 60.33,
+      "ref_ppl": 3.3864,
+      "teleport_ppl": 13.1775,
+      "survival_pct": 25.7,
+      "top1_agreement_pct": 63.56
+    },
+    {
+      "config": "Masked_KIVI2b_4Pillars_SW64",
+      "seq_len": 8192,
+      "wire_kb": 5927.75,
+      "compression_x": 49.75,
+      "teleport_ms": 5.3,
+      "speedup_x": 61.96,
+      "ref_ppl": 3.3864,
+      "teleport_ppl": 819.2926,
+      "survival_pct": 0.41,
+      "top1_agreement_pct": 16.95
+    },
+    {
+      "config": "Masked_KIVI2b_4Pillars_SW32",
+      "seq_len": 8192,
+      "wire_kb": 5549.75,
+      "compression_x": 53.14,
+      "teleport_ms": 5.35,
+      "speedup_x": 61.37,
+      "ref_ppl": 3.3864,
+      "teleport_ppl": 1503.332,
+      "survival_pct": 0.23,
+      "top1_agreement_pct": 16.1
+    },
+    {
+      "config": "Masked_KIVI2b_Had_4Pillars_SW64",
+      "seq_len": 8192,
+      "wire_kb": 5927.75,
+      "compression_x": 49.75,
+      "teleport_ms": 6.58,
+      "speedup_x": 49.9,
+      "ref_ppl": 3.3864,
+      "teleport_ppl": 13872.9459,
+      "survival_pct": 0.02,
+      "top1_agreement_pct": 1.69
+    }
+  ],
+  "best_passing": {
+    "config": "Masked_KIVI4b_4Pillars_SW64",
+    "seq_len": 4096,
+    "wire_kb": 5381.75,
+    "compression_x": 27.4,
+    "teleport_ms": 42.26,
+    "speedup_x": 10.83,
+    "ref_ppl": 3.3421,
+    "teleport_ppl": 13.0882,
+    "survival_pct": 25.54,
+    "top1_agreement_pct": 61.86
+  },
+  "verdict": "KILL"
+}

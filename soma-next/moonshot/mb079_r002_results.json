@@ -1,0 +1,25 @@
+{
+  "experiment": "MB-079_r002",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 23.4,
+  "results": [
+    {
+      "label": "Naive_Sum_Overlap10",
+      "fold_ms": 22.88,
+      "voice_n": 0,
+      "voice_pct": 0.0,
+      "core_ppl": 2.7734,
+      "core_drift_pct": 55.82
+    },
+    {
+      "label": "Soma_SVD_Guarded_Overlap10",
+      "fold_ms": 293.8,
+      "voice_n": 11,
+      "voice_pct": 91.67,
+      "core_ppl": 1.8299,
+      "core_drift_pct": 2.81
+    }
+  ],
+  "drift_reduction_x": 19.86,
+  "verdict": "KEEP"
+}

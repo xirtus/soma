@@ -1,0 +1,79 @@
+{
+  "experiment": "MB-118_64byte_internal_latent_language",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 19.5,
+  "n_train": 144,
+  "n_unseen_test": 48,
+  "english_baseline": {
+    "avg_bytes": 245.6,
+    "avg_tokens": 45.9
+  },
+  "packet_sweep": {
+    "8B": {
+      "packet_bytes": 8,
+      "unseen_exact_5axis_acc": 0.3125,
+      "per_axis_acc": [
+        0.6458,
+        0.625,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "byte_compression_vs_english": 30.7,
+      "token_reduction_vs_english": 45.9
+    },
+    "16B": {
+      "packet_bytes": 16,
+      "unseen_exact_5axis_acc": 0.8333,
+      "per_axis_acc": [
+        0.9792,
+        0.9583,
+        0.9792,
+        0.9167,
+        1.0
+      ],
+      "byte_compression_vs_english": 15.35,
+      "token_reduction_vs_english": 45.9
+    },
+    "32B": {
+      "packet_bytes": 32,
+      "unseen_exact_5axis_acc": 1.0,
+      "per_axis_acc": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "byte_compression_vs_english": 7.67,
+      "token_reduction_vs_english": 45.9
+    },
+    "64B": {
+      "packet_bytes": 64,
+      "unseen_exact_5axis_acc": 0.9792,
+      "per_axis_acc": [
+        1.0,
+        0.9792,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "byte_compression_vs_english": 3.84,
+      "token_reduction_vs_english": 45.9
+    },
+    "128B": {
+      "packet_bytes": 128,
+      "unseen_exact_5axis_acc": 0.8958,
+      "per_axis_acc": [
+        1.0,
+        0.8958,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "byte_compression_vs_english": 1.92,
+      "token_reduction_vs_english": 45.9
+    }
+  },
+  "verdict": "KEEP"
+}

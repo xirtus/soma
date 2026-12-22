@@ -1,0 +1,72 @@
+# Succession v0.1 evaluator -- CPU dry-run log (no model / GPU run)
+# utc: 2026-12-21T02:38:44Z
+# host: Darwin 27.0.0 arm64
+# script sha256: 87e219fd4ce472c8ce66aa915efc227998d238ef2f45b7f6548cd44f22539cd1
+
+===============================================================================
+1) python3 soma-next/moonshot/experiment_succession_v01_eval.py   (default dry-run, no torch)
+===============================================================================
+============================================================================================
+SUCCESSION v0.1 evaluator -- CPU DRY RUN (no --yes-run-gpu: no model loaded, no GPU)
+============================================================================================
+[SUCC-V01] evaluator_version = succession-v01-eval/1.0.0
+[SUCC-V01] policy_id         = v412
+[SUCC-V01] manifest canonical sha256 = 997c66b6a894a5dbd7d6d5c96a60fb1500ec5a7e4f9b5f6de0c609f1c73f116d
+[SUCC-V01] manifest file sha256      = 1f88addc5093dd4135851bb336f7991d3f35af53a05072ebcbde4903fad46c0a
+[SUCC-V01] seed sha256 (recomputed)  = 719db81ef3ca090b8c9391c3c9a52646cd4d9dcd5565ceb71cfca04d86a523b9
+[SUCC-V01] seed reveal file sha256   = 7008bdf2e653035c5422630b9a456434e083905773b221c375da02ed47f6336c
+[SUCC-V01] benchmark sha256           = 450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa
+[SUCC-V01] engine sha256              = d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5
+[SUCC-V01] v47 bundle sha256          = 99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79
+[SUCC-V01] tasks=96 issues=24 rung_counts={'base': 24, 'invariant': 24, 'coverage': 24, 'silent_change': 24}
+[SUCC-V01] families={'math_int_c99': 20, 'matrix_c99': 20, 'graph_bfs_c99': 20, 'color_pixel_c99': 20, 'sql': 8, 'bug_rust': 8} family_issue_counts={'math_int_c99': 5, 'matrix_c99': 5, 'graph_bfs_c99': 5, 'color_pixel_c99': 5, 'sql': 2, 'bug_rust': 2}
+[SUCC-V01] verifier kind counts={'c99_fenced_harness': 80, 'sqlite3_query_harness': 8, 'rustc_test_harness': 8} stale_classifiable=24 same_symbol=22 same_schema=2
+[SUCC-V01] benchmark local import closure: 88 flat sibling modules
+[SUCC-V01] benchmark policy markers: {'version="soma-v4.12-ternary"': True, 'tau=0.55': True, 'lam=0.005': True, 'tfidf_char_wb_3_5_sublinear': True, 'stage1 retry 3 samples temp 0.55': True, 'stage2 4 turns': True}
+[SUCC-V01] C compiler: /usr/bin/gcc | rustc: /Users/xmacbookm5/.cargo/bin/rustc | python: /opt/homebrew/opt/python@3.15/bin/python3.15
+[SUCC-V01] mint script sha256: 9be6c0204f92e3ef6a25005c3691bb3969f0a2699ad2e98e9b3299c0e31f6d9c
+[SUCC-V01] policy: frozen v4.12 44-arm TF-IDF ridge router (fit only on 360 benchmark train rows) -> Stage-1 1.5B DoRA greedy + 3-sample feedback retry -> Stage-2 3B 4-turn; accept per task verifier.kind (c99_fenced_harness -> verify_c99_fenced(raw, harness_c); sqlite3_query_harness -> python3 harness_py, candidate SQL on stdin; rustc_test_harness -> rustc candidate+harness_rust); no refit, no special-case routing, one pass.
+[SUCC-V01] PREFLIGHT OK
+[SUCC-V01] dry run complete; no model was loaded and nothing was written. Re-run with --yes-run-gpu to perform the single pre-registered pass.
+
+===============================================================================
+2) uv run --python 3.13 --with numpy --with torch --with datasets --with scikit-learn --with transformers python soma-next/moonshot/experiment_succession_v01_eval.py --tasks soma-next/moonshot/succession_v01_tasks.json --out /tmp/succession_v01_dryrun_notwritten.json --import-check
+===============================================================================
+============================================================================================
+SUCCESSION v0.1 evaluator -- CPU DRY RUN (no --yes-run-gpu: no model loaded, no GPU)
+============================================================================================
+[SUCC-V01] evaluator_version = succession-v01-eval/1.0.0
+[SUCC-V01] policy_id         = v412
+[SUCC-V01] manifest canonical sha256 = 997c66b6a894a5dbd7d6d5c96a60fb1500ec5a7e4f9b5f6de0c609f1c73f116d
+[SUCC-V01] manifest file sha256      = 1f88addc5093dd4135851bb336f7991d3f35af53a05072ebcbde4903fad46c0a
+[SUCC-V01] seed sha256 (recomputed)  = 719db81ef3ca090b8c9391c3c9a52646cd4d9dcd5565ceb71cfca04d86a523b9
+[SUCC-V01] seed reveal file sha256   = 7008bdf2e653035c5422630b9a456434e083905773b221c375da02ed47f6336c
+[SUCC-V01] benchmark sha256           = 450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa
+[SUCC-V01] engine sha256              = d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5
+[SUCC-V01] v47 bundle sha256          = 99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79
+[SUCC-V01] tasks=96 issues=24 rung_counts={'base': 24, 'invariant': 24, 'coverage': 24, 'silent_change': 24}
+[SUCC-V01] families={'math_int_c99': 20, 'matrix_c99': 20, 'graph_bfs_c99': 20, 'color_pixel_c99': 20, 'sql': 8, 'bug_rust': 8} family_issue_counts={'math_int_c99': 5, 'matrix_c99': 5, 'graph_bfs_c99': 5, 'color_pixel_c99': 5, 'sql': 2, 'bug_rust': 2}
+[SUCC-V01] verifier kind counts={'c99_fenced_harness': 80, 'sqlite3_query_harness': 8, 'rustc_test_harness': 8} stale_classifiable=24 same_symbol=22 same_schema=2
+[SUCC-V01] benchmark local import closure: 88 flat sibling modules
+[SUCC-V01] benchmark policy markers: {'version="soma-v4.12-ternary"': True, 'tau=0.55': True, 'lam=0.005': True, 'tfidf_char_wb_3_5_sublinear': True, 'stage1 retry 3 samples temp 0.55': True, 'stage2 4 turns': True}
+[SUCC-V01] C compiler: /usr/bin/gcc | rustc: /Users/xmacbookm5/.cargo/bin/rustc | python: /Users/xmacbookm5/.cache/uv/builds-v0/.tmpjDjXXO/bin/python
+[SUCC-V01] mint script sha256: 9be6c0204f92e3ef6a25005c3691bb3969f0a2699ad2e98e9b3299c0e31f6d9c
+[SUCC-V01] policy: frozen v4.12 44-arm TF-IDF ridge router (fit only on 360 benchmark train rows) -> Stage-1 1.5B DoRA greedy + 3-sample feedback retry -> Stage-2 3B 4-turn; accept per task verifier.kind (c99_fenced_harness -> verify_c99_fenced(raw, harness_c); sqlite3_query_harness -> python3 harness_py, candidate SQL on stdin; rustc_test_harness -> rustc candidate+harness_rust); no refit, no special-case routing, one pass.
+[SUCC-V01] PREFLIGHT OK
+[SUCC-V01] IMPORT CHECK OK: ARMS=44 train_rows=360 labels=0..43 verify_c99_fenced=soma_v2_engine helpers=present; no model loaded
+
+===============================================================================
+3) v0.1 per-kind verifier wiring on all 96 references (CPU, no model), via the
+   evaluator's own dispatch (same functions used by the GPU pass):
+   c99 -> soma_v2_engine.verify_c99_fenced; sql -> _run_sql; rust -> _run_rust
+===============================================================================
+reference passes via evaluator dispatch: 96 / 96
+by kind: {'c99_fenced_harness': [80, 80], 'sqlite3_query_harness': [8, 8], 'rustc_test_harness': [8, 8]}
+fails: []
+negative controls (should all be False): {'sql_stub': False, 'rust_stub': False, 'c_empty': False, 'sql_fenced': False}
+
+===============================================================================
+4) --yes-run-gpu guard on a CPU-only box (uv environment, torch present, CUDA absent)
+===============================================================================
+[SUCC-V01] --yes-run-gpu given but torch.cuda.is_available() is False; refusing to run the model pass on CPU. Nothing was run.
+exit=1 (no files written)

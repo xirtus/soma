@@ -1,0 +1,51 @@
+{
+  "experiment": "MB-114",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 394.4,
+  "generations": {
+    "gen0": {
+      "voice_n": 7,
+      "math_n": 5,
+      "total_pass": 12,
+      "acc_pct": 50.0,
+      "total_tokens": 3689,
+      "avg_tokens": 153.7,
+      "wall_s": 160.09,
+      "metabolic_efficiency": 0.3253
+    },
+    "gen1": {
+      "voice_n": 12,
+      "math_n": 9,
+      "total_pass": 21,
+      "acc_pct": 87.5,
+      "total_tokens": 2913,
+      "avg_tokens": 121.4,
+      "wall_s": 124.37,
+      "metabolic_efficiency": 0.7209
+    },
+    "gen2": {
+      "voice_n": 12,
+      "math_n": 10,
+      "total_pass": 22,
+      "acc_pct": 91.67,
+      "total_tokens": 1892,
+      "avg_tokens": 78.8,
+      "wall_s": 82.63,
+      "metabolic_efficiency": 1.1628
+    },
+    "gen3": {
+      "voice_n": 12,
+      "math_n": 10,
+      "total_pass": 22,
+      "acc_pct": 91.67,
+      "total_tokens": 394,
+      "avg_tokens": 16.4,
+      "wall_s": 17.72,
+      "metabolic_efficiency": 5.5838
+    }
+  },
+  "acc_gain_pp": 41.67,
+  "token_cut_pct": 89.32,
+  "metabolic_efficiency_gain_x": 17.17,
+  "verdict": "KEEP"
+}

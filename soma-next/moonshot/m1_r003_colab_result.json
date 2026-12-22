@@ -1,0 +1,73 @@
+{
+  "moonshot": "M1_r003_Calibrated_Convex_Zsoma_Beaming",
+  "source_family": "Qwen/Qwen2.5-Coder-1.5B",
+  "target_family": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "hardware": "Tesla T4",
+  "m_atoms": 8,
+  "skill_bytes_fp16": 16,
+  "wall_clock_s": 170.84,
+  "mean_beamed_0data_gain_pct": 0.41,
+  "mean_beamed_plus3_gain_pct": 3.55,
+  "mean_oracle_gain_pct": 4.35,
+  "mean_oracle_recovery_pct": 2.5,
+  "mean_beam_ms": 0.6636,
+  "max_unmount_drift_pct": 0.0,
+  "rows": [
+    {
+      "domain": "tlv_packet_decode",
+      "target_base_ppl": 2.4336,
+      "target_beamed_0data_ppl": 2.4069,
+      "target_beamed_plus3_ppl": 2.2607,
+      "target_oracle_ppl": 2.27,
+      "beamed_gain_pct": 1.1,
+      "polish_gain_pct": 7.1,
+      "oracle_gain_pct": 6.72,
+      "oracle_recovery_pct": 16.3,
+      "beam_ms": 2.2557,
+      "polish_ms": 615.04,
+      "unmount_drift_pct": 0.0
+    },
+    {
+      "domain": "fnv1a_64_hash",
+      "target_base_ppl": 2.5233,
+      "target_beamed_0data_ppl": 2.5694,
+      "target_beamed_plus3_ppl": 2.5127,
+      "target_oracle_ppl": 2.4561,
+      "beamed_gain_pct": -1.83,
+      "polish_gain_pct": 0.42,
+      "oracle_gain_pct": 2.67,
+      "oracle_recovery_pct": -68.5,
+      "beam_ms": 0.1304,
+      "polish_ms": 653.36,
+      "unmount_drift_pct": 0.0
+    },
+    {
+      "domain": "biquad_iir_filter",
+      "target_base_ppl": 2.174,
+      "target_beamed_0data_ppl": 2.1439,
+      "target_beamed_plus3_ppl": 2.1221,
+      "target_oracle_ppl": 2.0991,
+      "beamed_gain_pct": 1.38,
+      "polish_gain_pct": 2.39,
+      "oracle_gain_pct": 3.45,
+      "oracle_recovery_pct": 40.2,
+      "beam_ms": 0.1497,
+      "polish_ms": 742.6,
+      "unmount_drift_pct": 0.0
+    },
+    {
+      "domain": "bloom_bitset",
+      "target_base_ppl": 2.1881,
+      "target_beamed_0data_ppl": 2.1662,
+      "target_beamed_plus3_ppl": 2.094,
+      "target_oracle_ppl": 2.088,
+      "beamed_gain_pct": 1.0,
+      "polish_gain_pct": 4.3,
+      "oracle_gain_pct": 4.57,
+      "oracle_recovery_pct": 21.8,
+      "beam_ms": 0.1187,
+      "polish_ms": 598.2,
+      "unmount_drift_pct": 0.0
+    }
+  ]
+}

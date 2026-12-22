@@ -1,0 +1,116 @@
+{
+  "schema": "soma.somawitness.v0_1.trial/1.dryrun",
+  "created_utc": "2026-12-21T09:23:33Z",
+  "trial_version": "somawitness-v0.1-dev-retry/1.0.0",
+  "trial_kind": "dev_retry",
+  "dev_retry_of": "swt_6240b60b97f2e21f",
+  "model_called": false,
+  "torch_imported": false,
+  "flat_dir": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot",
+  "tasks_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somawitness_v0_1_trial_tasks.json",
+  "tasks_sha256": "59c9dc1dbea5995510420780022b2f98d099baf58f96111d2511e766d7bfa98c",
+  "tasks_canonical_sha256": "7cf647453117e9e24eebd8d21fd7d075cd4982a2647da1de1bdb7f1bb1500102",
+  "prompt_revision": "v0.1-annotation-repair",
+  "scope": "discharged_subset",
+  "gate_claim_allowed": false,
+  "task_ids": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05"
+  ],
+  "task_names": [
+    "isqrt_u16",
+    "biquad_q15_value",
+    "slab_alloc_u32",
+    "sum_multiples_below_u64",
+    "dot2_i32_exact"
+  ],
+  "v0_verdicts": {
+    "W01": "ANNOTATION_INCOMPLETE",
+    "W02": "COMPILE_ERROR",
+    "W03": "ANNOTATION_INCOMPLETE",
+    "W04": "COMPILE_ERROR",
+    "W05": "ACCEPTED"
+  },
+  "system_prompt_sha256": "e7b5c2e2dfe930660f99c9ac1e81eaa492dbf892f530c2074bc5107d8393325c",
+  "tools": {
+    "cbmc": "/opt/homebrew/bin/cbmc",
+    "goto-cc": "/opt/homebrew/bin/goto-cc",
+    "goto-instrument": "/opt/homebrew/bin/goto-instrument"
+  },
+  "cbmc_ready": true,
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "decode": {
+    "do_sample": false,
+    "num_return_sequences": 1,
+    "max_new_tokens": 800,
+    "temperature": null,
+    "top_p": null,
+    "top_k": null,
+    "repetition_penalty": 1.0
+  },
+  "seed_default": 20261222,
+  "cbmc_timeout_s": 120,
+  "staging_files": [
+    "experiment_somawitness_v0_1_trial.py",
+    "somawitness_v0_1_trial_tasks.json",
+    "experiment_somawitness_v0_trial.py",
+    "experiment_somawitness_v0.py",
+    "somawitness_v0_results.json",
+    "somawitness_v0_1_failure_analysis.json"
+  ],
+  "staging_note": "copy all staging files flat into one directory (e.g. /content/somawitness_v01); the v0 trial runner is imported UNCHANGED for scoring",
+  "gate": {
+    "gate_claim_allowed": false,
+    "reason": "5-task discharged subset dev retry; no >=4/10 gate claim",
+    "full_panel_rule": {
+      "n_tasks": 10,
+      "go_if_accepted_at_least": 4,
+      "kill_if": [
+        "any accepted task needs a human-edited proof",
+        "witness-arm accepted count < 4/10",
+        "annotation burden removes most solves (witness arm < 1/3 of matched plain-prompt solves)"
+      ]
+    },
+    "descriptive_report": "report accepted/5; no capability claim"
+  },
+  "checks_passed": true,
+  "problems": [],
+  "reference_check": {
+    "ok": true,
+    "results": {
+      "W01": {
+        "verdict": "DISCHARGED",
+        "properties_total": 14,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 0.804
+      },
+      "W02": {
+        "verdict": "DISCHARGED",
+        "properties_total": 30,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 15.813
+      },
+      "W03": {
+        "verdict": "DISCHARGED",
+        "properties_total": 102,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 0.073
+      },
+      "W04": {
+        "verdict": "DISCHARGED",
+        "properties_total": 5,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 0.022
+      },
+      "W05": {
+        "verdict": "DISCHARGED",
+        "properties_total": 10,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 35.786
+      }
+    }
+  }
+}

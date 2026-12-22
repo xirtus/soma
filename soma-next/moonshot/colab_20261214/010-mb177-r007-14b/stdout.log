@@ -1,0 +1,21 @@
+Qwen/Qwen2.5-Coder-14B-Instruct aedcc2d42b622764e023cf882b6652e646b95671 {'positive': 384, 'ambiguous': 48, 'multiple_places': 48, 'unseen_metric': 48, 'unknown': 48, 'multiple_metrics': 48, 'unseen_place': 48}
+lexical 0 672 0.86 ms
+lexical 128 672 0.89 ms
+lexical 256 672 0.86 ms
+lexical 384 672 0.84 ms
+lexical 512 672 0.84 ms
+lexical 640 672 0.87 ms
+slot_dense 0 672 59.87 ms
+slot_dense 128 672 48.52 ms
+slot_dense 256 672 50.72 ms
+slot_dense 384 672 49.85 ms
+slot_dense 512 672 50.65 ms
+slot_dense 640 672 48.68 ms
+two_axis 0 672 2109.78 ms
+two_axis 128 672 1871.51 ms
+two_axis 256 672 2134.69 ms
+two_axis 384 672 2211.51 ms
+two_axis 512 672 2153.11 ms
+two_axis 640 672 2349.74 ms
+PASS query/index fingerprints, lexical and forced-choice replay, paired results and gates
+KILL {'positive': True, 'improves': True, 'language_floor': False, 'station_rejection': True, 'semantic_rejection': False, 'payload': True} {'correct_rows': 369, 'exact_values': 369, 'metric_correct': 369, 'place_correct': 369, 'by_language': {'en': 49, 'es': 64, 'fr': 64, 'de': 64, 'ja': 64, 'zh': 64}, 'false_rejects': 15, 'rejected': {'unknown': 48, 'ambiguous': 48, 'unseen_metric': 46, 'unseen_place': 48, 'multiple_metrics': 1, 'multiple_places': 16}}

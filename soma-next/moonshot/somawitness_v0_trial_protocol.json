@@ -1,0 +1,190 @@
+{
+  "schema": "soma.somawitness.v0.trial_protocol/1",
+  "trial_id": "somawitness-v0-trial",
+  "version": "1.0.0",
+  "created_utc": "2026-12-21T09:06:08Z",
+  "status": "frozen; NOT RUN on GPU; no model was called",
+  "question": "Given the frozen spec contract (signature + __CPROVER_requires/__CPROVER_ensures), can Qwen2.5-Coder-1.5B-Instruct in ONE greedy attempt write an implementation and inductive __CPROVER_loop_invariant clauses that CBMC 6.11.0 discharges for every in-precondition input, on the 5 discharged-subset tasks?",
+  "scope": {
+    "name": "discharged_subset",
+    "task_ids": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05"
+    ],
+    "n_tasks": 5,
+    "why": "W06 isqrt_u32 timed out (300 s SAT+SMT2); W07-W10 design-only; only W01-W05 references discharged",
+    "gate_claim_allowed": false,
+    "note": "NO >=4/10 gate claim is possible from this 5-task scope. The result is DESCRIPTIVE ONLY (accepted/5). The >=4/10 gate is recorded for the future 10-task panel (scope full_panel_10)."
+  },
+  "panel": [
+    {
+      "task_id": "W01",
+      "name": "isqrt_u16",
+      "fn": "isqrt16",
+      "backend": "sat",
+      "origin": "308 / SX2-20 isqrt_u32, scaled to u16",
+      "reference_verdict": "DISCHARGED"
+    },
+    {
+      "task_id": "W02",
+      "name": "biquad_q15_value",
+      "fn": "biquad_q15_value",
+      "backend": "smt2",
+      "origin": "185 ringbuf biquad clamp (value form)",
+      "reference_verdict": "DISCHARGED"
+    },
+    {
+      "task_id": "W03",
+      "name": "slab_alloc_u32",
+      "fn": "slab_alloc_u32",
+      "backend": "sat",
+      "origin": "300 arena_alloc_c99 slab_alloc_u32",
+      "reference_verdict": "DISCHARGED"
+    },
+    {
+      "task_id": "W04",
+      "name": "sum_multiples_below_u64",
+      "fn": "sum_multiples_below_u64",
+      "backend": "smt2",
+      "origin": "SX1-09 / SX2-03 sum_multiples",
+      "reference_verdict": "DISCHARGED"
+    },
+    {
+      "task_id": "W05",
+      "name": "dot2_i32_exact",
+      "fn": "dot2_i32_exact",
+      "backend": "smt2",
+      "origin": "SX1-10 matvec (int32 accumulate / int64 spec)",
+      "reference_verdict": "DISCHARGED"
+    }
+  ],
+  "fixed_contract": "The skeleton in somawitness_v0_trial_tasks.json carries the frozen signature and pre/postcondition. The candidate may not weaken it: if its prefix is not verbatim up to whitespace, the candidate body is spliced into the official prefix+suffix before checking.",
+  "model": {
+    "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "0"
+    },
+    "loader": "transformers.AutoModelForCausalLM.from_pretrained",
+    "trust_remote_code": false
+  },
+  "decode": {
+    "do_sample": false,
+    "num_return_sequences": 1,
+    "max_new_tokens": 800,
+    "attempts_per_task": 1,
+    "feedback": null,
+    "temperature": null,
+    "top_p": null,
+    "top_k": null,
+    "repetition_penalty": 1.0
+  },
+  "seed": 20261221,
+  "seed_rule": "gseed = seed*1000003 + task_index*97; torch.manual_seed(gseed); torch.cuda.manual_seed_all(gseed)",
+  "prompts": {
+    "system_prompt_sha256": "9ef239ccb01df58c06cf38aa1801c1143c74fa701bf05deea32d32c88b077b72",
+    "per_task_user_prompt_sha256": {
+      "W01": "61a70550b2b6623d9233968eda3f7dcda2ee8164e41db21d11b56f2ce6588683",
+      "W02": "30563c6261f7cbb4c60227cae73f19632c50c55936b708daed6d2d6ad8ca6811",
+      "W03": "f3bad374902aab4268573646aa74a18918137c191c8733b1d4d520dc1068f498",
+      "W04": "74443d25cbf6ffb1e027307a132e0970bbe54c4dcd96cf2e54b58247bceea0ec",
+      "W05": "f849bf9256ef3d7ef96535b7497c47ae6958cc1f970db27d7affe3d823c6feff"
+    }
+  },
+  "preregistration": {
+    "written_before_first_token": true,
+    "path": "<out-without-.json>.preregistration.json",
+    "refuse_overwrite": true,
+    "contents": [
+      "trial_version",
+      "scope",
+      "gate_claim_allowed",
+      "tasks_file_sha256",
+      "tasks_canonical_sha256",
+      "model",
+      "decode",
+      "seed",
+      "attempts_per_task",
+      "feedback",
+      "prompt chat sha256 + token counts",
+      "scoring rules",
+      "environment",
+      "command_line",
+      "run_id"
+    ],
+    "run_id": "swt_<first16 of canonical sha256(prereg)>"
+  },
+  "scoring": {
+    "checker": "CBMC 6.11.0 (cbmc/goto-cc/goto-instrument on PATH; scored on T4 if present, else --score-only on a CPU host with CBMC)",
+    "pipeline": [
+      "goto-cc",
+      "goto-instrument --apply-loop-contracts (when a loop invariant is supplied)",
+      "goto-instrument --enforce-contract FN",
+      "cbmc --function FN [--smt2]"
+    ],
+    "accept": "VERIFICATION SUCCESSFUL and properties_failed == 0",
+    "annotation_rule": "candidate body must carry >=1 __CPROVER_loop_invariant(...) for every loop in that body; otherwise ANNOTATION_INCOMPLETE",
+    "contract_rule": "official prefix frozen; candidate body spliced into official prefix when prefix is not verbatim",
+    "verdicts": [
+      "ACCEPTED",
+      "REJECTED",
+      "TIMEOUT",
+      "ANNOTATION_INCOMPLETE",
+      "COMPILE_ERROR",
+      "INSTRUMENT_ERROR",
+      "PARSE_ERROR",
+      "EMPTY_OUTPUT",
+      "ERROR"
+    ],
+    "timeout_s": 120,
+    "backend": {
+      "W01": "sat",
+      "W02": "smt2",
+      "W03": "sat",
+      "W04": "smt2",
+      "W05": "smt2"
+    },
+    "timeout_policy": "TIMEOUT is not a pass and not a rejection of the claim; counted separately"
+  },
+  "gate": {
+    "applied_here": false,
+    "full_panel_10_rule": {
+      "n_tasks": 10,
+      "GO": "accepted >= 4 / 10 candidates (VERIFICATION SUCCESSFUL, zero failed properties)",
+      "KILL": "accepted < 4 / 10, or any accepted task needs a human-edited proof, or annotation burden removes most solves: witness-arm accepted < 1/3 of matched plain-prompt solves on the same 10 tasks (same model, same budget)"
+    },
+    "descriptive_here": "report accepted/5 and the verdict histogram; no capability claim"
+  },
+  "not_claimed": [
+    "no capability claim",
+    "no >=4/10 gate claim (5-task scope)",
+    "no 448 score",
+    "no reopening of killed lines",
+    "no annotation-success rate exists yet"
+  ],
+  "files": {
+    "experiment_somawitness_v0_trial.py": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b",
+    "somawitness_v0_trial_tasks.json": "cf0f3ec78d7769925347da55e5dd0a317c7dc6799caff1b2a9f3860ec929543d",
+    "somawitness_v0_trial_preflight.json": "ee96aec9dcfe89b51135b936d20160b5c3b3400c40805990066628bd2108bf9e",
+    "experiment_somawitness_v0.py": "d908f5a02bde80f86efbbd925c9f6d8a7f05f61039c97b43c33d9359ab7d3ca7",
+    "somawitness_v0_results.json": "2035aab0ded96ee332d20333c4428938e82211d349f86ab8d375f81f9daa99f9"
+  },
+  "staging": {
+    "flat_files": [
+      "experiment_somawitness_v0_trial.py",
+      "somawitness_v0_trial_tasks.json",
+      "experiment_somawitness_v0.py",
+      "somawitness_v0_results.json"
+    ],
+    "example_dir": "/content/somawitness_v0",
+    "commands": [
+      "python3 experiment_somawitness_v0_trial.py --dry-run --flat-dir .",
+      "python3 experiment_somawitness_v0_trial.py --yes-run-gpu --out /content/somawitness_v0/somawitness_v0_trial_results.json",
+      "# if CBMC is absent on T4: copy the .generation.json back and run --score-only with CBMC on the CPU host"
+    ],
+    "cbMC_on_T4": "if cbmc/goto-cc/goto-instrument are absent, --yes-run-gpu saves generation and returns 3 without a score; use --score-only on a CBMC host"
+  }
+}

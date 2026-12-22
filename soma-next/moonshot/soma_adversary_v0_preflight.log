@@ -1,0 +1,76 @@
+{
+ "candidates": 203,
+ "tasks": 263,
+ "by_corpus": {
+  "v0": {
+   "candidates": 72,
+   "tasks": 63,
+   "value_wrong": 12,
+   "boundary_cases": 1789,
+   "random_cases": 11705
+  },
+  "v01": {
+   "candidates": 52,
+   "tasks": 80,
+   "value_wrong": 8,
+   "boundary_cases": 7368,
+   "random_cases": 5995
+  },
+  "v02": {
+   "candidates": 79,
+   "tasks": 120,
+   "value_wrong": 11,
+   "boundary_cases": 8448,
+   "random_cases": 9141
+  }
+ },
+ "value_wrong_total": 31,
+ "tasks_with_shared_seeds": 263,
+ "budget_per_candidate_per_arm": 64,
+ "shared_seeds": 8,
+ "arms": [
+  "adaptive",
+  "sf_randgen",
+  "sf_corpus_sample",
+  "sf_corpus_prefix"
+ ],
+ "control_references_primary": 30,
+ "control_references_pool": 260,
+ "control_primary_ids": [
+  "v0:168",
+  "v0:174",
+  "v0:189",
+  "v0:195",
+  "v0:211",
+  "v0:217",
+  "v0:243",
+  "v0:300",
+  "v0:313",
+  "v0:321",
+  "v01:SX1-01/base",
+  "v01:SX1-04/base",
+  "v01:SX1-06/base",
+  "v01:SX1-09/base",
+  "v01:SX1-11/base",
+  "v01:SX1-13/base",
+  "v01:SX1-16/base",
+  "v01:SX1-18/base",
+  "v01:SX1-21/base",
+  "v01:SX1-23/base",
+  "v02:SX2-01/silent_change",
+  "v02:SX2-04/invariant",
+  "v02:SX2-08/coverage",
+  "v02:SX2-11/base",
+  "v02:SX2-13/silent_change",
+  "v02:SX2-16/invariant",
+  "v02:SX2-19/coverage",
+  "v02:SX2-23/base",
+  "v02:SX2-27/silent_change",
+  "v02:SX2-30/invariant"
+ ],
+ "toolchain": {
+  "clang": "/usr/bin/clang",
+  "gcc15": "/opt/homebrew/bin/gcc-15"
+ }
+}
+selftest: 16 passed, 0 failed

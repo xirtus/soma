@@ -1,0 +1,58 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 2244.97,
+  "pristine": {
+    "train": 3,
+    "unseen_bo4": 4,
+    "core_ppl": 1.8471
+  },
+  "nodes": [
+    {
+      "node": "NodeA",
+      "shard_n": 2,
+      "kb": 187.1,
+      "fold_ms": 20.2,
+      "train": 2,
+      "unseen_bo4": 5,
+      "drift_pct": 0.74
+    },
+    {
+      "node": "NodeB",
+      "shard_n": 2,
+      "kb": 187.1,
+      "fold_ms": 19.8,
+      "train": 4,
+      "unseen_bo4": 5,
+      "drift_pct": 0.83
+    },
+    {
+      "node": "NodeC",
+      "shard_n": 1,
+      "kb": 187.1,
+      "fold_ms": 19.6,
+      "train": 4,
+      "unseen_bo4": 6,
+      "drift_pct": 0.47
+    }
+  ],
+  "fusions": [
+    {
+      "mode": "Naive_3Way_Sum",
+      "fuse_ms": 22.3,
+      "train": 5,
+      "unseen_greedy": 3,
+      "unseen_bo4": 5,
+      "core_ppl": 1.9248,
+      "drift_pct": 4.2
+    },
+    {
+      "mode": "Orthogonal_3Way_GramSchmidt",
+      "fuse_ms": 110.8,
+      "train": 5,
+      "unseen_greedy": 4,
+      "unseen_bo4": 4,
+      "core_ppl": 1.8725,
+      "drift_pct": 1.37
+    }
+  ]
+}

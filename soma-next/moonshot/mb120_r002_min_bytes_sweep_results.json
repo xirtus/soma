@@ -1,0 +1,78 @@
+{
+  "experiment": "MB-120_r002_minimum_bytes_of_intelligence_sweep",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 487.74,
+  "sweep": {
+    "18B": {
+      "K_atoms": 1,
+      "bytes_int8": 18,
+      "compression_vs_124kb": 7078.1,
+      "scores": {
+        "OpenSCAD": 11,
+        "SVG": 12,
+        "CppDSP": 11,
+        "RustPhys": 10
+      },
+      "total_48": 44,
+      "pct_48": 91.67,
+      "mean_drift_pct": 0.0433
+    },
+    "36B": {
+      "K_atoms": 2,
+      "bytes_int8": 36,
+      "compression_vs_124kb": 3539.1,
+      "scores": {
+        "OpenSCAD": 11,
+        "SVG": 12,
+        "CppDSP": 11,
+        "RustPhys": 10
+      },
+      "total_48": 44,
+      "pct_48": 91.67,
+      "mean_drift_pct": 0.0555
+    },
+    "72B": {
+      "K_atoms": 4,
+      "bytes_int8": 72,
+      "compression_vs_124kb": 1769.5,
+      "scores": {
+        "OpenSCAD": 11,
+        "SVG": 12,
+        "CppDSP": 11,
+        "RustPhys": 10
+      },
+      "total_48": 44,
+      "pct_48": 91.67,
+      "mean_drift_pct": 0.056
+    },
+    "144B": {
+      "K_atoms": 8,
+      "bytes_int8": 144,
+      "compression_vs_124kb": 884.8,
+      "scores": {
+        "OpenSCAD": 11,
+        "SVG": 12,
+        "CppDSP": 11,
+        "RustPhys": 10
+      },
+      "total_48": 44,
+      "pct_48": 91.67,
+      "mean_drift_pct": 0.0347
+    }
+  },
+  "best_sub150B": {
+    "K_atoms": 1,
+    "bytes_int8": 18,
+    "compression_vs_124kb": 7078.1,
+    "scores": {
+      "OpenSCAD": 11,
+      "SVG": 12,
+      "CppDSP": 11,
+      "RustPhys": 10
+    },
+    "total_48": 44,
+    "pct_48": 91.67,
+    "mean_drift_pct": 0.0433
+  },
+  "verdict": "KEEP"
+}

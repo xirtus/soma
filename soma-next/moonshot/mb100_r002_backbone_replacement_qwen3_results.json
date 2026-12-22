@@ -1,0 +1,43 @@
+{
+  "experiment": "MB-100_r002",
+  "title": "Wild Bet #3 \u2014 Intelligence Without a Permanent Model (Qwen2.5-3B -> Qwen3-1.7B Backbone Replacement)",
+  "new_backbone": "Qwen/Qwen3-1.7B",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 365.2,
+  "base_ppl": 3.6975,
+  "base": {
+    "wgsl": 9,
+    "docker": 10,
+    "sql": 8,
+    "total": 27,
+    "pct": 75.0
+  },
+  "reborn": {
+    "wgsl": 9,
+    "docker": 12,
+    "sql": 11,
+    "total": 32,
+    "pct": 88.89
+  },
+  "lift_pp": 13.89,
+  "drift_pct": 1.225,
+  "fold_ms": 89.35,
+  "reborn_carts": [
+    {
+      "path": "/tmp/qwen3-1p7b-wgsl-r4.soma_cart",
+      "bytes": 204928,
+      "crc32": "0x4F2F7A38"
+    },
+    {
+      "path": "/tmp/qwen3-1p7b-docker-r4.soma_cart",
+      "bytes": 204928,
+      "crc32": "0x51378B82"
+    },
+    {
+      "path": "/tmp/qwen3-1p7b-sql-r4.soma_cart",
+      "bytes": 204928,
+      "crc32": "0x557A0B16"
+    }
+  ],
+  "verdict": "KILL"
+}

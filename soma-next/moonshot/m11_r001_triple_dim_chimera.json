@@ -1,0 +1,23 @@
+{
+  "moonshot": "M11_r001_TripleDimension_3xScale_Chimera",
+  "models": {
+    "host": "Qwen/Qwen2.5-Coder-1.5B",
+    "organ1": "Qwen/Qwen3-1.7B",
+    "organ2": "ibm-granite/granite-3.1-1b-a400m-instruct"
+  },
+  "dimensions": [
+    1536,
+    2048,
+    1024
+  ],
+  "hardware": "M5-Metal",
+  "wall_clock_s": 270.75,
+  "host_intact_ppl": 1.6007,
+  "host_only_control_ppl": 1.5169,
+  "host_only_control_survival_pct": 105.53,
+  "chimera_ppl": 1.5789,
+  "chimera_survival_pct": 101.38,
+  "chimera_gain_vs_intact_pct": 1.36,
+  "chimera_gain_vs_host_control_pct": -4.09,
+  "beats_host_only_control": false
+}

@@ -1,0 +1,51 @@
+{
+  "hardware": "NVIDIA L4",
+  "wall_clock_s": 1380.05,
+  "pristine": {
+    "train_greedy": 3,
+    "heldout_greedy": 4,
+    "heldout_bo4": 4,
+    "core_ppl": 1.8495
+  },
+  "full_fold": {
+    "train_greedy": 6,
+    "heldout_greedy": 4,
+    "heldout_bo4": 5,
+    "core_ppl": 1.8724
+  },
+  "cartridges": [
+    {
+      "rank": 16,
+      "cartridge_kb": 374.2,
+      "compression_vs_7b_bf16_x": 39741.0,
+      "algebraic_fold_ms": 20.93,
+      "train_greedy": 5,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.8744,
+      "core_drift_pct": 1.35
+    },
+    {
+      "rank": 8,
+      "cartridge_kb": 187.1,
+      "compression_vs_7b_bf16_x": 79482.0,
+      "algebraic_fold_ms": 21.03,
+      "train_greedy": 4,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.8723,
+      "core_drift_pct": 1.23
+    },
+    {
+      "rank": 4,
+      "cartridge_kb": 93.6,
+      "compression_vs_7b_bf16_x": 158964.0,
+      "algebraic_fold_ms": 20.52,
+      "train_greedy": 4,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.8664,
+      "core_drift_pct": 0.91
+    }
+  ]
+}

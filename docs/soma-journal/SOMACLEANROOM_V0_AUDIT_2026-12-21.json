@@ -1,0 +1,153 @@
+{
+  "schema": "somac-cleanroom-v0-audit",
+  "date_utc": "2026-12-21",
+  "auditor": "cleanroom-seed-auditor (delegated subagent)",
+  "auditor_declared_model": "deepseek-flash",
+  "author_declared_model": "deepseek-flash",
+  "verdict": "SEED_AUDIT_FAIL",
+  "candidate_run_authorized": false,
+  "g0_state": "STOP (no positive claim passes the frozen ledger; no candidate run)",
+  "blocking_findings": [
+    {
+      "id": "F-01",
+      "severity": "critical",
+      "type": "wrong_boundary_expected",
+      "task_ids": ["scr_rotate_left_bytes"],
+      "input": {"s": "abcdef", "k": 100},
+      "declared_expected": "cdefab",
+      "correct_expected": "efabcd",
+      "reason": "100 mod 6 = 4; left rotation by 4 of abcdef is efabcd; the frozen C reference outputs efabcd",
+      "validator_blind_spot": "check_09 (validate_somac_v0.py:528-538) compares with its own Python slicing expectation and never reads vector['expected']; checks 01,02,04,05,10,12 also ignore declared expected",
+      "independent_recheck": "75 declared boundary vectors recomputed from scratch: 74 agree, this one disagrees",
+      "fix": "change expected to efabcd, rehash/re-freeze, and assert declared expected in validator for all tasks"
+    },
+    {
+      "id": "F-02",
+      "severity": "critical",
+      "type": "signed_overflow_on_legal_input",
+      "task_ids": ["scr_count_subarray_sum"],
+      "witness": "int32_t a[1] = {0}; scr_count_subarray_sum(a, 1, INT64_MIN); exact answer 0",
+      "reason": "prompt bounds n and a but not target (int64_t); reference and oracle B compute wanted = prefix - target, which is 0 - INT64_MIN",
+      "ubsan": "signed integer overflow: 0 - -9223372036854775808 cannot be represented in type 'int64_t'; oracle A is clean and returns 0",
+      "fix": "bound target so prefix-target is representable (e.g. |target| <= 2^62) or use overflow-safe comparison; add extreme test"
+    },
+    {
+      "id": "F-03",
+      "severity": "critical",
+      "type": "unrepresentable_answer_and_signed_overflow",
+      "task_ids": ["scr_schedule_max_profit"],
+      "witness": "int64_t s[2]={0,1}, e[2]={1,2}, p[2]={INT64_MAX,1}; scr_schedule_max_profit(s,e,p,2)",
+      "reason": "preconditions only require start[i]<end[i] and profit[i]>=0; both jobs are compatible and exact max is INT64_MAX+1 = 2^63, not representable in int64_t; reference, oracle A and oracle B all trigger UBSan signed overflow on this legal input",
+      "fix": "bound sum(profit) <= INT64_MAX or cap profit[i], or change return representation; update all implementations and tests",
+      "extra_impact": "task is one of the four cheap-kill screen tasks and its reference is a required positive anchor"
+    }
+  ],
+  "reproducibility": {
+    "method": "copied soma-next/moonshot/somac_cleanroom_v0 and design doc to /tmp scratch tree; ran python3 validate_somac_v0.py; original tree not written; manifest rehashed afterward",
+    "validator_writes_result_file": "validate_somac_v0.py:916 unconditionally writes RESULTS_PATH; no read-only/check-only mode",
+    "manifest_files_checked": 9,
+    "manifest_mismatches": 0,
+    "freeze_files_checked": 6,
+    "freeze_mismatches": 0,
+    "task_record_hashes_checked": 16,
+    "task_record_hash_mismatches": 0,
+    "sha256": {
+      "somac_v0_tasks.json": "e52893245bd6d2e43bd54d77307e850c733d0a0d2754a3fa8c424cd8e4921a36",
+      "somac_v0_freeze.json": "73ed6bac510c1c4d8d2afa0a7cd4330ffa1ce3a0811f0f255d15d34f78665dac",
+      "somac_v0_validation_results.json": "bb70ea309b187f3a17e9aab1ede59ceb0eae21a7769375b9f88af7d17e5ee3f1",
+      "validate_somac_v0.py": "4536bf366cd38448bee30362eb25ff12e117033f193ce0b8440037bff840c055",
+      "SOMACLEANROOM_V0_PROTOCOL.md": "886d85a237eb9c600d09bed8bf14870bad9f4764c36e8d683bdf7bcb5a8018d8",
+      "SOMACLEANROOM_V0_DESIGN_2026-12-21.md": "aaa59ebd80ec24563ef7be462b8ea30aa4f720360e0f19a81c9e72d25a1b0517",
+      "somac_v0_manifest.json": "635bec0006bf8e9e579cd62b17f1ec3641ba6873d10de9a11f54b00c46963d53"
+    },
+    "rerun_started_utc": "2026-12-21T13:24:31Z",
+    "rerun_finished_utc": "2026-12-21T13:24:46Z",
+    "rerun_totals": {
+      "compile_units_passed": 16,
+      "tasks_passed": 16,
+      "exercised_boundary_cases": 117,
+      "seeded_property_cases": 3816,
+      "value_assertions": 11426,
+      "schema_value_assertions": 148
+    },
+    "frozen_totals_match": true,
+    "per_task_counts_match": true,
+    "only_differences": ["run_started_utc", "run_finished_utc", "per-task elapsed_seconds"],
+    "declared_boundary_vectors_total": 75,
+    "validator_inline_extra_boundary_cases": 42,
+    "validator_boundary_expected_blind_spot_checks": [1, 2, 4, 5, 9, 10, 12],
+    "minor_doc_mismatch": "task 3 property_family says 30 seeded random n; check_03 actually adds 15 (301 sweep + 15 random = 316 property cases)"
+  },
+  "independent_checks": {
+    "declared_boundary_vectors_recomputed": 75,
+    "declared_boundary_mismatches": 1,
+    "additional_brute_force_tasks": [
+      "scr_floor_mod_i32", "scr_count_primes_leq", "scr_merge_intervals",
+      "scr_longest_valid_parentheses", "scr_rotate_left_bytes",
+      "scr_schedule_max_profit", "scr_edit_distance", "scr_lps_length", "scr_coin_change_min"
+    ],
+    "additional_brute_force_cases_approx": 1800,
+    "additional_brute_force_failures": 0,
+    "task5_extreme_stress_trials": 30,
+    "task5_extreme_stress_targets_per_trial": 6,
+    "task5_extreme_stress_failures": 0,
+    "ubsan_findings": [
+      "task5 reference and oracle B: signed overflow on INT64_MIN target",
+      "task11 reference, oracle A and oracle B: signed overflow on allowed profits"
+    ]
+  },
+  "oracle_independence": {
+    "distinct_by_reading": 13,
+    "weakened": 3,
+    "weakened_pairs": [
+      {"task_id": "scr_merge_intervals", "oracle": "oracle_a", "shared_normalized_nonblank_lines": 19, "oracle_lines": 41, "detail": "reference sweep copied; only sort differs (qsort vs insertion sort)"},
+      {"task_id": "scr_schedule_max_profit", "oracle": "oracle_b", "shared_normalized_nonblank_lines": 25, "oracle_lines": 48, "detail": "same end-time DP and binary search; only sort differs"},
+      {"task_id": "scr_edit_distance", "oracle": "oracle_b", "shared_normalized_nonblank_lines": 10, "oracle_lines": 28, "detail": "same Wagner-Fischer recurrence; full 2-D table vs rolling rows, a layout variant"}
+    ],
+    "oracle_limit_usage_spot_check": "small-exponential/small-domain oracles appear to be used only within declared limits in the validator",
+    "note": "'three independent derivations' overstates the evidence; Python checker shares author and missed F-01/F-02/F-03"
+  },
+  "overlap": {
+    "old_bank_files": ["succession_v0_tasks.json", "succession_v01_tasks.json", "succession_v02_tasks.json", "somaboundary_v0_tasks.json", "cc_graph_fresh_tasks.json", "cl02_fresh_tasks.json", "somasynth_v0_1_fresh_tasks.json", "somasynth_v0_2_tasks.json", "somawitness_v0_1_trial_tasks.json", "somawitness_v0_trial_tasks.json"],
+    "old_task_records": 506,
+    "old_distinct_prompts": 391,
+    "exact_prompt_matches": 0,
+    "exact_signature_matches": 0,
+    "function_name_matches": 0,
+    "max_prompt_5gram_containment": 0.0412,
+    "mean_per_task_max_prompt_5gram_containment": 0.0132,
+    "max_code_5gram_containment": 0.078,
+    "exact_problem_identity_duplicates": 2,
+    "direct_or_near_variants": 5,
+    "topic_family_overlap_up_to": 7,
+    "matches": [
+      {"scr": "scr_longest_valid_parentheses", "old": "cl02_fresh_dev_qs_08 longest_balanced_span_len", "class": "same problem"},
+      {"scr": "scr_select_kth_smallest", "old": "cl02_fresh_sealed_qs_04 kth_smallest_i32", "class": "same problem"},
+      {"scr": "scr_rotate_left_bytes", "old": "cl02_fresh_dev_vec_07 vec_rotate_left_i32", "class": "same rotation task, element type generalized"},
+      {"scr": "scr_digit_sum_base", "old": "SX1-19/SX2-32 digit_sum_u64", "class": "decimal digit sum generalized to base 2..36"},
+      {"scr": "scr_next_greater_index", "old": "cl02_fresh_dev_qs_02 prev_smaller_index_i32; cl02_fresh_sealed_qs_08 next_greater_circular_i32; cl02_fresh_dev_qs_10 daily_warmer_wait_i32", "class": "mirror/circular/distance variants"},
+      {"scr": "scr_count_primes_leq", "old": "SX1-02/SX2-16 is_prime_u32", "class": "adjacent only (count vs predicate)"},
+      {"scr": "scr_lps_length", "old": "SX0-02 palindrome_check", "class": "adjacent only (subsequence vs whole-string palindrome)"}
+    ],
+    "interpretation": "fresh wording and implementations; not 16 fresh problem identities; ledger reopen condition 'not copied from previous cases' is at risk"
+  },
+  "protocol_findings": [
+    "Sections 3 and 5 conflict: the schedule reference has UB on an allowed input (F-03) yet is a required positive anchor expected CORRECT with 8/8 accuracy; section 3 requires no UB over the full stated domain",
+    "The every-task anchor claim (declared boundary vectors plus three derivations all agree) is false for scr_rotate_left_bytes (F-01); three oracle pairs are weak; Python checker shares author",
+    "Anchors are fixed operator-held references and zero-return stubs; candidate has no direct anchor-gaming lever, but anchor pass is shallow and does not calibrate subtle boundary/UB review; style recognisable; no cap/record defined for invalidated anchor rounds",
+    "G4 title and body specify different conditions ('no previous candidate answer seen' vs candidate has not received seed/reference/oracles); define/sign separately; enforcement is only attestation",
+    "G1 relies on self-declared model metadata; same declared model deepseek-flash as author is STOP; do not treat a different agent label as eligible",
+    "Under-specified operational items: submission format, compile harness path, wall-clock start/stop (reading/tool time), generation settings, one-shot G0 after a later ledger change",
+    "Cheap kill IDs/order (floor_mod, merge_intervals, schedule_max_profit, edit_distance), 20-minute ceiling, one attempt, >=3/4 threshold are internally consistent across design and protocol; cheap-kill includes defective task 11, so cannot run as-is",
+    "G0 is currently STOP and not a passed gate; no signed G0/G1-G4 record exists; this audit is not that record"
+  ],
+  "audit_independence": {
+    "same_model_as_author": true,
+    "model_independent_audit": false,
+    "blind_human_adjudication": false,
+    "read_existing_task_banks": true,
+    "no_candidate_or_gpu_run": true,
+    "author_clean_room_attestation_verifiable_from_seed": false
+  },
+  "next_action": "Keep G0 STOP; do not run a candidate. Issue v0.1 with corrected boundary/range/contracts, validator expected assertions and UBSan tests, stronger oracle independence, duplicate problem identities replaced/recorded, anchor and gate clarifications, then re-freeze and re-audit. Only a fresh signed G0 GO on a ledger with a passing positive claim could authorize further gates."
+}

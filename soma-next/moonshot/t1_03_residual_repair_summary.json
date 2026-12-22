@@ -1,0 +1,38 @@
+{
+  "schema": "soma.t1_03.residual_audit/0.1",
+  "status": "TWO_EVALUATOR_BUGS_FOUND",
+  "task_176": {
+    "arm": "bit_c99",
+    "root_cause": "harness expects CRC-8(poly07,init0,MSB-first) of [0x31] = 0x95; independent standard gives 0x97",
+    "standard": "0x97",
+    "expected_in_harness": "0x95",
+    "corrected_candidate_index": 1,
+    "candidate_passes_corrected": true,
+    "candidate_passes_original": false
+  },
+  "task_336": {
+    "arm": "graph_bfs_c99",
+    "baseline_max_t": 280,
+    "baseline_exactly_matches_saved_evidence": true,
+    "short_repair_280_passes": 0,
+    "short_repair_280_attempts": 4,
+    "error_feedback_280_passes": 0,
+    "error_feedback_280_attempts": 2,
+    "long_cap_420_greedy_original_pass": false,
+    "long_cap_420_greedy_after_INT_MAX_literal": true,
+    "cause": [
+      "extract_fenced_block needs two fences; max_t=280 candidate has only opening fence so raw starts with ```c",
+      "candidate is truncated at 280; 420 gives complete Dijkstra",
+      "verify_c99_fenced strips candidate+harness #include lines; base headers omit limits.h, so INT_MAX is undeclared"
+    ],
+    "repair": "INT_MAX -> 1000000000 (or add <limits.h> to base headers); cap 420; verify passes"
+  },
+  "effective_counts": {
+    "current_recorded": "446/448 union teacher protocol",
+    "after_evaluator_repairs_candidate": "448/448",
+    "note": "not a new .soma_cascade; benchmark-spec/harness bug repair only, must be re-gated separately"
+  },
+  "files": [
+    "soma-next/moonshot/t1_03_graph_bfs_truncation_results.json"
+  ]
+}

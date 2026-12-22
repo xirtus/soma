@@ -1,0 +1,33 @@
+{
+  "wave": "wave72_router_self_repair_and_hive_pack",
+  "hardware": "Tesla T4",
+  "cosine_fmt_acc_98": 96,
+  "cosine_fmt_errs": [
+    {
+      "idx": 68,
+      "true": "regex",
+      "pred": "math"
+    },
+    {
+      "idx": 71,
+      "true": "regex",
+      "pred": "math"
+    }
+  ],
+  "ridge_fmt_acc_98": 98,
+  "ridge_fmt_errs": [],
+  "ridge_best_lam": 0.05,
+  "cosine_raw_acc_98": 86,
+  "ridge_raw_acc_98": 95,
+  "fit_ms": 83.552,
+  "bundle_bytes": 1178426,
+  "sha256_ok": true,
+  "cold_load_ms": 176.08,
+  "reloaded_arm_scores_10": {
+    "regex": 7,
+    "bash": 10,
+    "c99": 10
+  },
+  "verdict": "KEEP",
+  "elapsed_s": 75.57
+}

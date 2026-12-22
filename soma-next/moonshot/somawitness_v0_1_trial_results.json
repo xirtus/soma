@@ -1,0 +1,158 @@
+{
+  "schema": "soma.somawitness.v0_1.trial/1",
+  "trial_version": "somawitness-v0.1-dev-retry/1.0.0",
+  "trial_kind": "dev_retry",
+  "dev_retry_of": "swt_6240b60b97f2e21f",
+  "created_utc": "2026-12-21T09:40:27Z",
+  "run_id": "swt01_4b59d28ef03bf9e9",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "scope": "discharged_subset",
+  "gate_claim_allowed": false,
+  "tasks_sha256": "59c9dc1dbea5995510420780022b2f98d099baf58f96111d2511e766d7bfa98c",
+  "generation_sha256": "235674be36d5b49f720d925967c96d9f1f9d647abb58fd63e2ebde56f85f6fd6",
+  "summary": {
+    "n_tasks": 5,
+    "accepted": 0,
+    "accepted_ids": [],
+    "verdict_counts": {
+      "ANNOTATION_INCOMPLETE": 3,
+      "TIMEOUT": 2
+    },
+    "gate_claim_allowed": false,
+    "decision": "DESCRIPTIVE_ONLY",
+    "gate_min_accepted_for_full_10": 4
+  },
+  "records": [
+    {
+      "task_id": "W01",
+      "name": "isqrt_u16",
+      "backend": "sat",
+      "contract_source": "candidate_verbatim",
+      "has_loop": true,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": false,
+      "code_chars": 627,
+      "verdict": "ANNOTATION_INCOMPLETE",
+      "detail": "candidate has a loop but supplies no __CPROVER_loop_invariant; rejected as a proof (not called wrong)",
+      "tokens_generated": 244,
+      "generation_seconds": 13.052,
+      "raw_answer_sha256": "277c217d7c4cd5efdb7c4a6de386d8c481e4b6696c5b6707bafc3c76c6390646"
+    },
+    {
+      "task_id": "W02",
+      "name": "biquad_q15_value",
+      "backend": "smt2",
+      "contract_source": "candidate_verbatim",
+      "has_loop": false,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": true,
+      "code_chars": 1014,
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.167,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.036,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": null,
+          "seconds": 120.008,
+          "timed_out": true
+        }
+      ],
+      "cbmc_wall_seconds": 120.008,
+      "properties_total": null,
+      "properties_failed": null,
+      "failed_property_names": [],
+      "verification_successful": false,
+      "verification_failed": false,
+      "verdict": "TIMEOUT",
+      "tokens_generated": 492,
+      "generation_seconds": 24.709,
+      "raw_answer_sha256": "bb77bb2953c7e5ae1532d026ce3b452d7ff08ae44907d526eb3bf016eb7c35e5"
+    },
+    {
+      "task_id": "W03",
+      "name": "slab_alloc_u32",
+      "backend": "sat",
+      "contract_source": "candidate_verbatim",
+      "has_loop": true,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": false,
+      "code_chars": 986,
+      "verdict": "ANNOTATION_INCOMPLETE",
+      "detail": "candidate has a loop but supplies no __CPROVER_loop_invariant; rejected as a proof (not called wrong)",
+      "tokens_generated": 368,
+      "generation_seconds": 18.671,
+      "raw_answer_sha256": "8371b0bfe5142373e5af2d6d767791a1cf38f4ed55f62683205262f725fde263"
+    },
+    {
+      "task_id": "W04",
+      "name": "sum_multiples_below_u64",
+      "backend": "smt2",
+      "contract_source": "candidate_verbatim",
+      "has_loop": false,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": true,
+      "code_chars": 462,
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.135,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.052,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": null,
+          "seconds": 120.009,
+          "timed_out": true
+        }
+      ],
+      "cbmc_wall_seconds": 120.009,
+      "properties_total": null,
+      "properties_failed": null,
+      "failed_property_names": [],
+      "verification_successful": false,
+      "verification_failed": false,
+      "verdict": "TIMEOUT",
+      "tokens_generated": 207,
+      "generation_seconds": 11.337,
+      "raw_answer_sha256": "18606c3132b0a7467b30a6ae419169c4eb4530449ee5380f4097fe24db1f05b0"
+    },
+    {
+      "task_id": "W05",
+      "name": "dot2_i32_exact",
+      "backend": "smt2",
+      "contract_source": "candidate_verbatim",
+      "has_loop": true,
+      "loop_invariant_clauses": 0,
+      "decreases_clauses": 0,
+      "annotation_complete": false,
+      "code_chars": 832,
+      "verdict": "ANNOTATION_INCOMPLETE",
+      "detail": "candidate has a loop but supplies no __CPROVER_loop_invariant; rejected as a proof (not called wrong)",
+      "tokens_generated": 388,
+      "generation_seconds": 19.513,
+      "raw_answer_sha256": "5336d70f4c85728b191aaa424fc0cafbf2c6a7fec62b4d1db215d7665d144367"
+    }
+  ],
+  "note": "DEV RETRY on the same 5 discharged-subset tasks after inspecting v0 failures. Descriptive only (accepted/5); no >=4/10 gate claim and no generalisation claim."
+}

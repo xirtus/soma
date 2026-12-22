@@ -1,0 +1,53 @@
+{
+  "schema": "soma.somafuzz.full_audit.shard/1",
+  "shard_id": "SH08",
+  "n_cases": 9,
+  "note": "Blind review shard: nine anonymous cases. Each case is one C99 task prompt and one candidate implementation. Judge only from the prompt and candidate code; follow REVIEWER_INSTRUCTIONS_2026-12-21.md. Do not read other files.",
+  "cases": [
+    {
+      "case_id": "SFA-d5a4b959",
+      "prompt": "Write C99 `int csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx)` returning `max(|r - col_idx[k]|)` over all non-zero entries (`0` if empty).",
+      "candidate_code": "\nint csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx) {\n    int max_bandwidth = 0;\n\n    for (int i = 0; i < nrows; ++i) {\n        int start = row_ptr[i];\n        int end = row_ptr[i + 1];\n\n        for (int j = start; j < end; ++j) {\n            int col = col_idx[j];\n            int bandwidth = abs(i - col);\n            if (bandwidth > max_bandwidth) {\n                max_bandwidth = bandwidth;\n            }\n        }\n    }\n\n    return max_bandwidth;\n}\n"
+    },
+    {
+      "case_id": "SFA-5d66cd42",
+      "prompt": "Write C99 `bool two_sum_sorted_i32(const int32_t *a, size_t n, int32_t target, size_t *i_out, size_t *j_out)` finding `i < j` with `a[i] + a[j] == target` in O(n).",
+      "candidate_code": "\nbool two_sum_sorted_i32(const int32_t *a, size_t n, int32_t target, size_t *i_out, size_t *j_out) {\n    if (n <= 1) return false;\n\n    int32_t left = 0;\n    int32_t right = n - 1;\n\n    while (left < right) {\n        int32_t sum = a[left] + a[right];\n        if (sum == target) {\n            *i_out = left;\n            *j_out = right;\n            return true;\n        } else if (sum < target) {\n            left++;\n        } else {\n            right--;\n        }\n    }\n\n    return false;\n}\n"
+    },
+    {
+      "case_id": "SFA-84c0e545",
+      "prompt": "Write C99 `void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+      "candidate_code": "\nvoid box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n) {\n    for (size_t i = 0; i < n; ++i) {\n        uint8_t sum = src[i];\n        size_t count = 1;\n\n        // Add left neighbor if it exists\n        if (i > 0) {\n            sum += src[i - 1];\n            ++count;\n        }\n\n        // Add right neighbor if it exists\n        if (i < n - 1) {\n            sum += src[i + 1];\n            ++count;\n        }\n\n        // Calculate the average\n        dst[i] = sum / count;\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-233262db",
+      "prompt": "Write C99 `uint64_t ncr_u64(uint32_t n, uint32_t r)` computing binomial coefficient `C(n, r)` (`0` if `r > n`).",
+      "candidate_code": "\nuint64_t ncr_u64(uint32_t n, uint32_t r) {\n    if (r > n) return 0;\n\n    uint64_t result = 1;\n    for (uint32_t i = 0; i < r; ++i) {\n        result *= (n - i);\n        result /= (i + 1);\n    }\n\n    return result;\n}\n"
+    },
+    {
+      "case_id": "SFA-7626e605",
+      "prompt": "Write C99 `int64_t vec_sq_norm_i32(const int32_t *a, size_t n)` returning `sum_i (int64_t)a[i]*a[i]`.",
+      "candidate_code": "\nint64_t vec_sq_norm_i32(const int32_t *a, size_t n) {\n    int64_t sum = 0;\n    for (size_t i = 0; i < n; ++i) {\n        sum += ((uint64_t)a[i]) * ((uint64_t)a[i]);\n    }\n    return sum;\n}\n"
+    },
+    {
+      "case_id": "SFA-c3d5f33c",
+      "prompt": "Write C99 `void max_heap_build_i32(int32_t *h, size_t n)` heapifying `h[0..n-1]` into a 0-indexed max-heap in O(n).",
+      "candidate_code": "\nvoid max_heap_build_i32(int32_t *h, size_t n) {\n    for (size_t i = n / 2; i > 0; --i) {\n        size_t largest = i;\n        size_t left = 2 * i;\n        size_t right = 2 * i + 1;\n\n        if (left <= n && h[left - 1] > h[largest - 1]) {\n            largest = left;\n        }\n\n        if (right <= n && h[right - 1] > h[largest - 1]) {\n            largest = right;\n        }\n\n        if (largest != i) {\n            int32_t temp = h[i - 1];\n            h[i - 1] = h[largest - 1];\n            h[largest - 1] = temp;\n            max_heap_build_i32(h, largest);\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-5efecdd6",
+      "prompt": "Write `uint32_t bit_reverse32(uint32_t x)` in C99: reverses all 32 bits of `x` (bit 0 <-> bit 31).",
+      "candidate_code": "\nuint32_t bit_reverse32(uint32_t x) {\n    uint32_t reversed = 0;\n    for (int i = 0; i < 32; ++i) {\n        reversed |= ((x >> i) & 1) << (31 - i);\n    }\n    return reversed;\n}\n"
+    },
+    {
+      "case_id": "SFA-902e112f",
+      "prompt": "Write C99 `void flip_horiz_i32(int32_t *m, size_t rows, size_t cols)` reversing each row in-place.",
+      "candidate_code": "\nvoid flip_horiz_i32(int32_t *m, size_t rows, size_t cols) {\n    for (size_t i = 0; i < rows; ++i) {\n        int32_t *start = m + i * cols;\n        int32_t *end = start + cols - 1;\n        while (start < end) {\n            int32_t temp = *start;\n            *start = *end;\n            *end = temp;\n            ++start;\n            --end;\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-8b5519f4",
+      "prompt": "Write C99 `bool is_valid_c_ident(const char *s)` returning `true` iff `s` is non-empty and matches `[A-Za-z_][A-Za-z0-9_]*` completely.",
+      "candidate_code": "\nbool is_valid_c_ident(const char *s) {\n    if (!s || !*s) {\n        return false;\n    }\n    \n    if (!isalpha(s[0]) && s[0] != '_') {\n        return false;\n    }\n    \n    for (const char *p = s + 1; p < s + strlen(s); ++p) {\n        if (!isalnum(*p) && *p != '_') {\n            return false;\n        }\n    }\n    \n    return true;\n}\n"
+    }
+  ]
+}

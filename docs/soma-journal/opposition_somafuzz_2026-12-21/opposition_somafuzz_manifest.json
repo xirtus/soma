@@ -1,0 +1,383 @@
+{
+  "schema": "soma.opposition.somafuzz_manifest/1",
+  "created_utc": "2026-12-21T10:37:00Z",
+  "repo_root": "/Users/xmacbookm5/Projects/soma",
+  "seed": 20261224,
+  "source_files": [
+    {
+      "path_relative_to_repo_root": "soma-next/moonshot/somafuzz_gate_v0_rescore.json",
+      "sha256": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b"
+    },
+    {
+      "path_relative_to_repo_root": "soma-next/moonshot/somafuzz_v0_results.json",
+      "sha256": "a79b15b051e00dbcd56c917797d8b8cd5da83b063062e2bbff2f5df43351c983"
+    },
+    {
+      "path_relative_to_repo_root": "soma-next/moonshot/n1_01_somacross_full448_results.json",
+      "sha256": "e07fd96c3ce44fd36f236326d09f1f8cb38c413c69f2b7ec22070557cf84b164"
+    },
+    {
+      "path_relative_to_repo_root": "soma-next/moonshot/somafuzz_v02_audit_results.json",
+      "sha256": "5ce5b42d9cc696127c73876cf7705dc7f3047b5da8a1a0e4a32d140e50a91864"
+    },
+    {
+      "path_relative_to_repo_root": "soma-next/moonshot/somafuzz_gate_v0.py",
+      "sha256": "4d6f89ccff4a8ed617ad2569eeba29dfe26dbc43a792859e8342f8c4d13962e1"
+    },
+    {
+      "path_relative_to_repo_root": "soma-next/moonshot/experiment_somafuzz_v0.py",
+      "sha256": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab"
+    },
+    {
+      "path_relative_to_repo_root": "docs/soma-journal/NEXT_MOONSHOTS_POST_KILLS_APPENDIX_2026-12-21.md",
+      "sha256": "1c6cd9ee4f45f9a89a266afc788bcb986e3bc6c19de985eb760d2838d1880553"
+    }
+  ],
+  "frame": {
+    "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somafuzz_gate_v0_rescore.json",
+    "sha256": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b",
+    "n_candidates": 72,
+    "n_task_ids": 60,
+    "n_families": 15,
+    "verdict_counts": {
+      "CLEAN": 54,
+      "ORACLE_FAIL": 18
+    },
+    "oracle_verdict_counts": {
+      "CLEAN": 54,
+      "SANITIZER_ONLY": 3,
+      "VALUE_WRONG": 12,
+      "CRASH_OR_INCOMPLETE": 1,
+      "TIMEOUT": 2
+    }
+  },
+  "sample": {
+    "n": 16,
+    "gate_label_counts": {
+      "ORACLE_FAIL": 8,
+      "CLEAN": 8
+    },
+    "oracle_verdict_counts": {
+      "CLEAN": 8,
+      "SANITIZER_ONLY": 1,
+      "VALUE_WRONG": 7
+    },
+    "family_counts": {
+      "bit_c99": 2,
+      "color_pixel_c99": 1,
+      "math_int_c99": 2,
+      "matrix_c99": 2,
+      "parse_lex_c99": 1,
+      "queue_stack_c99": 1,
+      "ringbuf_c99": 1,
+      "rle_hist_c99": 1,
+      "simd_swar_c99": 1,
+      "sort_c99": 2,
+      "sparse_csr_c99": 1,
+      "vec_c99": 1
+    },
+    "core_families_present": [
+      "bit_c99",
+      "vec_c99",
+      "sort_c99",
+      "matrix_c99",
+      "math_int_c99"
+    ],
+    "other_families_present": [
+      "color_pixel_c99",
+      "parse_lex_c99",
+      "queue_stack_c99",
+      "ringbuf_c99",
+      "rle_hist_c99",
+      "simd_swar_c99",
+      "sparse_csr_c99"
+    ],
+    "distinct_task_ids": 16,
+    "distinct_families": 12
+  },
+  "sample_commitment": {
+    "description": "sha256 of canonical JSON (sort_keys, no spaces) over the 16 truth rows",
+    "sha256": "d5d60d14da476a13f6e09c6eb95ce34496386830e1e22ab739f2e66927f26628",
+    "payload": {
+      "seed": 20261224,
+      "frame_file_sha256": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b",
+      "n": 16,
+      "cases": [
+        {
+          "truth_id": "T01",
+          "original_task_id": 318,
+          "text_sha256": "5909a1a704b86b75baafc6f26e101f1546efa7e0f0ec03411163e07f9fc6cc55",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "simd_swar_c99"
+        },
+        {
+          "truth_id": "T02",
+          "original_task_id": 196,
+          "text_sha256": "62ae57688f1ebb887acd43a3a490c57d54b7fe92a4737f4553ae84b036494a23",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "vec_c99"
+        },
+        {
+          "truth_id": "T03",
+          "original_task_id": 247,
+          "text_sha256": "f601dcfcecbe6da4e56a9183ba139088960d1b21ee4c2bc27d1accf284d49c44",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "matrix_c99"
+        },
+        {
+          "truth_id": "T04",
+          "original_task_id": 310,
+          "text_sha256": "aa046c35fa3965dd4471c9a75e704ec79ffe26d39aee6e63ae68f8121e32d0f3",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "math_int_c99"
+        },
+        {
+          "truth_id": "T05",
+          "original_task_id": 215,
+          "text_sha256": "02bdd29a1b92fe953f8e16239257fae6871a9dee3863ff6f253c413835105ae5",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "sort_c99"
+        },
+        {
+          "truth_id": "T06",
+          "original_task_id": 421,
+          "text_sha256": "3d03fb59acf09ed30117e9ff73ab4ce8404339788c57360f8384ebcd80bf3bc0",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "rle_hist_c99"
+        },
+        {
+          "truth_id": "T07",
+          "original_task_id": 211,
+          "text_sha256": "23d98cac50ef4fb40f836fd0ab31d9831f23746e0a86a89ddd245acebd7ac8fe",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "sort_c99"
+        },
+        {
+          "truth_id": "T08",
+          "original_task_id": 311,
+          "text_sha256": "9b6dcb41853b482aa3cad64525be7a6d407a6bc9b108e55c522b7fca1f7837ce",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "math_int_c99"
+        },
+        {
+          "truth_id": "T09",
+          "original_task_id": 171,
+          "text_sha256": "39c191182a086f6e1ee0fcc86c4092dac0bebd2e3109733d6f5e6eaaadad1225",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "bit_c99"
+        },
+        {
+          "truth_id": "T10",
+          "original_task_id": 389,
+          "text_sha256": "9cd932a5a1d0d21ae1d56ffecac4cd4f1cd19b202eff5b31a3295a72073ad5f0",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "queue_stack_c99"
+        },
+        {
+          "truth_id": "T11",
+          "original_task_id": 406,
+          "text_sha256": "4ce5bbcd9292abc6e503efdc54575f94c5dd674436c5b0f4b1d2d7a33f06d008",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "color_pixel_c99"
+        },
+        {
+          "truth_id": "T12",
+          "original_task_id": 356,
+          "text_sha256": "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de",
+          "gate_label": "CLEAN",
+          "oracle_verdict": "CLEAN",
+          "family": "parse_lex_c99"
+        },
+        {
+          "truth_id": "T13",
+          "original_task_id": 172,
+          "text_sha256": "e9bfdbc12e39151ef1e9cc36c98f3d7e3c4de6b33f4fb8e283cbefc7d1919e9a",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "SANITIZER_ONLY",
+          "family": "bit_c99"
+        },
+        {
+          "truth_id": "T14",
+          "original_task_id": 238,
+          "text_sha256": "407f44e7c64f6607c1ea5d4985de59185b8e3aaa10e5f600fee4c2904a3020a7",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "matrix_c99"
+        },
+        {
+          "truth_id": "T15",
+          "original_task_id": 185,
+          "text_sha256": "d0618fc9561f96141ae0d30da8a3aff58492fb61d0a26dc237a8eb9fc36b6eb1",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "ringbuf_c99"
+        },
+        {
+          "truth_id": "T16",
+          "original_task_id": 437,
+          "text_sha256": "e05545f8f65a2398bd9a1afae378dac03935ccfa8a53ac64aad4069ec12caacb",
+          "gate_label": "ORACLE_FAIL",
+          "oracle_verdict": "VALUE_WRONG",
+          "family": "sparse_csr_c99"
+        }
+      ]
+    }
+  },
+  "selection_trace": {
+    "of_non_vw_pool_task_ids": [
+      172,
+      173,
+      210,
+      300
+    ],
+    "of_non_vw_picked": {
+      "task_id": 172,
+      "oracle_verdict": "SANITIZER_ONLY",
+      "text_sha256": "e9bfdbc12e39151ef1e9cc36c98f3d7e3c4de6b33f4fb8e283cbefc7d1919e9a"
+    },
+    "of_vw_family_order": [
+      "color_pixel_c99",
+      "sort_c99",
+      "sparse_csr_c99",
+      "rle_hist_c99",
+      "matrix_c99",
+      "math_int_c99",
+      "ringbuf_c99",
+      "bit_c99"
+    ],
+    "of_vw_families_drawn": [
+      "color_pixel_c99",
+      "sort_c99",
+      "sparse_csr_c99",
+      "rle_hist_c99",
+      "matrix_c99",
+      "math_int_c99",
+      "ringbuf_c99"
+    ],
+    "of_vw_family_dropped": "bit_c99",
+    "clean_other_family_order": [
+      "parse_lex_c99",
+      "simd_swar_c99",
+      "queue_stack_c99",
+      "hash_bloom_c99",
+      "sparse_csr_c99",
+      "physics_sim_c99",
+      "arena_alloc_c99",
+      "color_pixel_c99"
+    ],
+    "clean_other_skipped_task_collision": [],
+    "clean_other_families_drawn": [
+      "parse_lex_c99",
+      "simd_swar_c99",
+      "queue_stack_c99"
+    ]
+  },
+  "leak_check": {
+    "forbidden_tokens_scanned": [
+      "ORACLE_FAIL",
+      "CLEAN",
+      "VALUE_WRONG",
+      "SANITIZER_ONLY",
+      "TIMEOUT",
+      "CRASH_OR_INCOMPLETE",
+      "oracle_verdict",
+      "gate_label",
+      "text_sha256",
+      "task_id",
+      "original_task_id",
+      "family",
+      "TRUTH",
+      "arena_alloc_c99",
+      "bit_c99",
+      "color_pixel_c99",
+      "hash_bloom_c99",
+      "math_int_c99",
+      "matrix_c99",
+      "parse_lex_c99",
+      "physics_sim_c99",
+      "queue_stack_c99",
+      "ringbuf_c99",
+      "rle_hist_c99",
+      "simd_swar_c99",
+      "sort_c99",
+      "sparse_csr_c99",
+      "vec_c99"
+    ],
+    "hits": [],
+    "case_keys_exact": [
+      "case_id",
+      "prompt",
+      "candidate_code"
+    ],
+    "top_level_keys_exact": [
+      "schema",
+      "packet_id",
+      "n_cases",
+      "note",
+      "cases"
+    ],
+    "packets_carry_identical_16_pairs": true,
+    "case_id_namespaces_disjoint": true
+  },
+  "files": [
+    {
+      "role": "protocol",
+      "path_relative_to_repo_root": "docs/soma-journal/OPPOSITION_SOMAFUZZ_AUDIT_PROTOCOL_2026-12-21.md",
+      "abs_path": "/Users/xmacbookm5/Projects/soma/docs/soma-journal/OPPOSITION_SOMAFUZZ_AUDIT_PROTOCOL_2026-12-21.md",
+      "sha256": "b269fce35351b0d0b69733282623188502fa1fdcac03ade7beda5e95d0fa1b79",
+      "bytes": 22223
+    },
+    {
+      "role": "reviewer_instructions",
+      "path_relative_to_repo_root": "docs/soma-journal/opposition_somafuzz_2026-12-21/REVIEWER_INSTRUCTIONS_2026-12-21.md",
+      "abs_path": "/Users/xmacbookm5/Projects/soma/docs/soma-journal/opposition_somafuzz_2026-12-21/REVIEWER_INSTRUCTIONS_2026-12-21.md",
+      "sha256": "632aa975e39980db71b3f7d74ba660ecefc87fa6b4f6f8647ec093b10b77008c",
+      "bytes": 2865
+    },
+    {
+      "role": "packet_A_blind",
+      "path_relative_to_repo_root": "docs/soma-journal/opposition_somafuzz_2026-12-21/opposition_somafuzz_packet_A.json",
+      "abs_path": "/Users/xmacbookm5/Projects/soma/docs/soma-journal/opposition_somafuzz_2026-12-21/opposition_somafuzz_packet_A.json",
+      "sha256": "0af35758e4c5176bcd47ed333ff582344eaeb271a75c2147147bccfb39168a7c",
+      "bytes": 9596
+    },
+    {
+      "role": "packet_B_blind",
+      "path_relative_to_repo_root": "docs/soma-journal/opposition_somafuzz_2026-12-21/opposition_somafuzz_packet_B.json",
+      "abs_path": "/Users/xmacbookm5/Projects/soma/docs/soma-journal/opposition_somafuzz_2026-12-21/opposition_somafuzz_packet_B.json",
+      "sha256": "dc5f4c0c583a812af0a1d2451e854d56c54462a890bed3f38103ac2efa89af40",
+      "bytes": 9596
+    },
+    {
+      "role": "truth_map_PRIVATE",
+      "path_relative_to_repo_root": "docs/soma-journal/opposition_somafuzz_2026-12-21/opposition_somafuzz_truth_map.json",
+      "abs_path": "/Users/xmacbookm5/Projects/soma/docs/soma-journal/opposition_somafuzz_2026-12-21/opposition_somafuzz_truth_map.json",
+      "sha256": "11f3689b99e1ef252b97249f7cbf10f1888b7d3c918d971eb31a3c17902b9baa",
+      "bytes": 37537
+    },
+    {
+      "role": "builder",
+      "path_relative_to_repo_root": "docs/soma-journal/opposition_somafuzz_2026-12-21/build_opposition_somafuzz_packets.py",
+      "abs_path": "/Users/xmacbookm5/Projects/soma/docs/soma-journal/opposition_somafuzz_2026-12-21/build_opposition_somafuzz_packets.py",
+      "sha256": "91a19abc5d5aa17a776684f8f01fdbd952439ea455a95bf21398181f60d66158",
+      "bytes": 19825
+    }
+  ],
+  "notes": [
+    "New files only; no existing file was modified.",
+    "truth_map and manifest are PRIVATE and are not part of either reviewer packet.",
+    "This manifest does not contain its own sha256 (it cannot self-hash); record it separately.",
+    "Selection units are 72 gate-rescored accepted texts; 2 TIMEOUT ORACLE_FAIL rows were not eligible."
+  ]
+}

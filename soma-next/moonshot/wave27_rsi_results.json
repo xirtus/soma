@@ -1,0 +1,45 @@
+{
+  "wave": "Wave27_MonotoneRSI_And_Qwen3ThinkingRescue",
+  "hardware": "Tesla T4",
+  "elapsed_s": 826.46,
+  "mb182_r002_monotone_rsi": {
+    "generations": [
+      {
+        "gen": 0,
+        "unseen_16": 0,
+        "core_drift_pct": 0.0,
+        "rolled_back": false
+      },
+      {
+        "gen": 1,
+        "unseen_16": 11,
+        "core_drift_pct": -0.298,
+        "rolled_back": false,
+        "canary_4": 3
+      },
+      {
+        "gen": 2,
+        "unseen_16": 11,
+        "core_drift_pct": -0.298,
+        "rolled_back": true,
+        "canary_4": 0
+      },
+      {
+        "gen": 3,
+        "unseen_16": 11,
+        "core_drift_pct": -0.298,
+        "rolled_back": true,
+        "canary_4": 0
+      }
+    ],
+    "final_unseen_16": 11,
+    "monotonic_no_drop": true,
+    "verdict": "KEEP"
+  },
+  "mb184_r002_qwen3_thinking_rescue": {
+    "base_16": 0,
+    "cot_proxy_cart_16": 13,
+    "truncations_16": 0,
+    "verdict": "KEEP"
+  }
+}

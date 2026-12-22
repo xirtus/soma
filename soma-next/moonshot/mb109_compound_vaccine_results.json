@@ -1,0 +1,81 @@
+{
+  "experiment": "MB-109",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 1569.3,
+  "harvested_bad_n": 17,
+  "results": [
+    {
+      "label": "Pristine_Q4_1_3B",
+      "fold_ms": 0.0,
+      "rust_train_greedy": 2,
+      "rust_unseen_greedy": 1,
+      "rust_unseen_bo4": 1,
+      "core_ppl": 1.7799,
+      "core_drift_pct": 0.0
+    },
+    {
+      "label": "Solo_Pos_14B_Rust",
+      "fold_ms": 20.4,
+      "rust_train_greedy": 3,
+      "rust_unseen_greedy": 1,
+      "rust_unseen_bo4": 2,
+      "core_ppl": 1.7786,
+      "core_drift_pct": -0.07
+    },
+    {
+      "label": "Solo_Neg_Vaccine_a0.5",
+      "fold_ms": 26.75,
+      "rust_train_greedy": 2,
+      "rust_unseen_greedy": 1,
+      "rust_unseen_bo4": 1,
+      "core_ppl": 1.7791,
+      "core_drift_pct": -0.05
+    },
+    {
+      "label": "Solo_Neg_Vaccine_a1.0",
+      "fold_ms": 20.01,
+      "rust_train_greedy": 2,
+      "rust_unseen_greedy": 1,
+      "rust_unseen_bo4": 2,
+      "core_ppl": 1.7798,
+      "core_drift_pct": -0.0
+    },
+    {
+      "label": "Compound_Pos+Neg_a0.5",
+      "fold_ms": 35.75,
+      "rust_train_greedy": 3,
+      "rust_unseen_greedy": 2,
+      "rust_unseen_bo4": 2,
+      "core_ppl": 1.7805,
+      "core_drift_pct": 0.03
+    },
+    {
+      "label": "Compound_Pos+Neg_a1.0",
+      "fold_ms": 26.61,
+      "rust_train_greedy": 4,
+      "rust_unseen_greedy": 2,
+      "rust_unseen_bo4": 3,
+      "core_ppl": 1.7816,
+      "core_drift_pct": 0.1
+    },
+    {
+      "label": "Compound_Pos+Neg_a1.5",
+      "fold_ms": 26.49,
+      "rust_train_greedy": 5,
+      "rust_unseen_greedy": 2,
+      "rust_unseen_bo4": 3,
+      "core_ppl": 1.7773,
+      "core_drift_pct": -0.15
+    }
+  ],
+  "best_compound": {
+    "label": "Compound_Pos+Neg_a1.5",
+    "fold_ms": 26.49,
+    "rust_train_greedy": 5,
+    "rust_unseen_greedy": 2,
+    "rust_unseen_bo4": 3,
+    "core_ppl": 1.7773,
+    "core_drift_pct": -0.15
+  },
+  "verdict": "KEEP"
+}

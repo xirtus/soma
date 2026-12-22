@@ -1,0 +1,8959 @@
+{
+  "experiment": "MB-068_r005",
+  "seed": 6805,
+  "scope": "MB-068_r005. Equal bytes for placement ablations; packed projection weights only.\n\nThe 2b codec uses Wave 12's dual-coset 8-value selector, not Viterbi TCQ.\nEvery arm uses the same calibrated column scaling and Q4 attention. The\nreceiver reconstructs BF16 weights before inference. Projection streams\ninclude shape/rate headers, FP16 channel and group parameters, selectors,\npacked indices and shared tables in fixed layer/projection order. Excludes\nembeddings, output head, norms, biases, tokenizer, KV and runtime buffers.\n",
+  "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "calibration": [
+    "A brass key was lying in the alley behind the bookshop. The owner posted a short notice near the door and waited until dusk.",
+    "Rain filled the tank before the orchard crew finished replacing the drain. They opened the lower valve to divert the overflow.",
+    "A test engineer labels the samples in chronological order, records the ambient temperature, and notes which instrument was used.",
+    "Explain how to find the shortest path between two vertices of a graph when every edge has a positive weight.",
+    "pub fn sum_even(xs: &[u32]) -> u32 { xs.iter().copied().filter(|x| x % 2 == 0).sum() }",
+    "def transpose(rows):\n    return [list(col) for col in zip(*rows)]\n",
+    "#include <stdint.h>\nstatic int clamp(int v, int low, int high) { return v < low ? low : v > high ? high : v; }",
+    "fn push(&mut self, x: T) { self.items.push(x); self.count += 1; }"
+  ],
+  "fresh": {
+    "rust_fresh": {
+      "prefix": "pub fn common_prefix(a: &[u8], b: &[u8]) -> usize {\n    a.iter().zip(b.iter()).take_while(|(x, y)| x == y).count()\n}\n",
+      "histogram": "pub fn histogram(data: &[u8]) -> [usize; 256] {\n    let mut bins = [0usize; 256];\n    for &value in data {\n        bins[value as usize] += 1;\n    }\n    bins\n}\n",
+      "interval": "pub fn overlap(a: (i32, i32), b: (i32, i32)) -> Option<(i32, i32)> {\n    let start = a.0.max(b.0);\n    let end = a.1.min(b.1);\n    if start < end { Some((start, end)) } else { None }\n}\n"
+    },
+    "prose_fresh": {
+      "bees": "Each morning the beekeeper looks for signs of activity near the hive entrance. On a cool day the first workers may wait until the sun reaches the landing board. By noon, bees carrying pollen return so frequently that it is difficult to count them.",
+      "book": "The book had a torn page near the middle and a pencil mark on the inside cover. The seller wrapped it carefully in brown paper. On the way home, I stopped at the bakery for a loaf of bread and a cup of coffee.",
+      "telescope": "A small telescope stood beside the open window. When the room was warmer than the night air, the image of the moon seemed to ripple. Moving the instrument outside and letting it cool made the edge of each crater appear much sharper."
+    }
+  },
+  "mlp_order": [
+    "down_proj",
+    "gate_proj",
+    "up_proj"
+  ],
+  "results": {
+    "q4_q3x0_q4x108": {
+      "policy": "q4",
+      "n3": 0,
+      "n4": 108,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "projection_bytes": 1562354120,
+      "projection_bpp": 4.504843529479935,
+      "local_error": 0.45384827395901084,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.5786059498786926
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 0.581589937210083
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.44308826327323914
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.5468315482139587
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.5361380218345428,
+          "macro_ppl": 1.7117717147562543
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.56327223777771
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.4249329566955566
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.4889113903045654
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.4915945755659474,
+          "macro_ppl": 32.863814686335296
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 0.887685239315033
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.763432502746582
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.5697765946388245
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7058991772690039,
+          "macro_ppl": 2.0965604316549173
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.4783389568328857
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.6625471115112305
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.343190908432007
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.1610255360603334,
+          "macro_ppl": 23.602649962126968
+        }
+      },
+      "passes_original_rust_gate": false,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.0,
+        "prose": 0.0,
+        "rust_fresh": 0.0,
+        "prose_fresh": 0.0
+      }
+    },
+    "base_q3x0_q4x0": {
+      "policy": "base",
+      "n3": 0,
+      "n4": 0,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 877568456,
+      "projection_bpp": 2.530353733561567,
+      "local_error": 4.959035461768508,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7809491753578186
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1307083368301392
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6331517696380615
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6918818950653076
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7955614216973849,
+          "macro_ppl": 2.2460492730786514
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9031383991241455
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9829654693603516
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7987167835235596
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8965513057257297,
+          "macro_ppl": 49.15311477070238
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1253910064697266
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8109468221664429
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.647476315498352
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8117601097315207,
+          "macro_ppl": 2.3661670829340817
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.609588623046875
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8846285343170166
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.7838141918182373
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4222102403640746,
+          "macro_ppl": 30.753704228944475
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.259423399862842,
+        "prose": 0.4049567301597823,
+        "rust_fresh": 0.10586093246251682,
+        "prose_fresh": 0.2611847043037412
+      }
+    },
+    "edge_q3x0_q4x1": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 1,
+      "plan": [
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 883909064,
+      "projection_bpp": 2.5486360464867372,
+      "local_error": 4.917898716405034,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7762479186058044
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1364293098449707
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6366545557975769
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6965444684028625
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7977802956215689,
+          "macro_ppl": 2.2512127323387836
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9471986293792725
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9859731197357178
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.791534900665283
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.909846057553263,
+          "macro_ppl": 49.810985393085296
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1034972667694092
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8018274307250977
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6320184469223022
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7967892844101478,
+          "macro_ppl": 2.329796787570058
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6167285442352295
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8610053062438965
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.767829656600952
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4115896718842644,
+          "macro_ppl": 30.422663352973565
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2616422737870261,
+        "prose": 0.41825148198731554,
+        "rust_fresh": 0.09089010714114398,
+        "prose_fresh": 0.250564135823931
+      }
+    },
+    "shuffle_q3x0_q4x1": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 1,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 883909064,
+      "projection_bpp": 2.5486360464867372,
+      "local_error": 4.913146426901221,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7820452451705933
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.154739260673523
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.624762237071991
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6975836753845215
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.8005187433456706,
+          "macro_ppl": 2.25868459127594
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.923319101333618
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.974417209625244
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7620389461517334
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8883681057472907,
+          "macro_ppl": 48.74446986634834
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1071243286132812
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8188726305961609
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6452334523200989
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.808955755384489,
+          "macro_ppl": 2.356262798310581
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6218738555908203
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8788442611694336
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.818559169769287
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4356484855924334,
+          "macro_ppl": 31.179445994946985
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2643807215111278,
+        "prose": 0.3967735301813433,
+        "rust_fresh": 0.10305657811548519,
+        "prose_fresh": 0.2746229495321
+      }
+    },
+    "calibrated_q3x0_q4x1": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 1,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 883909064,
+      "projection_bpp": 2.5486360464867372,
+      "local_error": 4.713390568271279,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7720198035240173
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0798437595367432
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6441677212715149
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6944001913070679
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.785655422745464,
+          "macro_ppl": 2.22022350536723
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.958394765853882
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.912788152694702
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.758118152618408
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8775640126516127,
+          "macro_ppl": 48.251826905228604
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.2120552062988281
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8518651723861694
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6950609087944031
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8664459702612339,
+          "macro_ppl": 2.508438452744982
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.619469404220581
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8996849060058594
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.788431167602539
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.432136603764125,
+          "macro_ppl": 31.058167769433165
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.24951740091092112,
+        "prose": 0.3859694370856652,
+        "rust_fresh": 0.16054679299223007,
+        "prose_fresh": 0.2711110677037918
+      }
+    },
+    "edge_q3x0_q4x2": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 2,
+      "plan": [
+        [
+          4,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 890249672,
+      "projection_bpp": 2.566918359411907,
+      "local_error": 4.893726501613855,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7772297859191895
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1465070247650146
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6258465051651001
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6947739720344543
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7970031727140194,
+          "macro_ppl": 2.2503580164283563
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9513816833496094
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9841856956481934
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7959580421447754
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.9120582067049465,
+          "macro_ppl": 49.92433073052076
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.0967782735824585
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7898563742637634
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6298945546150208
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7904700290882725,
+          "macro_ppl": 2.313688646136447
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.619635820388794
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8522446155548096
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.7542459964752197
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.405279186793736,
+          "macro_ppl": 30.22619132085865
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2608651508794766,
+        "prose": 0.4204636311389991,
+        "rust_fresh": 0.0845708518192686,
+        "prose_fresh": 0.24425365073340277
+      }
+    },
+    "shuffle_q3x0_q4x2": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 2,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 890249672,
+      "projection_bpp": 2.566918359411907,
+      "local_error": 4.861346671357751,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7798662781715393
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1348069906234741
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6246485710144043
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.699878454208374
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7962031620685185,
+          "macro_ppl": 2.2474586152324973
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9116475582122803
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9552667140960693
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7581188678741455
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.876652487636318,
+          "macro_ppl": 48.18323055517686
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1084237098693848
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8157046437263489
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6543928384780884
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8123664879935911,
+          "macro_ppl": 2.3619960938443993
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.620867967605591
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8678290843963623
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.7786405086517334
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4187746592930384,
+          "macro_ppl": 30.644274844101602
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.26006514023397564,
+        "prose": 0.38505791207037054,
+        "rust_fresh": 0.10646731072458726,
+        "prose_fresh": 0.25774912323270494
+      }
+    },
+    "calibrated_q3x0_q4x2": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 2,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 890249672,
+      "projection_bpp": 2.566918359411907,
+      "local_error": 4.648332359269261,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7668269872665405
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0722930431365967
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.644210159778595
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.691976010799408
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7820333376109043,
+          "macro_ppl": 2.2118439855886343
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.948579788208008
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9427542686462402
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.756072521209717
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8839302034773064,
+          "macro_ppl": 48.54391534848995
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.2018717527389526
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8502711653709412
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6812812089920044
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8573654612590527,
+          "macro_ppl": 2.487159697584087
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6453447341918945
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.912975788116455
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.790914535522461
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4462683098656792,
+          "macro_ppl": 31.492361339854916
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.24589531577636148,
+        "prose": 0.392335627911359,
+        "rust_fresh": 0.1514662839900488,
+        "prose_fresh": 0.2852427738053458
+      }
+    },
+    "edge_q3x0_q4x3": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 3,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 896590280,
+      "projection_bpp": 2.585200672337077,
+      "local_error": 4.87777647562325,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7736606597900391
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1562374830245972
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6270046830177307
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.701238214969635
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.8002823392921519,
+          "macro_ppl": 2.258125987434771
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9501914978027344
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.982326030731201
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.798631429672241
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.9118956348599765,
+          "macro_ppl": 49.918066236872356
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1364636421203613
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8055700063705444
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6412861347198486
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8098947022153044,
+          "macro_ppl": 2.3657772015436827
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.5916106700897217
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8425793647766113
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.751906633377075
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.3916738629341125,
+          "macro_ppl": 29.82555439515025
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.264144317457609,
+        "prose": 0.42030105929402906,
+        "rust_fresh": 0.10399552494630049,
+        "prose_fresh": 0.23064832687377912
+      }
+    },
+    "shuffle_q3x0_q4x3": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 3,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 896590280,
+      "projection_bpp": 2.585200672337077,
+      "local_error": 4.815815187990665,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7755259275436401
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1296929121017456
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6186047792434692
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.69618159532547
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.791436186460691,
+          "macro_ppl": 2.2366994144756185
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9298408031463623
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9473628997802734
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.769984483718872
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.883830057798758,
+          "macro_ppl": 48.54038161893743
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1131840944290161
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8045820593833923
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6538756489753723
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8097405848146855,
+          "macro_ppl": 2.3565859357718426
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6677818298339844
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.9165091514587402
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.812910318374634
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4622173019817897,
+          "macro_ppl": 31.999931640266922
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2552981646261482,
+        "prose": 0.39223548223281046,
+        "rust_fresh": 0.10384140754568161,
+        "prose_fresh": 0.30119176592145624
+      }
+    },
+    "calibrated_q3x0_q4x3": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 3,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 896590280,
+      "projection_bpp": 2.585200672337077,
+      "local_error": 4.5850432980805635,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7675419449806213
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0736302137374878
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6418321132659912
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6837241649627686
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7796510934829712,
+          "macro_ppl": 2.207105898730988
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.937913417816162
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.948866844177246
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7812955379486084
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8907022659595194,
+          "macro_ppl": 48.87952513884183
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1993991136550903
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8563274145126343
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6907261610031128
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8629311035419333,
+          "macro_ppl": 2.497984557462259
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.631002426147461
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.90242600440979
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.80222225189209
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4414438571248738,
+          "macro_ppl": 31.350082358779346
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2435130716484284,
+        "prose": 0.39910769039357197,
+        "rust_fresh": 0.1570319262729294,
+        "prose_fresh": 0.28041832106454034
+      }
+    },
+    "edge_q3x0_q4x4": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 4,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 902930888,
+      "projection_bpp": 2.6034829852622474,
+      "local_error": 4.852770643308759,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7642171382904053
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.152335286140442
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6246095895767212
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6935341954231262
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7943171140189483,
+          "macro_ppl": 2.244929353573545
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9078450202941895
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.940990686416626
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.8012969493865967
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.884545048313028,
+          "macro_ppl": 48.58804689689039
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1251575946807861
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7949355840682983
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6465643644332886
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.806235281215317,
+          "macro_ppl": 2.352673907736817
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.577904462814331
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.845217704772949
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.734002113342285
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.3821052959987097,
+          "macro_ppl": 29.538901621011156
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2581790921844055,
+        "prose": 0.3929504727470805,
+        "rust_fresh": 0.1003361039463131,
+        "prose_fresh": 0.22107975993837625
+      }
+    },
+    "shuffle_q3x0_q4x4": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 4,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 902930888,
+      "projection_bpp": 2.6034829852622474,
+      "local_error": 4.793286547064781,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7682154178619385
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1310391426086426
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6353868842124939
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.7019333243370056
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7957079591038071,
+          "macro_ppl": 2.245983909576111
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9203922748565674
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9548139572143555
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7646522521972656
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8815210105399407,
+          "macro_ppl": 48.42193086247644
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1109133958816528
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8051894903182983
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6588215231895447
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8116146552151647,
+          "macro_ppl": 2.3591659285480726
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6654770374298096
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.9001009464263916
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.8273115158081055
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4605475749288286,
+          "macro_ppl": 31.953972241020164
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.25956993726926425,
+        "prose": 0.38992643497399326,
+        "rust_fresh": 0.10571547794616087,
+        "prose_fresh": 0.29952203886849516
+      }
+    },
+    "calibrated_q3x0_q4x4": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 4,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 902930888,
+      "projection_bpp": 2.6034829852622474,
+      "local_error": 4.522127093747258,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7527384757995605
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0662248134613037
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6370226740837097
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6746000647544861
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7705559420808453,
+          "macro_ppl": 2.1872531934322312
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9437286853790283
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9289896488189697
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.752715826034546
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8765063694948276,
+          "macro_ppl": 48.189671799521534
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.2058405876159668
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8532032370567322
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6919194459915161
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8639963156190412,
+          "macro_ppl": 2.501743169980756
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.642195701599121
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.9063127040863037
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.8094241619110107
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4489012718200684,
+          "macro_ppl": 31.58379552419534
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.23441792024630248,
+        "prose": 0.3849117939288802,
+        "rust_fresh": 0.15809713835003736,
+        "prose_fresh": 0.287875735759735
+      }
+    },
+    "edge_q3x0_q4x5": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 5,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          2
+        ]
+      ],
+      "projection_bytes": 909271496,
+      "projection_bpp": 2.6217652981874173,
+      "local_error": 4.830916658043861,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7461391687393188
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1676368713378906
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6130218505859375
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6834880709648132
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7873806933376276,
+          "macro_ppl": 2.231271250216445
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.8628642559051514
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.8570845127105713
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7651422023773193
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8290776402287228,
+          "macro_ppl": 45.987225757432874
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1298834085464478
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7984169721603394
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6634503602981567
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8160188581751681,
+          "macro_ppl": 2.372435141876254
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.5200862884521484
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.813626289367676
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.691431999206543
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.337992981501988,
+          "macro_ppl": 28.26756004536506
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.25124267150308477,
+        "prose": 0.33748306466277533,
+        "rust_fresh": 0.1101196809061642,
+        "prose_fresh": 0.17696744544165455
+      }
+    },
+    "shuffle_q3x0_q4x5": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 5,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 909271496,
+      "projection_bpp": 2.6217652981874173,
+      "local_error": 4.760129362344742,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7647004127502441
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1326847076416016
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6509705185890198
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.7028502225875854
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7993859625308313,
+          "macro_ppl": 2.254214252373945
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.92914080619812
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.962113380432129
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.774681806564331
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8901891158177304,
+          "macro_ppl": 48.84467332377637
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1110799312591553
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7962411642074585
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6548547744750977
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8070472047246736,
+          "macro_ppl": 2.349161893108195
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.653658151626587
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8877501487731934
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.8286986351013184
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4527949060712544,
+          "macro_ppl": 31.712226858505744
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.26324794069628843,
+        "prose": 0.398594540251783,
+        "rust_fresh": 0.10114802745566975,
+        "prose_fresh": 0.29176937001092096
+      }
+    },
+    "calibrated_q3x0_q4x5": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 5,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 909271496,
+      "projection_bpp": 2.6217652981874173,
+      "local_error": 4.4600851107388735,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7433134913444519
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0718928575515747
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6344091892242432
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6655132174491882
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7662554740905761,
+          "macro_ppl": 2.178817261317198
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9256553649902344
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9161829948425293
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7422983646392822
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.8627320958312445,
+          "macro_ppl": 47.530846874813484
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1892855167388916
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8445701003074646
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6837828159332275
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8537190881953842,
+          "macro_ppl": 2.4741068882369506
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6250247955322266
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8874809741973877
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.810593366622925
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4370678390775407,
+          "macro_ppl": 31.219192360397066
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2301174522560333,
+        "prose": 0.3711375202652971,
+        "rust_fresh": 0.14781991092638036,
+        "prose_fresh": 0.2760423030172072
+      }
+    },
+    "edge_q3x0_q4x6": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 6,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "projection_bytes": 915612104,
+      "projection_bpp": 2.6400476111125872,
+      "local_error": 4.810707690194249,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7426422238349915
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1380912065505981
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.5978413224220276
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6649060249328613
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7711003983132193,
+          "macro_ppl": 2.1943155913807035
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.791325330734253
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.7863266468048096
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.760087490081787
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.7794436449129907,
+          "macro_ppl": 43.78303831099734
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1382160186767578
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7862582206726074
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6674422025680542
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8159284523163719,
+          "macro_ppl": 2.372566183717779
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.4956610202789307
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.7973082065582275
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.6231374740600586
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.3021885786737712,
+          "macro_ppl": 27.258595438262507
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.23496237647867646,
+        "prose": 0.28784906934704324,
+        "rust_fresh": 0.11002927504736804,
+        "prose_fresh": 0.14116304261343782
+      }
+    },
+    "shuffle_q3x0_q4x6": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 6,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 915612104,
+      "projection_bpp": 2.6400476111125872,
+      "local_error": 4.734657252207398,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7681996822357178
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.1252292394638062
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6600155830383301
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.7045336961746216
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.8014037696000571,
+          "macro_ppl": 2.258034061059361
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9208462238311768
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.9260659217834473
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.767914056777954
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.872866775862564,
+          "macro_ppl": 48.01957470496221
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.110590934753418
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8010378479957581
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6524614095687866
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8073752868449551,
+          "macro_ppl": 2.35066138920294
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6576433181762695
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8882715702056885
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.7982821464538574
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4445595690182276,
+          "macro_ppl": 31.43951930863604
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.26526574776551426,
+        "prose": 0.3812722002966167,
+        "rust_fresh": 0.10147610957595121,
+        "prose_fresh": 0.28353403295789414
+      }
+    },
+    "calibrated_q3x0_q4x6": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 6,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 915612104,
+      "projection_bpp": 2.6400476111125872,
+      "local_error": 4.3985193613916636,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7539271116256714
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0789498090744019
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6328745484352112
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6667389273643494
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7704411903274394,
+          "macro_ppl": 2.1882947753234188
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.925276041030884
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.881221294403076
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7300217151641846
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.846612353296675,
+          "macro_ppl": 46.78236661530973
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1896218061447144
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8569391369819641
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6873910427093506
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8593255627429348,
+          "macro_ppl": 2.487597359076714
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.6536881923675537
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8944084644317627
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.769935131072998
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.436152228287288,
+          "macro_ppl": 31.166504028959825
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.23430316849289656,
+        "prose": 0.3550177777307275,
+        "rust_fresh": 0.15342638547393095,
+        "prose_fresh": 0.27512669222695463
+      }
+    },
+    "edge_q3x0_q4x12": {
+      "policy": "edge",
+      "n3": 0,
+      "n4": 12,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "projection_bytes": 953655752,
+      "projection_bpp": 2.749741488663608,
+      "local_error": 4.4412383465096354,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7367303967475891
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 0.9990225434303284
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6049022674560547
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6627117395401001
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7403805493194366,
+          "macro_ppl": 2.1187827235983097
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.830457925796509
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.650935173034668
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7023134231567383
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.7271427346404487,
+          "macro_ppl": 41.59176429525014
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1446810960769653
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8366645574569702
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6648277640342712
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8322128804250696,
+          "macro_ppl": 2.4158659780103537
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.418837785720825
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.7664990425109863
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.590376138687134
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.25497567823955,
+          "macro_ppl": 26.012338651550024
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2042425274848938,
+        "prose": 0.23554815907450122,
+        "rust_fresh": 0.12631370315606572,
+        "prose_fresh": 0.09395014217921638
+      }
+    },
+    "shuffle_q3x0_q4x12": {
+      "policy": "shuffle",
+      "n3": 0,
+      "n4": 12,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 953655752,
+      "projection_bpp": 2.749741488663608,
+      "local_error": 4.530612348113209,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7545369267463684
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0978785753250122
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.653584897518158
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.7050263285636902
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7904489820248612,
+          "macro_ppl": 2.2316845012433184
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.9335591793060303
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.972872495651245
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.753436326980591
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.888431460194334,
+          "macro_ppl": 48.74597682212132
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.0672290325164795
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.788329541683197
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6098091006278992
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7740208331880898,
+          "macro_ppl": 2.27456590894718
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.650679588317871
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.9034833908081055
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.764625310897827
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4364605614117214,
+          "macro_ppl": 31.17436419574112
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.2543109601903184,
+        "prose": 0.3968368846283865,
+        "rust_fresh": 0.06812165591908592,
+        "prose_fresh": 0.275435025351388
+      }
+    },
+    "calibrated_q3x0_q4x12": {
+      "policy": "calibrated",
+      "n3": 0,
+      "n4": 12,
+      "plan": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          4
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 953655752,
+      "projection_bpp": 2.749741488663608,
+      "local_error": 4.0419154819101095,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7419349551200867
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 1.0987217426300049
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.6085450649261475
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6498364806175232
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.7609193509984239,
+          "macro_ppl": 2.170070294536756
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.983821392059326
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.792816162109375
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.7053117752075195
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.827630076888045,
+          "macro_ppl": 45.939092503976475
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.157306432723999
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.8356782793998718
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6672623753547668
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.8359674390020042,
+          "macro_ppl": 2.42722597008042
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.694748640060425
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.9069201946258545
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.7968013286590576
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.4630660261426653,
+          "macro_ppl": 32.01346901989871
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.22478132916388105,
+        "prose": 0.3360355013220975,
+        "rust_fresh": 0.13006826173300035,
+        "prose_fresh": 0.3020404900823319
+      }
+    },
+    "edge_q3x44_q4x6": {
+      "policy": "edge",
+      "n3": 44,
+      "n4": 6,
+      "plan": [
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "projection_bytes": 1039606216,
+      "projection_bpp": 2.997568397204802,
+      "local_error": 3.2403734773397446,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.6508073806762695
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 0.8876687288284302
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.5002774000167847
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.605129599571228
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.6518760616534224,
+          "macro_ppl": 1.9366714988060578
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.548755645751953
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.6076154708862305
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.602468252182007
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.5864364931569295,
+          "macro_ppl": 36.09952796915708
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.0992467403411865
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7694800496101379
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.6079870462417603
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7747902798241583,
+          "macro_ppl": 2.2831847277048007
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.4624364376068115
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.7439143657684326
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.591204881668091
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.2626081705093384,
+          "macro_ppl": 26.20242319933387
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.11573803981887953,
+        "prose": 0.09484191759098204,
+        "rust_fresh": 0.0688911025551544,
+        "prose_fresh": 0.10158263444900495
+      }
+    },
+    "shuffle_q3x44_q4x6": {
+      "policy": "shuffle",
+      "n3": 44,
+      "n4": 6,
+      "plan": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          4,
+          4,
+          4
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 1039606216,
+      "projection_bpp": 2.997568397204802,
+      "local_error": 3.058375489898026,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.6814218759536743
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 0.8957262635231018
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.574615478515625
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.655499279499054
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.6940634539194196,
+          "macro_ppl": 2.017412448877717
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.7306714057922363
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.748861312866211
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.649775266647339
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.710586949918397,
+          "macro_ppl": 40.844383802332295
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.048399806022644
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7668228149414062
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.5987277030944824
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7578184351153757,
+          "macro_ppl": 2.235914033549406
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.5957353115081787
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 2.8730623722076416
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.6835711002349854
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.3813566139766147,
+          "macro_ppl": 29.49211466087788
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.15792543208487675,
+        "prose": 0.21899237435244956,
+        "rust_fresh": 0.05191925784637186,
+        "prose_fresh": 0.22033107791628126
+      }
+    },
+    "calibrated_q3x44_q4x6": {
+      "policy": "calibrated",
+      "n3": 44,
+      "n4": 6,
+      "plan": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          4,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "projection_bytes": 1039606216,
+      "projection_bpp": 2.997568397204802,
+      "local_error": 2.684467759914696,
+      "metrics": {
+        "rust": {
+          "slices": {
+            "tlv_packet_decode": {
+              "tokens": 136,
+              "nll": 0.7022929191589355
+            },
+            "fnv1a_64_hash": {
+              "tokens": 117,
+              "nll": 0.8765515089035034
+            },
+            "biquad_iir_filter": {
+              "tokens": 136,
+              "nll": 0.49732545018196106
+            },
+            "bloom_bitset": {
+              "tokens": 146,
+              "nll": 0.6116153001785278
+            }
+          },
+          "tokens": 535,
+          "token_nll": 0.6635522590619382,
+          "macro_ppl": 1.958044545980655
+        },
+        "prose": {
+          "slices": {
+            "marsh": {
+              "tokens": 56,
+              "nll": 3.8115484714508057
+            },
+            "archive": {
+              "tokens": 58,
+              "nll": 3.834970474243164
+            },
+            "clock": {
+              "tokens": 55,
+              "nll": 3.6703147888183594
+            }
+          },
+          "tokens": 169,
+          "token_nll": 3.773623167410405,
+          "macro_ppl": 43.4789934170895
+        },
+        "rust_fresh": {
+          "slices": {
+            "prefix": {
+              "tokens": 41,
+              "nll": 1.1294403076171875
+            },
+            "histogram": {
+              "tokens": 55,
+              "nll": 0.7327557802200317
+            },
+            "interval": {
+              "tokens": 78,
+              "nll": 0.5942413806915283
+            }
+          },
+          "tokens": 174,
+          "token_nll": 0.7641347598755497,
+          "macro_ppl": 2.2678051954313876
+        },
+        "prose_fresh": {
+          "slices": {
+            "bees": {
+              "tokens": 48,
+              "nll": 3.8431966304779053
+            },
+            "book": {
+              "tokens": 47,
+              "nll": 3.0089058876037598
+            },
+            "telescope": {
+              "tokens": 45,
+              "nll": 3.6093318462371826
+            }
+          },
+          "tokens": 140,
+          "token_nll": 3.487942486149924,
+          "macro_ppl": 32.69247039066993
+        }
+      },
+      "passes_original_rust_gate": true,
+      "delta_token_nll_vs_q4": {
+        "rust": 0.1274142372273953,
+        "prose": 0.2820285918444574,
+        "rust_fresh": 0.05823558260654582,
+        "prose_fresh": 0.32691695008959076
+      }
+    }
+  },
+  "bf16": {
+    "rust": {
+      "slices": {
+        "tlv_packet_decode": {
+          "tokens": 136,
+          "nll": 0.5700907707214355
+        },
+        "fnv1a_64_hash": {
+          "tokens": 117,
+          "nll": 0.5501656532287598
+        },
+        "biquad_iir_filter": {
+          "tokens": 136,
+          "nll": 0.43683943152427673
+        },
+        "bloom_bitset": {
+          "tokens": 146,
+          "nll": 0.5374338030815125
+        }
+      },
+      "tokens": 535,
+      "token_nll": 0.5229480825852011,
+      "macro_ppl": 1.6881485817081805
+    },
+    "prose": {
+      "slices": {
+        "marsh": {
+          "tokens": 56,
+          "nll": 3.5117950439453125
+        },
+        "archive": {
+          "tokens": 58,
+          "nll": 3.446706771850586
+        },
+        "clock": {
+          "tokens": 55,
+          "nll": 3.3928937911987305
+        }
+      },
+      "tokens": 169,
+      "token_nll": 3.450761383101785,
+      "macro_ppl": 31.515049773773594
+    },
+    "rust_fresh": {
+      "slices": {
+        "prefix": {
+          "tokens": 41,
+          "nll": 1.0126373767852783
+        },
+        "histogram": {
+          "tokens": 55,
+          "nll": 0.8040413856506348
+        },
+        "interval": {
+          "tokens": 78,
+          "nll": 0.6112093925476074
+        }
+      },
+      "tokens": 174,
+      "token_nll": 0.7667513866534178,
+      "macro_ppl": 2.2463261324205765
+    },
+    "prose_fresh": {
+      "slices": {
+        "bees": {
+          "tokens": 48,
+          "nll": 3.5043065547943115
+        },
+        "book": {
+          "tokens": 47,
+          "nll": 2.594736099243164
+        },
+        "telescope": {
+          "tokens": 45,
+          "nll": 3.388648748397827
+        }
+      },
+      "tokens": 140,
+      "token_nll": 3.1617750355175565,
+      "macro_ppl": 23.63110377393226
+    }
+  },
+  "complete": true,
+  "fixed_bytes": 191694332,
+  "projection_params": 2774532096,
+  "modes": [
+    [
+      2,
+      2,
+      2
+    ],
+    [
+      2,
+      2,
+      3
+    ],
+    [
+      2,
+      2,
+      4
+    ],
+    [
+      2,
+      3,
+      2
+    ],
+    [
+      2,
+      3,
+      3
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      2,
+      4,
+      2
+    ],
+    [
+      2,
+      4,
+      3
+    ],
+    [
+      2,
+      4,
+      4
+    ],
+    [
+      3,
+      2,
+      2
+    ],
+    [
+      3,
+      2,
+      3
+    ],
+    [
+      3,
+      2,
+      4
+    ],
+    [
+      3,
+      3,
+      2
+    ],
+    [
+      3,
+      3,
+      3
+    ],
+    [
+      3,
+      3,
+      4
+    ],
+    [
+      3,
+      4,
+      2
+    ],
+    [
+      3,
+      4,
+      3
+    ],
+    [
+      3,
+      4,
+      4
+    ],
+    [
+      4,
+      2,
+      2
+    ],
+    [
+      4,
+      2,
+      3
+    ],
+    [
+      4,
+      2,
+      4
+    ],
+    [
+      4,
+      3,
+      2
+    ],
+    [
+      4,
+      3,
+      3
+    ],
+    [
+      4,
+      3,
+      4
+    ],
+    [
+      4,
+      4,
+      2
+    ],
+    [
+      4,
+      4,
+      3
+    ],
+    [
+      4,
+      4,
+      4
+    ]
+  ],
+  "block_errors": [
+    [
+      0.08664703369140625,
+      0.06796712428331375,
+      0.0615825317800045,
+      0.06636463850736618,
+      0.05053027346730232,
+      0.045455798506736755,
+      0.060071468353271484,
+      0.045431967824697495,
+      0.04087759181857109,
+      0.05502217635512352,
+      0.03765213117003441,
+      0.031869903206825256,
+      0.036199234426021576,
+      0.022118350490927696,
+      0.01783888228237629,
+      0.03057362698018551,
+      0.01786762848496437,
+      0.014189976267516613,
+      0.04551028832793236,
+      0.028337113559246063,
+      0.02261970564723015,
+      0.026881704106926918,
+      0.013077255338430405,
+      0.008900144137442112,
+      0.021338073536753654,
+      0.008951270021498203,
+      0.0053880475461483
+    ],
+    [
+      0.27638208866119385,
+      0.31335923075675964,
+      0.3055957555770874,
+      0.040422018617391586,
+      0.03821039944887161,
+      0.03456472232937813,
+      0.030737195163965225,
+      0.01745535433292389,
+      0.017115721479058266,
+      0.3307580351829529,
+      0.37768059968948364,
+      0.3682902157306671,
+      0.04364537447690964,
+      0.04508311673998833,
+      0.04069433733820915,
+      0.021092338487505913,
+      0.00991455651819706,
+      0.009356008842587471,
+      0.3206968903541565,
+      0.3656565546989441,
+      0.3564327359199524,
+      0.042309969663619995,
+      0.042984489351511,
+      0.03872848302125931,
+      0.022192493081092834,
+      0.010597631335258484,
+      0.010054214857518673
+    ],
+    [
+      0.04795263707637787,
+      0.03201690688729286,
+      0.033622048795223236,
+      0.04532197490334511,
+      0.030241090804338455,
+      0.03201635181903839,
+      0.04528818652033806,
+      0.030516991391777992,
+      0.0321086123585701,
+      0.010496857576072216,
+      0.005167148541659117,
+      0.00543987238779664,
+      0.009292319416999817,
+      0.004971455316990614,
+      0.005160099361091852,
+      0.00928574614226818,
+      0.005019950680434704,
+      0.005185229703783989,
+      0.019135167822241783,
+      0.008271809667348862,
+      0.009150383993983269,
+      0.0170646570622921,
+      0.007144747767597437,
+      0.008056030608713627,
+      0.017048172652721405,
+      0.007271398790180683,
+      0.008163605816662312
+    ],
+    [
+      0.04703933000564575,
+      0.03308343142271042,
+      0.030999409034848213,
+      0.04200354591012001,
+      0.025816328823566437,
+      0.023873915895819664,
+      0.0392298586666584,
+      0.023599106818437576,
+      0.0216379314661026,
+      0.03345325589179993,
+      0.023246286436915398,
+      0.021083179861307144,
+      0.025482019409537315,
+      0.012538309209048748,
+      0.010365443304181099,
+      0.023201052099466324,
+      0.01080067828297615,
+      0.008637042716145515,
+      0.031891148537397385,
+      0.022066539153456688,
+      0.019816026091575623,
+      0.023500297218561172,
+      0.010868881829082966,
+      0.008601660840213299,
+      0.021203594282269478,
+      0.009245826862752438,
+      0.006908484268933535
+    ],
+    [
+      0.02465650625526905,
+      0.02068142220377922,
+      0.020392870530486107,
+      0.029391970485448837,
+      0.020174233242869377,
+      0.01769416220486164,
+      0.033347081393003464,
+      0.022424042224884033,
+      0.019251327961683273,
+      0.013775855302810669,
+      0.010508443228900433,
+      0.010882578790187836,
+      0.017247207462787628,
+      0.008810441941022873,
+      0.006741657853126526,
+      0.020925112068653107,
+      0.010457075200974941,
+      0.007782835979014635,
+      0.012892406433820724,
+      0.007599530275911093,
+      0.007071149535477161,
+      0.018059762194752693,
+      0.008025062270462513,
+      0.005154806654900312,
+      0.0226802546530962,
+      0.010461858473718166,
+      0.006907355971634388
+    ],
+    [
+      0.0902680903673172,
+      0.06963910907506943,
+      0.06425207108259201,
+      0.062016163021326065,
+      0.04062686860561371,
+      0.034277789294719696,
+      0.05824336037039757,
+      0.03694688528776169,
+      0.0309660192579031,
+      0.07038513571023941,
+      0.05186097323894501,
+      0.04686632379889488,
+      0.042223330587148666,
+      0.02269347757101059,
+      0.01655379869043827,
+      0.03829875960946083,
+      0.01890009269118309,
+      0.013199791312217712,
+      0.06773944944143295,
+      0.0490577332675457,
+      0.04390980303287506,
+      0.03830451890826225,
+      0.018451208248734474,
+      0.0122497184202075,
+      0.034582264721393585,
+      0.014810627326369286,
+      0.009110154584050179
+    ],
+    [
+      0.14720231294631958,
+      0.11289307475090027,
+      0.10315334051847458,
+      0.10447721928358078,
+      0.06968598812818527,
+      0.05919327586889267,
+      0.09540911018848419,
+      0.061441872268915176,
+      0.05107913911342621,
+      0.11836075037717819,
+      0.0849238857626915,
+      0.07550868391990662,
+      0.07383545488119125,
+      0.03976159170269966,
+      0.029605086892843246,
+      0.06548314541578293,
+      0.03243296220898628,
+      0.022380731999874115,
+      0.11156896501779556,
+      0.07771987468004227,
+      0.06821295619010925,
+      0.06613818556070328,
+      0.031635381281375885,
+      0.021337781101465225,
+      0.05775092914700508,
+      0.02419903501868248,
+      0.014014936983585358
+    ],
+    [
+      0.12824647128582,
+      0.0992266908288002,
+      0.08885635435581207,
+      0.09689360857009888,
+      0.0662003830075264,
+      0.055858515202999115,
+      0.0881941094994545,
+      0.058977216482162476,
+      0.04884547367691994,
+      0.09878610074520111,
+      0.07166168093681335,
+      0.06161962077021599,
+      0.0648290291428566,
+      0.035894304513931274,
+      0.02589213289320469,
+      0.05678652971982956,
+      0.029548585414886475,
+      0.01985209807753563,
+      0.09198261052370071,
+      0.06439300626516342,
+      0.054380156099796295,
+      0.05756979435682297,
+      0.028084615245461464,
+      0.01799689047038555,
+      0.04933028668165207,
+      0.021553125232458115,
+      0.011779350228607655
+    ],
+    [
+      0.1404087096452713,
+      0.11187487095594406,
+      0.10169055312871933,
+      0.10371430218219757,
+      0.07480358332395554,
+      0.06440980732440948,
+      0.09181045740842819,
+      0.06473343074321747,
+      0.05515162646770477,
+      0.1062941625714302,
+      0.07797049731016159,
+      0.06805552542209625,
+      0.0689869150519371,
+      0.04043781757354736,
+      0.030287638306617737,
+      0.05819976329803467,
+      0.03183506056666374,
+      0.022602494806051254,
+      0.09763912111520767,
+      0.06904946267604828,
+      0.058977752923965454,
+      0.05946660786867142,
+      0.030556032434105873,
+      0.020228780806064606,
+      0.04838688299059868,
+      0.021626947447657585,
+      0.012195522896945477
+    ],
+    [
+      0.15803106129169464,
+      0.12755802273750305,
+      0.1157836988568306,
+      0.12006222456693649,
+      0.08693785965442657,
+      0.07438452541828156,
+      0.1087891161441803,
+      0.07645546644926071,
+      0.06445664912462234,
+      0.12250318378210068,
+      0.09199439734220505,
+      0.07992305606603622,
+      0.08294977247714996,
+      0.049598440527915955,
+      0.036593642085790634,
+      0.07177578657865524,
+      0.039364442229270935,
+      0.026936078444123268,
+      0.11214202642440796,
+      0.08104371279478073,
+      0.06896694004535675,
+      0.07169622927904129,
+      0.03769034519791603,
+      0.02464693784713745,
+      0.060342270880937576,
+      0.02722695842385292,
+      0.01481078751385212
+    ],
+    [
+      0.16199220716953278,
+      0.12758290767669678,
+      0.11467327177524567,
+      0.12661054730415344,
+      0.09222318977117538,
+      0.07885570079088211,
+      0.11550963670015335,
+      0.08115607500076294,
+      0.06856829673051834,
+      0.12387740612030029,
+      0.08826830238103867,
+      0.07555898278951645,
+      0.08686580508947372,
+      0.05145232006907463,
+      0.038036249577999115,
+      0.07585766166448593,
+      0.04069843515753746,
+      0.0281815342605114,
+      0.11154241859912872,
+      0.07562188804149628,
+      0.06266477704048157,
+      0.073845274746418,
+      0.038100048899650574,
+      0.024397091940045357,
+      0.06263425201177597,
+      0.027109039947390556,
+      0.014307012781500816
+    ],
+    [
+      0.1571897268295288,
+      0.12358689308166504,
+      0.11114705353975296,
+      0.12979289889335632,
+      0.0959874764084816,
+      0.08360006660223007,
+      0.1206752136349678,
+      0.08685421198606491,
+      0.07463777810335159,
+      0.114608995616436,
+      0.08014428615570068,
+      0.06726963818073273,
+      0.08625585585832596,
+      0.05149143561720848,
+      0.038698505610227585,
+      0.07673849910497665,
+      0.04214631766080856,
+      0.029476460069417953,
+      0.10002697259187698,
+      0.06501535326242447,
+      0.05198429897427559,
+      0.07106124609708786,
+      0.03575050085783005,
+      0.022834766656160355,
+      0.061328090727329254,
+      0.026230409741401672,
+      0.013386961072683334
+    ],
+    [
+      0.14433573186397552,
+      0.11182940006256104,
+      0.09985100477933884,
+      0.11991418153047562,
+      0.08670103549957275,
+      0.07482218742370605,
+      0.11141904443502426,
+      0.07870900630950928,
+      0.06682666391134262,
+      0.10631302744150162,
+      0.07312147319316864,
+      0.06110958382487297,
+      0.08071041107177734,
+      0.0466584786772728,
+      0.03476227819919586,
+      0.0720539540052414,
+      0.038628075271844864,
+      0.02664816565811634,
+      0.09343614429235458,
+      0.06005927547812462,
+      0.04799289256334305,
+      0.0671451985836029,
+      0.032804105430841446,
+      0.020831618458032608,
+      0.05817735567688942,
+      0.024396531283855438,
+      0.01236010529100895
+    ],
+    [
+      0.17063185572624207,
+      0.13402771949768066,
+      0.11920949071645737,
+      0.14190910756587982,
+      0.10482420772314072,
+      0.09003730118274689,
+      0.13183937966823578,
+      0.09461206197738647,
+      0.08014664798974991,
+      0.125230073928833,
+      0.08750604838132858,
+      0.0724649578332901,
+      0.09560687094926834,
+      0.057231128215789795,
+      0.042250171303749084,
+      0.08506105095148087,
+      0.04669647663831711,
+      0.03200763836503029,
+      0.10906610637903214,
+      0.0706736296415329,
+      0.055404454469680786,
+      0.07868786156177521,
+      0.03966575860977173,
+      0.024513985961675644,
+      0.06793031096458435,
+      0.028861014172434807,
+      0.014013691805303097
+    ],
+    [
+      0.16410638391971588,
+      0.12766911089420319,
+      0.1141684278845787,
+      0.13838371634483337,
+      0.1019643023610115,
+      0.08818782866001129,
+      0.12883859872817993,
+      0.09257981926202774,
+      0.07901740819215775,
+      0.11986228823661804,
+      0.08181609213352203,
+      0.0677480548620224,
+      0.09338270872831345,
+      0.055394452065229416,
+      0.0410662405192852,
+      0.08341724425554276,
+      0.04563988000154495,
+      0.031519994139671326,
+      0.10391172021627426,
+      0.06531684845685959,
+      0.0510990172624588,
+      0.07658029347658157,
+      0.038028862327337265,
+      0.02359134890139103,
+      0.06644538044929504,
+      0.02813139744102955,
+      0.013889091089367867
+    ],
+    [
+      0.17146974802017212,
+      0.1342436671257019,
+      0.12026073783636093,
+      0.1434771865606308,
+      0.10618255287408829,
+      0.09216166287660599,
+      0.13387413322925568,
+      0.0963791087269783,
+      0.08268621563911438,
+      0.12482478469610214,
+      0.08636201173067093,
+      0.07177022844552994,
+      0.09545091539621353,
+      0.05709290876984596,
+      0.04253474995493889,
+      0.08542411774396896,
+      0.04684112221002579,
+      0.03259861469268799,
+      0.10855354368686676,
+      0.06947814673185349,
+      0.05446498095989227,
+      0.07866984605789185,
+      0.0397542305290699,
+      0.024731360375881195,
+      0.06823655217885971,
+      0.02911391854286194,
+      0.014442428015172482
+    ],
+    [
+      0.16183391213417053,
+      0.12050530314445496,
+      0.11104988306760788,
+      0.12842559814453125,
+      0.0911267027258873,
+      0.08036358654499054,
+      0.12072169035673141,
+      0.08330898731946945,
+      0.0727817714214325,
+      0.11861317604780197,
+      0.07678154855966568,
+      0.06646271795034409,
+      0.08512378484010696,
+      0.04840758070349693,
+      0.036437951028347015,
+      0.07700730860233307,
+      0.040163278579711914,
+      0.02843662165105343,
+      0.10456850379705429,
+      0.06194908544421196,
+      0.05146360769867897,
+      0.07073431462049484,
+      0.03298145532608032,
+      0.02093067578971386,
+      0.06236337870359421,
+      0.02460114099085331,
+      0.012806461192667484
+    ],
+    [
+      0.10893018543720245,
+      0.09062358736991882,
+      0.08793742209672928,
+      0.08549042791128159,
+      0.06634076684713364,
+      0.06261991709470749,
+      0.07964864373207092,
+      0.060496360063552856,
+      0.05673903971910477,
+      0.08920011669397354,
+      0.07031016796827316,
+      0.06765665858983994,
+      0.06403700262308121,
+      0.04464694485068321,
+      0.04109369218349457,
+      0.05799397826194763,
+      0.0385972261428833,
+      0.03520055487751961,
+      0.06922391057014465,
+      0.04985038936138153,
+      0.04628021642565727,
+      0.046478092670440674,
+      0.02628360502421856,
+      0.02161329798400402,
+      0.040548816323280334,
+      0.020282626152038574,
+      0.015646103769540787
+    ],
+    [
+      0.16457419097423553,
+      0.1276322603225708,
+      0.11431528627872467,
+      0.13677941262722015,
+      0.09954797476530075,
+      0.08643223345279694,
+      0.1280834972858429,
+      0.0908474400639534,
+      0.07786691188812256,
+      0.11993750184774399,
+      0.08192417025566101,
+      0.06842515617609024,
+      0.09206411987543106,
+      0.053750161081552505,
+      0.040476538240909576,
+      0.0827886313199997,
+      0.044525522738695145,
+      0.031278885900974274,
+      0.10467199981212616,
+      0.06622931361198425,
+      0.05245723947882652,
+      0.07591935247182846,
+      0.037215713411569595,
+      0.023655889555811882,
+      0.06668557971715927,
+      0.02800840325653553,
+      0.014499777927994728
+    ],
+    [
+      0.16903209686279297,
+      0.1311303675174713,
+      0.11662004888057709,
+      0.14313697814941406,
+      0.10470451414585114,
+      0.09015241265296936,
+      0.1332009881734848,
+      0.0945514664053917,
+      0.08004885166883469,
+      0.12518224120140076,
+      0.08547701686620712,
+      0.07092522829771042,
+      0.09763117134571075,
+      0.05731472000479698,
+      0.042626455426216125,
+      0.08747884631156921,
+      0.04705126956105232,
+      0.03246665000915527,
+      0.11027009040117264,
+      0.0699831172823906,
+      0.05489099398255348,
+      0.08209148049354553,
+      0.04110877960920334,
+      0.025931723415851593,
+      0.07158073037862778,
+      0.03045562468469143,
+      0.01535432506352663
+    ],
+    [
+      0.15513232350349426,
+      0.1185532808303833,
+      0.10597091168165207,
+      0.1295759528875351,
+      0.0934106856584549,
+      0.08109325915575027,
+      0.12176940590143204,
+      0.08604726940393448,
+      0.07357586920261383,
+      0.11321073025465012,
+      0.07627294957637787,
+      0.06347258388996124,
+      0.08707180619239807,
+      0.05036964640021324,
+      0.03781529888510704,
+      0.07917730510234833,
+      0.042846113443374634,
+      0.030226534232497215,
+      0.09944021701812744,
+      0.06186746433377266,
+      0.048605479300022125,
+      0.07290876656770706,
+      0.03554242476820946,
+      0.022607849910855293,
+      0.06459622085094452,
+      0.027688002213835716,
+      0.014707633294165134
+    ],
+    [
+      0.16278299689292908,
+      0.12699009478092194,
+      0.1147143766283989,
+      0.13492660224437714,
+      0.09963909536600113,
+      0.08688599616289139,
+      0.12613965570926666,
+      0.09096232801675797,
+      0.07824158668518066,
+      0.11828511208295822,
+      0.0811164602637291,
+      0.06836188584566116,
+      0.08988184481859207,
+      0.053266435861587524,
+      0.040015410631895065,
+      0.08076029270887375,
+      0.044311098754405975,
+      0.031218642368912697,
+      0.10343191027641296,
+      0.06556466966867447,
+      0.05245453119277954,
+      0.07431994378566742,
+      0.03707831725478172,
+      0.02353326417505741,
+      0.06505968421697617,
+      0.02797173708677292,
+      0.014540888369083405
+    ],
+    [
+      0.1800938993692398,
+      0.1415848284959793,
+      0.12655672430992126,
+      0.15239158272743225,
+      0.11252938956022263,
+      0.09753966331481934,
+      0.14361484348773956,
+      0.1030571237206459,
+      0.08832470327615738,
+      0.1326189786195755,
+      0.09212145209312439,
+      0.07625944912433624,
+      0.10363112390041351,
+      0.061477791517972946,
+      0.04561811685562134,
+      0.09421808272600174,
+      0.0514686144888401,
+      0.03586827591061592,
+      0.11503569036722183,
+      0.07336864620447159,
+      0.0573764368891716,
+      0.08527790755033493,
+      0.042019493877887726,
+      0.02611507847905159,
+      0.07572656124830246,
+      0.03183918073773384,
+      0.01617984101176262
+    ],
+    [
+      0.17515425384044647,
+      0.13535387814044952,
+      0.12043122947216034,
+      0.1473817080259323,
+      0.10754803568124771,
+      0.09260652959346771,
+      0.13759228587150574,
+      0.09797263145446777,
+      0.08327730000019073,
+      0.12887369096279144,
+      0.08726443350315094,
+      0.0720628947019577,
+      0.1001194640994072,
+      0.058502279222011566,
+      0.04323796182870865,
+      0.09003060311079025,
+      0.04865831881761551,
+      0.03372327238321304,
+      0.11311227083206177,
+      0.07057591527700424,
+      0.0549716092646122,
+      0.08373986184597015,
+      0.04121432825922966,
+      0.02554274909198284,
+      0.07341599464416504,
+      0.031092002987861633,
+      0.015764908865094185
+    ],
+    [
+      0.17369131743907928,
+      0.13388466835021973,
+      0.12010025233030319,
+      0.14707288146018982,
+      0.10658308118581772,
+      0.09262226521968842,
+      0.13738800585269928,
+      0.09712015837430954,
+      0.083442322909832,
+      0.12631796300411224,
+      0.08560787886381149,
+      0.071123868227005,
+      0.09933220595121384,
+      0.05802084133028984,
+      0.0433066189289093,
+      0.08891554921865463,
+      0.048016998916864395,
+      0.03360613062977791,
+      0.11040225625038147,
+      0.06876789778470993,
+      0.0539327934384346,
+      0.0826721042394638,
+      0.04031185433268547,
+      0.02534376084804535,
+      0.07203132659196854,
+      0.030133627355098724,
+      0.015451449900865555
+    ],
+    [
+      0.16386717557907104,
+      0.12907014787197113,
+      0.1143190786242485,
+      0.13825228810310364,
+      0.10290109366178513,
+      0.08845958858728409,
+      0.1296430379152298,
+      0.09441059827804565,
+      0.08021295815706253,
+      0.1194070354104042,
+      0.08314115554094315,
+      0.06784462928771973,
+      0.09264860302209854,
+      0.05561845749616623,
+      0.040778789669275284,
+      0.08377758413553238,
+      0.04697253182530403,
+      0.0323469378054142,
+      0.10361390560865402,
+      0.0663585215806961,
+      0.051063306629657745,
+      0.07640684396028519,
+      0.03835659101605415,
+      0.023623159155249596,
+      0.06729631870985031,
+      0.029516858980059624,
+      0.014967966824769974
+    ],
+    [
+      0.15323525667190552,
+      0.11732731014490128,
+      0.10584559291601181,
+      0.1285625398159027,
+      0.09357934445142746,
+      0.08197634667158127,
+      0.12103289365768433,
+      0.08647242933511734,
+      0.07487673312425613,
+      0.10971725732088089,
+      0.07310469448566437,
+      0.06100553274154663,
+      0.0846005380153656,
+      0.049121659249067307,
+      0.036999866366386414,
+      0.07681911438703537,
+      0.04182939976453781,
+      0.02973472885787487,
+      0.0953461155295372,
+      0.05795683339238167,
+      0.0457257442176342,
+      0.06975476443767548,
+      0.03345033898949623,
+      0.021177802234888077,
+      0.06188682094216347,
+      0.02607026696205139,
+      0.01380253117531538
+    ],
+    [
+      0.14891190826892853,
+      0.11560899764299393,
+      0.10347669571638107,
+      0.1267927587032318,
+      0.09301300346851349,
+      0.07991433888673782,
+      0.11851462721824646,
+      0.08490253984928131,
+      0.07215230166912079,
+      0.10743246227502823,
+      0.0733453631401062,
+      0.061591118574142456,
+      0.08430857956409454,
+      0.04963064566254616,
+      0.036845624446868896,
+      0.07586988061666489,
+      0.04134584963321686,
+      0.02890048548579216,
+      0.09367958456277847,
+      0.058808282017707825,
+      0.04677911847829819,
+      0.07005216926336288,
+      0.03465781360864639,
+      0.021564383059740067,
+      0.061447396874427795,
+      0.026206601411104202,
+      0.013489436358213425
+    ],
+    [
+      0.1437842845916748,
+      0.1142931878566742,
+      0.10235308110713959,
+      0.11808698624372482,
+      0.0884162038564682,
+      0.07667624950408936,
+      0.11049153655767441,
+      0.08078322559595108,
+      0.0693197250366211,
+      0.10371389985084534,
+      0.073326975107193,
+      0.0610949732363224,
+      0.077808678150177,
+      0.04735926538705826,
+      0.035498593002557755,
+      0.06985554099082947,
+      0.03938869386911392,
+      0.027732299640774727,
+      0.09067600220441818,
+      0.05986898019909859,
+      0.047384925186634064,
+      0.0641811266541481,
+      0.033370085060596466,
+      0.02118559367954731,
+      0.05609043315052986,
+      0.02522384189069271,
+      0.013269912451505661
+    ],
+    [
+      0.1470239758491516,
+      0.11639416962862015,
+      0.10567916184663773,
+      0.11660107225179672,
+      0.0863264799118042,
+      0.076069176197052,
+      0.10914336144924164,
+      0.07868311554193497,
+      0.06845255196094513,
+      0.10693714022636414,
+      0.07572877407073975,
+      0.06458553671836853,
+      0.07700932025909424,
+      0.04615772143006325,
+      0.03550991788506508,
+      0.06889478117227554,
+      0.037907589226961136,
+      0.027263298630714417,
+      0.09513366222381592,
+      0.06311827152967453,
+      0.05166979506611824,
+      0.06433912366628647,
+      0.03259657323360443,
+      0.021629510447382927,
+      0.05617690458893776,
+      0.024313094094395638,
+      0.013346853666007519
+    ],
+    [
+      0.03734603896737099,
+      0.02203511819243431,
+      0.02162364311516285,
+      0.025710685178637505,
+      0.013341061770915985,
+      0.012783491052687168,
+      0.033297132700681686,
+      0.018460523337125778,
+      0.01779555343091488,
+      0.038051147013902664,
+      0.022608602419495583,
+      0.021883806213736534,
+      0.0259037334471941,
+      0.012896182015538216,
+      0.012562276795506477,
+      0.033322773873806,
+      0.018716497346758842,
+      0.01799776218831539,
+      0.03059401363134384,
+      0.01572638750076294,
+      0.01495048776268959,
+      0.01888861507177353,
+      0.006777250207960606,
+      0.006469337269663811,
+      0.02577759325504303,
+      0.011651085689663887,
+      0.01127942930907011
+    ],
+    [
+      0.1403035819530487,
+      0.10878615826368332,
+      0.098420150578022,
+      0.1147088035941124,
+      0.08295644074678421,
+      0.07239016890525818,
+      0.1064736545085907,
+      0.07488895952701569,
+      0.06440909951925278,
+      0.10254637151956558,
+      0.07103253155946732,
+      0.060341525822877884,
+      0.07652198523283005,
+      0.044834330677986145,
+      0.03407466411590576,
+      0.06808429211378098,
+      0.03658129647374153,
+      0.02590794488787651,
+      0.09051062166690826,
+      0.058568134903907776,
+      0.0476512536406517,
+      0.0642249584197998,
+      0.03206842020153999,
+      0.02105734869837761,
+      0.0556347630918026,
+      0.023677226155996323,
+      0.012740807607769966
+    ],
+    [
+      0.14404791593551636,
+      0.11338315904140472,
+      0.103091761469841,
+      0.11524717509746552,
+      0.08423089236021042,
+      0.0739327222108841,
+      0.10580560564994812,
+      0.0749131590127945,
+      0.06455494463443756,
+      0.1084488108754158,
+      0.07683294266462326,
+      0.06604655086994171,
+      0.07874507457017899,
+      0.04703157767653465,
+      0.03618220239877701,
+      0.06895549595355988,
+      0.03736444562673569,
+      0.026487018913030624,
+      0.09580186754465103,
+      0.06388978660106659,
+      0.05284137278795242,
+      0.0658867284655571,
+      0.033785898238420486,
+      0.022719895467162132,
+      0.055949363857507706,
+      0.023997759446501732,
+      0.012888038530945778
+    ],
+    [
+      0.1250743567943573,
+      0.09068749099969864,
+      0.08305651694536209,
+      0.10201407223939896,
+      0.0677972361445427,
+      0.05985226482152939,
+      0.09598714113235474,
+      0.061814818531274796,
+      0.053899236023426056,
+      0.09328458458185196,
+      0.059290751814842224,
+      0.05109500139951706,
+      0.07144936919212341,
+      0.038068752735853195,
+      0.029446879401803017,
+      0.06505326926708221,
+      0.03169918432831764,
+      0.02314704656600952,
+      0.0855996385216713,
+      0.05097746476531029,
+      0.042698152363300323,
+      0.06299573928117752,
+      0.028927337378263474,
+      0.020299047231674194,
+      0.05654509738087654,
+      0.022533759474754333,
+      0.013934517279267311
+    ],
+    [
+      0.11320087313652039,
+      0.08797457814216614,
+      0.08135413378477097,
+      0.08705562353134155,
+      0.062214698642492294,
+      0.05514747276902199,
+      0.08092987537384033,
+      0.05572771281003952,
+      0.048617079854011536,
+      0.08200069516897202,
+      0.057755984365940094,
+      0.05099349096417427,
+      0.05698069930076599,
+      0.03333425521850586,
+      0.02611890807747841,
+      0.050207626074552536,
+      0.026334019377827644,
+      0.019005823880434036,
+      0.07432980835437775,
+      0.049798715859651566,
+      0.042881086468696594,
+      0.04873066022992134,
+      0.02473469451069832,
+      0.017383724451065063,
+      0.04181952774524689,
+      0.01750458963215351,
+      0.010059403255581856
+    ],
+    [
+      0.07445502281188965,
+      0.05427877977490425,
+      0.0520748607814312,
+      0.05564529076218605,
+      0.03675384074449539,
+      0.0331915058195591,
+      0.05299949645996094,
+      0.03382539749145508,
+      0.03069636970758438,
+      0.054566726088523865,
+      0.03652374818921089,
+      0.03430892899632454,
+      0.035968877375125885,
+      0.019208332523703575,
+      0.015770355239510536,
+      0.03281453251838684,
+      0.01573176681995392,
+      0.012728460133075714,
+      0.049449190497398376,
+      0.031562235206365585,
+      0.029244957491755486,
+      0.031106844544410706,
+      0.014684965834021568,
+      0.010805928148329258,
+      0.02759520523250103,
+      0.010807044804096222,
+      0.007386237382888794
+    ]
+  ],
+  "mlp_packet_bytes": [
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    },
+    {
+      "down_proj_2": 6362633,
+      "down_proj_3": 9180681,
+      "down_proj_4": 12703241,
+      "gate_proj_2": 6344713,
+      "gate_proj_3": 9162761,
+      "gate_proj_4": 12685321,
+      "up_proj_2": 6344713,
+      "up_proj_3": 9162761,
+      "up_proj_4": 12685321
+    }
+  ],
+  "elapsed_s": 28.501822787999117,
+  "peak_cuda_gib": 19.95036554336548,
+  "smallest_tested_rust_pass": "base_q3x0_q4x0"
+}

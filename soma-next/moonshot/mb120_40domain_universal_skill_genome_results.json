@@ -1,0 +1,48 @@
+{
+  "experiment": "MB-120_40domain_universal_skill_genome",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 130.42,
+  "n_basis_skills": 36,
+  "n_held_out_skills": 4,
+  "variance_captured_pct": {
+    "4": 21.25,
+    "8": 35.69,
+    "16": 59.5,
+    "24": 78.83,
+    "32": 94.63
+  },
+  "oos_cosine_sweep": {
+    "K=4": {
+      "int8_bytes": 72,
+      "mean_oos_cosine": 0.212
+    },
+    "K=8": {
+      "int8_bytes": 144,
+      "mean_oos_cosine": 0.2211
+    },
+    "K=16": {
+      "int8_bytes": 288,
+      "mean_oos_cosine": 0.2313
+    },
+    "K=24": {
+      "int8_bytes": 432,
+      "mean_oos_cosine": 0.2394
+    },
+    "K=32": {
+      "int8_bytes": 576,
+      "mean_oos_cosine": 0.2461
+    }
+  },
+  "live_genome_bytes_int8": 432,
+  "compression_vs_124kb_cart": 294.9,
+  "held_out_scores": {
+    "OpenSCAD": 11,
+    "SVG": 12,
+    "CppDSP": 11,
+    "RustPhys": 9
+  },
+  "total_48": 43,
+  "pct_48": 89.58,
+  "mean_drift_pct": 0.0449,
+  "verdict": "KEEP"
+}

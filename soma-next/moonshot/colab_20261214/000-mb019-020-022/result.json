@@ -1,0 +1,119 @@
+{
+  "wave": "Wave3_MB020_MB022_MB019",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 527.91,
+  "stock_q4_14b_k1": {
+    "label": "q4_14b_stock_k1",
+    "passed": 8,
+    "total": 12,
+    "pass_rate": 0.6667,
+    "mean_toks": 173.0,
+    "tps": 17.6,
+    "ettca_s": 14.832,
+    "w2r": 0,
+    "r2w": 0
+  },
+  "mb020": {
+    "experiment": "MB-020",
+    "bf16_pure_orth_l2": {
+      "raw_l2": 146.4452,
+      "mapped_l2": 141.1857,
+      "l2_reduction_pct": 3.59,
+      "cos_sim": 0.6932,
+      "kb": 20.19
+    },
+    "bf16_affine_rms_l2": {
+      "raw_l2": 146.4452,
+      "mapped_l2": 94.8088,
+      "l2_reduction_pct": 35.26,
+      "cos_sim": 0.7146,
+      "kb": 40.19
+    },
+    "l2_reduction_vs_orth_pct": 32.85,
+    "pure_orth_k2_ttca": {
+      "label": "q4_14b_pure_orth_k2",
+      "passed": 7,
+      "total": 12,
+      "pass_rate": 0.5833,
+      "mean_toks": 172.6,
+      "tps": 14.6,
+      "ettca_s": 20.321,
+      "w2r": 0,
+      "r2w": 1
+    },
+    "affine_k2_ttca": {
+      "label": "q4_14b_native_q4_affine_k2",
+      "passed": 8,
+      "total": 12,
+      "pass_rate": 0.6667,
+      "mean_toks": 134.1,
+      "tps": 14.6,
+      "ettca_s": 13.814,
+      "w2r": 1,
+      "r2w": 1
+    },
+    "verdict": "KEEP"
+  },
+  "mb022": {
+    "experiment": "MB-022",
+    "zeroshot_bf16_on_q4_l2": {
+      "raw_l2": 141.1871,
+      "mapped_l2": 94.2654,
+      "l2_reduction_pct": 33.23,
+      "cos_sim": 0.7111,
+      "kb": 40.19
+    },
+    "native_q4_l2": {
+      "raw_l2": 141.1871,
+      "mapped_l2": 95.2171,
+      "l2_reduction_pct": 32.56,
+      "cos_sim": 0.7054,
+      "kb": 40.19
+    },
+    "zeroshot_bf16_ttca": {
+      "label": "q4_14b_zeroshot_bf16_affine_k2",
+      "passed": 8,
+      "total": 12,
+      "pass_rate": 0.6667,
+      "mean_toks": 150.3,
+      "tps": 14.6,
+      "ettca_s": 15.504,
+      "w2r": 1,
+      "r2w": 1
+    },
+    "native_q4_ttca": {
+      "label": "q4_14b_native_q4_affine_k2",
+      "passed": 8,
+      "total": 12,
+      "pass_rate": 0.6667,
+      "mean_toks": 134.1,
+      "tps": 14.6,
+      "ettca_s": 13.814,
+      "w2r": 1,
+      "r2w": 1
+    },
+    "pass_retention_pct": 100.0,
+    "cos_retention_pct": 100.81,
+    "verdict": "KEEP"
+  },
+  "mb019": {
+    "experiment": "MB-019",
+    "probe_bytes": 2048,
+    "probe_latency_us": 6701.21,
+    "routed_k2_tasks": 12,
+    "routed_ttca": {
+      "label": "mb019_2kb_seq_router",
+      "passed": 8,
+      "total": 12,
+      "pass_rate": 0.6667,
+      "mean_toks": 134.1,
+      "tps": 14.6,
+      "ettca_s": 13.814,
+      "w2r": 1,
+      "r2w": 1
+    },
+    "ettca_delta_vs_stock_s": -1.018,
+    "ettca_delta_vs_k2_s": 0.0,
+    "verdict": "KILL"
+  }
+}

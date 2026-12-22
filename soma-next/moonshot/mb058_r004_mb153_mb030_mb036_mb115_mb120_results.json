@@ -1,0 +1,56 @@
+{
+  "wave": "Wave20_MLA_KV_UI_Singing_BlockVerify_ConceptSleep_And_MB070_r003",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 445.78,
+  "mb058_r004_and_mb153_mla_kv": {
+    "rank_mla": 28,
+    "disk_mb": 4.241,
+    "compression_vs_fp16_x": 27.76,
+    "cold_ttft_ms": 56.4,
+    "full_ttft_ms": 131.15,
+    "mla_qa_12": 0,
+    "full_qa_12": 12,
+    "verdict": "KILL"
+  },
+  "mb030_ui_bug_spotter": {
+    "base_16": 0,
+    "cart_16": 16,
+    "lift_pp": 100.0,
+    "drift_pct": -0.1612,
+    "crc32": "0xD5A9090B",
+    "verdict": "KEEP"
+  },
+  "mb036_singing_timbre_loop": {
+    "physicist_6render_pct": 99.97,
+    "random_18render_pct": 64.01,
+    "lift_vs_3x_random_pp": 35.95,
+    "verdict": "KEEP"
+  },
+  "mb115_block_drafter_verify": {
+    "bit_exact_12": 12,
+    "ar_forwards": 825,
+    "spec_forwards": 267,
+    "forward_reduction_pct": 67.64,
+    "wall_reduction_pct": 60.56,
+    "verdict": "KEEP"
+  },
+  "mb120_cross_lang_concept_sleep": {
+    "target_lang": "cpp_g++",
+    "target_algo_train_examples": 0,
+    "base_12": 0,
+    "cart_12": 7,
+    "lift_pp": 58.33,
+    "drift_pct": 0.7311,
+    "crc32": "0xDEAD6A48",
+    "verdict": "KILL"
+  },
+  "mb070_r003_inloop_svd_eviction": {
+    "blind_ok_12": 12,
+    "blind_conflicts_12": 0,
+    "evict_ok_12": 12,
+    "evict_conflicts_12": 0,
+    "conflict_reduction_pct": 100.0,
+    "drift_pct": 0.3632,
+    "verdict": "KEEP"
+  }
+}

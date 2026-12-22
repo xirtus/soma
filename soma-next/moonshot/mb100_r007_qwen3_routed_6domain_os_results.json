@@ -1,0 +1,33 @@
+{
+  "experiment": "MB-100_r007",
+  "title": "Routed 0.86 GB Qwen3-1.7B 6-Domain Soma OS (3x2 Studios, 72 Unseen Tasks)",
+  "backbone": "Qwen/Qwen3-1.7B",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 303.7,
+  "total_cart_kb": 764.53,
+  "static_mb100_r006_baseline": "49/72 (68.1%)",
+  "scores": {
+    "UE5": 0,
+    "ThreeJS": 10,
+    "Unity": 0,
+    "Docker": 12,
+    "WGSL": 11,
+    "SQL": 10
+  },
+  "total_72": 43,
+  "pct_72": 59.72,
+  "lift_vs_static_pp": -8.38,
+  "studio_drifts_pct": {
+    "studio_ue5_threejs": -4.375,
+    "studio_unity_docker": -4.529,
+    "studio_wgsl_sql": 0.328
+  },
+  "studio_fold_ms": {
+    "studio_ue5_threejs": 75.54,
+    "studio_unity_docker": 60.57,
+    "studio_wgsl_sql": 58.6
+  },
+  "mean_drift_pct": -2.859,
+  "max_drift_pct": 0.328,
+  "verdict": "KILL"
+}

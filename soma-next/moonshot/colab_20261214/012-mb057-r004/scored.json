@@ -1,0 +1,19 @@
+{
+  "verified": true,
+  "verdict": {
+    "primary": "KILL_UTF8",
+    "transport_vs_kv": {
+      "utf8": false,
+      "ids18": false,
+      "guarded": false
+    },
+    "selective_vs_text_cold": true
+  },
+  "records": 960,
+  "ambiguous_eos": 0,
+  "cpu_lookup_correct": 96,
+  "lookup_cases": 96,
+  "scope": "Cold and retained share some measurements. CPU lookup is retrospective for this grammar only. Network times are modeled. No upstream revision or per-token EOS evidence was retained.",
+  "result_sha256": "27883036bedcd07e1bb1ac3291e35baa7394fc57dedd146a0804242f03c587b0",
+  "verifier_sha256": "3b3ed9c76e3691cc8d050d5c4eecc212b46584171f0052daee37c6a1b2af9821"
+}

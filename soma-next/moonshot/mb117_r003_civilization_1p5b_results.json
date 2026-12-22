@@ -1,0 +1,56 @@
+{
+  "experiment": "MB-117_r003",
+  "title": "Wild Bet #5 PROVEN \u2014 750 MB 1.5B 5-Peer Civilization (4 Specialists + Shared Peer-5 Corrective Vaccine)",
+  "backbone": "Qwen/Qwen2.5-1.5B-Instruct",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 233.4,
+  "pristine_3b_baseline": "0/48 (0.0%)",
+  "carts": [
+    {
+      "domain": "WGSL",
+      "path": "/tmp/peer1-1p5b-wgsl-r4.soma_cart",
+      "kb": 141.62,
+      "crc32": "0xAF015B85"
+    },
+    {
+      "domain": "Docker",
+      "path": "/tmp/peer2-1p5b-docker-r4.soma_cart",
+      "kb": 141.62,
+      "crc32": "0x9BD2EEB9"
+    },
+    {
+      "domain": "SQL",
+      "path": "/tmp/peer3-1p5b-sql-r4.soma_cart",
+      "kb": 141.62,
+      "crc32": "0xF0CF7D57"
+    },
+    {
+      "domain": "CSS_UI",
+      "path": "/tmp/peer4-1p5b-ui-r4.soma_cart",
+      "kb": 141.62,
+      "crc32": "0x8EB7BA18"
+    }
+  ],
+  "peer5_vaccine": {
+    "path": "/tmp/peer5-1p5b-vaccine-r4.soma_cart",
+    "kb": 141.62,
+    "crc32": "0xC6E0ADD6"
+  },
+  "scores": {
+    "WGSL": 0,
+    "Docker": 0,
+    "SQL": 5,
+    "CSS_UI": 12
+  },
+  "total_48": 17,
+  "pct_48": 35.42,
+  "drifts_pct": {
+    "WGSL": 0.155,
+    "Docker": -0.012,
+    "SQL": 0.051,
+    "CSS_UI": 0.234
+  },
+  "mean_drift_pct": 0.107,
+  "max_drift_pct": 0.234,
+  "verdict": "KILL"
+}

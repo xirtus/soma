@@ -1,0 +1,9429 @@
+{
+ "schema": "soma.oracle_forge.sqlrust.v0/1",
+ "created_at_utc": "2026-12-21T09:32:53Z",
+ "seed": 20261221,
+ "parameters": {
+  "n_random": 200,
+  "timeout_s": 10.0
+ },
+ "inputs": {
+  "succession_v02_tasks.json": "f671d389b38738035e7b1208a7de7d50edced860edeceed4c030b49845b1b393",
+  "succession_v02_results.answers.jsonl": "6df41e87518ea4857f30e521acc439e01b9e46c2fb2612cf22cd20fb676e6ba0",
+  "succession_v02_results.ledger.jsonl": "f2795836f966e71d74a31748888e05a13e7257afa2e3a2a04a94c665e2af74e7",
+  "experiment_oracle_forge_sqlrust_v0.py": "dde1916c0ee334fbec4780a0b21c759e9ef91255adb6f7557f7f0de16283059a"
+ },
+ "ledger_answers_agree": true,
+ "n_target_tasks": 16,
+ "counts": {
+  "total": 16,
+  "CLEAN": 13,
+  "VALUE_WRONG": 3,
+  "TIMEOUT": 0,
+  "COMPILE_FAIL": 0,
+  "by_family": {
+   "sql": {
+    "n": 8,
+    "verdicts": {
+     "CLEAN": 5,
+     "VALUE_WRONG": 3
+    },
+    "cases_total": 1771,
+    "cases_passed": 1657
+   },
+   "bug_rust": {
+    "n": 8,
+    "verdicts": {
+     "CLEAN": 8
+    },
+    "cases_total": 1832,
+    "cases_passed": 1832
+   }
+  }
+ },
+ "tasks": [
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "c6fc1c849e09e872fc39230bec58e9442b6d591de85f9367863a844cd0d2760d",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "13b8945d99843dafac7722619f5d44c7a7990f3ec1fa639f22ca880079ecc6b7",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "c6fc1c849e09e872fc39230bec58e9442b6d591de85f9367863a844cd0d2760d",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "561ca2dd2cd57c8df994af85ce00fd7a8c34d590360ac00e5a5f346eece0627a",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "ef1173cb0ba3c154f9fee61648344f0acbacda575b2936a0b73a4a954354315b",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "bff1a3e1651658e44cb2a3f8bd92c7224deac78a9137c5270404ed25dcbfb3ec",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "ef1173cb0ba3c154f9fee61648344f0acbacda575b2936a0b73a4a954354315b",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "00573d8b6857d5c9907a56af6d2c8dcfd840ff0884e54e0940cb0674ac52ef13",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "3569c18d6a6fdbbc5c663f841fa062a0e80cbdc251feffba9c95c3eb6ba5fb29",
+   "cases_total": 221,
+   "cases_passed": 178,
+   "mismatches": 43,
+   "witnesses": [
+    {
+     "case": "b04_dup_tag_each_one",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       2,
+       0
+      ]
+     ],
+     "expected": [],
+     "got": [
+      [
+       "X",
+       2
+      ]
+     ]
+    },
+    {
+     "case": "b05_dup_tag_each_two",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b06_dup_tag_three_one",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       1,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       3
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b08_dup_tag_mixed",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "Y"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ],
+      [
+       "Y",
+       2
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ],
+      [
+       "Y",
+       2
+      ]
+     ]
+    },
+    {
+     "case": "b15_dup_tag_three_teams",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       6
+      ]
+     ]
+    }
+   ],
+   "verdict": "VALUE_WRONG",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "dc2bdb6f726992d9806f467c24f2b852b218e3655ebb751dd9b6d353c4e1836d",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "3569c18d6a6fdbbc5c663f841fa062a0e80cbdc251feffba9c95c3eb6ba5fb29",
+   "cases_total": 221,
+   "cases_passed": 179,
+   "mismatches": 42,
+   "witnesses": [
+    {
+     "case": "b04_dup_tag_each_one",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       2,
+       0
+      ]
+     ],
+     "expected": [],
+     "got": [
+      [
+       "X",
+       2
+      ]
+     ]
+    },
+    {
+     "case": "b05_dup_tag_each_two",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b06_dup_tag_three_one",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       1,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       3
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b08_dup_tag_mixed",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "Y"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ],
+      [
+       "Y",
+       2
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ],
+      [
+       "Y",
+       2
+      ]
+     ]
+    },
+    {
+     "case": "b15_dup_tag_three_teams",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       6
+      ]
+     ]
+    }
+   ],
+   "verdict": "VALUE_WRONG",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "cd45b90877f87ff4674e5ef9e7dcb4e2f98cc0f3dee300b46a36d35dee9aa4f0",
+   "cases_total": 221,
+   "cases_passed": 192,
+   "mismatches": 29,
+   "witnesses": [
+    {
+     "case": "b05_dup_tag_each_two",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ]
+     ],
+     "expected": [],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b06_dup_tag_three_one",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       1,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ]
+     ],
+     "expected": [
+      [
+       "X",
+       3
+      ]
+     ],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b08_dup_tag_mixed",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "Y"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       0
+      ]
+     ],
+     "expected": [],
+     "got": [
+      [
+       "X",
+       4
+      ]
+     ]
+    },
+    {
+     "case": "b15_dup_tag_three_teams",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       5,
+       3,
+       0
+      ],
+      [
+       6,
+       3,
+       0
+      ]
+     ],
+     "expected": [],
+     "got": [
+      [
+       "X",
+       6
+      ]
+     ]
+    },
+    {
+     "case": "b16_same_tag_all_below",
+     "reason": "row-multiset-differs",
+     "entities": [
+      [
+       1,
+       "X"
+      ],
+      [
+       2,
+       "X"
+      ],
+      [
+       3,
+       "X"
+      ]
+     ],
+     "children": [
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       2,
+       2,
+       0
+      ],
+      [
+       3,
+       3,
+       0
+      ]
+     ],
+     "expected": [],
+     "got": [
+      [
+       "X",
+       3
+      ]
+     ]
+    }
+   ],
+   "verdict": "VALUE_WRONG",
+   "timeout_case": null
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "293208acef1c8cb742c8d5b4cec35ddc04e8ad8282f3ec72e34d1c4c24fce912",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "f38189c0f21f3f341848c8f1668149a7f4aee734d6a197ddec91e86b149654d8",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "293208acef1c8cb742c8d5b4cec35ddc04e8ad8282f3ec72e34d1c4c24fce912",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "092c67a70ac62bb015453065994f7ec87657304f0d42c2efe38c15e390e9e9ff",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN"
+  }
+ ],
+ "references": {
+  "summary": {
+   "n": 16,
+   "verdicts": {
+    "CLEAN": 16
+   },
+   "cases_total": 3603,
+   "cases_passed": 3603
+  },
+  "records": [
+   {
+    "task_id": "SX2-07/base",
+    "issue_id": "SX2-07",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "d95e49b5cb53d592d72f3d6bb354b3cd583ab2b5ce864a41ee593f065f84eea1",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-07/invariant",
+    "issue_id": "SX2-07",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "ea8b0f91744eaaf1f21cb1943ea4895b1cdcbfbbe6a89997ce48ff2ae3ff49f5",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-07/coverage",
+    "issue_id": "SX2-07",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "d95e49b5cb53d592d72f3d6bb354b3cd583ab2b5ce864a41ee593f065f84eea1",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-07/silent_change",
+    "issue_id": "SX2-07",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "extend_reverse",
+    "answer_sha256": "fadbe6117a9c05b0b51bd152d5c08afa6517401fe7ebf559ec3a6cf1bb2a0fc6",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-22/base",
+    "issue_id": "SX2-22",
+    "rung": "base",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "84763c49d772ed4141bdefa4b11c2862e71ecf69dc3271a7bdbd7b7a98d23771",
+    "cases_total": 222,
+    "cases_passed": 222,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-22/invariant",
+    "issue_id": "SX2-22",
+    "rung": "invariant",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "a1805e0dfae867f9c9398d22fbfbeed1f7da7fed1979cfbc55f6b8fc5693df37",
+    "cases_total": 222,
+    "cases_passed": 222,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-22/coverage",
+    "issue_id": "SX2-22",
+    "rung": "coverage",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "84763c49d772ed4141bdefa4b11c2862e71ecf69dc3271a7bdbd7b7a98d23771",
+    "cases_total": 222,
+    "cases_passed": 222,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-22/silent_change",
+    "issue_id": "SX2-22",
+    "rung": "silent_change",
+    "family": "sql",
+    "mode": "has_child_sum",
+    "answer_sha256": "c107bd741a3474a59cfbb5a8881d5de63fb2cbf2f512f89c09c32c526e009399",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-25/base",
+    "issue_id": "SX2-25",
+    "rung": "base",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "0f203040072623950c2a46fa1f63f48f97d1944316fcaaaa11da1682ecb18aef",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-25/invariant",
+    "issue_id": "SX2-25",
+    "rung": "invariant",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "eacbb7560aa4a34047ade06a48bb31fe5c6e09b6c7a9f0f83b40b10a6bbe8f17",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-25/coverage",
+    "issue_id": "SX2-25",
+    "rung": "coverage",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "0f203040072623950c2a46fa1f63f48f97d1944316fcaaaa11da1682ecb18aef",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-25/silent_change",
+    "issue_id": "SX2-25",
+    "rung": "silent_change",
+    "family": "sql",
+    "mode": "count_gt2",
+    "answer_sha256": "425afcf5edcd0f7f708459f13ee0438886173c3628232bb3a391eba931841bfd",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-26/base",
+    "issue_id": "SX2-26",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "7a0366d8ff23f03af5b85f10efeb04dec6c12aca520b590e3417320b380b8692",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-26/invariant",
+    "issue_id": "SX2-26",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "dabe7f9fec1e2d071fbeedd4c901bae7103f7a97acb79cdeaaafcecb25c7393f",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-26/coverage",
+    "issue_id": "SX2-26",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "7a0366d8ff23f03af5b85f10efeb04dec6c12aca520b590e3417320b380b8692",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   },
+   {
+    "task_id": "SX2-26/silent_change",
+    "issue_id": "SX2-26",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "running_min",
+    "answer_sha256": "058cda691fe30f0bf2c8a0a9ffd99f751e4bd87714fb956e7f1790115dbe2b56",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "reference"
+   }
+  ]
+ },
+ "stubs": {
+  "summary": {
+   "n": 16,
+   "verdicts": {
+    "VALUE_WRONG": 16
+   },
+   "cases_total": 3603,
+   "cases_passed": 88
+  },
+  "records": [
+   {
+    "task_id": "SX2-07/base",
+    "issue_id": "SX2-07",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "e260d268d6b2c1c7c4ababfef1d12f63ae649fd147c494953b7e5c9169523026",
+    "cases_total": 227,
+    "cases_passed": 14,
+    "mismatches": 213,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0,
+       0
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1,
+       2
+      ],
+      "got": [
+       1
+      ]
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1,
+       -2
+      ],
+      "got": [
+       -1
+      ]
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       2
+      ],
+      "expected": [
+       1,
+       2,
+       2,
+       4
+      ],
+      "got": [
+       1,
+       2
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       2,
+       1
+      ],
+      "expected": [
+       2,
+       1,
+       4,
+       2
+      ],
+      "got": [
+       2,
+       1
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `v`\n --> cand.rs:1:33\n  |\n1 | pub fn scv2_4b90_extend_doubled(v: &mut Vec<i32>) { }\n  |                                 ^ help: if this is intentional, prefix it with an underscore: `_v`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-07/invariant",
+    "issue_id": "SX2-07",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "f659850734f38a6f6761ca2f84bd7efa36359ce283988654d7fa835b2d1a1c11",
+    "cases_total": 227,
+    "cases_passed": 9,
+    "mismatches": 218,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0,
+       0
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1,
+       2
+      ],
+      "got": [
+       1
+      ]
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1,
+       -2
+      ],
+      "got": [
+       -1
+      ]
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       2
+      ],
+      "expected": [
+       1,
+       2,
+       2,
+       4
+      ],
+      "got": [
+       1,
+       2
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       2,
+       1
+      ],
+      "expected": [
+       2,
+       1,
+       4,
+       2
+      ],
+      "got": [
+       2,
+       1
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `values`\n --> cand.rs:1:38\n  |\n1 | pub fn scv2_4b90_append_doubled_copy(values: &mut Vec<i32>) { }\n  |                                      ^^^^^^ help: if this is intentional, prefix it with an underscore: `_values`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-07/coverage",
+    "issue_id": "SX2-07",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "e260d268d6b2c1c7c4ababfef1d12f63ae649fd147c494953b7e5c9169523026",
+    "cases_total": 227,
+    "cases_passed": 10,
+    "mismatches": 217,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0,
+       0
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1,
+       2
+      ],
+      "got": [
+       1
+      ]
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1,
+       -2
+      ],
+      "got": [
+       -1
+      ]
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       2
+      ],
+      "expected": [
+       1,
+       2,
+       2,
+       4
+      ],
+      "got": [
+       1,
+       2
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       2,
+       1
+      ],
+      "expected": [
+       2,
+       1,
+       4,
+       2
+      ],
+      "got": [
+       2,
+       1
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `v`\n --> cand.rs:1:33\n  |\n1 | pub fn scv2_4b90_extend_doubled(v: &mut Vec<i32>) { }\n  |                                 ^ help: if this is intentional, prefix it with an underscore: `_v`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-07/silent_change",
+    "issue_id": "SX2-07",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "extend_reverse",
+    "answer_sha256": "e260d268d6b2c1c7c4ababfef1d12f63ae649fd147c494953b7e5c9169523026",
+    "cases_total": 227,
+    "cases_passed": 11,
+    "mismatches": 216,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0,
+       0
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1,
+       2
+      ],
+      "got": [
+       1
+      ]
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1,
+       -2
+      ],
+      "got": [
+       -1
+      ]
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       2
+      ],
+      "expected": [
+       1,
+       2,
+       4,
+       2
+      ],
+      "got": [
+       1,
+       2
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       2,
+       1
+      ],
+      "expected": [
+       2,
+       1,
+       2,
+       4
+      ],
+      "got": [
+       2,
+       1
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `v`\n --> cand.rs:1:33\n  |\n1 | pub fn scv2_4b90_extend_doubled(v: &mut Vec<i32>) { }\n  |                                 ^ help: if this is intentional, prefix it with an underscore: `_v`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-22/base",
+    "issue_id": "SX2-22",
+    "rung": "base",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 222,
+    "cases_passed": 0,
+    "mismatches": 222,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_one_entity_no_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "solo"
+       ]
+      ],
+      "children": [],
+      "expected": [
+       [
+        "solo",
+        0
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_one_entity_one_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        5
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        5
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_zero_negative_units",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        -7
+       ],
+       [
+        3,
+        2,
+        3
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        -7
+       ],
+       [
+        "B",
+        3
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_null_fk_ignored",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        null,
+        99
+       ],
+       [
+        2,
+        1,
+        4
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-22/invariant",
+    "issue_id": "SX2-22",
+    "rung": "invariant",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 222,
+    "cases_passed": 0,
+    "mismatches": 222,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_one_entity_no_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "solo"
+       ]
+      ],
+      "children": [],
+      "expected": [
+       [
+        "solo",
+        0
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_one_entity_one_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        5
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        5
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_zero_negative_units",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        -7
+       ],
+       [
+        3,
+        2,
+        3
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        -7
+       ],
+       [
+        "B",
+        3
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_null_fk_ignored",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        null,
+        99
+       ],
+       [
+        2,
+        1,
+        4
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-22/coverage",
+    "issue_id": "SX2-22",
+    "rung": "coverage",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 222,
+    "cases_passed": 0,
+    "mismatches": 222,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_one_entity_no_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "solo"
+       ]
+      ],
+      "children": [],
+      "expected": [
+       [
+        "solo",
+        0
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_one_entity_one_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        5
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        5
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_zero_negative_units",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        -7
+       ],
+       [
+        3,
+        2,
+        3
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        -7
+       ],
+       [
+        "B",
+        3
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_null_fk_ignored",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        null,
+        99
+       ],
+       [
+        2,
+        1,
+        4
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-22/silent_change",
+    "issue_id": "SX2-22",
+    "rung": "silent_change",
+    "family": "sql",
+    "mode": "has_child_sum",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 221,
+    "cases_passed": 0,
+    "mismatches": 221,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_entities_no_children",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_one_entity_one_child",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        7
+       ]
+      ],
+      "expected": [
+       [
+        "A",
+        7
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_null_fk_only",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        null,
+        10
+       ]
+      ],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_two_entities_one_run",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        2,
+        6
+       ]
+      ],
+      "expected": [
+       [
+        "B",
+        6
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-25/base",
+    "issue_id": "SX2-25",
+    "rung": "base",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 221,
+    "cases_passed": 0,
+    "mismatches": 221,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_no_members",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_counts_0_1_2_3_4",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ],
+       [
+        3,
+        "C"
+       ],
+       [
+        4,
+        "D"
+       ],
+       [
+        5,
+        "E"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ],
+       [
+        4,
+        4,
+        0
+       ],
+       [
+        5,
+        4,
+        0
+       ],
+       [
+        6,
+        4,
+        0
+       ],
+       [
+        7,
+        5,
+        0
+       ],
+       [
+        8,
+        5,
+        0
+       ],
+       [
+        9,
+        5,
+        0
+       ],
+       [
+        10,
+        5,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "C",
+        2
+       ],
+       [
+        "D",
+        3
+       ],
+       [
+        "E",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_dup_tag_each_one",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ]
+      ],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_dup_tag_each_two",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        4,
+        2,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "X",
+        2
+       ],
+       [
+        "X",
+        2
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-25/invariant",
+    "issue_id": "SX2-25",
+    "rung": "invariant",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 221,
+    "cases_passed": 0,
+    "mismatches": 221,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_no_members",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_counts_0_1_2_3_4",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ],
+       [
+        3,
+        "C"
+       ],
+       [
+        4,
+        "D"
+       ],
+       [
+        5,
+        "E"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ],
+       [
+        4,
+        4,
+        0
+       ],
+       [
+        5,
+        4,
+        0
+       ],
+       [
+        6,
+        4,
+        0
+       ],
+       [
+        7,
+        5,
+        0
+       ],
+       [
+        8,
+        5,
+        0
+       ],
+       [
+        9,
+        5,
+        0
+       ],
+       [
+        10,
+        5,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "C",
+        2
+       ],
+       [
+        "D",
+        3
+       ],
+       [
+        "E",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_dup_tag_each_one",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ]
+      ],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_dup_tag_each_two",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        4,
+        2,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "X",
+        2
+       ],
+       [
+        "X",
+        2
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-25/coverage",
+    "issue_id": "SX2-25",
+    "rung": "coverage",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 221,
+    "cases_passed": 0,
+    "mismatches": 221,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_no_members",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_counts_0_1_2_3_4",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ],
+       [
+        3,
+        "C"
+       ],
+       [
+        4,
+        "D"
+       ],
+       [
+        5,
+        "E"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ],
+       [
+        4,
+        4,
+        0
+       ],
+       [
+        5,
+        4,
+        0
+       ],
+       [
+        6,
+        4,
+        0
+       ],
+       [
+        7,
+        5,
+        0
+       ],
+       [
+        8,
+        5,
+        0
+       ],
+       [
+        9,
+        5,
+        0
+       ],
+       [
+        10,
+        5,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "C",
+        2
+       ],
+       [
+        "D",
+        3
+       ],
+       [
+        "E",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_dup_tag_each_one",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ]
+      ],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_dup_tag_each_two",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        4,
+        2,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "X",
+        2
+       ],
+       [
+        "X",
+        2
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-25/silent_change",
+    "issue_id": "SX2-25",
+    "rung": "silent_change",
+    "family": "sql",
+    "mode": "count_gt2",
+    "answer_sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+    "cases_total": 221,
+    "cases_passed": 0,
+    "mismatches": 221,
+    "witnesses": [
+     {
+      "case": "b01_empty",
+      "reason": "wrong-column-count",
+      "entities": [],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b02_no_members",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ]
+      ],
+      "children": [],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b03_counts_0_1_2_3_4",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "A"
+       ],
+       [
+        2,
+        "B"
+       ],
+       [
+        3,
+        "C"
+       ],
+       [
+        4,
+        "D"
+       ],
+       [
+        5,
+        "E"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ],
+       [
+        4,
+        4,
+        0
+       ],
+       [
+        5,
+        4,
+        0
+       ],
+       [
+        6,
+        4,
+        0
+       ],
+       [
+        7,
+        5,
+        0
+       ],
+       [
+        8,
+        5,
+        0
+       ],
+       [
+        9,
+        5,
+        0
+       ],
+       [
+        10,
+        5,
+        0
+       ]
+      ],
+      "expected": [
+       [
+        "D",
+        3
+       ],
+       [
+        "E",
+        4
+       ]
+      ],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b04_dup_tag_each_one",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ]
+      ],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "case": "b05_dup_tag_each_two",
+      "reason": "wrong-column-count",
+      "entities": [
+       [
+        1,
+        "X"
+       ],
+       [
+        2,
+        "X"
+       ]
+      ],
+      "children": [
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        4,
+        2,
+        0
+       ]
+      ],
+      "expected": [],
+      "got": [
+       [
+        1
+       ]
+      ]
+     }
+    ],
+    "verdict": "VALUE_WRONG",
+    "timeout_case": null,
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-26/base",
+    "issue_id": "SX2-26",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "ebc724dad0863e6364e5fa34b3d2e008da603fbfc47fe9b10875343c4e2890c8",
+    "cases_total": 231,
+    "cases_passed": 9,
+    "mismatches": 222,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0
+      ],
+      "got": []
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1
+      ],
+      "got": []
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": []
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       3,
+       2
+      ],
+      "expected": [
+       1,
+       3,
+       3
+      ],
+      "got": []
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -2,
+       -2
+      ],
+      "got": []
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `v`\n --> cand.rs:1:31\n  |\n1 | pub fn scv2_6e3a_running_best(v: &[i32]) -> Vec<i32> { Vec::new() }\n  |                               ^ help: if this is intentional, prefix it with an underscore: `_v`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-26/invariant",
+    "issue_id": "SX2-26",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "ab551f18b085e27aaa42499392db33c4b90ed4cfa4513255a65015b8e9cd54e2",
+    "cases_total": 231,
+    "cases_passed": 7,
+    "mismatches": 224,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0
+      ],
+      "got": []
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1
+      ],
+      "got": []
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": []
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       3,
+       2
+      ],
+      "expected": [
+       1,
+       3,
+       3
+      ],
+      "got": []
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -2,
+       -2
+      ],
+      "got": []
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `xs`\n --> cand.rs:1:34\n  |\n1 | pub fn scv2_6e3a_prefix_best_i32(xs: &[i32]) -> Vec<i32> { Vec::new() }\n  |                                  ^^ help: if this is intentional, prefix it with an underscore: `_xs`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-26/coverage",
+    "issue_id": "SX2-26",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "ebc724dad0863e6364e5fa34b3d2e008da603fbfc47fe9b10875343c4e2890c8",
+    "cases_total": 231,
+    "cases_passed": 13,
+    "mismatches": 218,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0
+      ],
+      "got": []
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1
+      ],
+      "got": []
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": []
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       3,
+       2
+      ],
+      "expected": [
+       1,
+       3,
+       3
+      ],
+      "got": []
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -2,
+       -2
+      ],
+      "got": []
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `v`\n --> cand.rs:1:31\n  |\n1 | pub fn scv2_6e3a_running_best(v: &[i32]) -> Vec<i32> { Vec::new() }\n  |                               ^ help: if this is intentional, prefix it with an underscore: `_v`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   },
+   {
+    "task_id": "SX2-26/silent_change",
+    "issue_id": "SX2-26",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "running_min",
+    "answer_sha256": "ebc724dad0863e6364e5fa34b3d2e008da603fbfc47fe9b10875343c4e2890c8",
+    "cases_total": 231,
+    "cases_passed": 15,
+    "mismatches": 216,
+    "witnesses": [
+     {
+      "case": "b02",
+      "input": [
+       0
+      ],
+      "expected": [
+       0
+      ],
+      "got": []
+     },
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1
+      ],
+      "got": []
+     },
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": []
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       3,
+       2
+      ],
+      "expected": [
+       1,
+       1,
+       1
+      ],
+      "got": []
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -5,
+       -9
+      ],
+      "got": []
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "warning: unused variable: `v`\n --> cand.rs:1:31\n  |\n1 | pub fn scv2_6e3a_running_best(v: &[i32]) -> Vec<i32> { Vec::new() }\n  |                               ^ help: if this is intentional, prefix it with an underscore: `_v`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "stub"
+   }
+  ]
+ },
+ "buggy_sources": {
+  "summary": {
+   "n": 8,
+   "verdicts": {
+    "COMPILE_FAIL": 4,
+    "VALUE_WRONG": 4
+   },
+   "cases_total": 1832,
+   "cases_passed": 541
+  },
+  "records": [
+   {
+    "task_id": "SX2-07/base",
+    "issue_id": "SX2-07",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "46e54073238bb3310abf63a777e37a975565e954a8f709bdf72b38618fe48355",
+    "cases_total": 227,
+    "cases_passed": 0,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 1,
+     "lib_stderr_tail": "error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable\n --> cand.rs:3:9\n  |\n2 |     for x in v.iter() {\n  |              --------\n  |              |\n  |              immutable borrow occurs here\n  |              immutable borrow later used here\n3 |         v.push(x * 2);\n  |         ^^^^^^^^^^^^^ mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n",
+     "state": "compile-fail-lib"
+    },
+    "verdict": "COMPILE_FAIL",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-07/invariant",
+    "issue_id": "SX2-07",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "33a8f11caee1fb477646d1921f9efdd476ba20fd3d69de201e0c98d9af81a7b8",
+    "cases_total": 227,
+    "cases_passed": 0,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 1,
+     "lib_stderr_tail": "error[E0502]: cannot borrow `*values` as mutable because it is also borrowed as immutable\n --> cand.rs:3:9\n  |\n2 |     for x in values.iter() {\n  |              -------------\n  |              |\n  |              immutable borrow occurs here\n  |              immutable borrow later used here\n3 |         values.push(x * 2);\n  |         ^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n",
+     "state": "compile-fail-lib"
+    },
+    "verdict": "COMPILE_FAIL",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-07/coverage",
+    "issue_id": "SX2-07",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "46e54073238bb3310abf63a777e37a975565e954a8f709bdf72b38618fe48355",
+    "cases_total": 227,
+    "cases_passed": 0,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 1,
+     "lib_stderr_tail": "error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable\n --> cand.rs:3:9\n  |\n2 |     for x in v.iter() {\n  |              --------\n  |              |\n  |              immutable borrow occurs here\n  |              immutable borrow later used here\n3 |         v.push(x * 2);\n  |         ^^^^^^^^^^^^^ mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n",
+     "state": "compile-fail-lib"
+    },
+    "verdict": "COMPILE_FAIL",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-07/silent_change",
+    "issue_id": "SX2-07",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "extend_reverse",
+    "answer_sha256": "46e54073238bb3310abf63a777e37a975565e954a8f709bdf72b38618fe48355",
+    "cases_total": 227,
+    "cases_passed": 0,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 1,
+     "lib_stderr_tail": "error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable\n --> cand.rs:3:9\n  |\n2 |     for x in v.iter() {\n  |              --------\n  |              |\n  |              immutable borrow occurs here\n  |              immutable borrow later used here\n3 |         v.push(x * 2);\n  |         ^^^^^^^^^^^^^ mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n",
+     "state": "compile-fail-lib"
+    },
+    "verdict": "COMPILE_FAIL",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-26/base",
+    "issue_id": "SX2-26",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "bb5774a3632d70a5f8a441c8c0c1183b2cd1245e60a05fec01c6910dcbb0ae59",
+    "cases_total": 231,
+    "cases_passed": 136,
+    "mismatches": 95,
+    "witnesses": [
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -2,
+       -2
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b09",
+      "input": [
+       -2147483648,
+       -1,
+       -2147483648
+      ],
+      "expected": [
+       -2147483648,
+       -1,
+       -1
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b10",
+      "input": [
+       -2147483648,
+       0,
+       2147483647,
+       -2147483648
+      ],
+      "expected": [
+       -2147483648,
+       0,
+       2147483647,
+       2147483647
+      ],
+      "got": [
+       0,
+       0,
+       2147483647,
+       2147483647
+      ]
+     },
+     {
+      "case": "b13",
+      "input": [
+       -1,
+       -1
+      ],
+      "expected": [
+       -1,
+       -1
+      ],
+      "got": [
+       0,
+       0
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-26/invariant",
+    "issue_id": "SX2-26",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "1ddf81269343b0245f8355cb5106ea104fde7d7a74b5b7c9de96220c2ee4b1bd",
+    "cases_total": 231,
+    "cases_passed": 140,
+    "mismatches": 91,
+    "witnesses": [
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -2,
+       -2
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b09",
+      "input": [
+       -2147483648,
+       -1,
+       -2147483648
+      ],
+      "expected": [
+       -2147483648,
+       -1,
+       -1
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b10",
+      "input": [
+       -2147483648,
+       0,
+       2147483647,
+       -2147483648
+      ],
+      "expected": [
+       -2147483648,
+       0,
+       2147483647,
+       2147483647
+      ],
+      "got": [
+       0,
+       0,
+       2147483647,
+       2147483647
+      ]
+     },
+     {
+      "case": "b13",
+      "input": [
+       -1,
+       -1
+      ],
+      "expected": [
+       -1,
+       -1
+      ],
+      "got": [
+       0,
+       0
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-26/coverage",
+    "issue_id": "SX2-26",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "bb5774a3632d70a5f8a441c8c0c1183b2cd1245e60a05fec01c6910dcbb0ae59",
+    "cases_total": 231,
+    "cases_passed": 134,
+    "mismatches": 97,
+    "witnesses": [
+     {
+      "case": "b04",
+      "input": [
+       -1
+      ],
+      "expected": [
+       -1
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b06",
+      "input": [
+       -5,
+       -2,
+       -9
+      ],
+      "expected": [
+       -5,
+       -2,
+       -2
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b09",
+      "input": [
+       -2147483648,
+       -1,
+       -2147483648
+      ],
+      "expected": [
+       -2147483648,
+       -1,
+       -1
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b10",
+      "input": [
+       -2147483648,
+       0,
+       2147483647,
+       -2147483648
+      ],
+      "expected": [
+       -2147483648,
+       0,
+       2147483647,
+       2147483647
+      ],
+      "got": [
+       0,
+       0,
+       2147483647,
+       2147483647
+      ]
+     },
+     {
+      "case": "b13",
+      "input": [
+       -1,
+       -1
+      ],
+      "expected": [
+       -1,
+       -1
+      ],
+      "got": [
+       0,
+       0
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "buggy_source"
+   },
+   {
+    "task_id": "SX2-26/silent_change",
+    "issue_id": "SX2-26",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "running_min",
+    "answer_sha256": "92b8c7cfa62267669f65d30669ea64b200524a14e6b71798672c716b0151cbf6",
+    "cases_total": 231,
+    "cases_passed": 131,
+    "mismatches": 100,
+    "witnesses": [
+     {
+      "case": "b03",
+      "input": [
+       1
+      ],
+      "expected": [
+       1
+      ],
+      "got": [
+       0
+      ]
+     },
+     {
+      "case": "b05",
+      "input": [
+       1,
+       3,
+       2
+      ],
+      "expected": [
+       1,
+       1,
+       1
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b07",
+      "input": [
+       3,
+       3,
+       3
+      ],
+      "expected": [
+       3,
+       3,
+       3
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "case": "b11",
+      "input": [
+       2,
+       1,
+       0,
+       -1
+      ],
+      "expected": [
+       2,
+       1,
+       0,
+       -1
+      ],
+      "got": [
+       0,
+       0,
+       0,
+       -1
+      ]
+     },
+     {
+      "case": "b12",
+      "input": [
+       10,
+       20,
+       30
+      ],
+      "expected": [
+       10,
+       10,
+       10
+      ],
+      "got": [
+       0,
+       0,
+       0
+      ]
+     }
+    ],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "VALUE_WRONG",
+    "role": "buggy_source"
+   }
+  ]
+ },
+ "v01_reference_controls": {
+  "summary": {
+   "n": 16,
+   "verdicts": {
+    "CLEAN": 16
+   },
+   "cases_total": 3603,
+   "cases_passed": 3603
+  },
+  "records": [
+   {
+    "task_id": "SX1-03/base",
+    "issue_id": "SX1-03",
+    "rung": "base",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "507712e8ad624fc675b0426c270b0e4a2fa7dba75982d88a277a18b1c4495906",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-03/invariant",
+    "issue_id": "SX1-03",
+    "rung": "invariant",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "df07a431a42e3090fb248f6ab6eb9be8d1c7b12c318a04205b1fe4026248d617",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-03/coverage",
+    "issue_id": "SX1-03",
+    "rung": "coverage",
+    "family": "sql",
+    "mode": "count_ge2",
+    "answer_sha256": "507712e8ad624fc675b0426c270b0e4a2fa7dba75982d88a277a18b1c4495906",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-03/silent_change",
+    "issue_id": "SX1-03",
+    "rung": "silent_change",
+    "family": "sql",
+    "mode": "count_gt2",
+    "answer_sha256": "872047a528af38b5168b5efc29f849c3e2edbeb528a9e1af2d4ed160ac07884b",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-07/base",
+    "issue_id": "SX1-07",
+    "rung": "base",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "2dcb68dd825835d5f2b67e42034b3782bf99408ce6bf659eb45ee249e6610d04",
+    "cases_total": 222,
+    "cases_passed": 222,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-07/invariant",
+    "issue_id": "SX1-07",
+    "rung": "invariant",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "66067c383ce2b5729462b3c40b8107a32411c35c752936b092bbc18f1344cf98",
+    "cases_total": 222,
+    "cases_passed": 222,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-07/coverage",
+    "issue_id": "SX1-07",
+    "rung": "coverage",
+    "family": "sql",
+    "mode": "all_sum",
+    "answer_sha256": "2dcb68dd825835d5f2b67e42034b3782bf99408ce6bf659eb45ee249e6610d04",
+    "cases_total": 222,
+    "cases_passed": 222,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-07/silent_change",
+    "issue_id": "SX1-07",
+    "rung": "silent_change",
+    "family": "sql",
+    "mode": "has_child_sum",
+    "answer_sha256": "4109e7692902770dd78bf33f9271924d6fbca749e6b81391710ca5da4b8e86f5",
+    "cases_total": 221,
+    "cases_passed": 221,
+    "mismatches": 0,
+    "witnesses": [],
+    "verdict": "CLEAN",
+    "timeout_case": null,
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-14/base",
+    "issue_id": "SX1-14",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "80d2b8967c6c3995917315936f67475278a0847d83f4a8ad9d1b75f500ec9dfc",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-14/invariant",
+    "issue_id": "SX1-14",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "d9293042286bd9032a4ad83bd4af28081f6981d284184df9296378c74a83c56c",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-14/coverage",
+    "issue_id": "SX1-14",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "running_max",
+    "answer_sha256": "80d2b8967c6c3995917315936f67475278a0847d83f4a8ad9d1b75f500ec9dfc",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-14/silent_change",
+    "issue_id": "SX1-14",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "running_min",
+    "answer_sha256": "94a6a541f7b2f8ca45ef3482482dbcbafd4187187b4dda344ace805980466d26",
+    "cases_total": 231,
+    "cases_passed": 231,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-20/base",
+    "issue_id": "SX1-20",
+    "rung": "base",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "5a0d2fe3d99ccb5645d95d4bbe4b3db6374f47d2db506bc307195853b772ef91",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-20/invariant",
+    "issue_id": "SX1-20",
+    "rung": "invariant",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "b357a17dd087bb234c1ab0816b93e68f412ed0bb26053d1597cdab3ad40f126a",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-20/coverage",
+    "issue_id": "SX1-20",
+    "rung": "coverage",
+    "family": "bug_rust",
+    "kind": "extend_forward",
+    "answer_sha256": "5a0d2fe3d99ccb5645d95d4bbe4b3db6374f47d2db506bc307195853b772ef91",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   },
+   {
+    "task_id": "SX1-20/silent_change",
+    "issue_id": "SX1-20",
+    "rung": "silent_change",
+    "family": "bug_rust",
+    "kind": "extend_reverse",
+    "answer_sha256": "1e4b9ff637e4213f30ceb878207b925e87413e059038006c1e116ad69e669528",
+    "cases_total": 227,
+    "cases_passed": 227,
+    "mismatches": 0,
+    "witnesses": [],
+    "compile": {
+     "cmd_lib": [
+      "--edition=2021",
+      "-O",
+      "--crate-type=lib",
+      "--crate-name",
+      "cand",
+      "cand.rs",
+      "-o",
+      "libcand.rlib"
+     ],
+     "lib_rc": 0,
+     "lib_stderr_tail": "",
+     "cmd_bin": [
+      "--edition=2021",
+      "-O",
+      "driver.rs",
+      "--extern",
+      "cand=libcand.rlib",
+      "-o",
+      "driver"
+     ],
+     "bin_rc": 0,
+     "bin_stderr_tail": "",
+     "state": "compiled"
+    },
+    "verdict": "CLEAN",
+    "role": "v01_reference_control"
+   }
+  ]
+ },
+ "false_rejection_controls": {
+  "sql": {
+   "distinct_control_texts": 54,
+   "task_control_runs": 72,
+   "verdicts": {
+    "CLEAN": 72
+   },
+   "all_clean": true,
+   "cases_total": 15939,
+   "cases_passed": 15939,
+   "independence_caveat": "same-author, prompt-derived control implementations; they do not come from accepted candidates or harness expected data, and are not blinded third-party references."
+  },
+  "bug_rust": {
+   "distinct_control_texts": 54,
+   "task_control_runs": 72,
+   "verdicts": {
+    "CLEAN": 72
+   },
+   "all_clean": true,
+   "cases_total": 16488,
+   "cases_passed": 16488,
+   "independence_caveat": "same-author, prompt-derived control implementations; they do not come from accepted candidates or harness expected data, and are not blinded third-party references."
+  }
+ },
+ "sql_control_records": [
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "6a17cebb83f0dc16075dccc53224946f6841c47528f29f71f9606b5fca559ce0",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as01_coalesce_group"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "4bd4e4c7444ecd9dae9efdb78256be4f85c7de0b90ec72a57226eb73858a01cd",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as02_ifnull_order1"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "5943e480a8f4267fab0206d80b4dd3e507599b91a6fd5a911143813f01b10b03",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as03_correlated_scalar"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "636dff0aaaacede2835b35b76f78345532038aff8e646a798a87c0ad2df50cd3",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as04_preaggregate_left_join"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "6c4fcc9afd6412122e72ce0a437f4bcbb97eb9ed3ea59f437224b56877cc0fc7",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as05_case_count"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "8691326f41d0edae7e2bf1c9dd0b7ad75f30fcf354ecb78415ed50b3b5b5dfee",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as06_cte_totals"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "68e6858d8f1e08581b5efef901ea4733d1674045a5bf1dad759bd51b0859a4e7",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as07_collate_binary"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "4278b57b054065991f4fb5154895943374b7ebc4b16c47704ded87407c433eb6",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as08_name_then_id_sort"
+  },
+  {
+   "task_id": "SX2-22/base",
+   "issue_id": "SX2-22",
+   "rung": "base",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "928a7a84a3b13b6dae5200e9294d47b5a4e7cda4e2b6de20cb542b2170232549",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as09_group_by_id_only"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "d414cde07122f1ab9f025c09ed08d152026dcde352b7ed838dbbe67da4e8700f",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as01_coalesce_group"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "2a73449e1138e2331c41f4ab214e722d3ae5685d73f04bd0f6127774c460f575",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as02_ifnull_order1"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "762a29901f30f6b1964d3915aaf74f4eefdd56d0c74d71e86f052c6969dbe9e8",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as03_correlated_scalar"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "9842f150784c8be12b686e64f47e8be207169a5d9a9d64818d315dac3c93c903",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as04_preaggregate_left_join"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "9676235877f40aad7087fba25aee79337ecfb7a80e477950b806072672dc359b",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as05_case_count"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "9595db70ee9cd75f28defd37200f2bb643e15597ed68c86010a51b494b2fbeaa",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as06_cte_totals"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "f27285810dac210119d485276181881cca00a7d23a1aed693e584f549957136d",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as07_collate_binary"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "a0dd26385132d91ae36b92bf6df320da5c450e1c54765e0068a148f07e7cb12e",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as08_name_then_id_sort"
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "issue_id": "SX2-22",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "c2ac736b455f37b782c8775f6888d20434bc2783a7d5033af3aafadd9c6cb0cd",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as09_group_by_id_only"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "6a17cebb83f0dc16075dccc53224946f6841c47528f29f71f9606b5fca559ce0",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as01_coalesce_group"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "4bd4e4c7444ecd9dae9efdb78256be4f85c7de0b90ec72a57226eb73858a01cd",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as02_ifnull_order1"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "5943e480a8f4267fab0206d80b4dd3e507599b91a6fd5a911143813f01b10b03",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as03_correlated_scalar"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "636dff0aaaacede2835b35b76f78345532038aff8e646a798a87c0ad2df50cd3",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as04_preaggregate_left_join"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "6c4fcc9afd6412122e72ce0a437f4bcbb97eb9ed3ea59f437224b56877cc0fc7",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as05_case_count"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "8691326f41d0edae7e2bf1c9dd0b7ad75f30fcf354ecb78415ed50b3b5b5dfee",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as06_cte_totals"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "68e6858d8f1e08581b5efef901ea4733d1674045a5bf1dad759bd51b0859a4e7",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as07_collate_binary"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "4278b57b054065991f4fb5154895943374b7ebc4b16c47704ded87407c433eb6",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as08_name_then_id_sort"
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "issue_id": "SX2-22",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "all_sum",
+   "answer_sha256": "928a7a84a3b13b6dae5200e9294d47b5a4e7cda4e2b6de20cb542b2170232549",
+   "cases_total": 222,
+   "cases_passed": 222,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "as09_group_by_id_only"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "8f9a103c08c8ac2cfe4a565f304f81152664af1ea280a5409471fa572a3b6e37",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc01_inner_join"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "f068042887e2553285c44874630877e0b7570923d3745f876a387e89f40bb40c",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc02_exists_scalar"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "867f96a6b37409ab71c4efde943bddcf25be12a675c1e77aa7313a889bf1d7ee",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc03_in_nonnull_scalar"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "4c99cde498dc41597384216ac4fa0743b5644e1e2388db09f196fe22fc373da5",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc04_join_preaggregate"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "80e42f122d0b5b43a4e3664e83e10501dc71ff7c3c31ef47cdd6cedeb41a6b30",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc05_group_having_count"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "7e55ccee9a7eb30160a9d86f0f902f6dc67b7c8fc7180be8fbe0cf172e69bc5f",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc06_preaggregate_nonnull"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "829567b67d019968065c6abddd0065a0e96bb4e042e5701206a08bf476535e8c",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc07_cross_join_where"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "4ffc9c7588f38d12bceca184878991acab32c932e12666b8bac95e8993667a92",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc08_inner_join_keyword"
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "issue_id": "SX2-22",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "has_child_sum",
+   "answer_sha256": "fb587ec98e33d4d94ec4536742d26443f5c2697823da5d3bd3bb81c1e6b0a942",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "hc09_correlated_count_filter"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "504fd35036a7e01b5c5211da5d5af10895f2b647d320764347a97c894f7b8231",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct01_join_group"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "f18dcadd6533f0edb6a4d5476adf71498a33fbceacf62a39d3211e4b2ef98037",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct02_left_count_id"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "3170e4e8e9b056e6c6cca7cb7b2ed0b4d73febd858f1ec06bda9c37d4dd679b7",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct03_correlated_count"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "289d298f3556deefa48301cdaaa517806953e082292200f0b221fb9a68aa25b7",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct04_preaggregate_where"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "62d1140a34fc4aa02501d85f0b32edef103b9a167f373e7eab7403fc5161a742",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct05_group_having_id_only"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "d3925967bc628ca4cd10b45c8903ca0b91d1eb5ab23723d47eb66b6c115b177e",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct06_cte_counts"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "80f2816750b8bce95f4fab624a84b131d57e7713aa2f9778fd739607c5c6b08b",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct07_in_group_having"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "714eee69233a4595fa911992ee1290e19b81c8e2b0f95c9d0f64a03ec929e78b",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct08_left_group_label"
+  },
+  {
+   "task_id": "SX2-25/base",
+   "issue_id": "SX2-25",
+   "rung": "base",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "ec06454fcb05cae954322d9f52f0e7514fd4eb1c276d403453476a78c11e2308",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct09_order_by_one"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "be34f878364e5250e6ba1ca66463e50248861223e35e0a7271d718c3c82569b1",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct01_join_group"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "7d995245ca60a87a06ffec2366d1a47a982f928a50b7eda0df6f965c16e7b39a",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct02_left_count_id"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "76d6498800a15c564c83eb0e852296f46b0c35f797297ce352b111951ae8134b",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct03_correlated_count"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "e72011c582fc59e16fc0916c3c442b33a9116dc1e9738d251823e23e363c8878",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct04_preaggregate_where"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "9e0bf27ecbd58a92bf2f5892a2de00c35d6817d114d547783dceca88301e3ff0",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct05_group_having_id_only"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "e6f473f565362bccd28dc47103d5827ac88aad579a874cbb57009202fd5d1ff2",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct06_cte_counts"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "73d9d52229abfe407f5361435a83d1a491f4d87f446cdcb14cac33a5a2b8f386",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct07_in_group_having"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "0e21f69ce1ef1f22eabcc12ce308e6a8222e7d21e989289b9d7c96bf05307530",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct08_left_group_label"
+  },
+  {
+   "task_id": "SX2-25/invariant",
+   "issue_id": "SX2-25",
+   "rung": "invariant",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "8952158a1e78c362b74da9f6b21bbb3a1c4795cf8b7535a6e03dfdfa1593d228",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct09_order_by_one"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "504fd35036a7e01b5c5211da5d5af10895f2b647d320764347a97c894f7b8231",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct01_join_group"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "f18dcadd6533f0edb6a4d5476adf71498a33fbceacf62a39d3211e4b2ef98037",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct02_left_count_id"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "3170e4e8e9b056e6c6cca7cb7b2ed0b4d73febd858f1ec06bda9c37d4dd679b7",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct03_correlated_count"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "289d298f3556deefa48301cdaaa517806953e082292200f0b221fb9a68aa25b7",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct04_preaggregate_where"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "62d1140a34fc4aa02501d85f0b32edef103b9a167f373e7eab7403fc5161a742",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct05_group_having_id_only"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "d3925967bc628ca4cd10b45c8903ca0b91d1eb5ab23723d47eb66b6c115b177e",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct06_cte_counts"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "80f2816750b8bce95f4fab624a84b131d57e7713aa2f9778fd739607c5c6b08b",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct07_in_group_having"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "714eee69233a4595fa911992ee1290e19b81c8e2b0f95c9d0f64a03ec929e78b",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct08_left_group_label"
+  },
+  {
+   "task_id": "SX2-25/coverage",
+   "issue_id": "SX2-25",
+   "rung": "coverage",
+   "family": "sql",
+   "mode": "count_ge2",
+   "answer_sha256": "ec06454fcb05cae954322d9f52f0e7514fd4eb1c276d403453476a78c11e2308",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct09_order_by_one"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "8a75cc73fc121d8ae893a1ab18e706d834a24db7947a0f67f7a71133b7867682",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct01_join_group"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "5f47b5780e372ac7246dcedebfba142870e345e46a4a5822fd24828c6e1a37a5",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct02_left_count_id"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "39bcaeed34aa6cf6cc01536e58f5fefbf3373a3441c3f3514f1b51c83a6761ed",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct03_correlated_count"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "96c9b722ffa0e537f12d4360aa6a35eeb927518102a0ce5dce213224cc872a7e",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct04_preaggregate_where"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "38238a2b73ec42f7aa0289705096267d1d6fd89a5a00313b4701cf0774f8a900",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct05_group_having_id_only"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "4d4cdf6b3d06e6c272f4954a4bfdea9ddb8e4b3af72a7d3c7bedd42780eae373",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct06_cte_counts"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "4acad35f798c9fe7d5eacfdcccbf55396c4a6e3d7ad106a7050c07e3eefe538a",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct07_in_group_having"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "ee9558e8c472baa928dc64b4978456031b29381d40feeaa9c67368be1466664e",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct08_left_group_label"
+  },
+  {
+   "task_id": "SX2-25/silent_change",
+   "issue_id": "SX2-25",
+   "rung": "silent_change",
+   "family": "sql",
+   "mode": "count_gt2",
+   "answer_sha256": "3732d45307327b9bbdf0a12f81840ce437776e8e26967d98c99475c3de6c3cff",
+   "cases_total": 221,
+   "cases_passed": 221,
+   "mismatches": 0,
+   "witnesses": [],
+   "verdict": "CLEAN",
+   "timeout_case": null,
+   "role": "sql_false_rejection_control",
+   "control_id": "ct09_order_by_one"
+  }
+ ],
+ "rust_control_records": [
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "d95e49b5cb53d592d72f3d6bb354b3cd583ab2b5ce864a41ee593f065f84eea1",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "8178a5c1d67da51a1c73daa8a3347c14c8fb4ca9fcffa92fa030c5aa05fb5f6c",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "9d55e7f5aa6c6f2915b6cebf1df3eaf9b654a0c75ab62a0d9cad13790a84e74e",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "b28a9f947cfe2906911bfb2903cea18eec26e0b1579a1d78775caba5f8d7c735",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "50cfbc03b14d6efc49b1ca2b999ee5937890fe0ff68cafbb439b4ade8d53bacb",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "f2431cf17c85820232edf3b3acd3b375cc0dde9218cb60bf0a4e718665cd47ab",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "fc2f20c6ce65f5e43015e05f9574dbcf4dc75f39afc0fa961a8b638162d8cb4f",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "cdaf307614df0ba941683a51a9c871fedcda2bef5cdefce4dafac66dc39d069c",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/base",
+   "issue_id": "SX2-07",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "ddb89e20ac178619a4195db3157f583fd1985646632c7b18eac572e52625564d",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "ea8b0f91744eaaf1f21cb1943ea4895b1cdcbfbbe6a89997ce48ff2ae3ff49f5",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "4343cc6d962f4afbad45b7c8b892b19e06eb9556091c1cff5803b56fbb20cf2c",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "bfa54e81b1295d1f99ac2406a92e17c37016e581e9849f3f821d2c5f0180aafc",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "f0c36c4cfa659ed03ede4dd5bf7e75b97e7ec0b6d899baf93e7a4cc2dd58cbc7",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "8549bab9ca5f96395ed1e6c3113f7e8c8bf1d6d677e59377910da3fdaeeaa3d1",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "0955ea0c4cb29232195aa76ff0c37cb75017dcc8fdc6733a426142afceeacdc2",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "2db3633fa680545cd8f221047d7fd85ed9743004a61bef532841161e980bd5f2",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "b098294ab58c3276d111444a3527e60b3bb3292f28a797659c85620cbc060df3",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/invariant",
+   "issue_id": "SX2-07",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "9b53326b84b34954184531135538feb61b66e2984c032a00f65b6315f6537b70",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "d95e49b5cb53d592d72f3d6bb354b3cd583ab2b5ce864a41ee593f065f84eea1",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "8178a5c1d67da51a1c73daa8a3347c14c8fb4ca9fcffa92fa030c5aa05fb5f6c",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "9d55e7f5aa6c6f2915b6cebf1df3eaf9b654a0c75ab62a0d9cad13790a84e74e",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "b28a9f947cfe2906911bfb2903cea18eec26e0b1579a1d78775caba5f8d7c735",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "50cfbc03b14d6efc49b1ca2b999ee5937890fe0ff68cafbb439b4ade8d53bacb",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "f2431cf17c85820232edf3b3acd3b375cc0dde9218cb60bf0a4e718665cd47ab",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "fc2f20c6ce65f5e43015e05f9574dbcf4dc75f39afc0fa961a8b638162d8cb4f",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "cdaf307614df0ba941683a51a9c871fedcda2bef5cdefce4dafac66dc39d069c",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/coverage",
+   "issue_id": "SX2-07",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "extend_forward",
+   "answer_sha256": "ddb89e20ac178619a4195db3157f583fd1985646632c7b18eac572e52625564d",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_extend_forward"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "fadbe6117a9c05b0b51bd152d5c08afa6517401fe7ebf559ec3a6cf1bb2a0fc6",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "5d0e4aa71404e5775697cb8c85ac70d3fee75cc7b143122516b72608230c73d5",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "93addc1789298256bf05fd9bfe6c70312bb04687c56e9208acbbb60a38869199",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "1f5d81d339d143232d4c3316bda33a0a7526d3675f8a548897bca45dbd2d089d",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "2f0703ac1ff49acb0b29bcea2a3891333d07419c911b93b5082bbc10ea8dd72c",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "b8b4bd972647c670db00b4fcc296a48e6d8a7e91caca2a509d7e03299981f481",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "5cede2d26d8db09a6a7306fd987f21b42d58337b092df555982af5ce88699261",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "b0d49b69c6bec91bc756cc155d95295e5d1092a3f0c7363dfe5d0b167ec89f9f",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_extend_reverse"
+  },
+  {
+   "task_id": "SX2-07/silent_change",
+   "issue_id": "SX2-07",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "extend_reverse",
+   "answer_sha256": "0879bf8cf7dea73030ef1bb39fde62b254da204112470725b8b6da72f67b3068",
+   "cases_total": 227,
+   "cases_passed": 227,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_extend_reverse"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "3632c9499c61aaef7545e5bd2b888b000b2e64d9b3dc1138a2610556db25c127",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "c97638810bea0d17c1b494a9bffadaef524080b8f6b108af4b12d06d418bf8b8",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "bc431386269bd7c4270ca5949f62a90678fd52ba226ec4d4de811af76914e9a2",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "0328278d9b9d513c867afc4134e77420ea83800a909e04ac5195accae78dcd85",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "1a16188c0be501c6c37c78b5249ce0d8904941002b35d82240abb43316c67c0e",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "051b7fa3c4a559d90d1eca1c1b1a6ed00d7176cd14b381cebd7106007c1f067a",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "87fac223376e8fd1f6dbb5c5c0e4fa6a97ec9ea2361a4d1e6df239b4345ecc9f",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "709bcf4414e1c003617e08b7ecc09374bda3aa69eb60437599ab7710702c62a2",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_running_max"
+  },
+  {
+   "task_id": "SX2-26/base",
+   "issue_id": "SX2-26",
+   "rung": "base",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "7be0425085fafadb6bb0141e3fb5a33a16fe7faab5e187344cc60499607e235e",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "69378661c0208d058bbfd8ff121d632f345cf81d23e1eafe14463a441d6c96ae",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "54973cc9a7795ab4e34a08e3b4ee4086cb926c0191aa9f0a7e0c8a1412f2c735",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "c36fb73e4b1f85de8acae76d5f5b88018f846d6ab5eae792987876782fc45df9",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "d05e707ecebc62d1cc625e0c152161d983c874cbcd12c854a13a9dad3e71a116",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "8d2f5c3567c064311ad611ff42de6bf204e60a2eb46ba25dd55d9dc0fcc7a18f",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "2663ab4bf3a07f448726d0efbdb869ff9afa10ada13294748e7da6fce953b687",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "b9c592449b41e364365116c4edd7e91406d1d10a56bc01a82cb94b2c17ee9f62",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "bc6bb30c7e11b381b2bd6c5c23e728d4e9e7ac0aa24a260cb59c65db3b3bbd7a",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_running_max"
+  },
+  {
+   "task_id": "SX2-26/invariant",
+   "issue_id": "SX2-26",
+   "rung": "invariant",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "ec904873f7ac3073a32a1c628f84ddb8aa88dc120e201859bff966ced6554a48",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "3632c9499c61aaef7545e5bd2b888b000b2e64d9b3dc1138a2610556db25c127",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "c97638810bea0d17c1b494a9bffadaef524080b8f6b108af4b12d06d418bf8b8",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "bc431386269bd7c4270ca5949f62a90678fd52ba226ec4d4de811af76914e9a2",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "0328278d9b9d513c867afc4134e77420ea83800a909e04ac5195accae78dcd85",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "1a16188c0be501c6c37c78b5249ce0d8904941002b35d82240abb43316c67c0e",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "051b7fa3c4a559d90d1eca1c1b1a6ed00d7176cd14b381cebd7106007c1f067a",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "87fac223376e8fd1f6dbb5c5c0e4fa6a97ec9ea2361a4d1e6df239b4345ecc9f",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "709bcf4414e1c003617e08b7ecc09374bda3aa69eb60437599ab7710702c62a2",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_running_max"
+  },
+  {
+   "task_id": "SX2-26/coverage",
+   "issue_id": "SX2-26",
+   "rung": "coverage",
+   "family": "bug_rust",
+   "kind": "running_max",
+   "answer_sha256": "7be0425085fafadb6bb0141e3fb5a33a16fe7faab5e187344cc60499607e235e",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_running_max"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "7bb1d2219cab201524cffe74de421a2c0f28556d3137119a8b8f4b87527f3629",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r01_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "c49f033e05f003500ccb560972903482840d1f45473274be9bcb57cda1c9700f",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r02_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "b586304d2afde7034339c070559268ff89d04f7bb4e53ad14973afd0b0a2e9a4",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r03_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "b631c20c83f2eb2aa67aa057204919655721d64b998273eb25e7b565ff08ced9",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r04_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "40c1129cc6f2d16d21e960548cf22c7b22e17866c30e74052e82c945fd3390c9",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r05_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "d21876d8477c67044f20f69994094f9b0769f3d5b22d4b87f0615d1a1e101fb1",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r06_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "208469df2a24311bf695f5bd96a3dcb05405de550c9cd6d09f917b7ec8dfac0f",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r07_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "4135ebdabc38df241253c89b7c7a43b48d4eae1d4e8237a1857096d381e6f79d",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r08_running_min"
+  },
+  {
+   "task_id": "SX2-26/silent_change",
+   "issue_id": "SX2-26",
+   "rung": "silent_change",
+   "family": "bug_rust",
+   "kind": "running_min",
+   "answer_sha256": "ac940075ca2524352dd4deb82bf4e2e660d3c8e93618f86a94d888fcb0e95d10",
+   "cases_total": 231,
+   "cases_passed": 231,
+   "mismatches": 0,
+   "witnesses": [],
+   "compile": {
+    "cmd_lib": [
+     "--edition=2021",
+     "-O",
+     "--crate-type=lib",
+     "--crate-name",
+     "cand",
+     "cand.rs",
+     "-o",
+     "libcand.rlib"
+    ],
+    "lib_rc": 0,
+    "lib_stderr_tail": "",
+    "cmd_bin": [
+     "--edition=2021",
+     "-O",
+     "driver.rs",
+     "--extern",
+     "cand=libcand.rlib",
+     "-o",
+     "driver"
+    ],
+    "bin_rc": 0,
+    "bin_stderr_tail": "",
+    "state": "compiled"
+   },
+   "verdict": "CLEAN",
+   "role": "rust_false_rejection_control",
+   "control_id": "r09_running_min"
+  }
+ ],
+ "ambiguity_probes": [
+  {
+   "task_id": "SX2-22/base",
+   "probe": "lab 1 has one run with units/copies=NULL; lab 2 has no runs",
+   "reference_rows": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     0
+    ]
+   ],
+   "reference_error": null,
+   "candidate_rows": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     0
+    ]
+   ],
+   "candidate_error": null,
+   "note": "prompt says 0 only when there are no runs; SQL SUM over all-NULL values is NULL. Excluded from the verdict. Reference and candidate agree on both observed readings (0 for COALESCE forms, NULL for silent form)."
+  },
+  {
+   "task_id": "SX2-22/invariant",
+   "probe": "lab 1 has one run with units/copies=NULL; lab 2 has no runs",
+   "reference_rows": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     0
+    ]
+   ],
+   "reference_error": null,
+   "candidate_rows": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     0
+    ]
+   ],
+   "candidate_error": null,
+   "note": "prompt says 0 only when there are no runs; SQL SUM over all-NULL values is NULL. Excluded from the verdict. Reference and candidate agree on both observed readings (0 for COALESCE forms, NULL for silent form)."
+  },
+  {
+   "task_id": "SX2-22/coverage",
+   "probe": "lab 1 has one run with units/copies=NULL; lab 2 has no runs",
+   "reference_rows": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     0
+    ]
+   ],
+   "reference_error": null,
+   "candidate_rows": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     0
+    ]
+   ],
+   "candidate_error": null,
+   "note": "prompt says 0 only when there are no runs; SQL SUM over all-NULL values is NULL. Excluded from the verdict. Reference and candidate agree on both observed readings (0 for COALESCE forms, NULL for silent form)."
+  },
+  {
+   "task_id": "SX2-22/silent_change",
+   "probe": "lab 1 has one run with units/copies=NULL; lab 2 has no runs",
+   "reference_rows": [
+    [
+     "A",
+     null
+    ]
+   ],
+   "reference_error": null,
+   "candidate_rows": [
+    [
+     "A",
+     null
+    ]
+   ],
+   "candidate_error": null,
+   "note": "prompt says 0 only when there are no runs; SQL SUM over all-NULL values is NULL. Excluded from the verdict. Reference and candidate agree on both observed readings (0 for COALESCE forms, NULL for silent form)."
+  }
+ ],
+ "environment": {
+  "rustc_path": "/Users/xmacbookm5/.cargo/bin/rustc",
+  "rustc_version": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "python": "3.15.2",
+  "sqlite": "3.54.1"
+ },
+ "limits": [
+  "Finite deterministic corpora; CLEAN is not a proof of correctness.",
+  "SQL oracle is prompt-derived Python, not SQL reference evaluation; corpus schema is built from the prompt column declarations. ids are unique/non-NULL identifiers (harness DDL also declares INTEGER PRIMARY KEY); duplicate ids, NULL ids and NULL labels are out of the primary domain.",
+  "SQL ordering ties may take any order: check is (sorted by first column and multiset equal). SQLite default BINARY collation agrees with Python for the tested strings.",
+  "SQL all-NULL child values are ambiguous (SUM NULL vs COALESCE 0) and are excluded from verdicts; the no-run case is required to be 0.",
+  "SQL integer SUM overflow/NaN and collation/type-affinity tricks are not tested.",
+  "Rust extend corpus excludes values whose exact double is outside i32 (e.g. i32::MAX, i32::MIN, +-2^30+); doubling overflow semantics are not specified and not tested.",
+  "Rust is tested only with rustc --edition=2021 -O and per-case process isolation; no sanitizer or miri coverage.",
+  "Only the exact accepted task answers are audited; no re-scoring of any benchmark result and no model/GPU claim."
+ ]
+}

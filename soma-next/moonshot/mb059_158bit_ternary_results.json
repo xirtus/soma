@@ -1,0 +1,53 @@
+{
+  "experiment": "MB-059",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 216.7,
+  "results": [
+    {
+      "mode": "BF16",
+      "gb": 5.748,
+      "core_ppl": 1.6881,
+      "ppl_ratio_vs_bf16": 1.0,
+      "raw_voice_n": 6,
+      "cart_voice_n": 10,
+      "cart_voice_pct": 83.33
+    },
+    {
+      "mode": "Q4_1",
+      "gb": 1.623,
+      "core_ppl": 1.7774,
+      "ppl_ratio_vs_bf16": 1.053,
+      "raw_voice_n": 5,
+      "cart_voice_n": 10,
+      "cart_voice_pct": 83.33
+    },
+    {
+      "mode": "Ternary_158_NoHad",
+      "gb": 0.833,
+      "core_ppl": 23317.9716,
+      "ppl_ratio_vs_bf16": 13812.748,
+      "raw_voice_n": 0,
+      "cart_voice_n": 0,
+      "cart_voice_pct": 0.0
+    },
+    {
+      "mode": "Ternary_158_Had128",
+      "gb": 0.833,
+      "core_ppl": 15872833.3229,
+      "ppl_ratio_vs_bf16": 9402509.646,
+      "raw_voice_n": 0,
+      "cart_voice_n": 0,
+      "cart_voice_pct": 0.0
+    },
+    {
+      "mode": "Hybrid_TernaryHad_Mid75",
+      "gb": 0.964,
+      "core_ppl": 98.6281,
+      "ppl_ratio_vs_bf16": 58.424,
+      "raw_voice_n": 0,
+      "cart_voice_n": 0,
+      "cart_voice_pct": 0.0
+    }
+  ],
+  "verdict": "KILL"
+}

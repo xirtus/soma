@@ -1,0 +1,29 @@
+{
+  "wave": "wave115_qera_spine_heal_1p5b_dsc",
+  "hardware": "Tesla T4",
+  "raw_q4_ppl": 1.842,
+  "qera_ppl": 1.8353,
+  "qera_heal_pct": -0.3671,
+  "sweep": [
+    {
+      "alpha": 1.2,
+      "dsc_10": 7,
+      "drift_vs_raw_q4_pct": -0.2021
+    },
+    {
+      "alpha": 1.5,
+      "dsc_10": 7,
+      "drift_vs_raw_q4_pct": -0.0858
+    },
+    {
+      "alpha": 1.75,
+      "dsc_10": 7,
+      "drift_vs_raw_q4_pct": 0.0485
+    }
+  ],
+  "best_alpha": 1.2,
+  "best_dsc_10": 7,
+  "best_drift_vs_raw_q4_pct": -0.2021,
+  "verdict": "KILL",
+  "elapsed_s": 120.23
+}

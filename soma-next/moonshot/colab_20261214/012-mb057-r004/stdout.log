@@ -1,0 +1,26 @@
+{'experiment': 'MB057_r004', 'seed': 5704, 'model': 'Qwen/Qwen2.5-Coder-3B-Instruct', 'assumptions': 'MB057 r004: trusted receiver, identical model and tokenizer, local questions.\n\nThe sender already has immutable text and full document KV. The receiver has a\ndocument digest, model, tokenizer, and query. Cold = request and transfer every\ntime. Session = 16 queries per document. Whole-document arms retain the first\nreceived prefix cache locally; selective and lexical remain stateless. Local\nanswers do not cross the network. Timings are synchronized, sequential,\nbatch-one. Transport is simulated, with no TLS, framing or overlap.\nChecksums detect corruption; they do not authenticate an untrusted sender.\n', 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.14.1+cu130', 'transformers': '5.24.1', 'script_sha256': 'c7be4ce10e7006c15167c68f749e8f5a4ade2d64894ea66ffdb63f8123a9a1e1', 'codec_sha256': '242148e0ae06a22a8f2c53f60140d37f2d241a358a63838153dbcd5182cb5969', 'gate': 'At 50 Mbps / 20 ms, UTF8 >=44/48 direct and >=36/48 aliases, match or exceed kv4 in each stratum, >=40% lower all-query mean in both cold and 16-query session.', 'secondary': 'Same transport gates per alternative. Guarded cold vs UTF8: match each quality, alias >= lexical+12, <=50% bytes and <=105% latency.', 'setup': 'Q4 group64 simulated projection weights / BF16, batch 1. Corpus and sender KV prepared before measurement. Receiver has only identifier and query initially.', 'rate_mbps': (1, 10, 50, 100, 1000, 10000, 100000), 'rtt_ms': 20.0, 'documents': [], 'rows': [], 'complete': False}
+rows 4 {'kv4': 3, 'utf8': 3, 'ids18': 3, 'lexical': 2, 'guarded': 4}
+rows 8 {'kv4': 5, 'utf8': 5, 'ids18': 5, 'lexical': 3, 'guarded': 8}
+rows 12 {'kv4': 8, 'utf8': 9, 'ids18': 9, 'lexical': 5, 'guarded': 12}
+rows 16 {'kv4': 12, 'utf8': 13, 'ids18': 13, 'lexical': 8, 'guarded': 16}
+rows 20 {'kv4': 15, 'utf8': 16, 'ids18': 16, 'lexical': 10, 'guarded': 20}
+rows 24 {'kv4': 17, 'utf8': 18, 'ids18': 18, 'lexical': 11, 'guarded': 24}
+rows 28 {'kv4': 19, 'utf8': 20, 'ids18': 20, 'lexical': 13, 'guarded': 28}
+rows 32 {'kv4': 22, 'utf8': 23, 'ids18': 23, 'lexical': 16, 'guarded': 32}
+rows 36 {'kv4': 24, 'utf8': 25, 'ids18': 25, 'lexical': 18, 'guarded': 35}
+rows 40 {'kv4': 26, 'utf8': 27, 'ids18': 27, 'lexical': 20, 'guarded': 39}
+rows 44 {'kv4': 29, 'utf8': 30, 'ids18': 30, 'lexical': 22, 'guarded': 43}
+rows 48 {'kv4': 31, 'utf8': 32, 'ids18': 32, 'lexical': 24, 'guarded': 47}
+rows 52 {'kv4': 34, 'utf8': 35, 'ids18': 35, 'lexical': 26, 'guarded': 51}
+rows 56 {'kv4': 38, 'utf8': 39, 'ids18': 39, 'lexical': 29, 'guarded': 55}
+rows 60 {'kv4': 40, 'utf8': 41, 'ids18': 41, 'lexical': 30, 'guarded': 59}
+rows 64 {'kv4': 42, 'utf8': 43, 'ids18': 43, 'lexical': 32, 'guarded': 63}
+rows 68 {'kv4': 43, 'utf8': 44, 'ids18': 44, 'lexical': 33, 'guarded': 67}
+rows 72 {'kv4': 45, 'utf8': 47, 'ids18': 47, 'lexical': 35, 'guarded': 71}
+rows 76 {'kv4': 48, 'utf8': 50, 'ids18': 50, 'lexical': 38, 'guarded': 75}
+rows 80 {'kv4': 51, 'utf8': 53, 'ids18': 53, 'lexical': 40, 'guarded': 79}
+rows 84 {'kv4': 52, 'utf8': 55, 'ids18': 55, 'lexical': 41, 'guarded': 83}
+rows 88 {'kv4': 55, 'utf8': 58, 'ids18': 58, 'lexical': 44, 'guarded': 87}
+rows 92 {'kv4': 58, 'utf8': 61, 'ids18': 61, 'lexical': 46, 'guarded': 91}
+rows 96 {'kv4': 61, 'utf8': 64, 'ids18': 64, 'lexical': 48, 'guarded': 95}
+{'primary': 'KILL_UTF8', 'transport_vs_kv': {'utf8': False, 'ids18': False, 'guarded': False}, 'selective_vs_text_cold': True}

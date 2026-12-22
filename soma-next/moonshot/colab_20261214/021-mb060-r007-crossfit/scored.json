@@ -1,0 +1,535 @@
+{
+  "verified": true,
+  "input_sha256": "1cc817020d58f9b5dd906583ce58fc3f63e77273bca75db8b8edfff1a0593f79",
+  "summary": {
+    "losses": {
+      "bf16": {
+        "rust": {
+          "tokens": 246,
+          "nll": 1.0234179075171308,
+          "macro_ppl": 2.854375299658204
+        },
+        "python": {
+          "tokens": 191,
+          "nll": 0.9735611745824364,
+          "macro_ppl": 2.877044822048664
+        },
+        "prose": {
+          "tokens": 176,
+          "nll": 3.837477059526877,
+          "macro_ppl": 46.73050889832537
+        },
+        "sql": {
+          "tokens": 205,
+          "nll": 1.1951445567898633,
+          "macro_ppl": 3.304078706434878
+        },
+        "all": {
+          "tokens": 818,
+          "nll": 1.6602831127299655,
+          "macro_ppl": 5.967290068052096
+        }
+      },
+      "static": {
+        "rust": {
+          "tokens": 246,
+          "nll": 9.978351244112341,
+          "macro_ppl": 22865.718216736168
+        },
+        "python": {
+          "tokens": 191,
+          "nll": 9.530387049570134,
+          "macro_ppl": 14068.683143354887
+        },
+        "prose": {
+          "tokens": 176,
+          "nll": 9.788904368877411,
+          "macro_ppl": 17976.350212715817
+        },
+        "sql": {
+          "tokens": 205,
+          "nll": 10.858113679653261,
+          "macro_ppl": 54116.17207886236
+        },
+        "all": {
+          "tokens": 818,
+          "nll": 10.05347042270278,
+          "macro_ppl": 23651.93742264316
+        }
+      },
+      "A_gain": {
+        "rust": {
+          "tokens": 246,
+          "nll": 1.1960844305472644,
+          "macro_ppl": 3.356377738848699
+        },
+        "python": {
+          "tokens": 191,
+          "nll": 1.191436175900604,
+          "macro_ppl": 3.586728639393523
+        },
+        "prose": {
+          "tokens": 176,
+          "nll": 4.140552704984492,
+          "macro_ppl": 63.163173627160454
+        },
+        "sql": {
+          "tokens": 205,
+          "nll": 1.4704983583310756,
+          "macro_ppl": 4.299796811034871
+        },
+        "all": {
+          "tokens": 818,
+          "nll": 1.8972989230400776,
+          "macro_ppl": 7.5617150410554155
+        }
+      },
+      "A_feedback": {
+        "rust": {
+          "tokens": 246,
+          "nll": 1.1823508763700965,
+          "macro_ppl": 3.308252693727653
+        },
+        "python": {
+          "tokens": 191,
+          "nll": 1.1523390484105853,
+          "macro_ppl": 3.407284401353244
+        },
+        "prose": {
+          "tokens": 176,
+          "nll": 4.065770645033229,
+          "macro_ppl": 58.65408950771535
+        },
+        "sql": {
+          "tokens": 205,
+          "nll": 1.5166239976882934,
+          "macro_ppl": 4.497477052879094
+        },
+        "all": {
+          "tokens": 818,
+          "nll": 1.8795093238207996,
+          "macro_ppl": 7.384457212115111
+        }
+      },
+      "B_feedback": {
+        "rust": {
+          "tokens": 246,
+          "nll": 1.2262671730382655,
+          "macro_ppl": 3.4359561736297417
+        },
+        "python": {
+          "tokens": 191,
+          "nll": 1.1511162450800392,
+          "macro_ppl": 3.4075220249111546
+        },
+        "prose": {
+          "tokens": 176,
+          "nll": 4.124152233654803,
+          "macro_ppl": 62.13466164705464
+        },
+        "sql": {
+          "tokens": 205,
+          "nll": 1.448138227695372,
+          "macro_ppl": 4.237443461567851
+        },
+        "all": {
+          "tokens": 818,
+          "nll": 1.8878289207561092,
+          "macro_ppl": 7.451282608625048
+        }
+      },
+      "B_gain": {
+        "rust": {
+          "tokens": 246,
+          "nll": 1.2614732205383177,
+          "macro_ppl": 3.5898640002635123
+        },
+        "python": {
+          "tokens": 191,
+          "nll": 1.1670181170808083,
+          "macro_ppl": 3.504106009515318
+        },
+        "prose": {
+          "tokens": 176,
+          "nll": 4.238130816004493,
+          "macro_ppl": 69.59751268267202
+        },
+        "sql": {
+          "tokens": 205,
+          "nll": 1.4049829913348686,
+          "macro_ppl": 4.0451148068497575
+        },
+        "all": {
+          "tokens": 818,
+          "nll": 1.9158379088695592,
+          "macro_ppl": 7.714272054587572
+        }
+      }
+    },
+    "results": {
+      "A": {
+        "gates": {
+          "cross_sse": true,
+          "c_sse": true,
+          "token_nll": true,
+          "static": true,
+          "domains": false,
+          "bf16_ppl": false
+        },
+        "passes": false,
+        "feedback_vs_gain": {
+          "weight": {
+            "pooled": 1.0521868526047964,
+            "median": 1.0551436411674717,
+            "lower": 0
+          },
+          "A": {
+            "pooled": 0.15077176688920502,
+            "median": 0.23166740971918376,
+            "lower": 252
+          },
+          "B": {
+            "pooled": 0.46015146841797633,
+            "median": 0.7721197891033651,
+            "lower": 252
+          },
+          "C": {
+            "pooled": 0.4999438616837375,
+            "median": 0.8271166703869431,
+            "lower": 252
+          }
+        },
+        "gain_vs_static": {
+          "weight": {
+            "pooled": 1.145506149034213,
+            "median": 1.1170348461731074,
+            "lower": 0
+          },
+          "A": {
+            "pooled": 0.3370922855840468,
+            "median": 0.6505882272072823,
+            "lower": 252
+          },
+          "B": {
+            "pooled": 0.3456694917796507,
+            "median": 0.6969587181113804,
+            "lower": 252
+          },
+          "C": {
+            "pooled": 0.3423775580030419,
+            "median": 0.7176807615934948,
+            "lower": 249
+          }
+        },
+        "nll_delta": {
+          "rust": -0.013733554177167928,
+          "python": -0.0390971274900187,
+          "prose": -0.07478205995126253,
+          "sql": 0.04612563935721781,
+          "all": -0.01778959921927803
+        },
+        "macro_ratio": {
+          "rust": 1.1590111132631362,
+          "python": 1.1843000759810933,
+          "prose": 1.2551562328442196,
+          "sql": 1.3611894426485682
+        }
+      },
+      "B": {
+        "gates": {
+          "cross_sse": true,
+          "c_sse": true,
+          "token_nll": true,
+          "static": true,
+          "domains": false,
+          "bf16_ppl": false
+        },
+        "passes": false,
+        "feedback_vs_gain": {
+          "weight": {
+            "pooled": 1.0535681678281328,
+            "median": 1.0567425684690201,
+            "lower": 0
+          },
+          "A": {
+            "pooled": 0.44540265719618916,
+            "median": 0.7654755440023732,
+            "lower": 252
+          },
+          "B": {
+            "pooled": 0.15439842067362777,
+            "median": 0.23298277251081662,
+            "lower": 252
+          },
+          "C": {
+            "pooled": 0.5062559566300403,
+            "median": 0.839065784044791,
+            "lower": 252
+          }
+        },
+        "gain_vs_static": {
+          "weight": {
+            "pooled": 1.1448600318964026,
+            "median": 1.1188934234238346,
+            "lower": 0
+          },
+          "A": {
+            "pooled": 0.33980456742085136,
+            "median": 0.6919883570090062,
+            "lower": 252
+          },
+          "B": {
+            "pooled": 0.34262965000530377,
+            "median": 0.6593691876958941,
+            "lower": 252
+          },
+          "C": {
+            "pooled": 0.34239327893680715,
+            "median": 0.7186517204786986,
+            "lower": 249
+          }
+        },
+        "nll_delta": {
+          "rust": -0.035206047500052184,
+          "python": -0.01590187200076909,
+          "prose": -0.1139785823496906,
+          "sql": 0.043155236360503446,
+          "all": -0.028008988113449984
+        },
+        "macro_ratio": {
+          "rust": 1.2037506679801981,
+          "python": 1.184382668909813,
+          "prose": 1.329638026888282,
+          "sql": 1.2824886566155924
+        }
+      }
+    },
+    "passes_both": false
+  },
+  "phases": {
+    "load": {
+      "wall_s": 4.877613914999529,
+      "cuda_event_ms": 4877.4716796875,
+      "before_bytes": 67072,
+      "peak_bytes": 6171945472,
+      "after_bytes": 6171945472,
+      "reserved_bytes": 6249512960
+    },
+    "capture_A": {
+      "wall_s": 0.3735580119973747,
+      "cuda_event_ms": 373.48443603515625,
+      "before_bytes": 6171947520,
+      "peak_bytes": 6484984832,
+      "after_bytes": 6471740416,
+      "reserved_bytes": 6513754112
+    },
+    "capture_B": {
+      "wall_s": 0.0654298919980647,
+      "cuda_event_ms": 65.33299255371094,
+      "before_bytes": 6471740416,
+      "peak_bytes": 6783060992,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 6878658560
+    },
+    "warmup": {
+      "wall_s": 0.26357623300282285,
+      "cuda_event_ms": 263.510009765625,
+      "before_bytes": 6769361920,
+      "peak_bytes": 7311160832,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 7631536128
+    },
+    "encode_static": {
+      "wall_s": 5.1664038590024575,
+      "cuda_event_ms": 5166.3173828125,
+      "before_bytes": 6769361920,
+      "peak_bytes": 7311242240,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 7631536128
+    },
+    "encode_A_gain": {
+      "wall_s": 5.104948717998923,
+      "cuda_event_ms": 5104.830078125,
+      "before_bytes": 6769361920,
+      "peak_bytes": 7311286272,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 7631536128
+    },
+    "encode_A_feedback": {
+      "wall_s": 10.710215863997291,
+      "cuda_event_ms": 10710.0908203125,
+      "before_bytes": 6769361920,
+      "peak_bytes": 7311286272,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 7631536128
+    },
+    "encode_B_feedback": {
+      "wall_s": 10.716212549996271,
+      "cuda_event_ms": 10716.1015625,
+      "before_bytes": 6769361920,
+      "peak_bytes": 7311286272,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 7631536128
+    },
+    "encode_B_gain": {
+      "wall_s": 5.074630793002143,
+      "cuda_event_ms": 5074.53955078125,
+      "before_bytes": 6769361920,
+      "peak_bytes": 7311286272,
+      "after_bytes": 6769361920,
+      "reserved_bytes": 7631536128
+    },
+    "bf16_C": {
+      "wall_s": 0.6711744589993032,
+      "cuda_event_ms": 671.1076049804688,
+      "before_bytes": 6769371648,
+      "peak_bytes": 6879062528,
+      "after_bytes": 6769371648,
+      "reserved_bytes": 7631536128
+    },
+    "capture_C": {
+      "wall_s": 0.7839205889977165,
+      "cuda_event_ms": 783.8580932617188,
+      "before_bytes": 6769371648,
+      "peak_bytes": 9234398720,
+      "after_bytes": 8195570176,
+      "reserved_bytes": 9288286208
+    },
+    "reference": {
+      "wall_s": 0.018677872001717333,
+      "cuda_event_ms": 18.6378231048584,
+      "before_bytes": 8195570176,
+      "peak_bytes": 13851589120,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 14539554816
+    },
+    "decode_static": {
+      "wall_s": 0.9072513509963755,
+      "cuda_event_ms": 907.198486328125,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14213760512,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "sse_static": {
+      "wall_s": 0.574890317999234,
+      "cuda_event_ms": 574.7908935546875,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14212429824,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "loss_static": {
+      "wall_s": 0.6352973059983924,
+      "cuda_event_ms": 635.2427978515625,
+      "before_bytes": 13851589120,
+      "peak_bytes": 13961280000,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "decode_A_gain": {
+      "wall_s": 0.8797512599994661,
+      "cuda_event_ms": 879.6893310546875,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14213760512,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "sse_A_gain": {
+      "wall_s": 0.5646036059988546,
+      "cuda_event_ms": 564.53076171875,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14212429824,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "loss_A_gain": {
+      "wall_s": 0.6237728250052896,
+      "cuda_event_ms": 623.7163696289062,
+      "before_bytes": 13851589120,
+      "peak_bytes": 13961280000,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "decode_A_feedback": {
+      "wall_s": 0.8892866000023787,
+      "cuda_event_ms": 889.2247314453125,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14213760512,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "sse_A_feedback": {
+      "wall_s": 0.5649586610015831,
+      "cuda_event_ms": 564.8828735351562,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14212429824,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "loss_A_feedback": {
+      "wall_s": 0.6329520780054736,
+      "cuda_event_ms": 632.894775390625,
+      "before_bytes": 13851589120,
+      "peak_bytes": 13961280000,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "decode_B_feedback": {
+      "wall_s": 0.8889241540018702,
+      "cuda_event_ms": 888.8572998046875,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14213760512,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "sse_B_feedback": {
+      "wall_s": 0.5646370840040618,
+      "cuda_event_ms": 564.5536499023438,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14212429824,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "loss_B_feedback": {
+      "wall_s": 0.6190409710034146,
+      "cuda_event_ms": 618.9843139648438,
+      "before_bytes": 13851589120,
+      "peak_bytes": 13961280000,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "decode_B_gain": {
+      "wall_s": 0.8887711189963738,
+      "cuda_event_ms": 888.7045288085938,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14213760512,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "sse_B_gain": {
+      "wall_s": 0.5649358840018976,
+      "cuda_event_ms": 564.856689453125,
+      "before_bytes": 13851589120,
+      "peak_bytes": 14212429824,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    },
+    "loss_B_gain": {
+      "wall_s": 0.6311733199981973,
+      "cuda_event_ms": 631.1010131835938,
+      "before_bytes": 13851589120,
+      "peak_bytes": 13961280000,
+      "after_bytes": 13851589120,
+      "reserved_bytes": 15040774144
+    }
+  },
+  "bytes": 1026538901,
+  "bpp": 2.661203620128437,
+  "policy": {
+    "design": "H128, identical signed rotation seed and fixed rates for every arm. Tied embedding and K/V Q4, Q/O and down Q3, gate/up Q2. Vectors raw BF16. Static uses unit channel magnitudes. Gain calibrates magnitudes only. Feedback additionally corrects group codes with the r006 solve.",
+    "splits": "Fit A and B separately. Compare each fit on its own and the opposite activations. All streams locked before measuring C. Use each C document separately at original BF16 activations for local error, and end-to-end decoded model for teacher-forced loss. No generated code.",
+    "gate": "Each feedback arm vs its own gain-only control must cut pooled projection output SSE by >=5% on the other calibration split and on C, lower the median C matrix ratio below 1, reduce C token-weighted NLL by >=0.005 nats vs gain and beat static, with no C domain more than 0.02 nats worse than gain. Require C macro PPL <=1.30x BF16 in every domain and <=1030000000 bytes. Both fits must pass. Static vs gain is secondary. No sweep, ranking or fallback.",
+    "limits": "Synthetic documents. Both fits use the same C. SSE excludes vocabulary and is unnormalized across matrices. Pooled and median ratios both shown. BF16 restored, no packed throughput claim. Phase wall includes CPU and synchronization; CUDA event spans may include idle time during host packing. Packet SHA and exact lengths retained; stream payloads discarded after decode."
+  }
+}

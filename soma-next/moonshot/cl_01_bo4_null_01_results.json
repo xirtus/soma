@@ -1,0 +1,2988 @@
+{
+  "audit": "CL-01_BO4_NULL_01",
+  "schema": "soma.cl01.bo4_null.v1",
+  "dry_run": false,
+  "status": "completed",
+  "created_utc": "2026-12-20T23:00:20Z",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "host_revision": {
+    "model_commit_hash": null,
+    "tokenizer_commit_hash": null,
+    "note": "W300 did not pin a revision; recorded here after from_pretrained."
+  },
+  "device": {
+    "name": "NVIDIA L4",
+    "capability": [
+      8,
+      9
+    ],
+    "dtype": "torch.bfloat16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "cuda": "13.0",
+    "peak_gpu_mem_gb": 3.217
+  },
+  "host_state": {
+    "description": "bare frozen 1.5B Q4_1 / O(1)-KV host; NO cartridge and NO adapter",
+    "quantization": {
+      "function": "quantize_spine_asym_4bit_inplace",
+      "group_size": 64,
+      "matrices_quantized": 196,
+      "q4_group_16levels": true
+    },
+    "o1_kv": {
+      "class": "O1MaskWrapper",
+      "sink": 4,
+      "win": 128,
+      "enabled_layers": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26
+      ],
+      "full_layers": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        27
+      ],
+      "n_layers": 28
+    },
+    "cartridge": null,
+    "adapter": null,
+    "trainable_params": 0,
+    "n_params": 1543714304
+  },
+  "protocol": {
+    "source": "docs/soma-journal/CL_01_BO4_NULL_DESIGN.md",
+    "order": [
+      "dsu_graph_c99",
+      "queue_stack_c99"
+    ],
+    "order_description": "dsu_graph_c99 UNSEEN_10, then queue_stack_c99 UNSEEN_10",
+    "max_new_tokens": 220,
+    "greedy_do_sample": false,
+    "bo4": {
+      "definition": "greedy pass OR any of 3 fresh samples passes; samples generated only for greedy failures",
+      "temperature": 0.72,
+      "top_p": 0.92,
+      "num_return_sequences": 3
+    },
+    "seeds": [
+      1304797486,
+      192787458,
+      1149745061,
+      2049454160,
+      204016648,
+      622763151,
+      2146365482,
+      830877061,
+      1195197034,
+      631001812,
+      486207006,
+      1210339744,
+      759582540,
+      1300243243,
+      1916453168,
+      33370286,
+      1294980868,
+      350533080,
+      1164433271,
+      51911614
+    ],
+    "seeds_are_pre_registered": true,
+    "seed_scope": "one seed set once before the DSU->queue repeat (greedy uses no RNG)",
+    "verifier": {
+      "selector": "w300",
+      "label": "w300_pre_t1_03_snapshot",
+      "path": "/tmp/soma-cl01-yivkueoy/soma_v2_engine.py.pre_t1_03",
+      "sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+      "expected_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+      "matches_expected": true
+    },
+    "task_sources": {
+      "dsu_graph_c99": {
+        "path": "/tmp/soma-cl01-yivkueoy/experiment_wave275_dsu_graph_c99_rsi.py",
+        "present": true,
+        "sha256": "0dfa8d895d4b2fcb789ce42ddf8602ec0eb8e87ea150cf24e759f8aa8c26fd49",
+        "task_list_name": "DSU_UNSEEN_10"
+      },
+      "queue_stack_c99": {
+        "path": "/tmp/soma-cl01-yivkueoy/experiment_wave269_queue_stack_c99_rsi.py",
+        "present": true,
+        "sha256": "f1dbb9e0cad1e1d09d978b6f5ab4c6d976d3a305852e5b44ae25cf1515d7cadc",
+        "task_list_name": "QS_UNSEEN_10"
+      }
+    },
+    "task_panel_lengths": {
+      "dsu_graph_c99": 10,
+      "queue_stack_c99": 10
+    },
+    "task_system_prompts": {
+      "dsu_graph_c99": "You are an expert C99 graph-algorithms and union-find systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "queue_stack_c99": "You are an expert C99 embedded data-structures and systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences)."
+    },
+    "checkpoint_or_bundle_needed": false
+  },
+  "preflight": {
+    "host_model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "host_model_local_cache_found": true,
+    "host_model_cache_candidates": [
+      "/root/.cache/huggingface/hub/models--Qwen--Qwen2.5-Coder-1.5B-Instruct"
+    ],
+    "python": "3.13.18",
+    "torch_installed_in_this_python": true,
+    "transformers_installed_in_this_python": true,
+    "verifier_files": {
+      "w300": {
+        "path": "/tmp/soma-cl01-yivkueoy/soma_v2_engine.py.pre_t1_03",
+        "present": true,
+        "sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+        "expected_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+        "matches_expected": true
+      },
+      "current": {
+        "path": "/tmp/soma-cl01-yivkueoy/soma_v2_engine.py",
+        "present": true,
+        "sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "expected_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "matches_expected": true
+      }
+    },
+    "task_sources": {
+      "dsu_graph_c99": {
+        "path": "/tmp/soma-cl01-yivkueoy/experiment_wave275_dsu_graph_c99_rsi.py",
+        "present": true,
+        "sha256": "0dfa8d895d4b2fcb789ce42ddf8602ec0eb8e87ea150cf24e759f8aa8c26fd49",
+        "task_list_name": "DSU_UNSEEN_10"
+      },
+      "queue_stack_c99": {
+        "path": "/tmp/soma-cl01-yivkueoy/experiment_wave269_queue_stack_c99_rsi.py",
+        "present": true,
+        "sha256": "f1dbb9e0cad1e1d09d978b6f5ab4c6d976d3a305852e5b44ae25cf1515d7cadc",
+        "task_list_name": "QS_UNSEEN_10"
+      }
+    },
+    "task_panel_lengths": {
+      "dsu_graph_c99": 10,
+      "queue_stack_c99": 10
+    },
+    "v47_cascade_present_but_unused": {
+      "path": "/tmp/soma-cl01-yivkueoy/soma_v47_ternary_44skill.soma_cascade",
+      "present": true
+    },
+    "optional_keep_kill": {
+      "status": "BLOCKED",
+      "reason": "BLOCKED: the recent small wave-326 big-teacher-sort regeneration pair is not jointly accessible. The KEEP cartridge (crc32 0xAE4928AE) survives in teacher_carts/, but neither KILL cartridge (crc32 0x718AC47A / 0x7E1EEF5F) exists in the workspace or the colab bundle listings. Wave-326 also ran on a QERA-healed host with SORT_UNSEEN_10 via run_str_c_test, not on this frozen CL-01 host / W300 eval path.",
+      "wave326_keep_cart": {
+        "path": "/tmp/soma-cl01-yivkueoy/teacher_carts/rsi-sortc99-14bteacher-1p5b-gen1-r4.keep_20261220.soma_cart",
+        "present": false,
+        "bytes": null,
+        "crc32": null,
+        "expected_crc32": "0xAE4928AE",
+        "matches_wave326_keep": false
+      },
+      "wave326_kill_carts": {
+        "checked_crc32": {
+          "wave326_attempt4_kill": "0x718AC47A",
+          "wave326_attempt5_kill": "0x7E1EEF5F"
+        },
+        "found_in_workspace_scan": false
+      },
+      "note_preserved_keep_cart_does_not_unblock_pair": true
+    }
+  },
+  "optional_keep_kill": {
+    "status": "BLOCKED",
+    "reason": "BLOCKED: the recent small wave-326 big-teacher-sort regeneration pair is not jointly accessible. The KEEP cartridge (crc32 0xAE4928AE) survives in teacher_carts/, but neither KILL cartridge (crc32 0x718AC47A / 0x7E1EEF5F) exists in the workspace or the colab bundle listings. Wave-326 also ran on a QERA-healed host with SORT_UNSEEN_10 via run_str_c_test, not on this frozen CL-01 host / W300 eval path.",
+    "wave326_keep_cart": {
+      "path": "/tmp/soma-cl01-yivkueoy/teacher_carts/rsi-sortc99-14bteacher-1p5b-gen1-r4.keep_20261220.soma_cart",
+      "present": false,
+      "bytes": null,
+      "crc32": null,
+      "expected_crc32": "0xAE4928AE",
+      "matches_wave326_keep": false
+    },
+    "wave326_kill_carts": {
+      "checked_crc32": {
+        "wave326_attempt4_kill": "0x718AC47A",
+        "wave326_attempt5_kill": "0x7E1EEF5F"
+      },
+      "found_in_workspace_scan": false
+    },
+    "note_preserved_keep_cart_does_not_unblock_pair": true
+  },
+  "records": [
+    {
+      "seed": 1304797486,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            2,
+            null,
+            null,
+            0,
+            3,
+            0,
+            2
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            2,
+            3,
+            3,
+            0,
+            3,
+            0,
+            2
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            null,
+            0,
+            null,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 37.19
+    },
+    {
+      "seed": 192787458,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            2,
+            1,
+            null,
+            0,
+            null,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            2,
+            1,
+            3,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            null,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 36.25
+    },
+    {
+      "seed": 1149745061,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 6,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            3,
+            null,
+            null,
+            0,
+            null,
+            0,
+            2
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            0,
+            3,
+            0,
+            2
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            2,
+            0,
+            null,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            2,
+            0,
+            3,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 14,
+      "elapsed_s": 36.6
+    },
+    {
+      "seed": 2049454160,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "bo4_total": 5,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            3,
+            null,
+            null,
+            0,
+            null,
+            0,
+            null
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            0,
+            3,
+            0,
+            3
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 10,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 36.49
+    },
+    {
+      "seed": 204016648,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            3,
+            2,
+            null,
+            0,
+            1,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            3,
+            2,
+            3,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            null,
+            0,
+            2,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            3,
+            0,
+            2,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.52
+    },
+    {
+      "seed": 622763151,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            2,
+            2,
+            null,
+            null,
+            0,
+            null,
+            0,
+            2
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            2,
+            2,
+            3,
+            3,
+            0,
+            3,
+            0,
+            2
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.6
+    },
+    {
+      "seed": 2146365482,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            null,
+            null,
+            0,
+            1,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.53
+    },
+    {
+      "seed": 830877061,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            2,
+            null,
+            null,
+            0,
+            1,
+            0,
+            2
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            2,
+            3,
+            3,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.72
+    },
+    {
+      "seed": 1195197034,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            3,
+            3,
+            null,
+            0,
+            null,
+            0,
+            3
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            3,
+            3,
+            3,
+            0,
+            3,
+            0,
+            3
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            null,
+            0,
+            0,
+            3,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            3,
+            0,
+            0,
+            3,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 36.72
+    },
+    {
+      "seed": 631001812,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            2,
+            2,
+            null,
+            0,
+            3,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            2,
+            2,
+            3,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 17,
+      "elapsed_s": 36.72
+    },
+    {
+      "seed": 486207006,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            0,
+            2,
+            1,
+            null,
+            null,
+            0,
+            3,
+            0,
+            3
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            2,
+            1,
+            3,
+            3,
+            0,
+            3,
+            0,
+            3
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            2,
+            0,
+            null,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            2,
+            0,
+            3,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 17,
+      "elapsed_s": 36.56
+    },
+    {
+      "seed": 1210339744,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            3,
+            null,
+            0,
+            null,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            3,
+            0,
+            1,
+            0,
+            0,
+            null,
+            3,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            3,
+            0,
+            1,
+            0,
+            0,
+            3,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.63
+    },
+    {
+      "seed": 759582540,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 6,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            null,
+            null,
+            0,
+            null,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 10,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.56
+    },
+    {
+      "seed": 1300243243,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "bo4_total": 6,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            1,
+            null,
+            0,
+            null,
+            0,
+            null
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            1,
+            3,
+            0,
+            3,
+            0,
+            3
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            null,
+            0,
+            null,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 13,
+      "elapsed_s": 40.28
+    },
+    {
+      "seed": 1916453168,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            null,
+            null,
+            0,
+            3,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            null,
+            0,
+            3,
+            0,
+            0,
+            2,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            3,
+            0,
+            3,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 36.82
+    },
+    {
+      "seed": 33370286,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "bo4_total": 5,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            null,
+            null,
+            0,
+            null,
+            0,
+            null
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            3,
+            0,
+            3
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            2,
+            0,
+            3,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            2,
+            0,
+            3,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 14,
+      "elapsed_s": 40.88
+    },
+    {
+      "seed": 1294980868,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            3,
+            2,
+            null,
+            0,
+            1,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            3,
+            2,
+            3,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 17,
+      "elapsed_s": 36.5
+    },
+    {
+      "seed": 350533080,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 6,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            null,
+            null,
+            0,
+            null,
+            0,
+            3
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            3,
+            0,
+            3
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            0,
+            3,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            0,
+            3,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 36.56
+    },
+    {
+      "seed": 1164433271,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            null,
+            null,
+            0,
+            1,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            3,
+            3,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 8,
+          "bo4_pass_at": [
+            0,
+            2,
+            0,
+            null,
+            0,
+            0,
+            2,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            2,
+            0,
+            3,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 15,
+      "elapsed_s": 36.55
+    },
+    {
+      "seed": 51911614,
+      "panels": {
+        "dsu_graph_c99": {
+          "greedy": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "greedy_total": 4,
+          "bo4": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 7,
+          "bo4_pass_at": [
+            0,
+            0,
+            null,
+            1,
+            1,
+            null,
+            0,
+            null,
+            0,
+            1
+          ],
+          "samples_tried_per_task": [
+            0,
+            0,
+            3,
+            1,
+            1,
+            3,
+            0,
+            3,
+            0,
+            1
+          ]
+        },
+        "queue_stack_c99": {
+          "greedy": [
+            true,
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "greedy_total": 6,
+          "bo4": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "bo4_total": 9,
+          "bo4_pass_at": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            1,
+            null,
+            0,
+            0
+          ],
+          "samples_tried_per_task": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            0,
+            1,
+            3,
+            0,
+            0
+          ]
+        }
+      },
+      "pooled_bo4_total": 16,
+      "elapsed_s": 36.42
+    }
+  ],
+  "summary": {
+    "n_seeds": 20,
+    "per_panel": {
+      "dsu_graph_c99": {
+        "n_tasks": 10,
+        "n_seeds": 20,
+        "greedy_per_task_seed0": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "greedy_total_seed0": 4,
+        "greedy_total_per_seed": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "greedy_consistent_across_seeds": true,
+        "per_task_greedy_pass_count": [
+          20,
+          20,
+          0,
+          0,
+          0,
+          0,
+          20,
+          0,
+          20,
+          0
+        ],
+        "per_task_greedy_pass_freq": [
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "per_task_bo4_pass_count": [
+          20,
+          20,
+          2,
+          20,
+          8,
+          0,
+          20,
+          9,
+          20,
+          17
+        ],
+        "per_task_bo4_pass_freq": [
+          1.0,
+          1.0,
+          0.1,
+          1.0,
+          0.4,
+          0.0,
+          1.0,
+          0.45,
+          1.0,
+          0.85
+        ],
+        "per_seed_bo4_totals": [
+          7,
+          7,
+          6,
+          5,
+          8,
+          7,
+          7,
+          7,
+          7,
+          8,
+          8,
+          7,
+          6,
+          6,
+          7,
+          5,
+          8,
+          6,
+          7,
+          7
+        ],
+        "bo4_total_mean": 6.8,
+        "bo4_total_sd": 0.8944271909999159,
+        "bo4_total_median": 7.0,
+        "bo4_total_min": 5,
+        "bo4_total_max": 8,
+        "bo4_total_histogram": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 2,
+          "6": 4,
+          "7": 10,
+          "8": 4,
+          "9": 0,
+          "10": 0
+        },
+        "ci95_mean_t": [
+          6.3814,
+          7.2185999999999995
+        ],
+        "ci95_mean_t_critical": 2.093,
+        "interval95_score_empirical": [
+          5.0,
+          8.0
+        ],
+        "normal_approx_95pct_score_interval": [
+          5.046922705640165,
+          8.553077294359834
+        ],
+        "p_identical_arms_differ_ge2": {
+          "primary_empirical_with_replacement": 0.22,
+          "ordered_pairs_with_abs_diff_ge2": 88,
+          "ordered_pairs_total": 400,
+          "secondary_poisson_binomial_independent_tasks": 0.19730470500000005,
+          "normal_approximation_no_continuity": 0.11384629800665803
+        }
+      },
+      "queue_stack_c99": {
+        "n_tasks": 10,
+        "n_seeds": 20,
+        "greedy_per_task_seed0": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ],
+        "greedy_total_seed0": 6,
+        "greedy_total_per_seed": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "greedy_consistent_across_seeds": true,
+        "per_task_greedy_pass_count": [
+          20,
+          0,
+          20,
+          0,
+          20,
+          20,
+          0,
+          0,
+          20,
+          20
+        ],
+        "per_task_greedy_pass_freq": [
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "per_task_bo4_pass_count": [
+          20,
+          16,
+          20,
+          13,
+          20,
+          20,
+          19,
+          5,
+          20,
+          20
+        ],
+        "per_task_bo4_pass_freq": [
+          1.0,
+          0.8,
+          1.0,
+          0.65,
+          1.0,
+          1.0,
+          0.95,
+          0.25,
+          1.0,
+          1.0
+        ],
+        "per_seed_bo4_totals": [
+          8,
+          8,
+          8,
+          10,
+          8,
+          9,
+          9,
+          9,
+          8,
+          9,
+          9,
+          9,
+          10,
+          7,
+          8,
+          9,
+          9,
+          9,
+          8,
+          9
+        ],
+        "bo4_total_mean": 8.65,
+        "bo4_total_sd": 0.7451598203705946,
+        "bo4_total_median": 9.0,
+        "bo4_total_min": 7,
+        "bo4_total_max": 10,
+        "bo4_total_histogram": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 1,
+          "8": 7,
+          "9": 10,
+          "10": 2
+        },
+        "ci95_mean_t": [
+          8.301258476994178,
+          8.998741523005823
+        ],
+        "ci95_mean_t_critical": 2.093,
+        "interval95_score_empirical": [
+          7.475,
+          10.0
+        ],
+        "normal_approx_95pct_score_interval": [
+          7.189486752073635,
+          10.0
+        ],
+        "p_identical_arms_differ_ge2": {
+          "primary_empirical_with_replacement": 0.13,
+          "ordered_pairs_with_abs_diff_ge2": 52,
+          "ordered_pairs_total": 400,
+          "secondary_poisson_binomial_independent_tasks": 0.16630165624999999,
+          "normal_approximation_no_continuity": 0.05771372301275258
+        }
+      }
+    },
+    "pooled_20": {
+      "n_tasks": 20,
+      "n_seeds": 20,
+      "greedy_per_task_seed0": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "greedy_total_seed0": 10,
+      "greedy_total_per_seed": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "greedy_consistent_across_seeds": true,
+      "per_task_greedy_pass_count": [
+        20,
+        20,
+        0,
+        0,
+        0,
+        0,
+        20,
+        0,
+        20,
+        0,
+        20,
+        0,
+        20,
+        0,
+        20,
+        20,
+        0,
+        0,
+        20,
+        20
+      ],
+      "per_task_greedy_pass_freq": [
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "per_task_bo4_pass_count": [
+        20,
+        20,
+        2,
+        20,
+        8,
+        0,
+        20,
+        9,
+        20,
+        17,
+        20,
+        16,
+        20,
+        13,
+        20,
+        20,
+        19,
+        5,
+        20,
+        20
+      ],
+      "per_task_bo4_pass_freq": [
+        1.0,
+        1.0,
+        0.1,
+        1.0,
+        0.4,
+        0.0,
+        1.0,
+        0.45,
+        1.0,
+        0.85,
+        1.0,
+        0.8,
+        1.0,
+        0.65,
+        1.0,
+        1.0,
+        0.95,
+        0.25,
+        1.0,
+        1.0
+      ],
+      "per_seed_bo4_totals": [
+        15,
+        15,
+        14,
+        15,
+        16,
+        16,
+        16,
+        16,
+        15,
+        17,
+        17,
+        16,
+        16,
+        13,
+        15,
+        14,
+        17,
+        15,
+        15,
+        16
+      ],
+      "bo4_total_mean": 15.45,
+      "bo4_total_sd": 1.050062654772261,
+      "bo4_total_median": 15.5,
+      "bo4_total_min": 13,
+      "bo4_total_max": 17,
+      "bo4_total_histogram": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 1,
+        "14": 2,
+        "15": 7,
+        "16": 7,
+        "17": 3,
+        "18": 0,
+        "19": 0,
+        "20": 0
+      },
+      "ci95_mean_t": [
+        14.958561197925713,
+        15.941438802074286
+      ],
+      "ci95_mean_t_critical": 2.093,
+      "interval95_score_empirical": [
+        13.475,
+        17.0
+      ],
+      "normal_approx_95pct_score_interval": [
+        13.391877196646368,
+        17.50812280335363
+      ],
+      "p_identical_arms_differ_ge2": {
+        "primary_empirical_with_replacement": 0.29,
+        "ordered_pairs_with_abs_diff_ge2": 116,
+        "ordered_pairs_total": 400,
+        "secondary_poisson_binomial_independent_tasks": 0.3523973743762055,
+        "normal_approximation_no_continuity": 0.17804797461938357
+      }
+    },
+    "gate": {
+      "pre_registered": true,
+      "threshold_sd_tasks": 1.5,
+      "statistic": "sample SD (ddof=1) of per-seed Bo4 total on each 10-task panel",
+      "panel_sd": {
+        "dsu_graph_c99": 0.8944271909999159,
+        "queue_stack_c99": 0.7451598203705946
+      },
+      "panel_sd_ge_threshold": {
+        "dsu_graph_c99": false,
+        "queue_stack_c99": false
+      },
+      "max_panel_sd": 0.8944271909999159,
+      "verdict": "ALARM_RETIRED",
+      "rule": "Both pre-registered 10-task panel SDs are < 1.5: the specific single-run BO4 alarm is NOT confirmed for this host/panel/verifier (this is not evidence that BO4 is deterministic)."
+    }
+  },
+  "elapsed_s": 749.76,
+  "notes": [
+    "Same reused panels as the original skill-graph probe; this is a noise audit, not a fresh-holdout claim.",
+    "Default --verifier w300 uses the W300-time verifier snapshot, not today's hardened verifier; use --verifier current for a separate sensitivity run.",
+    "Optional wave-326 KEEP/KILL re-score is BLOCKED (see optional_keep_kill)."
+  ]
+}

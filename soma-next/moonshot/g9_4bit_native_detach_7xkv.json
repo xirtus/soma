@@ -1,0 +1,22 @@
+{
+  "hardware": "NVIDIA L4",
+  "vram_gb": 22.0,
+  "wall_clock_s": 708.04,
+  "giant_teacher": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "quantized_projections": 196,
+  "weight_bits": "4-bit g64 native (0 FP16 master, 0 adapters)",
+  "kv_compression": "7.0x Causal-dPPL O(1)-KV [8,14,19,27]",
+  "giant_harvest_count": 9,
+  "fold_steps": 42,
+  "final_4bit_loss": 0.0638,
+  "pre_train_greedy": 3,
+  "post_train_greedy": 6,
+  "pre_heldout_greedy": 4,
+  "post_heldout_greedy": 3,
+  "pre_heldout_bo4": 4,
+  "post_heldout_bo4": 5,
+  "pre_core_ppl": 1.8388,
+  "post_core_ppl": 1.8587,
+  "core_drift_pct": 1.09
+}

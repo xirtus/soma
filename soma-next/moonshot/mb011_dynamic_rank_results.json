@@ -1,0 +1,48 @@
+{
+  "experiment": "MB-011",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 64.1,
+  "results": [
+    {
+      "budget_kb": 32.0,
+      "actual_kb": 30.91,
+      "compression_x": 932128.0,
+      "active_projs": 6,
+      "unseen_n": 11,
+      "unseen_pct": 91.67,
+      "core_ppl": 1.7728,
+      "core_drift_pct": -0.4
+    },
+    {
+      "budget_kb": 48.0,
+      "actual_kb": 46.88,
+      "compression_x": 614583.0,
+      "active_projs": 6,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7777,
+      "core_drift_pct": -0.12
+    },
+    {
+      "budget_kb": 64.0,
+      "actual_kb": 63.84,
+      "compression_x": 451236.0,
+      "active_projs": 9,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "budget_kb": 80.0,
+      "actual_kb": 79.16,
+      "compression_x": 363946.0,
+      "active_projs": 13,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7777,
+      "core_drift_pct": -0.12
+    }
+  ],
+  "verdict": "KEEP"
+}

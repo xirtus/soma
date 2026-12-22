@@ -1,0 +1,708 @@
+{
+  "schema": "soma.somawitness.v0/1.results",
+  "created_utc": "2026-12-21T08:57:08.569008+00:00",
+  "probe": {
+    "schema": "soma.somawitness.v0/1.probe",
+    "created_utc": "2026-12-21T08:55:17.762520+00:00",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.15.2",
+    "tools": {
+      "cbmc": {
+        "found": true,
+        "path": "/opt/homebrew/bin/cbmc",
+        "version": "6.11.0 (cbmc-6.11.0)"
+      },
+      "goto-cc": {
+        "found": true,
+        "path": "/opt/homebrew/bin/goto-cc",
+        "version": "clang version 21.0.0 (goto-cc 6.11.0 (cbmc-6.11.0))"
+      },
+      "goto-instrument": {
+        "found": true,
+        "path": "/opt/homebrew/bin/goto-instrument",
+        "version": "6.11.0 (cbmc-6.11.0)"
+      },
+      "frama-c": {
+        "found": false
+      },
+      "frama-c-gui": {
+        "found": false
+      },
+      "esbmc": {
+        "found": false
+      },
+      "klee": {
+        "found": false
+      },
+      "z3": {
+        "found": true,
+        "path": "/opt/homebrew/bin/z3",
+        "version": "Z3 version 5.3.3 - 64 bit"
+      },
+      "boolector": {
+        "found": false
+      },
+      "cvc5": {
+        "found": false
+      },
+      "yices-smt2": {
+        "found": false
+      },
+      "lean": {
+        "found": false
+      },
+      "boogie": {
+        "found": false
+      }
+    },
+    "checkers_found": [
+      "cbmc"
+    ],
+    "note": "CBMC 6.11.0 was installed for this prototype from the Homebrew arm64 bottle (no dependencies, 14 s, 167.1 MB). Frama-C has no Homebrew formula. No other checker was installed."
+  },
+  "panel": [
+    {
+      "id": "W01",
+      "name": "isqrt_u16",
+      "origin": "308 / SX2-20 isqrt_u32, scaled to u16",
+      "status": "discharged_in_prototype",
+      "fn": "isqrt16",
+      "backend": "sat",
+      "prompt": "Write C99 uint16_t isqrt16(uint16_t x) returning floor(sqrt(x)), integer arithmetic only.",
+      "note": "Scaled analog of 308: the u32 loop-contract proof did not finish; the u16 instance is the discharging control for the loop-invariant flow."
+    },
+    {
+      "id": "W02",
+      "name": "biquad_q15_value",
+      "origin": "185 ringbuf biquad clamp (value form)",
+      "status": "discharged_in_prototype",
+      "fn": "biquad_q15_value",
+      "backend": "smt2",
+      "prompt": "Write C99 int32_t biquad_q15_value(x,x1,x2,y1,y2,b0,b1,b2,a1,a2), int16_t args: let acc = b0*x + b1*x1 + b2*x2 - a1*y1 - a2*y2 in mathematical integers (precondition INT32_MIN <= acc <= INT32_MAX); return clamp(acc >> 15, -32768, 32767).",
+      "note": "Value-only form of 185: drops the pointer delay-state update so the clamp obligation is isolated. The 185 defect (missing clamp) is R185."
+    },
+    {
+      "id": "W03",
+      "name": "slab_alloc_u32",
+      "origin": "300 arena_alloc_c99 slab_alloc_u32",
+      "status": "discharged_in_prototype",
+      "fn": "slab_alloc_u32",
+      "backend": "sat",
+      "prompt": "Write C99 int slab_alloc_u32(uint32_t *bitmap) finding the lowest 0 bit (0..31), setting it, and returning its index (or -1 if full).",
+      "note": "Pointer contract needs is_fresh/assigns/_old; the SMT2 backend aborts on object_size, so this task is checked by the SAT backend."
+    },
+    {
+      "id": "W04",
+      "name": "sum_multiples_below_u64",
+      "origin": "SX1-09 / SX2-03 sum_multiples",
+      "status": "discharged_in_prototype",
+      "fn": "sum_multiples_below_u64",
+      "backend": "smt2",
+      "prompt": "Write C99 uint64_t sum_multiples_below_u64(uint64_t bound, uint64_t k): sum every positive multiple of k strictly below bound; k >= 1.",
+      "note": "Closed form, no loop. The precondition pins the prompt's informal 'inputs used here always fit' to bound <= 2^32-1 and no overflow."
+    },
+    {
+      "id": "W05",
+      "name": "dot2_i32_exact",
+      "origin": "SX1-10 matvec (int32 accumulate / int64 spec)",
+      "status": "discharged_in_prototype",
+      "fn": "dot2_i32_exact",
+      "backend": "smt2",
+      "prompt": "Write C99 int32_t dot2_i32_exact(a0,a1,x0,x1): a0*x0 + a1*x1 computed exactly in 64-bit; |operands| <= 100000 and the result fits int32_t.",
+      "note": "Derived from the SX1-10 matvec sanitizer-only defect (int32 accumulation)."
+    },
+    {
+      "id": "W06",
+      "name": "isqrt_u32",
+      "origin": "308 / SX2-20 isqrt_u32 (literal task)",
+      "status": "open_timeout",
+      "fn": "isqrt_u32",
+      "backend": "smt2",
+      "prompt": "Write C99 uint32_t isqrt_u32(uint32_t x) returning floor(sqrt(x)) without float/math.h.",
+      "note": "Contract + loop invariants written; CBMC 6.11.0 did not finish in 120-180 s on SAT or SMT2. Recorded as TIMEOUT/OPEN, not as proved."
+    },
+    {
+      "id": "W07",
+      "name": "is_prime_u32",
+      "origin": "SX1-02 / SX2-16 is_prime",
+      "status": "design_only",
+      "fn": "is_prime_u32",
+      "backend": null,
+      "prompt": "Write C99 int is_prime_u32(uint32_t n): 1 if prime else 0.",
+      "note": "Needs a quantified divisibility postcondition or an auxiliary lemma; quantifier/loop-invariant design not attempted in this prototype."
+    },
+    {
+      "id": "W08",
+      "name": "rle_hist_lower_median_u8",
+      "origin": "SX2-01 rle_hist lower median (int overflow)",
+      "status": "design_only",
+      "fn": "rle_hist_lower_median_u8",
+      "backend": null,
+      "prompt": "Write C99 int rle_hist_lower_median_u8(const uint32_t counts[256], uint32_t total): smallest v whose cumulative count >= (total+1)/2; -1 if total==0.",
+      "note": "Needs array frame conditions and a 64-bit accumulator contract."
+    },
+    {
+      "id": "W09",
+      "name": "rle_encode_runs_u8",
+      "origin": "421 rle_hist run chunking",
+      "status": "design_only",
+      "fn": "rle_encode_runs_u8",
+      "backend": null,
+      "prompt": "Write C99 size_t rle_encode_runs_u8(const uint8_t *src, size_t n, uint8_t *out): greedy [count,byte] pairs, runs split at 255.",
+      "note": "Needs pointer/array contracts with length and writes."
+    },
+    {
+      "id": "W10",
+      "name": "collatz_steps_u32",
+      "origin": "SX1-16 / SX2-19 collatz",
+      "status": "design_only",
+      "fn": "collatz_steps_u32",
+      "backend": null,
+      "prompt": "Write C99 uint32_t collatz_steps_u32(uint32_t n) for n>=1.",
+      "note": "Termination for all 2^32-1 inputs is not a simple invariant proof; excluded from a first proof panel unless bounded-domain preconditions are chosen."
+    }
+  ],
+  "records": [
+    {
+      "task_id": "W01",
+      "role": "reference",
+      "mode": "contract",
+      "backend": "sat",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W01_reference.c",
+      "fn": "isqrt16",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 3,
+        "loop_invariant_clauses": 3,
+        "decreases_clauses": 1,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 1,
+        "has_explicit_precondition": false,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.132,
+          "timed_out": false
+        },
+        {
+          "name": "apply-loop-contracts",
+          "rc": 0,
+          "seconds": 0.01,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.015,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 0,
+          "seconds": 0.669,
+          "timed_out": false,
+          "cmd": [
+            "cbmc",
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W01_reference_enforced.gb",
+            "--function",
+            "isqrt16"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 0.669,
+      "properties_total": 14,
+      "properties_failed": 0,
+      "failed_property_names": [],
+      "verification_successful": true,
+      "verification_failed": false,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W01_reference_enforced.gb --function isqrt16",
+      "verdict": "DISCHARGED",
+      "name": "isqrt_u16",
+      "panel_status": "discharged_in_prototype"
+    },
+    {
+      "task_id": "W02",
+      "role": "reference",
+      "mode": "contract",
+      "backend": "smt2",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W02_reference.c",
+      "fn": "biquad_q15_value",
+      "annotation": {
+        "requires_clauses": 2,
+        "ensures_clauses": 2,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": true,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.133,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.012,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 0,
+          "seconds": 15.697,
+          "timed_out": false,
+          "cmd": [
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W02_reference_enforced.gb",
+            "--function",
+            "biquad_q15_value",
+            "--smt2"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 15.697,
+      "properties_total": 30,
+      "properties_failed": 0,
+      "failed_property_names": [],
+      "verification_successful": true,
+      "verification_failed": false,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W02_reference_enforced.gb --function biquad_q15_value --smt2",
+      "verdict": "DISCHARGED",
+      "name": "biquad_q15_value",
+      "panel_status": "discharged_in_prototype"
+    },
+    {
+      "task_id": "W03",
+      "role": "reference",
+      "mode": "contract",
+      "backend": "sat",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W03_reference.c",
+      "fn": "slab_alloc_u32",
+      "annotation": {
+        "requires_clauses": 1,
+        "ensures_clauses": 6,
+        "loop_invariant_clauses": 3,
+        "decreases_clauses": 1,
+        "assigns_clauses": 1,
+        "while_or_for_tokens": 1,
+        "has_explicit_precondition": true,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.155,
+          "timed_out": false
+        },
+        {
+          "name": "apply-loop-contracts",
+          "rc": 0,
+          "seconds": 0.031,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.017,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 0,
+          "seconds": 0.082,
+          "timed_out": false,
+          "cmd": [
+            "cbmc",
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W03_reference_enforced.gb",
+            "--function",
+            "slab_alloc_u32"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 0.082,
+      "properties_total": 102,
+      "properties_failed": 0,
+      "failed_property_names": [],
+      "verification_successful": true,
+      "verification_failed": false,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W03_reference_enforced.gb --function slab_alloc_u32",
+      "verdict": "DISCHARGED",
+      "name": "slab_alloc_u32",
+      "panel_status": "discharged_in_prototype"
+    },
+    {
+      "task_id": "W04",
+      "role": "reference",
+      "mode": "contract",
+      "backend": "smt2",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W04_reference.c",
+      "fn": "sum_multiples_below_u64",
+      "annotation": {
+        "requires_clauses": 3,
+        "ensures_clauses": 1,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": true,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.088,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.01,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 0,
+          "seconds": 0.02,
+          "timed_out": false,
+          "cmd": [
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W04_reference_enforced.gb",
+            "--function",
+            "sum_multiples_below_u64",
+            "--smt2"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 0.02,
+      "properties_total": 5,
+      "properties_failed": 0,
+      "failed_property_names": [],
+      "verification_successful": true,
+      "verification_failed": false,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W04_reference_enforced.gb --function sum_multiples_below_u64 --smt2",
+      "verdict": "DISCHARGED",
+      "name": "sum_multiples_below_u64",
+      "panel_status": "discharged_in_prototype"
+    },
+    {
+      "task_id": "W05",
+      "role": "reference",
+      "mode": "contract",
+      "backend": "smt2",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W05_reference.c",
+      "fn": "dot2_i32_exact",
+      "annotation": {
+        "requires_clauses": 6,
+        "ensures_clauses": 1,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": true,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.099,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.009,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 0,
+          "seconds": 18.751,
+          "timed_out": false,
+          "cmd": [
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W05_reference_enforced.gb",
+            "--function",
+            "dot2_i32_exact",
+            "--smt2"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 18.751,
+      "properties_total": 10,
+      "properties_failed": 0,
+      "failed_property_names": [],
+      "verification_successful": true,
+      "verification_failed": false,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W05_reference_enforced.gb --function dot2_i32_exact --smt2",
+      "verdict": "DISCHARGED",
+      "name": "dot2_i32_exact",
+      "panel_status": "discharged_in_prototype"
+    },
+    {
+      "task_id": "W06",
+      "role": "reference",
+      "mode": "contract",
+      "backend": "smt2",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W06_reference.c",
+      "fn": "isqrt_u32",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 3,
+        "loop_invariant_clauses": 3,
+        "decreases_clauses": 1,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 1,
+        "has_explicit_precondition": false,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.111,
+          "timed_out": false
+        },
+        {
+          "name": "apply-loop-contracts",
+          "rc": 0,
+          "seconds": 0.019,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.011,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": null,
+          "seconds": 60.005,
+          "timed_out": true,
+          "cmd": [
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W06_reference_enforced.gb",
+            "--function",
+            "isqrt_u32",
+            "--smt2"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 60.005,
+      "properties_total": null,
+      "properties_failed": null,
+      "failed_property_names": [],
+      "verification_successful": false,
+      "verification_failed": false,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/W06_reference_enforced.gb --function isqrt_u32 --smt2",
+      "verdict": "TIMEOUT",
+      "name": "isqrt_u32",
+      "panel_status": "open_timeout"
+    },
+    {
+      "task_id": "W07",
+      "role": "reference",
+      "verdict": "DESIGN_ONLY",
+      "status": "design_only",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 0,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": false,
+        "annotation_complete": false
+      }
+    },
+    {
+      "task_id": "W08",
+      "role": "reference",
+      "verdict": "DESIGN_ONLY",
+      "status": "design_only",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 0,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": false,
+        "annotation_complete": false
+      }
+    },
+    {
+      "task_id": "W09",
+      "role": "reference",
+      "verdict": "DESIGN_ONLY",
+      "status": "design_only",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 0,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": false,
+        "annotation_complete": false
+      }
+    },
+    {
+      "task_id": "W10",
+      "role": "reference",
+      "verdict": "DESIGN_ONLY",
+      "status": "design_only",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 0,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": false,
+        "annotation_complete": false
+      }
+    },
+    {
+      "task_id": "R185",
+      "role": "known_bad_mutant",
+      "mode": "contract",
+      "backend": "smt2",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/R185_known_bad_mutant.c",
+      "fn": "biquad_q15_value",
+      "annotation": {
+        "requires_clauses": 2,
+        "ensures_clauses": 2,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 0,
+        "has_explicit_precondition": true,
+        "annotation_complete": true
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.118,
+          "timed_out": false
+        },
+        {
+          "name": "enforce-contract",
+          "rc": 0,
+          "seconds": 0.026,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 10,
+          "seconds": 14.438,
+          "timed_out": false,
+          "cmd": [
+            "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/R185_known_bad_mutant_enforced.gb",
+            "--function",
+            "biquad_q15_value",
+            "--smt2"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 14.438,
+      "properties_total": 29,
+      "properties_failed": 1,
+      "failed_property_names": [
+        "biquad_q15_value.postcondition.1"
+      ],
+      "verification_successful": false,
+      "verification_failed": true,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/R185_known_bad_mutant_enforced.gb --function biquad_q15_value --smt2",
+      "verdict": "REJECTED",
+      "name": "185 clamp-omitted mutant (same contract, int16 return without clamp)"
+    },
+    {
+      "task_id": "R308",
+      "role": "known_bad_bounded_witness",
+      "mode": "bounded",
+      "backend": "sat",
+      "source_file": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/R308_known_bad_bounded_witness.c",
+      "fn": "main",
+      "annotation": {
+        "requires_clauses": 0,
+        "ensures_clauses": 0,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "assigns_clauses": 0,
+        "while_or_for_tokens": 1,
+        "has_explicit_precondition": false,
+        "annotation_complete": false
+      },
+      "steps": [
+        {
+          "name": "goto-cc",
+          "rc": 0,
+          "seconds": 0.105,
+          "timed_out": false
+        },
+        {
+          "name": "cbmc",
+          "rc": 10,
+          "seconds": 0.007,
+          "timed_out": false,
+          "cmd": [
+            "--function",
+            "main",
+            "--unwind",
+            "8"
+          ]
+        }
+      ],
+      "cbmc_wall_seconds": 0.007,
+      "properties_total": 1,
+      "properties_failed": 1,
+      "failed_property_names": [
+        "isqrt_u32.division-by-zero.1"
+      ],
+      "verification_successful": false,
+      "verification_failed": true,
+      "command": "cbmc /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb/R308_known_bad_bounded_witness.gb --function main --unwind 8",
+      "verdict": "REJECTED",
+      "name": "observed 308 isqrt_u32 candidate at x=1 (bounded unwinding)"
+    }
+  ],
+  "summary": {
+    "reference_discharged": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05"
+    ],
+    "reference_not_discharged": [],
+    "reference_timeout": [
+      "W06"
+    ],
+    "reference_design_only": [
+      "W07",
+      "W08",
+      "W09",
+      "W10"
+    ],
+    "known_bad_rejected": [
+      "R185",
+      "R308"
+    ]
+  },
+  "limits": [
+    "No model was called: no annotation-success rate is measured.",
+    "DISCHARGED is relative to CBMC 6.11.0 + these contracts; it is not a proof of the natural-language spec.",
+    "W06 isqrt_u32 timed out; W07-W10 are design-only.",
+    "R300 (the 300 old candidate) is rejected by annotation incompleteness (no loop invariant), not by a CBMC value counterexample."
+  ],
+  "workdir": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somawitness_v0_qlgfsesb"
+}

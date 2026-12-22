@@ -1,0 +1,2242 @@
+{
+ "schema": "soma.n1_02.soma_gauge/0.1",
+ "title": "N1-02 SomaGauge: same-state noise envelope, null calibration, and power (CPU only)",
+ "analysis_date_utc": "2026-12-20",
+ "output_is_deterministic_given_seed": true,
+ "cpu_only": true,
+ "gpu_or_colab_touched": false,
+ "existing_files_modified": false,
+ "command": "python3 soma-next/moonshot/experiment_n1_02_soma_gauge.py",
+ "command_note": "run from /Users/xmacbookm5/Projects/soma (repo root); any Python >=3.8 with stdlib works",
+ "reproducibility": {
+  "seed": 20261220,
+  "replicates_per_pair": 20000,
+  "python_version": "3.15.2",
+  "script_path": "soma-next/moonshot/experiment_n1_02_soma_gauge.py",
+  "script_sha256": "48789e50098282a6f1660f358f069cd6aba51de718a4ccc08586e90b5cdb3c76"
+ },
+ "inputs": [
+  {
+   "path": "soma-next/moonshot/wave338_v412_ternary_results.json",
+   "sha256": "ff9c0ca2b5b99b2ef337cc24e703e80f0b30122eaeb90b93dc600f1c5368089c"
+  },
+  {
+   "path": "soma-next/moonshot/wave338_v412_ternary_results_postpatch.json",
+   "sha256": "37359845fda19f57c9406e0faa6c311b5786f3ee195125e14bb8895e1b369d07"
+  },
+  {
+   "path": "soma-next/moonshot/wave338_v412_corrected_results.json",
+   "sha256": "f9e456fe2ea97c32c52faede87f7a74568226702629160665f4de6680887009d"
+  },
+  {
+   "path": "soma-next/moonshot/wave338_v412_seeded_results_run1.json",
+   "sha256": "8a0664f4eac5e8a48d0354b454d8f9d6e94e32fc31aa6a51b480c678dc0e7d7d"
+  },
+  {
+   "path": "soma-next/moonshot/wave338_v412_seeded_results_run2.json",
+   "sha256": "13e27bc3de75bf912f5410a43e6cbb2195352ba155dd5425688edb918e6dcd58"
+  },
+  {
+   "path": "soma-next/moonshot/wave350_headroom_results.json",
+   "sha256": "cc5942619ccb3fcdb83aaf057c559c9e905a223e17e04c66f9bd6bbd6090173e"
+  },
+  {
+   "path": "soma-next/moonshot/wave351_headroom_replication_results.json",
+   "sha256": "1d06fdb2c609381d6d8e6b81ab0dd7ebeb75516be25941c5c1ee2060589421eb"
+  },
+  {
+   "path": "soma-next/moonshot/wave352_headroom_48_results.json",
+   "sha256": "e1c61c2d83581fe9346e27a91469b2f385fbcd1091335c3ae9358d51142ab5ca"
+  },
+  {
+   "path": ".soma/tier1/failure_sets_v412_v415_v416.json",
+   "sha256": "05d1d4960d2ad2718d1aa5c1419eb1708bc4b1fdb26bc73f343c447998b88c5a"
+  },
+  {
+   "path": ".soma/tier1/roster_v2.json",
+   "sha256": "cfc34ffccd06c9dffe29a31628179865d3e80dc2a4ad0c62a5f201645bed18a1"
+  },
+  {
+   "path": "soma-next/moonshot/v412_score_distribution_summary.json",
+   "sha256": "4e862fe6ec6f8418a167741cf3ac83b52e5ba5272465ae36c79aeca04b92ce81"
+  }
+ ],
+ "data_audit": {
+  "five_run_files": [
+   "soma-next/moonshot/wave338_v412_ternary_results.json",
+   "soma-next/moonshot/wave338_v412_ternary_results_postpatch.json",
+   "soma-next/moonshot/wave338_v412_corrected_results.json",
+   "soma-next/moonshot/wave338_v412_seeded_results_run1.json",
+   "soma-next/moonshot/wave338_v412_seeded_results_run2.json"
+  ],
+  "five_run_labels": [
+   "original Wave338 (pre-patch verifier)",
+   "post-patch verifier",
+   "corrected benchmark (T1-03 errata: bit CRC 0x97, graph max_t=420)",
+   "top-level seeded run1",
+   "top-level seeded run2"
+  ],
+  "per_task_ids_for_five_runs": false,
+  "per_task_ids_note": "The five standard-protocol result JSONs contain only aggregate stage1_breakdown/total_breakdown (44 arms); no per-task arrays.",
+  "bundle_mb": 5.479,
+  "bundle_sha256_recorded_in_five_runs": null,
+  "bundle_sha_note": "Five-run JSONs record sha256_verified=true and bundle_mb=5.479, not a bundle sha256; 'same state' is per V412_SCORE_UNCERTAINTY.md.",
+  "n_arms": 44,
+  "n_tasks": 448,
+  "arm_size_sum": 448,
+  "arm_sizes": {
+   "bug": 16,
+   "rs_alg": 12,
+   "py_alg": 10,
+   "sql": 10,
+   "json": 10,
+   "math": 10,
+   "regex": 10,
+   "bash": 10,
+   "c99": 10,
+   "awk": 10,
+   "proto": 10,
+   "graph_dp": 10,
+   "num_c": 10,
+   "sed": 10,
+   "dsc": 10,
+   "repo_edit": 10,
+   "bit_c99": 10,
+   "ringbuf_c99": 10,
+   "vec_c99": 10,
+   "str_c99": 10,
+   "sort_c99": 10,
+   "toml_py": 10,
+   "crypto_c99": 10,
+   "matrix_c99": 10,
+   "stats_prob_c99": 10,
+   "hash_bloom_c99": 10,
+   "fixed_q16_c99": 10,
+   "endian_pack_c99": 10,
+   "interval_sched_c99": 10,
+   "arena_alloc_c99": 10,
+   "math_int_c99": 10,
+   "simd_swar_c99": 10,
+   "graph_bfs_c99": 10,
+   "codec_c99": 10,
+   "parse_lex_c99": 10,
+   "pid_ctrl_c99": 10,
+   "dsp_filter_c99": 10,
+   "physics_sim_c99": 10,
+   "queue_stack_c99": 10,
+   "color_pixel_c99": 10,
+   "dsu_graph_c99": 10,
+   "rle_hist_c99": 10,
+   "sparse_csr_c99": 10,
+   "img_conv_c99": 10
+  },
+  "arm_layout_from": ".soma/tier1/failure_sets_v412_v415_v416.json arm_layout",
+  "roster_v2": {
+   "file_sha256": "cfc34ffccd06c9dffe29a31628179865d3e80dc2a4ad0c62a5f201645bed18a1",
+   "embedded_roster_sha256": "b907e22b1292f959790d2a5e7ab72281df9017b82a6ebe3f131649ae2f85b8db",
+   "counts": {
+    "canary35": 35,
+    "frontier85": 85,
+    "residual13": 13,
+    "flippers45": 45,
+    "common_final7": 7,
+    "frontier_persistent40": 40,
+    "persistent_extra27": 27,
+    "canary_arms35": 35,
+    "canary_arms_not_sampled": 9
+   },
+   "canary35_x_frontier85": 0
+  },
+  "headroom_arrays_are_not_five_run_replicates": true,
+  "headroom_arrays_note": "wave350/351/352 per-task arrays come from the headroom/extra-sampling protocol. Their own baseline counts are stage1 347/358/363 and total 384/397/389 (not 421-427), and waves add samples (one-directional recoveries, never new failures). Used only descriptively.",
+  "other_v412_variants_excluded": {
+   "files": [
+    "wave338_v412_deterministic_results_run1.json (bundle_mb 5.489, total 426)",
+    "wave338_v412_percall_results_run1.json (bundle_mb 5.489, total 425)",
+    "wave338_v412_percall_results_run2.json (bundle_mb 5.489, total 428)",
+    "wave338_v412_reconstructed_corrected_results.json (bundle_sha256 edff888c..., total 416)"
+   ],
+   "reason": "Not one of the five pre-loss 5.479 MB baseline evaluations: the deterministic/per-call runs report bundle_mb 5.489 and the reconstructed-bundle run scores a different bundle sha256."
+  },
+  "recorded_verdicts": {
+   "per_run": [
+    {
+     "file": "soma-next/moonshot/wave338_v412_ternary_results.json",
+     "stage1": 355,
+     "stage2": 72,
+     "total": 427,
+     "recorded_verdict": "KEEP",
+     "elapsed_s": 1687.72
+    },
+    {
+     "file": "soma-next/moonshot/wave338_v412_ternary_results_postpatch.json",
+     "stage1": 354,
+     "stage2": 72,
+     "total": 426,
+     "recorded_verdict": "KEEP",
+     "elapsed_s": 1765.82
+    },
+    {
+     "file": "soma-next/moonshot/wave338_v412_corrected_results.json",
+     "stage1": 353,
+     "stage2": 70,
+     "total": 423,
+     "recorded_verdict": "KILL",
+     "elapsed_s": 1645.51
+    },
+    {
+     "file": "soma-next/moonshot/wave338_v412_seeded_results_run1.json",
+     "stage1": 351,
+     "stage2": 70,
+     "total": 421,
+     "recorded_verdict": "KILL",
+     "elapsed_s": 1700.38
+    },
+    {
+     "file": "soma-next/moonshot/wave338_v412_seeded_results_run2.json",
+     "stage1": 349,
+     "stage2": 78,
+     "total": 427,
+     "recorded_verdict": "KILL",
+     "elapsed_s": 1720.58
+    }
+   ],
+   "counts": {
+    "KEEP": 2,
+    "KILL": 3
+   },
+   "note": "Same state: original 427=KEEP, seeded run2 427=KILL; recorded verdict is therefore not a function of the total alone."
+  }
+ },
+ "observed_envelope": {
+  "runs": [
+   {
+    "file": "soma-next/moonshot/wave338_v412_ternary_results.json",
+    "label": "original Wave338 (pre-patch verifier)",
+    "stage1": 355,
+    "stage2": 72,
+    "total": 427,
+    "verdict_recorded": "KEEP"
+   },
+   {
+    "file": "soma-next/moonshot/wave338_v412_ternary_results_postpatch.json",
+    "label": "post-patch verifier",
+    "stage1": 354,
+    "stage2": 72,
+    "total": 426,
+    "verdict_recorded": "KEEP"
+   },
+   {
+    "file": "soma-next/moonshot/wave338_v412_corrected_results.json",
+    "label": "corrected benchmark (T1-03 errata: bit CRC 0x97, graph max_t=420)",
+    "stage1": 353,
+    "stage2": 70,
+    "total": 423,
+    "verdict_recorded": "KILL"
+   },
+   {
+    "file": "soma-next/moonshot/wave338_v412_seeded_results_run1.json",
+    "label": "top-level seeded run1",
+    "stage1": 351,
+    "stage2": 70,
+    "total": 421,
+    "verdict_recorded": "KILL"
+   },
+   {
+    "file": "soma-next/moonshot/wave338_v412_seeded_results_run2.json",
+    "label": "top-level seeded run2",
+    "stage1": 349,
+    "stage2": 78,
+    "total": 427,
+    "verdict_recorded": "KILL"
+   }
+  ],
+  "total": {
+   "values": [
+    427,
+    426,
+    423,
+    421,
+    427
+   ],
+   "mean": 424.8,
+   "sd_sample": 2.683282,
+   "min": 421,
+   "max": 427,
+   "range": 6,
+   "var_sample": 7.2,
+   "sd_95ci_chi2": [
+    1.608,
+    7.711
+   ],
+   "leave_one_out_sd": [
+    2.754,
+    3.0,
+    2.872,
+    1.893,
+    2.754
+   ]
+  },
+  "stage1": {
+   "values": [
+    355,
+    354,
+    353,
+    351,
+    349
+   ],
+   "mean": 352.4,
+   "sd_sample": 2.408319,
+   "min": 349,
+   "max": 355,
+   "var_sample": 5.8
+  },
+  "stage2": {
+   "values": [
+    72,
+    72,
+    70,
+    70,
+    78
+   ],
+   "mean": 72.4,
+   "sd_sample": 3.286335,
+   "min": 70,
+   "max": 78
+  },
+  "corr_stage1_stage2": -0.593843,
+  "corr_stage1_total": 0.170221,
+  "pooled_pass_rate_total": 0.94821429,
+  "pooled_pass_rate_stage1": 0.78660714
+ },
+ "arm_level": {
+  "arms_changed_total": 23,
+  "arms_changed_stage1": 32,
+  "n_arms": 44,
+  "sum_per_arm_var_total": 9.1,
+  "sqrt_sum_per_arm_var_total": 3.0166,
+  "observed_total_var": 7.2,
+  "sum_per_arm_var_minus_total_var": 1.9,
+  "sum_per_arm_var_stage1": 16.3,
+  "observed_stage1_var": 5.8,
+  "sum_per_arm_binomial_var_total": 20.142,
+  "per_arm_sd_total_max": 1.0954,
+  "per_arm_sd_total_mean": 0.3109,
+  "per_arm": [
+   {
+    "arm": "bug",
+    "n": 16,
+    "stage1": [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
+    "stage2": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "total": [
+     14,
+     13,
+     13,
+     13,
+     13
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.0,
+    "changed_total": true,
+    "changed_stage1": false
+   },
+   {
+    "arm": "rs_alg",
+    "n": 12,
+    "stage1": [
+     8,
+     9,
+     9,
+     8,
+     8
+    ],
+    "stage2": [
+     4,
+     3,
+     3,
+     4,
+     4
+    ],
+    "total": [
+     12,
+     12,
+     12,
+     12,
+     12
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.5477,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "py_alg",
+    "n": 10,
+    "stage1": [
+     7,
+     9,
+     8,
+     8,
+     8
+    ],
+    "stage2": [
+     3,
+     1,
+     2,
+     2,
+     2
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.7071,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "sql",
+    "n": 10,
+    "stage1": [
+     7,
+     8,
+     7,
+     7,
+     7
+    ],
+    "stage2": [
+     1,
+     0,
+     1,
+     1,
+     1
+    ],
+    "total": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.4472,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "json",
+    "n": 10,
+    "stage1": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "stage2": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "math",
+    "n": 10,
+    "stage1": [
+     6,
+     6,
+     6,
+     8,
+     8
+    ],
+    "stage2": [
+     3,
+     4,
+     4,
+     1,
+     2
+    ],
+    "total": [
+     9,
+     10,
+     10,
+     9,
+     10
+    ],
+    "sd_total": 0.5477,
+    "sd_stage1": 1.0954,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "regex",
+    "n": 10,
+    "stage1": [
+     6,
+     6,
+     6,
+     6,
+     6
+    ],
+    "stage2": [
+     4,
+     4,
+     2,
+     2,
+     3
+    ],
+    "total": [
+     10,
+     10,
+     8,
+     8,
+     9
+    ],
+    "sd_total": 1.0,
+    "sd_stage1": 0.0,
+    "changed_total": true,
+    "changed_stage1": false
+   },
+   {
+    "arm": "bash",
+    "n": 10,
+    "stage1": [
+     8,
+     8,
+     9,
+     8,
+     8
+    ],
+    "stage2": [
+     2,
+     2,
+     1,
+     2,
+     2
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.4472,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "c99",
+    "n": 10,
+    "stage1": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "stage2": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "awk",
+    "n": 10,
+    "stage1": [
+     6,
+     6,
+     4,
+     5,
+     5
+    ],
+    "stage2": [
+     4,
+     4,
+     6,
+     5,
+     5
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.8367,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "proto",
+    "n": 10,
+    "stage1": [
+     9,
+     8,
+     8,
+     8,
+     8
+    ],
+    "stage2": [
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.4472,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "graph_dp",
+    "n": 10,
+    "stage1": [
+     9,
+     9,
+     10,
+     9,
+     9
+    ],
+    "stage2": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.4472,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "num_c",
+    "n": 10,
+    "stage1": [
+     9,
+     9,
+     8,
+     9,
+     9
+    ],
+    "stage2": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     9,
+     10,
+     10
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "sed",
+    "n": 10,
+    "stage1": [
+     10,
+     8,
+     8,
+     10,
+     10
+    ],
+    "stage2": [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    "total": [
+     10,
+     9,
+     9,
+     10,
+     10
+    ],
+    "sd_total": 0.5477,
+    "sd_stage1": 1.0954,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "dsc",
+    "n": 10,
+    "stage1": [
+     10,
+     10,
+     10,
+     9,
+     9
+    ],
+    "stage2": [
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.5477,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "repo_edit",
+    "n": 10,
+    "stage1": [
+     7,
+     7,
+     7,
+     7,
+     7
+    ],
+    "stage2": [
+     3,
+     2,
+     2,
+     3,
+     3
+    ],
+    "total": [
+     10,
+     9,
+     9,
+     10,
+     10
+    ],
+    "sd_total": 0.5477,
+    "sd_stage1": 0.0,
+    "changed_total": true,
+    "changed_stage1": false
+   },
+   {
+    "arm": "bit_c99",
+    "n": 10,
+    "stage1": [
+     6,
+     6,
+     6,
+     7,
+     6
+    ],
+    "stage2": [
+     2,
+     2,
+     4,
+     2,
+     3
+    ],
+    "total": [
+     8,
+     8,
+     10,
+     9,
+     9
+    ],
+    "sd_total": 0.8367,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "ringbuf_c99",
+    "n": 10,
+    "stage1": [
+     6,
+     8,
+     6,
+     6,
+     6
+    ],
+    "stage2": [
+     3,
+     0,
+     1,
+     1,
+     3
+    ],
+    "total": [
+     9,
+     8,
+     7,
+     7,
+     9
+    ],
+    "sd_total": 1.0,
+    "sd_stage1": 0.8944,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "vec_c99",
+    "n": 10,
+    "stage1": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "stage2": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "str_c99",
+    "n": 10,
+    "stage1": [
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "stage2": [
+     5,
+     4,
+     3,
+     3,
+     2
+    ],
+    "total": [
+     9,
+     9,
+     9,
+     10,
+     10
+    ],
+    "sd_total": 0.5477,
+    "sd_stage1": 1.5811,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "sort_c99",
+    "n": 10,
+    "stage1": [
+     7,
+     8,
+     7,
+     7,
+     7
+    ],
+    "stage2": [
+     2,
+     2,
+     1,
+     2,
+     1
+    ],
+    "total": [
+     9,
+     10,
+     8,
+     9,
+     8
+    ],
+    "sd_total": 0.8367,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "toml_py",
+    "n": 10,
+    "stage1": [
+     5,
+     4,
+     5,
+     4,
+     3
+    ],
+    "stage2": [
+     3,
+     6,
+     4,
+     5,
+     6
+    ],
+    "total": [
+     8,
+     10,
+     9,
+     9,
+     9
+    ],
+    "sd_total": 0.7071,
+    "sd_stage1": 0.8367,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "crypto_c99",
+    "n": 10,
+    "stage1": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "stage2": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "matrix_c99",
+    "n": 10,
+    "stage1": [
+     7,
+     7,
+     7,
+     7,
+     8
+    ],
+    "stage2": [
+     1,
+     2,
+     1,
+     1,
+     0
+    ],
+    "total": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "stats_prob_c99",
+    "n": 10,
+    "stage1": [
+     9,
+     10,
+     10,
+     10,
+     10
+    ],
+    "stage2": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.4472,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "hash_bloom_c99",
+    "n": 10,
+    "stage1": [
+     7,
+     7,
+     7,
+     7,
+     7
+    ],
+    "stage2": [
+     3,
+     3,
+     3,
+     2,
+     3
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     9,
+     10
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.0,
+    "changed_total": true,
+    "changed_stage1": false
+   },
+   {
+    "arm": "fixed_q16_c99",
+    "n": 10,
+    "stage1": [
+     9,
+     10,
+     10,
+     9,
+     9
+    ],
+    "stage2": [
+     1,
+     0,
+     0,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.5477,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "endian_pack_c99",
+    "n": 10,
+    "stage1": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "stage2": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "interval_sched_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "stage2": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "arena_alloc_c99",
+    "n": 10,
+    "stage1": [
+     10,
+     8,
+     8,
+     8,
+     7
+    ],
+    "stage2": [
+     0,
+     2,
+     2,
+     2,
+     3
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 1.0954,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "math_int_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     8,
+     8,
+     8,
+     7
+    ],
+    "stage2": [
+     0,
+     1,
+     0,
+     0,
+     1
+    ],
+    "total": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "simd_swar_c99",
+    "n": 10,
+    "stage1": [
+     9,
+     7,
+     8,
+     7,
+     7
+    ],
+    "stage2": [
+     0,
+     2,
+     2,
+     2,
+     2
+    ],
+    "total": [
+     9,
+     9,
+     10,
+     9,
+     9
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.8944,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "graph_bfs_c99",
+    "n": 10,
+    "stage1": [
+     7,
+     7,
+     8,
+     8,
+     8
+    ],
+    "stage2": [
+     1,
+     1,
+     2,
+     2,
+     2
+    ],
+    "total": [
+     8,
+     8,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 1.0954,
+    "sd_stage1": 0.5477,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "codec_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     7,
+     7,
+     7,
+     7
+    ],
+    "stage2": [
+     2,
+     3,
+     3,
+     2,
+     3
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     9,
+     10
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "parse_lex_c99",
+    "n": 10,
+    "stage1": [
+     6,
+     8,
+     7,
+     7,
+     7
+    ],
+    "stage2": [
+     4,
+     2,
+     2,
+     3,
+     3
+    ],
+    "total": [
+     10,
+     10,
+     9,
+     10,
+     10
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.7071,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "pid_ctrl_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     10,
+     9,
+     8,
+     9
+    ],
+    "stage2": [
+     2,
+     0,
+     1,
+     2,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.8367,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "dsp_filter_c99",
+    "n": 10,
+    "stage1": [
+     10,
+     9,
+     9,
+     10,
+     9
+    ],
+    "stage2": [
+     0,
+     0,
+     1,
+     0,
+     1
+    ],
+    "total": [
+     10,
+     9,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.5477,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "physics_sim_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     8,
+     8,
+     7,
+     8
+    ],
+    "stage2": [
+     2,
+     1,
+     2,
+     2,
+     1
+    ],
+    "total": [
+     10,
+     9,
+     10,
+     9,
+     9
+    ],
+    "sd_total": 0.5477,
+    "sd_stage1": 0.4472,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "queue_stack_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "stage2": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "color_pixel_c99",
+    "n": 10,
+    "stage1": [
+     7,
+     6,
+     6,
+     6,
+     6
+    ],
+    "stage2": [
+     2,
+     3,
+     3,
+     3,
+     3
+    ],
+    "total": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.4472,
+    "changed_total": false,
+    "changed_stage1": true
+   },
+   {
+    "arm": "dsu_graph_c99",
+    "n": 10,
+    "stage1": [
+     10,
+     8,
+     9,
+     8,
+     8
+    ],
+    "stage2": [
+     0,
+     2,
+     1,
+     1,
+     2
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     9,
+     10
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.8944,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "rle_hist_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     7,
+     8,
+     7,
+     7
+    ],
+    "stage2": [
+     1,
+     2,
+     1,
+     1,
+     1
+    ],
+    "total": [
+     9,
+     9,
+     9,
+     8,
+     8
+    ],
+    "sd_total": 0.5477,
+    "sd_stage1": 0.5477,
+    "changed_total": true,
+    "changed_stage1": true
+   },
+   {
+    "arm": "sparse_csr_c99",
+    "n": 10,
+    "stage1": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "stage2": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": [
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sd_total": 0.0,
+    "sd_stage1": 0.0,
+    "changed_total": false,
+    "changed_stage1": false
+   },
+   {
+    "arm": "img_conv_c99",
+    "n": 10,
+    "stage1": [
+     8,
+     7,
+     8,
+     8,
+     7
+    ],
+    "stage2": [
+     2,
+     2,
+     1,
+     1,
+     2
+    ],
+    "total": [
+     10,
+     9,
+     9,
+     9,
+     9
+    ],
+    "sd_total": 0.4472,
+    "sd_stage1": 0.5477,
+    "changed_total": true,
+    "changed_stage1": true
+   }
+  ]
+ },
+ "headroom_per_task_arrays": {
+  "note": "per-task arrays exist only for the wave350/351/352 headroom replays, which add extra samples; their baselines differ from the five-run standard protocol. Descriptive only; NOT a same-state null.",
+  "waves": [
+   {
+    "wave": "350",
+    "stage1_fail_before": 101,
+    "stage1_fail_after": 57,
+    "stage1_recovered": 44,
+    "stage1_new_fail": 0,
+    "final_fail_before": 20,
+    "final_fail_after": 13,
+    "final_recovered": 7,
+    "final_new_fail": 0,
+    "arms_with_stage1_fails": 39,
+    "arms_with_stage1_recovery": 25,
+    "per_arm_recovery_rate_mean": 0.4466,
+    "per_arm_recovery_rate_sd": 0.4008,
+    "recovery_overdispersion_chi2_df": [
+     51.17,
+     38
+    ],
+    "recorded_baseline_stage1": 347,
+    "recorded_baseline_total": 384,
+    "stage1_after_extra": 391,
+    "total_after_extra": 435,
+    "canary35_fails_in_before_set": 0,
+    "frontier85_fails_in_before_set": 71
+   },
+   {
+    "wave": "351",
+    "stage1_fail_before": 90,
+    "stage1_fail_after": 58,
+    "stage1_recovered": 32,
+    "stage1_new_fail": 0,
+    "final_fail_before": 19,
+    "final_fail_after": 14,
+    "final_recovered": 5,
+    "final_new_fail": 0,
+    "arms_with_stage1_fails": 37,
+    "arms_with_stage1_recovery": 20,
+    "per_arm_recovery_rate_mean": 0.3468,
+    "per_arm_recovery_rate_sd": 0.3852,
+    "recovery_overdispersion_chi2_df": [
+     46.36,
+     36
+    ],
+    "recorded_baseline_stage1": 358,
+    "recorded_baseline_total": 397,
+    "stage1_after_extra": 390,
+    "total_after_extra": 434,
+    "canary35_fails_in_before_set": 0,
+    "frontier85_fails_in_before_set": 60
+   },
+   {
+    "wave": "352",
+    "stage1_fail_before": 85,
+    "stage1_fail_after": 45,
+    "stage1_recovered": 40,
+    "stage1_new_fail": 0,
+    "final_fail_before": 19,
+    "final_fail_after": 13,
+    "final_recovered": 6,
+    "final_new_fail": 0,
+    "arms_with_stage1_fails": 36,
+    "arms_with_stage1_recovery": 25,
+    "per_arm_recovery_rate_mean": 0.4954,
+    "per_arm_recovery_rate_sd": 0.4116,
+    "recovery_overdispersion_chi2_df": [
+     48.88,
+     35
+    ],
+    "recorded_baseline_stage1": 363,
+    "recorded_baseline_total": 389,
+    "stage1_after_extra": 403,
+    "total_after_extra": 435,
+    "canary35_fails_in_before_set": 0,
+    "frontier85_fails_in_before_set": 55
+   }
+  ],
+  "roster_baseline_from_headroom": {
+   "canary35_pass_rate": "35/35 in all three headroom baselines (ceiling)",
+   "frontier85_pass_rate": "68/85, 69/85, 69/85 (~0.80-0.81)",
+   "all448_pass_rate": "428/448, 429/448, 429/448 (~0.955-0.958)"
+  }
+ },
+ "null_calibration": {
+  "seed_for_permutations": 20261220,
+  "replicates_per_pair": 20000,
+  "pairs": 10,
+  "observed_single_run_sd_total": 2.683282,
+  "observed_single_run_sd_stage1": 2.408319,
+  "observed_diff_sd_total_sqrt2": 3.794733,
+  "observed_diff_sd_stage1_sqrt2": 3.405877,
+  "models_total": [
+   {
+    "name": "observed_five_runs",
+    "description": "sample sd of the five pre-loss totals",
+    "implied_single_run_sd": 2.683282,
+    "diff_sd": 3.794733,
+    "reproduces_2.683_within_0.3": true
+   },
+   {
+    "name": "iid_binomial_tasks",
+    "description": "X ~ Binomial(448, 424.8/448); independent tasks",
+    "p": 0.94821429,
+    "implied_single_run_sd": 4.690263,
+    "diff_sd": 6.633034,
+    "reproduces_2.683_within_0.3": false
+   },
+   {
+    "name": "skill_block_signflip_44_arms",
+    "description": "44 skill-block deltas; for each of the 10 run pairs, independently sign-flip each arm's delta and sum",
+    "diff_sd": 4.2644,
+    "implied_single_run_sd": 3.015386,
+    "reproduces_2.683_within_0.3": false
+   },
+   {
+    "name": "skill_block_bootstrap_44_arms",
+    "description": "centred arm-level deltas resampled with replacement (44 draws), summed; null mean 0",
+    "diff_sd": 4.2182,
+    "implied_single_run_sd": 2.982718,
+    "implied_single_run_sd_pooled": 2.982718,
+    "implied_single_run_sd_mean_of_pair_sds": 2.949837,
+    "reproduces_2.683_within_0.3": true
+   },
+   {
+    "name": "arm_rate_bootstrap_44_arms_rescaled",
+    "description": "resample the 44 arm rates with replacement from run 0, rescale to 448 (between-skill composition bootstrap)",
+    "sd_of_rescaled_total": 4.9276,
+    "mean_rescaled_total": 426.972,
+    "is_same_state_null": false,
+    "note": "Not a same-state noise model: it treats the 44 skills as a random sample and captures between-skill difficulty, not run-to-run variation."
+   },
+   {
+    "name": "sum_of_per_arm_observed_variances",
+    "description": "sqrt(sum_a Var_run(count_a)) if arms were independent",
+    "implied_single_run_sd": 3.0166,
+    "diff_sd": 4.2661,
+    "note": "equals about the block sign-flip answer; observed total var 7.20 is smaller than sum of arm vars 9.10 (cross-arm covariance sum -1.90), i.e. arm counts are weakly negatively correlated across runs."
+   }
+  ],
+  "models_stage1": [
+   {
+    "name": "observed_five_runs",
+    "implied_single_run_sd": 2.408319,
+    "diff_sd": 3.405877
+   },
+   {
+    "name": "iid_binomial_tasks",
+    "p": 0.78660714,
+    "implied_single_run_sd": 8.671773,
+    "diff_sd": 12.263739
+   },
+   {
+    "name": "skill_block_signflip_44_arms",
+    "diff_sd": 5.7021,
+    "implied_single_run_sd": 4.031994
+   },
+   {
+    "name": "skill_block_bootstrap_44_arms",
+    "diff_sd": 5.6883,
+    "implied_single_run_sd": 4.022236,
+    "implied_single_run_sd_mean_of_pair_sds": 3.948272
+   },
+   {
+    "name": "arm_rate_bootstrap_44_arms_rescaled",
+    "sd_of_rescaled_total": 10.0058,
+    "mean_rescaled_total": 355.112,
+    "is_same_state_null": false
+   }
+  ],
+  "block_null_total": {
+   "observed_pair_diffs": [
+    1,
+    4,
+    6,
+    0,
+    3,
+    5,
+    -1,
+    2,
+    -4,
+    -6
+   ],
+   "observed_pair_diff_sd": 3.8586,
+   "signflip_pair_sd_mean": 4.2184,
+   "signflip_pair_sd_min_max": [
+    3.174,
+    5.105
+   ],
+   "signflip_null_sd_pooled": 4.2644,
+   "signflip_qtl": {
+    "q025": -8.0,
+    "q05": -7.0,
+    "q50": 0.0,
+    "q95": 7.0,
+    "q975": 8.0
+   },
+   "bootstrap_pair_sd_mean": 4.1717,
+   "bootstrap_null_sd_pooled": 4.2182,
+   "bootstrap_pair_sd_min_max": [
+    3.059,
+    5.052
+   ],
+   "signflip_implied_single_run_sd": 3.0154
+  },
+  "block_null_stage1": {
+   "observed_pair_diffs": [
+    1,
+    2,
+    4,
+    6,
+    1,
+    3,
+    5,
+    2,
+    4,
+    2
+   ],
+   "observed_pair_diff_sd": 1.6997,
+   "signflip_pair_sd_mean": 5.5968,
+   "signflip_pair_sd_min_max": [
+    3.177,
+    7.446
+   ],
+   "signflip_null_sd_pooled": 5.7021,
+   "signflip_qtl": {
+    "q025": -11.0,
+    "q05": -9.0,
+    "q50": 0.0,
+    "q95": 10.0,
+    "q975": 11.0
+   },
+   "bootstrap_pair_sd_mean": 5.5837,
+   "bootstrap_null_sd_pooled": 5.6883,
+   "bootstrap_pair_sd_min_max": [
+    3.173,
+    7.39
+   ],
+   "signflip_implied_single_run_sd": 4.032
+  },
+  "reproduction_answer": {
+   "observed_sd": 2.683282,
+   "block_signflip_sd": 3.015386,
+   "block_bootstrap_sd": 2.982718,
+   "block_bootstrap_sd_mean_of_pair_sds": 2.949837,
+   "difference_from_observed": [
+    0.332,
+    0.299
+   ],
+   "within_pm_0.3": "borderline",
+   "verdict": "Borderline. Resampling the 44 skill blocks gives implied single-run sd 2.95-3.02 depending on the variant (2.95 mean of per-pair bootstrap sds; 2.99 pooled bootstrap; 3.02 pooled sign-flip). That is 0.27-0.33 above the observed 2.683: inside the +-0.3 target for the bootstrap point estimate, marginally outside for the pooled sign-flip. It is NOT a robust reproduction. iid binomial gives 4.69 (75% high); the naive between-skill bootstrap gives 4.9 but is not a same-state null."
+  }
+ },
+ "false_positive_probabilities": {
+  "note": "Gaussian columns use N(mean, sample sd) with no continuity correction; empirical fractions are 5-run (or 10-pair) observed frequencies, not estimates with usable precision (n=5 / n=10).",
+  "total_absolute_thresholds": [
+   {
+    "threshold": 423,
+    "empirical_count_of_5": 4,
+    "empirical_fraction": 0.8,
+    "gaussian_calibrated_to_observed": 0.7488,
+    "iid_binomial_448": 0.6965
+   },
+   {
+    "threshold": 424,
+    "empirical_count_of_5": 3,
+    "empirical_fraction": 0.6,
+    "gaussian_calibrated_to_observed": 0.6172,
+    "iid_binomial_448": 0.6204
+   },
+   {
+    "threshold": 426,
+    "empirical_count_of_5": 3,
+    "empirical_fraction": 0.6,
+    "gaussian_calibrated_to_observed": 0.3274,
+    "iid_binomial_448": 0.4531
+   },
+   {
+    "threshold": 427,
+    "empirical_count_of_5": 2,
+    "empirical_fraction": 0.4,
+    "gaussian_calibrated_to_observed": 0.2061,
+    "iid_binomial_448": 0.3691
+   },
+   {
+    "threshold": 428,
+    "empirical_count_of_5": 0,
+    "empirical_fraction": 0.0,
+    "gaussian_calibrated_to_observed": 0.1165,
+    "iid_binomial_448": 0.2898
+   },
+   {
+    "threshold": 430,
+    "empirical_count_of_5": 0,
+    "empirical_fraction": 0.0,
+    "gaussian_calibrated_to_observed": 0.0263,
+    "iid_binomial_448": 0.1577
+   }
+  ],
+  "stage1_absolute_thresholds": [
+   {
+    "threshold": 353,
+    "empirical_count_of_5": 3,
+    "empirical_fraction": 0.6,
+    "gaussian_calibrated_to_observed": 0.4016,
+    "iid_binomial_448": 0.4998
+   },
+   {
+    "threshold": 354,
+    "empirical_count_of_5": 2,
+    "empirical_fraction": 0.4,
+    "gaussian_calibrated_to_observed": 0.2532,
+    "iid_binomial_448": 0.4538
+   },
+   {
+    "threshold": 355,
+    "empirical_count_of_5": 1,
+    "empirical_fraction": 0.2,
+    "gaussian_calibrated_to_observed": 0.1402,
+    "iid_binomial_448": 0.4084
+   }
+  ],
+  "historical_joint_gate_stage1_ge_354_and_total_ge_423": {
+   "empirical_count_of_5": 2,
+   "empirical_fraction": 0.4,
+   "bivariate_normal_mc_fraction": 0.2083,
+   "corr_stage1_total": 0.1702
+  },
+  "difference_thresholds_vs_same_state_champion": [
+   {
+    "D_at_least": 0,
+    "empirical_pair_fraction": 0.7,
+    "gaussian_obs_sd_diff": 0.5,
+    "block_signflip_null": 0.5,
+    "iid_binomial_null": 0.5
+   },
+   {
+    "D_at_least": 1,
+    "empirical_pair_fraction": 0.6,
+    "gaussian_obs_sd_diff": 0.3961,
+    "block_signflip_null": 0.4073,
+    "iid_binomial_null": 0.4401
+   },
+   {
+    "D_at_least": 2,
+    "empirical_pair_fraction": 0.5,
+    "gaussian_obs_sd_diff": 0.2991,
+    "block_signflip_null": 0.3195,
+    "iid_binomial_null": 0.3815
+   },
+   {
+    "D_at_least": 3,
+    "empirical_pair_fraction": 0.4,
+    "gaussian_obs_sd_diff": 0.2146,
+    "block_signflip_null": 0.2409,
+    "iid_binomial_null": 0.3255
+   },
+   {
+    "D_at_least": 7,
+    "empirical_pair_fraction": 0.0,
+    "gaussian_obs_sd_diff": 0.0325,
+    "block_signflip_null": 0.0503,
+    "iid_binomial_null": 0.1456
+   },
+   {
+    "D_at_least": 8,
+    "empirical_pair_fraction": 0.0,
+    "gaussian_obs_sd_diff": 0.0175,
+    "block_signflip_null": 0.0303,
+    "iid_binomial_null": 0.1139
+   }
+  ],
+  "same_state_ge_champion_examples": {
+   "champion_427_tie_or_better_gaussian": 0.2061,
+   "champion_427_tie_or_better_empirical": 0.4,
+   "champion_427_strictly_beat_by_1_gaussian": 0.1165,
+   "champion_mean_424.8_ge_gaussian": 0.5,
+   "note": "champion definition matters; 'same-state >= champion' is ~0.5 vs the mean and ~0.2 vs the best 427."
+  }
+ },
+ "power_mde_table": {
+  "definitions": {
+   "alpha": 0.05,
+   "sided": "one-sided",
+   "design": "two independent same-state evaluations (candidate vs a matched same-state baseline); D = candidate total - baseline total",
+   "z_alpha": 1.64485,
+   "z_power80": 0.84162,
+   "mde80_formula": "(z_alpha + z_power80) * sd(D)",
+   "power_formula": "Phi(delta/sd(D) - z_alpha)",
+   "scaling_assumption": "sd(m) = sd(448) * sqrt(m/448). This assumes the roster is an exchangeable subset of the same 448 tasks and the noise is i.i.d. task-level. The rosters are selected (canary35 is at 35/35; frontier85 at ~0.80) and the 448 is a development set, so these absolute numbers are a design guide, not a promise.",
+   "plus3_total_equivalent": "a per-task pass-rate improvement of 3/448 = 0.67 pp, i.e. delta_m = 3*m/448 tasks on roster m"
+  },
+  "models": {
+   "observed_empirical_sqrt_scaled": {
+    "sd448": 2.683282,
+    "assumption": "same-state noise = observed five-run sd, scaled as sqrt(m)"
+   },
+   "iid_binomial": {
+    "p": 0.94821429,
+    "sd448": 4.690263,
+    "assumption": "independent Bernoulli tasks; no arm clustering"
+   },
+   "skill_block_signflip": {
+    "sd448": 3.015386,
+    "assumption": "sd from 44-arm block sign-flip null (implied single-run sd), scaled as sqrt(m)"
+   }
+  },
+  "rows": [
+   {
+    "roster_size": 448,
+    "roster_note": "full 448 development benchmark",
+    "models": {
+     "observed_empirical_sqrt_scaled": {
+      "sd_single_run": 2.6833,
+      "sd_difference_of_two_runs": 3.7947,
+      "critical_delta_one_sided_5pct": 6.242,
+      "implementable_integer_threshold": 7,
+      "mde80_delta_tasks": 9.436,
+      "mde80_as_448_equivalent_tasks": 9.44,
+      "power_at_plus3_absolute_tasks": 0.1965,
+      "power_at_plus3_total_equivalent": 0.1965
+     },
+     "iid_binomial": {
+      "sd_single_run": 4.6903,
+      "sd_difference_of_two_runs": 6.633,
+      "critical_delta_one_sided_5pct": 10.91,
+      "implementable_integer_threshold": 11,
+      "mde80_delta_tasks": 16.493,
+      "mde80_as_448_equivalent_tasks": 16.49,
+      "power_at_plus3_absolute_tasks": 0.1165,
+      "power_at_plus3_total_equivalent": 0.1165
+     },
+     "skill_block_signflip": {
+      "sd_single_run": 3.0154,
+      "sd_difference_of_two_runs": 4.2644,
+      "critical_delta_one_sided_5pct": 7.014,
+      "implementable_integer_threshold": 8,
+      "mde80_delta_tasks": 10.603,
+      "mde80_as_448_equivalent_tasks": 10.6,
+      "power_at_plus3_absolute_tasks": 0.1733,
+      "power_at_plus3_total_equivalent": 0.1733
+     }
+    }
+   },
+   {
+    "roster_size": 120,
+    "roster_note": "canary35 + frontier85 paired gate roster (disjoint union)",
+    "models": {
+     "observed_empirical_sqrt_scaled": {
+      "sd_single_run": 1.3887,
+      "sd_difference_of_two_runs": 1.964,
+      "critical_delta_one_sided_5pct": 3.23,
+      "implementable_integer_threshold": 4,
+      "mde80_delta_tasks": 4.883,
+      "mde80_as_448_equivalent_tasks": 18.23,
+      "power_at_plus3_absolute_tasks": 0.4533,
+      "power_at_plus3_total_equivalent": 0.1083
+     },
+     "iid_binomial": {
+      "sd_single_run": 2.4274,
+      "sd_difference_of_two_runs": 3.4329,
+      "critical_delta_one_sided_5pct": 5.647,
+      "implementable_integer_threshold": 6,
+      "mde80_delta_tasks": 8.536,
+      "mde80_as_448_equivalent_tasks": 31.87,
+      "power_at_plus3_absolute_tasks": 0.2204,
+      "power_at_plus3_total_equivalent": 0.0792
+     },
+     "skill_block_signflip": {
+      "sd_single_run": 1.5606,
+      "sd_difference_of_two_runs": 2.207,
+      "critical_delta_one_sided_5pct": 3.63,
+      "implementable_integer_threshold": 4,
+      "mde80_delta_tasks": 5.488,
+      "mde80_as_448_equivalent_tasks": 20.49,
+      "power_at_plus3_absolute_tasks": 0.3876,
+      "power_at_plus3_total_equivalent": 0.1001
+     }
+    }
+   },
+   {
+    "roster_size": 85,
+    "roster_note": "frontier85",
+    "models": {
+     "observed_empirical_sqrt_scaled": {
+      "sd_single_run": 1.1688,
+      "sd_difference_of_two_runs": 1.6529,
+      "critical_delta_one_sided_5pct": 2.719,
+      "implementable_integer_threshold": 3,
+      "mde80_delta_tasks": 4.11,
+      "mde80_as_448_equivalent_tasks": 21.66,
+      "power_at_plus3_absolute_tasks": 0.5675,
+      "power_at_plus3_total_equivalent": 0.0967
+     },
+     "iid_binomial": {
+      "sd_single_run": 2.043,
+      "sd_difference_of_two_runs": 2.8892,
+      "critical_delta_one_sided_5pct": 4.752,
+      "implementable_integer_threshold": 5,
+      "mde80_delta_tasks": 7.184,
+      "mde80_as_448_equivalent_tasks": 37.86,
+      "power_at_plus3_absolute_tasks": 0.2721,
+      "power_at_plus3_total_equivalent": 0.0738
+     },
+     "skill_block_signflip": {
+      "sd_single_run": 1.3134,
+      "sd_difference_of_two_runs": 1.8575,
+      "critical_delta_one_sided_5pct": 3.055,
+      "implementable_integer_threshold": 4,
+      "mde80_delta_tasks": 4.619,
+      "mde80_as_448_equivalent_tasks": 24.34,
+      "power_at_plus3_absolute_tasks": 0.4881,
+      "power_at_plus3_total_equivalent": 0.0904
+     }
+    }
+   },
+   {
+    "roster_size": 35,
+    "roster_note": "canary35",
+    "models": {
+     "observed_empirical_sqrt_scaled": {
+      "sd_single_run": 0.75,
+      "sd_difference_of_two_runs": 1.0607,
+      "critical_delta_one_sided_5pct": 1.745,
+      "implementable_integer_threshold": 2,
+      "mde80_delta_tasks": 2.637,
+      "mde80_as_448_equivalent_tasks": 33.76,
+      "power_at_plus3_absolute_tasks": 0.8817,
+      "power_at_plus3_total_equivalent": 0.0772
+     },
+     "iid_binomial": {
+      "sd_single_run": 1.311,
+      "sd_difference_of_two_runs": 1.854,
+      "critical_delta_one_sided_5pct": 3.05,
+      "implementable_integer_threshold": 4,
+      "mde80_delta_tasks": 4.61,
+      "mde80_as_448_equivalent_tasks": 59.01,
+      "power_at_plus3_absolute_tasks": 0.4893,
+      "power_at_plus3_total_equivalent": 0.0645
+     },
+     "skill_block_signflip": {
+      "sd_single_run": 0.8428,
+      "sd_difference_of_two_runs": 1.1919,
+      "critical_delta_one_sided_5pct": 1.961,
+      "implementable_integer_threshold": 2,
+      "mde80_delta_tasks": 2.964,
+      "mde80_as_448_equivalent_tasks": 37.94,
+      "power_at_plus3_absolute_tasks": 0.8084,
+      "power_at_plus3_total_equivalent": 0.0738
+     }
+    }
+   }
+  ],
+  "headline_448_observed_noise": {
+   "sd_diff": 3.7947,
+   "one_sided_5pct_critical_delta": 6.242,
+   "mde80_delta_tasks": 9.436,
+   "power_at_plus3": 0.1965,
+   "implementable_threshold_7_actual_alpha": 0.0325,
+   "implementable_threshold_7_power_at_plus3": 0.1459,
+   "repeats_needed_80pct_power_if_averaging_independent_runs_each_arm": {
+    "k_per_arm": 10,
+    "explanation": "sd(D) = sd_single*sqrt(2/k) <= 3/(z95+z80)=1.207 -> k >= 2*(2.683/1.207)^2 = 9.88 -> 10 runs per arm (20 runs, ~25 CU at the 1.25 CU per 448 run ruler)."
+   }
+  },
+  "stage12_contrast_diagnostic": {
+   "corr_stage1_stage2": -0.5938,
+   "variance_minimising_weight_on_stage1": 0.5962,
+   "single_run_sd_of_contrast": 1.2488,
+   "power_at_plus3_total_range_over_split": [
+    0.169,
+    0.264
+   ],
+   "note": "Even the variance-minimising linear Stage1+Stage2 contrast (using the observed -0.59 correlation) is far below 80% power for a +3 total gain, because weighting toward Stage1 loses the Stage2 part of the effect."
+  }
+ },
+ "recommended_rule": {
+  "status": "proposal only; not validated as an accept/reject rule",
+  "rule": {
+   "R0_scope": "448 is a development set. Any KEEP is a screening result, not a generalization claim; promotion needs a sealed fresh holdout.",
+   "R1_baseline": "Compare only against a matched same-state baseline measured with the same verifier sha, benchmark script sha, task set and protocol. Record those hashes next to the score. Do not compare against the 427 record.",
+   "R2_null_band": "Never call a single total in 421-427 (or within ~1 observed sd of the matched baseline) a change. Do not use 423 as a PASS line.",
+   "R3_screening_gate": "One-sided alpha=0.05, total only, delta = candidate - matched baseline mean >= 7 tasks (from observed sd_diff 3.79). Report the block sign-flip p as a secondary diagnostic. If the block null is used instead, the cut is 8. This gate has only ~15-20% power for a true +3, so it is a null-control, not a discovery test.",
+   "R4_no_stage1_only_gate": "Stage1 and Stage2 count changes trade off (r=-0.59); Stage1>=354 alone would pass ~25-40% of same-state runs. Gate on total, or pre-register a joint statistic with multiplicity control.",
+   "R5_canary_safety": "canary35 zero confirmed regressions is a safety guardrail, not evidence of gain (its recorded headroom baseline is 35/35; frontier85 ~80%). Never fit thresholds on roster labels.",
+   "R6_if_discovery_is_the_goal": "For 80% power at a +3 total-equivalent effect under observed noise, pre-register about 10 repeated evaluations per arm (20 runs, ~25 CU) at 448, or a fresh holdout large enough (~4,400 new tasks at the same per-task rate, rough scaling). One run vs one baseline does not get there."
+  },
+  "what_the_gate_must_report": [
+   "observed delta and its CI",
+   "the null model and its sd; ideally 5+ same-state control runs",
+   "alpha, power, MDE and number of repeated runs",
+   "verifier sha / benchmark file sha / bundle sha",
+   "the pre-registered held-out set identity (if any)"
+  ],
+  "cu_per_true_keep_illustration": {
+   "assumption": "true +3 at 448, one-sided alpha=5% gate, delta>=7, one fresh baseline run",
+   "candidate_plus_baseline_cu": 2.5,
+   "power": 0.196,
+   "expected_cu_per_true_keep": 12.76,
+   "false_keeps_per_true_keep": 0.255,
+   "note": "2.5 CU = 2 x 1.25 CU per full 448 run; illustrative arithmetic, not billing."
+  },
+  "power_note": "Under observed noise the one-run gate only has ~20% power at +3. Averaging 2 runs per arm only reduces sd by sqrt(2) and still needs ~10 per arm for 80% power."
+ },
+ "success_criteria_verdict": {
+  "criterion_i_block_resampling_reproduces_sd_2.68_within_0.3": {
+   "pass": "borderline",
+   "value": "bootstrap mean-of-pair-sds 2.95, pooled bootstrap 2.98, pooled sign-flip 3.02 vs 2.68; 0.27-0.33 above, so only the bootstrap point estimate is inside the +-0.3 window"
+  },
+  "criterion_ii_rule_with_FPR_le_5pct_and_power_ge_80pct_at_plus3": {
+   "pass": false,
+   "value": "best simple total rule at 448 with alpha<=5% needs delta>=7 on one run (power at +3 ~15-20%). No linear Stage1/Stage2 contrast reaches 80%. So no rule in the tested family meets both."
+  },
+  "criterion_iii_all_five_same_state_reruns_non_KEEP": {
+   "pass": true,
+   "value": "The alpha<=5% total gate (delta >= 7 vs matched baseline mean) would classify all five observed totals (max deviation +2.2 from the mean, +6 from the min) as non-KEEP."
+  },
+  "overall": "N1-02 gate-redesign criterion is NOT MET: criterion (i) is borderline (block resampling is 0.27-0.33 above the observed sd; only one variant is inside the +-0.3 window) and criterion (ii) fails (no statistic reaches 80% power at +3 with FPR<=5%). Deliver the noise envelope and power table; recommend NO total-score KEEP gate and no claim of a validated accept/reject rule from this evidence."
+ },
+ "limitations": [
+  "Only 5 same-state runs. The total sd 2.68 has a chi-square 95% CI of 1.6-7.7 and leave-one-out sd 1.89-3.00; every model-based FPR/power number inherits this.",
+  "The five are NOT independent seeds: they mix the original benchmark, a post-patch verifier, the corrected errata benchmark, and two seeded runs. The 2.68 is a same-checkpoint protocol-variant envelope, not pure sampling noise. The result JSONs record only bundle_mb=5.479 and sha256_verified=true (no bundle sha).",
+  "No per-task pass/fail arrays exist for the five runs. Task-level flips and paired McNemar analysis are impossible; 44-arm counts are the finest grain available. The wave350/351/352 arrays are a different headroom protocol with different baselines and one-directional extra-sample recoveries, so they were used descriptively only.",
+  "No resampling model reproduces sd 2.68 (iid binomial 4.69; 44-block sign-flip 3.02; block bootstrap 2.99; naive between-skill bootstrap 4.9 is not a null). The empirical five-run envelope is the only defensible null and is itself uncertain.",
+  "The power/MDE table assumes sd(m)=sd(448)*sqrt(m/448) and i.i.d. task-level noise for its scaling. That is a design scaling, not a fitted truth. The rosters are selected: canary35 is 35/35 in the headroom baseline (ceiling), frontier85 ~80%, so the 448 rates do not transfer.",
+  "448 is a development set that was used throughout development; none of the FPR/power numbers is a held-out generalization statement, and the thresholds were not fit on canary35/frontier85 labels.",
+  "Multiple historical thresholds and endpoints were looked at; no multiplicity correction is possible from 5 runs. This is an audit of prior numbers, not a new confirmatory test.",
+  "Other v4.12-adjacent result files exist (deterministic 426, per-call 425/428 with bundle_mb 5.489; reconstructed-bundle 416 with a different sha). They were excluded because they are not one of the five 5.479 MB baseline evaluations; including them would change the envelope and is left as a sensitivity not part of the pre-registered baseline.",
+  "Verdicts recorded on the same state disagree (427 KEEP, 426 KEEP, 423 KILL, 421 KILL, 427 seeded KILL); a rule that maps total alone would not reproduce them."
+ ],
+ "bottom_line": [
+  "Observed: five same-state totals 421-427, mean 424.8, sd 2.683 (Stage1 352.4+-2.41; Stage2 72.4+-3.29; r=-0.59); 23/44 total and 32/44 Stage1 arm counts changed.",
+  "Derived: iid-binomial tasks imply sd 4.69; 44-arm block sign-flip gives implied single-run sd 3.02; neither reproduces 2.683 (block misses the +-0.3 target by ~0.33).",
+  "Derived: under the observed normal null, FPR of total>=423 is ~80% (4/5 observed), total>=427 ~26% (2/5), Stage1>=354 ~32% (2/5). These historical thresholds are not usable gates.",
+  "Derived: at 448, one-sided 5% needs delta>=7 and has only ~15-20% power at a true +3; MDE80 ~9.4 tasks. No rule with FPR<=5% has 80% power at +3. N1-02's gate-redesign criterion fails.",
+  "Recommendation: no total-score KEEP gate. Use matched-baseline delta>=7 as a null-control, report power/MDE, and for a +3 discovery claim pre-register ~10 repeat runs/arm (~25 CU) or a much larger fresh holdout. 448 is development, not held-out generalization."
+ ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "soma.somasynth.v0_1.fresh_tasks/1",
+  "created_utc": "2026-12-21T10:05:00+00:00",
+  "note": "Fresh 10-spec set for SomaSynth v0.1. New functions only (F01-F10); none of W01-W05 is reused. Contracts are analyst-authored CBMC requires/ensures; reference bodies are for oracle validation and are NOT synthesis inputs.",
+  "fresh_only": true,
+  "n_tasks": 10,
+  "tasks": [
+    {
+      "task_id": "F01",
+      "name": "clamp_i32",
+      "fn": "clamp_i32",
+      "backend": "sat",
+      "prompt": "Write C99 int32_t clamp_i32(int32_t x, int32_t lo, int32_t hi) returning x clamped to [lo, hi] (precondition lo <= hi).",
+      "prefix": "#include <stdint.h>\n\nint32_t clamp_i32(int32_t x, int32_t lo, int32_t hi)\n__CPROVER_requires(lo <= hi)\n__CPROVER_ensures(__CPROVER_return_value >= lo && __CPROVER_return_value <= hi)\n__CPROVER_ensures(x < lo ==> __CPROVER_return_value == lo)\n__CPROVER_ensures(x > hi ==> __CPROVER_return_value == hi)\n__CPROVER_ensures(x >= lo && x <= hi ==> __CPROVER_return_value == x)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "e93d93b5217fbf6679e233a92613237d3936631adec28910539deceb2d398a7d",
+      "reference_body": "  if (x < lo) return lo;\n  if (x > hi) return hi;\n  return x;\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F02",
+      "name": "max3_i32",
+      "fn": "max3_i32",
+      "backend": "sat",
+      "prompt": "Write C99 int32_t max3_i32(int32_t a, int32_t b, int32_t c) returning the largest of a, b, c.",
+      "prefix": "#include <stdint.h>\n\nstatic int32_t imax3(int32_t p, int32_t q) { return p > q ? p : q; }\nstatic int32_t imin3(int32_t p, int32_t q) { return p < q ? p : q; }\n\nint32_t max3_i32(int32_t a, int32_t b, int32_t c)\n__CPROVER_ensures(__CPROVER_return_value >= a)\n__CPROVER_ensures(__CPROVER_return_value >= b)\n__CPROVER_ensures(__CPROVER_return_value >= c)\n__CPROVER_ensures(__CPROVER_return_value == a || __CPROVER_return_value == b || __CPROVER_return_value == c)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "0fa86467c71fa6dc6f335a451a76252bfbe599c883d8918f65f85654779c3aff",
+      "reference_body": "  return imax3(imax3(a, b), c);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F03",
+      "name": "median3_i32",
+      "fn": "median3_i32",
+      "backend": "sat",
+      "prompt": "Write C99 int32_t median3_i32(int32_t a, int32_t b, int32_t c) returning the median of a, b, c.",
+      "prefix": "#include <stdint.h>\n\nint32_t median3_i32(int32_t a, int32_t b, int32_t c)\n__CPROVER_ensures(__CPROVER_return_value == a || __CPROVER_return_value == b || __CPROVER_return_value == c)\n__CPROVER_ensures((a <= __CPROVER_return_value && b <= __CPROVER_return_value) || (a <= __CPROVER_return_value && c <= __CPROVER_return_value) || (b <= __CPROVER_return_value && c <= __CPROVER_return_value))\n__CPROVER_ensures((a >= __CPROVER_return_value && b >= __CPROVER_return_value) || (a >= __CPROVER_return_value && c >= __CPROVER_return_value) || (b >= __CPROVER_return_value && c >= __CPROVER_return_value))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "8e7f6434c0e68f7d83b4beaaf6cb7846a48491ae890ebd93f6388406577d00f8",
+      "reference_body": "  int32_t t;\n  if (a > b) { t = a; a = b; b = t; }\n  if (b > c) { t = b; b = c; c = t; }\n  if (a > b) { t = a; a = b; b = t; }\n  return b;\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F04",
+      "name": "signum_i32",
+      "fn": "signum_i32",
+      "backend": "sat",
+      "prompt": "Write C99 int32_t signum_i32(int32_t x) returning 1 for x>0, -1 for x<0, 0 for x==0.",
+      "prefix": "#include <stdint.h>\n\nint32_t signum_i32(int32_t x)\n__CPROVER_ensures(x > 0 ==> __CPROVER_return_value == 1)\n__CPROVER_ensures(x < 0 ==> __CPROVER_return_value == -1)\n__CPROVER_ensures(x == 0 ==> __CPROVER_return_value == 0)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "b21ea88f3ed3b37bac8bfe45416714081bb9bedced4a2629a5cf79d870cab4d0",
+      "reference_body": "  return (x > 0) - (x < 0);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F05",
+      "name": "sat_add_i32",
+      "fn": "sat_add_i32",
+      "backend": "sat",
+      "prompt": "Write C99 int32_t sat_add_i32(int32_t a, int32_t b) returning a+b saturated to the int32_t range.",
+      "prefix": "#include <stdint.h>\n\nint32_t sat_add_i32(int32_t a, int32_t b)\n__CPROVER_ensures(__CPROVER_return_value == ((int64_t)a + (int64_t)b > 2147483647LL ? 2147483647 :\n    ((int64_t)a + (int64_t)b < -2147483648LL ? -2147483648 : (int32_t)((int64_t)a + (int64_t)b))))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "b50a257edccde735a866cb0f0177878d255540084a00ded293bc503056502c67",
+      "reference_body": "  int64_t s = (int64_t)a + (int64_t)b;\n  if (s > 2147483647LL) return 2147483647;\n  if (s < -2147483648LL) return -2147483648;\n  return (int32_t)s;\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F06",
+      "name": "abs_diff_u32",
+      "fn": "abs_diff_u32",
+      "backend": "sat",
+      "prompt": "Write C99 uint32_t abs_diff_u32(uint32_t a, uint32_t b) returning |a-b| as uint32_t.",
+      "prefix": "#include <stdint.h>\n\nuint32_t abs_diff_u32(uint32_t a, uint32_t b)\n__CPROVER_ensures(__CPROVER_return_value == (a >= b ? a - b : b - a))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "7e51973ea6b82989e39fb8c61db5a400274b6ab2116f88723efdf4df23ad08f2",
+      "reference_body": "  return a >= b ? a - b : b - a;\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F07",
+      "name": "avg_floor_u32",
+      "fn": "avg_floor_u32",
+      "backend": "sat",
+      "prompt": "Write C99 uint32_t avg_floor_u32(uint32_t a, uint32_t b) returning floor((a+b)/2) without overflow.",
+      "prefix": "#include <stdint.h>\n\nuint32_t avg_floor_u32(uint32_t a, uint32_t b)\n__CPROVER_ensures(__CPROVER_return_value == (uint32_t)(((uint64_t)a + (uint64_t)b) >> 1))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "bb67a645626dc51b6702c299bd74656858e779eece57af0fbf8f0b0eec28df2e",
+      "reference_body": "  return (a & b) + ((a ^ b) >> 1);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F08",
+      "name": "swap16_u32",
+      "fn": "swap16_u32",
+      "backend": "sat",
+      "prompt": "Write C99 uint32_t swap16_u32(uint32_t x) returning x with its high and low 16-bit halves exchanged.",
+      "prefix": "#include <stdint.h>\n\nuint32_t swap16_u32(uint32_t x)\n__CPROVER_ensures(__CPROVER_return_value == (uint32_t)((x >> 16) | (x << 16)))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "553d33556661a4c8fa03d93b48a25845f31597284e214aee77fa22cf632588da",
+      "reference_body": "  return (x >> 16) | (x << 16);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F09",
+      "name": "clamp_i32_to_i16",
+      "fn": "clamp_i32_to_i16",
+      "backend": "sat",
+      "prompt": "Write C99 int16_t clamp_i32_to_i16(int32_t x) clamping x to the int16_t range.",
+      "prefix": "#include <stdint.h>\n\nint16_t clamp_i32_to_i16(int32_t x)\n__CPROVER_ensures(__CPROVER_return_value == (x > 32767 ? (int16_t)32767 : (x < -32768 ? (int16_t)-32768 : (int16_t)x)))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "f5741edf2c3b825463cc0abad8a47671067d796f29475867117a0f0760a29de2",
+      "reference_body": "  return x > 32767 ? (int16_t)32767 : (x < -32768 ? (int16_t)-32768 : (int16_t)x);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "F10",
+      "name": "align_down_8_u32",
+      "fn": "align_down_8_u32",
+      "backend": "sat",
+      "prompt": "Write C99 uint32_t align_down_8_u32(uint32_t x) returning x rounded down to a multiple of 8.",
+      "prefix": "#include <stdint.h>\n\nuint32_t align_down_8_u32(uint32_t x)\n__CPROVER_ensures(__CPROVER_return_value == x - (x % 8u))\n__CPROVER_ensures((__CPROVER_return_value % 8u) == 0u)\n__CPROVER_ensures(__CPROVER_return_value <= x)\n__CPROVER_ensures(x - __CPROVER_return_value < 8u)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "acc503e43024ebdcf9a3713d0d5971e782bfd503231bb229a609db3342f7ff8c",
+      "reference_body": "  return x & ~7u;\n",
+      "needs_loop_invariant": false
+    }
+  ]
+}

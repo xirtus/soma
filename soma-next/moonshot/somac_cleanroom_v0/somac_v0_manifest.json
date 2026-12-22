@@ -1,0 +1,60 @@
+{
+  "schema": "somac-cleanroom-v0-manifest",
+  "generated_utc": "2026-12-21T13:19:46Z",
+  "status": "FROZEN SEED; VALIDATION PASS (reference/oracle only); NO CANDIDATE/MODEL/GPU RUN; NO CAPABILITY CLAIM",
+  "seed": "25d1c77e6e66141ac864b012cfc89dd4",
+  "task_count": 16,
+  "frozen_utc": "2026-12-21T13:19:10Z",
+  "files": {
+    "soma-next/moonshot/somac_cleanroom_v0/somac_v0_tasks.json": {
+      "sha256": "e52893245bd6d2e43bd54d77307e850c733d0a0d2754a3fa8c424cd8e4921a36",
+      "bytes": 88113
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/somac_v0_freeze.json": {
+      "sha256": "73ed6bac510c1c4d8d2afa0a7cd4330ffa1ce3a0811f0f255d15d34f78665dac",
+      "bytes": 4663
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/somac_v0_validation_results.json": {
+      "sha256": "bb70ea309b187f3a17e9aab1ede59ceb0eae21a7769375b9f88af7d17e5ee3f1",
+      "bytes": 6571
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/SOMACLEANROOM_V0_PROTOCOL.md": {
+      "sha256": "886d85a237eb9c600d09bed8bf14870bad9f4764c36e8d683bdf7bcb5a8018d8",
+      "bytes": 10832
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/somac_v0_oracle_defect_log.md": {
+      "sha256": "63275078d1f0a5e564cda043d8f7d159c5ac5147910beab55fcbf401f9cc4ee7",
+      "bytes": 764
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/validate_somac_v0.py": {
+      "sha256": "4536bf366cd38448bee30362eb25ff12e117033f193ce0b8440037bff840c055",
+      "bytes": 36435
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/build_seed.py": {
+      "sha256": "80b4ea784ef4f8d7f1a550a10b5fb99bc1928751d0621caaa47dbfc603896567",
+      "bytes": 72045
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/freeze_somac_v0.py": {
+      "sha256": "3a879d8ef34582aec47b6a1b9978c45e6aa877f738cd2bbf49fb3ff396eb819b",
+      "bytes": 2545
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_DESIGN_2026-12-21.md": {
+      "sha256": "aaa59ebd80ec24563ef7be462b8ea30aa4f720360e0f19a81c9e72d25a1b0517",
+      "bytes": 8212
+    }
+  },
+  "validation": {
+    "status": "PASS_SEED_VALIDATION_ONLY_NO_CAPABILITY_CLAIM",
+    "totals": {
+      "compile_units_passed": 16,
+      "tasks_passed": 16,
+      "exercised_boundary_cases": 117,
+      "seeded_property_cases": 3816,
+      "value_assertions": 11426,
+      "schema_value_assertions": 148
+    },
+    "run_started_utc": "2026-12-21T13:19:10Z",
+    "run_finished_utc": "2026-12-21T13:19:20Z"
+  },
+  "entry_gate": "Expected STOP under current frozen claim ledger; this seed does not reopen measurement."
+}

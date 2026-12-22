@@ -1,0 +1,412 @@
+{
+  "bundle_sha256": null,
+  "component_seeds": {
+    "probe_random_projection": 20261214
+  },
+  "counts": {
+    "calibration": 12,
+    "test": 12,
+    "train": 0,
+    "validation": 6
+  },
+  "dataset_sha256": "74d3b2b000ba1e8414d3c64be911e328ccd01d01b902b8beea4a2ccbd6a85f61",
+  "evidence": "Aggregate results only. The main script hash matched the remote file in runtime-80.json after completion. Dependencies reconstructed locally. No per-item outcomes or global seed recorded.",
+  "exact_input_overlap": {
+    "calibration/test": [],
+    "calibration/validation": [],
+    "validation/test": []
+  },
+  "hash_rule": "SHA256 UTF-8 exact input or compact sorted-key UTF-8 JSON, ensure_ascii=false. Each role is hashed as an ordered array. Empty roles mean no separate corresponding examples.",
+  "job_id": "000-mb019-020-022",
+  "job_sha256": "bb33d504e660f18af567ba151afb6c4ac4f10de1b88fdf4d7a4a2f8cf5faaf35",
+  "repeated_inputs": {
+    "calibration": {},
+    "test": {},
+    "validation": {}
+  },
+  "result_sha256": "dbfdef77f8394117e04e5e97fc3bca8f6a71b49df15541ba67d6808c825a8fa6",
+  "role_sha256": {
+    "calibration": "4da4fe86f213dc241526ff7f2c367ce0eb6443af47f98229ae3d3158190526f5",
+    "test": "5c5cc78976eb6997fb24dfe129af5d049ccd58fd4fdd5bc3f9c4d3dd19e5452a",
+    "train": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "validation": "96a7a54900d6fc14d0f934337f24f628ea556a654dc7e675afc5f37ad7a01f90"
+  },
+  "roles": {
+    "calibration": [
+      {
+        "id": "tr_mod_pow",
+        "input_sha256": "31a6e665fa2dafab7f5f3e4a361ac8b1e0d48f4915aaa8303d892982813f7680"
+      },
+      {
+        "id": "tr_gcd_lcm",
+        "input_sha256": "8009eb85cdac1349ccd7a716c24b4ae9a7f0b2d88f7d207d8984c7bbd82c630f"
+      },
+      {
+        "id": "tr_comb_1",
+        "input_sha256": "82365d4ecd5765c6d339ac7da0747780e984b9d76e7e1f2253df04c2b78ed15a"
+      },
+      {
+        "id": "tr_fib_mod",
+        "input_sha256": "ebae8b993d72310bb11c438b6beec210ebd0ecd7dd56f5e5b508b75490945832"
+      },
+      {
+        "id": "tr_sum_sq",
+        "input_sha256": "f21eda748798c35d3914a0f2a9d8c6af8f7d823aeae2c17e6f9f17e81a8e7fc8"
+      },
+      {
+        "id": "tr_divisors",
+        "input_sha256": "92a4840559ca3be0bfd3745c80625e7f67cd9738f234b210359edb035aefb324"
+      },
+      {
+        "id": "tr_crt",
+        "input_sha256": "622ee24a739d2c9bc3053d857e2c4b4c1f1ee5aaa17f9e794eea1b0a89f4f0c5"
+      },
+      {
+        "id": "tr_binom",
+        "input_sha256": "dc4af98a75f36a6da6a9a1ce2a021f20df62d5aa1f1e31c40235e63f36aa6752"
+      },
+      {
+        "id": "rust_ring_next_pow2",
+        "input_sha256": "629d3e6d9ee42759cf29221ca8aa1d4962c9a0d35a3191439aaac33b2e64de30"
+      },
+      {
+        "id": "rust_crc32_ieee",
+        "input_sha256": "e74fe5dee54d79db08d59beb247757b9efd9bc5d03ffe878d7f36de0e2232310"
+      },
+      {
+        "id": "rust_varint_leb128",
+        "input_sha256": "017335455d2439072963ddf902db79f2aaad1bc4ce69a7ec8ff540af0e479237"
+      },
+      {
+        "id": "rust_q4_pack_nibbles",
+        "input_sha256": "960ac3bd24a45b0822aeed966556a9695397251f81f201e8795b157961eeaf38"
+      }
+    ],
+    "test": [
+      {
+        "id": "easy_math_linear",
+        "input_sha256": "4f014c28e7b2642e9f234a7e96a6f738ab39e61b6d76af892479ab4407d4001c",
+        "kind": "math",
+        "task_sha256": "e6e04395ecd7bb588c085973cce46d8f0725b935af5ff53b5fffa5527d4557c1",
+        "tier": "easy"
+      },
+      {
+        "id": "easy_math_pow2_sum",
+        "input_sha256": "508a2ca20312d62e1c6831f234894df39be6dee5d9d1751c117bf06c34ec0964",
+        "kind": "math",
+        "task_sha256": "cea676dc059e9cdc90086e68d6ef27bfa0047cc2acc036fa3bf5c6e5ce2e5b80",
+        "tier": "easy"
+      },
+      {
+        "id": "easy_rust_pow2",
+        "input_sha256": "ce2caa994b5fabe0fd91d4b46a1c9bc000cf6c4812ff38bd15d5a8e047c18ad2",
+        "kind": "rust",
+        "task_sha256": "b720dcc6d5d78adcf0eeb969acabd88965c36c4834ecd84b80b3fcdee9a60d1b",
+        "tier": "easy"
+      },
+      {
+        "id": "easy_rust_align_up",
+        "input_sha256": "a4d8c5fdca609303210b54554c8a210d0d823373f56e3b1cf0f6f4219e3c65ad",
+        "kind": "rust",
+        "task_sha256": "3ed974d420fda3b59319bd16628ffa3aff95f2581fd5914c464c0341d2178a9e",
+        "tier": "easy"
+      },
+      {
+        "id": "med_math_mod_exp",
+        "input_sha256": "63bf646af3dd8a81dba66b6e7becfc9e40f291d9a525fb56bff21e0dc247be2b",
+        "kind": "math",
+        "task_sha256": "a5cb0edf94aed98e0dd9ca7563adf8f425c3e6e152404ccc1a8968889b625007",
+        "tier": "medium"
+      },
+      {
+        "id": "med_math_grid_paths",
+        "input_sha256": "cc425cbe6dce40b126ae17b7f24fa3d01ca613b8a82c9df007b74af03504695f",
+        "kind": "math",
+        "task_sha256": "4140d63546e8511c3e10e74f4f44212c98e591697962420e6531bb972ebf2f19",
+        "tier": "medium"
+      },
+      {
+        "id": "med_rust_uleb128",
+        "input_sha256": "3605c78a5db134948873601afb0d50b934fca236fd403eac4be3554e1f6a8906",
+        "kind": "rust",
+        "task_sha256": "d7c84bb2cfedd0598a0121532ce38142a6fe9b9af39358ef7a6fc8656918e162",
+        "tier": "medium"
+      },
+      {
+        "id": "med_rust_crc16",
+        "input_sha256": "5f5c2faf742a6f0379a33fcd3cc1ef4a883854f3d298fbf0d28ceb27e94aa600",
+        "kind": "rust",
+        "task_sha256": "e0ffdf6f7fb9090621c72a9a9464514cda8ceda9014b8c8650c4fc5ef0005ac6",
+        "tier": "medium"
+      },
+      {
+        "id": "hard_math_crt",
+        "input_sha256": "1b0809cf9c9031dcbbcf1756ea81bbc15b72b235ae9ea9b571bdaabc77dcbc88",
+        "kind": "math",
+        "task_sha256": "f2667476ea38ed5257c7642cb1dbf6ce53a2d9101ba25100ec13ee8da48438cb",
+        "tier": "hard"
+      },
+      {
+        "id": "hard_math_derangements",
+        "input_sha256": "15a1c2625468c321a477861b2b89809a281f59120be0c18ada435588aa8d3cbd",
+        "kind": "math",
+        "task_sha256": "1750ccf565ded05aad0879609a59d9e6054be9011c6d71bd068bc81ab2bd0dc3",
+        "tier": "hard"
+      },
+      {
+        "id": "hard_rust_lis_len",
+        "input_sha256": "79edf067ed0b1dad98eaf10d7626ff4dfbe086ead5d9b844e1098c5e9f478a00",
+        "kind": "rust",
+        "task_sha256": "af208604bf88dbd5121cab64b41192f9df78373109d0f7df78b6c3394ff265ca",
+        "tier": "hard"
+      },
+      {
+        "id": "hard_rust_merge_intervals",
+        "input_sha256": "c11ae395499c6c940549b142a5785273ffaeef27730125f7c5d7dffa8dbaad86",
+        "kind": "rust",
+        "task_sha256": "371dcf0b210f99838dd6641bda8b987f934fa860296178f8397f3b26a4cae5bc",
+        "tier": "hard"
+      }
+    ],
+    "train": [],
+    "validation": [
+      {
+        "id": "tr_stair",
+        "input_sha256": "2be042af76cbbe99e3abfeb7e2db04c17a4a21b5a75fc16f65c2b29e1ecbc315"
+      },
+      {
+        "id": "tr_grid",
+        "input_sha256": "07d19e3e25aa59587f20f9bd8b648b7a63815b870cc4c78865ccc72427aa1940"
+      },
+      {
+        "id": "tr_totient",
+        "input_sha256": "acff18741edb5c5416a9c7043eb9960775263e646007e552bf5ae1929f0383b3"
+      },
+      {
+        "id": "tr_arith_sum",
+        "input_sha256": "6e06e0bed6f03e4f95a3981ee601ea715951f101ed3a2df2c191c9b5b2b33dd1"
+      },
+      {
+        "id": "tr_base_conv",
+        "input_sha256": "664b3c6cd9af3283626451bd84c98091837cacb8d4294739d9ae60c2dc1fe788"
+      },
+      {
+        "id": "tr_inv_mod",
+        "input_sha256": "af58388206364af0cab653c8d9193b0e4d8182f25770110cbaa3c9072933ebdd"
+      }
+    ]
+  },
+  "router_folds": [
+    {
+      "test_id": "easy_math_linear",
+      "train_ids": [
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "easy_math_pow2_sum",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "easy_rust_pow2",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "easy_rust_align_up",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "med_math_mod_exp",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "med_math_grid_paths",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "med_rust_uleb128",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "med_rust_crc16",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "hard_math_crt",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_derangements",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "hard_math_derangements",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_rust_lis_len",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "hard_rust_lis_len",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_merge_intervals"
+      ]
+    },
+    {
+      "test_id": "hard_rust_merge_intervals",
+      "train_ids": [
+        "easy_math_linear",
+        "easy_math_pow2_sum",
+        "easy_rust_pow2",
+        "easy_rust_align_up",
+        "med_math_mod_exp",
+        "med_math_grid_paths",
+        "med_rust_uleb128",
+        "med_rust_crc16",
+        "hard_math_crt",
+        "hard_math_derangements",
+        "hard_rust_lis_len"
+      ]
+    }
+  ],
+  "schema": "soma.eval_splits/1",
+  "scope": "Calibration fits bridges. Validation measures geometry. No independent router train split: each of 12 test items is used for training in 11 folds. The best k=2 pool used all test results. Do not treat this as blind routing validation.",
+  "seed": null,
+  "source_sha256": {
+    "experiment_mb001_3domain_polymath_fusion.py": "208e7eb28f7fec098fea1f54f81d66d9404a8dd7b5d3d0e771d106357c035c2c",
+    "experiment_mb019_mb020_mb022_procrustes_router_and_invariance.py": "0fa2e89c3e4614de407962eba11b77ffb9a20f8adcf839bc758967dac9fcc66f",
+    "experiment_p7_1_rustc_cartridge_export.py": "f5594d6274712c33b7b12838c6590586e338b0728a22d77f6452932d6d25a719",
+    "ttca_gate.py": "20d5f9a09f71aadd6972c85f6e4dea098bc7cd205341fb00ea530fe457ab74ba"
+  },
+  "test_input_overlap_other_jobs": {
+    "000-mb157-r004": 0,
+    "001-mb068-r004": 0,
+    "001-mb179-s179": 0,
+    "002-mb177-r005": 0,
+    "003-mb177-r006": 0,
+    "004-mb057-r003-p2": 0,
+    "005-mb057-r003-p3": 0,
+    "006-mb178-r003": 0
+  }
+}

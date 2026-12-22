@@ -1,0 +1,181 @@
+{
+  "created_utc": "2026-12-21T04:42:31Z",
+  "python": "3.15.2",
+  "torch_installed_in_this_python": false,
+  "transformers_installed_in_this_python": false,
+  "c_compiler": "/usr/bin/gcc",
+  "host_model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "host_model_local_cache_found": false,
+  "tasks_file": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/cl02_fresh_tasks.json",
+  "tasks_sha256": "47bbe0507ae0a6264e24ce5dadbfe8b68f31ae148346d9ccaea5175411544381",
+  "expected_tasks_sha256": "47bbe0507ae0a6264e24ce5dadbfe8b68f31ae148346d9ccaea5175411544381",
+  "tasks_commitment_match": true,
+  "manifest_file": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/cl02_fresh_manifest.json",
+  "manifest_sha256": "6c207d5407fb1ae80ff9ec5941cf5a147858e7b11ce09dc07ce922b53aa02ba7",
+  "expected_manifest_sha256": "6c207d5407fb1ae80ff9ec5941cf5a147858e7b11ce09dc07ce922b53aa02ba7",
+  "manifest_commitment_match": true,
+  "split_sha256": {
+    "dev": "a02ebc50947fc1ae959b7c32872575f2d569da642a129518c0113b86bc1348ea",
+    "sealed": "e81dd8cf421224fc430aaf4c6f2153ed7a2b79f569655934437a0a9bb2af5fa4"
+  },
+  "expected_split_sha256": {
+    "dev": "a02ebc50947fc1ae959b7c32872575f2d569da642a129518c0113b86bc1348ea",
+    "sealed": "e81dd8cf421224fc430aaf4c6f2153ed7a2b79f569655934437a0a9bb2af5fa4"
+  },
+  "structure": {
+    "n_tasks": 40,
+    "per_split_skill": {
+      "dev/queue_stack_c99": 10,
+      "dev/vec_c99": 10,
+      "sealed/queue_stack_c99": 10,
+      "sealed/vec_c99": 10
+    },
+    "counts_ok": true,
+    "unique_task_ids": true,
+    "unique_symbols": true,
+    "symbol_collisions_with_old_panels": [],
+    "prompt_collisions_with_old_panels": [],
+    "harness_collisions_with_old_panels": [],
+    "distinct_new_symbols": true,
+    "distinct_new_prompts": true,
+    "distinct_new_harnesses": true,
+    "every_task_has_oracle_cases": true,
+    "oracle_case_count": 115,
+    "every_task_has_reference_solution": true,
+    "every_task_has_harness": true,
+    "seeds": {
+      "task_generation_seed": 20261221,
+      "oracle_case_seed": 20261221,
+      "greedy_decode_seed": 20261218,
+      "note": "Tasks and oracle expectations were authored deterministically from the prompt specifications; 20261221 is the committed authoring/oracle-check seed and 20261218 is the committed greedy-decode seed (same constant as CL-02, RNG is not consumed by greedy decoding)."
+    }
+  },
+  "verifiers": {
+    "current_c99_engine": {
+      "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/soma_v2_engine.py",
+      "present": true,
+      "sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+      "expected_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+      "matches_expected": true
+    },
+    "old_c99_snapshot": {
+      "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/soma_v2_engine.py.pre_t1_03",
+      "present": true,
+      "sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+      "expected_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+      "matches_expected": true,
+      "role": "provenance only (CL-02 era, NOT used for scoring)"
+    },
+    "old_vec_run_vec_c_test_file": {
+      "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/experiment_wave155_vec_c99_rsi.py",
+      "present": true,
+      "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+      "matches_expected": true,
+      "role": "provenance only (CL-02 era vec branch, NOT used for scoring)"
+    },
+    "scoring_verifier": {
+      "function": "verify_c99_fenced",
+      "engine_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/soma_v2_engine.py",
+      "engine_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+      "used_for": [
+        "queue_stack_c99",
+        "vec_c99"
+      ],
+      "changed_vs_cl02": true,
+      "change_note": "CL-02 scored queue_stack with the W300 pre-T1-03 snapshot and vec_c99 with run_vec_c_test (gcc -std=c99 -O2). CL-02-fresh scores BOTH skills with the current hardened verify_c99_fenced (d89ac6e6\u2026). This is a deliberate verifier-era sensitivity difference, not a same-verifier replication."
+    }
+  },
+  "cascade": {
+    "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/soma_v47_ternary_44skill.soma_cascade",
+    "source": "v47_repo_copy",
+    "present": true,
+    "bytes": 5743793,
+    "sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+    "pinned_v47_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+    "pinned_v47_match": true,
+    "active_members": {
+      "queue_stack_c99": {
+        "member": "1p5b_queue_stack_c99.tcart",
+        "loader": "ternary",
+        "bytes": 64237,
+        "sha256": "f71ee71c49db428b9a0d55e8b35f9f5925d95222e0af46cf8a4417fd8f70ca39"
+      },
+      "vec_c99": {
+        "member": "1p5b_vec_c99.tcart",
+        "loader": "ternary",
+        "bytes": 65261,
+        "sha256": "ef317b9e77ccbd236a1c7e32c03d036a77a854cae53119972774309c920f28c1"
+      }
+    },
+    "active_members_match_pinned": true
+  },
+  "soma_fuzz_oracle_coverage": {
+    "checked": true,
+    "oracle_covered_fresh_tasks": 0,
+    "oracle_clean_scoring_available": false,
+    "scoring_mode": "harness_clean_only",
+    "note": "SomaFuzz v0/gate oracle coverage is keyed to 63 SomaCross task ids; its vec_c99 coverage is ids 188-197 = the old VEC_UNSEEN_10 only, and queue_stack_c99 old ids are not among the fresh-task ids. None of the 40 new cl02_fresh_* tasks has a SomaFuzz oracle. Oracle-clean scoring is therefore UNAVAILABLE; we report harness-clean (verify_c99_fenced) separately and never label it oracle-clean.",
+    "gate_importable": true,
+    "oracle_task_ids_count": 63,
+    "oracle_task_id_range": [
+      168,
+      437
+    ],
+    "old_vec_unseen10_ids_covered": [
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197
+    ],
+    "fresh_task_ids_covered": []
+  },
+  "cl02_protocol_module_sha256": "168aacd4b85fed31a17b9ac747e64880ac3bee300c095eefb37942856f4cee5e",
+  "cl02_reused_panel_result_sha256": "32c9c3c38a0cc9657b66fa2457b67eb50074b8222c0d4fcb66fc467b3ba30b6c",
+  "compile_checks": {
+    "current_verifier_reference_pass": 40,
+    "current_verifier_reference_fail": [],
+    "current_verifier_stub_pass_unexpected": [],
+    "old_snapshot_reference_pass": 38,
+    "old_snapshot_reference_fail": [
+      {
+        "task_id": "cl02_fresh_dev_qs_04",
+        "symbol": "rpn_eval_i32",
+        "msg": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/tmp63o7xji8/t.c:27:29: error: call to undeclared library function 'strtol' with type 'long "
+      },
+      {
+        "task_id": "cl02_fresh_sealed_qs_10",
+        "symbol": "eval_prefix_i32",
+        "msg": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/tmp03i14nx8/t.c:27:29: error: call to undeclared library function 'strtol' with type 'long "
+      }
+    ],
+    "old_snapshot_note": "old pre-T1-03 snapshot lacks <stdlib.h>; some new references use strtol and are expected to fail there. Scoring uses the current hardened verifier only.",
+    "elapsed_s": 19.0
+  },
+  "checks": {
+    "tasks_commitment_match": true,
+    "manifest_commitment_match": true,
+    "split_digests_match": true,
+    "counts_40": true,
+    "unique_ids_40": true,
+    "unique_symbols_40": true,
+    "symbols_distinct_from_old": true,
+    "prompts_distinct_from_old": true,
+    "harnesses_distinct_from_old": true,
+    "oracle_cases_present": true,
+    "references_present": true,
+    "current_engine_sha_ok": true,
+    "old_snapshot_sha_ok": true,
+    "v47_cascade_pinned_ok": true,
+    "gcc_or_cc_present": true,
+    "oracle_coverage_unavailable_recorded": true,
+    "all_40_references_pass_current_hardened": true,
+    "all_40_stubs_fail_current_hardened": true
+  },
+  "required_checks_all_pass": true
+}

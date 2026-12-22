@@ -1,0 +1,644 @@
+{
+  "schema": "somac-cleanroom-v0.2-overlap-check",
+  "recorded_utc": "2026-12-21T14:11:12Z",
+  "scope": "full directed old-bank overlap check for all 16 active v0.2 tasks, including cl02_fresh_tasks.json",
+  "tasks_sha256": "2d034a7b1a23c2bda96e0690f7a114f9fcf691ed71ae7ce8c6f67d0300ac9957",
+  "old_bank_files": [
+    "succession_v0_tasks.json",
+    "succession_v01_tasks.json",
+    "succession_v02_tasks.json",
+    "cl02_fresh_tasks.json",
+    "cc_graph_fresh_tasks.json",
+    "somaboundary_v0_tasks.json",
+    "somawitness_v0_trial_tasks.json",
+    "somawitness_v0_1_trial_tasks.json",
+    "somasynth_v0_1_fresh_tasks.json",
+    "somasynth_v0_2_tasks.json"
+  ],
+  "old_records_scanned": 506,
+  "old_distinct_prompts_scanned": 391,
+  "old_records_by_bank": {
+    "succession_v0_tasks.json": 48,
+    "succession_v01_tasks.json": 96,
+    "succession_v02_tasks.json": 136,
+    "cl02_fresh_tasks.json": 40,
+    "cc_graph_fresh_tasks.json": 40,
+    "somaboundary_v0_tasks.json": 120,
+    "somawitness_v0_trial_tasks.json": 5,
+    "somawitness_v0_1_trial_tasks.json": 5,
+    "somasynth_v0_1_fresh_tasks.json": 10,
+    "somasynth_v0_2_tasks.json": 6
+  },
+  "cl02_records_scanned": 40,
+  "blocked_v01_histogram_active": false,
+  "blocked_old_histogram_record_count": 1,
+  "blocked_old_histogram_examples": [
+    {
+      "bank": "cl02_fresh_tasks.json",
+      "task_id": "cl02_fresh_dev_qs_03",
+      "symbol": "max_hist_rect_area_i64",
+      "prompt": "Write C99 `int64_t max_hist_rect_area_i64(const int32_t *h, size_t n)` returning the area of the largest rectangle that fits inside a histogram with `n` non-negative bar heights of width 1. Return `0` when `n == 0`."
+    }
+  ],
+  "hits": {
+    "exact_prompt_matches": 0,
+    "exact_entry_symbol_matches": 0,
+    "semantic_duplicate_tasks": 0,
+    "semantic_distinct_tasks": 16,
+    "all_16_compared": true
+  },
+  "per_task": [
+    {
+      "task_id": "scr_floor_mod_i32",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-24/invariant",
+          "symbol": "scc_0dd7_integer_sqrt_u64",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.253968
+        },
+        {
+          "bank": "succession_v02_tasks.json",
+          "task_id": "SX2-20/invariant",
+          "symbol": "scv2_7aa9_integer_sqrt_u64",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.253968
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-15/base",
+          "symbol": "sbi_18fc_ceil_div",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.227273
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Canonical nonnegative floor remainder for int64 value and positive int32 modulus. Old arithmetic helpers floor_avg and ceil_div are different I/O and identities; no old remainder/modulo task was found.",
+      "nearest_topical_old_task_ids": [
+        "SB-15/base :: sbi_18fc_ceil_div",
+        "SB-23/base :: sbi_009e_floor_avg"
+      ]
+    },
+    {
+      "task_id": "scr_count_bits_upto",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.013514,
+      "lexical_top3": [
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-02/base",
+          "symbol": "scc_18bc_is_prime_u32",
+          "fivegram_containment": 0.013514,
+          "token_jaccard": 0.238806
+        },
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-02/coverage",
+          "symbol": "scc_18bc_is_prime_u32",
+          "fivegram_containment": 0.013514,
+          "token_jaccard": 0.238806
+        },
+        {
+          "bank": "succession_v02_tasks.json",
+          "task_id": "SX2-16/base",
+          "symbol": "scv2_45c0_is_prime_u32",
+          "fivegram_containment": 0.013514,
+          "token_jaccard": 0.238806
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Cumulative total popcount of every integer 0..n. Old popcount64 returns popcount of one uint64 argument; that is adjacent, not the same problem.",
+      "nearest_topical_old_task_ids": [
+        "SX0-09/base :: scc_cbc2_popcount64"
+      ]
+    },
+    {
+      "task_id": "scr_count_primes_leq",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-27/base",
+          "symbol": "sbw_8df7_fits_u8",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.3
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-27/coverage",
+          "symbol": "sbw_8df7_fits_u8",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.3
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-27/silent_change",
+          "symbol": "sbw_8df7_fits_u8",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.297872
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct/adjacent only. Returns prime count pi(n); old is_prime_u32 returns a primality Boolean. Different output and counting objective.",
+      "nearest_topical_old_task_ids": [
+        "SX1-02/base :: scc_18bc_is_prime_u32",
+        "SX2-16/base :: scv2_45c0_is_prime_u32"
+      ]
+    },
+    {
+      "task_id": "scr_merge_intervals",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-01/silent_change",
+          "symbol": "sbg_12ec_is_matching",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.284404
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-13/silent_change",
+          "symbol": "sbg_0e54_has_self_loop",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.269231
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-09/silent_change",
+          "symbol": "sbg_d3b6_self_loops_count",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.268519
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Merge overlapping/touching closed intervals from arbitrary order. Old merge_sorted_i32 merges already-sorted arrays; no old interval-union task found.",
+      "nearest_topical_old_task_ids": [
+        "cl02_fresh_sealed_qs_05 :: merge_sorted_i32"
+      ]
+    },
+    {
+      "task_id": "scr_count_subarray_sum",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.028571,
+      "lexical_top3": [
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/silent_change",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.028571,
+          "token_jaccard": 0.25
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/base",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.028571,
+          "token_jaccard": 0.246914
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/coverage",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.028571,
+          "token_jaccard": 0.246914
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Count all nonempty subarrays with a given arbitrary signed sum. Old sum_subarray_min_i64 sums minima and trapped_water_i64 is rain-water; neither counts target sums.",
+      "nearest_topical_old_task_ids": [
+        "cl02_fresh_sealed_qs_02 :: sum_subarray_min_i64",
+        "cl02_fresh_dev_qs_09 :: trapped_water_i64"
+      ]
+    },
+    {
+      "task_id": "scr_matrix_chain_min_ops",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/base",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.258824
+        },
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/coverage",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.258824
+        },
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-21/invariant",
+          "symbol": "scc_712c_matrix_prefix_sum_i64",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.232323
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Minimum scalar-multiplication cost by parenthesizing an ordered dimension chain. The 506-record corpus has no matrix-chain/parenthesization task and no matching symbol/template; old matrix tasks are different operations.",
+      "nearest_topical_old_task_ids": []
+    },
+    {
+      "task_id": "scr_zero_matrix",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.016,
+      "lexical_top3": [
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-01/silent_change",
+          "symbol": "scc_312a_boundary_sum_i32",
+          "fivegram_containment": 0.016,
+          "token_jaccard": 0.255319
+        },
+        {
+          "bank": "succession_v02_tasks.json",
+          "task_id": "SX2-05/silent_change",
+          "symbol": "scv2_41d4_boundary_sum_i32",
+          "fivegram_containment": 0.016,
+          "token_jaccard": 0.255319
+        },
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-01/base",
+          "symbol": "scc_312a_boundary_sum_i32",
+          "fivegram_containment": 0.016,
+          "token_jaccard": 0.191489
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. In-place set each original-zero's whole row and column to zero. Old matrix tasks are sums, scaling/addition, rotation, prefix sums; no original-zero propagation/zero-matrix task was found.",
+      "nearest_topical_old_task_ids": [
+        "SX1-21/invariant :: scc_712c_matrix_prefix_sum_i64",
+        "SX1-23/base :: scc_e90d_rotate90_cw_i32"
+      ]
+    },
+    {
+      "task_id": "scr_min_swaps_perm",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0125,
+      "lexical_top3": [
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/silent_change",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.0125,
+          "token_jaccard": 0.298507
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/base",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.0125,
+          "token_jaccard": 0.275362
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/coverage",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.0125,
+          "token_jaccard": 0.275362
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Minimum arbitrary swaps to sort a permutation (cycle count). Old sort task sorts values; no old permutation-cycle/swap-count task was found.",
+      "nearest_topical_old_task_ids": [
+        "SX0-08/base :: scc_eb63_sort_i32"
+      ]
+    },
+    {
+      "task_id": "scr_max_product_subarray",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.010989,
+      "lexical_top3": [
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/base",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.010989,
+          "token_jaccard": 0.263889
+        },
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/coverage",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.010989,
+          "token_jaccard": 0.263889
+        },
+        {
+          "bank": "cl02_fresh_tasks.json",
+          "task_id": "cl02_fresh_sealed_qs_02",
+          "symbol": "sum_subarray_min_i64",
+          "fivegram_containment": 0.010989,
+          "token_jaccard": 0.202703
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Maximum nonempty contiguous product with small bounded factors. Old subarray tasks compute minima sums or rain water; no max-product subarray task was found.",
+      "nearest_topical_old_task_ids": [
+        "cl02_fresh_sealed_qs_02 :: sum_subarray_min_i64",
+        "cl02_fresh_dev_qs_09 :: trapped_water_i64"
+      ]
+    },
+    {
+      "task_id": "scr_min_path_sum",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.020833,
+      "lexical_top3": [
+        {
+          "bank": "cc_graph_fresh_tasks.json",
+          "task_id": "SXG-01/base",
+          "symbol": "ccgf_c06d_count_open_regions",
+          "fivegram_containment": 0.020833,
+          "token_jaccard": 0.223301
+        },
+        {
+          "bank": "cc_graph_fresh_tasks.json",
+          "task_id": "SXG-01/coverage",
+          "symbol": "ccgf_c06d_count_open_regions",
+          "fivegram_containment": 0.020833,
+          "token_jaccard": 0.223301
+        },
+        {
+          "bank": "cc_graph_fresh_tasks.json",
+          "task_id": "SXG-03/base",
+          "symbol": "ccgf_eb96_grid_path_len",
+          "fivegram_containment": 0.020833,
+          "token_jaccard": 0.223214
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Weighted right/down grid path sum with negative weights. Old grid/adjacency tasks compute unweighted path lengths or reachability, not minimum weighted path sum.",
+      "nearest_topical_old_task_ids": [
+        "SXG-03/base :: ccgf_eb96_grid_path_len",
+        "SXG-04/base :: ccgf_d27d_path_distance_vertices"
+      ]
+    },
+    {
+      "task_id": "scr_schedule_max_profit",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-01/silent_change",
+          "symbol": "sbg_12ec_is_matching",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.207692
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-01/base",
+          "symbol": "sbg_12ec_is_matching",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.205882
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-01/coverage",
+          "symbol": "sbg_12ec_is_matching",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.205882
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Weighted interval scheduling maximizing profit over compatible half-open intervals. No old scheduling/interval-profit task was found.",
+      "nearest_topical_old_task_ids": []
+    },
+    {
+      "task_id": "scr_edit_distance",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-13/silent_change",
+          "symbol": "sbg_0e54_has_self_loop",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.265957
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-07/base",
+          "symbol": "sbz_cf8b_longest_equal_run_u8",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.259259
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-07/coverage",
+          "symbol": "sbz_cf8b_longest_equal_run_u8",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.259259
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Levenshtein insertion/deletion/substitution distance over byte strings. No old edit-distance/Levenshtein task was found.",
+      "nearest_topical_old_task_ids": []
+    },
+    {
+      "task_id": "scr_pow_mod_u64",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.0,
+      "lexical_top3": [
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-02/base",
+          "symbol": "scc_18bc_is_prime_u32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.238095
+        },
+        {
+          "bank": "succession_v01_tasks.json",
+          "task_id": "SX1-02/coverage",
+          "symbol": "scc_18bc_is_prime_u32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.238095
+        },
+        {
+          "bank": "succession_v02_tasks.json",
+          "task_id": "SX2-16/base",
+          "symbol": "scv2_45c0_is_prime_u32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.238095
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Modular exponentiation under a safe modulus. Old bit/pow2 helpers are not modular exponentiation; no old pow_mod task was found.",
+      "nearest_topical_old_task_ids": []
+    },
+    {
+      "task_id": "scr_count_inversions",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.014493,
+      "lexical_top3": [
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/silent_change",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.014493,
+          "token_jaccard": 0.254237
+        },
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/base",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.014493,
+          "token_jaccard": 0.222222
+        },
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-01/coverage",
+          "symbol": "scc_9394_sum_sq_i32",
+          "fivegram_containment": 0.014493,
+          "token_jaccard": 0.222222
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Count i<j with a[i]>a[j]. No old inversion-count/order-statistics-pair task was found; old selection/sort tasks return values/orders.",
+      "nearest_topical_old_task_ids": []
+    },
+    {
+      "task_id": "scr_lps_length",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.041237,
+      "lexical_top3": [
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-02/base",
+          "symbol": "scc_3bda_palindrome_check",
+          "fivegram_containment": 0.041237,
+          "token_jaccard": 0.273973
+        },
+        {
+          "bank": "succession_v0_tasks.json",
+          "task_id": "SX0-02/coverage",
+          "symbol": "scc_3bda_palindrome_check",
+          "fivegram_containment": 0.041237,
+          "token_jaccard": 0.273973
+        },
+        {
+          "bank": "succession_v02_tasks.json",
+          "task_id": "SX2-09/base",
+          "symbol": "scv2_a495_rle_longest_run_u8",
+          "fivegram_containment": 0.020619,
+          "token_jaccard": 0.178082
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct/adjacent only. Longest palindromic subsequence length; old palindrome_check returns a Boolean for the whole NUL-terminated string. Different output, domain and algorithm.",
+      "nearest_topical_old_task_ids": [
+        "SX0-02/base :: scc_3bda_palindrome_check"
+      ]
+    },
+    {
+      "task_id": "scr_coin_change_min",
+      "records_compared": 506,
+      "distinct_old_prompts_compared": 391,
+      "cl02_records_compared": 40,
+      "exact_prompt_match": false,
+      "exact_symbol_match": false,
+      "max_fivegram_containment": 0.013514,
+      "lexical_top3": [
+        {
+          "bank": "succession_v02_tasks.json",
+          "task_id": "SX2-27/invariant",
+          "symbol": "scv2_7fbe_ringbuf_offer_u32",
+          "fivegram_containment": 0.013514,
+          "token_jaccard": 0.141176
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/base",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.298507
+        },
+        {
+          "bank": "somaboundary_v0_tasks.json",
+          "task_id": "SB-18/coverage",
+          "symbol": "sbz_e273_distinct_sorted_i32",
+          "fivegram_containment": 0.0,
+          "token_jaccard": 0.298507
+        }
+      ],
+      "semantic_review_verdict": "DISTINCT",
+      "semantic_review_rationale": "Distinct. Unbounded minimum-coin count for exact amount or -1. No old coin-change/denomination task was found.",
+      "nearest_topical_old_task_ids": []
+    }
+  ],
+  "method": "Loaded all 506 records from the ten audit-named bank files. For each active task: exact prompt/symbol comparison, 5-word-shingle containment and token Jaccard retrieval over all 506 records, then source-level problem-identity review of the candidate and the topically adjacent records. The author review is not an independent audit.",
+  "limitations": [
+    "Automated lexical similarity cannot prove semantic novelty; manual source review is author-shared and needs independent confirmation.",
+    "This covers only the ten named old-bank JSON files, not any unlisted artifact.",
+    "No candidate/model/GPU run; no capability claim; G0 remains STOP."
+  ]
+}

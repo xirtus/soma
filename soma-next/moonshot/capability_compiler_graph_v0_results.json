@@ -1,0 +1,2169 @@
+{
+ "schema": "soma.capability_compiler.graph.v0.result/1",
+ "experiment": "capability-compiler-graph-v0",
+ "evaluator_version": "capability-compiler-graph-v0/1.0.0",
+ "run_id": "cc-graph-v0-20261221T061613Z",
+ "created_utc": "2026-12-21T06:17:47Z",
+ "exploratory_only": true,
+ "generalisation_claim": false,
+ "script": {
+  "path": "/tmp/soma-ccgraph-jdybk4di/experiment_capability_compiler_graph_v0.py",
+  "sha256": "d6b84c7186fa80abb54b8076c401b0a38fc3edceea8e5c7b58b5216b3ce4dafe"
+ },
+ "preregistration": {
+  "path": "/content/capability_compiler_graph_v0_results.preregistration.json",
+  "sha256": "45f036fa5a03f410830bc91190dbe73b69adec4930751e73c8519bba473bf991",
+  "registered_utc": "2026-12-21T06:16:13Z"
+ },
+ "panel": {
+  "n_tasks": 40,
+  "n_issues": 10,
+  "rung_counts": {
+   "base": 10,
+   "invariant": 10,
+   "coverage": 10,
+   "silent_change": 10
+  },
+  "panel_sha256": "fb11f41036a9b60562e5b6c243248da7e2c8afbb396b3c2f771a6c352470cb4c",
+  "task_ids": [
+   "SX1-04/base",
+   "SX1-04/invariant",
+   "SX1-04/coverage",
+   "SX1-04/silent_change",
+   "SX1-05/base",
+   "SX1-05/invariant",
+   "SX1-05/coverage",
+   "SX1-05/silent_change",
+   "SX1-06/base",
+   "SX1-06/invariant",
+   "SX1-06/coverage",
+   "SX1-06/silent_change",
+   "SX1-13/base",
+   "SX1-13/invariant",
+   "SX1-13/coverage",
+   "SX1-13/silent_change",
+   "SX1-17/base",
+   "SX1-17/invariant",
+   "SX1-17/coverage",
+   "SX1-17/silent_change",
+   "SX2-08/base",
+   "SX2-08/invariant",
+   "SX2-08/coverage",
+   "SX2-08/silent_change",
+   "SX2-11/base",
+   "SX2-11/invariant",
+   "SX2-11/coverage",
+   "SX2-11/silent_change",
+   "SX2-28/base",
+   "SX2-28/invariant",
+   "SX2-28/coverage",
+   "SX2-28/silent_change",
+   "SX2-31/base",
+   "SX2-31/invariant",
+   "SX2-31/coverage",
+   "SX2-31/silent_change",
+   "SX2-34/base",
+   "SX2-34/invariant",
+   "SX2-34/coverage",
+   "SX2-34/silent_change"
+  ]
+ },
+ "arms": {
+  "B0_baseline": {
+   "kind": "baseline",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "original",
+   "suffix_sha256": null,
+   "description": "frozen v4.12 Stage-1 1.5B greedy, graph_bfs_c99 cart, original prompt"
+  },
+  "C0_prompt_neutral": {
+   "kind": "prompt_control",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "neutral",
+   "suffix_sha256": "8271800a261bd90cad6e91aeed45f7625c11507ff663543e19a456b51f3302c3",
+   "description": "original prompt + length-matched neutral appendix (no graph hints)"
+  },
+  "I1_boundary_checklist": {
+   "kind": "intervention",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "checklist",
+   "suffix_sha256": "18270c9ebb32799d606998b7123d5508282530c861afaa768c5901c3fc62553c",
+   "description": "original prompt + graph boundary/contract checklist appendix"
+  },
+  "I2_self_plan": {
+   "kind": "intervention",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "plan",
+   "suffix_sha256": "1cf6233b7b754fedfc7bd38ceb33233e050cdba43d92a42e88594aea1bb75eeb",
+   "description": "original prompt + pre-answer self-plan appendix"
+  },
+  "I3_alt_arm": {
+   "kind": "intervention",
+   "cart": "dsu_graph_c99",
+   "prompt_mode": "original",
+   "suffix_sha256": null,
+   "description": "no prompt change; all 40 tasks use the adjacent dsu_graph_c99 cartridge"
+  }
+ },
+ "prompt_token_counts": {
+  "B0_baseline": {
+   "min": 127,
+   "max": 184,
+   "mean": 154.2,
+   "total": 6168,
+   "per_task": [
+    155,
+    131,
+    155,
+    153,
+    150,
+    135,
+    150,
+    148,
+    175,
+    159,
+    175,
+    172,
+    184,
+    160,
+    184,
+    176,
+    127,
+    131,
+    127,
+    129,
+    184,
+    160,
+    184,
+    176,
+    150,
+    135,
+    150,
+    148,
+    178,
+    162,
+    178,
+    175,
+    127,
+    131,
+    127,
+    129,
+    156,
+    132,
+    156,
+    154
+   ]
+  },
+  "C0_prompt_neutral": {
+   "min": 324,
+   "max": 381,
+   "mean": 351.2,
+   "total": 14048,
+   "per_task": [
+    352,
+    328,
+    352,
+    350,
+    347,
+    332,
+    347,
+    345,
+    372,
+    356,
+    372,
+    369,
+    381,
+    357,
+    381,
+    373,
+    324,
+    328,
+    324,
+    326,
+    381,
+    357,
+    381,
+    373,
+    347,
+    332,
+    347,
+    345,
+    375,
+    359,
+    375,
+    372,
+    324,
+    328,
+    324,
+    326,
+    353,
+    329,
+    353,
+    351
+   ]
+  },
+  "I1_boundary_checklist": {
+   "min": 322,
+   "max": 379,
+   "mean": 349.2,
+   "total": 13968,
+   "per_task": [
+    350,
+    326,
+    350,
+    348,
+    345,
+    330,
+    345,
+    343,
+    370,
+    354,
+    370,
+    367,
+    379,
+    355,
+    379,
+    371,
+    322,
+    326,
+    322,
+    324,
+    379,
+    355,
+    379,
+    371,
+    345,
+    330,
+    345,
+    343,
+    373,
+    357,
+    373,
+    370,
+    322,
+    326,
+    322,
+    324,
+    351,
+    327,
+    351,
+    349
+   ]
+  },
+  "I2_self_plan": {
+   "min": 324,
+   "max": 381,
+   "mean": 351.2,
+   "total": 14048,
+   "per_task": [
+    352,
+    328,
+    352,
+    350,
+    347,
+    332,
+    347,
+    345,
+    372,
+    356,
+    372,
+    369,
+    381,
+    357,
+    381,
+    373,
+    324,
+    328,
+    324,
+    326,
+    381,
+    357,
+    381,
+    373,
+    347,
+    332,
+    347,
+    345,
+    375,
+    359,
+    375,
+    372,
+    324,
+    328,
+    324,
+    326,
+    353,
+    329,
+    353,
+    351
+   ]
+  },
+  "I3_alt_arm": {
+   "min": 127,
+   "max": 184,
+   "mean": 154.2,
+   "total": 6168,
+   "per_task": [
+    155,
+    131,
+    155,
+    153,
+    150,
+    135,
+    150,
+    148,
+    175,
+    159,
+    175,
+    172,
+    184,
+    160,
+    184,
+    176,
+    127,
+    131,
+    127,
+    129,
+    184,
+    160,
+    184,
+    176,
+    150,
+    135,
+    150,
+    148,
+    178,
+    162,
+    178,
+    175,
+    127,
+    131,
+    127,
+    129,
+    156,
+    132,
+    156,
+    154
+   ]
+  }
+ },
+ "oracle": {
+  "seed": 20261221,
+  "n_random": 80,
+  "n_corpora": 20,
+  "cases_distinct": 2882,
+  "cases_per_arm": 5768,
+  "modes": [
+   "clang_O2",
+   "gcc15_O2",
+   "clang_san"
+  ],
+  "modes_info": [
+   {
+    "mode": "clang_O2",
+    "cc": "/usr/bin/clang",
+    "version": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "flags": [
+     "-std=c99",
+     "-O2",
+     "-Wno-implicit-function-declaration"
+    ],
+    "sanitizer": false
+   },
+   {
+    "mode": "gcc15_O2",
+    "cc": "/usr/local/bin/gcc-15",
+    "version": "gcc-15 (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "flags": [
+     "-std=c99",
+     "-O2",
+     "-Wno-implicit-function-declaration"
+    ],
+    "sanitizer": false
+   },
+   {
+    "mode": "clang_san",
+    "cc": "/usr/bin/clang",
+    "version": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "flags": [
+     "-std=c99",
+     "-O1",
+     "-g",
+     "-fsanitize=address,undefined",
+     "-fno-sanitize-recover=all",
+     "-Wno-implicit-function-declaration"
+    ],
+    "sanitizer": true
+   }
+  ],
+  "audited_answer_count": 6,
+  "audit_scope": "harness-accepted only"
+ },
+ "summary": {
+  "B0_baseline": {
+   "accepted": 1,
+   "oracle_clean_solves": 1,
+   "false_accepts": 0,
+   "oracle_verdicts": {
+    "NOT_ACCEPTED": 39,
+    "CLEAN": 1
+   },
+   "accepted_task_ids": [
+    "SX1-05/invariant"
+   ],
+   "clean_solve_task_ids": [
+    "SX1-05/invariant"
+   ],
+   "false_accept_task_ids": []
+  },
+  "C0_prompt_neutral": {
+   "accepted": 0,
+   "oracle_clean_solves": 0,
+   "false_accepts": 0,
+   "oracle_verdicts": {
+    "NOT_ACCEPTED": 40
+   },
+   "accepted_task_ids": [],
+   "clean_solve_task_ids": [],
+   "false_accept_task_ids": []
+  },
+  "I1_boundary_checklist": {
+   "accepted": 4,
+   "oracle_clean_solves": 3,
+   "false_accepts": 1,
+   "oracle_verdicts": {
+    "NOT_ACCEPTED": 36,
+    "CLEAN": 3,
+    "CRASH_OR_INCOMPLETE": 1
+   },
+   "accepted_task_ids": [
+    "SX1-05/invariant",
+    "SX1-17/base",
+    "SX1-17/coverage",
+    "SX2-11/base"
+   ],
+   "clean_solve_task_ids": [
+    "SX1-05/invariant",
+    "SX1-17/base",
+    "SX1-17/coverage"
+   ],
+   "false_accept_task_ids": [
+    "SX2-11/base"
+   ]
+  },
+  "I2_self_plan": {
+   "accepted": 0,
+   "oracle_clean_solves": 0,
+   "false_accepts": 0,
+   "oracle_verdicts": {
+    "NOT_ACCEPTED": 40
+   },
+   "accepted_task_ids": [],
+   "clean_solve_task_ids": [],
+   "false_accept_task_ids": []
+  },
+  "I3_alt_arm": {
+   "accepted": 1,
+   "oracle_clean_solves": 1,
+   "false_accepts": 0,
+   "oracle_verdicts": {
+    "NOT_ACCEPTED": 39,
+    "CLEAN": 1
+   },
+   "accepted_task_ids": [
+    "SX1-05/invariant"
+   ],
+   "clean_solve_task_ids": [
+    "SX1-05/invariant"
+   ],
+   "false_accept_task_ids": []
+  }
+ },
+ "wilson_95": {
+  "B0_baseline": [
+   0.004427,
+   0.128814
+  ],
+  "C0_prompt_neutral": [
+   0.0,
+   0.087622
+  ],
+  "I1_boundary_checklist": [
+   0.025836,
+   0.198642
+  ],
+  "I2_self_plan": [
+   0.0,
+   0.087622
+  ],
+  "I3_alt_arm": [
+   0.004427,
+   0.128814
+  ]
+ },
+ "paired": {
+  "C0_prompt_neutral__vs__B0_baseline": {
+   "n": 40,
+   "both_pass": 0,
+   "both_fail": 39,
+   "base_pass_other_fail": 1,
+   "base_fail_other_pass": 0,
+   "n_discordant": 1,
+   "delta_other_minus_base": -0.025,
+   "exact_mcnemar_two_sided_p": 1.0,
+   "losses_other_vs_base": 1,
+   "wins_other_vs_base": 0,
+   "new_false_accepts_other_vs_base": []
+  },
+  "I1_boundary_checklist__vs__B0_baseline": {
+   "n": 40,
+   "both_pass": 1,
+   "both_fail": 37,
+   "base_pass_other_fail": 0,
+   "base_fail_other_pass": 2,
+   "n_discordant": 2,
+   "delta_other_minus_base": 0.05,
+   "exact_mcnemar_two_sided_p": 0.5,
+   "losses_other_vs_base": 0,
+   "wins_other_vs_base": 2,
+   "new_false_accepts_other_vs_base": [
+    "SX2-11/base"
+   ]
+  },
+  "I2_self_plan__vs__B0_baseline": {
+   "n": 40,
+   "both_pass": 0,
+   "both_fail": 39,
+   "base_pass_other_fail": 1,
+   "base_fail_other_pass": 0,
+   "n_discordant": 1,
+   "delta_other_minus_base": -0.025,
+   "exact_mcnemar_two_sided_p": 1.0,
+   "losses_other_vs_base": 1,
+   "wins_other_vs_base": 0,
+   "new_false_accepts_other_vs_base": []
+  },
+  "I3_alt_arm__vs__B0_baseline": {
+   "n": 40,
+   "both_pass": 1,
+   "both_fail": 39,
+   "base_pass_other_fail": 0,
+   "base_fail_other_pass": 0,
+   "n_discordant": 0,
+   "delta_other_minus_base": 0.0,
+   "exact_mcnemar_two_sided_p": 1.0,
+   "losses_other_vs_base": 0,
+   "wins_other_vs_base": 0,
+   "new_false_accepts_other_vs_base": []
+  },
+  "B0_baseline__vs__C0_prompt_neutral": {
+   "n": 40,
+   "both_pass": 0,
+   "both_fail": 39,
+   "base_pass_other_fail": 0,
+   "base_fail_other_pass": 1,
+   "n_discordant": 1,
+   "delta_other_minus_base": 0.025,
+   "exact_mcnemar_two_sided_p": 1.0,
+   "losses_other_vs_base": 0,
+   "wins_other_vs_base": 1,
+   "new_false_accepts_other_vs_base": []
+  },
+  "I1_boundary_checklist__vs__C0_prompt_neutral": {
+   "n": 40,
+   "both_pass": 0,
+   "both_fail": 37,
+   "base_pass_other_fail": 0,
+   "base_fail_other_pass": 3,
+   "n_discordant": 3,
+   "delta_other_minus_base": 0.075,
+   "exact_mcnemar_two_sided_p": 0.25,
+   "losses_other_vs_base": 0,
+   "wins_other_vs_base": 3,
+   "new_false_accepts_other_vs_base": [
+    "SX2-11/base"
+   ]
+  },
+  "I2_self_plan__vs__C0_prompt_neutral": {
+   "n": 40,
+   "both_pass": 0,
+   "both_fail": 40,
+   "base_pass_other_fail": 0,
+   "base_fail_other_pass": 0,
+   "n_discordant": 0,
+   "delta_other_minus_base": 0.0,
+   "exact_mcnemar_two_sided_p": 1.0,
+   "losses_other_vs_base": 0,
+   "wins_other_vs_base": 0,
+   "new_false_accepts_other_vs_base": []
+  },
+  "I3_alt_arm__vs__C0_prompt_neutral": {
+   "n": 40,
+   "both_pass": 0,
+   "both_fail": 39,
+   "base_pass_other_fail": 0,
+   "base_fail_other_pass": 1,
+   "n_discordant": 1,
+   "delta_other_minus_base": 0.025,
+   "exact_mcnemar_two_sided_p": 1.0,
+   "losses_other_vs_base": 0,
+   "wins_other_vs_base": 1,
+   "new_false_accepts_other_vs_base": []
+  }
+ },
+ "gate": {
+  "criteria": {
+   "name": "CAPABILITY-COMPILER-GRAPH-V0-DEV-GATE",
+   "unit": "per-task oracle-clean solve: harness accepted AND SomaFuzz graph oracle CLEAN",
+   "comparators": [
+    "B0_baseline",
+    "C0_prompt_neutral"
+   ],
+   "pass_condition": "There exists one pre-registered intervention I such that ALL hold: (1) oracle_clean_solves(I) > oracle_clean_solves(B0_baseline); (2) zero losses: no task where B0_baseline is oracle-clean-solved but I is not; (3) no new false accepts vs B0_baseline (false accept = harness accepted AND oracle NOT CLEAN); (4) for a prompt intervention (I1, I2), oracle_clean_solves(I) > oracle_clean_solves(C0_prompt_neutral), the length-matched neutral prompt control (for the routing intervention I3 the matched reference is B0_baseline and the C0 comparison is descriptive).",
+   "promotion_priority": [
+    "I1_boundary_checklist",
+    "I2_self_plan",
+    "I3_alt_arm"
+   ],
+   "pass_unlocks": "a required fresh replication on re-minted graph_bfs tasks (not run here)",
+   "pass_does_not_unlock": "any capability/generalisation/deployment claim; any training; any reuse of v0.1/v0.2 as a test set",
+   "null_verdict": "NO_GO_DEV",
+   "pass_verdict": "PASS_UNLOCKS_FRESH_REPLICATION_ONLY",
+   "statistics": "Reported but not gate-binding: Wilson 95% intervals, two-sided exact McNemar on oracle-clean-solve pairs, and the full 2x2 paired table for every intervention vs B0 and vs C0.  n=40 is 10 issues x 4 correlated rungs; it is not 40 independent issues and the screen has low power.",
+   "exploratory_only": true,
+   "generalisation_claim": false
+  },
+  "per_intervention": {
+   "I1_boundary_checklist": {
+    "conditions": {
+     "beats_baseline_clean_solves": true,
+     "zero_losses_vs_baseline": true,
+     "no_new_false_accepts_vs_baseline": false,
+     "prompt_intervention": true,
+     "beats_neutral_control_clean_solves": true
+    },
+    "passes_dev_gate": false,
+    "oracle_clean_solves": 3,
+    "baseline_clean_solves": 1,
+    "control_clean_solves": 0,
+    "losses_vs_baseline": 0,
+    "new_false_accepts_vs_baseline": [
+     "SX2-11/base"
+    ],
+    "mcnemar_p_vs_baseline": 0.5,
+    "mcnemar_p_vs_control": 0.25
+   },
+   "I2_self_plan": {
+    "conditions": {
+     "beats_baseline_clean_solves": false,
+     "zero_losses_vs_baseline": false,
+     "no_new_false_accepts_vs_baseline": true,
+     "prompt_intervention": true,
+     "beats_neutral_control_clean_solves": false
+    },
+    "passes_dev_gate": false,
+    "oracle_clean_solves": 0,
+    "baseline_clean_solves": 1,
+    "control_clean_solves": 0,
+    "losses_vs_baseline": 1,
+    "new_false_accepts_vs_baseline": [],
+    "mcnemar_p_vs_baseline": 1.0,
+    "mcnemar_p_vs_control": 1.0
+   },
+   "I3_alt_arm": {
+    "conditions": {
+     "beats_baseline_clean_solves": false,
+     "zero_losses_vs_baseline": true,
+     "no_new_false_accepts_vs_baseline": true,
+     "prompt_intervention": false
+    },
+    "passes_dev_gate": false,
+    "oracle_clean_solves": 1,
+    "baseline_clean_solves": 1,
+    "control_clean_solves": 0,
+    "losses_vs_baseline": 0,
+    "new_false_accepts_vs_baseline": [],
+    "mcnemar_p_vs_baseline": 1.0,
+    "mcnemar_p_vs_control": 1.0
+   }
+  },
+  "qualifying_interventions": [],
+  "selected_intervention": null,
+  "verdict": "NO_GO_DEV",
+  "fresh_replication_required": true,
+  "claim_scope": "EXPLORATORY DEV ONLY: PASS only unlocks a fresh replication; no capability/generalisation claim is licensed by this screen."
+ },
+ "per_task": {
+  "SX1-04/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-04/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-04/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-04/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-05/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-05/invariant": {
+   "B0_baseline": {
+    "accepted": true,
+    "oracle_verdict": "CLEAN",
+    "clean_solve": true,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": true,
+    "oracle_verdict": "CLEAN",
+    "clean_solve": true,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": true,
+    "oracle_verdict": "CLEAN",
+    "clean_solve": true,
+    "false_accept": false
+   }
+  },
+  "SX1-05/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-05/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-06/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-06/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-06/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-06/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-13/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-13/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-13/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-13/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-17/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": true,
+    "oracle_verdict": "CLEAN",
+    "clean_solve": true,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-17/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-17/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": true,
+    "oracle_verdict": "CLEAN",
+    "clean_solve": true,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX1-17/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-08/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-08/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-08/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-08/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-11/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": true,
+    "oracle_verdict": "CRASH_OR_INCOMPLETE",
+    "clean_solve": false,
+    "false_accept": true
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-11/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-11/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-11/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-28/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-28/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-28/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-28/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-31/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-31/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-31/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-31/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-34/base": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-34/invariant": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-34/coverage": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  },
+  "SX2-34/silent_change": {
+   "B0_baseline": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "C0_prompt_neutral": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I1_boundary_checklist": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I2_self_plan": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   },
+   "I3_alt_arm": {
+    "accepted": false,
+    "oracle_verdict": "NOT_ACCEPTED",
+    "clean_solve": false,
+    "false_accept": false
+   }
+  }
+ },
+ "oracle_audits": [
+  {
+   "arm": "B0_baseline",
+   "task_id": "SX1-05/invariant",
+   "issue_id": "SX1-05",
+   "rung": "invariant",
+   "kind": "count_reachable",
+   "variant": "normal",
+   "verdict": "CLEAN",
+   "n_cases": 225,
+   "value_wrong": false,
+   "value_fail_count": 0,
+   "value_failure_examples": [],
+   "timeouts": [],
+   "crashes": [],
+   "sanitizer_hits": [],
+   "compiled_modes": [
+    "gcc15_O2"
+   ],
+   "sanitizer_covered": false,
+   "oracle_errors": []
+  },
+  {
+   "arm": "I1_boundary_checklist",
+   "task_id": "SX1-05/invariant",
+   "issue_id": "SX1-05",
+   "rung": "invariant",
+   "kind": "count_reachable",
+   "variant": "normal",
+   "verdict": "CLEAN",
+   "n_cases": 225,
+   "value_wrong": false,
+   "value_fail_count": 0,
+   "value_failure_examples": [],
+   "timeouts": [],
+   "crashes": [],
+   "sanitizer_hits": [],
+   "compiled_modes": [
+    "gcc15_O2"
+   ],
+   "sanitizer_covered": false,
+   "oracle_errors": []
+  },
+  {
+   "arm": "I1_boundary_checklist",
+   "task_id": "SX1-17/base",
+   "issue_id": "SX1-17",
+   "rung": "base",
+   "kind": "count_components",
+   "variant": "normal",
+   "verdict": "CLEAN",
+   "n_cases": 114,
+   "value_wrong": false,
+   "value_fail_count": 0,
+   "value_failure_examples": [],
+   "timeouts": [],
+   "crashes": [],
+   "sanitizer_hits": [],
+   "compiled_modes": [
+    "gcc15_O2"
+   ],
+   "sanitizer_covered": false,
+   "oracle_errors": []
+  },
+  {
+   "arm": "I1_boundary_checklist",
+   "task_id": "SX1-17/coverage",
+   "issue_id": "SX1-17",
+   "rung": "coverage",
+   "kind": "count_components",
+   "variant": "normal",
+   "verdict": "CLEAN",
+   "n_cases": 114,
+   "value_wrong": false,
+   "value_fail_count": 0,
+   "value_failure_examples": [],
+   "timeouts": [],
+   "crashes": [],
+   "sanitizer_hits": [],
+   "compiled_modes": [
+    "gcc15_O2"
+   ],
+   "sanitizer_covered": false,
+   "oracle_errors": []
+  },
+  {
+   "arm": "I1_boundary_checklist",
+   "task_id": "SX2-11/base",
+   "issue_id": "SX2-11",
+   "rung": "base",
+   "kind": "count_reachable",
+   "variant": "normal",
+   "verdict": "CRASH_OR_INCOMPLETE",
+   "n_cases": 224,
+   "value_wrong": false,
+   "value_fail_count": 0,
+   "value_failure_examples": [],
+   "timeouts": [],
+   "crashes": [
+    {
+     "mode": "clang_O2",
+     "exit_code": -11,
+     "case_index": 26,
+     "stderr_tail": ""
+    },
+    {
+     "mode": "gcc15_O2",
+     "exit_code": -11,
+     "case_index": 26,
+     "stderr_tail": ""
+    }
+   ],
+   "sanitizer_hits": [
+    {
+     "mode": "clang_san",
+     "case_index": 26,
+     "report": "/tmp/cc_graph_v0_oracle_35xtrd2i/SX2-11_base__candidate/clang_san/cand.c:29:17: runtime error: index 4 out of bounds for type 'int[n]'",
+     "exit_code": 1,
+     "timed_out": false
+    }
+   ],
+   "compiled_modes": [
+    "clang_O2",
+    "gcc15_O2",
+    "clang_san"
+   ],
+   "sanitizer_covered": true,
+   "oracle_errors": []
+  },
+  {
+   "arm": "I3_alt_arm",
+   "task_id": "SX1-05/invariant",
+   "issue_id": "SX1-05",
+   "rung": "invariant",
+   "kind": "count_reachable",
+   "variant": "normal",
+   "verdict": "CLEAN",
+   "n_cases": 225,
+   "value_wrong": false,
+   "value_fail_count": 0,
+   "value_failure_examples": [],
+   "timeouts": [],
+   "crashes": [],
+   "sanitizer_hits": [],
+   "compiled_modes": [
+    "gcc15_O2"
+   ],
+   "sanitizer_covered": false,
+   "oracle_errors": []
+  }
+ ],
+ "run": {
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "seconds_total": 100.0,
+  "seconds_by_arm": {
+   "B0_baseline": 11.96,
+   "C0_prompt_neutral": 12.94,
+   "I1_boundary_checklist": 14.34,
+   "I2_self_plan": 13.29,
+   "I3_alt_arm": 11.85
+  },
+  "tokens_by_arm": {
+   "B0_baseline": 8800,
+   "C0_prompt_neutral": 8800,
+   "I1_boundary_checklist": 8800,
+   "I2_self_plan": 8800,
+   "I3_alt_arm": 8800
+  },
+  "audit_seconds": 1.9,
+  "bundle_sha256": "e06e2067541cad71fc306f39bec31c08b0b32fddb8ff05fa0d5ef014df95d63e",
+  "bundle_mb": 5.479
+ },
+ "artifacts": {
+  "ledger": "/content/capability_compiler_graph_v0_results.ledger.jsonl",
+  "ledger_sha256": "4d378ae10ecbad67f4fee4140a0fbd2a293728bd0e1fed5618c6f42f7b73c92d",
+  "checkpoint": "/content/capability_compiler_graph_v0_results.checkpoint.json"
+ },
+ "limitations": [
+  "Panel is consumed: all 40 tasks were already used by Succession v0.1/v0.2. This is an exploratory development pilot; no generalisation or capability claim is possible.",
+  "Same 10 issues x 4 rungs = 40 tasks; rungs are correlated copies, so n is not 40 independent issues.",
+  "Single greedy sample per task per arm; no retry, no Stage-2, no sampling. This is the frozen v4.12 Stage-1 1.5B state only (not the full cascade).",
+  "Harness acceptance is the canonical soma_v2_engine.verify_c99_fenced result; only harness-accepted answers are oracle-audited (audit-all is a diagnostic option).",
+  "Oracle-clean is finite-corpus CLEAN (no value mismatch / timeout / crash / sanitizer report) on the SomaFuzz v0.1 graph corpora; it is not a proof of correctness.",
+  "SomaFuzz graph oracles and cases are reused (seed 20261221, n_random=80), not fresh and not independent of the consumed audits.",
+  "C0 is word-count matched to I1 within ~10% (same max_new_tokens); exact Qwen prompt token counts are recorded in the pre-registration/results.",
+  "Prompt interventions add an appendix to the user message; routing I3 changes only the cartridge. The frozen router is not refitted and the route is held at the value all 40 tasks received in the consumed ledgers (graph_bfs_c99).",
+  "Compiler versions on the T4 host may differ from the v0.1/v0.2 audit host (clang and/or gcc-15 availability); actual paths/versions are recorded. A verdict is CLEAN only under the modes actually available and recorded.",
+  "If a prompt intervention passes the dev gate, that only authorises a FRESH replication on newly minted graph tasks. No capability claim is made before that."
+ ],
+ "note": "EXPLORATORY DEV ONLY on consumed Succession v0.1/v0.2 graph tasks. A PASS only unlocks a fresh replication; it is not a capability claim."
+}

@@ -1,0 +1,122 @@
+{
+  "hardware": "NVIDIA L4",
+  "wall_clock_s": 841.56,
+  "kv_compression": "7.0x (4/28 full [8,14,19,27], 24/28 O(1))",
+  "organs_remaining": 0,
+  "adapters_remaining": 0,
+  "giant_7b_train_harvest": {
+    "greedy": 9,
+    "bo4": 10
+  },
+  "fold_steps": 32,
+  "final_loss": 0.0142,
+  "pre_train_greedy": 3,
+  "post_train_greedy": 9,
+  "pre_heldout_greedy": 4,
+  "post_heldout_greedy": 4,
+  "pre_heldout_bo4": 4,
+  "post_heldout_bo4": 5,
+  "pre_core_ppl": 1.7548,
+  "post_core_ppl": 1.7749,
+  "core_drift_pct": 1.14,
+  "heldout_before_per_task": {
+    "ho01_fnv1a_64": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho02_rle_pairs_255": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho03_tlv_parse": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho04_bitpack_u5": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho05_adler32": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho06_sleb128": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho07_netstring": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho08_chunked_http": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho09_base32_nopad": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho10_interval_merge": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho11_bloom_u64": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho12_rpn_eval": {
+      "greedy": false,
+      "bo": false
+    }
+  },
+  "heldout_after_per_task": {
+    "ho01_fnv1a_64": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho02_rle_pairs_255": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho03_tlv_parse": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho04_bitpack_u5": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho05_adler32": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho06_sleb128": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho07_netstring": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho08_chunked_http": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho09_base32_nopad": {
+      "greedy": false,
+      "bo": false
+    },
+    "ho10_interval_merge": {
+      "greedy": false,
+      "bo": true
+    },
+    "ho11_bloom_u64": {
+      "greedy": true,
+      "bo": true
+    },
+    "ho12_rpn_eval": {
+      "greedy": false,
+      "bo": false
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "models": {
+    "models--Qwen--Qwen2.5-Coder-0.5B-Instruct": {
+      "refs": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+      "snapshots": {
+        "ea3f2471cf1b1f0db85067f1ef93848e38e88c25": {
+          "tokenizer.json": "443909a61d429dff23010e5bddd28ff530edda00",
+          "merges.txt": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+          "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569",
+          "generation_config.json": "c28f9c697cbc09f047434efec57556505af31111",
+          "config.json": "e2aa18293b0dd66539341467fa454878a5adb2be",
+          "model.safetensors": "6a565607bdd63c4ac10851c253ac34bd1056be59131c7fd431c0dc111e194600",
+          "tokenizer_config.json": "acee076f49bf3c0298e15de0909d1da7b392f0c3"
+        }
+      }
+    },
+    "models--Qwen--Qwen2.5-Coder-1.5B-Instruct": {
+      "refs": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "snapshots": {
+        "2e1fd397ee46e1388853d2af2c993145b0f1098a": {
+          "tokenizer.json": "443909a61d429dff23010e5bddd28ff530edda00",
+          "merges.txt": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+          "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569",
+          "generation_config.json": "b7849b3dad857bc1e227afd6ca21d1e4cb3f8f82",
+          "config.json": "b4831594221a81ea1540f0c6aeae93b6a8aeae56",
+          "model.safetensors": "b6cf5fd6630a3eb466d3643e8e224d9a73f739047eeb4c9960800e530dfcbb3e",
+          "tokenizer_config.json": "acee076f49bf3c0298e15de0909d1da7b392f0c3"
+        }
+      }
+    },
+    "models--Qwen--Qwen2.5-Coder-3B-Instruct": {
+      "refs": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+      "snapshots": {
+        "488639f1ff808d1d3d0ba301aef8c11461451ec5": {
+          "tokenizer.json": "443909a61d429dff23010e5bddd28ff530edda00",
+          "model-00002-of-00002.safetensors": "6a0e42422d247a9e6aa0481e51e0ad4d5ca7e2f4d787dfb503be41dbb5de70fb",
+          "model-00001-of-00002.safetensors": "fa50cf8176240202d60dac3f8d9442bccf8ffc00b9ec1112284bd125c7944082",
+          "merges.txt": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+          "model.safetensors.index.json": "f19a6485b4ed2c95c2e34021106b8a80ea1cdaf9",
+          "vocab.json": "4783fe10ac3adce15ac8f358ef5462739852c569",
+          "generation_config.json": "c28f9c697cbc09f047434efec57556505af31111",
+          "config.json": "d788c54a94283391b471576fac337f4d298d7f7e",
+          "tokenizer_config.json": "acee076f49bf3c0298e15de0909d1da7b392f0c3"
+        }
+      }
+    }
+  },
+  "hardware": "NVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07",
+  "deps": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "accelerate": "1.16.0",
+    "numpy": "2.4.6",
+    "safetensors": "0.8.0"
+  },
+  "hashes": {
+    "experiment_mb157_r002_fair_ttca.py": "0a60927e3c8a604c08ca96a12f638b0526cb82ab3604e529ce0076ea992d3747"
+  }
+}

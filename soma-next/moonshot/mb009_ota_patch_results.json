@@ -1,0 +1,64 @@
+{
+  "experiment": "MB-009",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 147.0,
+  "results": [
+    {
+      "label": "Base_v1_r1_31KB",
+      "patch_kb": 0.0,
+      "unseen_n": 9,
+      "unseen_pct": 75.0,
+      "core_ppl": 1.7783,
+      "core_drift_pct": -0.09
+    },
+    {
+      "label": "OTA_Patch_Top2L_r1_10KB",
+      "patch_kb": 10.45,
+      "unseen_n": 9,
+      "unseen_pct": 75.0,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "label": "OTA_Patch_Top3L_r1_15KB",
+      "patch_kb": 15.67,
+      "unseen_n": 9,
+      "unseen_pct": 75.0,
+      "core_ppl": 1.7767,
+      "core_drift_pct": -0.18
+    },
+    {
+      "label": "OTA_Patch_All6L_r1_31KB",
+      "patch_kb": 31.33,
+      "unseen_n": 10,
+      "unseen_pct": 83.33,
+      "core_ppl": 1.7738,
+      "core_drift_pct": -0.34
+    },
+    {
+      "label": "OTA_Patch_Top3L_r2_31KB",
+      "patch_kb": 31.19,
+      "unseen_n": 10,
+      "unseen_pct": 83.33,
+      "core_ppl": 1.7769,
+      "core_drift_pct": -0.17
+    },
+    {
+      "label": "OTA_Patch_Top4L_r2_41KB",
+      "patch_kb": 41.58,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7785,
+      "core_drift_pct": -0.08
+    }
+  ],
+  "best_sub32kb_patch": {
+    "label": "OTA_Patch_Top3L_r2_31KB",
+    "patch_kb": 31.19,
+    "unseen_n": 10,
+    "unseen_pct": 83.33,
+    "core_ppl": 1.7769,
+    "core_drift_pct": -0.17
+  },
+  "verdict": "KILL"
+}

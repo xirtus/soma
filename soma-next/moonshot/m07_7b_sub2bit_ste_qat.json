@@ -1,0 +1,230 @@
+{
+  "experiment": "M07_sub2bit_ste_qat_beats_q4",
+  "model": "Qwen/Qwen2.5-Coder-7B",
+  "dtype": "torch.bfloat16",
+  "device": "NVIDIA L4",
+  "total_model_params": 7615616512,
+  "quant_target_params": 6525288448,
+  "backbone_params": 5754585088,
+  "plastic_params": 770703360,
+  "plastic_suffixes": [
+    "q_proj",
+    "v_proj",
+    "o_proj"
+  ],
+  "backbone_param_frac": 0.8819,
+  "plastic_param_frac": 0.1181,
+  "trainable_recovery_params": 771022336,
+  "trainable_recovery_frac": 0.1012,
+  "peak_gpu_vram_gb": 17.008,
+  "duration_s": 1677.7,
+  "config": {
+    "regimes": [
+      "Sub2b_STE_Ternary_1.88b"
+    ],
+    "recovery_steps": 225,
+    "warmup_steps": 15,
+    "eval_steps": [
+      0,
+      75,
+      150,
+      225
+    ],
+    "lr": 0.00015,
+    "weight_decay": 0.005,
+    "grad_accum": 4,
+    "kl_temp": 1.0,
+    "teacher_topk": 256,
+    "plastic_bits": 4,
+    "plastic_symmetric": true,
+    "hybrid_tcq8_frac": 0.3,
+    "cayley_steps": 16,
+    "cayley_lr": 0.08,
+    "awq_alpha": 0.35,
+    "num_recovery_calib_snippets": 96,
+    "num_recovery_calib_tokens": 23751,
+    "seed": 42
+  },
+  "baselines": {
+    "BF16_Unquantized": {
+      "avg_bpp": 16.0,
+      "weights_gb": 15.231,
+      "est_mac_ram_gb": 16.216,
+      "mac_ram": {
+        "weights_all_at_avg_bpp_gb": 15.231,
+        "quant_linear_weights_gb": 13.051,
+        "unquantized_fp16_gb": 2.181,
+        "unquantized_q6k_gb": 0.886,
+        "weights_total_q6k_embed_gb": 15.231,
+        "weights_total_fp16_embed_gb": 15.231,
+        "kv_cache_4k_fp16_gb": 0.235,
+        "runtime_scratch_gb": 0.75,
+        "est_mac_ram_gb": 16.216,
+        "fits_16gb_mac": false,
+        "fits_24gb_mac": true
+      },
+      "rust_eval_ppl": 1.7304,
+      "ppl_ratio_vs_bf16": 1.0,
+      "sec": 1.4
+    },
+    "GGUF_Q4_RTN_g64": {
+      "avg_bpp": 4.25,
+      "weights_gb": 4.046,
+      "est_mac_ram_gb": 5.337,
+      "mac_ram": {
+        "weights_all_at_avg_bpp_gb": 4.046,
+        "quant_linear_weights_gb": 3.467,
+        "unquantized_fp16_gb": 2.181,
+        "unquantized_q6k_gb": 0.886,
+        "weights_total_q6k_embed_gb": 4.352,
+        "weights_total_fp16_embed_gb": 5.647,
+        "kv_cache_4k_fp16_gb": 0.235,
+        "runtime_scratch_gb": 0.75,
+        "est_mac_ram_gb": 5.337,
+        "fits_16gb_mac": true,
+        "fits_24gb_mac": true
+      },
+      "rust_eval_ppl": 1.7755,
+      "ppl_ratio_vs_bf16": 1.0261,
+      "sec": 5.0
+    }
+  },
+  "backbone_sensitivity_summary": null,
+  "tcq8_hybrid_allocation": null,
+  "regimes": {
+    "Sub2b_STE_Ternary_1.88b": {
+      "backbone_bpp": 1.638,
+      "plastic_bpp": 4.25,
+      "avg_bpp": 1.947,
+      "size_saving_vs_q4_pct": 54.2,
+      "quant_sec": 10.4,
+      "final_avg_bpp": 1.947,
+      "plastic_repack_bpp": 4.25,
+      "weights_gb": 1.853,
+      "est_mac_ram_gb": 3.459,
+      "mac_ram": {
+        "weights_all_at_avg_bpp_gb": 1.853,
+        "quant_linear_weights_gb": 1.588,
+        "unquantized_fp16_gb": 2.181,
+        "unquantized_q6k_gb": 0.886,
+        "weights_total_q6k_embed_gb": 2.474,
+        "weights_total_fp16_embed_gb": 3.769,
+        "kv_cache_4k_fp16_gb": 0.235,
+        "runtime_scratch_gb": 0.75,
+        "est_mac_ram_gb": 3.459,
+        "fits_16gb_mac": true,
+        "fits_24gb_mac": true
+      },
+      "pre_healing_ppl": 2.8368,
+      "pre_healing_ratio_vs_bf16": 1.6394,
+      "recovery_curve": [
+        {
+          "step": 0,
+          "rust_eval_ppl": 2.8368,
+          "ppl_ratio_vs_bf16": 1.6394,
+          "damage_healed_pct": 0.0,
+          "log_damage_healed_pct": 0.0,
+          "beats_gguf_q4": false,
+          "mean_kl_loss": null,
+          "lr": 1e-05,
+          "elapsed_s": 0.0
+        },
+        {
+          "step": 75,
+          "rust_eval_ppl": 2.2506,
+          "ppl_ratio_vs_bf16": 1.3007,
+          "damage_healed_pct": 52.98,
+          "log_damage_healed_pct": 46.82,
+          "beats_gguf_q4": false,
+          "mean_kl_loss": 0.22415,
+          "lr": 0.0001232,
+          "elapsed_s": 523.0
+        },
+        {
+          "step": 150,
+          "rust_eval_ppl": 2.1641,
+          "ppl_ratio_vs_bf16": 1.2507,
+          "damage_healed_pct": 60.8,
+          "log_damage_healed_pct": 54.75,
+          "beats_gguf_q4": false,
+          "mean_kl_loss": 0.06582,
+          "lr": 4.78e-05,
+          "elapsed_s": 1046.5
+        },
+        {
+          "step": 225,
+          "rust_eval_ppl": 2.1433,
+          "ppl_ratio_vs_bf16": 1.2387,
+          "damage_healed_pct": 62.68,
+          "log_damage_healed_pct": 56.71,
+          "beats_gguf_q4": false,
+          "mean_kl_loss": 0.02199,
+          "lr": 7.5e-06,
+          "elapsed_s": 1569.7
+        }
+      ],
+      "post_ste_qat": {
+        "rust_eval_ppl": 2.1433,
+        "ppl_ratio_vs_bf16": 1.2387,
+        "damage_healed_pct": 62.68,
+        "log_damage_healed_pct": 56.71,
+        "beats_gguf_q4": false
+      },
+      "post_4bit_repack": {
+        "rust_eval_ppl": 2.1433,
+        "ppl_ratio_vs_bf16": 1.2387,
+        "damage_healed_pct": 62.68,
+        "log_damage_healed_pct": 56.71,
+        "repack_delta_ppl": 0.0,
+        "beats_gguf_q4": false
+      },
+      "regime_sec": 1586.7
+    }
+  },
+  "comparison_table": [
+    {
+      "label": "BF16_Unquantized",
+      "avg_bpp": 16.0,
+      "weights_gb": 15.231,
+      "est_mac_ram_gb": 16.216,
+      "rust_eval_ppl": 1.7304,
+      "ppl_ratio_vs_bf16": 1.0,
+      "damage_healed_pct": null,
+      "log_damage_healed_pct": null,
+      "beats_gguf_q4": null
+    },
+    {
+      "label": "GGUF_Q4_RTN_g64",
+      "avg_bpp": 4.25,
+      "weights_gb": 4.046,
+      "est_mac_ram_gb": 5.337,
+      "rust_eval_ppl": 1.7755,
+      "ppl_ratio_vs_bf16": 1.0261,
+      "damage_healed_pct": null,
+      "log_damage_healed_pct": null,
+      "beats_gguf_q4": null
+    },
+    {
+      "label": "Sub2b_STE_Ternary_1.88b (Pre-Heal)",
+      "avg_bpp": 1.947,
+      "weights_gb": 1.853,
+      "est_mac_ram_gb": 3.459,
+      "rust_eval_ppl": 2.8368,
+      "ppl_ratio_vs_bf16": 1.6394,
+      "damage_healed_pct": 0.0,
+      "log_damage_healed_pct": 0.0,
+      "beats_gguf_q4": false
+    },
+    {
+      "label": "Sub2b_STE_Ternary_1.88b (STE+4b)",
+      "avg_bpp": 1.947,
+      "weights_gb": 1.853,
+      "est_mac_ram_gb": 3.459,
+      "rust_eval_ppl": 2.1433,
+      "ppl_ratio_vs_bf16": 1.2387,
+      "damage_healed_pct": 62.68,
+      "log_damage_healed_pct": 56.71,
+      "beats_gguf_q4": false
+    }
+  ]
+}

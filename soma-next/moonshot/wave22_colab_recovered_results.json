@@ -1,0 +1,79 @@
+{
+  "wave": "Wave22",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "provenance": "Nine completed stages recovered from original stdout after MB-100 crashed before aggregate JSON. MB-100 was rerun in isolation after removing unused output-changing hooks.",
+  "status": "complete_split_receipts",
+  "results": [
+    {
+      "bet_id": "MB-068_r002",
+      "verdict": "KILL",
+      "observation": "r001 PPL=15572.13 -> Post-Hadamard 0.5% FP16 Sidecar + 2b Lloyd-Max PPL=19972.9937 (2.89 bpp total / 2.66 bpp MLP, +1123622.39% vs Q4_1 1.7774)",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-035",
+      "verdict": "KILL",
+      "observation": "Empirical Multimodal Anchors=[0, 19, 27, 35] (8.44x pure O(1)-KV / 31.7x w/ KIVI4!) | Multimodal QA Survival: 0/12 (0.0%)",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-072_r003",
+      "verdict": "KEEP",
+      "observation": "Steps: 36 -> 22 (1.64x faster sleep!) | Unseen SOMA-IR: Uniform=12/12 -> Surprise=12/12 | Drift: r002=+0.581% -> r003=+0.048%",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-029",
+      "verdict": "KILL",
+      "observation": "Unseen 2D Spectrogram Visual Diff: 0/24 -> 0/24 (0.0% >= 90%!) | Drift=+0.320% | 0xA536CD13",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-032",
+      "verdict": "KILL",
+      "observation": "0dB Noisy Speech: Audio-Only=5/20 (25.0%) -> Audio+Visual Lip-Sync Cart=15/20 (75.0%, +50.0 pp!) | Drift=+1.223% | 0x3963097C",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-033_r003",
+      "verdict": "KEEP",
+      "observation": "1-Shot Unseen 4-Formant Klatt Spectral MAE Drop = 86.79% (>= 60.0%!)",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-172",
+      "verdict": "KEEP",
+      "observation": "Batch=1..64 Crossover = {'1': {'ar_ms': 1403.1, 'concept_parallel_ms': 173.66, 'speedup_x': 8.08, 'ar_vram_mb': 6097.0, 'concept_vram_mb': 6121.4, 'ar_joules_per_ans': 350.775, 'concept_joules_per_ans': 43.414}, '4': {'ar_ms': 1440.06, 'concept_parallel_ms': 172.83, 'speedup_x': 8.33, 'ar_vram_mb': 6144.7, 'concept_vram_mb': 6222.4, 'ar_joules_per_ans': 90.004, 'concept_joules_per_ans': 10.802}, '16': {'ar_ms': 1450.47, 'concept_parallel_ms': 175.15, 'speedup_x': 8.28, 'ar_vram_mb': 6315.7, 'concept_vram_mb': 6626.5, 'ar_joules_per_ans': 22.664, 'concept_joules_per_ans': 2.737}, '64': {'ar_ms': 1435.69, 'concept_parallel_ms': 436.0, 'speedup_x': 3.29, 'ar_vram_mb': 6999.6, 'concept_vram_mb': 8249.4, 'ar_joules_per_ans': 5.608, 'concept_joules_per_ans': 1.703}}",
+      "receipt": "wave22_colab_recovered.log",
+      "scope": "timing_only_output_correctness_unmeasured"
+    },
+    {
+      "bet_id": "MB-173",
+      "verdict": "KILL",
+      "observation": "Wire=31.7 Bytes (< 1,024 B! 4936x smaller than fixed KV!) | Acc: Sparse=12/12 vs Full3=12/12 | Refinement Compute Saved=18.8% (>= 50%!)",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-175",
+      "verdict": "KILL",
+      "observation": "Full-Board 9x9 Sudoku: Local-EBM (`p26`)= 0/20 (0.0%) -> Coarse-to-Fine Concept Planner=20/20 (100.0%!) | Multi-Constraint `rustc`: AR-Only=9/12 -> AST-Concept+BranchRegen=9/12 (+0.0 pp!)",
+      "receipt": "wave22_colab_recovered.log"
+    },
+    {
+      "bet_id": "MB-100",
+      "verdict": "KILL",
+      "receipt": "wave22_mb100_results.json",
+      "observation": {
+        "source_model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+        "target_model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "vocab_anchors": 101,
+        "foreign_base_12": 0,
+        "foreign_transplanted_12": 0,
+        "lift_pp": 0.0,
+        "verdict": "KILL",
+        "hardware": "NVIDIA A100-SXM4-40GB"
+      },
+      "scope": "best_of_three_alpha_settings_on_the_same_12_cases"
+    }
+  ]
+}

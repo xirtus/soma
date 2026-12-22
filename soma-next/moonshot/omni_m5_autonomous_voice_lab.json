@@ -1,0 +1,112 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 45.12,
+  "mean_soma_5renders_reduction_pct": 72.76,
+  "mean_rand_15renders_reduction_pct": 42.77,
+  "keep_gate_passed": true,
+  "scenarios": [
+    {
+      "name": "voice_lab_01_f2_plus_breath",
+      "true_defects": [
+        "f2_shift_up",
+        "aspiration_breathiness"
+      ],
+      "d_init": 1.6443,
+      "soma_5_renders_d": 0.3935,
+      "soma_reduction_pct": 76.1,
+      "kept_patches": [
+        "aspiration_breathiness",
+        "f2_shift_up",
+        "aspiration_breathiness"
+      ],
+      "rand_15_renders_d": 0.4786,
+      "rand_reduction_pct": 70.9
+    },
+    {
+      "name": "voice_lab_02_pitch_plus_tilt",
+      "true_defects": [
+        "pitch_drift_up",
+        "spectral_tilt_darker"
+      ],
+      "d_init": 1.2918,
+      "soma_5_renders_d": 0.3098,
+      "soma_reduction_pct": 76.0,
+      "kept_patches": [
+        "pitch_drift_up",
+        "spectral_tilt_darker"
+      ],
+      "rand_15_renders_d": 1.0337,
+      "rand_reduction_pct": 20.0
+    },
+    {
+      "name": "voice_lab_03_comb_plus_nasal",
+      "true_defects": [
+        "metallic_comb_ring",
+        "nasal_antiformant_dip"
+      ],
+      "d_init": 1.8681,
+      "soma_5_renders_d": 0.963,
+      "soma_reduction_pct": 48.5,
+      "kept_patches": [
+        "metallic_comb_ring"
+      ],
+      "rand_15_renders_d": 0.8235,
+      "rand_reduction_pct": 55.9
+    },
+    {
+      "name": "voice_lab_04_triple_glottal",
+      "true_defects": [
+        "pitch_drift_up",
+        "aspiration_breathiness",
+        "spectral_tilt_darker"
+      ],
+      "d_init": 1.2468,
+      "soma_5_renders_d": 0.362,
+      "soma_reduction_pct": 71.0,
+      "kept_patches": [
+        "aspiration_breathiness",
+        "pitch_drift_up",
+        "spectral_tilt_darker"
+      ],
+      "rand_15_renders_d": 1.0882,
+      "rand_reduction_pct": 12.7
+    },
+    {
+      "name": "voice_lab_05_triple_tract",
+      "true_defects": [
+        "f2_shift_up",
+        "metallic_comb_ring",
+        "nasal_antiformant_dip"
+      ],
+      "d_init": 2.3788,
+      "soma_5_renders_d": 0.3513,
+      "soma_reduction_pct": 85.2,
+      "kept_patches": [
+        "metallic_comb_ring",
+        "f2_shift_up",
+        "nasal_antiformant_dip",
+        "metallic_comb_ring"
+      ],
+      "rand_15_renders_d": 1.7201,
+      "rand_reduction_pct": 27.7
+    },
+    {
+      "name": "voice_lab_06_full_chaos",
+      "true_defects": [
+        "f2_shift_up",
+        "pitch_drift_up",
+        "aspiration_breathiness"
+      ],
+      "d_init": 1.9757,
+      "soma_5_renders_d": 0.3986,
+      "soma_reduction_pct": 79.8,
+      "kept_patches": [
+        "f2_shift_up",
+        "aspiration_breathiness",
+        "pitch_drift_up"
+      ],
+      "rand_15_renders_d": 0.6048,
+      "rand_reduction_pct": 69.4
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "soma.t1_03.postpatch_wave338/0.1",
+  "status": "NO_GAIN_OBSERVED_RUN_NONDETERMINISM",
+  "pre": {
+    "stage1_1p5b_ok": 355,
+    "stage2_3b_rescued": 72,
+    "cascade_total": 427,
+    "elapsed_s": 1687.72
+  },
+  "post": {
+    "stage1_1p5b_ok": 354,
+    "stage2_3b_rescued": 72,
+    "cascade_total": 426,
+    "elapsed_s": 1765.82
+  },
+  "delta_total": -1,
+  "stage1_changed_arms": 21,
+  "total_changed_arms": 12,
+  "changed_stage1": {
+    "rs_alg": [
+      8,
+      9
+    ],
+    "py_alg": [
+      7,
+      9
+    ],
+    "sql": [
+      7,
+      8
+    ],
+    "proto": [
+      9,
+      8
+    ],
+    "sed": [
+      10,
+      8
+    ],
+    "ringbuf_c99": [
+      6,
+      8
+    ],
+    "str_c99": [
+      4,
+      5
+    ],
+    "sort_c99": [
+      7,
+      8
+    ],
+    "toml_py": [
+      5,
+      4
+    ],
+    "stats_prob_c99": [
+      9,
+      10
+    ],
+    "fixed_q16_c99": [
+      9,
+      10
+    ],
+    "arena_alloc_c99": [
+      10,
+      8
+    ],
+    "simd_swar_c99": [
+      9,
+      7
+    ],
+    "codec_c99": [
+      8,
+      7
+    ],
+    "parse_lex_c99": [
+      6,
+      8
+    ],
+    "pid_ctrl_c99": [
+      8,
+      10
+    ],
+    "dsp_filter_c99": [
+      10,
+      9
+    ],
+    "color_pixel_c99": [
+      7,
+      6
+    ],
+    "dsu_graph_c99": [
+      10,
+      8
+    ],
+    "rle_hist_c99": [
+      8,
+      7
+    ],
+    "img_conv_c99": [
+      8,
+      7
+    ]
+  },
+  "note": "Many non-C99 arms changed (rs_alg,py_alg,sql,toml_py) that the C99 verifier patch cannot affect, so run-level nondeterminism is present; no controlled gain claim from patch. #176/#336 still fail in this run because benchmark errata/max_t were not changed.",
+  "conclusion": "Post-patch standard v4.12 full rerun = 426/448, no improvement over 427/448. Combined verifier fix remains safe regression-wise but is not a capability gain. 448 accounting remains post-hoc union only."
+}

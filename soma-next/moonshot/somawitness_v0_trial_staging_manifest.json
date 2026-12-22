@@ -1,0 +1,42 @@
+{
+  "schema": "soma.somawitness.v0.trial_staging_manifest/1",
+  "created_utc": "2026-12-21T09:08:25Z",
+  "flat_dir_example": "/content/somawitness_v0",
+  "entrypoint": "experiment_somawitness_v0_trial.py",
+  "files": [
+    {
+      "name": "experiment_somawitness_v0_trial.py",
+      "sha256": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b",
+      "bytes": 40270,
+      "required": true,
+      "why": "entrypoint"
+    },
+    {
+      "name": "somawitness_v0_trial_tasks.json",
+      "sha256": "cf0f3ec78d7769925347da55e5dd0a317c7dc6799caff1b2a9f3860ec929543d",
+      "bytes": 20142,
+      "required": true,
+      "why": "frozen panel, skeletons, gate"
+    },
+    {
+      "name": "experiment_somawitness_v0.py",
+      "sha256": "d908f5a02bde80f86efbbd925c9f6d8a7f05f61039c97b43c33d9359ab7d3ca7",
+      "bytes": 27315,
+      "required": false,
+      "why": "needed only by --check-references"
+    },
+    {
+      "name": "somawitness_v0_results.json",
+      "sha256": "2035aab0ded96ee332d20333c4428938e82211d349f86ab8d375f81f9daa99f9",
+      "bytes": 22689,
+      "required": false,
+      "why": "first-run receipt / discharged-subset provenance"
+    }
+  ],
+  "commands": [
+    "python3 experiment_somawitness_v0_trial.py --dry-run --flat-dir .",
+    "python3 experiment_somawitness_v0_trial.py --yes-run-gpu --out /content/somawitness_v0/somawitness_v0_trial_results.json",
+    "python3 experiment_somawitness_v0_trial.py --score-only --flat-dir . --generation somawitness_v0_trial_results.generation.json --out somawitness_v0_trial_results.json"
+  ],
+  "note": "All files must be direct siblings in one flat directory (flat T4 staging). No subdirectories."
+}

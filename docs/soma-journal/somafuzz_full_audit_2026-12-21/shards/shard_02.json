@@ -1,0 +1,53 @@
+{
+  "schema": "soma.somafuzz.full_audit.shard/1",
+  "shard_id": "SH02",
+  "n_cases": 9,
+  "note": "Blind review shard: nine anonymous cases. Each case is one C99 task prompt and one candidate implementation. Judge only from the prompt and candidate code; follow REVIEWER_INSTRUCTIONS_2026-12-21.md. Do not read other files.",
+  "cases": [
+    {
+      "case_id": "SFA-9db0b9bd",
+      "prompt": "Write C99 `void col_sums_i32(const int32_t *m, size_t rows, size_t cols, int32_t *out)` writing sum of each column `c` to `out[c]`.",
+      "candidate_code": "\nvoid col_sums_i32(const int32_t *m, size_t rows, size_t cols, int32_t *out) {\n    for (size_t c = 0; c < cols; ++c) {\n        out[c] = 0;\n        for (size_t r = 0; r < rows; ++r) {\n            out[c] += m[r * cols + c];\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-59504c63",
+      "prompt": "Write C99 `uint64_t swar_avg_u8x8(uint64_t a, uint64_t b)` computing 8-lane floor average `((a^b)>>1)&0x7F7F7F7F7F7F7F7FULL + (a&b)`.",
+      "candidate_code": "\nuint64_t swar_avg_u8x8(uint64_t a, uint64_t b) {\n    // Compute the bitwise XOR of a and b\n    uint64_t xor_result = a ^ b;\n    \n    // Shift the result right by 1 to get the floor average\n    uint64_t shifted_result = xor_result >> 1;\n    \n    // Mask the result to keep only the lower 7 bits of each 8-bit lane\n    uint64_t masked_result = shifted_result & 0x7F7F7F7F7F7F7F7FULL;\n    \n    // Add the original a and b values to the masked result\n    return masked_result + (a & b);\n}\n"
+    },
+    {
+      "case_id": "SFA-82a46f45",
+      "prompt": "Write C99 `size_t count_occurrences_sorted_i32(const int32_t *a, size_t n, int32_t key)` using O(log n) binary search.",
+      "candidate_code": "\nsize_t count_occurrences_sorted_i32(const int32_t *a, size_t n, int32_t key) {\n    size_t left = 0;\n    size_t right = n;\n\n    // Find the first occurrence of key\n    while (left < right) {\n        size_t mid = left + (right - left) / 2;\n        if (a[mid] < key) {\n            left = mid + 1;\n        } else {\n            right = mid;\n        }\n    }\n\n    if (left == n || a[left] != key) {\n        return 0; // Key not found\n    }\n\n    // Count occurrences from the first occurrence to the end\n    size_t count = 1;\n    for (size_t i = left + 1; i < n; ++i) {\n        if (a[i] == key) {\n            ++count;\n        } else {\n            break;\n        }\n    }\n\n    return count;\n}\n"
+    },
+    {
+      "case_id": "SFA-5383dbbe",
+      "prompt": "Write C99 `int csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx)` returning `max(|r - col_idx[k]|)` over all non-zero entries (`0` if empty).",
+      "candidate_code": "\nint csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx) {\n    if (nrows <= 0 || row_ptr == NULL || col_idx == NULL) {\n        return -1; // Invalid input\n    }\n\n    int max_bandwidth = 0;\n    for (int i = 0; i < nrows; ++i) {\n        for (int j = row_ptr[i]; j < row_ptr[i + 1]; ++j) {\n            int col = col_idx[j];\n            int bandwidth = abs(i - col);\n            if (bandwidth > max_bandwidth) {\n                max_bandwidth = bandwidth;\n            }\n        }\n    }\n\n    return max_bandwidth;\n}\n\n// Example usage:\n// int row_ptr[] = {0, 2, 4, 6};\n// int col_idx[] = {1, 3, 5, 7};\n// printf(\"%d\\n\", csr_bandwidth(3, row_ptr, col_idx)); // Output: 2\n"
+    },
+    {
+      "case_id": "SFA-905f8fae",
+      "prompt": "Write `uint32_t bit_set_range(uint32_t x, int lo, int hi)` in C99: sets bits `[lo..hi]` inclusive (0-indexed from LSB, `0<=lo<=hi<32`) to 1.",
+      "candidate_code": "\nuint32_t bit_set_range(uint32_t x, int lo, int hi) {\n    // Ensure the range is within bounds\n    if (lo < 0 || hi >= 32) {\n        return x;\n    }\n\n    // Create a mask with all bits set in the specified range\n    uint32_t mask = 0;\n    for (int i = lo; i <= hi; ++i) {\n        mask |= (1 << i);\n    }\n\n    // Set the bits in x to 1 using the mask\n    return x | mask;\n}\n"
+    },
+    {
+      "case_id": "SFA-e99f967c",
+      "prompt": "Write C99 `uint32_t digital_root_u64(uint64_t x)` returning `0` if `x == 0`, else `1 + (x - 1) % 9`.",
+      "candidate_code": "\nuint32_t digital_root_u64(uint64_t x) {\n    if (x == 0) {\n        return 0;\n    }\n    return 1 + (x - 1) % 9;\n}\n"
+    },
+    {
+      "case_id": "SFA-6d8b2fb3",
+      "prompt": "Write C99 `void threshold_u8(const uint8_t *in, uint8_t *out, size_t n, uint8_t thresh)` writing `255` if `in[i] >= thresh` else `0`.",
+      "candidate_code": "\nvoid threshold_u8(const uint8_t *in, uint8_t *out, size_t n, uint8_t thresh) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = in[i] >= thresh ? 255 : 0;\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-78a609a6",
+      "prompt": "Write C99 `int slab_alloc_u32(uint32_t *bitmap)` finding lowest `0` bit (`0..31`), setting it, and returning index (or `-1` if full).",
+      "candidate_code": "\nint slab_alloc_u32(uint32_t *bitmap) {\n    uint32_t mask = 1;\n    int index = 0;\n\n    while (index < 32) {\n        if ((bitmap[index / 32] & mask) == 0) {\n            bitmap[index / 32] |= mask;\n            return index;\n        }\n        mask <<= 1;\n        index++;\n    }\n\n    return -1; // Return -1 if the bitmap is full\n}\n"
+    },
+    {
+      "case_id": "SFA-08370842",
+      "prompt": "Write C99 `size_t count_in_range_i32(const int32_t *a, size_t n, int32_t lo, int32_t hi)` returning count of elements with `lo <= a[i] <= hi`.",
+      "candidate_code": "\nsize_t count_in_range_i32(const int32_t *a, size_t n, int32_t lo, int32_t hi) {\n    size_t count = 0;\n    for (size_t i = 0; i < n; ++i) {\n        if (lo <= a[i] && a[i] <= hi) {\n            ++count;\n        }\n    }\n    return count;\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "wave": "wave127_ternary_batched_15skill_cascade",
+  "hardware": "Tesla T4",
+  "bundle_bytes": 1386553,
+  "n_total": 158,
+  "stage1_1p5b_ok": 124,
+  "stage2_3b_rescued": 25,
+  "cascade_total": 149,
+  "calls_3b_bypassed_pct": 78.48,
+  "total_breakdown": {
+    "bug": 13,
+    "rs_alg": 12,
+    "py_alg": 10,
+    "sql": 8,
+    "json": 10,
+    "math": 7,
+    "regex": 9,
+    "bash": 10,
+    "c99": 10,
+    "awk": 10,
+    "proto": 10,
+    "graph_dp": 10,
+    "num_c": 10,
+    "sed": 10,
+    "dsc": 10
+  },
+  "stage1_s": 113.87,
+  "stage2_s": 166.18,
+  "verdict": "KEEP",
+  "elapsed_s": 323.81
+}

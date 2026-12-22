@@ -1,0 +1,20 @@
+base before {'case_nll': 0.9819563627243042, 'token_accuracy': 0.6965517401695251, 'tokens': 290} max input 1190
+base {'step': 24, 'seconds': 33.09914793599455, 'nll': 0.6540574220319589}
+base {'step': 48, 'seconds': 32.35871033799776, 'nll': 0.39210278789202374}
+base {'step': 72, 'seconds': 32.5977916589909, 'nll': 0.3466024734079838}
+base {'step': 96, 'seconds': 32.53550965699833, 'nll': 0.30994826803604764}
+base after {'case_nll': 0.3206365704536438, 'token_accuracy': 0.8448275923728943, 'tokens': 290}
+compact before {'case_nll': 0.7498408555984497, 'token_accuracy': 0.8103448152542114, 'tokens': 290} max input 1342
+compact {'step': 24, 'seconds': 37.70375281300221, 'nll': 0.39583600498735905}
+compact {'step': 48, 'seconds': 37.15853981199325, 'nll': 0.0833378314661483}
+compact {'step': 72, 'seconds': 37.4107163590088, 'nll': 0.034100654146944485}
+compact {'step': 96, 'seconds': 37.76176216300519, 'nll': 0.022199343792938937}
+compact after {'case_nll': 0.027038611471652985, 'token_accuracy': 0.9793103337287903, 'tokens': 290}
+full before {'case_nll': 0.6019197702407837, 'token_accuracy': 0.8103448152542114, 'tokens': 290} max input 3420
+[W1214 18:05:37.703616722 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 186646528 bytes (free: 53280768, total: 85094825984).
+full {'step': 24, 'seconds': 142.90200231599738, 'nll': 0.3291919917489092}
+full {'step': 48, 'seconds': 141.86023127200315, 'nll': 0.07726596939998369}
+full {'step': 72, 'seconds': 142.19410485999833, 'nll': 0.031447079925177}
+full {'step': 96, 'seconds': 142.55697313199926, 'nll': 0.021537071637188394}
+full after {'case_nll': 0.02302372269332409, 'token_accuracy': 0.9896551966667175, 'tokens': 290}
+UNPROMOTED_14B_FIT 413f866d05e2e86010bff969da7e58612419db1f3567babea3db0eb8dece0b99

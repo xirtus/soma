@@ -1,0 +1,66 @@
+{
+  "experiment": "MB-029_r002",
+  "hw": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 1417.7,
+  "harvested_errors": 11,
+  "results": [
+    {
+      "label": "Pristine_Omni_3B",
+      "math_n": 4,
+      "math_pct": 33.33,
+      "core_ppl": 2.2494,
+      "drift_pct": 0.0
+    },
+    {
+      "label": "Omni_Math_Solo_124KB",
+      "vision": 4,
+      "audio": 2,
+      "math_n": 6,
+      "math_pct": 50.0,
+      "lift_pp": 16.67,
+      "core_ppl": 2.268,
+      "drift_pct": 0.83
+    },
+    {
+      "label": "Omni_Math_ZeroTeacherVac_1.5",
+      "vision": 4,
+      "audio": 2,
+      "math_n": 0,
+      "math_pct": 0.0,
+      "lift_pp": -33.33,
+      "core_ppl": 2.2441,
+      "drift_pct": -0.23
+    },
+    {
+      "label": "Omni_Math_PushPull_a1.0",
+      "vision": 4,
+      "audio": 2,
+      "math_n": 3,
+      "math_pct": 25.0,
+      "lift_pp": -8.33,
+      "core_ppl": 2.256,
+      "drift_pct": 0.29
+    },
+    {
+      "label": "Omni_Math_PushPull_a1.5",
+      "vision": 4,
+      "audio": 2,
+      "math_n": 1,
+      "math_pct": 8.33,
+      "lift_pp": -25.0,
+      "core_ppl": 2.2534,
+      "drift_pct": 0.18
+    }
+  ],
+  "best": {
+    "label": "Omni_Math_Solo_124KB",
+    "vision": 4,
+    "audio": 2,
+    "math_n": 6,
+    "math_pct": 50.0,
+    "lift_pp": 16.67,
+    "core_ppl": 2.268,
+    "drift_pct": 0.83
+  },
+  "verdict": "KEEP"
+}

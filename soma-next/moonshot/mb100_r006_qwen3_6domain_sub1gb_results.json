@@ -1,0 +1,22 @@
+{
+  "experiment": "MB-100_r006",
+  "title": "Sub-1GB (0.86 GB) 6-Domain Game-Dev & DevOps Studio on Qwen3-1.7B",
+  "backbone": "Qwen/Qwen3-1.7B",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 280.0,
+  "total_cart_kb": 764.53,
+  "scale": 0.45,
+  "fold_ms": 132.36,
+  "drift_pct": -10.836,
+  "scores": {
+    "ue5": 0,
+    "unity": 7,
+    "threejs": 10,
+    "wgsl": 12,
+    "docker": 12,
+    "sql": 8
+  },
+  "total_72": 49,
+  "pct_72": 68.06,
+  "verdict": "KILL"
+}

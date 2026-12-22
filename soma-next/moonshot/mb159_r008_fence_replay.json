@@ -1,0 +1,173 @@
+{
+  "experiment": "MB-159_r008 archived-output replay",
+  "normalization": "strip first complete markdown fence, as in r007",
+  "hardware": "local macOS",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "arms": {
+    "base_plain": {
+      "e2e_exact": 0,
+      "cases": [
+        {
+          "id": "u01_planet",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0425]: cannot find function `sphere` in this scope"
+        },
+        {
+          "id": "u02_slab",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0061]: this function takes 1 argument but 3 arguments were supplied"
+        },
+        {
+          "id": "u03_donut",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0425]: cannot find function `torus` in this scope"
+        },
+        {
+          "id": "u04_tr_box",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0061]: this function takes 1 argument but 3 arguments were supplied"
+        },
+        {
+          "id": "u05_rd_box",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0061]: this function takes 1 argument but 3 arguments were supplied"
+        },
+        {
+          "id": "u06_sh_sph",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0689]: can't call method `powi` on ambiguous numeric type `{float}`"
+        }
+      ]
+    },
+    "base_guided": {
+      "e2e_exact": 0,
+      "cases": [
+        {
+          "id": "u01_planet",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0425]: cannot find function `sphere` in this scope"
+        },
+        {
+          "id": "u02_slab",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error: unknown start of token: `"
+        },
+        {
+          "id": "u03_donut",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0425]: cannot find function `torus` in this scope"
+        },
+        {
+          "id": "u04_tr_box",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error: unknown start of token: `"
+        },
+        {
+          "id": "u05_rd_box",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error: unknown start of token: `"
+        },
+        {
+          "id": "u06_sh_sph",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error[E0689]: can't call method `powi` on ambiguous numeric type `{float}`"
+        }
+      ]
+    },
+    "cart_plain": {
+      "e2e_exact": 3,
+      "cases": [
+        {
+          "id": "u01_planet",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        },
+        {
+          "id": "u02_slab",
+          "compiled": true,
+          "e2e_exact": false,
+          "reason": "PROBE_MISMATCH"
+        },
+        {
+          "id": "u03_donut",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        },
+        {
+          "id": "u04_tr_box",
+          "compiled": true,
+          "e2e_exact": false,
+          "reason": "PROBE_MISMATCH"
+        },
+        {
+          "id": "u05_rd_box",
+          "compiled": true,
+          "e2e_exact": false,
+          "reason": "PROBE_MISMATCH"
+        },
+        {
+          "id": "u06_sh_sph",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        }
+      ]
+    },
+    "cart_guided": {
+      "e2e_exact": 4,
+      "cases": [
+        {
+          "id": "u01_planet",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        },
+        {
+          "id": "u02_slab",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        },
+        {
+          "id": "u03_donut",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        },
+        {
+          "id": "u04_tr_box",
+          "compiled": false,
+          "e2e_exact": false,
+          "reason": "error: unknown start of token: `"
+        },
+        {
+          "id": "u05_rd_box",
+          "compiled": true,
+          "e2e_exact": false,
+          "reason": "PROBE_MISMATCH"
+        },
+        {
+          "id": "u06_sh_sph",
+          "compiled": true,
+          "e2e_exact": true,
+          "reason": "PASSED"
+        }
+      ]
+    }
+  },
+  "verdict": "KILL"
+}

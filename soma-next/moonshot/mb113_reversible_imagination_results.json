@@ -1,0 +1,53 @@
+{
+  "experiment": "MB-113_reversible_imagination_engine",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 374.69,
+  "n_tasks": 20,
+  "n_configs": 5,
+  "best_of_5_stock": {
+    "passed": 0,
+    "rate": 0.0
+  },
+  "reversible_imagination_5": {
+    "passed": 20,
+    "rate": 1.0,
+    "fold_times_ms": [
+      61.4,
+      1.6,
+      1.41,
+      1.36,
+      1.35
+    ],
+    "mean_fold_ms": 13.42,
+    "winners": [
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal",
+      "Soma-Metal"
+    ]
+  },
+  "restore_verification": {
+    "base_ppl": 1.7799,
+    "restored_ppl": 1.7799,
+    "restored_drift_pct": 0.0,
+    "max_weight_abs_diff": 0.0
+  },
+  "lift_pp": 100.0,
+  "verdict": "KEEP"
+}

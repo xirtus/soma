@@ -1,0 +1,32 @@
+{
+  "experiment": "MB-117_r002",
+  "title": "Wild Bet #5 \u2014 250 MB 0.5B 5-Peer Civilization (4 Specialists + Shared Peer-5 83 KB Corrective Vaccine)",
+  "backbone": "Qwen/Qwen2.5-0.5B-Instruct",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 110.8,
+  "base_0p5b": "1/48 (2.1%)",
+  "pristine_3b": "0/48 (0.0%)",
+  "mb117_no_peer5": "9/48 (18.8%)",
+  "peer5_vaccine": {
+    "path": "/tmp/peer5-0p5b-vaccine-r4.soma_cart",
+    "kb": 83.12,
+    "crc32": "0x5D6644F8"
+  },
+  "scores": {
+    "WGSL": 0,
+    "Docker": 10,
+    "SQL": 8,
+    "CSS_UI": 9
+  },
+  "total_48": 27,
+  "pct_48": 56.25,
+  "drifts_pct": {
+    "WGSL": 0.823,
+    "Docker": 1.062,
+    "SQL": 1.711,
+    "CSS_UI": -0.441
+  },
+  "mean_drift_pct": 0.789,
+  "max_drift_pct": 1.711,
+  "verdict": "KILL"
+}

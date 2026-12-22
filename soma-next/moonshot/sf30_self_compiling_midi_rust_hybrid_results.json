@@ -1,0 +1,199 @@
+{
+  "experiment": "SF-30",
+  "title": "Self-Compiling Music MIDI Organ (MB-110 Repair of SF-16)",
+  "verdict": "KEEP",
+  "sf16_pure_neural_baseline": "4/12 (33.3%)",
+  "cart_path": "/tmp/music-midi-router-14b-r4.soma_cart",
+  "cart_bytes": 127408,
+  "cart_crc32": "0xC8F27F27",
+  "base_router": {
+    "passed": 0,
+    "total": 12,
+    "acc": 0.0,
+    "router_toks": 1028,
+    "full_toks": 1166,
+    "tok_saving_pct": 11.835334476843906,
+    "rows": [
+      {
+        "id": "u01_d_maj_block",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 77,
+        "full_toks": 77
+      },
+      {
+        "id": "u02_e_min_arp",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 77,
+        "full_toks": 77
+      },
+      {
+        "id": "u03_c_maj7_block",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 77,
+        "full_toks": 98
+      },
+      {
+        "id": "u04_a_min7_arp",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 78,
+        "full_toks": 99
+      },
+      {
+        "id": "u05_d_dom7_block",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 78,
+        "full_toks": 99
+      },
+      {
+        "id": "u06_two_chords_ga",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "full_toks": 143
+      },
+      {
+        "id": "u07_c_aug_block",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 76,
+        "full_toks": 76
+      },
+      {
+        "id": "u08_fsharp_dim_arp",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 77,
+        "full_toks": 77
+      },
+      {
+        "id": "u09_g_maj7_arp",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 77,
+        "full_toks": 98
+      },
+      {
+        "id": "u10_two_chords_dm_g",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "full_toks": 143
+      },
+      {
+        "id": "u11_e_dom7_arp",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 79,
+        "full_toks": 103
+      },
+      {
+        "id": "u12_bb_maj_block",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 76,
+        "full_toks": 76
+      }
+    ]
+  },
+  "hybrid_organ": {
+    "passed": 12,
+    "total": 12,
+    "acc": 1.0,
+    "router_toks": 578,
+    "full_toks": 1166,
+    "tok_saving_pct": 50.42881646655232,
+    "rows": [
+      {
+        "id": "u01_d_maj_block",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 43,
+        "full_toks": 77
+      },
+      {
+        "id": "u02_e_min_arp",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 43,
+        "full_toks": 77
+      },
+      {
+        "id": "u03_c_maj7_block",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 43,
+        "full_toks": 98
+      },
+      {
+        "id": "u04_a_min7_arp",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 44,
+        "full_toks": 99
+      },
+      {
+        "id": "u05_d_dom7_block",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 44,
+        "full_toks": 99
+      },
+      {
+        "id": "u06_two_chords_ga",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 73,
+        "full_toks": 143
+      },
+      {
+        "id": "u07_c_aug_block",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 42,
+        "full_toks": 76
+      },
+      {
+        "id": "u08_fsharp_dim_arp",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 43,
+        "full_toks": 77
+      },
+      {
+        "id": "u09_g_maj7_arp",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 43,
+        "full_toks": 98
+      },
+      {
+        "id": "u10_two_chords_dm_g",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 73,
+        "full_toks": 143
+      },
+      {
+        "id": "u11_e_dom7_arp",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 45,
+        "full_toks": 103
+      },
+      {
+        "id": "u12_bb_maj_block",
+        "ok": true,
+        "status": "MIDI_HARMONY_EXACT",
+        "router_toks": 42,
+        "full_toks": 76
+      }
+    ]
+  },
+  "drift_pct": 0.115,
+  "elapsed_s": 93.7
+}

@@ -1,0 +1,28 @@
+{
+  "experiment": "MB-029",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 800.9,
+  "math_cart_kb": 124.42,
+  "math_cart_crc32": "0xEF353975",
+  "total_3cart_kb": 373.27,
+  "fold_ms": 79.66,
+  "pre": {
+    "vision": 4,
+    "audio": 2,
+    "vocal": 8,
+    "bc": 4,
+    "math": 4,
+    "core_ppl": 2.2494
+  },
+  "post": {
+    "vision": 4,
+    "audio": 2,
+    "vocal": 12,
+    "bc": 4,
+    "math": 3,
+    "math_lift_pp": -8.33,
+    "core_ppl": 2.2675,
+    "drift_pct": 0.8
+  },
+  "verdict": "KILL"
+}

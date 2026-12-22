@@ -1,0 +1,38 @@
+{
+  "wave": "wave137_stiefel_10skill_merge",
+  "hardware": "Tesla T4",
+  "naive_avg": {
+    "total": 68,
+    "by_arm": {
+      "c99": 8,
+      "proto": 8,
+      "dsc": 9,
+      "py_alg": 5,
+      "graph_dp": 8,
+      "bash": 7,
+      "sql": 5,
+      "regex": 4,
+      "awk": 6,
+      "sed": 8
+    },
+    "drift_pct": -0.179
+  },
+  "stiefel_osrm": {
+    "total": 67,
+    "by_arm": {
+      "c99": 9,
+      "proto": 6,
+      "dsc": 9,
+      "py_alg": 4,
+      "graph_dp": 8,
+      "bash": 7,
+      "sql": 6,
+      "regex": 4,
+      "awk": 6,
+      "sed": 8
+    },
+    "drift_pct": -0.1994
+  },
+  "verdict": "KILL",
+  "elapsed_s": 422.02
+}

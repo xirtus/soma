@@ -1,0 +1,59 @@
+{
+  "experiment": "MB177_r004",
+  "scope": "packed batch search",
+  "rows": 16384,
+  "bindings": 96,
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "results": {
+    "dense": {
+      "correct_keys": 48,
+      "exact_values": 48,
+      "exact_per_batch": [
+        24,
+        24
+      ]
+    },
+    "r003": {
+      "correct_keys": 48,
+      "exact_values": 48,
+      "exact_per_batch": [
+        24,
+        24
+      ]
+    },
+    "r004": {
+      "correct_keys": 48,
+      "exact_values": 48,
+      "exact_per_batch": [
+        24,
+        24
+      ]
+    }
+  },
+  "same_label_count": 48,
+  "persistent_bytes": 17090560,
+  "score_scratch_bytes": 3145728,
+  "offline_dense_and_packed_coexist": true,
+  "cuda_from_embeddings": {
+    "r003": {
+      "batch_size": 48,
+      "repeats": 5,
+      "batch_ms": 38.42396240234375,
+      "amortized_ms_per_query": 0.8004992167154947,
+      "baseline_allocated_bytes": 26016256,
+      "peak_allocated_bytes": 27722240,
+      "workspace_bytes": 1705984
+    },
+    "r004": {
+      "batch_size": 48,
+      "repeats": 5,
+      "batch_ms": 0.8007679939270019,
+      "amortized_ms_per_query": 0.016682666540145875,
+      "baseline_allocated_bytes": 26016256,
+      "peak_allocated_bytes": 30850048,
+      "workspace_bytes": 4833792
+    }
+  },
+  "batch_speedup": 47.98388883390671,
+  "verdict": "KEEP_SPEED_REPAIR"
+}

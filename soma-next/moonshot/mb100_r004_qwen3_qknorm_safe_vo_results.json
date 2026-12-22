@@ -1,0 +1,37 @@
+{
+  "experiment": "MB-100_r004",
+  "title": "Wild Bet #3 \u2014 QK-Norm-Safe (v_proj+o_proj) Qwen3-1.7B Backbone Replacement",
+  "new_backbone": "Qwen/Qwen3-1.7B",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 128.4,
+  "base_total": 27,
+  "base_pct": 75.0,
+  "reborn_vo": {
+    "wgsl": 12,
+    "docker": 12,
+    "sql": 12,
+    "total": 36,
+    "pct": 100.0
+  },
+  "lift_pp": 25.0,
+  "drift_pct": 8.507,
+  "fold_ms": 119.45,
+  "carts": [
+    {
+      "path": "/tmp/qwen3-1p7b-vo-wgsl-r4.soma_cart",
+      "bytes": 130480,
+      "crc32": "0xB84F6392"
+    },
+    {
+      "path": "/tmp/qwen3-1p7b-vo-docker-r4.soma_cart",
+      "bytes": 130480,
+      "crc32": "0x94B1AE0B"
+    },
+    {
+      "path": "/tmp/qwen3-1p7b-vo-sql-r4.soma_cart",
+      "bytes": 130480,
+      "crc32": "0x14388EFC"
+    }
+  ],
+  "verdict": "KILL"
+}

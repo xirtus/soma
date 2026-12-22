@@ -1,0 +1,46 @@
+{
+  "experiment": "MB-113",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 1053.1,
+  "ordinary_bo5": {
+    "rust": 2,
+    "math": 5,
+    "total": 7,
+    "pct": 58.33
+  },
+  "imagination_5personas": {
+    "rust": 2,
+    "math": 6,
+    "total": 8,
+    "pct": 66.67,
+    "per_persona": {
+      "P1_Pristine_Generalist": {
+        "rust": 0,
+        "math": 3,
+        "fold_ms": 0.0
+      },
+      "P2_Rust_Systems": {
+        "rust": 0,
+        "math": 2,
+        "fold_ms": 137.1
+      },
+      "P3_Borrow_Reflex": {
+        "rust": 0,
+        "math": 3,
+        "fold_ms": 37.9
+      },
+      "P4_Algorithmic_Math": {
+        "rust": 0,
+        "math": 5,
+        "fold_ms": 36.4
+      },
+      "P5_3Domain_Polymath": {
+        "rust": 2,
+        "math": 6,
+        "fold_ms": 81.1
+      }
+    }
+  },
+  "lift_pp": 8.33,
+  "verdict": "KILL"
+}

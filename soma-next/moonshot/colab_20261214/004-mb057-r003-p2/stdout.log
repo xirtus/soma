@@ -1,0 +1,67 @@
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+doc 1 cutoff None test cases 0
+doc 2 cutoff None test cases 0
+doc 3 cutoff 1.925045371055603 test cases 0
+doc 4 cutoff 1.925045371055603 test cases 8
+doc 5 cutoff 1.925045371055603 test cases 16
+doc 6 cutoff 1.925045371055603 test cases 24
+doc 7 cutoff 1.925045371055603 test cases 32
+doc 8 cutoff 1.925045371055603 test cases 40
+doc 9 cutoff 1.925045371055603 test cases 48
+{
+  "n": 48,
+  "full": {
+    "total_ms": 1392.2704132499914,
+    "compute_ms": 288.2350532499913,
+    "wire_ms": 1104.03536,
+    "bytes": 6775221,
+    "round_trips": 1,
+    "correct": 48,
+    "paired_correct": 48,
+    "losses": 0,
+    "gains": 0,
+    "paired_full_ms": 1392.2704132499914,
+    "paired_arm_ms": 1392.2704132499914,
+    "paired_cut_pct": 0.0,
+    "all_cut_pct": 0
+  },
+  "cheap": {
+    "total_ms": 867.1951085826454,
+    "compute_ms": 285.89126858264535,
+    "wire_ms": 581.30384,
+    "bytes": 3508149,
+    "round_trips": 1,
+    "correct": 38,
+    "paired_correct": 38,
+    "losses": 10,
+    "gains": 0,
+    "paired_full_ms": 1392.429254737199,
+    "paired_arm_ms": 867.3071036311333,
+    "paired_cut_pct": 37.712662910488405,
+    "all_cut_pct": 37.71360072513911
+  },
+  "progressive": {
+    "total_ms": 1590.7740545206384,
+    "compute_ms": 534.5801345206382,
+    "wire_ms": 1056.1939200000002,
+    "bytes": 6366837,
+    "round_trips": 1.875,
+    "correct": 48,
+    "paired_correct": 48,
+    "losses": 0,
+    "gains": 0,
+    "paired_full_ms": 1392.2704132499914,
+    "paired_arm_ms": 1590.7740545206384,
+    "paired_cut_pct": -14.257549351154996,
+    "all_cut_pct": -14.257549351154996,
+    "eligible": 6,
+    "false_accepts": 0,
+    "replayed": 42,
+    "replay_mismatches": 0,
+    "preview_mismatches": 0,
+    "mean_preview_ms": 868.477774332562
+  },
+  "verdict": "KILL"
+}

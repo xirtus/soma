@@ -1,0 +1,34 @@
+{
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "wall_clock_s": 1566.75,
+  "pristine": {
+    "train_greedy": 4,
+    "heldout_greedy": 0,
+    "heldout_bo4": 1,
+    "core_ppl": 3.8532
+  },
+  "cartridges": [
+    {
+      "rank": 8,
+      "cartridge_kb": 265.1,
+      "compression_vs_3b_fp16_x": 22763.0,
+      "fold_ms": 20.48,
+      "train_greedy": 3,
+      "heldout_greedy": 0,
+      "heldout_bo4": 0,
+      "core_ppl": 3.6003,
+      "core_drift_pct": -6.56
+    },
+    {
+      "rank": 4,
+      "cartridge_kb": 132.6,
+      "compression_vs_3b_fp16_x": 45527.0,
+      "fold_ms": 20.82,
+      "train_greedy": 3,
+      "heldout_greedy": 0,
+      "heldout_bo4": 0,
+      "core_ppl": 3.5813,
+      "core_drift_pct": -7.06
+    }
+  ]
+}

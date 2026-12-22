@@ -1,0 +1,101 @@
+{
+  "schema": "somac-cleanroom-v0.1-freeze",
+  "version": "0.1.0",
+  "frozen_utc": "2026-12-21T13:44:32Z",
+  "seed": {
+    "authoring_nonce_hex": "e0b8c219092d6d5607d310884af0023a",
+    "test_rng_seed_hex": "af654fed5e52c8e265c82a24a76ac2ff",
+    "created_utc": "2026-12-21T13:34:29Z",
+    "task_order": "frozen list order, 1..16",
+    "test_rng_rule": "For each task id, seed = first 16 bytes of SHA-256(\"somac-v0.1|\" + test_rng_seed_hex + \"|\" + task_id), interpreted big-endian; use Python random.Random(seed)."
+  },
+  "task_count": 16,
+  "task_record_sha256": {
+    "scr_floor_mod_i32": "885147785d6a9ff1c2ec00289f98607add11706a848e2f4d4dc38015f06e99b9",
+    "scr_count_bits_upto": "118f2f3941967e0aa776b256bbc0b094697cc96b8756eae35d8ab9a0f7ea6675",
+    "scr_count_primes_leq": "86671d203f559e698370841ab6eaaab99a4549cf62145cc372560641b228a21f",
+    "scr_merge_intervals": "49b2c4e1f6e8bf1fabf633681216e854256590dd0f2b61c6c3bfd3949e7c7150",
+    "scr_count_subarray_sum": "0e62acaabceaffd2d1ae35c1d8ddbc151f7d793a4b0ddea538cb0bfc0de6abd2",
+    "scr_histogram_max_rectangle": "1de58452b7d62f49c381b31cde5bcc9052518f7224a3b43a66249b8ed8125487",
+    "scr_zero_matrix": "ee18e4d1e2c0cec5a95d1b7cb848bf1577ac380b987c85a2aa9f23774aa632f4",
+    "scr_min_swaps_perm": "a7fe6c0ae684361649090cc47ffae24cc45387c10c7744fd67063af2af6deee5",
+    "scr_max_product_subarray": "3d6d3e7b2db823a4342b4aa44379721eb899af42ae72ae1aaa87c9f7f2c188e3",
+    "scr_min_path_sum": "3a9131a8075ca31a391e0d7c8d1a3c5c9abb88217836f5856927238b3a6cbe25",
+    "scr_schedule_max_profit": "62cdabc3dd076889b09aca17a516f53042248998428a40bcf1a348feeee56806",
+    "scr_edit_distance": "f68e18ef8718a8dc6f27fa24b0fc4628f4d18a567bfda074d541322ccb1b8c68",
+    "scr_pow_mod_u64": "ae6aea4bec18cee19330176138f8780faa9a88c1a63a6554481b6011525527a6",
+    "scr_count_inversions": "41a8244f9e866cd9b66d12286d94389b3aec7ba521f088e3830843430a89338b",
+    "scr_lps_length": "e64f090a91fe8b6b2c7babdfe5ce40c1e37b668755b7dc5e5df767eb36e8aa5e",
+    "scr_coin_change_min": "0166f1eedcb04290682d675b2d1bebf0dfbe25227a076dcbed291ef6dd8fb204"
+  },
+  "files": {
+    "soma-next/moonshot/somac_cleanroom_v0_1/somac_v01_tasks.json": {
+      "sha256": "f9146b70f5e560f9f2e61662b80abe8be68e8bd344358e88537ccfbf7b18b22d",
+      "bytes": 103991
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/build_somac_v01.py": {
+      "sha256": "c9721c922d2f8f4ec3dcf1d05cb25e9d691c60f548ce839903cc85cf440a2ac1",
+      "bytes": 20958
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/new_tasks_v01.py": {
+      "sha256": "19f348010e793115e14e88728d28dc46b2ac3fc31f6513502410898bba0ea961",
+      "bytes": 22468
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/validate_somac_v01.py": {
+      "sha256": "3f4ebfbe428b2a1428e2dd19d18528f115ab391a0c66ca9eded5b1256598377f",
+      "bytes": 42602
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/SOMACLEANROOM_V01_PROTOCOL.md": {
+      "sha256": "57b8e26fc06ac8b2720e790c0982abbde5505281725319062986b1f6f0b1cf3f",
+      "bytes": 10724
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/somac_v01_oracle_defect_log.md": {
+      "sha256": "8a8b595af7ae2d6c25973d5244607b15c37e658f04c07f45de8e340fb79ee418",
+      "bytes": 801
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/somac_v01_anchor_set.json": {
+      "sha256": "626bce2ff6a5d572dd27f2766b6fae383b1f4b7c49c7c34cc33f3bffc2004dd0",
+      "bytes": 12146
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/build_anchor_set_v01.py": {
+      "sha256": "6db8ee9d745172e2bd5a7cdbe919d0e8eb6b1ae43269b83b8bdc2678324b4be1",
+      "bytes": 4466
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_1/somac_v01_anchor_validation_results.json": {
+      "sha256": "e9eecb9ebfa7379545c523fab2e82cc7ae559881470a8c5c3a7a0ee49636ef09",
+      "bytes": 1401
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_1_DESIGN_2026-12-21.md": {
+      "sha256": "6612812d3d57ec663e4bd32026887d4825a27fab2e8dedeb2e61f3a5ada52a59",
+      "bytes": 7499
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_1_AUDIT_RESPONSE_2026-12-21.md": {
+      "sha256": "b641700df5010d084a44065577f34410f0f1fa398f821f574503e03505f9c59a",
+      "bytes": 7164
+    }
+  },
+  "author": {
+    "agent_role": "cleanroom-benchmark-builder",
+    "agent_id": "somac-cleanroom-v0.1-author",
+    "declared_model": "deepseek-flash",
+    "source_basis": [
+      "the two close-out files permitted for v0",
+      "the independent v0 audit markdown/JSON",
+      "the author's own immutable v0 seed files"
+    ],
+    "clean_room_attestation": "v0.1 is a revision of this author's own v0 clean-room seed. The author read only the two permitted close-out documents, the v0 audit documents, and the author's own v0 files. No existing Soma task bank, prompt-spec generator, prior result, or other benchmark was opened. No candidate model, GPU, or capability trial was run.",
+    "scoring_eligibility_rule": "The measured candidate model version must be independently recorded and must NOT be the declared author model 'deepseek-flash', regardless of agent name. The author agent_id is also ineligible. A self-declared model label alone is not sufficient evidence for independence.",
+    "independence_limit": "The v0 audit was authored in a separate context by the same declared model, deepseek-flash; it is a source audit, not a model-independent human review and not G0/G1."
+  },
+  "supersedes": {
+    "version": "v0",
+    "tasks_sha256": "e52893245bd6d2e43bd54d77307e850c733d0a0d2754a3fa8c424cd8e4921a36",
+    "audit_verdict": "SEED_AUDIT_FAIL",
+    "audit_document": "docs/soma-journal/SOMACLEANROOM_V0_AUDIT_2026-12-21.md",
+    "migration_rule": "v0 files were read only; v0.1 is new, separately hashed, and never edits v0 in place"
+  },
+  "freeze_rule": "No authored prompt, reference, oracle, boundary vector, test, anchor, protocol, or design edit may follow this seal for the recorded final validation run; an edit requires a new version and a new freeze. This seal precedes the final CPU-only reference/oracle validation (with UBSan).",
+  "no_candidate_model_or_gpu_run": true,
+  "g0_state": "STOP; no positive claim passes the frozen ledger",
+  "claim": "none; seed design only"
+}

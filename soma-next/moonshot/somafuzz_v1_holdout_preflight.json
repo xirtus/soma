@@ -1,0 +1,236 @@
+{
+ "schema": "soma.somafuzz.v1.holdout.preflight/1",
+ "created_utc": "2026-12-21T12:35:45Z",
+ "status": "PASS",
+ "critical_failures": [],
+ "checks": [
+  {
+   "id": "hash:soma-next/moonshot/somafuzz_v1.py",
+   "ok": true,
+   "detail": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e"
+  },
+  {
+   "id": "hash:soma-next/moonshot/succession_v02_tasks.json",
+   "ok": true,
+   "detail": "f671d389b38738035e7b1208a7de7d50edced860edeceed4c030b49845b1b393"
+  },
+  {
+   "id": "hash:.soma-colab-runtime/wave338-recovery/succession_v02_results.answers.jsonl",
+   "ok": true,
+   "detail": "6df41e87518ea4857f30e521acc439e01b9e46c2fb2612cf22cd20fb676e6ba0"
+  },
+  {
+   "id": "hash:.soma-colab-runtime/wave338-recovery/succession_v02_results.ledger.jsonl",
+   "ok": true,
+   "detail": "f2795836f966e71d74a31748888e05a13e7257afa2e3a2a04a94c665e2af74e7"
+  },
+  {
+   "id": "hash:soma-next/moonshot/somafuzz_v02_audit_results.json",
+   "ok": true,
+   "detail": "5ce5b42d9cc696127c73876cf7705dc7f3047b5da8a1a0e4a32d140e50a91864"
+  },
+  {
+   "id": "hash:soma-next/moonshot/somafuzz_v01_audit_results.json",
+   "ok": true,
+   "detail": "999412b130ca3f95f50ef1d26a56f130732a619ec4daa50c03ea2401d2546f86"
+  },
+  {
+   "id": "hash:soma-next/moonshot/succession_v01_tasks.json",
+   "ok": true,
+   "detail": "1f88addc5093dd4135851bb336f7991d3f35af53a05072ebcbde4903fad46c0a"
+  },
+  {
+   "id": "hash:soma-next/moonshot/experiment_somafuzz_v02_audit.py",
+   "ok": true,
+   "detail": "10590b472aa5e88604395f38e7350d60030d9050f51146a1a461072dd0c09fb2"
+  },
+  {
+   "id": "hash:soma-next/moonshot/experiment_somafuzz_v01_audit.py",
+   "ok": true,
+   "detail": "cd46a7ba37cd2a681bb68e7ca87b8219aebe88011098f43515db3f10964e6c0e"
+  },
+  {
+   "id": "hash:soma-next/moonshot/experiment_somafuzz_v0.py",
+   "ok": true,
+   "detail": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab"
+  },
+  {
+   "id": "hash:docs/soma-journal/somafuzz_full_audit_2026-12-21/private/truth_map.json",
+   "ok": true,
+   "detail": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb"
+  },
+  {
+   "id": "hash:docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part1.json",
+   "ok": true,
+   "detail": "f9cb6870bd547eb80b0d2b6dcd64ded8e2f697f60617f16f3806e60c747e3f30"
+  },
+  {
+   "id": "hash:docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part2.json",
+   "ok": true,
+   "detail": "85eac19750266cc3fb2c6a114229eca2d0ec781ed3a383c973f62a162e3ba915"
+  },
+  {
+   "id": "aux_only_dev_files_not_used_by_probe_path",
+   "ok": true,
+   "detail": "truth_map + adjudication files are read only by preflight for hash disjointness"
+  },
+  {
+   "id": "frozen_v1_hash",
+   "ok": true,
+   "detail": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e"
+  },
+  {
+   "id": "dataset_file_exists",
+   "ok": true,
+   "detail": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somafuzz_v1_holdout_dataset.json"
+  },
+  {
+   "id": "dataset_schema",
+   "ok": true,
+   "detail": "soma.somafuzz.v1.holdout.dataset/1"
+  },
+  {
+   "id": "dataset_units_79",
+   "ok": true,
+   "detail": "79"
+  },
+  {
+   "id": "dataset_task_ids_distinct",
+   "ok": true,
+   "detail": "79"
+  },
+  {
+   "id": "dataset_distinct_code_sha_63",
+   "ok": true,
+   "detail": "63"
+  },
+  {
+   "id": "dataset_duplicate_groups_16",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "id": "dataset_distinct_prompt_sha_60",
+   "ok": true,
+   "detail": "60"
+  },
+  {
+   "id": "dataset_distinct_prompt_code_pairs_63",
+   "ok": true,
+   "detail": "63"
+  },
+  {
+   "id": "dataset_rebuild_matches_disk_units",
+   "ok": true,
+   "detail": "rebuilt from frozen sources"
+  },
+  {
+   "id": "dataset_rebuild_matches_disjointness",
+   "ok": true,
+   "detail": "rebuilt"
+  },
+  {
+   "id": "disjoint_dev_code_zero",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "id": "disjoint_dev_prompt_zero",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "id": "disjoint_v01_code_zero",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "id": "disjoint_v01_prompt_zero",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "id": "all_units_have_v02_task_record",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "all_prompt_sha256_match_task_json",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "all_signatures_match_task_json",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "all_entry_functions_in_prompt",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "all_prompt_sha256_match_declared_field",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "all_79_code_recovered_by_text_sha256_from_answers",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "all_79_ledger_pass_agree",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "adapter_tasks_built_79",
+   "ok": true,
+   "detail": "79"
+  },
+  {
+   "id": "adapter_gen_returns_frozen_corpus",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "oracle_accepts_all_corpus_cases",
+   "ok": true,
+   "detail": "cases=12086 errors=[]"
+  },
+  {
+   "id": "adapter_driver_body_and_proto_present",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "id": "v1_modes_clang_O2_and_clang_san",
+   "ok": true,
+   "detail": "['clang_O2', 'clang_san', 'gcc15_O2']"
+  },
+  {
+   "id": "latin1_locale_available",
+   "ok": true,
+   "detail": "en_US.ISO8859-1"
+  },
+  {
+   "id": "probe_input_label_free_by_construction",
+   "ok": true,
+   "detail": "probe functions receive (task adapter, prompt, code, workdir); prior verdicts joined after"
+  }
+ ],
+ "n_checks": 43,
+ "n_passed": 43,
+ "host": {
+  "platform": "darwin",
+  "machine": "arm64",
+  "python": "3.15.2"
+ },
+ "frozen_v1_sha256": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e",
+ "dataset_sha256": "cb37ff42c9d197e051fd3fad8dd010560f8e651bb8e5f9e7b1d53ec63f4081d5",
+ "notes": [
+  "pre-run preflight; no v1 probe has been called against the holdout here",
+  "the 72-text dev truth map is only hashed for disjointness"
+ ]
+}

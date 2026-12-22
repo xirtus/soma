@@ -1,0 +1,60 @@
+{
+  "wave": "Wave1_MB052_MB084_MB085",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 1072.38,
+  "base_core_ppl": 1.7799,
+  "mb052": {
+    "experiment": "MB-052",
+    "wire_bytes": 16,
+    "router_tokens": 0,
+    "route_correct_72": 70,
+    "route_acc_pct": 97.22,
+    "route_latency_us": 14.48,
+    "unrouted_base_72": 8,
+    "telepathy_routed_72": 58,
+    "telepathy_routed_pct": 80.56,
+    "per_domain_12": {
+      "soma_ir": 10,
+      "soma_geo": 6,
+      "soma_dsp": 11,
+      "soma_game": 12,
+      "voice_acoustics": 12,
+      "algo_math": 7
+    },
+    "verdict": "KEEP"
+  },
+  "mb084": {
+    "experiment": "MB-084",
+    "gossip_rounds": 10,
+    "cos_threshold": 0.85,
+    "naive_10hop": {
+      "mean_frob": 14.8473,
+      "core_drift_pct": 4.0772,
+      "geo_unseen_12": 0
+    },
+    "cosine_dedup_10hop": {
+      "mean_frob": 1.4843,
+      "frob_reduction_x": 10.0,
+      "mean_hop_cos_overlap": 0.9968,
+      "core_drift_pct": -0.0844,
+      "geo_unseen_12": 8
+    },
+    "verdict": "KILL"
+  },
+  "mb085": {
+    "experiment": "MB-085",
+    "n_peers": 10,
+    "noisy_peer_fraction": 0.3,
+    "quarantine_evaded_by_norm_check": 10,
+    "trust_probe_ms": 2279.4,
+    "bad_peer_assigned_alpha_sum": 0.0,
+    "uniform_24": 0,
+    "uniform_pct": 0.0,
+    "uniform_drift_pct": -0.0653,
+    "trust_24": 20,
+    "trust_pct": 83.33,
+    "trust_drift_pct": -0.2472,
+    "lift_over_uniform_pp": 83.33,
+    "verdict": "KEEP"
+  }
+}

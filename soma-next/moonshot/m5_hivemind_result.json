@@ -1,0 +1,56 @@
+{
+  "moonshot": "M5_ZeroText_CrossFamily_HiveMind_RealRustc",
+  "scout_family": "Qwen/Qwen2.5-Coder-1.5B",
+  "executor_family": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "hardware": "M5-Metal",
+  "wall_clock_s": 120.04,
+  "prose_tokens_sent": 0,
+  "mean_packet_bytes": 42.0,
+  "granite_cold_rustc_pass": "2/4",
+  "granite_hive_rustc_pass": "1/4",
+  "granite_cold_pass_pct": 50.0,
+  "granite_hive_pass_pct": 25.0,
+  "mean_ppl_gain_pct": 0.2,
+  "rows": [
+    {
+      "task_id": "h1_align_up_4k",
+      "packet_bytes": 40,
+      "prose_tokens": 0,
+      "granite_cold_ppl": 4.9432,
+      "granite_hive_ppl": 4.9911,
+      "ppl_gain_pct": -0.97,
+      "granite_cold_rustc_pass": false,
+      "granite_hive_rustc_pass": false
+    },
+    {
+      "task_id": "h2_bloom64_check",
+      "packet_bytes": 38,
+      "prose_tokens": 0,
+      "granite_cold_ppl": 4.3556,
+      "granite_hive_ppl": 4.3745,
+      "ppl_gain_pct": -0.43,
+      "granite_cold_rustc_pass": true,
+      "granite_hive_rustc_pass": false
+    },
+    {
+      "task_id": "h3_dma_burst_len",
+      "packet_bytes": 52,
+      "prose_tokens": 0,
+      "granite_cold_ppl": 7.1367,
+      "granite_hive_ppl": 6.9479,
+      "ppl_gain_pct": 2.65,
+      "granite_cold_rustc_pass": false,
+      "granite_hive_rustc_pass": false
+    },
+    {
+      "task_id": "h4_xor_checksum",
+      "packet_bytes": 38,
+      "prose_tokens": 0,
+      "granite_cold_ppl": 5.3076,
+      "granite_hive_ppl": 5.3322,
+      "ppl_gain_pct": -0.46,
+      "granite_cold_rustc_pass": true,
+      "granite_hive_rustc_pass": true
+    }
+  ]
+}

@@ -1,0 +1,421 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Unique generations 184
+generated dsp cart=False count=13 total=13
+generated dsp cart=True count=13 total=26
+generated game cart=False count=39 total=65
+generated game cart=True count=39 total=104
+generated geo cart=False count=28 total=132
+generated geo cart=True count=28 total=160
+generated ir cart=False count=12 total=172
+generated ir cart=True count=12 total=184
+{
+  "experiment": "MB178_r004",
+  "seed": 178004,
+  "packet_seed": 178003,
+  "audit": {
+    "gold_vm_pass": 48,
+    "rejected": {
+      "semantic": 48,
+      "renamed": 48,
+      "fenced": 48,
+      "truncated": 48
+    },
+    "archived_prompts_checked": 112,
+    "known_gold_programs_checked": 88,
+    "fresh_signatures": 48,
+    "scope": "No archived IR/GEO test source programs available for opcode checks. Fixed authored tasks, finite VM observations and limited archive comparison.",
+    "sha256": "308a7050598f9ecf2670ec6d2a07c5bcfa3184747a87552e226708439b644c7a"
+  },
+  "historical_assets": {
+    "archived_test_count": 48,
+    "training_count": 64,
+    "prompt_overlap": 0,
+    "same_after_name_removal": [
+      "u07_neg_x",
+      "u08_abs_x"
+    ],
+    "train_gold_vm_pass": 64,
+    "hashes": {
+      "experiment_p7_1_rustc_cartridge_export.py": "f5594d6274712c33b7b12838c6590586e338b0728a22d77f6452932d6d25a719",
+      "experiment_p11_1_cross_domain_polymath_fusion.py": "a9683304b517cc944958fb25afe33b036636ead674b0a58219272fce677c8a1c",
+      "experiment_sf60_r002_zero_prior_soma_ir_repair.py": "d573514f4651f35be9a8cc9fe7515911b8d804498040edc9ae9dd4f2c96a763d",
+      "soma-geo-v1-3d-14b-r4.soma_cart": "3ae0a78166e1227b535b97958a03ee19646fd2916411b5e79b5f8641fda47267",
+      "soma-game-v1-ecs-14b-r4.soma_cart": "731f3247640a08ee07f9de51e45ffe1cc997cfa2c33cf3e18ed048b7a84a5be9",
+      "soma-ir-v1-bytecode-r2-14b-r4.soma_cart": "a5b9ccf483f979c21c98b358b2ed3154f883c50ce96f772381ea07e9b7259f06",
+      "soma-dsp-v1-audio-14b-r4.soma_cart": "465dbf73fc94f78f26c158e07bd92255c47b6995a63aa31212adeca8cc936600",
+      "experiment_sf61_zero_prior_soma_geo_3d_dsl_compiler.py": "0c27d24680a77412be9c41b2178c52d7e159f60224c05ba17d20d51e69060900",
+      "experiment_sf65_zero_prior_soma_game_ecs_dsl.py": "9f6395c0e362d0523ff24ba0426ed8711b9628a90a2d5ca7197cd38de929f363",
+      "experiment_sf60_zero_prior_soma_ir_bytecode_compiler.py": "d803b204b46d6ff6b2639a5debcd83fafb76fb54edafbc080124b27229516ccf",
+      "experiment_sf63_zero_prior_soma_dsp_audio_patch_dsl.py": "4b61d81ee4465902c1b1521ae2b6303cd6a318c98bbae21deb6526ee0b6fce31"
+    }
+  },
+  "archived_lexical": 48,
+  "fresh_lexical": 30,
+  "domain_counts": {
+    "dsp": 12,
+    "geo": 12,
+    "ir": 12,
+    "game": 12
+  },
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "q4_reconstructed_bf16_matrices": 252,
+  "full_layers": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    35
+  ],
+  "mask": "P7 sink4 win128 recomputed, no cache",
+  "summary": {
+    "lexical": {
+      "route": 30,
+      "base": 0,
+      "cart": 2,
+      "by_domain": {
+        "geo": {
+          "route": 11,
+          "base": 0,
+          "cart": 0
+        },
+        "game": {
+          "route": 11,
+          "base": 0,
+          "cart": 0
+        },
+        "ir": {
+          "route": 1,
+          "base": 0,
+          "cart": 1
+        },
+        "dsp": {
+          "route": 7,
+          "base": 0,
+          "cart": 1
+        }
+      },
+      "gained": 2,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 48,
+        "route": 30,
+        "base": 0,
+        "cart": 2
+      },
+      "confusion_true_by_pred": [
+        [
+          11,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0
+        ],
+        [
+          11,
+          0,
+          1,
+          0
+        ],
+        [
+          4,
+          1,
+          0,
+          7
+        ]
+      ]
+    },
+    "centered_packet": {
+      "route": 21,
+      "base": 0,
+      "cart": 5,
+      "by_domain": {
+        "geo": {
+          "route": 0,
+          "base": 0,
+          "cart": 0
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 0
+        },
+        "ir": {
+          "route": 9,
+          "base": 0,
+          "cart": 5
+        },
+        "dsp": {
+          "route": 0,
+          "base": 0,
+          "cart": 0
+        }
+      },
+      "gained": 5,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 48,
+        "route": 21,
+        "base": 0,
+        "cart": 5
+      },
+      "confusion_true_by_pred": [
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          9,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ]
+      ]
+    },
+    "oracle": {
+      "route": 48,
+      "base": 0,
+      "cart": 8,
+      "by_domain": {
+        "geo": {
+          "route": 12,
+          "base": 0,
+          "cart": 0
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 0
+        },
+        "ir": {
+          "route": 12,
+          "base": 0,
+          "cart": 7
+        },
+        "dsp": {
+          "route": 12,
+          "base": 0,
+          "cart": 1
+        }
+      },
+      "gained": 8,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 48,
+        "route": 48,
+        "base": 0,
+        "cart": 8
+      },
+      "confusion_true_by_pred": [
+        [
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          12
+        ]
+      ]
+    }
+  },
+  "routes": {
+    "lexical": [
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "geo",
+      "geo",
+      "game",
+      "game",
+      "geo",
+      "game",
+      "geo",
+      "dsp",
+      "ir",
+      "geo",
+      "game",
+      "geo",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "dsp",
+      "game",
+      "geo",
+      "dsp",
+      "dsp",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "geo",
+      "dsp",
+      "game",
+      "geo",
+      "geo",
+      "geo",
+      "dsp"
+    ],
+    "centered_packet": [
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game"
+    ],
+    "oracle": [
+      "dsp",
+      "geo",
+      "dsp",
+      "dsp",
+      "ir",
+      "game",
+      "geo",
+      "ir",
+      "game",
+      "game",
+      "dsp",
+      "game",
+      "ir",
+      "dsp",
+      "ir",
+      "ir",
+      "game",
+      "ir",
+      "ir",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "dsp",
+      "ir",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "geo",
+      "dsp",
+      "dsp",
+      "game",
+      "geo",
+      "dsp",
+      "geo",
+      "geo",
+      "ir",
+      "ir",
+      "game",
+      "geo",
+      "geo",
+      "dsp",
+      "game",
+      "dsp",
+      "ir",
+      "ir",
+      "dsp"
+    ]
+  },
+  "seconds": 408.11969610099914,
+  "gpu_peak_bytes": 6753600512,
+  "domains": [
+    "geo",
+    "game",
+    "ir",
+    "dsp"
+  ],
+  "unique_generations": 184,
+  "verdict": "FAIL_BLIND_PACKET"
+}

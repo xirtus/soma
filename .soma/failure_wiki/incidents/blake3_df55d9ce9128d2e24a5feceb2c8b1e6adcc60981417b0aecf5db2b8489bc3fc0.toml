@@ -1,0 +1,23 @@
+candidate = "soma-v4.16-ternary-44skill"
+candidate_hash = "blake3:ad05e64335cbdcbf70db4309a27c53e41d72d194a6ca4c71500993e15b7037af"
+wave = 348
+task_id = "cascade448:wave348:full"
+step_hash = "blake3:7a63e2011e49cc53b310fab2852ed109312918c66b9ec33ba152a9dfee468d6d"
+task_cluster = "cascade448"
+root_cause_tag = "linear_alpha_blend_regression"
+step_sig = "full448_gate"
+source_kind = "eval_kill"
+severity = "critical"
+summary = "v4.15 (357/426) + SQL 14B-teacher @alpha 0.65 -> Stage1 352, total 420 (vs v4.15 357/426; both gates failed). Linear alpha stacking did not compose the isolated SQL gain; the 5-skill merge regressed 5 Stage-1 tasks."
+step_span = "stage1=352;stage2_3b=68;total=420;gate_stage1=354;gate_total=423"
+evidence_path = "soma-next/moonshot/wave348_v416_ternary_results.json"
+evidence_hash = "blake3:ad05e64335cbdcbf70db4309a27c53e41d72d194a6ca4c71500993e15b7037af"
+script_path = "soma-next/moonshot/experiment_wave348_soma_v416_ternary_44skill.py"
+script_hash = "blake3:668ee0376e8077a7ef983b89a7c476c7a3f571b71c5615ae439e6c395e75968c"
+verdict = "KILL"
+created_at = "2026-12-19T13:10:00Z"
+stage1_1p5b_ok = 352
+cascade_total = 420
+schema = "soma.failure_wiki.incident/0.1"
+incident_id = "blake3:df55d9ce9128d2e24a5feceb2c8b1e6adcc60981417b0aecf5db2b8489bc3fc0"
+knob_fingerprint = { mechanism = "linear_alpha_merge_cascade", adapter_set = ["dsu_graph_c99", "matrix_c99", "rle_hist_c99", "sort_c99", "sql"], adapter_set_key = "dsu_graph_c99|matrix_c99|rle_hist_c99|sort_c99|sql", alpha_band = [0.65, 0.65], fingerprint = "blake3:e4a5c168f486c1a7d62918809258fa9792f1d12a764a5bf67962f7e3bdae328f" }

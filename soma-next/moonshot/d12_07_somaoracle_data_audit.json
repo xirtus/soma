@@ -1,0 +1,33 @@
+{
+  "schema": "soma.d12_07.somaoracle_data_audit/0.1",
+  "n_rows": 490,
+  "verdicts": {
+    "KILL": 189,
+    "KEEP": 229,
+    "None": 22,
+    "REPAIR": 50
+  },
+  "field_coverage": {
+    "verdict": 468,
+    "run_id": 415,
+    "title": 395,
+    "hardware": 347,
+    "hypothesis": 44,
+    "mutation_summary": 44,
+    "baseline_score": 44,
+    "new_score": 44,
+    "eval_points_delta": 26,
+    "score": 276,
+    "metrics": 107,
+    "receipt": 245,
+    "wave": 0,
+    "alpha": 0,
+    "rank": 0,
+    "best_dora_alpha": 0
+  },
+  "score_numeric": 0,
+  "hypothesis_rows": 44,
+  "gate_status": "DATA_BLOCKED_NOT_TESTABLE",
+  "reason": "No structured intervention-feature table exists. Required delta singular values, rank, alpha, layer block, skill family and prior failures are absent for all rows; the only rows with pre-outcome hypothesis/mutation (44) are early M1-M13 only. No wave ID and non-numeric score (0/276 numeric) make leave-one-wave-out numeric pass-count forecasting impossible. Any model would learn hardware/time or title leakage, which the D12-07 gate explicitly forbids.",
+  "next": "Create a normalized intervention ledger from receipts with pre-outcome config and post-outcome numeric gain/KEEP; then test leave-one-wave-out."
+}

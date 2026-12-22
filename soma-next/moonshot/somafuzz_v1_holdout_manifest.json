@@ -1,0 +1,56 @@
+{
+ "schema": "soma.somafuzz.v1.holdout.manifest/1",
+ "created_utc": "2026-12-21T12:35:50Z",
+ "phase": "PRE_RUN_FREEZE",
+ "run_started_utc": null,
+ "note": "This manifest is written before any v1 probe is run on the holdout. Any post-run edit invalidates the freeze.",
+ "files": {
+  "protocol_md": {
+   "path": "docs/soma-journal/SOMAFUZZ_V1_HOLDOUT_PROTOCOL_2026-12-21.md",
+   "sha256": "6781605a74060c241d573ca7de277c9292553dc58175f5eda66d925b14c60e8c"
+  },
+  "runner_script": {
+   "path": "soma-next/moonshot/somafuzz_v1_holdout_runner.py",
+   "sha256": "170050bf122e9fb743e27989b0a3e3879f775fe1d30c17e0816908f24c9629a3"
+  },
+  "dataset": {
+   "path": "soma-next/moonshot/somafuzz_v1_holdout_dataset.json",
+   "sha256": "cb37ff42c9d197e051fd3fad8dd010560f8e651bb8e5f9e7b1d53ec63f4081d5"
+  },
+  "preflight": {
+   "path": "soma-next/moonshot/somafuzz_v1_holdout_preflight.json",
+   "sha256": "4e6cb7facb52823a0ba6c0e5d43ad718d7e377df9c795a32608ff9c39c89f7f5"
+  },
+  "frozen_v1": {
+   "path": "soma-next/moonshot/somafuzz_v1.py",
+   "sha256": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e"
+  }
+ },
+ "input_hashes": {
+  "soma-next/moonshot/somafuzz_v1.py": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e",
+  "soma-next/moonshot/succession_v02_tasks.json": "f671d389b38738035e7b1208a7de7d50edced860edeceed4c030b49845b1b393",
+  ".soma-colab-runtime/wave338-recovery/succession_v02_results.answers.jsonl": "6df41e87518ea4857f30e521acc439e01b9e46c2fb2612cf22cd20fb676e6ba0",
+  ".soma-colab-runtime/wave338-recovery/succession_v02_results.ledger.jsonl": "f2795836f966e71d74a31748888e05a13e7257afa2e3a2a04a94c665e2af74e7",
+  "soma-next/moonshot/somafuzz_v02_audit_results.json": "5ce5b42d9cc696127c73876cf7705dc7f3047b5da8a1a0e4a32d140e50a91864",
+  "soma-next/moonshot/somafuzz_v01_audit_results.json": "999412b130ca3f95f50ef1d26a56f130732a619ec4daa50c03ea2401d2546f86",
+  "soma-next/moonshot/succession_v01_tasks.json": "1f88addc5093dd4135851bb336f7991d3f35af53a05072ebcbde4903fad46c0a",
+  "soma-next/moonshot/experiment_somafuzz_v02_audit.py": "10590b472aa5e88604395f38e7350d60030d9050f51146a1a461072dd0c09fb2",
+  "soma-next/moonshot/experiment_somafuzz_v01_audit.py": "cd46a7ba37cd2a681bb68e7ca87b8219aebe88011098f43515db3f10964e6c0e",
+  "soma-next/moonshot/experiment_somafuzz_v0.py": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab",
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/truth_map.json": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb",
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part1.json": "f9cb6870bd547eb80b0d2b6dcd64ded8e2f697f60617f16f3806e60c747e3f30",
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part2.json": "85eac19750266cc3fb2c6a114229eca2d0ec781ed3a383c973f62a162e3ba915"
+ },
+ "counts": {
+  "units": 79,
+  "distinct_candidate_code_sha256": 63,
+  "distinct_prompt_sha256": 60,
+  "prior_v02_oracle_audit_verdict_counts": {
+   "CLEAN": 66,
+   "VALUE_WRONG": 11,
+   "TIMEOUT": 2
+  }
+ },
+ "pre_v1_run": true,
+ "commitment_sha256": "868a53705c58d3b5a6a63c254bb5480d5f425ed9811dff2bf85c8e0697f4ff96"
+}

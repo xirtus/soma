@@ -1,0 +1,80 @@
+{
+  "experiment": "MB-069",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 121.1,
+  "naive_20gen": [
+    {
+      "gen": 1,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "gen": 5,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.7817,
+      "core_drift_pct": 0.1
+    },
+    {
+      "gen": 10,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.7978,
+      "core_drift_pct": 1.01
+    },
+    {
+      "gen": 15,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.8004,
+      "core_drift_pct": 1.15
+    },
+    {
+      "gen": 20,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.8181,
+      "core_drift_pct": 2.15
+    }
+  ],
+  "soma_20gen": [
+    {
+      "gen": 1,
+      "voice_n": 11,
+      "voice_pct": 91.67,
+      "core_ppl": 1.7813,
+      "core_drift_pct": 0.08
+    },
+    {
+      "gen": 5,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.7778,
+      "core_drift_pct": -0.12
+    },
+    {
+      "gen": 10,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.7723,
+      "core_drift_pct": -0.43
+    },
+    {
+      "gen": 15,
+      "voice_n": 10,
+      "voice_pct": 83.33,
+      "core_ppl": 1.7711,
+      "core_drift_pct": -0.49
+    },
+    {
+      "gen": 20,
+      "voice_n": 12,
+      "voice_pct": 100.0,
+      "core_ppl": 1.7777,
+      "core_drift_pct": -0.12
+    }
+  ],
+  "verdict": "KEEP"
+}

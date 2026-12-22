@@ -1,0 +1,22 @@
+{
+  "job": "007z5-mesh-train-14b",
+  "pid": 375327,
+  "start": 1797270852.4082048,
+  "timeout": false,
+  "elapsed": 2.85,
+  "tail": [
+    "  File \"/usr/local/lib/python3.13/dist-packages/huggingface_hub/_snapshot_download.py\", line 586, in _raise_if_incomplete_snapshot",
+    "    raise IncompleteSnapshotError(",
+    "    ...<4 lines>...",
+    "    ) from api_call_error",
+    "huggingface_hub.errors.IncompleteSnapshotError: The cached snapshot for 'Qwen/Qwen2.5-Coder-14B-Instruct' (revision 'aedcc2d42b622764e023cf882b6652e646b95671', commit aedcc2d42b622764e023cf882b6652e646b95671) is incomplete: 3 file(s) are missing (.gitattributes, LICENSE, README.md). Outgoing traffic is disabled ('local_files_only=True'). Re-run the download with network access to complete the snapshot."
+  ],
+  "code": 1,
+  "errors": [
+    "result.json: [Errno 2] No such file or directory: '/tmp/soma-lane-run-007z5-mesh-train-14b/result.json'",
+    "mesh14_adapters.safetensors: [Errno 2] No such file or directory: '/tmp/soma-lane-run-007z5-mesh-train-14b/mesh14_adapters.safetensors'"
+  ],
+  "output_hashes": {},
+  "complete": false,
+  "finish": 1797270855.2569065
+}

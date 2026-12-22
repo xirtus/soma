@@ -1,0 +1,83 @@
+{
+  "wave": "Wave8_MB072_MB070_MB075_MB078",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 276.71,
+  "mb072": {
+    "experiment": "MB-072",
+    "stream_mean_surprise": 0.067,
+    "stream_std_surprise": 0.142,
+    "uniform_curve": [
+      0.3449,
+      0.1838,
+      0.0501,
+      0.0288,
+      0.029,
+      0.0461,
+      0.0575,
+      0.0763,
+      0.0963,
+      0.1074,
+      0.1146,
+      0.1192,
+      0.121
+    ],
+    "surprise_curve": [
+      0.3443,
+      0.0308,
+      0.0031,
+      0.0151,
+      0.0004,
+      0.0019,
+      0.0005,
+      0.0002,
+      0.0001,
+      0.0001,
+      0.0001,
+      0.0,
+      0.0
+    ],
+    "convergence_speedup_x": 0.0,
+    "uniform_unseen_12": 9,
+    "surprise_unseen_12": 11,
+    "rare_lift_pp": 16.67,
+    "core_drift_pct": 0.365,
+    "verdict": "KILL"
+  },
+  "mb070": {
+    "experiment": "MB-070",
+    "blind_append_v2_ok_12": 0,
+    "blind_append_conflicts_12": 12,
+    "proactive_evict_v2_ok_12": 12,
+    "proactive_evict_conflicts_12": 0,
+    "conflict_reduction_pct": 100.0,
+    "core_drift_pct": 0.4085,
+    "verdict": "KILL"
+  },
+  "mb075": {
+    "experiment": "MB-075",
+    "raw_logs_count": 96,
+    "raw_logs_kb": 58.56,
+    "fewshot_prompt_tokens_saved_per_query": 2283,
+    "fewshot_16shot_12": 0,
+    "zero_token_cart_12": 12,
+    "retention_vs_fewshot_pct": 1200.0,
+    "verdict": "KEEP"
+  },
+  "mb078": {
+    "experiment": "MB-078",
+    "turns": 100000,
+    "ram_gb_checkpoints": {
+      "turn_1000": 1.568585,
+      "turn_25000": 1.568582,
+      "turn_50000": 1.568582,
+      "turn_75000": 1.568582,
+      "turn_100000": 1.568582
+    },
+    "ram_growth_1k_to_100k_mb": -0.00307,
+    "tier1_window_surviving_12": 0,
+    "turn_100k_early_fact_recall_12": 0,
+    "early_fact_recall_pct": 0.0,
+    "core_drift_pct": 0.0099,
+    "verdict": "KILL"
+  }
+}

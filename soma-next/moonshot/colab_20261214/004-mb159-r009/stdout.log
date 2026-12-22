@@ -1,0 +1,103 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+direct 3 {'batch_ms': 13723.06336199108, 'batch_size': 3, 'max_generated_tokens': 238}
+demonstrated 3 {'batch_ms': 13819.621435002773, 'batch_size': 3, 'max_generated_tokens': 237}
+demonstrated 6 {'batch_ms': 14984.307443999569, 'batch_size': 3, 'max_generated_tokens': 257}
+direct 6 {'batch_ms': 21763.712642001337, 'batch_size': 3, 'max_generated_tokens': 378}
+direct 9 {'batch_ms': 14911.220660011168, 'batch_size': 3, 'max_generated_tokens': 256}
+demonstrated 9 {'batch_ms': 15023.386197994114, 'batch_size': 3, 'max_generated_tokens': 258}
+demonstrated 12 {'batch_ms': 16509.27404599497, 'batch_size': 3, 'max_generated_tokens': 282}
+direct 12 {'batch_ms': 18125.60951699561, 'batch_size': 3, 'max_generated_tokens': 314}
+{
+  "experiment": "MB159_r009",
+  "seed": 159009,
+  "tolerance": 1e-07,
+  "interpretation": "scalar subset only, no native compilation. CSG field values follow SF68 min/max semantics",
+  "sha256": "1b43980d575503852dfca3057f3acad75dd7bc18376d69aa2a35b956b1bfaf43",
+  "summary": {
+    "fixed": {
+      "exact": 12,
+      "valid": 12,
+      "fence_normalized": 12,
+      "total_probes": 4148,
+      "sign_errors_among_valid": 0,
+      "max_error_among_valid": 0.0,
+      "sign_failures_among_valid": 0,
+      "boundary_failures_among_valid": 0
+    },
+    "direct": {
+      "exact": 0,
+      "valid": 0,
+      "fence_normalized": 0,
+      "total_probes": 4148,
+      "sign_errors_among_valid": 0,
+      "max_error_among_valid": null,
+      "sign_failures_among_valid": 0,
+      "boundary_failures_among_valid": 0,
+      "amortized_generation_ms": 5710.300515083266
+    },
+    "demonstrated": {
+      "exact": 7,
+      "valid": 12,
+      "fence_normalized": 7,
+      "total_probes": 4148,
+      "sign_errors_among_valid": 785,
+      "max_error_among_valid": 7.7406742915894675,
+      "sign_failures_among_valid": 5,
+      "boundary_failures_among_valid": 5,
+      "amortized_generation_ms": 5028.049093582619
+    }
+  },
+  "fixed_cpu_lowering_ms_per_program": 0.04554191643061737,
+  "invalid_controls_rejected": 9,
+  "generation": {
+    "direct": [
+      {
+        "batch_ms": 13723.06336199108,
+        "batch_size": 3,
+        "max_generated_tokens": 238
+      },
+      {
+        "batch_ms": 21763.712642001337,
+        "batch_size": 3,
+        "max_generated_tokens": 378
+      },
+      {
+        "batch_ms": 14911.220660011168,
+        "batch_size": 3,
+        "max_generated_tokens": 256
+      },
+      {
+        "batch_ms": 18125.60951699561,
+        "batch_size": 3,
+        "max_generated_tokens": 314
+      }
+    ],
+    "demonstrated": [
+      {
+        "batch_ms": 13819.621435002773,
+        "batch_size": 3,
+        "max_generated_tokens": 237
+      },
+      {
+        "batch_ms": 14984.307443999569,
+        "batch_size": 3,
+        "max_generated_tokens": 257
+      },
+      {
+        "batch_ms": 15023.386197994114,
+        "batch_size": 3,
+        "max_generated_tokens": 258
+      },
+      {
+        "batch_ms": 16509.27404599497,
+        "batch_size": 3,
+        "max_generated_tokens": 282
+      }
+    ]
+  },
+  "host": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "gpu_peak_bytes": 30118856192,
+  "gained": 7,
+  "lost": 0,
+  "verdict": "FAIL_DEMO"
+}

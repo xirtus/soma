@@ -1,0 +1,133 @@
+{
+  "schema": "soma.d12_06.somaresect/0.1",
+  "verdict": null,
+  "skills": [
+    "vec_c99",
+    "dsu_graph_c99",
+    "sparse_csr_c99"
+  ],
+  "layer": 14,
+  "alpha": {
+    "vec_c99": 1.05,
+    "dsu_graph_c99": 0.35,
+    "sparse_csr_c99": 0.35
+  },
+  "base_no_cart": {
+    "vec_c99": 7,
+    "dsu_graph_c99": 4,
+    "sparse_csr_c99": 7
+  },
+  "intact": {
+    "vec_c99": {
+      "vec_c99": 10,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 7
+    },
+    "dsu_graph_c99": {
+      "vec_c99": 6,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 7
+    },
+    "sparse_csr_c99": {
+      "vec_c99": 5,
+      "dsu_graph_c99": 6,
+      "sparse_csr_c99": 8
+    }
+  },
+  "ablated": {
+    "vec_c99": {
+      "vec_c99": 9,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 7
+    },
+    "dsu_graph_c99": {
+      "vec_c99": 6,
+      "dsu_graph_c99": 6,
+      "sparse_csr_c99": 8
+    },
+    "sparse_csr_c99": {
+      "vec_c99": 0,
+      "dsu_graph_c99": 4,
+      "sparse_csr_c99": 5
+    }
+  },
+  "control": {
+    "vec_c99": {
+      "vec_c99": 10,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 7
+    },
+    "dsu_graph_c99": {
+      "vec_c99": 7,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 8
+    },
+    "sparse_csr_c99": {
+      "vec_c99": 3,
+      "dsu_graph_c99": 6,
+      "sparse_csr_c99": 9
+    }
+  },
+  "remount": {
+    "vec_c99": {
+      "vec_c99": 10,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 7
+    },
+    "dsu_graph_c99": {
+      "vec_c99": 6,
+      "dsu_graph_c99": 5,
+      "sparse_csr_c99": 7
+    },
+    "sparse_csr_c99": {
+      "vec_c99": 5,
+      "dsu_graph_c99": 6,
+      "sparse_csr_c99": 8
+    }
+  },
+  "per_skill_summary": {
+    "vec_c99": {
+      "intact_self": 10,
+      "ablated_self": 9,
+      "drop_self": 1,
+      "collateral_drop_other": {
+        "dsu_graph_c99": 0,
+        "sparse_csr_c99": 0
+      },
+      "remount_self": 10,
+      "recovery_tasks": 1,
+      "recovery_frac": 1.0,
+      "control_self": 10,
+      "control_self_drop": 0
+    },
+    "dsu_graph_c99": {
+      "intact_self": 5,
+      "ablated_self": 6,
+      "drop_self": -1,
+      "collateral_drop_other": {
+        "vec_c99": 0,
+        "sparse_csr_c99": -1
+      },
+      "remount_self": 5,
+      "recovery_tasks": -1,
+      "recovery_frac": null,
+      "control_self": 5,
+      "control_self_drop": 0
+    },
+    "sparse_csr_c99": {
+      "intact_self": 8,
+      "ablated_self": 5,
+      "drop_self": 3,
+      "collateral_drop_other": {
+        "vec_c99": 5,
+        "dsu_graph_c99": 2
+      },
+      "remount_self": 8,
+      "recovery_tasks": 3,
+      "recovery_frac": 1.0,
+      "control_self": 9,
+      "control_self_drop": -1
+    }
+  },
+  "elapsed_s": 368.2
+}

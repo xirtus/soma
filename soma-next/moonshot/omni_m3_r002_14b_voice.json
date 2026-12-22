@@ -1,0 +1,33 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 376.35,
+  "teacher_14b_verified": 23,
+  "train_total": 24,
+  "pristine": {
+    "unseen": {
+      "side_pct": 66.67,
+      "pert_pct": 75.0,
+      "joint_pct": 58.33,
+      "joint_n": 7,
+      "total": 12
+    },
+    "core_ppl": 1.7799
+  },
+  "cart_14b": {
+    "bytes": 254512,
+    "kb": 248.55,
+    "compression_vs_14b_x": 116065.0,
+    "crc32_hex": "0x7677B48B",
+    "fold_ms": 19.54,
+    "unseen": {
+      "side_pct": 100.0,
+      "pert_pct": 100.0,
+      "joint_pct": 100.0,
+      "joint_n": 12,
+      "total": 12
+    },
+    "unseen_lift_pp": 41.67,
+    "core_ppl": 1.7763,
+    "core_drift_pct": -0.2
+  }
+}

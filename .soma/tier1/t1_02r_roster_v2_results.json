@@ -1,0 +1,1211 @@
+{
+  "schema": "soma.tier1.t1_02_null_control/0.1",
+  "wave": "T1-02R",
+  "roster_sha256": "b907e22b1292f959790d2a5e7ab72281df9017b82a6ebe3f131649ae2f85b8db",
+  "roster_path": "/content/roster_v2.json",
+  "determinism": {
+    "ok": true,
+    "reasons": [],
+    "baseline_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+    "current_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1"
+  },
+  "determinism_baseline": {
+    "n_prompts": 5,
+    "scale": 1000,
+    "checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+    "per_prompt": [
+      {
+        "prompt_index": 0,
+        "digest": "22f38462f509b85bb46d69817fd7a0988d317b7db9fa005d4da2d53088d1b823",
+        "top1": 15,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 1,
+        "digest": "b9140ff0a5b74cd2d9e81573457848ecbf42028bae2106381c5b304b4fac5060",
+        "top1": 16,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 2,
+        "digest": "cf560e80ea302f70891926a47290fd9ddfe2cbdd10bf8c0c4fb8cf5809971da5",
+        "top1": 264,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 3,
+        "digest": "f78729828b9aec97bd5209b23d703b8473628f6bc02a788e09ad71da7468a9a7",
+        "top1": 18,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 4,
+        "digest": "688d85ad5685d54c192e8b2e3bf11199c3d1a32cce6b6f7c5548068a2fb92bfa",
+        "top1": 330,
+        "vocab": 151936
+      }
+    ]
+  },
+  "determinism_current": {
+    "n_prompts": 5,
+    "scale": 1000,
+    "checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+    "per_prompt": [
+      {
+        "prompt_index": 0,
+        "digest": "22f38462f509b85bb46d69817fd7a0988d317b7db9fa005d4da2d53088d1b823",
+        "top1": 15,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 1,
+        "digest": "b9140ff0a5b74cd2d9e81573457848ecbf42028bae2106381c5b304b4fac5060",
+        "top1": 16,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 2,
+        "digest": "cf560e80ea302f70891926a47290fd9ddfe2cbdd10bf8c0c4fb8cf5809971da5",
+        "top1": 264,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 3,
+        "digest": "f78729828b9aec97bd5209b23d703b8473628f6bc02a788e09ad71da7468a9a7",
+        "top1": 18,
+        "vocab": 151936
+      },
+      {
+        "prompt_index": 4,
+        "digest": "688d85ad5685d54c192e8b2e3bf11199c3d1a32cce6b6f7c5548068a2fb92bfa",
+        "top1": 330,
+        "vocab": 151936
+      }
+    ]
+  },
+  "canary": {
+    "canary_ok": true,
+    "canary_size": 35,
+    "confirmed_regressions": [],
+    "n_confirmed_regressions": 0,
+    "retried_tasks": 0,
+    "attempts_total": 35
+  },
+  "canary_attempt_details": {
+    "14": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910140,
+        "arm": "bug"
+      }
+    ],
+    "19": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910190,
+        "arm": "rs_alg"
+      }
+    ],
+    "37": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910370,
+        "arm": "py_alg"
+      }
+    ],
+    "41": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910410,
+        "arm": "sql"
+      }
+    ],
+    "53": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910530,
+        "arm": "json"
+      }
+    ],
+    "69": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910690,
+        "arm": "regex"
+      }
+    ],
+    "94": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910940,
+        "arm": "proto"
+      }
+    ],
+    "98": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 910980,
+        "arm": "awk"
+      }
+    ],
+    "108": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911080,
+        "arm": "proto"
+      }
+    ],
+    "137": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911370,
+        "arm": "num_c"
+      }
+    ],
+    "145": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911450,
+        "arm": "sed"
+      }
+    ],
+    "154": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911540,
+        "arm": "dsc"
+      }
+    ],
+    "158": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911580,
+        "arm": "repo_edit"
+      }
+    ],
+    "173": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911730,
+        "arm": "bit_c99"
+      }
+    ],
+    "184": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911840,
+        "arm": "ringbuf_c99"
+      }
+    ],
+    "190": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 911900,
+        "arm": "vec_c99"
+      }
+    ],
+    "216": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912160,
+        "arm": "sort_c99"
+      }
+    ],
+    "220": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912200,
+        "arm": "toml_py"
+      }
+    ],
+    "228": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912280,
+        "arm": "crypto_c99"
+      }
+    ],
+    "244": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912440,
+        "arm": "matrix_c99"
+      }
+    ],
+    "269": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912690,
+        "arm": "fixed_q16_c99"
+      }
+    ],
+    "288": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 912880,
+        "arm": "interval_sched_c99"
+      }
+    ],
+    "301": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913010,
+        "arm": "arena_alloc_c99"
+      }
+    ],
+    "314": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913140,
+        "arm": "math_int_c99"
+      }
+    ],
+    "319": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913190,
+        "arm": "simd_swar_c99"
+      }
+    ],
+    "335": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913350,
+        "arm": "graph_bfs_c99"
+      }
+    ],
+    "343": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913430,
+        "arm": "codec_c99"
+      }
+    ],
+    "348": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913480,
+        "arm": "parse_lex_c99"
+      }
+    ],
+    "361": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913610,
+        "arm": "pid_ctrl_c99"
+      }
+    ],
+    "373": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 913730,
+        "arm": "dsp_filter_c99"
+      }
+    ],
+    "405": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914050,
+        "arm": "color_pixel_c99"
+      }
+    ],
+    "415": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914150,
+        "arm": "dsu_graph_c99"
+      }
+    ],
+    "419": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914190,
+        "arm": "rle_hist_c99"
+      }
+    ],
+    "435": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914350,
+        "arm": "sparse_csr_c99"
+      }
+    ],
+    "446": [
+      {
+        "attempt": 0,
+        "pass": true,
+        "seed": 914460,
+        "arm": "img_conv_c99"
+      }
+    ]
+  },
+  "frontier": {
+    "evaluated": 85,
+    "frontier_size": 85,
+    "wins": 0,
+    "losses": 0,
+    "ties": 85,
+    "mean_delta_lp": 0.0,
+    "mean_delta_lp_discordant": 0.0,
+    "mcnemar_one_sided_p": 1.0,
+    "mcnemar_ok": false,
+    "lp_margin_ok": false,
+    "promote": false,
+    "verdict": "KILL_INSUFFICIENT_EVIDENCE",
+    "aborted": false,
+    "abort_reason": null,
+    "aborted_at": null,
+    "frontier_tasks_not_evaluated": 0,
+    "early_abort_savings": {
+      "stage2_skipped": false,
+      "frontier_tasks_skipped": 0
+    },
+    "complete": true
+  },
+  "frontier_records": [
+    {
+      "task_id": 5,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 1,
+      "abort_reason": null
+    },
+    {
+      "task_id": 7,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 2,
+      "abort_reason": null
+    },
+    {
+      "task_id": 12,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 3,
+      "abort_reason": null
+    },
+    {
+      "task_id": 17,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 4,
+      "abort_reason": null
+    },
+    {
+      "task_id": 18,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 5,
+      "abort_reason": null
+    },
+    {
+      "task_id": 20,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 6,
+      "abort_reason": null
+    },
+    {
+      "task_id": 31,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 7,
+      "abort_reason": null
+    },
+    {
+      "task_id": 35,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 8,
+      "abort_reason": null
+    },
+    {
+      "task_id": 36,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 9,
+      "abort_reason": null
+    },
+    {
+      "task_id": 44,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 10,
+      "abort_reason": null
+    },
+    {
+      "task_id": 47,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 11,
+      "abort_reason": null
+    },
+    {
+      "task_id": 63,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 12,
+      "abort_reason": null
+    },
+    {
+      "task_id": 67,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 13,
+      "abort_reason": null
+    },
+    {
+      "task_id": 68,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 14,
+      "abort_reason": null
+    },
+    {
+      "task_id": 70,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 15,
+      "abort_reason": null
+    },
+    {
+      "task_id": 85,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 16,
+      "abort_reason": null
+    },
+    {
+      "task_id": 87,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 17,
+      "abort_reason": null
+    },
+    {
+      "task_id": 99,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 18,
+      "abort_reason": null
+    },
+    {
+      "task_id": 103,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 19,
+      "abort_reason": null
+    },
+    {
+      "task_id": 104,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 20,
+      "abort_reason": null
+    },
+    {
+      "task_id": 105,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 21,
+      "abort_reason": null
+    },
+    {
+      "task_id": 107,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 22,
+      "abort_reason": null
+    },
+    {
+      "task_id": 117,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 23,
+      "abort_reason": null
+    },
+    {
+      "task_id": 124,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 24,
+      "abort_reason": null
+    },
+    {
+      "task_id": 135,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 25,
+      "abort_reason": null
+    },
+    {
+      "task_id": 139,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 26,
+      "abort_reason": null
+    },
+    {
+      "task_id": 165,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 27,
+      "abort_reason": null
+    },
+    {
+      "task_id": 166,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 28,
+      "abort_reason": null
+    },
+    {
+      "task_id": 170,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 29,
+      "abort_reason": null
+    },
+    {
+      "task_id": 175,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 30,
+      "abort_reason": null
+    },
+    {
+      "task_id": 176,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 31,
+      "abort_reason": null
+    },
+    {
+      "task_id": 180,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 32,
+      "abort_reason": null
+    },
+    {
+      "task_id": 182,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 33,
+      "abort_reason": null
+    },
+    {
+      "task_id": 185,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 34,
+      "abort_reason": null
+    },
+    {
+      "task_id": 186,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 35,
+      "abort_reason": null
+    },
+    {
+      "task_id": 199,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 36,
+      "abort_reason": null
+    },
+    {
+      "task_id": 200,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 37,
+      "abort_reason": null
+    },
+    {
+      "task_id": 204,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 38,
+      "abort_reason": null
+    },
+    {
+      "task_id": 205,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 39,
+      "abort_reason": null
+    },
+    {
+      "task_id": 207,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 40,
+      "abort_reason": null
+    },
+    {
+      "task_id": 209,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 41,
+      "abort_reason": null
+    },
+    {
+      "task_id": 211,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 42,
+      "abort_reason": null
+    },
+    {
+      "task_id": 212,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 43,
+      "abort_reason": null
+    },
+    {
+      "task_id": 213,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 44,
+      "abort_reason": null
+    },
+    {
+      "task_id": 222,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 45,
+      "abort_reason": null
+    },
+    {
+      "task_id": 224,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 46,
+      "abort_reason": null
+    },
+    {
+      "task_id": 226,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 47,
+      "abort_reason": null
+    },
+    {
+      "task_id": 234,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 48,
+      "abort_reason": null
+    },
+    {
+      "task_id": 238,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 49,
+      "abort_reason": null
+    },
+    {
+      "task_id": 242,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 50,
+      "abort_reason": null
+    },
+    {
+      "task_id": 243,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 51,
+      "abort_reason": null
+    },
+    {
+      "task_id": 248,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 52,
+      "abort_reason": null
+    },
+    {
+      "task_id": 260,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 53,
+      "abort_reason": null
+    },
+    {
+      "task_id": 266,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 54,
+      "abort_reason": null
+    },
+    {
+      "task_id": 274,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 55,
+      "abort_reason": null
+    },
+    {
+      "task_id": 300,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 56,
+      "abort_reason": null
+    },
+    {
+      "task_id": 306,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 57,
+      "abort_reason": null
+    },
+    {
+      "task_id": 308,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 58,
+      "abort_reason": null
+    },
+    {
+      "task_id": 309,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 59,
+      "abort_reason": null
+    },
+    {
+      "task_id": 317,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 60,
+      "abort_reason": null
+    },
+    {
+      "task_id": 322,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 61,
+      "abort_reason": null
+    },
+    {
+      "task_id": 331,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 62,
+      "abort_reason": null
+    },
+    {
+      "task_id": 332,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 63,
+      "abort_reason": null
+    },
+    {
+      "task_id": 336,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 64,
+      "abort_reason": null
+    },
+    {
+      "task_id": 340,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 65,
+      "abort_reason": null
+    },
+    {
+      "task_id": 346,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 66,
+      "abort_reason": null
+    },
+    {
+      "task_id": 349,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 67,
+      "abort_reason": null
+    },
+    {
+      "task_id": 352,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 68,
+      "abort_reason": null
+    },
+    {
+      "task_id": 353,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 69,
+      "abort_reason": null
+    },
+    {
+      "task_id": 355,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 70,
+      "abort_reason": null
+    },
+    {
+      "task_id": 357,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 71,
+      "abort_reason": null
+    },
+    {
+      "task_id": 366,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 72,
+      "abort_reason": null
+    },
+    {
+      "task_id": 375,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 73,
+      "abort_reason": null
+    },
+    {
+      "task_id": 381,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 74,
+      "abort_reason": null
+    },
+    {
+      "task_id": 385,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 75,
+      "abort_reason": null
+    },
+    {
+      "task_id": 386,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 76,
+      "abort_reason": null
+    },
+    {
+      "task_id": 393,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 77,
+      "abort_reason": null
+    },
+    {
+      "task_id": 399,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 78,
+      "abort_reason": null
+    },
+    {
+      "task_id": 406,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 79,
+      "abort_reason": null
+    },
+    {
+      "task_id": 412,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 80,
+      "abort_reason": null
+    },
+    {
+      "task_id": 417,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 81,
+      "abort_reason": null
+    },
+    {
+      "task_id": 425,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 82,
+      "abort_reason": null
+    },
+    {
+      "task_id": 433,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 83,
+      "abort_reason": null
+    },
+    {
+      "task_id": 437,
+      "champion_pass": true,
+      "candidate_pass": true,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 84,
+      "abort_reason": null
+    },
+    {
+      "task_id": 447,
+      "champion_pass": false,
+      "candidate_pass": false,
+      "outcome": "tie",
+      "delta_lp": 0.0,
+      "evaluated": 85,
+      "abort_reason": null
+    }
+  ],
+  "task_records_sha256": "232218ff1b7037669aced96f34da3cb868d7c1a59e8fdc6d4ab679844dfe0dbe",
+  "residual13_evidence_path": "/tmp/t1_02_frontier_residual_evidence.json",
+  "report": {
+    "schema": "soma.tier1.wave_report/0.1",
+    "wave": "T1-02R",
+    "candidate": "same_v4.12_checkpoint_null_control",
+    "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d",
+    "cited_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "determinism": {
+      "ok": true,
+      "baseline_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+      "current_checksum": "blake3:cbfb3512c0c308bc5da2a906f42506016c37bd95e980df10d95b95334c3894b1",
+      "reasons": []
+    },
+    "canary": {
+      "ok": true,
+      "confirmed_regressions": [],
+      "n_confirmed_regressions": 0,
+      "size": 35,
+      "retried_tasks": 0
+    },
+    "frontier": {
+      "wins": 0,
+      "losses": 0,
+      "mean_delta_lp": 0.0,
+      "p_val": 1.0,
+      "evaluated": 85,
+      "verdict": "KILL_INSUFFICIENT_EVIDENCE",
+      "aborted": false,
+      "abort_reason": null,
+      "early_abort_savings": {
+        "stage2_skipped": false,
+        "frontier_tasks_skipped": 0
+      }
+    },
+    "causal_flip_steps": [],
+    "verdict": "NULL_CONTROL_PASS"
+  },
+  "elapsed_s": 1999.54,
+  "verdict": "NULL_CONTROL_PASS"
+}

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/soma-lane-run-009d-mb019-r004/experiment_mb019_r004_confirm.py", line 373, in <module>
+    run(args.out)
+    ~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/tmp/soma-lane-run-009d-mb019-r004/experiment_mb019_r004_confirm.py", line 287, in run
+    root,files = timed("snapshot",snapshot)
+                 ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/soma-lane-run-009d-mb019-r004/experiment_mb019_r004_confirm.py", line 283, in timed
+    result = fn()
+  File "/tmp/soma-lane-run-009d-mb019-r004/experiment_mb019_r004_confirm.py", line 184, in snapshot
+    raise ValueError("corrupt HF blob")
+ValueError: corrupt HF blob

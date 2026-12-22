@@ -1,0 +1,245 @@
+{
+  "schema": "somac-cleanroom-v0.1-validation-results",
+  "status": "PASS_SEED_VALIDATION_ONLY_NO_CAPABILITY_CLAIM",
+  "run_started_utc": "2026-12-21T13:44:32Z",
+  "scope": "CPU-only schema, strict C99+UBSan compile, declared-expectation checks, reference/oracle agreement, boundary/property tests",
+  "not_a_capability_run": true,
+  "check_only": false,
+  "uses_ubsan": true,
+  "asserts_every_declared_expected": true,
+  "task_json_sha256": "f9146b70f5e560f9f2e61662b80abe8be68e8bd344358e88537ccfbf7b18b22d",
+  "freeze_sha256": "bb14ec3b1d4cee43267397b522191751c261e720a31dffcec79173dc3174b130",
+  "validator_sha256": "3f4ebfbe428b2a1428e2dd19d18528f115ab391a0c66ca9eded5b1256598377f",
+  "protocol_sha256": "57b8e26fc06ac8b2720e790c0982abbde5505281725319062986b1f6f0b1cf3f",
+  "design_sha256": "6612812d3d57ec663e4bd32026887d4825a27fab2e8dedeb2e61f3a5ada52a59",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "compiler_first_line": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "compile_flags": [
+      "-std=c99",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-fPIC",
+      "-shared",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all"
+    ]
+  },
+  "rng_rule": "SHA-256('somac-v0.1|' + test_rng_seed_hex + '|' + task_id), first 16 bytes, big-endian",
+  "test_rng_seed_hex": "af654fed5e52c8e265c82a24a76ac2ff",
+  "task_count": 16,
+  "tasks": [
+    {
+      "id": "scr_floor_mod_i32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 5,
+      "seeded_property_cases": 250,
+      "value_assertions": 770,
+      "elapsed_seconds": 0.215
+    },
+    {
+      "id": "scr_count_bits_upto",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 11,
+      "seeded_property_cases": 250,
+      "value_assertions": 589,
+      "elapsed_seconds": 0.262
+    },
+    {
+      "id": "scr_count_primes_leq",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 6,
+      "seeded_property_cases": 316,
+      "value_assertions": 972,
+      "elapsed_seconds": 0.906
+    },
+    {
+      "id": "scr_merge_intervals",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 6,
+      "seeded_property_cases": 200,
+      "value_assertions": 622,
+      "elapsed_seconds": 0.542
+    },
+    {
+      "id": "scr_count_subarray_sum",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 12,
+      "seeded_property_cases": 200,
+      "value_assertions": 644,
+      "elapsed_seconds": 0.293
+    },
+    {
+      "id": "scr_histogram_max_rectangle",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 9,
+      "seeded_property_cases": 200,
+      "value_assertions": 633,
+      "elapsed_seconds": 0.271
+    },
+    {
+      "id": "scr_zero_matrix",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 11,
+      "seeded_property_cases": 200,
+      "value_assertions": 639,
+      "elapsed_seconds": 0.623
+    },
+    {
+      "id": "scr_min_swaps_perm",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 10,
+      "seeded_property_cases": 200,
+      "value_assertions": 637,
+      "elapsed_seconds": 0.31
+    },
+    {
+      "id": "scr_max_product_subarray",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 11,
+      "seeded_property_cases": 200,
+      "value_assertions": 640,
+      "elapsed_seconds": 0.461
+    },
+    {
+      "id": "scr_min_path_sum",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 7,
+      "seeded_property_cases": 150,
+      "value_assertions": 386,
+      "elapsed_seconds": 0.441
+    },
+    {
+      "id": "scr_schedule_max_profit",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 7,
+      "seeded_property_cases": 150,
+      "value_assertions": 476,
+      "elapsed_seconds": 0.852
+    },
+    {
+      "id": "scr_edit_distance",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 7,
+      "seeded_property_cases": 250,
+      "value_assertions": 555,
+      "elapsed_seconds": 0.55
+    },
+    {
+      "id": "scr_pow_mod_u64",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 8,
+      "seeded_property_cases": 250,
+      "value_assertions": 713,
+      "elapsed_seconds": 0.232
+    },
+    {
+      "id": "scr_count_inversions",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 8,
+      "seeded_property_cases": 250,
+      "value_assertions": 779,
+      "elapsed_seconds": 0.655
+    },
+    {
+      "id": "scr_lps_length",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 8,
+      "seeded_property_cases": 250,
+      "value_assertions": 776,
+      "elapsed_seconds": 1.133
+    },
+    {
+      "id": "scr_coin_change_min",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 9,
+      "seeded_property_cases": 250,
+      "value_assertions": 590,
+      "elapsed_seconds": 0.772
+    }
+  ],
+  "totals": {
+    "compile_units_passed": 16,
+    "tasks_passed": 16,
+    "exercised_boundary_cases": 135,
+    "seeded_property_cases": 3566,
+    "value_assertions": 10421,
+    "schema_value_assertions": 152
+  },
+  "limitations": [
+    "This is a seed-design validation only. No candidate model or GPU was run.",
+    "Python cross-checks are a third derivation for validation, not blind reviewers.",
+    "Passing these tests does not establish benchmark validity, reviewer agreement, or any capability claim. Blind two-reviewer adjudication is future work.",
+    "The executable oracle set is not yet declared valid by blind adjudication."
+  ],
+  "run_finished_utc": "2026-12-21T13:44:41Z"
+}

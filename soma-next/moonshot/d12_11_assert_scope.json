@@ -1,0 +1,308 @@
+{
+  "schema": "soma.d12_11.assert_scope/0.1",
+  "n_assert_harnesses": 50,
+  "original_accepts": 50,
+  "fixed_accepts": 0,
+  "rows": [
+    {
+      "i": 0,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int lower_bound_c(const int *a, int n, int target)"
+    },
+    {
+      "i": 1,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void insertion_sort_c(int *a, int n)"
+    },
+    {
+      "i": 2,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int dedup_sorted_c(int *a, int n)"
+    },
+    {
+      "i": 3,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void rotate_left_c(int *a, int n, int k)"
+    },
+    {
+      "i": 4,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int two_sum_sorted(const int *a, int n, int target)"
+    },
+    {
+      "i": 5,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int kadane_max(const int *a, int n)"
+    },
+    {
+      "i": 6,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void prefix_sums_c(const int *a, int *out, int n)"
+    },
+    {
+      "i": 7,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void merge_sorted_c(const int *a, int na, const int *b, int nb, int *out)"
+    },
+    {
+      "i": 8,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int is_palin_c(const char *s)"
+    },
+    {
+      "i": 9,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int majority_elem_c(const int *a, int n)"
+    },
+    {
+      "i": 10,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double l2_norm(const double *a, size_t n)"
+    },
+    {
+      "i": 11,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double horner(const double *c, size_t n, double x)"
+    },
+    {
+      "i": 12,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double cosine_sim(const double *a, const double *b, size_t n)"
+    },
+    {
+      "i": 13,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double variance_d(const double *a, size_t n)"
+    },
+    {
+      "i": 14,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double trapz_uniform(const double *y, size_t n, double dx)"
+    },
+    {
+      "i": 15,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void matvec(const double *A, const double *x, double *y, size_t rows, size_t cols)"
+    },
+    {
+      "i": 16,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void moving_avg(const double *x, double *out, size_t n, size_t w)"
+    },
+    {
+      "i": 17,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double poly_deriv_at(const double *c, size_t n, double x)"
+    },
+    {
+      "i": 18,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double sigmoid_d(double x)"
+    },
+    {
+      "i": 19,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "double l1_dist(const double *a, const double *b, size_t n)"
+    },
+    {
+      "i": 20,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int popcount_u32(uint32_t x)"
+    },
+    {
+      "i": 21,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t bswap32(uint32_t x)"
+    },
+    {
+      "i": 22,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void reverse_arr(int *a, int n)"
+    },
+    {
+      "i": 23,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "size_t ring_write_pos(size_t head, size_t len, size_t cap)"
+    },
+    {
+      "i": 24,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int bsearch_i32(const int *a, int n, int target)"
+    },
+    {
+      "i": 25,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "unsigned int gcd_u32(unsigned int a, unsigned int b)"
+    },
+    {
+      "i": 26,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int parity_u32(uint32_t x)"
+    },
+    {
+      "i": 27,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int my_strcmp(const char *a, const char *b)"
+    },
+    {
+      "i": 28,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t rotl32(uint32_t x, int r)"
+    },
+    {
+      "i": 29,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int clamp_i32(int x, int lo, int hi)"
+    },
+    {
+      "i": 30,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t pack_be32(const uint8_t *b)"
+    },
+    {
+      "i": 31,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void write_be32(uint8_t *b, uint32_t v)"
+    },
+    {
+      "i": 32,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t bitfield_get(uint32_t x, int lsb, int width)"
+    },
+    {
+      "i": 33,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t to_gray(uint32_t n)"
+    },
+    {
+      "i": 34,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int hamming_dist(uint32_t a, uint32_t b)"
+    },
+    {
+      "i": 35,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t zigzag_enc(int32_t n)"
+    },
+    {
+      "i": 36,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "size_t uleb128_encode(uint32_t v, uint8_t *out)"
+    },
+    {
+      "i": 37,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint16_t fletcher16(const uint8_t *data, size_t len)"
+    },
+    {
+      "i": 38,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int ipv4_in_cidr(uint32_t ip, uint32_t net, int prefix_len)"
+    },
+    {
+      "i": 39,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint8_t parity8(uint8_t x)"
+    },
+    {
+      "i": 40,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t fnv1a_32(const uint8_t *data, size_t len)"
+    },
+    {
+      "i": 41,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t djb2_hash(const char *s)"
+    },
+    {
+      "i": 42,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t adler32(const uint8_t *data, size_t len)"
+    },
+    {
+      "i": 43,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void hex_encode(const uint8_t *in, size_t len, char *out)"
+    },
+    {
+      "i": 44,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int hex_decode(const char *hex, uint8_t *out, size_t max_out)"
+    },
+    {
+      "i": 45,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void xor_stream(uint8_t *buf, size_t n, const uint8_t *key, size_t klen)"
+    },
+    {
+      "i": 46,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "size_t pkcs7_pad(uint8_t *buf, size_t data_len, size_t block_size)"
+    },
+    {
+      "i": 47,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "int pkcs7_unpad_len(const uint8_t *buf, size_t total_len, size_t block_size)"
+    },
+    {
+      "i": 48,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "uint32_t crc32_ieee_update(uint32_t crc, const uint8_t *buf, size_t len)"
+    },
+    {
+      "i": 49,
+      "pre_accept": true,
+      "post_accept": false,
+      "sig": "void base64_encode(const uint8_t *in, size_t len, char *out)"
+    }
+  ]
+}

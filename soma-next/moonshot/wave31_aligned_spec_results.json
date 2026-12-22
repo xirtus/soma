@@ -1,0 +1,24 @@
+{
+  "wave": "Wave31_CoEvolved_Aligned_Speculative_1p5B_to_3B",
+  "hardware": "Tesla T4",
+  "elapsed_s": 127.54,
+  "ref_3b_forwards": 668,
+  "unaligned": {
+    "arm": "Unaligned_1p5B_Base->3B_RSI",
+    "bit_exact_16": 16,
+    "accept_rate_pct": 92.03,
+    "target_forwards": 139,
+    "forward_cut_pct": 79.19,
+    "wall_s": 31.34
+  },
+  "aligned": {
+    "arm": "Aligned_1p5B_RSI->3B_RSI",
+    "bit_exact_16": 16,
+    "accept_rate_pct": 94.79,
+    "target_forwards": 136,
+    "forward_cut_pct": 79.64,
+    "wall_s": 29.33
+  },
+  "accept_rate_lift_pp": 2.76,
+  "verdict": "KILL"
+}

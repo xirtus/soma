@@ -1,0 +1,42 @@
+{
+  "schema": "soma.somawitness.v0.protocol/1",
+  "created_utc": "2026-12-21T08:56:00Z",
+  "status": "proposal_frozen_before_model_call",
+  "mechanism": "proof-carrying acceptance: bounded-C candidate carries requires/ensures/loop invariants/assigns/decreases; an independent trusted checker (CBMC 6.11.0) must discharge every obligation for all inputs satisfying the precondition. A candidate-written test table is not a certificate.",
+  "checker": {
+    "name": "CBMC",
+    "version": "6.11.0",
+    "install": "Homebrew arm64 bottle; no dependencies; 14.3 s; 167.1 MB",
+    "pipeline": ["goto-cc", "goto-instrument --apply-loop-contracts", "goto-instrument --enforce-contract FN", "cbmc --function FN [--smt2]"],
+    "accept": "VERIFICATION SUCCESSFUL and zero failed properties",
+    "reject": "VERIFICATION FAILED (counterexample) or annotation incomplete",
+    "timeout": "not a pass and not a rejection of the claim; count separately"
+  },
+  "panel_ids": ["W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09", "W10"],
+  "panel_state_2026_12_21": {
+    "discharged_references": ["W01", "W02", "W03", "W04", "W05"],
+    "reference_timeout": ["W06"],
+    "design_only": ["W07", "W08", "W09", "W10"],
+    "known_bad_rejected": ["R185", "R308"],
+    "model_called": false,
+    "gpu_used": false
+  },
+  "ready_gate": {
+    "G1": "CBMC discharges all 10 spec-derived annotated references (VERIFICATION SUCCESSFUL, zero failed properties). Today 5/10 -> NOT MET.",
+    "G2": "Same checker rejects the 185 clamp defect and the 308 isqrt div0; record 300 as annotation-incomplete/UB. Today R185 and R308 reproduced -> met.",
+    "G3": "Official reference contract for every task frozen in the receipt before any model call; any spec change is a new task version."
+  },
+  "model_gate": {
+    "attempts_per_task": 1,
+    "tasks": 10,
+    "go": ">=4/10 tasks accepted (model-supplied complete contract+loop invariants, CBMC VERIFICATION SUCCESSFUL, and it implies the task's fixed postcondition).",
+    "kill": [
+      "any accepted task needs a human-edited proof",
+      "witness-arm accepted count < 4/10",
+      "annotation burden removes most solves: witness-arm accepted count < 1/3 of matched plain-prompt solves on the same 10 tasks (same model, same budget)"
+    ],
+    "report": ["per-task verdict", "failed property class", "annotation size", "tokens", "wall time", "timeouts separately"]
+  },
+  "cost_estimate": "0.5-2 CPU-days for references + one 10-task annotation attempt; checker needs no GPU",
+  "not_claimed": ["no capability claim", "no 448 score", "no reopening of killed lines", "no model/annotation-success rate measured"]
+}

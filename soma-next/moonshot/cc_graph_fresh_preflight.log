@@ -1,0 +1,38 @@
+oracle selftests: 88/88 pass
+==============================================================================
+CC GRAPH FRESH REPLICATION — CPU DRY RUN / PREFLIGHT (no model, no torch)
+==============================================================================
+manifest_sha256  : 31ac84cc8a370cc6f7261f3126e5c87621c177aaa5ac67598543c49eb87e64bd
+seed_sha256      : ccabd108c3023ac22413c07acd134f1c3bd62d2a60806e49607d4dae8e76314c
+panel_sha256     : 24dded65c98e4d775361bae7861a84c2f9d9bbac33feb507e1c8903eb31823b8
+n_tasks / issues : 40 / 10  rungs={'base': 10, 'invariant': 10, 'coverage': 10, 'silent_change': 10}
+templates        : ['graph_fresh_bipartite_forest', 'graph_fresh_component_max', 'graph_fresh_edge_count', 'graph_fresh_extreme_degree', 'graph_fresh_grid_components', 'graph_fresh_grid_path', 'graph_fresh_layer_size', 'graph_fresh_reachable_pairs', 'graph_fresh_shortest_dist', 'graph_fresh_zero_degree']
+oracle kinds     : ['bipartite_or_forest', 'component_max', 'edge_count_upper', 'extreme_degree', 'grid_components', 'grid_path', 'layer_size', 'reachable_pairs', 'shortest_dist', 'zero_degree_count']
+oracle corpora   : 20  distinct_cases=2511 cases_per_arm=5035 seed=20261221 n_random=80
+selftests        : fresh_oracle_ok=True
+validation       : all_checks_pass=True
+audit modes      : ['clang_O2', 'gcc15_O2', 'clang_san']
+    clang_O2 /usr/bin/clang | Apple clang version 21.0.0 (clang-2100.5.3.3)
+    gcc15_O2 /opt/homebrew/bin/gcc-15 | gcc-15 (Homebrew GCC 15.2.0_1) 15.2.0
+    clang_san /usr/bin/clang | Apple clang version 21.0.0 (clang-2100.5.3.3)
+prompt suffix stats:
+   B0_baseline              words=0    chars=0     sha=None
+   C0_prompt_neutral        words=164  chars=1038  sha=8271800a261bd90c
+   I1_boundary_checklist    words=143  chars=861   sha=18270c9ebb32799d
+   I3_alt_arm               words=0    chars=0     sha=None
+inputs:
+   manifest_sha256              3d1527d2ba467915058a
+   commitment_sha256            db21b9609da50bf72610
+   validation_sha256            ffe85e39874f8fd53f87
+   oracle_fresh_sha256          d66978d7eb09e3ca5347
+   mint_script_sha256           c285c2a405817af72ee4
+   v0_script_sha256             d6b84c7186fa80abb54b
+   oracle_v0_sha256             eedc364fcf731deb0b4a
+   oracle_v01_sha256            cd46a7ba37cd2a681bb6
+   benchmark_sha256             450571895658a5aa1a5d
+   engine_sha256                d89ac6e63c33b85d065e
+   checklist_suffix_sha256      18270c9ebb32799d6069
+   neutral_suffix_sha256        8271800a261bd90cad6e
+problems: NONE
+==============================================================================
+[CC-GRAPH-FRESH] wrote protocol cc_graph_fresh_protocol.json

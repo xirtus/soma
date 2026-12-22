@@ -1,0 +1,38 @@
+{
+  "moonshot": "M4_r005_Parallel_MultiFamily_Organ_Graft",
+  "host": "Qwen/Qwen2.5-Coder-0.5B",
+  "organs": [
+    "Qwen/Qwen3-0.6B[L14]",
+    "ibm-granite/granite-3.1-1b-a400m-instruct[L14]"
+  ],
+  "graft_trainable_params": 30722,
+  "hardware": "M5-Metal",
+  "wall_clock_s": 28.15,
+  "host_intact_ppl": 1.8306,
+  "graft_0step_ppl": 1.8321,
+  "graft_final_ppl": 1.8626,
+  "gain_vs_intact_pct": -1.75,
+  "survival_pct": 98.28,
+  "learned_alphas": [
+    0.0882,
+    0.089
+  ],
+  "per_domain": {
+    "tlv_packet_decode": {
+      "intact": 1.8873,
+      "graft": 1.7977
+    },
+    "fnv1a_64_hash": {
+      "intact": 1.6995,
+      "graft": 1.7804
+    },
+    "biquad_iir_filter": {
+      "intact": 1.831,
+      "graft": 1.9942
+    },
+    "bloom_bitset": {
+      "intact": 1.9048,
+      "graft": 1.8782
+    }
+  }
+}

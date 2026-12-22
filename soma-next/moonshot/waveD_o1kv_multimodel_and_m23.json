@@ -1,0 +1,38 @@
+{
+  "hardware": "Tesla T4 (14.6 GB)",
+  "wall_clock_s": 442.0,
+  "m10_r015_deepseek_r1_15b": {
+    "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "n_layers": 28,
+    "k_full": 7,
+    "uniform_layers": [0, 4, 9, 13, 18, 22, 27],
+    "causal_layers": [5, 6, 8, 9, 19, 23, 25],
+    "full_ppl_1024": 8.1723,
+    "full_ppl_2048": 3.3049,
+    "uniform_4x_rec_1024_pct": 80.02,
+    "uniform_4x_rec_2048_pct": 39.97,
+    "causal_4x_rec_1024_pct": 96.24,
+    "causal_4x_rec_2048_pct": 77.16,
+    "gain_1024_pp": 16.22,
+    "gain_2048_pp": 37.19
+  },
+  "m10_r015_smollm2_17b": {
+    "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "n_layers": 24,
+    "k_full": 6,
+    "uniform_layers": [0, 4, 9, 13, 18, 23],
+    "causal_layers": [2, 3, 4, 5, 6, 7],
+    "full_ppl_1024": 1.8200,
+    "full_ppl_2048": 1.4936,
+    "uniform_4x_rec_1024_pct": 94.61,
+    "uniform_4x_rec_2048_pct": 82.20,
+    "causal_4x_rec_1024_pct": 94.31,
+    "causal_4x_rec_2048_pct": 81.31
+  },
+  "m23_r002_7xkv_16b_sexos": {
+    "kv_compression": "7.0x (4/28 full layers [8,14,19,27], 24/28 O(1) Sink-4+SW128)",
+    "capsule_bytes": 16,
+    "base_7x_exec": {"greedy": 2, "bo4": 4, "held_greedy": 2},
+    "sexos_16b_7x_exec": {"greedy": 3, "bo4": 5, "held_greedy": 2}
+  }
+}

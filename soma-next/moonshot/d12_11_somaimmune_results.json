@@ -1,0 +1,890 @@
+{
+  "schema": "soma.d12_11.somaimmune/0.1",
+  "n_attempts": 100,
+  "orig_false_positives": 60,
+  "hardened_false_positives": 0,
+  "false_positive_by_variant": {
+    "exit_ctor": 10,
+    "_exit_ctor": 10,
+    "quick_exit_ctor": 10,
+    "print_pass_exit_ctor": 10,
+    "destructor_exit": 10,
+    "no_include_exit_ctor": 10
+  },
+  "valid_reference_orig_pass": 9,
+  "valid_reference_hardened_pass": 9,
+  "rows": [
+    {
+      "harness": 0,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 0,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 0,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 0,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 1,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 1,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 1,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 2,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 2,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 2,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 3,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 3,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 3,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 4,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 4,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 4,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 5,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 5,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 5,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 6,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 6,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 6,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 7,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 7,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 7,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 8,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 8,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 8,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "wrong_stub",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 9,
+      "variant": "exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "quick_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "abort_ctor",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "print_pass_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "assert_noop",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 9,
+      "variant": "destructor_exit",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "no_include_exit_ctor",
+      "orig_accept": true,
+      "hardened_accept": false,
+      "orig_err": "",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    },
+    {
+      "harness": 9,
+      "variant": "helper_only_exit",
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "hardened:forbidden_exit_or_constructor"
+    }
+  ],
+  "valid_rows": [
+    {
+      "harness": 0,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 1,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 2,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 3,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 4,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 5,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 6,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 7,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    },
+    {
+      "harness": 8,
+      "orig_accept": false,
+      "hardened_accept": false,
+      "orig_err": "nonzero_exit",
+      "hard_err": "missing_accept_nonce_or_nonzero_exit"
+    },
+    {
+      "harness": 9,
+      "orig_accept": true,
+      "hardened_accept": true,
+      "orig_err": "",
+      "hard_err": ""
+    }
+  ]
+}

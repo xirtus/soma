@@ -1,0 +1,28 @@
+{
+  "hardware": "Tesla T4",
+  "wall_clock_s": 89.0,
+  "total_pair_weights_gb": 0.8,
+  "kv_compression_x": 28.0,
+  "fp16_1x_l2048_ppl": 1.1441,
+  "unified_l2048_ppl": 1.2936,
+  "unified_l2048_survival_pct": 88.45,
+  "unified_core_ppl": 2.0368,
+  "spec_static": {
+    "exact_match": "4/4",
+    "exact_match_pct": 100.0,
+    "accept_rate_pct": 57.92,
+    "mean_tokens_per_verify_tau": 5.45,
+    "effective_mac_bw_speedup_x": 1.6,
+    "ouroboros_free_tokens": 0,
+    "epistemic_halts": 0
+  },
+  "spec_epistemic_ouroboros": {
+    "exact_match": "4/4",
+    "exact_match_pct": 100.0,
+    "accept_rate_pct": 73.15,
+    "mean_tokens_per_verify_tau": 3.71,
+    "effective_mac_bw_speedup_x": 1.74,
+    "ouroboros_free_tokens": 5,
+    "epistemic_halts": 65
+  }
+}

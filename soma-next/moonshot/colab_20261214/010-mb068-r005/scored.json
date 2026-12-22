@@ -1,0 +1,351 @@
+{
+  "experiment": "MB-068_r005",
+  "scope": "Independent arithmetic from saved slice NLL and layer errors. No saved packet streams or HF revision in r005. Projection bytes exclude vocabulary, norms, biases and runtime.",
+  "original_gate": "base_q3x0_q4x0",
+  "policies": {
+    "q4_q3x0_q4x108": {
+      "size": 1562354120,
+      "bpp": 4.504843529479935,
+      "ratios": {
+        "rust": 1.0139935153244453,
+        "prose": 1.0427974863515566,
+        "rust_fresh": 0.9333286032672932,
+        "prose_fresh": 0.9987959169373765
+      },
+      "worst_ratio": 1.0427974863515566,
+      "rust_gate": false,
+      "original_rust_ppl": 1.7117717147562543
+    },
+    "base_q3x0_q4x0": {
+      "size": 877568456,
+      "bpp": 2.530353733561567,
+      "ratios": {
+        "rust": 1.3304807985597749,
+        "prose": 1.5596711768993285,
+        "rust_fresh": 1.0533497557562437,
+        "prose_fresh": 1.3014078615688378
+      },
+      "worst_ratio": 1.5596711768993285,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2460492730786514
+    },
+    "edge_q3x0_q4x1": {
+      "size": 883909064,
+      "bpp": 2.5486360464867372,
+      "ratios": {
+        "rust": 1.3335394506926976,
+        "prose": 1.5805459851926789,
+        "rust_fresh": 1.037158742866752,
+        "prose_fresh": 1.2873991686555561
+      },
+      "worst_ratio": 1.5805459851926789,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2512127323387836
+    },
+    "shuffle_q3x0_q4x1": {
+      "size": 883909064,
+      "bpp": 2.5486360464867372,
+      "ratios": {
+        "rust": 1.3379655178162417,
+        "prose": 1.5467045178812582,
+        "rust_fresh": 1.0489406521623552,
+        "prose_fresh": 1.3194240223912599
+      },
+      "worst_ratio": 1.5467045178812582,
+      "rust_gate": true,
+      "original_rust_ppl": 2.25868459127594
+    },
+    "calibrated_q3x0_q4x1": {
+      "size": 883909064,
+      "bpp": 2.5486360464867372,
+      "ratios": {
+        "rust": 1.3151825197286018,
+        "prose": 1.5310725273035468,
+        "rust_fresh": 1.116684891183615,
+        "prose_fresh": 1.3142918784730566
+      },
+      "worst_ratio": 1.5310725273035468,
+      "rust_gate": true,
+      "original_rust_ppl": 2.22022350536723
+    },
+    "edge_q3x0_q4x2": {
+      "size": 890249672,
+      "bpp": 2.566918359411907,
+      "ratios": {
+        "rust": 1.3330331469705676,
+        "prose": 1.5841425315490736,
+        "rust_fresh": 1.0299878600634373,
+        "prose_fresh": 1.2790850402088076
+      },
+      "worst_ratio": 1.5841425315490736,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2503580164283563
+    },
+    "shuffle_q3x0_q4x2": {
+      "size": 890249672,
+      "bpp": 2.566918359411907,
+      "ratios": {
+        "rust": 1.3313156434123647,
+        "prose": 1.528895905323123,
+        "rust_fresh": 1.051492950980889,
+        "prose_fresh": 1.2967771263357428
+      },
+      "worst_ratio": 1.528895905323123,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2474586152324973
+    },
+    "calibrated_q3x0_q4x2": {
+      "size": 890249672,
+      "bpp": 2.566918359411907,
+      "ratios": {
+        "rust": 1.31021878616309,
+        "prose": 1.540340748212543,
+        "rust_fresh": 1.1072121993719564,
+        "prose_fresh": 1.3326656952264118
+      },
+      "worst_ratio": 1.540340748212543,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2118439855886343
+    },
+    "edge_q3x0_q4x3": {
+      "size": 896590280,
+      "bpp": 2.585200672337077,
+      "ratios": {
+        "rust": 1.3376346204964078,
+        "prose": 1.5839437537050476,
+        "rust_fresh": 1.053176191737746,
+        "prose_fresh": 1.2621312436557093
+      },
+      "worst_ratio": 1.5839437537050476,
+      "rust_gate": true,
+      "original_rust_ppl": 2.258125987434771
+    },
+    "shuffle_q3x0_q4x3": {
+      "size": 896590280,
+      "bpp": 2.585200672337077,
+      "ratios": {
+        "rust": 1.3249422703138949,
+        "prose": 1.5402286198936006,
+        "rust_fresh": 1.0490845036969112,
+        "prose_fresh": 1.354144603078863
+      },
+      "worst_ratio": 1.5402286198936006,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2366994144756185
+    },
+    "calibrated_q3x0_q4x3": {
+      "size": 896590280,
+      "bpp": 2.585200672337077,
+      "ratios": {
+        "rust": 1.307412109719449,
+        "prose": 1.550989939400912,
+        "rust_fresh": 1.1120311166796168,
+        "prose_fresh": 1.3266448600408576
+      },
+      "worst_ratio": 1.550989939400912,
+      "rust_gate": true,
+      "original_rust_ppl": 2.207105898730988
+    },
+    "edge_q3x0_q4x4": {
+      "size": 902930888,
+      "bpp": 2.6034829852622474,
+      "ratios": {
+        "rust": 1.3298173975314287,
+        "prose": 1.5417410807113723,
+        "rust_fresh": 1.0473429809596007,
+        "prose_fresh": 1.2500009268968577
+      },
+      "worst_ratio": 1.5417410807113723,
+      "rust_gate": true,
+      "original_rust_ppl": 2.244929353573545
+    },
+    "shuffle_q3x0_q4x4": {
+      "size": 902930888,
+      "bpp": 2.6034829852622474,
+      "ratios": {
+        "rust": 1.3304420795138043,
+        "prose": 1.5364700741412924,
+        "rust_fresh": 1.0502330425217032,
+        "prose_fresh": 1.3521997341600673
+      },
+      "worst_ratio": 1.5364700741412924,
+      "rust_gate": true,
+      "original_rust_ppl": 2.245983909576111
+    },
+    "calibrated_q3x0_q4x4": {
+      "size": 902930888,
+      "bpp": 2.6034829852622474,
+      "ratios": {
+        "rust": 1.2956520635280953,
+        "prose": 1.5291002916208096,
+        "rust_fresh": 1.1137043432268445,
+        "prose_fresh": 1.3365349255939447
+      },
+      "worst_ratio": 1.5291002916208096,
+      "rust_gate": true,
+      "original_rust_ppl": 2.1872531934322312
+    },
+    "edge_q3x0_q4x5": {
+      "size": 909271496,
+      "bpp": 2.6217652981874173,
+      "ratios": {
+        "rust": 1.3217268162253213,
+        "prose": 1.459214758902359,
+        "rust_fresh": 1.0561401159144181,
+        "prose_fresh": 1.196201426551532
+      },
+      "worst_ratio": 1.459214758902359,
+      "rust_gate": true,
+      "original_rust_ppl": 2.231271250216445
+    },
+    "shuffle_q3x0_q4x5": {
+      "size": 909271496,
+      "bpp": 2.6217652981874173,
+      "ratios": {
+        "rust": 1.3353174458690016,
+        "prose": 1.5498840609296534,
+        "rust_fresh": 1.045779532723864,
+        "prose_fresh": 1.34196976839854
+      },
+      "worst_ratio": 1.5498840609296534,
+      "rust_gate": true,
+      "original_rust_ppl": 2.254214252373945
+    },
+    "calibrated_q3x0_q4x5": {
+      "size": 909271496,
+      "bpp": 2.6217652981874173,
+      "ratios": {
+        "rust": 1.2906549132734078,
+        "prose": 1.5081952024828476,
+        "rust_fresh": 1.101401462828073,
+        "prose_fresh": 1.321105973680134
+      },
+      "worst_ratio": 1.5081952024828476,
+      "rust_gate": true,
+      "original_rust_ppl": 2.178817261317198
+    },
+    "edge_q3x0_q4x6": {
+      "size": 915612104,
+      "bpp": 2.6400476111125872,
+      "ratios": {
+        "rust": 1.2998355803257258,
+        "prose": 1.3892739699060543,
+        "rust_fresh": 1.056198451985763,
+        "prose_fresh": 1.1535049610476416
+      },
+      "worst_ratio": 1.3892739699060543,
+      "rust_gate": true,
+      "original_rust_ppl": 2.1943155913807035
+    },
+    "shuffle_q3x0_q4x6": {
+      "size": 915612104,
+      "bpp": 2.6400476111125872,
+      "ratios": {
+        "rust": 1.3375801665363678,
+        "prose": 1.5237029625421523,
+        "rust_fresh": 1.0464470654000428,
+        "prose_fresh": 1.3304295732185532
+      },
+      "worst_ratio": 1.5237029625421523,
+      "rust_gate": true,
+      "original_rust_ppl": 2.258034061059361
+    },
+    "calibrated_q3x0_q4x6": {
+      "size": 915612104,
+      "bpp": 2.6400476111125872,
+      "ratios": {
+        "rust": 1.2962690601020186,
+        "prose": 1.484445271422081,
+        "rust_fresh": 1.1074070337222808,
+        "prose_fresh": 1.318876355802726
+      },
+      "worst_ratio": 1.484445271422081,
+      "rust_gate": true,
+      "original_rust_ppl": 2.1882947753234188
+    },
+    "edge_q3x0_q4x12": {
+      "size": 953655752,
+      "bpp": 2.749741488663608,
+      "ratios": {
+        "rust": 1.2550925591243782,
+        "prose": 1.319742935321722,
+        "rust_fresh": 1.075474279154241,
+        "prose_fresh": 1.100766976456027
+      },
+      "worst_ratio": 1.319742935321722,
+      "rust_gate": true,
+      "original_rust_ppl": 2.1187827235983097
+    },
+    "shuffle_q3x0_q4x12": {
+      "size": 953655752,
+      "bpp": 2.749741488663608,
+      "ratios": {
+        "rust": 1.3219716116369047,
+        "prose": 1.5467523349015009,
+        "rust_fresh": 1.0125715389760317,
+        "prose_fresh": 1.3192089753391
+      },
+      "worst_ratio": 1.5467523349015009,
+      "rust_gate": true,
+      "original_rust_ppl": 2.2316845012433184
+    },
+    "calibrated_q3x0_q4x12": {
+      "size": 953655752,
+      "bpp": 2.749741488663608,
+      "ratios": {
+        "rust": 1.2854735169939455,
+        "prose": 1.4576874488139435,
+        "rust_fresh": 1.0805314219734028,
+        "prose_fresh": 1.354717465851643
+      },
+      "worst_ratio": 1.4576874488139435,
+      "rust_gate": true,
+      "original_rust_ppl": 2.170070294536756
+    },
+    "edge_q3x44_q4x6": {
+      "size": 1039606216,
+      "bpp": 2.997568397204802,
+      "ratios": {
+        "rust": 1.1472162579708507,
+        "prose": 1.1454694892850408,
+        "rust_fresh": 1.016408390016149,
+        "prose_fresh": 1.108810805030532
+      },
+      "worst_ratio": 1.1472162579708507,
+      "rust_gate": true,
+      "original_rust_ppl": 1.9366714988060578
+    },
+    "shuffle_q3x44_q4x6": {
+      "size": 1039606216,
+      "bpp": 2.997568397204802,
+      "ratios": {
+        "rust": 1.1950443644222155,
+        "prose": 1.2960279008133584,
+        "rust_fresh": 0.9953648320602714,
+        "prose_fresh": 1.2480210379936196
+      },
+      "worst_ratio": 1.2960279008133584,
+      "rust_gate": true,
+      "original_rust_ppl": 2.017412448877717
+    },
+    "calibrated_q3x44_q4x6": {
+      "size": 1039606216,
+      "bpp": 2.997568397204802,
+      "ratios": {
+        "rust": 1.1598769013562633,
+        "prose": 1.3796263603959826,
+        "rust_fresh": 1.00956186312433,
+        "prose_fresh": 1.3834508410366073
+      },
+      "worst_ratio": 1.3834508410366073,
+      "rust_gate": true,
+      "original_rust_ppl": 1.958044545980655
+    }
+  },
+  "exploratory_130_under3": [
+    "edge_q3x44_q4x6",
+    "shuffle_q3x44_q4x6"
+  ],
+  "result_sha256": "6e3ec06b2afb0c77c37811eb782b6997093f82442806d97b11dfc9e9df3d4dbf",
+  "verifier_sha256": "3b9e14af89d6183f1be5ab4ad3d2f3e1988f60b8b125a7294384e17d5556f0f6"
+}

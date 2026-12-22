@@ -1,0 +1,27 @@
+{
+  "experiment": "SF-23",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 233.1,
+  "n_fused_domains": 12,
+  "total_cart_kb": 1617.19,
+  "fold_ms": 365.4,
+  "base": {
+    "total": 7,
+    "pct": 9.72,
+    "ppl": 1.7799
+  },
+  "brain_12domain": {
+    "blender": 12,
+    "threejs": 12,
+    "glsl": 7,
+    "svg": 12,
+    "obj": 6,
+    "voice": 11,
+    "total": 60,
+    "pct": 83.33,
+    "ppl": 1.7777,
+    "drift_pct": -0.125
+  },
+  "lift_pp": 73.61,
+  "verdict": "KEEP"
+}

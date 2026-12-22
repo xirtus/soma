@@ -1,0 +1,1724 @@
+{
+  "schema": "soma.humanevalfix_rust.preflight.v1",
+  "at_utc": "2026-12-21T20:23:45Z",
+  "status": "CPU preflight only; UNRUN on any LLM. No generation, no capability claim.",
+  "frozen_dir": "docs/soma-journal/humanevalfix_rust_2026-12-21",
+  "manifest_sha256": "457790530454491209572490745cb487b15a0a4f3f65fc64b1176ac5c92a9255",
+  "scorer_sha256": "6145684a844dc8a0642aa93e86d99db6e5f48fd07163f8dbc025899337c6089f",
+  "preflight_sha256_self": null,
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+  "flags": [
+    "--edition=2021",
+    "--test",
+    "-O",
+    "--color=never"
+  ],
+  "assembly": "direct",
+  "assembly_note": "prompt_base + generation.rstrip() + declaration backfill + test; no remove_last_block",
+  "dependency_rlibs": {
+    "rand": {
+      "file": "librand-c9373ca106c8aedb.rlib",
+      "sha256": "f700306217d732924d02ce3b7cce785958cefd8e3bada436d835a8b6273b9a3c"
+    },
+    "regex": {
+      "file": "libregex-e853d235db016230.rlib",
+      "sha256": "5451336aaeca5efef90129a78e293eb4b67e1f64422b8a026dd97420ac07c2b9"
+    },
+    "md5": {
+      "file": "libmd5-543d48f6646a2043.rlib",
+      "sha256": "5b072cf9b0f530ad9edf2982e4d9006b5a143b30eeee8be3956589f79f12bae6"
+    }
+  },
+  "checks": {
+    "row_count_164": true,
+    "task_ids_contiguous_Rust_0_to_163": true,
+    "prompt_file_sha256_matches_manifest": true,
+    "tests_file_sha256_matches_manifest": true,
+    "solutions_file_sha256_matches_manifest": true,
+    "parquet_sha256_matches_manifest": true,
+    "all_164_prompts_include_official_test_module": true,
+    "all_164_prompts_include_instruction": true,
+    "all_164_prompts_include_buggy_solution": true,
+    "all_164_test_fields_start_with_cfg_test": true,
+    "all_164_test_fields_have_test_attribute": true,
+    "all_164_prompt_sha256_self_consistent": true,
+    "canonical_all_pass": true
+  },
+  "only": "canonical",
+  "static_counts": {
+    "prompts_with_test_module": 164,
+    "prompts_with_instruction": 164,
+    "prompts_with_buggy_solution": 164,
+    "test_fields_start_cfg_test": 164,
+    "test_fields_with_test_attribute": 164
+  },
+  "expected": {
+    "canonical_passed": 164,
+    "buggy_passed": 0
+  },
+  "observed": {
+    "canonical_passed": 164,
+    "buggy_passed": null
+  },
+  "wall_seconds": {
+    "canonical": 25.5,
+    "buggy": null,
+    "total": 25.5
+  },
+  "canonical": {
+    "n": 164,
+    "passed": 164,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "status_counts": {
+      "passed": 164
+    },
+    "seconds_compile_total": 124.39,
+    "seconds_run_total": 23.7,
+    "per_task": [
+      {
+        "task_id": "Rust/0",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.471,
+        "run_seconds": 0.721,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/1",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.457,
+        "run_seconds": 0.715,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/2",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.484,
+        "run_seconds": 0.707,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/3",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.455,
+        "run_seconds": 0.715,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/4",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.46,
+        "run_seconds": 0.718,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/5",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.48,
+        "run_seconds": 0.712,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/6",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.598,
+        "run_seconds": 0.16,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/7",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.946,
+        "run_seconds": 0.245,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/8",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.355,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/9",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.416,
+        "run_seconds": 0.117,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/10",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.596,
+        "run_seconds": 0.18,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/11",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.466,
+        "run_seconds": 0.119,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/12",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.339,
+        "run_seconds": 0.252,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/13",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.256,
+        "run_seconds": 0.233,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/14",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.659,
+        "run_seconds": 0.162,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/15",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.769,
+        "run_seconds": 0.192,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/16",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.495,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/17",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.521,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/18",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.48,
+        "run_seconds": 0.168,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/19",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.962,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/20",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.505,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/21",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.525,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/22",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.847,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/23",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.29,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/24",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.314,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/25",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.629,
+        "run_seconds": 0.121,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/26",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.085,
+        "run_seconds": 0.103,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/27",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.639,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/28",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.543,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/29",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.618,
+        "run_seconds": 0.202,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/30",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.48,
+        "run_seconds": 0.162,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/31",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.316,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/32",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.439,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/33",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.436,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/34",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.799,
+        "run_seconds": 0.229,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/35",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.274,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/36",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.438,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/37",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.344,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/38",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.787,
+        "run_seconds": 0.109,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/39",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.411,
+        "run_seconds": 0.134,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/40",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.418,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/41",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.32,
+        "run_seconds": 0.091,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/42",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.358,
+        "run_seconds": 0.095,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/43",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.402,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/44",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.379,
+        "run_seconds": 0.113,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/45",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.247,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/46",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.365,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/47",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.822,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/48",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.465,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/49",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.329,
+        "run_seconds": 0.103,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/50",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.471,
+        "run_seconds": 0.113,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/51",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.144,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/52",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.336,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/53",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.377,
+        "run_seconds": 0.117,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/54",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.146,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/55",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.291,
+        "run_seconds": 0.123,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/56",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.408,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/57",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.061,
+        "run_seconds": 0.116,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/58",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.203,
+        "run_seconds": 0.102,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/59",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.463,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/60",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.465,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/61",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.431,
+        "run_seconds": 0.103,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/62",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.343,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/63",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.47,
+        "run_seconds": 0.103,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/64",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.401,
+        "run_seconds": 0.122,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/65",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.031,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/66",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.309,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/67",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.829,
+        "run_seconds": 0.118,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/68",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.561,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/69",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.361,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/70",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.016,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/71",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.238,
+        "run_seconds": 0.126,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/72",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.491,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/73",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.411,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/74",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.43,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/75",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.342,
+        "run_seconds": 0.104,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/76",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.268,
+        "run_seconds": 0.12,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/77",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.295,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/78",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.429,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/79",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.507,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/80",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.458,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/81",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.668,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/82",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.318,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/83",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.3,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/84",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.529,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/85",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.32,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/86",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.172,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/87",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.331,
+        "run_seconds": 0.119,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/88",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.788,
+        "run_seconds": 0.1,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/89",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.693,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/90",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.335,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/91",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.386,
+        "run_seconds": 0.113,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/92",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.295,
+        "run_seconds": 0.121,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/93",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.915,
+        "run_seconds": 0.098,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/94",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.638,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/95",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.231,
+        "run_seconds": 0.211,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/96",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.871,
+        "run_seconds": 0.128,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/97",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.374,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/98",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.097,
+        "run_seconds": 0.119,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/99",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.294,
+        "run_seconds": 0.123,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/100",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.436,
+        "run_seconds": 0.121,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/101",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.436,
+        "run_seconds": 0.116,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/102",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.316,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/103",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.548,
+        "run_seconds": 0.11,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/104",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.601,
+        "run_seconds": 0.108,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/105",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.714,
+        "run_seconds": 0.127,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/106",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.413,
+        "run_seconds": 0.128,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/107",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.784,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/108",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.599,
+        "run_seconds": 0.112,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/109",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.469,
+        "run_seconds": 0.118,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/110",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.599,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/111",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.237,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/112",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.246,
+        "run_seconds": 0.12,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/113",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.048,
+        "run_seconds": 0.112,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/114",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.429,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/115",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.529,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/116",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.503,
+        "run_seconds": 0.13,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/117",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.527,
+        "run_seconds": 0.121,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/118",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.288,
+        "run_seconds": 0.149,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/119",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.952,
+        "run_seconds": 0.113,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/120",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.055,
+        "run_seconds": 0.095,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/121",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.048,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/122",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.982,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/123",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.5,
+        "run_seconds": 0.128,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/124",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.626,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/125",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.32,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/126",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.276,
+        "run_seconds": 0.092,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/127",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.374,
+        "run_seconds": 0.174,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/128",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.291,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/129",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.623,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/130",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.63,
+        "run_seconds": 0.089,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/131",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.595,
+        "run_seconds": 0.093,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/132",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.437,
+        "run_seconds": 0.094,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/133",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.436,
+        "run_seconds": 0.097,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/134",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.347,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/135",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.298,
+        "run_seconds": 0.096,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/136",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.49,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/137",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.407,
+        "run_seconds": 0.109,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/138",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.324,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/139",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.282,
+        "run_seconds": 0.106,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/140",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.627,
+        "run_seconds": 0.134,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/141",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.568,
+        "run_seconds": 0.141,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/142",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.54,
+        "run_seconds": 0.099,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/143",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.114,
+        "run_seconds": 0.157,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/144",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.133,
+        "run_seconds": 0.133,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/145",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.7,
+        "run_seconds": 0.133,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/146",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.485,
+        "run_seconds": 0.114,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/147",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.547,
+        "run_seconds": 0.107,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/148",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.508,
+        "run_seconds": 0.131,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/149",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 2.065,
+        "run_seconds": 0.109,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/150",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.312,
+        "run_seconds": 0.34,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/151",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.793,
+        "run_seconds": 0.126,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/152",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.134,
+        "run_seconds": 0.12,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/153",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.907,
+        "run_seconds": 0.129,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/154",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.15,
+        "run_seconds": 0.105,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/155",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.74,
+        "run_seconds": 0.115,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/156",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.598,
+        "run_seconds": 0.112,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/157",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.464,
+        "run_seconds": 0.101,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/158",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 1.06,
+        "run_seconds": 0.471,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/159",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.3,
+        "run_seconds": 0.111,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/160",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.407,
+        "run_seconds": 0.127,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/161",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.405,
+        "run_seconds": 0.311,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/162",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.285,
+        "run_seconds": 0.136,
+        "error_excerpt": ""
+      },
+      {
+        "task_id": "Rust/163",
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "compile_seconds": 0.506,
+        "run_seconds": 0.267,
+        "error_excerpt": ""
+      }
+    ]
+  },
+  "buggy": null,
+  "note": "canonical-only recheck (preflight.py --only canonical) after the direct-assembly full preflight returned 163/164 with Rust/32 timed out. This rerun returned canonical 164/164 (Rust/32 passed). wall_seconds.total was set to the recorded canonical elapsed time.",
+  "manifest_sha256_note": "refreshed to final manifest after script-hash metadata was added; dataset/prompt hashes unchanged"
+}

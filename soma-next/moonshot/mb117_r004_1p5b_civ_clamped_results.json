@@ -1,0 +1,37 @@
+{
+  "experiment": "MB-117_r004",
+  "title": "Wild Bet #5 PROVEN \u2014 750 MB 1.5B 4-Peer Civilization + Soma clamp.rs (Fair Comparison vs Pristine 1.5B+Clamp)",
+  "backbone": "Qwen/Qwen2.5-1.5B-Instruct",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 295.0,
+  "base_1p5b_clamped": {
+    "scores": {
+      "WGSL": 0,
+      "Docker": 7,
+      "SQL": 8,
+      "CSS_UI": 12
+    },
+    "total": 27,
+    "pct": 56.25
+  },
+  "civ_1p5b_clamped": {
+    "scores": {
+      "WGSL": 3,
+      "Docker": 11,
+      "SQL": 12,
+      "CSS_UI": 12
+    },
+    "total": 38,
+    "pct": 79.17
+  },
+  "lift_pp": 22.92,
+  "drifts_pct": {
+    "WGSL": 0.193,
+    "Docker": -0.126,
+    "SQL": 0.054,
+    "CSS_UI": 0.025
+  },
+  "mean_drift_pct": 0.037,
+  "max_drift_pct": 0.193,
+  "verdict": "KILL"
+}

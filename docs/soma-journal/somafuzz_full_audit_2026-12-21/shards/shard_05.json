@@ -1,0 +1,53 @@
+{
+  "schema": "soma.somafuzz.full_audit.shard/1",
+  "shard_id": "SH05",
+  "n_cases": 9,
+  "note": "Blind review shard: nine anonymous cases. Each case is one C99 task prompt and one candidate implementation. Judge only from the prompt and candidate code; follow REVIEWER_INSTRUCTIONS_2026-12-21.md. Do not read other files.",
+  "cases": [
+    {
+      "case_id": "SFA-95c9d15a",
+      "prompt": "Write C99 `size_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out)` compressing `src` by writing `[0, run_len]` (max run 255) for any run of `0x00` bytes and copying non-zero bytes verbatim; return bytes written.",
+      "candidate_code": "\nsize_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out) {\n    size_t out_idx = 0;\n    int run_len = 0;\n\n    for (size_t i = 0; i < n; ++i) {\n        if (src[i] == 0) {\n            ++run_len;\n        } else {\n            if (run_len > 0) {\n                out[out_idx++] = 0;\n                out[out_idx++] = run_len;\n            }\n            out[out_idx++] = src[i];\n            run_len = 0;\n        }\n    }\n\n    if (run_len > 0) {\n        out[out_idx++] = 0;\n        out[out_idx++] = run_len;\n    }\n\n    return out_idx;\n}\n"
+    },
+    {
+      "case_id": "SFA-882c6d92",
+      "prompt": "Write C99 `int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+      "candidate_code": "\nint circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out) {\n    if (*len <= 0) {\n        return -1;\n    }\n    *out = buf[(*head + *len - 1) % cap];\n    (*len)--;\n    return 0;\n}\n"
+    },
+    {
+      "case_id": "SFA-da792c71",
+      "prompt": "Write C99 `uint32_t clz_u32_portable(uint32_t x)` returning leading zero count (`32` if `x == 0`) without compiler intrinsics.",
+      "candidate_code": "\nuint32_t clz_u32_portable(uint32_t x) {\n    uint32_t result = 32;\n    while (x != 0) {\n        --result;\n        x >>= 1;\n    }\n    return result;\n}\n"
+    },
+    {
+      "case_id": "SFA-f6008a14",
+      "prompt": "Write C99 `void vec_reverse_i32(int32_t *a, size_t n)` reversing `a` in-place.",
+      "candidate_code": "\nvoid vec_reverse_i32(int32_t *a, size_t n) {\n    for (size_t i = 0; i < n / 2; ++i) {\n        int32_t temp = a[i];\n        a[i] = a[n - i - 1];\n        a[n - i - 1] = temp;\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-473f522d",
+      "prompt": "Write `int bit_clz32(uint32_t x)` in C99: returns count of leading zero bits in `x` (32 if `x==0`).",
+      "candidate_code": "\nint bit_clz32(uint32_t x) {\n    if (x == 0) {\n        return 32;\n    }\n\n    int count = 0;\n    for (int i = 31; i >= 0; --i) {\n        if ((x >> i) & 1) {\n            break;\n        }\n        ++count;\n    }\n    return count;\n}\n"
+    },
+    {
+      "case_id": "SFA-1d16d4a6",
+      "prompt": "Write C99 `void row_sums_i32(const int32_t *m, size_t rows, size_t cols, int32_t *out)` writing sum of each row `r` to `out[r]`.",
+      "candidate_code": "\nvoid row_sums_i32(const int32_t *m, size_t rows, size_t cols, int32_t *out) {\n    for (size_t r = 0; r < rows; ++r) {\n        out[r] = 0;\n        for (size_t c = 0; c < cols; ++c) {\n            out[r] += m[r * cols + c];\n        }\n    }\n}\n"
+    },
+    {
+      "case_id": "SFA-fa304678",
+      "prompt": "Write C99 `int find_matching_paren(const char *s, size_t open_idx)` where `s[open_idx] == '('`, returning index of matching `')'` or `-1` if unmatched.",
+      "candidate_code": "\nint find_matching_paren(const char *s, size_t open_idx) {\n    int depth = 0;\n    \n    for (size_t i = open_idx; i < strlen(s); ++i) {\n        if (s[i] == '(') {\n            ++depth;\n        } else if (s[i] == ')') {\n            --depth;\n            if (depth == 0) {\n                return i;\n            }\n        }\n    }\n    \n    return -1;\n}\n"
+    },
+    {
+      "case_id": "SFA-16874963",
+      "prompt": "Write C99 `size_t intersect_sorted_i32(const int32_t *a, size_t na, const int32_t *b, size_t nb, int32_t *out)` writing unique common elements of sorted `a` and `b` in sorted order and returning count.",
+      "candidate_code": "\nsize_t intersect_sorted_i32(const int32_t *a, size_t na, const int32_t *b, size_t nb, int32_t *out) {\n    size_t i = 0, j = 0, k = 0;\n    \n    while (i < na && j < nb) {\n        if (a[i] == b[j]) {\n            // Avoid duplicates by checking if the last element in out is different\n            if (k == 0 || out[k - 1] != a[i]) {\n                out[k++] = a[i];\n            }\n            ++i;\n            ++j;\n        } else if (a[i] < b[j]) {\n            ++i;\n        } else {\n            ++j;\n        }\n    }\n    \n    return k;\n}\n"
+    },
+    {
+      "case_id": "SFA-c908b149",
+      "prompt": "Write C99 `uint32_t count_divisors_u32(uint32_t n)` counting positive divisors of `n` (`n > 0`).",
+      "candidate_code": "\nuint32_t count_divisors_u32(uint32_t n) {\n    uint32_t count = 0;\n    for (uint32_t i = 1; i * i <= n; ++i) {\n        if (n % i == 0) {\n            ++count;\n            if (i != n / i) {\n                ++count;\n            }\n        }\n    }\n    return count;\n}\n"
+    }
+  ]
+}

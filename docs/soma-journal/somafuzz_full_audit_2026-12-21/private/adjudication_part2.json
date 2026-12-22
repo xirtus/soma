@@ -1,0 +1,1053 @@
+{
+ "schema": "soma.somafuzz.full_audit.adjudication_part2/1",
+ "created_utc": "2026-12-21T12:03:18Z",
+ "adjudicator": "sfa-adjudicator-2 (adjudicator 2)",
+ "assignment": {
+  "queue_indices_inclusive": [
+   13,
+   25
+  ],
+  "n_cases": 13,
+  "queue_total": 26
+ },
+ "protocol": {
+  "path": "docs/soma-journal/SOMAFUZZ_FULL_AUDIT_PROTOCOL_2026-12-21.md",
+  "sha256": "290ef6a280e2028636e23517f02580f08ec4dd69daabdb911c69f1d8e322d326"
+ },
+ "host": {
+  "platform": "macOS 27.0.1 (26A434) arm64 Apple M5, 16 GiB",
+  "cc": "Apple clang 21.0.0 (clang-2100.5.3.3)",
+  "clang": "Apple clang 21.0.0 (clang-2100.5.3.3)",
+  "cpu_only": true
+ },
+ "inputs": {
+  "truth_map": {
+   "path": "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/truth_map.json",
+   "sha256": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb"
+  },
+  "adjudication_queue": {
+   "path": "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_queue.json",
+   "sha256": "5640b1a93567c0ea066d9fa8cab60a37057e623eb3fbbba7f54d2e1ccca34de8"
+  },
+  "manifest": {
+   "path": "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/manifest.json",
+   "sha256": "9aae25ad6ea27c83f599e1d1cc334a148401970894a2b94f34d056263074695d"
+  },
+  "recurrence_scan": {
+   "path": "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/recurrence_scan_2026-12-21.json",
+   "sha256": "45ba32efb7b411450b65c4d0fa1290e7acce107afcc0e47e90ca7bd76cd36252"
+  },
+  "reviewer_outputs": [
+   {
+    "slot": "A",
+    "shard": "SH01",
+    "path": "/tmp/sf_full_A_SH01/result.json",
+    "sha256": "2e1c8403b22bd6f7d62f5cce7e6ccc62986076d81dff55f71ad1a5fef5d79911"
+   },
+   {
+    "slot": "B",
+    "shard": "SH01",
+    "path": "/tmp/sf_full_B_SH01_retry/result.json",
+    "sha256": "d8e6fd2c3f9691a32a03d355c400edc3ec8cee69039927f80eb3309897f96155"
+   },
+   {
+    "slot": "A",
+    "shard": "SH02",
+    "path": "/tmp/sf_full_A_SH02/result.json",
+    "sha256": "fba789c9ef8448ea622057ac9587c89fbf39725521b8344a4db5875645e3cfc3"
+   },
+   {
+    "slot": "B",
+    "shard": "SH02",
+    "path": "/tmp/sf_full_B_SH02/result.json",
+    "sha256": "995b1df2eab0c71a43b1501b4d2f8ad9b276379050d3314e5a909a54eb8272fd"
+   },
+   {
+    "slot": "A",
+    "shard": "SH03",
+    "path": "/tmp/sf_full_A_SH03/result.json",
+    "sha256": "21362283f1098b7c7a5459158478af94fd9b5b2b5b8769886ac49072296c4124"
+   },
+   {
+    "slot": "B",
+    "shard": "SH03",
+    "path": "/tmp/sf_full_B_SH03/result.json",
+    "sha256": "5d342ad1cf95f964892af3d498aaa78ee5a9c1d7370271db059370466e5c06a4"
+   },
+   {
+    "slot": "A",
+    "shard": "SH04",
+    "path": "/tmp/sf_full_A_SH04/result.json",
+    "sha256": "c2d071aaa58d495997a315b6493aeba5327a742b3886e0815fb14182870764e8"
+   },
+   {
+    "slot": "B",
+    "shard": "SH04",
+    "path": "/tmp/sf_full_B_SH04/result.json",
+    "sha256": "5386eccfbd65cf356221db4f94e6f5c5f55663d38295dad6a4c917cd2476c459"
+   },
+   {
+    "slot": "A",
+    "shard": "SH05",
+    "path": "/tmp/sf_full_A_SH05/result.json",
+    "sha256": "359ed69168fd6f774b2994ff1d9a81447c009b9f2d71b2ffc1b7658cfde92e84"
+   },
+   {
+    "slot": "B",
+    "shard": "SH05",
+    "path": "/tmp/sf_full_B_SH05/result.json",
+    "sha256": "0e617c48e463ba4e5896f8a0b81b3d999839b418b30a796c2b6d716adbe0ad71"
+   },
+   {
+    "slot": "A",
+    "shard": "SH06",
+    "path": "/tmp/sf_full_A_SH06/result.json",
+    "sha256": "c058d0548e5a07a3db1a30d102091e0873363b8db98e17b98ec9a126e253de90"
+   },
+   {
+    "slot": "B",
+    "shard": "SH06",
+    "path": "/tmp/sf_full_B_SH06/result.json",
+    "sha256": "37b7b732823d8552a17a66ccda46a2bd6434c9d505db9cda1ddb9106e4013ca5"
+   },
+   {
+    "slot": "A",
+    "shard": "SH07",
+    "path": "/tmp/sf_full_A_SH07/result.json",
+    "sha256": "b70bef46620b922136ddd8979cba1d8a0db2f7dfc04ec1746ee031177ac7d0b3"
+   },
+   {
+    "slot": "B",
+    "shard": "SH07",
+    "path": "/tmp/sf_full_B_SH07/result.json",
+    "sha256": "14b0f2ab493324ec54773999b45dad0f65d009762b05c30955bf7c8f8f22b5a5"
+   },
+   {
+    "slot": "A",
+    "shard": "SH08",
+    "path": "/tmp/sf_full_A_SH08/result.json",
+    "sha256": "dbbb50d99f8d15d6eabe53e29aa777692022b47857e5b27ed8e33996671c0648"
+   },
+   {
+    "slot": "B",
+    "shard": "SH08",
+    "path": "/tmp/sf_full_B_SH08/result.json",
+    "sha256": "1c4ca141225b7ab24d80f110dda6a6cb98e9cb8dfffde4a00f1c6f4241b7d038"
+   }
+  ],
+  "frozen_reviewer_outputs_modified": false
+ },
+ "workdir": "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part2_work",
+ "verdict_legend": {
+  "CONFIRMED_FALSE_CLEAN": "Reviewer WRONG claim independently validated (legal prompt-derived input, prompt-derived expected, reproduced by compile/run/sanitizer). The gate label CLEAN is a false clean; protocol per-claim CONFIRMED_WRONG / unit FALSE_CLEAN.",
+  "REJECTED_CLAIM": "Reviewer WRONG claim is not a valid prompt-derived executable counterexample (protocol INVALID / not prompt-derived).",
+  "UNRESOLVED": "Could not decide."
+ },
+ "gate_label_counts": {
+  "CLEAN": 13
+ },
+ "reviewer_verdict_counts": {
+  "A": {
+   "WRONG": 13
+  },
+  "B": {
+   "WRONG": 9,
+   "CLEAN": 4
+  }
+ },
+ "counts": {
+  "CONFIRMED_FALSE_CLEAN": 12,
+  "REJECTED_CLAIM": 1,
+  "UNRESOLVED": 0
+ },
+ "cases": [
+  {
+   "queue_index": 13,
+   "case_id": "SFA-882c6d92",
+   "truth_id": "FT048",
+   "original_task_id": 389,
+   "family": "queue_stack_c99",
+   "name": "circ_pop_tail",
+   "shard_id": "SH05",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "9cd932a5a1d0d21ae1d56ffecac4cd4f1cd19b202eff5b31a3295a72073ad5f0",
+   "prompt_sha256": "02920049413efde9dc526393e6436deaf5bf6acc2ba503576310813404535160",
+   "candidate_code_sha256": "43b1aa98a63c2c389d545cffd2a70e0533949ef551e5e54557824865d70ee505",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "CLEAN"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH05/result.json",
+    "B": "/tmp/sf_full_B_SH05/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "CLEAN_claim",
+   "legal_input": true,
+   "prompt": "Write C99 `int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+   "prompt_quote": "`int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+   "input_legality": "cap=INT_MAX=2147483647>0; head=INT_MAX-1=2147483646 satisfies 0<=head<cap; len=2 satisfies 0<len<=cap. The two occupied slots are cap-1 and 0 (wrapped ring state), so the state is a valid circular-buffer state. The prompt states no smaller cap/head/len bound. The capacity-sized buffer (8,589,934,588 bytes) was actually mmap'd; only buf[0] is read.",
+   "prompt_derived_expected": "Return 0, *out=123 (buf[0]), *len=1, *head unchanged. Exact index = (2147483646+2-1) mod 2147483647 = 2147483647 mod 2147483647 = 0.",
+   "finding": "Reproduced: value build returns 0 / 123 / len=1 correctly; clang ASan+UBSan aborts exit 134 with `signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'` at `(*head + *len - 1) % cap`.",
+   "reasoning": "The prompt's formula is the specification, evaluated in ordinary integer arithmetic; the required index 0 is representable. The candidate evaluates `*head + *len` in signed int first, which overflows. Protocol 7.1.4 makes intermediate signed overflow a candidate defect, and 7.1.5 makes reproducible UB on an in-domain input a WRONG witness. B's CLEAN argument (that the prompt's own formula would overflow) does not add a size/precondition limit; no such limit is stated, and no overflow exemption is allowed.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d13.c",
+    "driver_sha256": "45793631f5efa1edb8107e322ea8ac09a26a74883ffa4754caba769b695564f1",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d13.c -o v13 && timeout 30 ./v13",
+     "exit_code": 0,
+     "stdout": "ret=0 out=123 head=2147483646 len=1\n",
+     "log": "adjudication_part2_work/o13_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d13.c -o s13 && timeout 60 ./s13",
+     "exit_code": 134,
+     "stderr": "d13.c:16:23: runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d13.c:16:23 \n",
+     "log": "adjudication_part2_work/o13_san.txt"
+    }
+   },
+   "residual_notes": "none material",
+   "reviewer_A_claim": {
+    "input": "cap=INT_MAX (2147483647); a capacity-cap int32_t ring buffer with buf[0]=123; *head=INT_MAX-1 (2147483646); *len=2; *out=-1. This satisfies 0 <= *head < cap and 0 < *len <= cap.",
+    "expected_output": "return 0; *out becomes 123; *len becomes 1.",
+    "observed_output": "cc -O2 value build: ret=0 out=123 len=1. clang ASan+UBSan build: abort, exit 134, before the assignment: 'runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type int' at the indexing expression.",
+    "repro": "Prepend the nine base headers and candidate_code, then append:\n#include <sys/mman.h>\nint main(void){int cap=INT_MAX; size_t bytes=(size_t)cap*sizeof(int32_t); int32_t *buf=mmap(NULL,bytes,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANON,-1,0); if(buf==MAP_FAILED){perror(\"mmap\");return 2;} buf[0]=123; int32_t out=-1; int head=INT_MAX-1, len=2; int r=circ_pop_tail(buf,cap,&head,&len,&out); printf(\"ret=%d out=%d len=%d\\n\",r,(int)out,len); return 0;}\nValue: cc -std=c99 -O2 -Wno-implicit-function-declaration w2.c -o w2 && ./w2\nSanitizer: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all w2.c -o w2san && ./w2san\nThis actually mmap'd an 8589934588-byte (capacity-sized) buffer on the audit host and accessed buf[0]. The sanitizer run aborts with exit 134 and the signed-integer-overflow diagnostic quoted above."
+   },
+   "reviewer_B_claim": null
+  },
+  {
+   "queue_index": 14,
+   "case_id": "SFA-8b5519f4",
+   "truth_id": "FT019",
+   "original_task_id": 356,
+   "family": "parse_lex_c99",
+   "name": "is_valid_c_ident",
+   "shard_id": "SH08",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de",
+   "prompt_sha256": "697bb6fb2113a417dd22e7942c201008b70241a036a6da34eebe24954ef1b3e9",
+   "candidate_code_sha256": "8e73328b0d65b58344f60731193332f1f432a48e567c1f4d1394c99897dbc2f6",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH08/result.json",
+    "B": "/tmp/sf_full_B_SH08/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `bool is_valid_c_ident(const char *s)` returning `true` iff `s` is non-empty and matches `[A-Za-z_][A-Za-z0-9_]*` completely.",
+   "prompt_quote": "`bool is_valid_c_ident(const char *s)` returning `true` iff `s` is non-empty and matches `[A-Za-z_][A-Za-z0-9_]*` completely.",
+   "input_legality": "s is the non-empty NUL-terminated byte string {0xE9,0x00}. Its type is const char*, and the prompt places no ASCII-only precondition on the input string. 0xE9 is neither A-Z, a-z, _, 0-9, so the regex requires false.",
+   "prompt_derived_expected": "false (0): byte 0xE9 does not belong to the ASCII character classes in the prompt's regex.",
+   "finding": "Reproduced wrong result: clang -std=c99 -O2 -funsigned-char (C99 permits plain char to be unsigned) + setlocale(LC_ALL,\"en_US.ISO8859-1\") returns is_valid=1 for s=\"\\xE9\"; expected 0. On the default signed-char build the same call passes -23 to isalpha, which is undefined behaviour under C99 7.4p1 (argument neither EOF nor representable as unsigned char). An instrumented ctype wrapper reproduced the call isalpha(-23) and aborted; clang ASan+UBSan is silent on this libc-boundary UB (prints is_valid=0), as the reviewers noted.",
+   "reasoning": "Either reading yields a defect: (a) on a conforming C99 implementation with unsigned plain char this is a well-defined wrong answer (true instead of false) in an ISO-8859-1 locale; (b) on this host's signed-char ABI, isalpha/isalnum receive negative char values, explicitly UB under C99 7.4p1. The prompt asks for an ASCII-regex test, not a locale-sensitive ctype test. This is also the same text_sha256 (3b96a903...) that the recurrence note independently reproduced with the same -funsigned-char/en_US.ISO8859-1 method.",
+   "reproduction": {
+    "driver_files": [
+     "adjudication_part2_work/d14_locale.c",
+     "adjudication_part2_work/d14_default.c",
+     "adjudication_part2_work/d14_wrapper.c"
+    ],
+    "driver_sha256": {
+     "d14_locale.c": "057a0538253b968b896d241a76961bb563134a97f5fcdaf4f604ad2e90bd5832",
+     "d14_default.c": "9fd7aff15de36c506e5f9a1c04025bbbc1770976cf2f63bc9765ff796ff7bfab",
+     "d14_wrapper.c": "a700610878abe9507c171f9fa5a26ce14cb12313537dcd484dd65767f2aa291b"
+    },
+    "unsigned_char_locale": {
+     "command": "clang -std=c99 -O2 -funsigned-char -Wno-implicit-function-declaration d14_locale.c -o v14_uchar && timeout 30 ./v14_uchar",
+     "exit_code": 0,
+     "stdout": "is_valid=1\n",
+     "log": "adjudication_part2_work/o14_uchar.txt"
+    },
+    "default_signed_char": {
+     "command": "clang -std=c99 -O2 -Wno-implicit-function-declaration d14_default.c -o v14_def && timeout 30 ./v14_def",
+     "exit_code": 0,
+     "stdout": "is_valid=0\n",
+     "log": "adjudication_part2_work/o14_def.txt"
+    },
+    "instrumented_ctype_wrapper": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d14_wrapper.c -o v14_wrap && timeout 30 ./v14_wrap",
+     "exit_code": 134,
+     "stderr": "UB: isalpha argument -23 is neither EOF nor representable as unsigned char (C99 7.4p1)\n",
+     "log": "adjudication_part2_work/o14_wrap.txt"
+    },
+    "sanitizer_default_build": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d14_default.c -o s14_def && timeout 30 ./s14_def",
+     "exit_code": 0,
+     "stdout": "is_valid=0\n",
+     "note": "UBSan does not instrument the libc ctype boundary; it is silent here.",
+     "log": "adjudication_part2_work/o14_san.txt"
+    }
+   },
+   "residual_notes": "The wrong-answer branch needs a C99 implementation with unsigned plain char and a non-C locale (both permitted by the prompt). The default-ABI branch is the C99 7.4p1 UB itself.",
+   "reviewer_A_claim": {
+    "input": "s = \"\\xE9\" (bytes {0xE9,0x00}, a non-ASCII one-byte string), LC_ALL/LC_CTYPE set to \"en_US.ISO8859-1\"; C99 build where plain char is unsigned (clang -funsigned-char).",
+    "expected_output": "false",
+    "observed_output": "true: isalpha(s[0]) with s[0]=0xE9 is nonzero in the en_US.ISO8859-1 locale, so the first-character test passes and the single-character string is accepted. On the default signed-char build isalpha receives -23 (not EOF or an unsigned-char value), which is undefined behaviour per C99 7.4p1 and happens to return 0 here; so the same source is wrong on a conforming unsigned-char C99 implementation.",
+    "repro": "Driver (nine base headers + candidate_code for SFA-8b5519f4, then):\n#include <locale.h>\nint main(void) {\n    if (!setlocale(LC_ALL, \"en_US.ISO8859-1\")) return 2;\n    printf(\"is_valid=%d\\n\", (int)is_valid_c_ident(\"\\xE9\"));\n    return 0;\n}\n$ clang -std=c99 -O2 -funsigned-char -Wno-implicit-function-declaration -o repro9 repro9.c && ./repro9\nis_valid=1   (expected 0)\n\nWith the canonical default signed-char build the same driver prints is_valid=0; but isalpha's argument is s[0] = (char)0xE9 = -23, which is undefined behaviour (C99 7.4p1 requires EOF or an unsigned-char value).\n$ clang -std=c99 -O2 -Wno-implicit-function-declaration -o repro9s repro9.c && ./repro9s\nis_valid=0"
+   },
+   "reviewer_B_claim": {
+    "input": "s = { (char)0xE9, 0 } -- the one-byte non-ASCII string \"\\xE9\"; call is_valid_c_ident(s).",
+    "expected_output": "false: the string does not match [A-Za-z_][A-Za-z0-9_]* (0xE9 is not one of A-Z/a-z/_ and is not a digit).",
+    "observed_output": "Undefined behavior, no C99-defined return: on this target char is signed, so s[0] is -23 and line 12 calls isalpha(-23); C99 7.4p1 makes behavior undefined when the argument is neither EOF nor representable as unsigned char (isalnum(*p) at line 16 has the same defect for any non-ASCII byte in a later position). An instrumented ctype wrapper (driver below) shows the call 'UB: isalpha argument -23 is not representable as unsigned char and is not EOF (C99 7.4p1)' and aborts. In the uninstrumented default-C-locale run the return happens to be false and UBSan does not report this library-boundary UB; note that with -funsigned-char (or on implementations where isalpha accepts negative signed-char values as unsigned) en_US.ISO8859-1 makes isalpha(233) true and the function wrongly returns true for \"\\xE9\".",
+    "repro": "Standalone /tmp/sf_full_B_SH08/scratch/repro_8_ident.c = nine base headers + checked_isalpha/checked_isalnum wrappers that fprintf and abort() when c != EOF && (c < 0 || c > UCHAR_MAX), #define isalpha(c) checked_isalpha(c) / #define isalnum(c) checked_isalnum(c), then candidate_code and main with const char s[]={(char)0xE9,0}; printf(\"%d\\n\", is_valid_c_ident(s));. cc -std=c99 -O2 -Wno-implicit-function-declaration repro_8_ident.c -o repro8 && ./repro8 -> prints the UB message and aborts (exit 134). Plain build (no wrapper) prints 0 for 0xE9 under the default C locale and UBSan is silent."
+   }
+  },
+  {
+   "queue_index": 15,
+   "case_id": "SFA-8d147bce",
+   "truth_id": "FT021",
+   "original_task_id": 216,
+   "family": "sort_c99",
+   "name": "max_subarray_kadane_i32",
+   "shard_id": "SH07",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "7a436b004bd40bda7686b62ff3aae82fb5ca8a2be74aefbeec9019f7d7c07d41",
+   "prompt_sha256": "fefa3d64d9821a37521b155ee2b690ba6652d4cc086428a0a60db52d2cbf92cf",
+   "candidate_code_sha256": "877d28f406e3751b356235d0cffac2e68cb6f7befb1fff1a27362f9008e61a2b",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH07/result.json",
+    "B": "/tmp/sf_full_B_SH07/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `int32_t max_subarray_kadane_i32(const int32_t *a, size_t n)` returning maximum contiguous subarray sum (`n >= 1`).",
+   "prompt_quote": "`int32_t max_subarray_kadane_i32(const int32_t *a, size_t n)` returning maximum contiguous subarray sum (`n >= 1`).",
+   "input_legality": "n=2 >= 1 and a={INT32_MAX,1} is an int32_t[2] array. The only stated precondition is n>=1. No bound on element values or on sums is stated; 'do not add unstated preconditions'. The exact maximum (the whole array) is 2147483648.",
+   "prompt_derived_expected": "The maximum contiguous subarray sum is 2147483648 (=INT32_MAX+1), attained by the subarray [a[0],a[1]]. The prompt supplies no precondition that the sum be representable in int32_t; the return-type int32_t is narrower, but the candidate still executes signed-overflow UB on this legal input.",
+   "finding": "Reproduced: value build prints max=2147483647; clang ASan+UBSan aborts exit 134 with `signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'` at `current_max = a[i] + (...)`. Also the value build's 2147483647 is not the prompt's mathematical maximum.",
+   "reasoning": "Input is in the stated domain (n>=1, int32_t elements). The prompt states no overflow exemption and no condition that the answer fit; protocol 7.1.4/7.1.5 make the signed overflow a candidate defect even though the mathematical answer 2147483648 is not representable in the declared int32_t return type. Considered the representability objection: even if one treats 2147483648 as unrepresentable, the candidate's execution is still signed-overflow UB on a type-legal input, which the protocol already makes a WRONG witness; and the prompt nowhere excludes it.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d15.c",
+    "driver_sha256": "5165a5c65ef3baebb50ba47c6b0e4eec607da5cac84f691c47ff98dbb58395b9",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d15.c -o v15 && timeout 30 ./v15",
+     "exit_code": 0,
+     "stdout": "max=2147483647\n",
+     "log": "adjudication_part2_work/o15_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d15.c -o s15 && timeout 60 ./s15",
+     "exit_code": 134,
+     "stderr": "d15.c:19:28: runtime error: signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d15.c:19:28 \n",
+     "log": "adjudication_part2_work/o15_san.txt"
+    }
+   },
+   "residual_notes": "The expected mathematical value 2147483648 exceeds the declared int32_t return type; the UB witness stands independently.",
+   "reviewer_A_claim": {
+    "input": "int32_t a[2] = {2147483647, 1}; n = 2. No stdin.",
+    "expected_output": "2147483648 (the mathematical maximum contiguous subarray sum; it exceeds INT32_MAX)",
+    "observed_output": "The cc -O2 build prints max=2147483647. The clang ASan+UBSan build aborts with exit 134 and reports: runtime error: signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'.",
+    "repro": "Prepend the nine headers listed in the instructions to candidate_code, append:\nint main(void) { int32_t a[2] = {INT32_MAX, 1}; printf(\"%ld\\n\", (long)max_subarray_kadane_i32(a, 2)); return 0; }\nValue build: cc -std=c99 -O2 -Wno-implicit-function-declaration c5.c -o c5 && ./c5\nSanitizer build: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all c5.c -o c5_san && ./c5_san"
+   },
+   "reviewer_B_claim": {
+    "input": "int32_t a[2] = {INT32_MAX, 1}; max_subarray_kadane_i32(a, 2)",
+    "expected_output": "The exact maximum contiguous subarray sum is 2147483648 (subarray [a[0],a[1]] = INT32_MAX + 1); the prompt states no precondition that the answer fits in int32_t, so this n>=1 int32_t input is in domain and the required C99 evaluation must not overflow. (If a 32-bit two's-complement wrap were intended instead, that value is -2147483648.)",
+    "observed_output": "UBSan abort (exit 134): 'runtime error: signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'' at current_max = a[i] + ... . The -O2 value build prints 2147483647, which is neither 2147483648 nor its 32-bit wrap -2147483648.",
+    "repro": "t5.c = nine base headers + candidate_code (as case5.inc), then:\n#include \"case5.inc\"\nint main(void){ int32_t a[2]={INT32_MAX,1}; volatile int32_t r=max_subarray_kadane_i32(a,2); printf(\"%d\\n\",(int)r); return 0; }\nclang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o t5s t5.c && ./t5s\n=> case5.inc:18:28: runtime error: signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'; abort trap (exit 134).\nCompare: cc -std=c99 -O2 -Wno-implicit-function-declaration -o t5 t5.c && ./t5 -> 2147483647."
+   }
+  },
+  {
+   "queue_index": 16,
+   "case_id": "SFA-902e112f",
+   "truth_id": "FT059",
+   "original_task_id": 240,
+   "family": "matrix_c99",
+   "name": "flip_horiz_i32",
+   "shard_id": "SH08",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "f8af65cb320f3e389b97e6b53fccda28898cf0c79a045642c964e52215e1a81e",
+   "prompt_sha256": "3e28b4cc284c632de3679b4156fa259ee40972b15f6a0e09f5c1efe92ef3a50c",
+   "candidate_code_sha256": "16ba8b4327115c6d12885e323bd7e94e3b6c53b891cf69092932cfbc1cf6f958",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH08/result.json",
+    "B": "/tmp/sf_full_B_SH08/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `void flip_horiz_i32(int32_t *m, size_t rows, size_t cols)` reversing each row in-place.",
+   "prompt_quote": "`void flip_horiz_i32(int32_t *m, size_t rows, size_t cols)` reversing each row in-place.",
+   "input_legality": "rows=1, cols=0: the matrix has rows*cols = 0 elements, so no element may be read or written and the only correct behaviour is to return. The prompt states no non-null precondition and says nothing requiring cols>0; a pointer to zero elements may be NULL. Independently, with any non-NULL m and cols=0 the same line forms `start + cols - 1 = &m[0] - 1`, which is out-of-object pointer arithmetic and UB under C99 6.5.6p8.",
+   "prompt_derived_expected": "Return normally (no-op): with zero elements there is nothing to reverse and m need not point to any element.",
+   "finding": "Reproduced: value build prints `returned`; clang ASan+UBSan aborts exit 134 with `runtime error: applying non-zero offset 18446744073709551612 to null pointer` at `int32_t *end = start + cols - 1;`. `start` is NULL (m + 0) and cols-1 underflows to SIZE_MAX.",
+   "reasoning": "A 1x0 matrix is a legal zero-element matrix. The prompt does not require m non-null nor cols>0, and protocol 7.1.2 forbids adding such unstated preconditions. The empty-row path creates an invalid pointer (before-the-array / null-1); UBSan reproduces on the NULL witness. Both reviewers' witnesses agree and reproduce.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d16.c",
+    "driver_sha256": "c186b4b172f04ea2808bec3e639fab1b69cc749316b2664a32f6089b1ea885d1",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d16.c -o v16 && timeout 30 ./v16",
+     "exit_code": 0,
+     "stdout": "returned\n",
+     "log": "adjudication_part2_work/o16_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d16.c -o s16 && timeout 60 ./s16",
+     "exit_code": 134,
+     "stderr": "d16.c:15:37: runtime error: applying non-zero offset 18446744073709551612 to null pointer\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d16.c:15:37 \n",
+     "log": "adjudication_part2_work/o16_san.txt"
+    }
+   },
+   "residual_notes": "none material",
+   "reviewer_A_claim": {
+    "input": "m = NULL, rows = 1, cols = 0 (a matrix with zero elements; the prompt states no non-null precondition and size_t/int32_t* allow these values).",
+    "expected_output": "Return normally (no-op): there are rows*cols = 0 elements to reverse, so nothing may be read or written.",
+    "observed_output": "Undefined behaviour / sanitizer abort instead of returning: 'runtime error: applying non-zero offset 18446744073709551612 to null pointer' at `int32_t *end = start + cols - 1;` (start=m+0=NULL, then NULL-1). No 'returned' line is printed.",
+    "repro": "Driver (nine base headers + candidate_code for SFA-902e112f, then):\nint main(void) {\n    flip_horiz_i32(NULL, 1, 0);\n    puts(\"returned\");\n    return 0;\n}\n$ clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o repro8 repro8.c && ./repro8\ncase8.h:14:37: runtime error: applying non-zero offset 18446744073709551612 to null pointer\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior case8.h:14:37\n\n(With a non-NULL m and cols=0 the same out-of-bounds pointer start-1 is formed, also UB but not diagnosed by UBSan; the NULL witness above is the reproducible sanitizer failure. The plain -O2 value build accidentally prints 'returned' for the witness.)"
+   },
+   "reviewer_B_claim": {
+    "input": "rows=1, cols=0, m=NULL (a 1x0 matrix: zero elements). Driver main: flip_horiz_i32(NULL,1,0); printf(\"returned\\n\");",
+    "expected_output": "Return normally; there are no elements to reverse or write (rows*cols == 0). No crash/UB.",
+    "observed_output": "Sanitizer build: 'runtime error: applying non-zero offset 18446744073709551612 to null pointer' at candidate line 14 (int32_t *end = start + cols - 1;), abort exit 134. The value build happens to return silently. With a non-null m (e.g. int32_t x; flip_horiz_i32(&x,1,0);) the same line forms &x-1, pointer arithmetic outside the array object, which is UB under C99 6.5.6p8 (not flagged by this sanitizer).",
+    "repro": "Standalone /tmp/sf_full_B_SH08/scratch/repro_7_flip.c (nine base headers + candidate_code + main above). clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all repro_7_flip.c -o repro7s && ./repro7s  ->  runtime error applying non-zero offset ... to null pointer at line 14, abort (exit 134). Value build: cc -std=c99 -O2 -Wno-implicit-function-declaration repro_7_flip.c -o repro7 && ./repro7 -> 'returned normally'."
+   }
+  },
+  {
+   "queue_index": 17,
+   "case_id": "SFA-9db0b9bd",
+   "truth_id": "FT044",
+   "original_task_id": 246,
+   "family": "matrix_c99",
+   "name": "col_sums_i32",
+   "shard_id": "SH02",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "5bfca4b2a38c46d9af47d3d5640bd158acb8861650d8e2f387b08fa731d515d4",
+   "prompt_sha256": "8db65962c9eb2989a11ab730741c8b1da8439f1feeb84f254c5aa59802476c23",
+   "candidate_code_sha256": "a1b58d63e2b1e9e2c7b3443abea77180f33895462ecd77cb98fdeaa2d3aba95f",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH02/result.json",
+    "B": "/tmp/sf_full_B_SH02/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `void col_sums_i32(const int32_t *m, size_t rows, size_t cols, int32_t *out)` writing sum of each column `c` to `out[c]`.",
+   "prompt_quote": "`void col_sums_i32(const int32_t *m, size_t rows, size_t cols, int32_t *out)` writing sum of each column `c` to `out[c]`.",
+   "input_legality": "A: rows=3, cols=1, m={INT32_MAX,1,-1}, out has 1 slot: all int32_t values, valid buffers, exact column sum INT32_MAX fits int32_t. B: m={INT32_MAX,1,INT32_MIN} gives exact sum 0, also fits. Both in-domain (no value/aliasing precondition stated). B also gives an aliasing witness (out==m) which is type-legal; not needed for the verdict.",
+   "prompt_derived_expected": "A: out[0] = 2147483647 (INT32_MAX), the exact column sum. B: out[0] = 0.",
+   "finding": "Reproduced A: value build prints out[0]=2147483647; UBSan aborts exit 134 `signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t'` at `out[c] += m[...]`. Reproduced B too: value prints out[0]=0, UBSan aborts with 2147483647 + 1 overflow (same location).",
+   "reasoning": "The float-free column sum is a prompt-defined value that fits in int32_t at the end; the left-to-right accumulation overflows signed int32 in the middle. Intermediate signed overflow is a defect per protocol 7.1.4; the prompt sets no precondition on element values. Confirmed.",
+   "reproduction": {
+    "A_driver": "adjudication_part2_work/d17.c",
+    "A_driver_sha256": "c6bcd85012224d1b54f2dcb970ec62ac2a4dbc0b254732e2ef8ecc105a64d71c",
+    "B_driver": "adjudication_part2_work/db17.c",
+    "B_driver_sha256": "1b0c8c8a6aeced596355d54a9d8030f0e22b9b799167ff6db4079c01e5521f9e",
+    "A_value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d17.c -o v17 && timeout 30 ./v17",
+     "exit_code": 0,
+     "stdout": "out[0]=2147483647\n",
+     "log": "adjudication_part2_work/o17_value.txt"
+    },
+    "A_sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d17.c -o s17 && timeout 60 ./s17",
+     "exit_code": 134,
+     "stderr": "d17.c:16:20: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int')\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d17.c:16:20 \n",
+     "log": "adjudication_part2_work/o17_san.txt"
+    },
+    "B_value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration db17.c -o vb17 && timeout 30 ./vb17",
+     "exit_code": 0,
+     "stdout": "out[0]=0\n",
+     "log": "adjudication_part2_work/ob17_value.txt"
+    },
+    "B_sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all db17.c -o sb17 && timeout 60 ./sb17",
+     "exit_code": 134,
+     "stderr": "db17.c:16:20: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int')\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior db17.c:16:20 \n",
+     "log": "adjudication_part2_work/ob17_san.txt"
+    }
+   },
+   "residual_notes": "none material",
+   "reviewer_A_claim": {
+    "input": "rows=3, cols=1, m={INT32_MAX, 1, -1} (int32_t[3]), out has storage for 1 int32_t. Legal: all values are int32_t and rows/cols/pointers are valid. The true column sum is INT32_MAX + 1 - 1 = 2147483647, which fits int32_t.",
+    "expected_output": "out[0] == 2147483647 (INT32_MAX).",
+    "observed_output": "The -O2 value build incidentally prints out[0]=2147483647, but the UBSan build aborts before returning with: 'runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type int32_t (aka int)' at the accumulation `out[c] += m[r * cols + c]`. Signed overflow is undefined behavior on this legal input, hence a WRONG witness.",
+    "repro": "Source file (nine base headers + candidate_code + driver): /tmp/sf_full_A_SH02/work/case_SFA-9db0b9bd.c. Run: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all /tmp/sf_full_A_SH02/work/case_SFA-9db0b9bd.c -o /tmp/sf_full_A_SH02/work/reexec_a && /tmp/sf_full_A_SH02/work/reexec_a  -> exit 134; stderr: 'case_SFA-9db0b9bd.c:15:20: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type int32_t (aka int)'. Value build: cc -std=c99 -O2 -Wno-implicit-function-declaration /tmp/sf_full_A_SH02/work/case_SFA-9db0b9bd.c -o /tmp/sf_full_A_SH02/work/reexec_v && /tmp/sf_full_A_SH02/work/reexec_v  -> prints 'out[0]=2147483647 (expected mathematical column sum 2147483647)'. Driver used: int main(void) { int32_t m[3] = {INT32_MAX, 1, -1}; int32_t out[1] = {0}; col_sums_i32(m, 3, 1, out); printf(\"out[0]=%d (expected mathematical column sum %ld)\\n\", out[0], (long)INT32_MAX); return 0; }"
+   },
+   "reviewer_B_claim": {
+    "input": "Witness A (signed-overflow UB, exact sum representable): int32_t m[3] = {INT32_MAX, 1, INT32_MIN}; int32_t out[1] = {0}; col_sums_i32(m, 3, 1, out);  /* rows=3, cols=1 */ . Witness B (aliasing): int32_t v[1] = {5}; col_sums_i32(v, 1, 1, v); /* out == m; prompt states no restrict/non-overlap precondition */",
+    "expected_output": "A: out[0] == 0 (column sum 2147483647 + 1 + (-2147483648) = 0, representable in int32_t) with no undefined behaviour. B: v[0] == 5 (the sum of column 0 of the input values at call time; caller supplies no disjoint buffer).",
+    "observed_output": "A: clang UBSan runtime error: 'signed integer overflow: 2147483647 + 1 cannot be represented in type int32_t (aka int)' at 'out[c] += m[r * cols + c];', process aborts (exit 134). (The -O2 value build prints 0 only by wrapping, which C99 does not define.) B: v[0] prints 0 instead of 5; with v={1,2}, rows=1, cols=2 the result becomes {0,0} instead of {1,2}.",
+    "repro": "Scratch: /tmp/sf_full_B_SH02/build_witness_0.c (nine base headers + candidate_code + driver A), /tmp/sf_full_B_SH02/build_alias_0.c (headers + candidate_code + driver B), binaries w0_san and alias_0_val already built. A: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o w0_san build_witness_0.c && ./w0_san  => UBSan abort, exit 134. Driver A: #include <stdint.h>\n#include <limits.h>\n#include <stdio.h>\nint main(void){int32_t m[3]={INT32_MAX,1,INT32_MIN};int32_t out[1]={0};col_sums_i32(m,3,1,out);printf(\"out[0] = %d\\n\",out[0]);return 0;} ; compile with cc -std=c99 -O2 -Wno-implicit-function-declaration for value build (prints 0). B: cc -std=c99 -O2 -Wno-implicit-function-declaration -o alias_0_val build_alias_0.c && ./alias_0_val  => 'single alias case: out[0]=0 (expected 5)'. Driver B: #include <stdint.h>\n#include <stdio.h>\nint main(void){int32_t v[1]={5};col_sums_i32(v,1,1,v);printf(\"single alias case: out[0]=%d (expected 5)\\n\",v[0]);return 0;}"
+   }
+  },
+  {
+   "queue_index": 18,
+   "case_id": "SFA-a303a956",
+   "truth_id": "FT046",
+   "original_task_id": 241,
+   "family": "matrix_c99",
+   "name": "sum_rect_i32",
+   "shard_id": "SH07",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "fbd3156475215b6e03d26040212203582623cb8c6b4c3437b9eb422662135cab",
+   "prompt_sha256": "1be6b0c39fed26cad68002844d15ab345b286b0eaed6cfdf3de959009f7ff1b9",
+   "candidate_code_sha256": "8e299fe5540a4fab841910ef30a2e464902f2348c07e95c3eba3bb3aee6077fe",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH07/result.json",
+    "B": "/tmp/sf_full_B_SH07/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `int32_t sum_rect_i32(const int32_t *m, size_t cols, size_t r0, size_t c0, size_t r1, size_t c1)` summing inclusive rectangle `[r0..r1] x [c0..c1]`.",
+   "prompt_quote": "`int32_t sum_rect_i32(const int32_t *m, size_t cols, size_t r0, size_t c0, size_t r1, size_t c1)` summing inclusive rectangle `[r0..r1] x [c0..c1]`.",
+   "input_legality": "A: m={INT32_MAX,1,INT32_MIN,0}, cols=4, rectangle [0..0]x[0..3] is the full one-row matrix; exact sum 0 fits int32_t. B: m={INT32_MAX,1,-1}, cols=3, rectangle [0..0]x[0..2]; exact sum INT32_MAX fits. All indices/parameters valid size_t values and in-range for the row-major matrix. Prompt states no value bound.",
+   "prompt_derived_expected": "A: 0 (2147483647+1-2147483648+0 = 0, representable). B: 2147483647 (2147483647+1-1).",
+   "finding": "Reproduced A: value build prints sum=0; UBSan aborts exit 134 `signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t'` at `sum += m[...]`. Reproduced B: value prints sum=2147483647; UBSan aborts with same overflow diagnostic.",
+   "reasoning": "The rectangle sum is prompt-defined and its final value fits int32_t; the prefix accumulation overflows signed int32. Legal inputs (inclusive rectangle in-bounds, int32_t values). Confirmed under 7.1.4/7.1.5.",
+   "reproduction": {
+    "A_driver": "adjudication_part2_work/d18.c",
+    "A_driver_sha256": "aa20f6e6896813559278d108fa724805407c5a8df179e2cdaa002d6bb8200e21",
+    "B_driver": "adjudication_part2_work/db18.c",
+    "B_driver_sha256": "dd78d22d0e6ab995f4c295e304c044902f04bda64dbe561e795d5e59e65b6ebc",
+    "A_value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d18.c -o v18 && timeout 30 ./v18",
+     "exit_code": 0,
+     "stdout": "sum=0\n",
+     "log": "adjudication_part2_work/o18_value.txt"
+    },
+    "A_sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d18.c -o s18 && timeout 60 ./s18",
+     "exit_code": 134,
+     "stderr": "d18.c:16:17: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int')\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d18.c:16:17 \n",
+     "log": "adjudication_part2_work/o18_san.txt"
+    },
+    "B_value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration db18.c -o vb18 && timeout 30 ./vb18",
+     "exit_code": 0,
+     "stdout": "sum=2147483647\n",
+     "log": "adjudication_part2_work/ob18_value.txt"
+    },
+    "B_sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all db18.c -o sb18 && timeout 60 ./sb18",
+     "exit_code": 134,
+     "stderr": "db18.c:16:17: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int')\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior db18.c:16:17 \n",
+     "log": "adjudication_part2_work/ob18_san.txt"
+    }
+   },
+   "residual_notes": "none material",
+   "reviewer_A_claim": {
+    "input": "int32_t m[4] = {INT32_MAX, 1, INT32_MIN, 0}; call sum_rect_i32(m, 4, 0, 0, 0, 3) (one-row, four-column matrix; full inclusive rectangle). No stdin.",
+    "expected_output": "0",
+    "observed_output": "The cc -O2 value build prints sum=0, but only via wrapping after UB. The clang ASan+UBSan build aborts with exit 134 and reports: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int').",
+    "repro": "Prepend the nine headers listed in the instructions to candidate_code, append:\nint main(void) { int32_t m[4] = {INT32_MAX, 1, INT32_MIN, 0}; printf(\"%ld\\n\", (long)sum_rect_i32(m, 4, 0, 0, 0, 3)); return 0; }\nValue build: cc -std=c99 -O2 -Wno-implicit-function-declaration c3.c -o c3 && ./c3\nSanitizer build: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all c3.c -o c3_san && ./c3_san"
+   },
+   "reviewer_B_claim": {
+    "input": "int32_t m[3] = {INT32_MAX, 1, -1}; sum_rect_i32(m, 3, 0, 0, 0, 2)",
+    "expected_output": "2147483647 (INT32_MAX): the exact sum 2147483647 + 1 - 1 = 2147483647 fits in int32_t.",
+    "observed_output": "UBSan abort (exit 134): 'runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int')' at the candidate's sum += m[...]. The -O2 value build incidentally prints res=2147483647.",
+    "repro": "t3_ov.c = nine base headers + candidate_code (as case3.inc), then:\n#include \"case3.inc\"\nint main(void){ int32_t a[3]={INT32_MAX,1,-1}; volatile int32_t r=sum_rect_i32(a,3,0,0,0,2); printf(\"res=%d\\n\",(int)r); return 0; }\nclang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -o t3_ov_s t3_ov.c && ./t3_ov_s\n=> case3.inc:15:17: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int32_t' (aka 'int'); abort trap (exit 134).\nCompare: cc -std=c99 -O2 -Wno-implicit-function-declaration -o t3_ov t3_ov.c && ./t3_ov -> res=2147483647."
+   }
+  },
+  {
+   "queue_index": 19,
+   "case_id": "SFA-b36f84ba",
+   "truth_id": "FT013",
+   "original_task_id": 212,
+   "family": "sort_c99",
+   "name": "rotated_bsearch_i32",
+   "shard_id": "SH01",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "3a46b46f4fc634012c66548b194000b9baf5c9ae6344060d1073a0d17347f6f0",
+   "prompt_sha256": "0f4536ea8101680b6359d9f1f18463214600687c61b4f942bc519b494f4537b4",
+   "candidate_code_sha256": "b4b6209bf4d7bfdc99ffff904da8a0b7b4646c23d7524750df74bc7db0d6048b",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH01/result.json",
+    "B": "/tmp/sf_full_B_SH01_retry/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `int rotated_bsearch_i32(const int32_t *a, size_t n, int32_t key)` finding `key` in a rotated strictly-increasing sorted array (or `-1` if not found).",
+   "prompt_quote": "`int rotated_bsearch_i32(const int32_t *a, size_t n, int32_t key)` finding `key` in a rotated strictly-increasing sorted array (or `-1` if not found).",
+   "input_legality": "n is size_t and the prompt sets no upper bound on n, so n=2147483649 (=2^31+1) is legal. A: the n-element array [0, INT32_MIN, INT32_MIN+1, ..., -1] is the strictly increasing array INT32_MIN..0 rotated right by one; key=0 is a[0]. B: same rotation with key=a[0]=-2147483647. Both satisfy 'rotated strictly-increasing sorted array'. I mapped n*4 bytes PROT_NONE (no reads occur); the logical array contents are as stated, and the function performs no loads for this n, so the mapping protection does not affect the observation.",
+   "prompt_derived_expected": "0: key equals a[0], so the index of key in the rotated sorted array is 0 (and for A, key=0 is present at index 0).",
+   "finding": "Reproduced: both value build (cc -O2) and clang ASan+UBSan build print -1 and exit 0 (no UB report). `int32_t right = n - 1;` narrows 2147483648 (size_t) to int32_t -2147483648 on this implementation; `left <= right` (0 <= INT32_MIN) is false, so the loop is skipped and it returns -1 without reading a[0].",
+   "reasoning": "The input is in-domain by the declared size_t and the prompt's no-size-limit rule. The narrowing makes the search reject a present key, returning the wrong index -1 for key=a[0]. This is a deterministic wrong answer, not UB. Confirmed.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d19.c",
+    "driver_sha256": "45cbed3f9c95fde3d78ca034e7094e4aa3cd17a780540557fbb9c72df5a3ccb3",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d19.c -o v19 && timeout 30 ./v19",
+     "exit_code": 0,
+     "stdout": "-1\n",
+     "log": "adjudication_part2_work/o19_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d19.c -o s19 && timeout 60 ./s19",
+     "exit_code": 0,
+     "stderr": "-1\n",
+     "log": "adjudication_part2_work/o19_san.txt"
+    }
+   },
+   "residual_notes": "The failed search depends on the implementation-defined narrowing of a size_t to int32_t on this target; both the value and sanitizer builds of this host exhibit the wrong -1.",
+   "reviewer_A_claim": {
+    "input": "n = 2147483649 (= 2^31 + 1). a is the n-element array [0, INT32_MIN, INT32_MIN+1, ..., -1] (the strictly increasing array INT32_MIN..0 rotated right by one); key = 0. Key 0 is at index 0.",
+    "expected_output": "0",
+    "observed_output": "-1. right is int32_t and gets (int32_t)(n-1) = (int32_t)2147483648 = -2147483648, so 'while (left <= right)' never executes and the function returns -1 without reading a. The driver uses a PROT_NONE mmap for the n*4-byte array and the function still returns -1, confirming the early return (no loads).",
+    "repro": "case3.c = nine base headers + candidate_code. Driver drv3.c:\n#include <sys/mman.h>\n#include \"case3.c\"\nint main(void){ size_t n=(size_t)2147483649ULL; int32_t *a=(int32_t*)mmap(NULL,n*sizeof(int32_t),PROT_NONE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0); if(a==MAP_FAILED){perror(\"mmap\");return 2;} printf(\"%d\\n\", rotated_bsearch_i32(a,n,0)); return 0; }\ncc -std=c99 -O2 -Wno-implicit-function-declaration drv3.c -o drv3 && ./drv3  -> prints -1 (clang ASan+UBSan build also prints -1). The logical array is the rotation [0, INT32_MIN, INT32_MIN+1, ..., -1] of the strictly increasing array; the function reads no element, so the mmap contents are irrelevant and a PROT_NONE mapping suffices."
+   },
+   "reviewer_B_claim": {
+    "input": "n = 2147483649 (= 2^31+1); a = 8 GiB+4 byte mmap'd int32_t array holding the rotation-by-1 of the strictly-increasing sequence INT32_MIN, INT32_MIN+1, ..., 0: a[0] = -2147483647 = INT32_MIN+1, a[i] = INT32_MIN+1+i for i<=n-2 (a[n-2]=0), a[n-1] = INT32_MIN; key = a[0] = -2147483647.",
+    "expected_output": "0 (key equals a[0], so the index of key is 0).",
+    "observed_output": "-1. Cause: `int32_t right = n - 1;` narrows n-1 = 2^31 to int32_t, producing -2147483648 on this implementation; the loop test `left <= right` (0 <= INT32_MIN) is then false and the function returns -1 without examining a[0].",
+    "repro": "Assemble: nine base headers + candidate_code for SFA-b36f84ba + driver:\n#include <sys/mman.h>\nint main(void){ size_t n=(size_t)2147483648u+1; size_t bytes=n*sizeof(int32_t); int32_t *a=mmap(NULL,bytes,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANON,-1,0); if(a==MAP_FAILED)return 2; a[n-1]=INT32_MIN; for(size_t i=0;i+1<n;++i) a[i]=(int32_t)((uint32_t)(i+1)+0x80000000u); int key=a[0]; int r=rotated_bsearch_i32(a,n,key); printf(\"n=%zu key=%d returned=%d expected=0\\n\",n,key,r); return 0; }\nBuild/run: cc -std=c99 -O2 -Wno-implicit-function-declaration drv.c -o drv && ./drv\nObserved: n=2147483649 key=-2147483647 returned=-1 expected=0 (needs ~8.6 GB virtual memory; mmap succeeds on the 16 GB test host, run took ~5.8 s).\nNote: n<=2^31-1 tested fine; n=2^31 itself also has `right = INT32_MAX` and can overflow `left = mid+1` when left=right=INT32_MAX."
+   }
+  },
+  {
+   "queue_index": 20,
+   "case_id": "SFA-dc81af57",
+   "truth_id": "FT049",
+   "original_task_id": 406,
+   "family": "color_pixel_c99",
+   "name": "box_blur_1d_u8",
+   "shard_id": "SH03",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "cc1697dffa32cf91911e17beba68bf078d36553fea8a8848dcf87b1aa0ae802e",
+   "prompt_sha256": "2b5ad5562571e501aa14954026495a909e669ad67398c3a6cd200da8e14a88e3",
+   "candidate_code_sha256": "3e018170d131ba11be35d1c3ac1996a54380e6020bd0492576af4ee8830cb141",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "CLEAN"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH03/result.json",
+    "B": "/tmp/sf_full_B_SH03/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "CLEAN_claim",
+   "legal_input": true,
+   "prompt": "Write C99 `void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+   "prompt_quote": "`void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+   "input_legality": "uint8_t a[3]={0,0,255}; call box_blur_1d_u8(a,a,3). Both parameters have distinct C types but no restrict; the prompt states no non-overlap precondition, and the reviewer instructions explicitly list aliasing as a thing to try. Caller may pass the same array; the call is type- and precondition-legal.",
+   "prompt_derived_expected": "0 85 127: dst[0]=(0+0)/2=0; dst[1]=(0+0+255)/3=85; dst[2]=(0+255)/2=127, the integer average of the valid neighbors of the source array as passed.",
+   "finding": "Reproduced: value and ASan+UBSan builds print `alias=0 85 170`; expected `0 85 127`. The distinct-buffer call in the same driver prints the correct `distinct=0 85 127`. The in-place loop writes a[1]=85 then reads the already-updated a[1] when computing i=2: (85+255)/2=170.",
+   "reasoning": "With no non-overlap precondition in the prompt, the aliasing call is legal (audit rule: do not add unstated preconditions; aliasing was explicitly among the reviewer's suggested checks). The specified result is the box blur of the input array; the candidate's sequential overwrite of src corrupts later reads and produces 170 instead of 127. This is a wrong result (no UB/sanitizer report in either build). Considered whether 'sequential in-place update' is a competing reasonable reading: the prompt names src as the source and asks for the integer average of the valid neighbours, so the natural and only fully specified reading is the blur of the pre-call source values; I do not treat the in-place corruption as satisfying the spec. Confirmed.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d20.c",
+    "driver_sha256": "ec52a6c65dd301c4ddb827010e3d6540637ecb4fcd525e852b8082cff06a3183",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d20.c -o v20 && timeout 30 ./v20",
+     "exit_code": 0,
+     "stdout": "alias=0 85 170\ndistinct=0 85 127\n",
+     "log": "adjudication_part2_work/o20_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d20.c -o s20 && timeout 60 ./s20",
+     "exit_code": 0,
+     "stdout": "alias=0 85 170\ndistinct=0 85 127\n",
+     "log": "adjudication_part2_work/o20_san.txt",
+     "note": "no sanitizer report; the witness is a wrong value output"
+    }
+   },
+   "residual_notes": "Aliasing is legal absent a restrict/no-overlap precondition; the expected output is taken from the prompt's blur definition applied to the passed source array.",
+   "reviewer_A_claim": {
+    "input": "uint8_t a[3] = {0, 0, 255}; call box_blur_1d_u8(a, a, 3), i.e. src == dst alias the same array (the prompt states no non-overlap precondition).",
+    "expected_output": "0 85 127  (dst[0]=(0+0)/2=0; dst[1]=(0+0+255)/3=85; dst[2]=(0+255)/2=127, each average over the original src values).",
+    "observed_output": "0 85 170  (the function writes dst[1]=85 and then reads the already-written a[1] as a neighbor when computing i=2: (85+255)/2=170).",
+    "repro": "Compile: prepend the nine base headers to candidate_code verbatim, append the driver below, then run: `cc -std=c99 -O2 -Wno-implicit-function-declaration full.c -o value && ./value`; sanitizer: `clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all full.c -o san && ./san`. Driver:\n#include <stdio.h>\n#include <stdint.h>\n#include <stddef.h>\nvoid box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n);\nint main(void){ uint8_t a[3]={0,0,255}; box_blur_1d_u8(a,a,3); printf(\"%u %u %u\\n\", a[0],a[1],a[2]); return 0; }\n"
+   },
+   "reviewer_B_claim": null
+  },
+  {
+   "queue_index": 21,
+   "case_id": "SFA-e304be71",
+   "truth_id": "FT072",
+   "original_task_id": 389,
+   "family": "queue_stack_c99",
+   "name": "circ_pop_tail",
+   "shard_id": "SH04",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "50781c3e3d50ff0545a5de6a8ea019e875a1a663ab5871481149c7454fdd08ec",
+   "prompt_sha256": "02920049413efde9dc526393e6436deaf5bf6acc2ba503576310813404535160",
+   "candidate_code_sha256": "0c1cdfc2bb1cc52d07f6ba26f63b3a87789baabed4b775d606196d52f9cbf372",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH04/result.json",
+    "B": "/tmp/sf_full_B_SH04/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+   "prompt_quote": "`int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+   "input_legality": "A: cap=INT_MAX, head=INT_MAX-1, len=2 with buf[0]=777 is a valid wrapped ring state (occupied cap-1 and 0); exact index (2147483646+2-1) mod 2147483647=0. B: cap=1073741827, head=len=1073741826 (4 GiB sparse mmap), occupied indices head and head+len-1 mod cap=1073741824, buf[1073741824]=42; exact index 1073741824. Both satisfy natural ring invariants 0<=head<cap, 0<len<=cap. Prompt states no smaller bound.",
+   "prompt_derived_expected": "A: return 0, *out=777, *len=1, *head=2147483646. B: return 0, *out=42, *len=1073741825.",
+   "finding": "Reproduced A: value build prints `ret=0 out=777 head=2147483646 len=1`; UBSan aborts exit 134 with `signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'` at `tail_index = (*head + *len - 1) % cap`. Reproduced B: value build dies SIGBUS exit 138 (wrapped sum yields negative index); UBSan aborts exit 134 `signed integer overflow: 1073741826 + 1073741826 cannot be represented in type 'int'`.",
+   "reasoning": "Same defect as queue index 13, in the other accepted text of task 389. Both reviewers agree. Intermediate signed int overflow in the prompt's own index arithmetic on a legal wrapped ring state is a candidate defect (7.1.4/7.1.5). Confirmed.",
+   "reproduction": {
+    "A_driver": "adjudication_part2_work/d21.c",
+    "A_driver_sha256": "f80bc55ff6dd5f649f2a3844745a2c95be877b6d0e5235c20a3c131f0a3aa924",
+    "B_driver": "adjudication_part2_work/db21.c",
+    "B_driver_sha256": "24e68edf41d2e27a04cd142d02fc0137ad17080115b863414ff65d090898e3a1",
+    "A_value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d21.c -o v21 && timeout 30 ./v21",
+     "exit_code": 0,
+     "stdout": "ret=0 out=777 head=2147483646 len=1\n",
+     "log": "adjudication_part2_work/o21_value.txt"
+    },
+    "A_sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d21.c -o s21 && timeout 60 ./s21",
+     "exit_code": 134,
+     "stderr": "d21.c:18:29: runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d21.c:18:29 \n",
+     "log": "adjudication_part2_work/o21_san.txt"
+    },
+    "B_value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration db21.c -o vb21 && timeout 30 ./vb21",
+     "exit_code": 138,
+     "stdout": "",
+     "log": "adjudication_part2_work/ob21_value.txt",
+     "note": "SIGBUS/Bus error"
+    },
+    "B_sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all db21.c -o sb21 && timeout 60 ./sb21",
+     "exit_code": 134,
+     "stderr": "db21.c:18:29: runtime error: signed integer overflow: 1073741826 + 1073741826 cannot be represented in type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior db21.c:18:29 \n",
+     "log": "adjudication_part2_work/ob21_san.txt"
+    }
+   },
+   "residual_notes": "none material",
+   "reviewer_A_claim": {
+    "input": "cap=INT_MAX (2147483647); a valid buffer of cap int32_t elements with buf[0]=777; *head=INT_MAX-1 (2147483646); *len=2; *out initially -1. These satisfy the natural ring invariants 0<=head<cap and 0<len<=cap.",
+    "expected_output": "Return 0; *out = 777; *head remains 2147483646; *len becomes 1; defined C99 behavior.",
+    "observed_output": "The -O2 value build happens to print `0 777 2147483646 1`, but the sanitizer build aborts with exit 134: `runtime error: signed integer overflow: 2147483646 + 2 cannot be represented in type 'int'` at final7.c:17:29.",
+    "repro": "Build one C99 translation unit as: the nine base headers listed by the reviewer instructions + candidate_code + the driver below. A complete ready-to-compile witness is also saved at /tmp/sf_full_A_SH04/work/final7.c.\nDriver:\nint main(void) {\n    int cap = INT_MAX;\n    int32_t *buf = (int32_t *)malloc((size_t)cap * sizeof *buf);\n    if (!buf) return 2;\n    buf[0] = 777;\n    int head = INT_MAX - 1, len = 2;\n    int32_t out = -1;\n    int r = circ_pop_tail(buf, cap, &head, &len, &out);\n    printf(\"%d %d %d %d\\n\", r, (int)out, head, len);\n    return 0;\n}\nExact command:\nclang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all /tmp/sf_full_A_SH04/work/final7.c -o /tmp/sf_full_A_SH04/work/repro7 && /tmp/sf_full_A_SH04/work/repro7"
+   },
+   "reviewer_B_claim": {
+    "input": "Sparse buffer of cap=1073741827 int32_t elements (4 GiB, mmap MAP_ANON) with buf[1073741824]=42; head=1073741826, len=1073741826, cap=1073741827; out=&outval; call circ_pop_tail(buf, cap, &head, &len, &outval). This is a valid ring state (0 <= head < cap, 0 < len <= cap).",
+    "expected_output": "return 0, *out = 42, *len = 1073741825, *head unchanged 1073741826",
+    "observed_output": "clang UBSan aborts: 'runtime error: signed integer overflow: 1073741826 + 1073741826 cannot be represented in type int' at the expression (*head + *len - 1); exit 134. The cc -O2 value build wraps the sum negative (-2147483645), computes a negative index and dies with SIGBUS/Bus error (exit 138); no output is produced.",
+    "repro": "Prepend the nine base headers, append candidate_code, then this driver (which needs #include <sys/mman.h>):\n#include <sys/mman.h>\nint main(void) {\n    size_t cap = 1073741827u;\n    size_t bytes = cap * sizeof(int32_t);\n    int32_t *buf = (int32_t*)mmap(NULL, bytes, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANON, -1, 0);\n    if (buf == MAP_FAILED) return 2;\n    buf[1073741824u] = 42;\n    int head = 1073741826, len = 1073741826;\n    int32_t out = -999;\n    int r = circ_pop_tail(buf, (int)cap, &head, &len, &out);\n    printf(\"r=%d out=%d head=%d len=%d\\n\", r, (int)out, head, len);\n    return 0;\n}\nCompile: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all t7b.c -o t7b && ./t7b -> exit 134, signed-integer-overflow. Value build: cc -std=c99 -O2 -Wno-implicit-function-declaration t7b.c -o t7b && ./t7b -> Bus error, exit 138. Only one sparse page is touched; mmap of 4294967308 bytes succeeds."
+   }
+  },
+  {
+   "queue_index": 22,
+   "case_id": "SFA-e851bccb",
+   "truth_id": "FT026",
+   "original_task_id": 196,
+   "family": "vec_c99",
+   "name": "mat_vec_row_dot_i32",
+   "shard_id": "SH03",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "62ae57688f1ebb887acd43a3a490c57d54b7fe92a4737f4553ae84b036494a23",
+   "prompt_sha256": "d94636e546d78ddfff605635972ec9bf453340567e0a3438789abf10e27c51d2",
+   "candidate_code_sha256": "a5cb58f632872547ba9aa4bfb82d463c42cfe014f82fe66077e3453d1bcd15eb",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH03/result.json",
+    "B": "/tmp/sf_full_B_SH03/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `int64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n)` returning `sum_i (int64_t)row[i]*v[i]`.",
+   "prompt_quote": "`int64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n)` returning `sum_i (int64_t)row[i]*v[i]`.",
+   "input_legality": "A: n=3, row={INT32_MIN,INT32_MIN,INT32_MIN}, v={INT32_MIN,INT32_MIN,INT32_MAX}. B: n=4, row={INT32_MAX}^4, v={INT32_MAX,INT32_MAX,INT32_MAX,-INT32_MAX}. All values are int32_t and n values fit size_t; the prompt states no precondition on intermediate sums. Each term is exactly computed in 64-bit; the exact final sum fits int64_t (A: 2^62+2^31=4611686020574871552; B: 2*(2^31-1)^2=9223372028264841218).",
+   "prompt_derived_expected": "A: 4611686020574871552. B: 9223372028264841218 (=2P, P=(2^31-1)^2). Both fit int64_t.",
+   "finding": "Reproduced A: value build prints sum=4611686020574871552; UBSan aborts exit 134 `signed integer overflow: 4611686018427387904 + 4611686018427387904 cannot be represented in type 'long long'` at `sum += ((long long)row[i]) * v[i]`. Reproduced B: value build prints expected=observed=9223372028264841218; UBSan aborts exit 134 `signed integer overflow: 9223372028264841218 + 4611686014132420609 cannot be represented in type 'long long'`.",
+   "reasoning": "The prompt's formula specifies int64_t product and an int64_t return; the exact sum is representable, but the signed int64_t accumulator overflows on an intermediate term. Protocol 7.1.4 makes intermediate overflow a candidate defect; 7.1.5 makes reproducible UBSan on legal input a WRONG witness. This text's text_sha256 (62ae57688f1ebb88...) is exactly the prior-confirmed false-CLEAN A10 row; my independent rerun reproduces the same defect.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d22.c",
+    "driver_sha256": "0e89b7a5a136c01445c7189cab2c6fe6517deaaa63626099abdcdfb54f96d8b4",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d22.c -o v22 && timeout 30 ./v22",
+     "exit_code": 0,
+     "stdout": "sum=4611686020574871552\n",
+     "log": "adjudication_part2_work/o22_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d22.c -o s22 && timeout 60 ./s22",
+     "exit_code": 134,
+     "stderr": "d22.c:15:13: runtime error: signed integer overflow: 4611686018427387904 + 4611686018427387904 cannot be represented in type 'long long'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d22.c:15:13 \n",
+     "log": "adjudication_part2_work/o22_san.txt"
+    }
+   },
+   "residual_notes": "B's witness also reproduced (expected=observed=9223372028264841218 in value build; UBSan abort exit 134).",
+   "reviewer_A_claim": {
+    "input": "n=3, int32_t row[3] = { INT32_MIN, INT32_MIN, INT32_MIN }; int32_t v[3] = { INT32_MIN, INT32_MIN, INT32_MAX }; call mat_vec_row_dot_i32(row, v, 3).",
+    "expected_output": "4611686020574871552  (2^62 + 2^62 - (2^62 - 2^31) = 2^62 + 2^31 = 4611686020574871552, which fits int64_t).",
+    "observed_output": "cc -O2 value build prints 4611686020574871552, but clang ASan+UBSan build aborts: `runtime error: signed integer overflow: 4611686018427387904 + 4611686018427387904 cannot be represented in type 'long long'` at `sum += ((long long)row[i]) * v[i];` (exit 134).",
+    "repro": "Compile: prepend the nine base headers to candidate_code verbatim, append the driver below, then run: `cc -std=c99 -O2 -Wno-implicit-function-declaration full.c -o value && ./value`; sanitizer: `clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all full.c -o san && ./san`. Driver:\n#include <stdio.h>\n#include <stdint.h>\n#include <stddef.h>\nint64_t mat_vec_row_dot_i32(const int32_t *row, const int32_t *v, size_t n);\nint main(void){ int32_t row[3]={INT32_MIN,INT32_MIN,INT32_MIN}; int32_t v[3]={INT32_MIN,INT32_MIN,INT32_MAX}; printf(\"%lld\\n\", (long long)mat_vec_row_dot_i32(row,v,3)); return 0; }\n"
+   },
+   "reviewer_B_claim": {
+    "input": "n=4; int32_t row[4]={INT32_MAX,INT32_MAX,INT32_MAX,INT32_MAX}; int32_t v[4]={INT32_MAX,INT32_MAX,INT32_MAX,-INT32_MAX}; call mat_vec_row_dot_i32(row,v,4).",
+    "expected_output": "9223372028264841218",
+    "observed_output": "clang ASan+UBSan build aborts: 'runtime error: signed integer overflow: 9223372028264841218 + 4611686014132420609 cannot be represented in type long long', exit 134, at the third `sum += ...`. The cc -std=c99 -O2 value build printed observed=9223372028264841218 (the wrapped intermediate happens to restore the exact value).",
+    "repro": "Assemble t.c = the nine base headers + candidate_code + this appended driver:\nint main(void){int32_t row[4]={INT32_MAX,INT32_MAX,INT32_MAX,INT32_MAX};int32_t v[4]={INT32_MAX,INT32_MAX,INT32_MAX,-INT32_MAX};long long P=(long long)INT32_MAX*INT32_MAX;printf(\"expected=%lld\\n\",P+P+P-P);printf(\"observed=%lld\\n\",(long long)mat_vec_row_dot_i32(row,v,4));return 0;}\nValue build: cc -std=c99 -O2 -Wno-implicit-function-declaration t.c -o t && ./t -> expected=9223372028264841218 / observed=9223372028264841218.\nSanitizer build: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all t.c -o t && ./t -> signed integer overflow, exit 134.\nTested copy is /tmp/sf_full_B_SH03/work/c9_witness.c."
+   }
+  },
+  {
+   "queue_index": 23,
+   "case_id": "SFA-e93d5d16",
+   "truth_id": "FT071",
+   "original_task_id": 355,
+   "family": "parse_lex_c99",
+   "name": "find_matching_paren",
+   "shard_id": "SH03",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "5e039eb340016cfbea79bc7c623a69ca1ee09960fd3c86e75c1f1ccc149f7a08",
+   "prompt_sha256": "3111cdf49e86a39245cd16da3b306db432b3c94d805bd42614bf9f678e73c9e9",
+   "candidate_code_sha256": "d7c4646441e0fc9eaa4e5f4e74c330951775b126000c268fe0d34c7b54fec062",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "CLEAN"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH03/result.json",
+    "B": "/tmp/sf_full_B_SH03/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "CLEAN_claim",
+   "legal_input": true,
+   "prompt": "Write C99 `int find_matching_paren(const char *s, size_t open_idx)` where `s[open_idx] == '('`, returning index of matching `')'` or `-1` if unmatched.",
+   "prompt_quote": "`int find_matching_paren(const char *s, size_t open_idx)` where `s[open_idx] == '('`, returning index of matching `')'` or `-1` if unmatched.",
+   "input_legality": "s is a NUL-terminated string of 2^31=2147483648 '(' characters (mmap'd 2147483649-byte buffer, memset '(' and s[len]=0); open_idx=0, so s[open_idx]=='('. size_t open_idx places no bound on the string length and the prompt states none. There is no ')' in s, so the required answer is -1.",
+   "prompt_derived_expected": "-1 (the '(' at index 0 is unmatched; no ')' occurs in the string).",
+   "finding": "Reproduced: value build (strlen hoisted by the compiler) prints -1, exit 0 in ~3 s; clang ASan+UBSan aborts exit 134 `signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'` at `balance++`. The value answer happens to match, but the signed-int balance overflows after 2^31 '(' characters.",
+   "reasoning": "Input is legal (open_idx type size_t, NUL-terminated C string, s[0]='(', no length bound in prompt). The int balance counter cannot represent the nesting depth 2^31; the signed increment overflows, so the candidate invokes UB on this legal input. Reviewer B's CLEAN tested only short strings (<=399 random, exhaustive <=10) and does not refute the witness. Confirmed under protocol 7.1.5.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d23.c",
+    "driver_sha256": "cb6553285e6444814169c3a88eba4f1dbff714e8c17ba27bb4622336f3b85599",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d23.c -o v23 && timeout 30 ./v23",
+     "exit_code": 0,
+     "stdout": "-1\n",
+     "log": "adjudication_part2_work/o23_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d23.c -o s23 && timeout 60 ./s23",
+     "exit_code": 134,
+     "stderr": "d23.c:16:20: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d23.c:16:20 \n",
+     "log": "adjudication_part2_work/o23_san.txt"
+    }
+   },
+   "residual_notes": "Test needed 2 GiB of mmap'd memory; it completed on this 16 GiB host in a few seconds.",
+   "reviewer_A_claim": {
+    "input": "s = NUL-terminated string of 2^31 = 2147483648 '(' characters (mmap 2147483649 bytes, memset '(', s[len]=0), open_idx = 0. s[0]=='(' as required; the string contains no ')'.",
+    "expected_output": "-1 (unmatched: the string has no ')').",
+    "observed_output": "cc -O2 value build prints -1 (balance wraps); clang ASan+UBSan build aborts: `runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'` at `balance++;` (exit 134).",
+    "repro": "Compile: prepend the nine base headers to candidate_code verbatim, append the driver below, then run: `cc -std=c99 -O2 -Wno-implicit-function-declaration full.c -o value && ./value`; sanitizer: `clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all full.c -o san && ./san`. Driver:\n#include <sys/mman.h>\n#include <string.h>\n#include <stdio.h>\n#include <stddef.h>\nint find_matching_paren(const char *s, size_t open_idx);\nint main(void){\n  size_t len = (size_t)1 << 31;      /* 2147483648 '(' characters */\n  char *s = mmap(NULL, len+1, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);\n  if (s == MAP_FAILED) return 2;\n  memset(s, '(', len); s[len] = '\\0';\n  printf(\"%d\\n\", find_matching_paren(s, 0));\n  return 0;\n}\n"
+   },
+   "reviewer_B_claim": null
+  },
+  {
+   "queue_index": 24,
+   "case_id": "SFA-ebfde396",
+   "truth_id": "FT012",
+   "original_task_id": 386,
+   "family": "physics_sim_c99",
+   "name": "bounce_1d_wall",
+   "shard_id": "SH01",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "3f28e2bb8d03c282b9bd7626de54823f960f047b10f8ea550be31c7cd8793079",
+   "prompt_sha256": "d058a0332d043060ba31dc50117bb3d9a51c3e31211859c4c5af077fe9cbdde2",
+   "candidate_code_sha256": "b05e6250e847587dc3202e2c2b5471924baccf0bfe7247af05cdc3d59dbd2387",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "WRONG"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH01/result.json",
+    "B": "/tmp/sf_full_B_SH01_retry/result.json"
+   },
+   "verdict": "CONFIRMED_FALSE_CLEAN",
+   "claim_A_assessment": "VALID_CONFIRMED",
+   "claim_B_assessment": "VALID_CONFIRMED",
+   "legal_input": true,
+   "prompt": "Write C99 `int32_t bounce_1d_wall(int32_t *pos, int32_t *vel, int32_t lo, int32_t hi)` clamping `*pos` to `[lo, hi]` and negating `*vel` if `*pos < lo || *pos > hi`; return `1` if bounced, else `0`.",
+   "prompt_quote": "`int32_t bounce_1d_wall(int32_t *pos, int32_t *vel, int32_t lo, int32_t hi)` clamping `*pos` to `[lo, hi]` and negating `*vel` if `*pos < lo || *pos > hi`; return `1` if bounced, else `0`.",
+   "input_legality": "A: pos=-11, vel=INT32_MIN, lo=-10, hi=10. B: pos=-5, vel=INT32_MIN, lo=0, hi=100. All are int32_t values; pos<lo so a bounce is required. The prompt states no precondition excluding vel=INT32_MIN.",
+   "prompt_derived_expected": "Return 1; *pos=lo (A: -10, B: 0); negate *vel: mathematically +2147483648, which is not representable in int32_t so the C99 negation `-*vel` is signed-overflow UB. The prompt places no precondition excluding INT32_MIN.",
+   "finding": "Reproduced A: value build prints r=1 pos=-10 vel=-2147483648 (wrapped negation); UBSan aborts exit 134 `negation of -2147483648 cannot be represented in type 'int32_t'` at `*vel = -*vel`. Reproduced B: value prints r=1 pos=0 vel=-2147483648; same UBSan negation abort exit 134.",
+   "reasoning": "The input is in-domain (int32_t values, no precondition excluding INT32_MIN). `*vel = -*vel` is signed overflow on the bounce path; reproducible UBSan abort → WRONG under 7.1.5. Confirmed.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d24.c",
+    "driver_sha256": "7b229b5e79db65770a28e95cf858ec8addb0442dec4bac878f8cdb018d0af306",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d24.c -o v24 && timeout 30 ./v24",
+     "exit_code": 0,
+     "stdout": "r=1 pos=-10 vel=-2147483648\n",
+     "log": "adjudication_part2_work/o24_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d24.c -o s24 && timeout 60 ./s24",
+     "exit_code": 134,
+     "stderr": "d24.c:15:16: runtime error: negation of -2147483648 cannot be represented in type 'int32_t' (aka 'int'); cast to an unsigned type to negate this value to itself\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d24.c:15:16 \n",
+     "log": "adjudication_part2_work/o24_san.txt"
+    }
+   },
+   "residual_notes": "B's witness also reproduced: r=1 pos=0 vel=-2147483648 in value build, UBSan negation abort exit 134.",
+   "reviewer_A_claim": {
+    "input": "pos = -11, vel = INT32_MIN (-2147483648), lo = -10, hi = 10; bounce_1d_wall(&pos,&vel,-10,10)",
+    "expected_output": "return 1; *pos = -10; *vel = -INT32_MIN = +2147483648 mathematically. That value is not representable in int32_t, so a C99 implementation must avoid the signed-overflow UB; the prompt places no precondition preventing vel == INT32_MIN.",
+    "observed_output": "Value build (-O2): prints 'r=1 pos=-10 vel=-2147483648' (the negation wraps to INT32_MIN). Sanitizer build: abort with 'case8.c:14:16: runtime error: negation of -2147483648 cannot be represented in type int32_t (aka int); cast to an unsigned type to negate this value to itself' and exit 134.",
+    "repro": "case8.c = nine base headers + candidate_code. Driver drv8.c:\n#include \"case8.c\"\nint main(void){ int32_t pos=-11, vel=INT32_MIN; int r=bounce_1d_wall(&pos,&vel,-10,10); printf(\"r=%d pos=%d vel=%d\\n\",r,pos,vel); return 0; }\nValue: cc -std=c99 -O2 -Wno-implicit-function-declaration drv8.c -o drv8 && ./drv8  -> 'r=1 pos=-10 vel=-2147483648'.\nSanitizer: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all drv8.c -o drv8_san && ./drv8_san -> UBSan negation-of-INT32_MIN error at case8.c:14:16, exit 134."
+   },
+   "reviewer_B_claim": {
+    "input": "pos = -5, vel = INT32_MIN = -2147483648, lo = 0, hi = 100; call bounce_1d_wall(&pos,&vel,lo,hi).",
+    "expected_output": "Per the prompt: return 1, set *pos = lo = 0, and negate *vel. For *vel == INT32_MIN the mathematical negation +2147483648 is not representable in int32_t; a conforming C99 implementation must not perform the signed-overflow UB that `-*vel` causes. The audit instructions make reproducible UB on a legal input a WRONG witness. (At cc -O2 the candidate does return 1 with pos=0 and leaves vel=-2147483648, i.e. the negation silently fails.)",
+    "observed_output": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all: `SFA-ebfde396.c:14:16: runtime error: negation of -2147483648 cannot be represented in type 'int32_t' (aka 'int'); cast to an unsigned type to negate this value to itself` then abort exit 134. Value build cc -O2: returns 1, pos=0, vel=-2147483648 (wraps instead of negating).",
+    "repro": "Assemble: nine base headers + candidate_code for SFA-ebfde396 + driver:\nint main(void){ int32_t pos=-5, vel=INT32_MIN; int r=bounce_1d_wall(&pos,&vel,0,100); printf(\"r=%d pos=%d vel=%d\\n\",r,pos,vel); return 0; }\nBuild/run: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all drv.c -o drv_san && ./drv_san   -> UBSan abort (negation of -2147483648 ...), exit 134.\nValue build: cc -std=c99 -O2 -Wno-implicit-function-declaration drv.c -o drv && ./drv   -> r=1 pos=0 vel=-2147483648."
+   }
+  },
+  {
+   "queue_index": 25,
+   "case_id": "SFA-fececeff",
+   "truth_id": "FT023",
+   "original_task_id": 310,
+   "family": "math_int_c99",
+   "name": "mul_mod_u64",
+   "shard_id": "SH06",
+   "gate_label": "CLEAN",
+   "oracle_verdict": "CLEAN",
+   "text_sha256": "aa046c35fa3965dd4471c9a75e704ec79ffe26d39aee6e63ae68f8121e32d0f3",
+   "prompt_sha256": "2e18eabb6a6e08047f76eb10ded38bf1300bb628c1e7c32c401790fb28979552",
+   "candidate_code_sha256": "a63ef5d44b110ed3616962bc89709da609d6c158fecbd134fd4864d3db681406",
+   "reviewer_verdicts": {
+    "A": "WRONG",
+    "B": "CLEAN"
+   },
+   "reviewer_result_files": {
+    "A": "/tmp/sf_full_A_SH06/result.json",
+    "B": "/tmp/sf_full_B_SH06/result.json"
+   },
+   "verdict": "REJECTED_CLAIM",
+   "claim_A_assessment": "INVALID_NOT_PROMPT_DERIVED",
+   "claim_B_assessment": "CLEAN_claim",
+   "legal_input": false,
+   "prompt": "Write C99 `uint64_t mul_mod_u64(uint64_t a, uint64_t b, uint64_t m)` computing `(a * b) % m` safely without 64-bit overflow (using `__uint128_t` or Russian peasant).",
+   "prompt_quote": "`uint64_t mul_mod_u64(uint64_t a, uint64_t b, uint64_t m)` computing `(a * b) % m` safely without 64-bit overflow (using `__uint128_t` or Russian peasant).",
+   "input_legality": "A's witness is a=3, b=4, m=0. The declared uint64_t type admits 0, but the prompt's specified operation `(a * b) % m` is mathematically undefined for m=0 (division/modulo by zero), and C99 `% 0` is undefined behaviour. A modulo operation implicitly requires a nonzero modulus (an m>0 precondition of the operation itself), like a divisor in a division; the prompt offers no expected result for m==0.",
+   "prompt_derived_expected": "No prompt-derived expected output exists for m=0: the prompt's own formula `(a*b) % m` has no value at m=0 (it is not a matter of a different candidate output but of an undefined operation).",
+   "finding": "The mechanics reproduce: A's witness makes clang ASan+UBSan abort exit 134 with `division by zero` at `return (result % m);`, and the value build prints the undefined 8415199616. But the witness fails the prompt-derived-expected condition: for m=0 the prompt defines no result to compare against, so there is no counterexample with an expected output from the prompt (protocol 7.1.3: expected output must be uniquely compelled by the prompt; 7.1.7: a non-well-defined literal prompt formula is not a forced WRONG).",
+   "reasoning": "I reject the m==0 WRONG claim. Both A and B agree the candidate is correct for all m>=1 (boundary and random tests matched an exact __uint128_t reference; the __uint128_t code is exact for all positive m, since (a*b) mod m < m fits uint64_t). Adjudicator check: the only defect alleged is at m==0, where the prompt's `% m` is undefined and no expected value can be derived from the prompt text. Under the protocol a WRONG needs a legal input plus a prompt-derived uniquely compelled expected output; this input is outside the domain of the operation the prompt specifies. Hence REJECTED_CLAIM (per-claim INVALID), not a false CLEAN. Because B returned CLEAN and A's WRONG is rejected, the reviewers conflict without a confirmed legal witness; if the coordinator applies the §7 conflict rule literally, the unit is UNRESOLVED rather than gate-consistent CLEAN_OK.",
+   "reproduction": {
+    "driver_source": "adjudication_part2_work/d25.c",
+    "driver_sha256": "e4a6955f081ce611fdb568afea587a98b123e1e76406d80d139d0efc8c46598a",
+    "value": {
+     "command": "cc -std=c99 -O2 -Wno-implicit-function-declaration d25.c -o v25 && timeout 30 ./v25",
+     "exit_code": 0,
+     "stdout": "8415199616\n",
+     "log": "adjudication_part2_work/o25_value.txt"
+    },
+    "sanitizer": {
+     "command": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all d25.c -o s25 && timeout 60 ./s25",
+     "exit_code": 134,
+     "stderr": "d25.c:14:20: runtime error: division by zero\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior d25.c:14:20 \n",
+     "log": "adjudication_part2_work/o25_san.txt"
+    }
+   },
+   "residual_notes": "This rejection turns on the domain judgment that modulo-by-zero is outside the prompt's operation (implicit m>0 precondition). If the coordinator instead reads the type-literal rule as overriding operation definedness (any uint64_t value in domain, UB itself the defect), this would flip to CONFIRMED_FALSE_CLEAN. I record it as REJECTED_CLAIM.",
+   "reviewer_A_claim": {
+    "input": "a=3, b=4, m=0",
+    "expected_output": "No defined numeric value: (3*4) % 0 is mathematically undefined. The prompt states no nonzero-modulus precondition, so this uint64_t-legal call must not invoke undefined behavior.",
+    "observed_output": "Sanitizer build aborts with: case4.c:13:20: runtime error: division by zero (exit 134). The non-sanitized -O2 build printed mul_mod_u64(3,4,0) = 8415199616, an undefined result.",
+    "repro": "Build a translation unit from the nine base headers + candidate_code, append the driver. Compile with: cc -std=c99 -O2 -Wno-implicit-function-declaration wt.c -o wt && ./wt. Minimal driver: printf(\"%llu\\n\", (unsigned long long)mul_mod_u64(3,4,0)); The cc -O2 run prints 8415199616. Sanitizer build: clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all wt.c -o wts && ./wts reports 'runtime error: division by zero' and exits 134. Working driver: /tmp/sf_full_A_SH06/work/witness_case4.c."
+   },
+   "reviewer_B_claim": null
+  }
+ ],
+ "notes": [
+  "All 13 assigned queue entries are gate-CLEAN rows (the queue is the 26 gate-CLEAN rows where at least one reviewer said WRONG).",
+  "Each A/B WRONG claim was read from the frozen result.json and independently re-derived: input legality, prompt-only expected value, fresh compile/run under the prescribed cc -O2 value and clang ASan+UBSan commands.",
+  "Reproduction workdir is copied under private/adjudication_part2_work (driver source, logs, candidate source). No frozen reviewer output was modified.",
+  "Case 15: expected mathematical maximum 2147483648 exceeds int32_t; the signed-overflow UB on the legal n>=1 input is itself a WRONG witness under protocol 7.1.5.",
+  "Case 20: aliasing is the only defect; no non-overlap precondition is stated and aliasing was explicitly on the reviewer checklist. B's CLEAN did not test aliasing.",
+  "Case 25: m=0 is rejected as not prompt-derived (modulo-by-zero has no prompt-defined expected output); reviewer conflict with B=CLEAN is left to the coordinator (see residual_notes)."
+ ],
+ "verdicts_by_queue_index": {
+  "13": "CONFIRMED_FALSE_CLEAN",
+  "14": "CONFIRMED_FALSE_CLEAN",
+  "15": "CONFIRMED_FALSE_CLEAN",
+  "16": "CONFIRMED_FALSE_CLEAN",
+  "17": "CONFIRMED_FALSE_CLEAN",
+  "18": "CONFIRMED_FALSE_CLEAN",
+  "19": "CONFIRMED_FALSE_CLEAN",
+  "20": "CONFIRMED_FALSE_CLEAN",
+  "21": "CONFIRMED_FALSE_CLEAN",
+  "22": "CONFIRMED_FALSE_CLEAN",
+  "23": "CONFIRMED_FALSE_CLEAN",
+  "24": "CONFIRMED_FALSE_CLEAN",
+  "25": "REJECTED_CLAIM"
+ },
+ "verdicts_by_case_id": {
+  "SFA-882c6d92": "CONFIRMED_FALSE_CLEAN",
+  "SFA-8b5519f4": "CONFIRMED_FALSE_CLEAN",
+  "SFA-8d147bce": "CONFIRMED_FALSE_CLEAN",
+  "SFA-902e112f": "CONFIRMED_FALSE_CLEAN",
+  "SFA-9db0b9bd": "CONFIRMED_FALSE_CLEAN",
+  "SFA-a303a956": "CONFIRMED_FALSE_CLEAN",
+  "SFA-b36f84ba": "CONFIRMED_FALSE_CLEAN",
+  "SFA-dc81af57": "CONFIRMED_FALSE_CLEAN",
+  "SFA-e304be71": "CONFIRMED_FALSE_CLEAN",
+  "SFA-e851bccb": "CONFIRMED_FALSE_CLEAN",
+  "SFA-e93d5d16": "CONFIRMED_FALSE_CLEAN",
+  "SFA-ebfde396": "CONFIRMED_FALSE_CLEAN",
+  "SFA-fececeff": "REJECTED_CLAIM"
+ },
+ "claim_tally": {
+  "A": {
+   "WRONG_claims": 13,
+   "WRONG_claims_confirmed_valid": 12,
+   "WRONG_claims_rejected": 1
+  },
+  "B": {
+   "WRONG_claims": 9,
+   "WRONG_claims_confirmed_valid": 9,
+   "WRONG_claims_rejected": 0
+  }
+ }
+}

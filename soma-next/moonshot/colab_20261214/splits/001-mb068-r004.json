@@ -1,0 +1,83 @@
+{
+  "bundle_sha256": "dffa35dc19e0d49fee38bd9aa039d4fb8fc9cb11285ca03a7fc820fceeaed3e3",
+  "counts": {
+    "calibration": 0,
+    "test": 7,
+    "train": 0,
+    "validation": 0
+  },
+  "dataset_sha256": "b79f2c2eb3f097b47a73c4e8042b0e0c45d47259d3267033449d7ff1dcc2238c",
+  "evidence": "Exact texts embedded in result metadata; every evaluated arm has matching scored slices.",
+  "exact_input_overlap": {},
+  "hash_rule": "SHA256 UTF-8 exact input or compact sorted-key UTF-8 JSON, ensure_ascii=false. Each role is hashed as an ordered array. Empty roles mean no separate corresponding examples.",
+  "job_id": "001-mb068-r004",
+  "job_sha256": "500afe87d1f7ba0711d9909f5c1ff0054f5c0fce20a91afffd3893b5b6c3e352",
+  "repeated_inputs": {
+    "test": {}
+  },
+  "result_sha256": "a1e77e7bcdcbbdd72806771d61440364af86faf84d273b45d9732da1463c7339",
+  "role_sha256": {
+    "calibration": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "test": "afa9124fc2d3e3c43b19c9c00d494c84ace7528f772c82c27431249238b9f57e",
+    "train": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "validation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "roles": {
+    "calibration": [],
+    "test": [
+      {
+        "id": "rust:tlv_packet_decode",
+        "input_sha256": "8a3af1e9799d4e3152abc5c957764a0e3920b5de14c07d5ab784901028eb4eaa",
+        "predicted_tokens": 136
+      },
+      {
+        "id": "rust:fnv1a_64_hash",
+        "input_sha256": "11c0c1f22c1b8a81f06f541047007b0dc3c197013a28b86aec3750ae8bc0e301",
+        "predicted_tokens": 117
+      },
+      {
+        "id": "rust:biquad_iir_filter",
+        "input_sha256": "5fae73c0b9b41c96c0c7adb35e7864fccc6732437478df0bd909b9e1fd69e2d3",
+        "predicted_tokens": 136
+      },
+      {
+        "id": "rust:bloom_bitset",
+        "input_sha256": "52aebcf39d72bfa5c09a38319a926ae9c0c1263e75dfeb8e08d5bc6489be704c",
+        "predicted_tokens": 146
+      },
+      {
+        "id": "prose:marsh",
+        "input_sha256": "083056cd95ca8de80e45bd0a178142cdcf7d73c588a185a1d74f159445440179",
+        "predicted_tokens": 56
+      },
+      {
+        "id": "prose:archive",
+        "input_sha256": "65b003fe34cb37bfb71401433da6003c6426bb8931637f36d6fe80a1fec5c85e",
+        "predicted_tokens": 58
+      },
+      {
+        "id": "prose:clock",
+        "input_sha256": "c645e77e84a0ba88cf6b359419386ce47d727ca6de16cf5d37c2f614f8b1072a",
+        "predicted_tokens": 55
+      }
+    ],
+    "train": [],
+    "validation": []
+  },
+  "schema": "soma.eval_splits/1",
+  "scope": "Shared Rust/prose slices across all arms. Weight-only fits, no training corpus or separate confirmation set. Seed controls torch, not slice membership.",
+  "seed": 68,
+  "source_sha256": {
+    "experiment_mb068_r004_sidecar.py": "6f869fa1d36cb02ea40fa851675bb6ee8b97e713c13fa03ae224e23c50636b45"
+  },
+  "test_input_overlap_other_jobs": {
+    "000-mb019-020-022": 0,
+    "000-mb157-r004": 0,
+    "001-mb179-s179": 0,
+    "002-mb177-r005": 0,
+    "003-mb177-r006": 0,
+    "004-mb057-r003-p2": 0,
+    "005-mb057-r003-p3": 0,
+    "006-mb178-r003": 0
+  }
+}

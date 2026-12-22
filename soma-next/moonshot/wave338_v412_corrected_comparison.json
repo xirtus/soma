@@ -1,0 +1,100 @@
+{
+  "schema": "soma.t1_03.corrected_benchmark_wave338/0.1",
+  "status": "ERRATA_CONFIRMED_AT_SCALE_NO_NET_GAIN",
+  "recorded_v412": {
+    "stage1": 355,
+    "stage2": 72,
+    "total": 427
+  },
+  "postpatch_no_errata": {
+    "stage1": 354,
+    "stage2": 72,
+    "total": 426
+  },
+  "corrected_benchmark": {
+    "stage1": 353,
+    "stage2": 70,
+    "total": 423,
+    "elapsed_s": 1645.51,
+    "verdict": "KILL"
+  },
+  "total_gains": {
+    "math": [
+      9,
+      10
+    ],
+    "bit_c99": [
+      8,
+      10
+    ],
+    "toml_py": [
+      8,
+      9
+    ],
+    "simd_swar_c99": [
+      9,
+      10
+    ],
+    "graph_bfs_c99": [
+      8,
+      10
+    ]
+  },
+  "total_losses": {
+    "bug": [
+      14,
+      13
+    ],
+    "regex": [
+      10,
+      8
+    ],
+    "num_c": [
+      10,
+      9
+    ],
+    "sed": [
+      10,
+      9
+    ],
+    "repo_edit": [
+      10,
+      9
+    ],
+    "ringbuf_c99": [
+      9,
+      7
+    ],
+    "sort_c99": [
+      9,
+      8
+    ],
+    "parse_lex_c99": [
+      10,
+      9
+    ],
+    "img_conv_c99": [
+      10,
+      9
+    ]
+  },
+  "target_arm_effect": {
+    "bit_c99_total": [
+      8,
+      10
+    ],
+    "graph_bfs_c99_total": [
+      8,
+      10
+    ],
+    "bit_c99_stage1": [
+      6,
+      6
+    ],
+    "graph_bfs_stage1": [
+      7,
+      8
+    ]
+  },
+  "conclusion": "Benchmark errata work at scale for target arms (bit total8\u219210, graph total8\u219210), but many other arms changed both ways (nondeterminism); net 423 vs427, script verdict KILL. No new bundle/promotion. 448 remains post-hoc union accounting."
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "soma.tier1.t1_02c_summary/0.1",
+  "wave": "T1-02c",
+  "roster_sha256": "19d84bb625e43b7514fe569364ab6c1f97477eb288802a767ba078e7aab52c90",
+  "elapsed_s": 1297.87,
+  "canary_low_4of4": [
+    {
+      "task_id": 102,
+      "arm": "awk",
+      "passes": 3
+    },
+    {
+      "task_id": 294,
+      "arm": "interval_sched_c99",
+      "passes": 2
+    }
+  ],
+  "candidate_screen": {
+    "repo_edit": [
+      [
+        158,
+        4
+      ],
+      [
+        160,
+        4
+      ],
+      [
+        161,
+        4
+      ],
+      [
+        162,
+        3
+      ],
+      [
+        163,
+        4
+      ],
+      [
+        167,
+        0
+      ]
+    ],
+    "simd_swar_c99": [
+      [
+        318,
+        3
+      ],
+      [
+        319,
+        4
+      ],
+      [
+        321,
+        2
+      ],
+      [
+        323,
+        4
+      ],
+      [
+        324,
+        4
+      ],
+      [
+        325,
+        4
+      ],
+      [
+        326,
+        4
+      ],
+      [
+        327,
+        4
+      ]
+    ],
+    "parse_lex_c99": [
+      [
+        348,
+        4
+      ],
+      [
+        351,
+        2
+      ],
+      [
+        354,
+        4
+      ],
+      [
+        356,
+        4
+      ]
+    ]
+  },
+  "proposed_replacements_required": [
+    102,
+    294
+  ],
+  "candidate_pools_still_unscreened": {
+    "awk": [
+      98,
+      100,
+      101,
+      106
+    ],
+    "interval_sched_c99": [
+      288,
+      289,
+      290,
+      291,
+      293,
+      296,
+      297
+    ]
+  },
+  "note": "Screening diagnostic only, does not edit roster_v1."
+}

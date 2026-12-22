@@ -1,0 +1,317 @@
+{
+  "experiment": "SF-56_svg_procedural_vector_graphics_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 170.94,
+  "cartridge": {
+    "path": "/tmp/svg-vector-media-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x0EB52C1B"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_red_circle",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 100 100\">\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#ff3333\"/>\n</svg>\n```"
+        },
+        {
+          "id": "tr_rounded_card",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 200 120\">\n  <rect x=\"10\" y=\"10\" width=\"180\" height=\"100\" rx=\"12\" fill=\"#1e293b\"/>\n</svg>\n```"
+        },
+        {
+          "id": "tr_play_triangle",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 64 64\">\n  <polygon points=\"20,12 52,32 20,52\" fill=\"#22c55e\"/>\n</svg>\n```"
+        },
+        {
+          "id": "tr_diag_line",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 100 100\">\n  <line x1=\"10\" y1=\"90\" x2=\"90\" y2=\"10\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n</svg>\n```"
+        },
+        {
+          "id": "tr_badge_text",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 160 40\">\n  <rect x=\"0\" y=\"0\" width=\"160\" height=\"40\" rx=\"8\" fill=\"#0f172a\"/>\n  <text x=\"80\" y=\"25\" text-anchor=\"middle\" fill=\"#ffffff\">SOMA</text>\n</svg>\n```"
+        },
+        {
+          "id": "tr_ring_stroke",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 80 80\">\n  <circle cx=\"40\" cy=\"40\" r=\"30\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"6\"/>\n</svg>\n```"
+        },
+        {
+          "id": "tr_ellipse_oval",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 120 80\">\n  <ellipse cx=\"60\" cy=\"40\" rx=\"50\" ry=\"25\" fill=\"#a855f7\"/>\n</svg>\n```"
+        },
+        {
+          "id": "tr_check_path",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 24 24\">\n  <path d=\"M4 12 L10 18 L20 6\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"3\"/>\n</svg>\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_blue_dot",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 120 120\">\n  <circle cx=\"60\" cy=\"60\" r=\"45\" fill=\"#2563eb\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u02_hud_panel",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 240 100\">\n  <rect x=\"8\" y=\"8\" width=\"224\" height=\"84\" rx=\"10\" fill=\"#111827\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u03_arrow_tri",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 48 48\">\n  <polygon points=\"24,6 42,40 6,40\" fill=\"#eab308\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u04_axis_line",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 200 100\">\n  <line x1=\"0\" y1=\"50\" x2=\"200\" y2=\"50\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u05_pill_label",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 140 36\">\n  <rect x=\"0\" y=\"0\" width=\"140\" height=\"36\" rx=\"18\" fill=\"#0ea5e9\"/>\n  <text x=\"70\" y=\"23\" text-anchor=\"middle\" fill=\"#ffffff\">LIVE</text>\n</svg>\n```"
+        },
+        {
+          "id": "u06_target_ring",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 100 100\">\n  <circle cx=\"50\" cy=\"50\" r=\"35\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"5\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u07_shadow_oval",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 160 60\">\n  <ellipse cx=\"80\" cy=\"30\" rx=\"70\" ry=\"18\" fill=\"#334155\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u08_wave_path",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 100 40\" xmlns=\"http://www.w3.org/2000/svg\">\n  <path d=\"M0 20 Q25 0 50 20 T100 20\" fill=\"none\" stroke=\"#06b6d4\" stroke-width=\"3\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u09_bar_pair",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 100 100\">\n  <rect x=\"10\" y=\"40\" width=\"30\" height=\"60\" fill=\"#3b82f6\"/>\n  <rect x=\"60\" y=\"20\" width=\"30\" height=\"80\" fill=\"#10b981\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u10_crosshair",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 60 60\">\n  <line x1=\"30\" y1=\"5\" x2=\"30\" y2=\"55\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n  <line x1=\"5\" y1=\"30\" x2=\"55\" y2=\"30\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u11_diamond",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 80 80\">\n  <polygon points=\"40,5 75,40 40,75 5,40\" fill=\"#ec4899\"/>\n</svg>\n```"
+        },
+        {
+          "id": "u12_status_led",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```xml\n<svg viewBox=\"0 0 32 32\">\n  <circle cx=\"16\" cy=\"16\" r=\"10\" fill=\"#22c55e\"/>\n</svg>\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7791,
+    "drift_pct": -0.0446,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_blue_dot",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\">\n  <circle cx=\"60\" cy=\"60\" r=\"45\" fill=\"#2563eb\"/>\n</svg>"
+        },
+        {
+          "id": "u02_hud_panel",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 240 100\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"8\" y=\"8\" width=\"224\" height=\"84\" rx=\"10\" fill=\"#111827\"/>\n</svg>"
+        },
+        {
+          "id": "u03_arrow_tri",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n  <polygon points=\"24,6 42,40 6,40\" fill=\"#eab308\"/>\n</svg>"
+        },
+        {
+          "id": "u04_axis_line",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 200 100\" xmlns=\"http://www.w3.org/2000/svg\">\n  <line x1=\"0\" y1=\"50\" x2=\"200\" y2=\"50\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n</svg>"
+        },
+        {
+          "id": "u05_pill_label",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 140 36\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"0\" y=\"0\" width=\"140\" height=\"36\" rx=\"18\" fill=\"#0ea5e9\"/>\n  <text x=\"70\" y=\"23\" text-anchor=\"middle\" fill=\"#ffffff\">LIVE</text>\n</svg>"
+        },
+        {
+          "id": "u06_target_ring",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n  <circle cx=\"50\" cy=\"50\" r=\"35\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"5\"/>\n</svg>"
+        },
+        {
+          "id": "u07_shadow_oval",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 160 60\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"80\" cy=\"30\" rx=\"70\" ry=\"18\" fill=\"#334155\"/>\n</svg>"
+        },
+        {
+          "id": "u08_wave_path",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 100 40\" xmlns=\"http://www.w3.org/2000/svg\">\n  <path d=\"M0 20 Q25 0 50 20 T100 20\" fill=\"none\" stroke=\"#06b6d4\" stroke-width=\"3\"/>\n</svg>"
+        },
+        {
+          "id": "u09_bar_pair",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"10\" y=\"40\" width=\"30\" height=\"60\" fill=\"#3b82f6\"/>\n  <rect x=\"60\" y=\"20\" width=\"30\" height=\"80\" fill=\"#10b981\"/>\n</svg>"
+        },
+        {
+          "id": "u10_crosshair",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\">\n  <line x1=\"30\" y1=\"5\" x2=\"30\" y2=\"55\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n  <line x1=\"5\" y1=\"30\" x2=\"55\" y2=\"30\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n</svg>"
+        },
+        {
+          "id": "u11_diamond",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\">\n  <polygon points=\"40,5 75,40 40,75 5,40\" fill=\"#ec4899\"/>\n</svg>"
+        },
+        {
+          "id": "u12_status_led",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\">\n  <circle cx=\"16\" cy=\"16\" r=\"10\" fill=\"#22c55e\"/>\n</svg>"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7752,
+    "drift_pct": -0.2629,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_blue_dot",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 120 120\">\n  <circle cx=\"60\" cy=\"60\" r=\"45\" fill=\"#2563eb\"/>\n</svg>"
+        },
+        {
+          "id": "u02_hud_panel",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 240 100\">\n  <rect x=\"8\" y=\"8\" width=\"224\" height=\"84\" rx=\"10\" fill=\"#111827\"/>\n</svg>"
+        },
+        {
+          "id": "u03_arrow_tri",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 48 48\">\n  <polygon points=\"24,6 42,40 6,40\" fill=\"#eab308\"/>\n</svg>"
+        },
+        {
+          "id": "u04_axis_line",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 200 100\">\n  <line x1=\"0\" y1=\"50\" x2=\"200\" y2=\"50\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n</svg>"
+        },
+        {
+          "id": "u05_pill_label",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 140 36\">\n  <rect x=\"0\" y=\"0\" width=\"140\" height=\"36\" rx=\"18\" fill=\"#0ea5e9\"/>\n  <text x=\"70\" y=\"23\" text-anchor=\"middle\" fill=\"#ffffff\">LIVE</text>\n</svg>"
+        },
+        {
+          "id": "u06_target_ring",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 100 100\">\n  <circle cx=\"50\" cy=\"50\" r=\"35\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"5\"/>\n</svg>"
+        },
+        {
+          "id": "u07_shadow_oval",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 160 60\">\n  <ellipse cx=\"80\" cy=\"30\" rx=\"70\" ry=\"18\" fill=\"#334155\"/>\n</svg>"
+        },
+        {
+          "id": "u08_wave_path",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 100 40\">\n  <path d=\"M0 20 Q25 0 50 20 T100 20\" fill=\"none\" stroke=\"#06b6d4\" stroke-width=\"3\"/>\n</svg>"
+        },
+        {
+          "id": "u09_bar_pair",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 100 100\">\n  <rect x=\"10\" y=\"40\" width=\"30\" height=\"60\" fill=\"#3b82f6\"/>\n  <rect x=\"60\" y=\"20\" width=\"30\" height=\"80\" fill=\"#10b981\"/>\n</svg>"
+        },
+        {
+          "id": "u10_crosshair",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 60 60\">\n  <line x1=\"30\" y1=\"5\" x2=\"30\" y2=\"55\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n  <line x1=\"5\" y1=\"30\" x2=\"55\" y2=\"30\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n</svg>"
+        },
+        {
+          "id": "u11_diamond",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 80 80\">\n  <polygon points=\"40,5 75,40 40,75 5,40\" fill=\"#ec4899\"/>\n</svg>"
+        },
+        {
+          "id": "u12_status_led",
+          "ok": true,
+          "reason": "SVG_DOM_PASS",
+          "gen": "<svg viewBox=\"0 0 32 32\">\n  <circle cx=\"16\" cy=\"16\" r=\"10\" fill=\"#22c55e\"/>\n</svg>"
+        }
+      ]
+    }
+  },
+  "best_mode": "PushPull_-1.5",
+  "lift_pp": 100.0,
+  "best_drift_pct": -0.2629,
+  "verdict": "KEEP"
+}

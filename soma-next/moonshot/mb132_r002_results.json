@@ -1,0 +1,30 @@
+{
+  "experiment": "MB-132_extreme_neural_metabolism_27L",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 244.57,
+  "layers_orig": 36,
+  "layers_active": 27,
+  "pruned_layers": [
+    17,
+    19,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    29
+  ],
+  "neuron_reduction_pct": 25.0,
+  "ms_per_tok_36L": 43.922,
+  "ms_per_tok_27L": 33.674,
+  "decode_speedup_pct": 23.33,
+  "naive_27L_24": 0,
+  "compact_27L_24": 4,
+  "compact_27L_breakdown": {
+    "SOMA-GEO": 4,
+    "SOMA-GAME": 0
+  },
+  "fold_ms": 51.9,
+  "verdict": "KILL"
+}

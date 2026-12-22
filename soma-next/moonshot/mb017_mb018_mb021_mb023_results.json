@@ -1,0 +1,41 @@
+{
+  "wave": "Wave13_LatentDepth_Coconut_Feedback_And_MB064_r002",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "elapsed_sec": 428.59,
+  "mb064_r002_hybrid_w28_a4": {
+    "avg_bpp": 3.233,
+    "w28_a16_ppl": 1.8852,
+    "w28_a4_ppl": 1.9449,
+    "a4_deg_vs_a16_pct": 3.168,
+    "verdict": "KEEP"
+  },
+  "mb017_3b_recursive_depth": {
+    "k1_12": 4,
+    "k2_12": 5,
+    "k3_12": 3,
+    "k4_12": 1,
+    "r_to_w_k2": 1,
+    "verdict": "KILL"
+  },
+  "mb021_chunk_boundary_depth": {
+    "chunk_hits_12": 7,
+    "extra_loop_flops_saved_pct": 32.04,
+    "verdict": "KEEP"
+  },
+  "mb018_coconut_silent_vectors": {
+    "direct0_hits_12": 0,
+    "coconut4_hits_12": 0,
+    "lift_pp": 0.0,
+    "coconut_mean_tokens": 22.0,
+    "text_cot_mean_tokens": 130.5,
+    "token_reduction_pct": 83.14,
+    "verdict": "KILL"
+  },
+  "mb023_l28_to_l14_feedback_verifier": {
+    "forward_k1_24": 19,
+    "feedback_l28_l14_24": 18,
+    "lift_pp": -4.17,
+    "r_to_w": 2,
+    "verdict": "KILL"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "experiment": "MB-117",
+  "title": "Wild Bet #5 \u2014 Civilization of 4 Tiny 0.5B (250 MB) Models Exchanging ~45 KB Cartridges",
+  "backbone": "Qwen/Qwen2.5-0.5B-Instruct",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 292.9,
+  "base_0p5b_total": 1,
+  "pristine_3b_baseline": "0/48 (0.0%)",
+  "carts": [
+    {
+      "domain": "WGSL",
+      "path": "/tmp/peer1-0p5b-wgsl-r4.soma_cart",
+      "kb": 83.12,
+      "crc32": "0xCCADAC41"
+    },
+    {
+      "domain": "Docker",
+      "path": "/tmp/peer2-0p5b-docker-r4.soma_cart",
+      "kb": 83.12,
+      "crc32": "0x92355BF0"
+    },
+    {
+      "domain": "SQL",
+      "path": "/tmp/peer3-0p5b-sql-r4.soma_cart",
+      "kb": 83.12,
+      "crc32": "0x2370DE10"
+    },
+    {
+      "domain": "CSS_UI",
+      "path": "/tmp/peer4-0p5b-ui-r4.soma_cart",
+      "kb": 83.12,
+      "crc32": "0xB41F134A"
+    }
+  ],
+  "scores": {
+    "WGSL": 0,
+    "Docker": 9,
+    "SQL": 0,
+    "CSS_UI": 0
+  },
+  "total_48": 9,
+  "pct_48": 18.75,
+  "drifts_pct": {
+    "WGSL": 1.173,
+    "Docker": -0.418,
+    "SQL": -0.639,
+    "CSS_UI": 0.994
+  },
+  "mean_drift_pct": 0.278,
+  "max_drift_pct": 1.173,
+  "verdict": "KILL"
+}

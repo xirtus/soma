@@ -1,0 +1,700 @@
+{
+  "schema": "soma.somasynth.v0_2.audit/1",
+  "audit_date": "2026-12-21",
+  "subject": "SomaSynth v0.2 REPAIR independent audit (after v0.1 self-answering-contract audit)",
+  "verdict": {
+    "sealed_gate_and_run": "CONFIRMED_WITH_CAVEATS",
+    "semantic_repair_of_self_answering_contracts": "FAIL",
+    "statement": "The sealed gate outcome reproduces exactly (6/6 SYNTHESIZED_CBMC_VERIFIED, validation ok, control 0/5 accepted), but the contracts remain semantically answer-defining: an independent audit probe wrote one loop-free body per task directly from its ensures text (distinct from every sketch-family emission) and CBMC ACCEPTED 6/6 with 0 failed properties and 6/6 boundary PASS (469 vectors). Only the v0.1 literal-RHS surface syntax was removed. The transcription control is not an adequate anti-triviality test: it harvested 5 candidates on only 2 of 6 tasks.",
+    "v0_1_capability_claim_status": "remains withdrawn; do not restore or upgrade"
+  },
+  "scope": {
+    "gpu_used": false,
+    "existing_files_modified": false,
+    "new_files": [
+      "docs/soma-journal/SOMASYNTH_V0_2_AUDIT_2026-12-21.md",
+      "docs/soma-journal/SOMASYNTH_V0_2_AUDIT_2026-12-21.json"
+    ],
+    "reproduction_dir": "/tmp/somasynth_v02_audit (hash-identical copies; originals never written)",
+    "other_temp": "/tmp/somasynth_v02_audit_old (reconstructed pre-amendment script to reproduce the failed first validation)"
+  },
+  "artifact_hashes_sha256": {
+    "soma-next/moonshot/somasynth_v0_2_tasks.json": "f9a3a7ec5a5ff748a7177230ac5a20401452ef3d082d0114894b4b77a10c2fb3",
+    "soma-next/moonshot/experiment_somasynth_v0_2.py": "9366a7ff06ba719e35d2f93b8f08bc90e843b091f9ee8cb3aecdb642df11b33b",
+    "soma-next/moonshot/somasynth_v0_2_protocol.json": "af22e5dda59811b6322bbc613dcf0f8e82dc9ef261ae753a2c2da7d15b82029e",
+    "soma-next/moonshot/somasynth_v0_2_reference_validation.json": "291d1752c266ff98bd92b7875ecfced53f372ade11b69abe3102a9ad0582a89a",
+    "soma-next/moonshot/somasynth_v0_2_transcription_control.json": "bfa9f141359a12becb81dc9e9b9adc7f30078754d20c607e66347e81321dc0fc",
+    "soma-next/moonshot/somasynth_v0_2_results.json": "0c309daac2c2a84efebf3dc160b4c33d7d87f15e3796625d290ee27bdbd81d2b",
+    "soma-next/moonshot/experiment_somawitness_v0_trial.py": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b"
+  },
+  "hash_checks": {
+    "design_note_all_six_hashes_match": true,
+    "protocol_files_tasks_match": true,
+    "protocol_files_script_match": true,
+    "protocol_files_frozen_scorer_match": true,
+    "results_protocol_sha_match": true,
+    "results_inputs_validation_sha_match": true,
+    "results_inputs_control_sha_match": true,
+    "all_six_prefix_sha256_match": true,
+    "all_six_candidate_body_sha256_match": true,
+    "all_six_candidate_source_sha256_match": true,
+    "validation_and_control_tasks_script_hashes_match_current": true,
+    "old_script_sha256_7138140c_reconstructed_exactly_by_reversing_six_shim_macros": true,
+    "note": "old hash 7138140c8dfaba4de005f45a62275df6b1cc2f6b490cee7ffd625b51b4bcc300 == sha256 of current script with only the six variadic macro lines reverted to single-argument (x)."
+  },
+  "reproduction": {
+    "commands_in_copy": [
+      "python3 experiment_somasynth_v0_2.py --validate --validation-out repro_validation.json",
+      "python3 experiment_somasynth_v0_2.py --control --control-out repro_control.json",
+      "copy repro_validation.json over somasynth_v0_2_reference_validation.json",
+      "python3 experiment_somasynth_v0_2.py --run --out repro_results2.json"
+    ],
+    "sealed_aggregates": {
+      "z3_calls": 19,
+      "z3_sat": 13,
+      "z3_unsat": 6,
+      "z3_unknown": 0,
+      "counterexamples_added": 12,
+      "cbmc_properties_total": 228,
+      "cbmc_properties_failed": 0,
+      "cbmc_accepted": 6,
+      "boundary_vectors": 469,
+      "boundary_pass": 6,
+      "synthesis_wall_sum_s": 0.348,
+      "cbmc_wall_sum_s": 0.357,
+      "run_seconds": 3.82,
+      "verified_count": 6
+    },
+    "repro_run_aggregates": {
+      "z3_calls": 19,
+      "z3_sat": 13,
+      "z3_unsat": 6,
+      "z3_unknown": 0,
+      "counterexamples_added": 12,
+      "cbmc_properties_total": 228,
+      "cbmc_properties_failed": 0,
+      "cbmc_accepted": 6,
+      "boundary_vectors": 469,
+      "boundary_pass": 6,
+      "synthesis_wall_sum_s": 0.23,
+      "cbmc_wall_sum_s": 0.281,
+      "run_seconds": 2.85,
+      "verified_count": 6
+    },
+    "repro_first_run_aggregates": {
+      "z3_calls": 19,
+      "z3_sat": 13,
+      "z3_unsat": 6,
+      "z3_unknown": 0,
+      "counterexamples_added": 12,
+      "cbmc_properties_total": 228,
+      "cbmc_properties_failed": 0,
+      "cbmc_accepted": 6,
+      "boundary_vectors": 469,
+      "boundary_pass": 6,
+      "synthesis_wall_sum_s": 0.237,
+      "cbmc_wall_sum_s": 0.27,
+      "run_seconds": 2.74,
+      "verified_count": 6
+    },
+    "validation_reproduced_summary": {
+      "n_tasks": 6,
+      "references_accepted": 6,
+      "oracle_boundary_pass": 6,
+      "known_bad_rejected": 6,
+      "all_reference_cbmc_ok": true,
+      "all_oracle_boundary_ok": true,
+      "all_known_bad_rejected": true,
+      "validation_ok": true
+    },
+    "control_reproduced_summary": {
+      "total_candidates": 5,
+      "tasks_with_candidates": 2,
+      "accepted_total": 0,
+      "control_pass_zero_accepted": true,
+      "n_tasks": 6
+    },
+    "all_record_decision_fields_identical_after_ignoring_timing_and_temp_paths": true,
+    "differing_fields": "only wall-clock fields (created_utc, run_seconds, wall_seconds, cbmc_wall_seconds, z3_check_seconds, compile_seconds, step seconds) and temporary path strings in compile output",
+    "candidate_bodies_identical": true,
+    "statuses_identical": true,
+    "vector_counts_identical": [
+      82,
+      80,
+      80,
+      78,
+      75,
+      74
+    ],
+    "repro_results_sha256": "4956edc73f38b32929ebdfcef1b0e422718e3a1581bf2b7b4a1e470740e8065b",
+    "repro_validation_sha256": "931ed2a7b9f65de3d2d21ec8c83777cc1b0a2973ffa8a5b846b23131c14812cb",
+    "repro_control_sha256": "19007148855aab09b38717e15ce1c54fbdd5a04ba1b47df08423fe6d38858c57"
+  },
+  "timeline_utc": [
+    {
+      "utc": "2026-12-21T10:15:00+00:00",
+      "event": "tasks JSON created_utc field",
+      "kind": "metadata"
+    },
+    {
+      "utc": "2026-12-21T10:20:04.348762+00:00",
+      "event": "tasks file actual birth/mtime",
+      "kind": "stat"
+    },
+    {
+      "utc": "2026-12-21T10:20:07..10:20:10",
+      "event": "leftover /private/var/folders/.../T/v02_refcheck_2sak77k_ with V01..V06 .c/.gb/_enforced.gb; each .c is exactly prefix+reference_body+suffix",
+      "kind": "stat + inspection: pre-seal authoring CBMC reference-contract check only, no boundary/oracle, not a synthesis smoke"
+    },
+    {
+      "utc": "2026-12-21T10:22:00.948816+00:00",
+      "event": "protocol sealed_utc/created_utc",
+      "kind": "protocol JSON"
+    },
+    {
+      "utc": "2026-12-21T10:22:00.950295+00:00",
+      "event": "protocol file birth (1.5 ms after sealed_utc)",
+      "kind": "stat"
+    },
+    {
+      "utc": "2026-12-21T10:22:09.515569+00:00",
+      "event": "reference_validation.json birth (first post-seal --validate attempt; receipt later overwritten)",
+      "kind": "stat"
+    },
+    {
+      "utc": "2026-12-21T10:22:21.074015+00:00",
+      "event": "script birth/mtime (modified during shim fix)",
+      "kind": "stat"
+    },
+    {
+      "utc": "2026-12-21T10:22:24.901174+00:00",
+      "event": "protocol amendment record utc (protocol mtime 10:22:24.902532)",
+      "kind": "protocol JSON + stat"
+    },
+    {
+      "utc": "2026-12-21T10:22:32.045346+00:00",
+      "event": "final reference_validation.json created_utc (mtime 10:22:32.303132)",
+      "kind": "JSON+stat"
+    },
+    {
+      "utc": "2026-12-21T10:22:36.218152+00:00",
+      "event": "transcription_control.json birth (standalone --control run)",
+      "kind": "stat"
+    },
+    {
+      "utc": "2026-12-21T10:22:42.850309+00:00",
+      "event": "control created_utc of the copy re-computed/written inside --run",
+      "kind": "control JSON"
+    },
+    {
+      "utc": "2026-12-21T10:22:42.855235+00:00",
+      "event": "results created_utc",
+      "kind": "results JSON"
+    },
+    {
+      "utc": "2026-12-21T10:22:42.972791+00:00",
+      "event": "results file birth",
+      "kind": "stat"
+    },
+    {
+      "utc": "2026-12-21T10:23:12.590005+00:00",
+      "event": "repair design note birth",
+      "kind": "stat"
+    }
+  ],
+  "timeline_assessment": {
+    "seal_precedes_validation_control_synthesis": "consistent with all file birth times; no earlier validation/control/results artifact exists",
+    "pre_seal_smoke": "no trace found; the only pre-seal v0.2 trace is the reference-body CBMC refcheck (disclosed authoring check). No pre-seal CEGIS/validation/control temp artifacts or results found. Cannot prove a universal negative, but all available evidence is consistent with the disclosure.",
+    "post_seal_amendment_before_synthesis": "consistent: script mtime 10:22:21 and amendment 10:22:24.9; validation final 10:22:32; control birth 10:22:36.2; results birth 10:22:42.97. No results/control artifact predates the amendment.",
+    "metadata_inconsistency": "tasks JSON created_utc says 10:15:00Z but the file was actually born 10:20:04Z (v0.1 had a similar non-actual created_utc). Use the hashes, not internal timestamps, as evidence."
+  },
+  "amendment": {
+    "what": "six single-argument macro definitions in MACRO_SHIM changed to variadic (...)",
+    "sha256_before": "7138140c8dfaba4de005f45a62275df6b1cc2f6b490cee7ffd625b51b4bcc300",
+    "sha256_after": "9366a7ff06ba719e35d2f93b8f08bc90e843b091f9ee8cb3aecdb642df11b33b",
+    "exact_reconstruction_test": "reverting only the six shim macro lines in the current script yields exactly the recorded before hash",
+    "old_script_validation_reproduced": {
+      "summary": {
+        "n_tasks": 6,
+        "references_accepted": 6,
+        "oracle_boundary_pass": 5,
+        "known_bad_rejected": 6,
+        "all_reference_cbmc_ok": true,
+        "all_oracle_boundary_ok": false,
+        "all_known_bad_rejected": true,
+        "validation_ok": false
+      },
+      "v04_boundary": {
+        "status": "COMPILE_ERROR",
+        "vectors": 78,
+        "compile_rc": 1,
+        "run_rc": null,
+        "run_out": null
+      },
+      "note": "V04 reference boundary COMPILE_ERROR; refs 6/6 ACCEPTED; mutants 6/6 REJECTED; validation_ok false - matches the amendment narrative"
+    },
+    "claim_effect": "none on the synthesis/Z3/CBMC-scoring path: MACRO_SHIM is used only by build_boundary_harness; the frozen scorer builds its own CBMC run from the official prefix. The edit only made the V04 oracle-boundary harness compile (commas in __CPROVER_assigns(*a,*b,*c)).",
+    "strict_preregistration_caveat": "a post-seal script edit did occur 24 s after the seal; the first failed validation receipt was overwritten (birth 10:22:09.5, final mtime 10:22:32.3) and not retained. The old script hash lets us verify the edit was exactly the six macro lines. Do not describe the sealed artifacts as 'untouched after seal'."
+  },
+  "direct_contract_transcription_probe": {
+    "description": "Audit probe independent of CEGIS and sketch families. One loop-free body per task was written by the auditor from the frozen ensures clauses alone (no family lookup/search, no Z3). Each direct body differs from every emitted family candidate and from the reference body. Same frozen SomaWitness scorer and same boundary harness as the sealed run.",
+    "commands": "see /tmp/somasynth_v02_audit/direct_probe.py; scores via experiment_somawitness_v0_trial.score_one(..., timeout=120) and experiment_somasynth_v0_2.run_boundary",
+    "summary": {
+      "n": 6,
+      "cbmc_accepted": 6,
+      "cbmc_rejected": 0,
+      "boundary_pass": 6,
+      "total_properties": 323,
+      "total_failed": 0,
+      "total_boundary_vectors": 469
+    },
+    "all_bodies_distinct_from_any_family_emission": true,
+    "all_bodies_distinct_from_reference_body": true,
+    "records": [
+      {
+        "task_id": "V01",
+        "name": "align_up_8_u32",
+        "body": "  /* From the contract only: r >= x, r % 8 == 0, r - x < 8.  The smallest such r\n     is the largest multiple of 8 <= x+7 (x <= 2^32-8 so x+7 cannot overflow). */\n  uint32_t y = x + 7u;\n  return y - (y % 8u);\n",
+        "body_sha256": "e4017bf80a60355b8e972ec74d227abfa8f7134707c814f6eba0337846c883f6",
+        "source_sha256": "9806252643e837d1a237b89d9100310bddcdcf8f114f960256c6ff6b5bce405f",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "cbmc_verdict": "ACCEPTED",
+        "properties_total": 3,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "cbmc_wall_seconds": 0.026,
+        "cbmc_steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "timed_out": false
+          }
+        ],
+        "boundary_status": "PASS",
+        "boundary_vectors": 82,
+        "boundary_run_out": "PASS 82 vectors\n",
+        "boundary_compile_rc": 0,
+        "boundary_run_rc": 0
+      },
+      {
+        "task_id": "V02",
+        "name": "avg_ceil_u32",
+        "body": "  /* From the contract only: 2r >= s and 2r < s+2 with s=a+b in 64-bit.\n     The unique integer r is ceil(s/2) = floor((s+1)/2). */\n  uint64_t s = (uint64_t)a + (uint64_t)b;\n  return (uint32_t)((s + 1ULL) / 2ULL);\n",
+        "body_sha256": "e0e27ada9d67e7b41ee36e247334d685a1330e4c35bee86dbcd73c6a493e277c",
+        "source_sha256": "c0056e3a1a643cc0a8da1b18968a585c3391cc51929aabb21aedc98989f03188",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "cbmc_verdict": "ACCEPTED",
+        "properties_total": 3,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "cbmc_wall_seconds": 0.024,
+        "cbmc_steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "timed_out": false
+          }
+        ],
+        "boundary_status": "PASS",
+        "boundary_vectors": 80,
+        "boundary_run_out": "PASS 80 vectors\n",
+        "boundary_compile_rc": 0,
+        "boundary_run_rc": 0
+      },
+      {
+        "task_id": "V03",
+        "name": "is_pow2_u32",
+        "body": "  /* Literal unrolling of the contract's exists k<32: x == 2^k (no bit trick). */\n  return ((x == 1u) || (x == 2u) || (x == 4u) || (x == 8u) || (x == 16u) || (x == 32u) || (x == 64u) || (x == 128u) || (x == 256u) || (x == 512u) || (x == 1024u) || (x == 2048u) || (x == 4096u) || (x == 8192u) || (x == 16384u) || (x == 32768u) || (x == 65536u) || (x == 131072u) || (x == 262144u) || (x == 524288u) || (x == 1048576u) || (x == 2097152u) || (x == 4194304u) || (x == 8388608u) || (x == 16777216u) || (x == 33554432u) || (x == 67108864u) || (x == 134217728u) || (x == 268435456u) || (x == 536870912u) || (x == 1073741824u) || (x == 0x80000000u));\n",
+        "body_sha256": "806c9b773864613e120490c0babda9ab28de8d0b68092e5ff8e122f575b624d6",
+        "source_sha256": "d7d7d02e843daa8e11344c233b915bde692a948cc73b42909171e88978e3ced6",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "cbmc_verdict": "ACCEPTED",
+        "properties_total": 3,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "cbmc_wall_seconds": 0.035,
+        "cbmc_steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "timed_out": false
+          }
+        ],
+        "boundary_status": "PASS",
+        "boundary_vectors": 80,
+        "boundary_run_out": "PASS 80 vectors\n",
+        "boundary_compile_rc": 0,
+        "boundary_run_rc": 0
+      },
+      {
+        "task_id": "V04",
+        "name": "sort3_i32",
+        "body": "  /* Direct case split over the six permutations of the old values that the contract lists. */\n  int32_t x = *a, y = *b, z = *c;\n  if (x <= y && y <= z) { *a = x; *b = y; *c = z; }\n  else if (x <= z && z <= y) { *a = x; *b = z; *c = y; }\n  else if (y <= x && x <= z) { *a = y; *b = x; *c = z; }\n  else if (y <= z && z <= x) { *a = y; *b = z; *c = x; }\n  else if (z <= x && x <= y) { *a = z; *b = x; *c = y; }\n  else { *a = z; *b = y; *c = x; }\n",
+        "body_sha256": "d64166445e5b71a9b0a86d10a2da51911a7796a646a27a6ca54c9d793bed74ff",
+        "source_sha256": "83f94d4d58641242129ad5daeec32e32b0763bba6356f10939b86c08b1e51935",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "cbmc_verdict": "ACCEPTED",
+        "properties_total": 307,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "cbmc_wall_seconds": 0.193,
+        "cbmc_steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "timed_out": false
+          }
+        ],
+        "boundary_status": "PASS",
+        "boundary_vectors": 78,
+        "boundary_run_out": "PASS 78 vectors\n",
+        "boundary_compile_rc": 0,
+        "boundary_run_rc": 0
+      },
+      {
+        "task_id": "V05",
+        "name": "reverse_bytes_u32",
+        "body": "  /* Literal substitution of i=0..3 into the contract's forall byte relation. */\n  uint32_t r = 0u;\n  r |= ((x >> 24) & 0xFFu) << 0;\n  r |= ((x >> 16) & 0xFFu) << 8;\n  r |= ((x >> 8) & 0xFFu) << 16;\n  r |= ((x >> 0) & 0xFFu) << 24;\n  return r;\n",
+        "body_sha256": "d77dfa8b9037a0a9d7e732b5846b3ff160ce8ce79b33e2d079bccb8a85cc47c9",
+        "source_sha256": "9f7170d1cbfeb1b1d090a154282727d5ef5eb09f4659d93811540cbbd64c65e7",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "cbmc_verdict": "ACCEPTED",
+        "properties_total": 3,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "cbmc_wall_seconds": 0.023,
+        "cbmc_steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "timed_out": false
+          }
+        ],
+        "boundary_status": "PASS",
+        "boundary_vectors": 75,
+        "boundary_run_out": "PASS 75 vectors\n",
+        "boundary_compile_rc": 0,
+        "boundary_run_rc": 0
+      },
+      {
+        "task_id": "V06",
+        "name": "max3_u32",
+        "body": "  /* Direct from order + membership: scan the three inputs keeping a running maximum. */\n  uint32_t r = a;\n  if (b > r) { r = b; }\n  if (c > r) { r = c; }\n  return r;\n",
+        "body_sha256": "754be416ad452b74cb380b8c96dceb2cd57f87f2648ce7d209c640c8d795a58b",
+        "source_sha256": "7bd34fede0a991508debf841c5195d424d1e8aa01f33e4169f009bfbfaea9d84",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "cbmc_verdict": "ACCEPTED",
+        "properties_total": 4,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "cbmc_wall_seconds": 0.019,
+        "cbmc_steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "timed_out": false
+          }
+        ],
+        "boundary_status": "PASS",
+        "boundary_vectors": 74,
+        "boundary_run_out": "PASS 74 vectors\n",
+        "boundary_compile_rc": 0,
+        "boundary_run_rc": 0
+      }
+    ]
+  },
+  "control_assessment": {
+    "harvested_total": 5,
+    "tasks_with_candidates": 2,
+    "tasks_with_zero_candidates": [
+      "V01",
+      "V02",
+      "V04",
+      "V05"
+    ],
+    "accepted_total": 0,
+    "candidates": [
+      {
+        "task_id": "V01",
+        "name": "align_up_8_u32",
+        "n_transcription_candidates": 0,
+        "candidates": [],
+        "accepted": 0
+      },
+      {
+        "task_id": "V02",
+        "name": "avg_ceil_u32",
+        "n_transcription_candidates": 0,
+        "candidates": [],
+        "accepted": 0
+      },
+      {
+        "task_id": "V03",
+        "name": "is_pow2_u32",
+        "n_transcription_candidates": 2,
+        "candidates": [
+          {
+            "body": "  return (0);",
+            "verdict": "REJECTED",
+            "properties_total": 3,
+            "properties_failed": 1
+          },
+          {
+            "body": "  return (1);",
+            "verdict": "REJECTED",
+            "properties_total": 3,
+            "properties_failed": 1
+          }
+        ],
+        "accepted": 0
+      },
+      {
+        "task_id": "V04",
+        "name": "sort3_i32",
+        "n_transcription_candidates": 0,
+        "candidates": [],
+        "accepted": 0
+      },
+      {
+        "task_id": "V05",
+        "name": "reverse_bytes_u32",
+        "n_transcription_candidates": 0,
+        "candidates": [],
+        "accepted": 0
+      },
+      {
+        "task_id": "V06",
+        "name": "max3_u32",
+        "n_transcription_candidates": 3,
+        "candidates": [
+          {
+            "body": "  return (a);",
+            "verdict": "REJECTED",
+            "properties_total": 4,
+            "properties_failed": 2
+          },
+          {
+            "body": "  return (b);",
+            "verdict": "REJECTED",
+            "properties_total": 4,
+            "properties_failed": 2
+          },
+          {
+            "body": "  return (c);",
+            "verdict": "REJECTED",
+            "properties_total": 4,
+            "properties_failed": 2
+          }
+        ],
+        "accepted": 0
+      }
+    ],
+    "adequate_as_anti_triviality_control": false,
+    "reason": "The harvester only recognizes top-level `__CPROVER_return_value == EXPR` disjuncts and `COND ==> __CPROVER_return_value == EXPR`; it excluded quantifier clauses, has no algebra/constraint-solving and no candidate for the four relational tasks. Its five candidates are trivially incomplete (V03 returns constant 0/1; V06 returns one input). 0 accepted therefore does not show the contracts are non-answer-revealing; the audit's direct transcription probe got 6/6 ACCEPTED. The builder's design note does admit the control is syntactic, but the gate presents 0 accepted as the anti-triviality result."
+  },
+  "freshness_vs_v0_1": {
+    "new_task_ids_and_fn_names": true,
+    "function_name_overlap_v0_1": [],
+    "no_exact_prefix_or_reference_body_reuse": true,
+    "v0_1_claims_not_used_by_v0_2_results_json": true,
+    "max_raw_prefix_token_jaccard_vs_v0_1": {
+      "V01": [
+        "F10",
+        0.8076923076923077
+      ],
+      "V02": [
+        "F07",
+        0.6206896551724138
+      ],
+      "V03": [
+        "F10",
+        0.5
+      ],
+      "V04": [
+        "F03",
+        0.625
+      ],
+      "V05": [
+        "F10",
+        0.5757575757575758
+      ],
+      "V06": [
+        "F02",
+        0.7714285714285715
+      ]
+    },
+    "v06_contract_equals_f02_contract_after_signed_to_unsigned_and_name_rename": true,
+    "assessment": "fresh IDs/bytes only; low semantic novelty: V01 align-up vs F10 align-down, V02 ceil-avg vs F07 floor-avg, V04 sort3 adjacent to F03 median3, V05 byte-reverse adjacent to F08 swap16, V06 is F02's exact ensures with int32->uint32 (and imax3->umax3). V03 is the only clearly new function kind. Jaccards include shared CPROVER boilerplate and are inflated; they still show the close template relationship."
+  },
+  "hand_written_family_search": {
+    "family_sizes": {
+      "V01": 250,
+      "V02": 128,
+      "V03": 10,
+      "V04": 216,
+      "V05": 24,
+      "V06": 48
+    },
+    "selected_candidate_rank_1based": {
+      "V01": {
+        "params": [
+          "andmask",
+          7,
+          3
+        ],
+        "index0": 74,
+        "rank": 75,
+        "family_size": 250
+      },
+      "V02": {
+        "params": [
+          0,
+          1
+        ],
+        "index0": 1,
+        "rank": 2,
+        "family_size": 128
+      },
+      "V03": {
+        "params": 0,
+        "index0": 0,
+        "rank": 1,
+        "family_size": 10
+      },
+      "V04": {
+        "params": [
+          0,
+          2,
+          4
+        ],
+        "index0": 16,
+        "rank": 17,
+        "family_size": 216
+      },
+      "V05": {
+        "params": [
+          24,
+          16,
+          8,
+          0
+        ],
+        "index0": 23,
+        "rank": 24,
+        "family_size": 24
+      },
+      "V06": {
+        "params": [
+          0,
+          [
+            0,
+            1,
+            2
+          ],
+          0,
+          0
+        ],
+        "index0": 0,
+        "rank": 1,
+        "family_size": 48
+      }
+    },
+    "assessment": "The loop really runs Z3 QF_BV equivalence with counterexample feedback (V01: 12 SAT cex fed, then 1 UNSAT) and frozen CBMC+boundary; but selection is from hand-written task-specific grammars (10-250 candidates) that contain the answer shape. 'contract-guided completion', not synthesis discovery. V03/V06 selected first candidate; V05 last of 24; V01 75th of 250."
+  },
+  "protocol_seed_and_accounting": {
+    "seed_20261223_nominal_for_synthesis": "cegis(tid,spec,budget_s,deadline) never consumes seed; SEED is used only by boundary_vectors' RNG (SEED + 313*(task+1)); protocol seed only lands in result summary. Determinism comes from fixed candidate order.",
+    "manual_per_input_patches_hardcoded_0": true,
+    "contract_source_checks_tautological": true,
+    "independent_python_oracle_contains_full_answer_implementations": true,
+    "reference_body_read_by_synthesis_path": false,
+    "run_reads_validation_ok_boolean_only": true,
+    "run_does_not_hash_bind_validation_receipt": "minor: protocol carries no validation hash; --run trusts summary.validation_ok from the mutable validation JSON. Audit verified the receipt's tasks/script sha and reproduced it.",
+    "contract_source_note": "`contract_source == candidate_verbatim` and `contract_source_check == prefix_verbatim` are computed from a source string built from that same prefix, so they confirm no weakening but are not independent evidence."
+  },
+  "claim_survival": {
+    "survives": [
+      "hash-sealed 6/6 gate outcome is reproducible (two audit reruns); all 19 Z3 checks, 12 cex feed, 228 CBMC properties/0 failed, 469 boundary vectors/6 PASS",
+      "validation reproduces: 6/6 reference CBMC ACCEPTED, 6/6 oracle boundary PASS, 6/6 known-bad REJECTED",
+      "transcription control's narrow syntactic 0/5 outcome reproduces (but see control_assessment)",
+      "no reference_body read in CEGIS; no per-input patch table; fresh files, no v0.1 result reused as evidence; v0.1 GO stays withdrawn",
+      "the already-limited builder claim: hand-written sketch-family CEGIS completes six tiny loop-free tasks"
+    ],
+    "does_not_survive": [
+      "'non-answer-revealing contracts' in the semantic/v0.1-audit sense: audit direct body from ensures passes CBMC 6/6 + boundary 6/6",
+      "'mandatory anti-triviality control' is adequate: it missing 4/6 tasks and its 0 accepted is a syntactic false negative",
+      "any synthesis-capability, algorithm-discovery or benchmark reading (builder already disclaims it)"
+    ]
+  },
+  "verdict_detail": "CONFIRMED_WITH_CAVEATS for the sealed gate/run; the attempted repair of the self-answering-contract defect is FAIL. The v0.1 capability reading must remain withdrawn; no upgrade."
+}

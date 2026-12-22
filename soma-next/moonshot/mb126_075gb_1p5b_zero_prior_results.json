@@ -1,0 +1,24 @@
+{
+  "experiment": "MB-126_075gb_1p5b_zero_prior_threshold",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 83.06,
+  "backbone": "Qwen/Qwen2.5-1.5B-Instruct",
+  "cartridge": {
+    "path": "/tmp/edge-1p5b-soma-geo-v1-r4.soma_cart",
+    "size_kb": 141.62,
+    "crc32": "0x5E41A46A"
+  },
+  "base_fence_stripped": 0,
+  "solo": {
+    "passed": 0,
+    "drift_pct": -0.4409
+  },
+  "pushpull_neg15": {
+    "passed": 0,
+    "drift_pct": 0.1711
+  },
+  "best_mode": "Solo_Pos",
+  "pure_zero_prior_lift_pp": 0.0,
+  "best_drift_pct": -0.4409,
+  "verdict": "KILL"
+}

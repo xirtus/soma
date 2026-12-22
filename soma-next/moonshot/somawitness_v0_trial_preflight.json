@@ -1,0 +1,119 @@
+{
+  "schema": "soma.somawitness.v0.trial/1.dryrun",
+  "created_utc": "2026-12-21T09:05:29Z",
+  "trial_version": "somawitness-v0-trial/1.0.0",
+  "model_called": false,
+  "torch_imported": false,
+  "flat_dir": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot",
+  "tasks_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somawitness_v0_trial_tasks.json",
+  "tasks_sha256": "cf0f3ec78d7769925347da55e5dd0a317c7dc6799caff1b2a9f3860ec929543d",
+  "tasks_canonical_sha256": "9fda437586ac3e61cf8861e6047eea004639f60e11c9eab9aad4bcc98619e60d",
+  "scope": "discharged_subset",
+  "gate_claim_allowed": false,
+  "task_ids": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05"
+  ],
+  "task_names": [
+    "isqrt_u16",
+    "biquad_q15_value",
+    "slab_alloc_u32",
+    "sum_multiples_below_u64",
+    "dot2_i32_exact"
+  ],
+  "task_user_prompt_chars": [
+    893,
+    1550,
+    1472,
+    997,
+    1151
+  ],
+  "tools": {
+    "cbmc": {
+      "path": "/opt/homebrew/bin/cbmc",
+      "version": "6.11.0 (cbmc-6.11.0)"
+    },
+    "goto-cc": {
+      "path": "/opt/homebrew/bin/goto-cc",
+      "version": "clang version 21.0.0 (goto-cc 6.11.0 (cbmc-6.11.0))"
+    },
+    "goto-instrument": {
+      "path": "/opt/homebrew/bin/goto-instrument",
+      "version": "6.11.0 (cbmc-6.11.0)"
+    }
+  },
+  "cbmc_ready": true,
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "decode": {
+    "do_sample": false,
+    "num_return_sequences": 1,
+    "max_new_tokens": 800,
+    "temperature": null,
+    "top_p": null,
+    "top_k": null,
+    "repetition_penalty": 1.0
+  },
+  "seed_default": 20261221,
+  "cbmc_timeout_s": 120,
+  "staging_files": [
+    "somawitness_v0_trial_tasks.json",
+    "experiment_somawitness_v0_trial.py",
+    "experiment_somawitness_v0.py",
+    "somawitness_v0_results.json"
+  ],
+  "staging_note": "copy the 4 files flat into one directory (e.g. /content/somawitness_v0); run from there with --flat-dir .",
+  "gate": {
+    "gate_claim_allowed": false,
+    "reason": "scope is the 5-task discharged subset, not the 10-task gate panel",
+    "full_panel_rule": {
+      "n_tasks": 10,
+      "go_if_accepted_at_least": 4,
+      "kill_if": [
+        "any accepted task needs a human-edited proof",
+        "witness-arm accepted count < 4/10",
+        "annotation burden removes most solves (witness arm < 1/3 of matched plain-prompt solves)"
+      ]
+    },
+    "descriptive_report": "report accepted/5; no capability claim"
+  },
+  "checks_passed": true,
+  "problems": [],
+  "reference_check": {
+    "ok": true,
+    "results": {
+      "W01": {
+        "verdict": "DISCHARGED",
+        "properties_total": 14,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 0.661
+      },
+      "W02": {
+        "verdict": "DISCHARGED",
+        "properties_total": 30,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 13.747
+      },
+      "W03": {
+        "verdict": "DISCHARGED",
+        "properties_total": 102,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 0.057
+      },
+      "W04": {
+        "verdict": "DISCHARGED",
+        "properties_total": 5,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 0.018
+      },
+      "W05": {
+        "verdict": "DISCHARGED",
+        "properties_total": 10,
+        "properties_failed": 0,
+        "cbmc_wall_seconds": 17.779
+      }
+    }
+  }
+}

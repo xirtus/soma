@@ -1,0 +1,848 @@
+{
+  "experiment": "MB159_r009",
+  "seed": 159009,
+  "cases": [
+    {
+      "name": "field_00",
+      "text": "soma_sdf field_00 {\n FIELD f0 = BOX(1.25, 0.9, 0.75);\n FIELD f1 = TRANSLATE(f0, 1.3, 1.2, 1.1);\n RENDER f1;\n}",
+      "half": [
+        1.25,
+        0.9,
+        0.75
+      ],
+      "center": [
+        1.3,
+        1.2,
+        1.1
+      ],
+      "kind": "plain",
+      "radius": 0.17,
+      "csg": "single",
+      "other": [
+        2.55,
+        1.3,
+        1.02
+      ],
+      "ball": 0.48
+    },
+    {
+      "name": "field_01",
+      "text": "soma_sdf field_01 {\n FIELD f0 = BOX(0.8, 1.65, 1.6);\n FIELD f1 = TRANSLATE(f0, 1.5, -0.5, -0.6);\n FIELD f2 = SPHERE(0.512);\n FIELD f3 = TRANSLATE(f2, 2.3, -0.4, -0.6799999999999999);\n FIELD f4 = UNION(f1, f3);\n RENDER f4;\n}",
+      "half": [
+        0.8,
+        1.65,
+        1.6
+      ],
+      "center": [
+        1.5,
+        -0.5,
+        -0.6
+      ],
+      "kind": "plain",
+      "radius": 0.17,
+      "csg": "union",
+      "other": [
+        2.3,
+        -0.4,
+        -0.6799999999999999
+      ],
+      "ball": 0.512
+    },
+    {
+      "name": "field_02",
+      "text": "soma_sdf field_02 {\n FIELD f0 = BOX(1.15, 1.2, 0.7);\n FIELD f1 = TRANSLATE(f0, 1.6, 0.7, 1.3);\n FIELD f2 = SPHERE(0.448);\n FIELD f3 = TRANSLATE(f2, 2.75, 0.7999999999999999, 1.22);\n FIELD f4 = INTERSECT(f1, f3);\n RENDER f4;\n}",
+      "half": [
+        1.15,
+        1.2,
+        0.7
+      ],
+      "center": [
+        1.6,
+        0.7,
+        1.3
+      ],
+      "kind": "plain",
+      "radius": 0.13,
+      "csg": "intersect",
+      "other": [
+        2.75,
+        0.7999999999999999,
+        1.22
+      ],
+      "ball": 0.448
+    },
+    {
+      "name": "field_03",
+      "text": "soma_sdf field_03 {\n FIELD f0 = BOX(0.65, 1.65, 1.2);\n FIELD f1 = TRANSLATE(f0, 0.4, -1.0, 0.2);\n FIELD f2 = SPHERE(0.416);\n FIELD f3 = TRANSLATE(f2, 1.05, -0.9, 0.12000000000000001);\n FIELD f4 = SUBTRACT(f1, f3);\n RENDER f4;\n}",
+      "half": [
+        0.65,
+        1.65,
+        1.2
+      ],
+      "center": [
+        0.4,
+        -1.0,
+        0.2
+      ],
+      "kind": "plain",
+      "radius": 0.13,
+      "csg": "subtract",
+      "other": [
+        1.05,
+        -0.9,
+        0.12000000000000001
+      ],
+      "ball": 0.416
+    },
+    {
+      "name": "field_04",
+      "text": "soma_sdf field_04 {\n FIELD f0 = BOX(1.4, 0.75, 1.1);\n FIELD f1 = TRANSLATE(f0, -0.6, 0.7, -0.2);\n FIELD f2 = ROUND(f1, 0.09);\n RENDER f2;\n}",
+      "half": [
+        1.4,
+        0.75,
+        1.1
+      ],
+      "center": [
+        -0.6,
+        0.7,
+        -0.2
+      ],
+      "kind": "round",
+      "radius": 0.09,
+      "csg": "single",
+      "other": [
+        0.7999999999999999,
+        0.7999999999999999,
+        -0.28
+      ],
+      "ball": 0.48
+    },
+    {
+      "name": "field_05",
+      "text": "soma_sdf field_05 {\n FIELD f0 = BOX(1.35, 0.9, 0.75);\n FIELD f1 = TRANSLATE(f0, 0.6, 1.6, -0.8);\n FIELD f2 = ROUND(f1, 0.13);\n FIELD f3 = SPHERE(0.48);\n FIELD f4 = TRANSLATE(f3, 1.9500000000000002, 1.7000000000000002, -0.88);\n FIELD f5 = UNION(f2, f4);\n RENDER f5;\n}",
+      "half": [
+        1.35,
+        0.9,
+        0.75
+      ],
+      "center": [
+        0.6,
+        1.6,
+        -0.8
+      ],
+      "kind": "round",
+      "radius": 0.13,
+      "csg": "union",
+      "other": [
+        1.9500000000000002,
+        1.7000000000000002,
+        -0.88
+      ],
+      "ball": 0.48
+    },
+    {
+      "name": "field_06",
+      "text": "soma_sdf field_06 {\n FIELD f0 = BOX(1.35, 0.6, 1.45);\n FIELD f1 = TRANSLATE(f0, 1.2, 1.3, -0.7);\n FIELD f2 = ROUND(f1, 0.17);\n FIELD f3 = SPHERE(0.384);\n FIELD f4 = TRANSLATE(f3, 2.55, 1.4000000000000001, -0.7799999999999999);\n FIELD f5 = INTERSECT(f2, f4);\n RENDER f5;\n}",
+      "half": [
+        1.35,
+        0.6,
+        1.45
+      ],
+      "center": [
+        1.2,
+        1.3,
+        -0.7
+      ],
+      "kind": "round",
+      "radius": 0.17,
+      "csg": "intersect",
+      "other": [
+        2.55,
+        1.4000000000000001,
+        -0.7799999999999999
+      ],
+      "ball": 0.384
+    },
+    {
+      "name": "field_07",
+      "text": "soma_sdf field_07 {\n FIELD f0 = BOX(0.9, 1.3, 1.0);\n FIELD f1 = TRANSLATE(f0, -1.3, -0.3, 1.5);\n FIELD f2 = ROUND(f1, 0.09);\n FIELD f3 = SPHERE(0.576);\n FIELD f4 = TRANSLATE(f3, -0.4, -0.19999999999999998, 1.42);\n FIELD f5 = SUBTRACT(f2, f4);\n RENDER f5;\n}",
+      "half": [
+        0.9,
+        1.3,
+        1.0
+      ],
+      "center": [
+        -1.3,
+        -0.3,
+        1.5
+      ],
+      "kind": "round",
+      "radius": 0.09,
+      "csg": "subtract",
+      "other": [
+        -0.4,
+        -0.19999999999999998,
+        1.42
+      ],
+      "ball": 0.576
+    },
+    {
+      "name": "field_08",
+      "text": "soma_sdf field_08 {\n FIELD f0 = BOX(1.45, 1.5, 1.4);\n FIELD f1 = TRANSLATE(f0, -0.8, 0.3, 0.7);\n FIELD f2 = SHELL(f1, 0.09);\n RENDER f2;\n}",
+      "half": [
+        1.45,
+        1.5,
+        1.4
+      ],
+      "center": [
+        -0.8,
+        0.3,
+        0.7
+      ],
+      "kind": "shell",
+      "radius": 0.09,
+      "csg": "single",
+      "other": [
+        0.6499999999999999,
+        0.4,
+        0.62
+      ],
+      "ball": 0.896
+    },
+    {
+      "name": "field_09",
+      "text": "soma_sdf field_09 {\n FIELD f0 = BOX(0.8, 0.55, 1.05);\n FIELD f1 = TRANSLATE(f0, -1.1, -1.2, -0.4);\n FIELD f2 = SHELL(f1, 0.09);\n FIELD f3 = SPHERE(0.352);\n FIELD f4 = TRANSLATE(f3, -0.30000000000000004, -1.0999999999999999, -0.48000000000000004);\n FIELD f5 = UNION(f2, f4);\n RENDER f5;\n}",
+      "half": [
+        0.8,
+        0.55,
+        1.05
+      ],
+      "center": [
+        -1.1,
+        -1.2,
+        -0.4
+      ],
+      "kind": "shell",
+      "radius": 0.09,
+      "csg": "union",
+      "other": [
+        -0.30000000000000004,
+        -1.0999999999999999,
+        -0.48000000000000004
+      ],
+      "ball": 0.352
+    },
+    {
+      "name": "field_10",
+      "text": "soma_sdf field_10 {\n FIELD f0 = BOX(1.3, 0.75, 0.65);\n FIELD f1 = TRANSLATE(f0, 0.8, 1.5, -0.5);\n FIELD f2 = SHELL(f1, 0.17);\n FIELD f3 = SPHERE(0.416);\n FIELD f4 = TRANSLATE(f3, 2.1, 1.6, -0.58);\n FIELD f5 = INTERSECT(f2, f4);\n RENDER f5;\n}",
+      "half": [
+        1.3,
+        0.75,
+        0.65
+      ],
+      "center": [
+        0.8,
+        1.5,
+        -0.5
+      ],
+      "kind": "shell",
+      "radius": 0.17,
+      "csg": "intersect",
+      "other": [
+        2.1,
+        1.6,
+        -0.58
+      ],
+      "ball": 0.416
+    },
+    {
+      "name": "field_11",
+      "text": "soma_sdf field_11 {\n FIELD f0 = BOX(1.0, 1.6, 0.7);\n FIELD f1 = TRANSLATE(f0, 1.0, -0.7, 0.2);\n FIELD f2 = SHELL(f1, 0.09);\n FIELD f3 = SPHERE(0.448);\n FIELD f4 = TRANSLATE(f3, 2.0, -0.6, 0.12000000000000001);\n FIELD f5 = SUBTRACT(f2, f4);\n RENDER f5;\n}",
+      "half": [
+        1.0,
+        1.6,
+        0.7
+      ],
+      "center": [
+        1.0,
+        -0.7,
+        0.2
+      ],
+      "kind": "shell",
+      "radius": 0.09,
+      "csg": "subtract",
+      "other": [
+        2.0,
+        -0.6,
+        0.12000000000000001
+      ],
+      "ball": 0.448
+    }
+  ],
+  "tolerance": 1e-07,
+  "interpretation": "scalar subset only, no native compilation. CSG field values follow SF68 min/max semantics",
+  "sha256": "1b43980d575503852dfca3057f3acad75dd7bc18376d69aa2a35b956b1bfaf43",
+  "summary": {
+    "fixed": {
+      "exact": 12,
+      "valid": 12,
+      "fence_normalized": 12,
+      "total_probes": 4148,
+      "sign_errors_among_valid": 0,
+      "max_error_among_valid": 0.0,
+      "sign_failures_among_valid": 0,
+      "boundary_failures_among_valid": 0
+    },
+    "direct": {
+      "exact": 0,
+      "valid": 0,
+      "fence_normalized": 0,
+      "total_probes": 4148,
+      "sign_errors_among_valid": 0,
+      "max_error_among_valid": null,
+      "sign_failures_among_valid": 0,
+      "boundary_failures_among_valid": 0,
+      "amortized_generation_ms": 5710.300515083266
+    },
+    "demonstrated": {
+      "exact": 7,
+      "valid": 12,
+      "fence_normalized": 7,
+      "total_probes": 4148,
+      "sign_errors_among_valid": 785,
+      "max_error_among_valid": 7.7406742915894675,
+      "sign_failures_among_valid": 5,
+      "boundary_failures_among_valid": 5,
+      "amortized_generation_ms": 5028.049093582619
+    }
+  },
+  "details": {
+    "fixed": [
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_00",
+        "source": "pub fn field_00(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (1.3);\nlet v1 = y - (1.2);\nlet v2 = z - (1.1);\nlet v3 = v0.abs() - 1.25;\nlet v4 = v1.abs() - 0.9;\nlet v5 = v2.abs() - 0.75;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nv9\n}",
+        "probes": 233,
+        "inside": 28,
+        "boundary": 26
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_01",
+        "source": "pub fn field_01(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (1.5);\nlet v1 = y - (-0.5);\nlet v2 = z - (-0.6);\nlet v3 = v0.abs() - 0.8;\nlet v4 = v1.abs() - 1.65;\nlet v5 = v2.abs() - 1.6;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = x - (2.3);\nlet v11 = y - (-0.4);\nlet v12 = z - (-0.6799999999999999);\nlet v13 = (v10*v10 + v11*v11 + v12*v12).sqrt() - 0.512;\nlet v14 = v9.min(v13);\nv14\n}",
+        "probes": 337,
+        "inside": 94,
+        "boundary": 58
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_02",
+        "source": "pub fn field_02(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (1.6);\nlet v1 = y - (0.7);\nlet v2 = z - (1.3);\nlet v3 = v0.abs() - 1.15;\nlet v4 = v1.abs() - 1.2;\nlet v5 = v2.abs() - 0.7;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = x - (2.75);\nlet v11 = y - (0.7999999999999999);\nlet v12 = z - (1.22);\nlet v13 = (v10*v10 + v11*v11 + v12*v12).sqrt() - 0.448;\nlet v14 = v9.max(v13);\nv14\n}",
+        "probes": 337,
+        "inside": 10,
+        "boundary": 26
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_03",
+        "source": "pub fn field_03(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (0.4);\nlet v1 = y - (-1.0);\nlet v2 = z - (0.2);\nlet v3 = v0.abs() - 0.65;\nlet v4 = v1.abs() - 1.65;\nlet v5 = v2.abs() - 1.2;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = x - (1.05);\nlet v11 = y - (-0.9);\nlet v12 = z - (0.12000000000000001);\nlet v13 = (v10*v10 + v11*v11 + v12*v12).sqrt() - 0.416;\nlet v14 = v9.max(-v13);\nv14\n}",
+        "probes": 337,
+        "inside": 50,
+        "boundary": 58
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_04",
+        "source": "pub fn field_04(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (-0.6);\nlet v1 = y - (0.7);\nlet v2 = z - (-0.2);\nlet v3 = v0.abs() - 1.4;\nlet v4 = v1.abs() - 0.75;\nlet v5 = v2.abs() - 1.1;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9 - 0.09;\nv10\n}",
+        "probes": 233,
+        "inside": 36,
+        "boundary": 26
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_05",
+        "source": "pub fn field_05(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (0.6);\nlet v1 = y - (1.6);\nlet v2 = z - (-0.8);\nlet v3 = v0.abs() - 1.35;\nlet v4 = v1.abs() - 0.9;\nlet v5 = v2.abs() - 0.75;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9 - 0.13;\nlet v11 = x - (1.9500000000000002);\nlet v12 = y - (1.7000000000000002);\nlet v13 = z - (-0.88);\nlet v14 = (v11*v11 + v12*v12 + v13*v13).sqrt() - 0.48;\nlet v15 = v10.min(v14);\nv15\n}",
+        "probes": 337,
+        "inside": 111,
+        "boundary": 34
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_06",
+        "source": "pub fn field_06(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (1.2);\nlet v1 = y - (1.3);\nlet v2 = z - (-0.7);\nlet v3 = v0.abs() - 1.35;\nlet v4 = v1.abs() - 0.6;\nlet v5 = v2.abs() - 1.45;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9 - 0.17;\nlet v11 = x - (2.55);\nlet v12 = y - (1.4000000000000001);\nlet v13 = z - (-0.7799999999999999);\nlet v14 = (v11*v11 + v12*v12 + v13*v13).sqrt() - 0.384;\nlet v15 = v10.max(v14);\nv15\n}",
+        "probes": 337,
+        "inside": 18,
+        "boundary": 18
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_07",
+        "source": "pub fn field_07(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (-1.3);\nlet v1 = y - (-0.3);\nlet v2 = z - (1.5);\nlet v3 = v0.abs() - 0.9;\nlet v4 = v1.abs() - 1.3;\nlet v5 = v2.abs() - 1.0;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9 - 0.09;\nlet v11 = x - (-0.4);\nlet v12 = y - (-0.19999999999999998);\nlet v13 = z - (1.42);\nlet v14 = (v11*v11 + v12*v12 + v13*v13).sqrt() - 0.576;\nlet v15 = v10.max(-v14);\nv15\n}",
+        "probes": 337,
+        "inside": 64,
+        "boundary": 42
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_08",
+        "source": "pub fn field_08(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (-0.8);\nlet v1 = y - (0.3);\nlet v2 = z - (0.7);\nlet v3 = v0.abs() - 1.45;\nlet v4 = v1.abs() - 1.5;\nlet v5 = v2.abs() - 1.4;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9.abs() - 0.09;\nv10\n}",
+        "probes": 337,
+        "inside": 61,
+        "boundary": 52
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_09",
+        "source": "pub fn field_09(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (-1.1);\nlet v1 = y - (-1.2);\nlet v2 = z - (-0.4);\nlet v3 = v0.abs() - 0.8;\nlet v4 = v1.abs() - 0.55;\nlet v5 = v2.abs() - 1.05;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9.abs() - 0.09;\nlet v11 = x - (-0.30000000000000004);\nlet v12 = y - (-1.0999999999999999);\nlet v13 = z - (-0.48000000000000004);\nlet v14 = (v11*v11 + v12*v12 + v13*v13).sqrt() - 0.352;\nlet v15 = v10.min(v14);\nv15\n}",
+        "probes": 441,
+        "inside": 111,
+        "boundary": 68
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_10",
+        "source": "pub fn field_10(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (0.8);\nlet v1 = y - (1.5);\nlet v2 = z - (-0.5);\nlet v3 = v0.abs() - 1.3;\nlet v4 = v1.abs() - 0.75;\nlet v5 = v2.abs() - 0.65;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9.abs() - 0.17;\nlet v11 = x - (2.1);\nlet v12 = y - (1.6);\nlet v13 = z - (-0.58);\nlet v14 = (v11*v11 + v12*v12 + v13*v13).sqrt() - 0.416;\nlet v15 = v10.max(v14);\nv15\n}",
+        "probes": 441,
+        "inside": 10,
+        "boundary": 10
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_11",
+        "source": "pub fn field_11(x: f64, y: f64, z: f64) -> f64 {\nlet v0 = x - (1.0);\nlet v1 = y - (-0.7);\nlet v2 = z - (0.2);\nlet v3 = v0.abs() - 1.0;\nlet v4 = v1.abs() - 1.6;\nlet v5 = v2.abs() - 0.7;\nlet v6 = v3.max(0.0);\nlet v7 = v4.max(0.0);\nlet v8 = v5.max(0.0);\nlet v9 = (v6*v6 + v7*v7 + v8*v8).sqrt() + v3.max(v4).max(v5).min(0.0);\nlet v10 = v9.abs() - 0.09;\nlet v11 = x - (2.0);\nlet v12 = y - (-0.6);\nlet v13 = z - (0.12000000000000001);\nlet v14 = (v11*v11 + v12*v12 + v13*v13).sqrt() - 0.448;\nlet v15 = v10.max(-v14);\nv15\n}",
+        "probes": 441,
+        "inside": 68,
+        "boundary": 58
+      }
+    ],
+    "direct": [
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_00",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let x0 = x - 1.3;\n    let y0 = y - 1.2;\n    let z0 = z - 1.1;\n    let dx = x0.abs() - 1.25;\n    let dy = y0.abs() - 0.9;\n    let dz = z0.abs() - 0.75;\n    let d = dx.max(0.0).max(dy.max(0.0)).max(dz.max(0.0));\n    let inside_x = dx.min(0.0);\n    let inside_y = dy.min(0.0);\n    let inside_z = dz.min(0.0);\n    let q = vec3!(inside_x.powi(2), inside_y.powi(2), inside_z.powi(2)).sum::<f64>().sqrt();\n    let q = if d > 0.0 { q } else { -q };\n    d.min(q)\n}\n```",
+        "probes": 233,
+        "inside": 28,
+        "boundary": 26
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_01",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = (x.abs().min(0.8) + y.abs().min(1.65) + z.abs().min(1.6)).sqrt();\n    let f1 = ((x - 1.5).abs().min(0.8) + (y + 0.5).abs().min(1.65) + (z + 0.6).abs().min(1.6)).sqrt();\n    let f2 = ((x - 2.3).powi(2) + (y + 0.4).powi(2) + (z + 0.6799999999999999).powi(2)).sqrt() - 0.512;\n    let f3 = f1.min(f2);\n    f3\n}\n```",
+        "probes": 337,
+        "inside": 94,
+        "boundary": 58
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_02",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = x.abs().min(1.15) + y.abs().min(1.2) + z.abs().min(0.7) - 1.15;\n    let f1 = (x - 1.6).abs().min(1.15) + (y - 0.7).abs().min(1.2) + (z - 1.3).abs().min(0.7) - 1.15;\n    let f2 = ((x - 2.75).powi(2) + (y - 0.7999999999999999).powi(2) + (z - 1.22).powi(2)).sqrt() - 0.448;\n    let f3 = f1.max(f2);\n    f3\n}\n```",
+        "probes": 337,
+        "inside": 10,
+        "boundary": 26
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_03",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = (x.abs().min(0.65) + y.abs().min(1.65) + z.abs().min(1.2)).sqrt();\n    let f1 = ((x - 0.4).abs().min(0.65) + (y + 1.0).abs().min(1.65) + (z - 0.2).abs().min(1.2)).sqrt();\n    let f2 = ((x - 1.05).powi(2) + (y + 0.9).powi(2) + (z - 0.12000000000000001).powi(2)).sqrt() - 0.416;\n    let f3 = f1.max(-f2);\n    f3\n}\n```",
+        "probes": 337,
+        "inside": 50,
+        "boundary": 58
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_04",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = x.abs().min(0.7) + y.abs().min(0.375) + z.abs().min(0.55) - 1.4;\n    let f1 = (x + 0.6).abs().min(0.7) + (y - 0.7).abs().min(0.375) + (z + 0.2).abs().min(0.55) - 1.4;\n    let f2 = f1 - 0.09;\n    f2\n}\n```",
+        "probes": 233,
+        "inside": 36,
+        "boundary": 26
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_05",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let dx0 = (x.abs() - 1.35).max(0.0);\n    let dy0 = (y.abs() - 0.9).max(0.0);\n    let dz0 = (z.abs() - 0.75).max(0.0);\n    let f0 = (dx0.powi(2) + dy0.powi(2) + dz0.powi(2)).sqrt();\n\n    let f1 = ((x - 0.6).abs() - 1.35).max(0.0);\n    let f2 = ((y - 1.6).abs() - 0.9).max(0.0);\n    let f3 = ((z + 0.8).abs() - 0.75).max(0.0);\n    let f1 = (f1.powi(2) + f2.powi(2) + f3.powi(2)).sqrt();\n\n    let f2 = f1 - 0.13;\n\n    let dx3 = x - 1.9500000000000002;\n    let dy3 = y - 1.7000000000000002;\n    let dz3 = z + 0.88;\n    let f3 = (dx3.powi(2) + dy3.powi(2) + dz3.powi(2)).sqrt() - 0.48;\n\n    let f5 = f2.min(f3);\n\n    f5\n}\n```",
+        "probes": 337,
+        "inside": 111,
+        "boundary": 34
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_06",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = (x.abs().min(1.35) + y.abs().min(0.6) + z.abs().min(1.45)).min(3.4);\n    let f1 = ((x - 1.2).abs().min(1.35) + (y - 1.3).abs().min(0.6) + (z + 0.7).abs().min(1.45)).min(3.4);\n    let f2 = f1 - 0.17;\n    let f3 = ((x - 2.55).powi(2) + (y - 1.4000000000000001).powi(2) + (z + 0.7799999999999999).powi(2)).sqrt() - 0.384;\n    let f4 = f2.max(f3);\n    f4\n}\n```",
+        "probes": 337,
+        "inside": 18,
+        "boundary": 18
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_07",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = x.abs().min(0.9) + y.abs().min(1.3) + z.abs().min(1.0) - 1.0;\n    let f1 = (x + 1.3).abs().min(0.9) + (y + 0.3).abs().min(1.3) + (z - 1.5).abs().min(1.0) - 1.0;\n    let f2 = f1 - 0.09;\n    let f3 = ((x + 0.4).powi(2) + (y + 0.19999999999999998).powi(2) + (z - 1.42).powi(2)).sqrt() - 0.576;\n    let f5 = f2.max(-f3);\n    f5\n}\n```",
+        "probes": 337,
+        "inside": 64,
+        "boundary": 42
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_08",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let dx = x + 0.8;\n    let dy = y - 0.3;\n    let dz = z - 0.7;\n    let box_dist = dx.abs().min(0.725) + dy.abs().min(0.75) + dz.abs().min(0.7);\n    let shell_dist = (box_dist - 1.45).abs() - 0.09;\n    shell_dist\n}\n```",
+        "probes": 337,
+        "inside": 61,
+        "boundary": 52
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_09",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = (x.abs().min(0.8) + y.abs().min(0.55) + z.abs().min(1.05)).min(3.0) - 3.0;\n    let f1 = ((x + 1.1).abs().min(0.8) + (y + 1.2).abs().min(0.55) + (z + 0.4).abs().min(1.05)).min(3.0) - 3.0;\n    let f2 = f1.abs() - 0.09;\n    let f3 = (x.powi(2) + y.powi(2) + z.powi(2)).sqrt() - 0.352;\n    let f4 = ((x + 0.30000000000000004).powi(2) + (y + 1.0999999999999999).powi(2) + (z + 0.48000000000000004).powi(2)).sqrt() - 0.352;\n    f2.min(f4)\n}\n```",
+        "probes": 441,
+        "inside": 111,
+        "boundary": 68
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_10",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = x.abs().min(1.3) + y.abs().min(0.75) + z.abs().min(0.65) - 1.3;\n    let f1 = (x - 0.8).abs().min(1.3) + (y - 1.5).abs().min(0.75) + (z + 0.5).abs().min(0.65) - 1.3;\n    let f2 = f1.abs() - 0.17;\n    let f3 = ((x - 2.1).powi(2) + (y - 1.6).powi(2) + (z + 0.58).powi(2)).sqrt() - 0.416;\n    let f4 = f2.min(f3);\n    f4\n}\n```",
+        "probes": 441,
+        "inside": 10,
+        "boundary": 10
+      },
+      {
+        "valid": false,
+        "exact": false,
+        "reason": "header or wrapper",
+        "fence_only_exact": false,
+        "name": "field_11",
+        "source": "```rust\npub fn soma_sdf(x: f64, y: f64, z: f64) -> f64 {\n    let f0 = x.abs().min(1.0) + y.abs().min(1.6) + z.abs().min(0.7) - 1.0;\n    let f1 = (x - 1.0).abs().min(1.0) + (y + 0.7).abs().min(1.6) + (z - 0.2).abs().min(0.7) - 1.0;\n    let f2 = f1.abs() - 0.09;\n    let f3 = ((x - 2.0).powi(2) + (y + 0.6).powi(2) + (z - 0.12000000000000001).powi(2)).sqrt() - 0.448;\n    let f5 = f2.max(-f3);\n    f5\n}\n```",
+        "probes": 441,
+        "inside": 68,
+        "boundary": 58
+      }
+    ],
+    "demonstrated": [
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_00",
+        "source": "pub fn field_00(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 1.3).abs() - 1.25;\n let qy = (y - 1.2).abs() - 0.9;\n let qz = (z - 1.1).abs() - 0.75;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n d\n}",
+        "probes": 233,
+        "inside": 28,
+        "boundary": 26
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_01",
+        "source": "pub fn field_01(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 1.5).abs() - 0.8;\n let qy = (y + 0.5).abs() - 1.65;\n let qz = (z + 0.6).abs() - 1.6;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n\n let dx = x - 2.3;\n let dy = y + 0.4;\n let dz = z + 0.6799999999999999;\n let d2 = (dx*dx + dy*dy + dz*dz).sqrt() - 0.512;\n\n d1.min(d2)\n}",
+        "probes": 337,
+        "inside": 94,
+        "boundary": 58
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_02",
+        "source": "pub fn field_02(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 1.6).abs() - 1.15;\n let qy = (y - 0.7).abs() - 1.2;\n let qz = (z - 1.3).abs() - 0.7;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n\n let dx = x - 2.75;\n let dy = y - 0.7999999999999999;\n let dz = z - 1.22;\n let d2 = (dx*dx + dy*dy + dz*dz).sqrt() - 0.448;\n\n d1.max(d2)\n}",
+        "probes": 337,
+        "inside": 10,
+        "boundary": 26
+      },
+      {
+        "valid": true,
+        "exact": false,
+        "sign_errors": 219,
+        "boundary_errors": 41,
+        "worst": 7.64937583398093,
+        "mean": 2.0548061214595363,
+        "fence_only_exact": false,
+        "name": "field_03",
+        "source": "pub fn field_03(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 0.4).abs() - 0.65;\n let qy = (y + 1.0).abs() - 1.65;\n let qz = (z - 0.2).abs() - 1.2;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n\n let dx = x - 1.05;\n let dy = y + 0.9;\n let dz = z - 0.12000000000000001;\n let d2 = (dx*dx + dy*dy + dz*dz).sqrt() - 0.416;\n\n -d1.max(d2)\n}",
+        "probes": 337,
+        "inside": 50,
+        "boundary": 58
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_04",
+        "source": "pub fn field_04(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x + 0.6).abs() - 1.4;\n let qy = (y - 0.7).abs() - 0.75;\n let qz = (z + 0.2).abs() - 1.1;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n d - 0.09\n}",
+        "probes": 233,
+        "inside": 36,
+        "boundary": 26
+      },
+      {
+        "valid": true,
+        "exact": false,
+        "sign_errors": 10,
+        "boundary_errors": 9,
+        "worst": 0.13,
+        "mean": 0.017470209886755555,
+        "fence_only_exact": false,
+        "name": "field_05",
+        "source": "pub fn field_05(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 0.6).abs() - 1.35;\n let qy = (y - 1.6).abs() - 0.9;\n let qz = (z + 0.8).abs() - 0.75;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n let d2 = ((x - 1.9500000000000002).powi(2) + (y - 1.7000000000000002).powi(2) + (z + 0.88).powi(2)).sqrt() - 0.48;\n d1.min(d2) - 0.13\n}",
+        "probes": 337,
+        "inside": 111,
+        "boundary": 34
+      },
+      {
+        "valid": true,
+        "exact": false,
+        "sign_errors": 17,
+        "boundary_errors": 17,
+        "worst": 0.17000000000000004,
+        "mean": 0.15047004701457242,
+        "fence_only_exact": false,
+        "name": "field_06",
+        "source": "pub fn field_06(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 1.2).abs() - 1.35;\n let qy = (y - 1.3).abs() - 0.6;\n let qz = (z + 0.7).abs() - 1.45;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n let d2 = ((x - 2.55).powi(2) + (y - 1.4000000000000001).powi(2) + (z + 0.7799999999999999).powi(2)).sqrt() - 0.384;\n d1.max(d2) - 0.17\n}",
+        "probes": 337,
+        "inside": 18,
+        "boundary": 18
+      },
+      {
+        "valid": true,
+        "exact": false,
+        "sign_errors": 236,
+        "boundary_errors": 34,
+        "worst": 5.751544973670992,
+        "mean": 1.2207356165591186,
+        "fence_only_exact": false,
+        "name": "field_07",
+        "source": "pub fn field_07(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x + 1.3).abs() - 0.9;\n let qy = (y + 0.3).abs() - 1.3;\n let qz = (z - 1.5).abs() - 1.0;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n let d2 = ((x + 0.4).powi(2) + (y + 0.2).powi(2) + (z - 1.42).powi(2)).sqrt() - 0.576;\n -d1.min(d2)\n}",
+        "probes": 337,
+        "inside": 64,
+        "boundary": 42
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_08",
+        "source": "pub fn field_08(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x + 0.8).abs() - 1.45;\n let qy = (y - 0.3).abs() - 1.5;\n let qz = (z - 0.7).abs() - 1.4;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n d.abs() - 0.09\n}",
+        "probes": 337,
+        "inside": 61,
+        "boundary": 52
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_09",
+        "source": "pub fn field_09(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x + 1.1).abs() - 0.8;\n let qy = (y + 1.2).abs() - 0.55;\n let qz = (z + 0.4).abs() - 1.05;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n let d2 = ((x + 0.30000000000000004).powi(2) + (y + 1.0999999999999999).powi(2) + (z + 0.48000000000000004).powi(2)).sqrt() - 0.352;\n let d3 = d1.abs() - 0.09;\n d3.min(d2)\n}",
+        "probes": 441,
+        "inside": 111,
+        "boundary": 68
+      },
+      {
+        "valid": true,
+        "exact": true,
+        "sign_errors": 0,
+        "boundary_errors": 0,
+        "worst": 0.0,
+        "mean": 0.0,
+        "fence_only_exact": true,
+        "name": "field_10",
+        "source": "pub fn field_10(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 0.8).abs() - 1.3;\n let qy = (y - 1.5).abs() - 0.75;\n let qz = (z + 0.5).abs() - 0.65;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n let d2 = d1.abs() - 0.17;\n let d3 = ((x - 2.1)*(x - 2.1) + (y - 1.6)*(y - 1.6) + (z + 0.58)*(z + 0.58)).sqrt() - 0.416;\n d2.max(d3)\n}",
+        "probes": 441,
+        "inside": 10,
+        "boundary": 10
+      },
+      {
+        "valid": true,
+        "exact": false,
+        "sign_errors": 303,
+        "boundary_errors": 50,
+        "worst": 7.7406742915894675,
+        "mean": 2.0313055609205155,
+        "fence_only_exact": false,
+        "name": "field_11",
+        "source": "pub fn field_11(x: f64, y: f64, z: f64) -> f64 {\n let qx = (x - 1.0).abs() - 1.0;\n let qy = (y + 0.7).abs() - 1.6;\n let qz = (z - 0.2).abs() - 0.7;\n let ox = qx.max(0.0);\n let oy = qy.max(0.0);\n let oz = qz.max(0.0);\n let d1 = (ox*ox + oy*oy + oz*oz).sqrt() + qx.max(qy).max(qz).min(0.0);\n let d2 = d1.abs() - 0.09;\n let d3 = ((x - 2.0).powi(2) + (y + 0.6).powi(2) + (z - 0.12000000000000001).powi(2)).sqrt() - 0.448;\n -d2.max(d3)\n}",
+        "probes": 441,
+        "inside": 68,
+        "boundary": 58
+      }
+    ]
+  },
+  "fixed_cpu_lowering_ms_per_program": 0.04554191643061737,
+  "invalid_controls_rejected": 9,
+  "generation": {
+    "direct": [
+      {
+        "batch_ms": 13723.06336199108,
+        "batch_size": 3,
+        "max_generated_tokens": 238
+      },
+      {
+        "batch_ms": 21763.712642001337,
+        "batch_size": 3,
+        "max_generated_tokens": 378
+      },
+      {
+        "batch_ms": 14911.220660011168,
+        "batch_size": 3,
+        "max_generated_tokens": 256
+      },
+      {
+        "batch_ms": 18125.60951699561,
+        "batch_size": 3,
+        "max_generated_tokens": 314
+      }
+    ],
+    "demonstrated": [
+      {
+        "batch_ms": 13819.621435002773,
+        "batch_size": 3,
+        "max_generated_tokens": 237
+      },
+      {
+        "batch_ms": 14984.307443999569,
+        "batch_size": 3,
+        "max_generated_tokens": 257
+      },
+      {
+        "batch_ms": 15023.386197994114,
+        "batch_size": 3,
+        "max_generated_tokens": 258
+      },
+      {
+        "batch_ms": 16509.27404599497,
+        "batch_size": 3,
+        "max_generated_tokens": 282
+      }
+    ]
+  },
+  "host": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "gpu_peak_bytes": 30118856192,
+  "gained": 7,
+  "lost": 0,
+  "verdict": "FAIL_DEMO"
+}

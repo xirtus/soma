@@ -1,0 +1,30 @@
+{
+  "experiment": "MB-119_brain_that_grows_new_organs",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 210.06,
+  "soma_a_media": {
+    "distractor_probe": "0/4",
+    "distractor_pruned": true,
+    "merged_organ_kb": 124.42,
+    "memory_reduction_pct": 50.0,
+    "crc32": "0xC5CD673B",
+    "fold_ms": 1.47,
+    "drift_pct": -0.1311,
+    "blender_12": 12,
+    "ffmpeg_12": 11,
+    "total_24": 23
+  },
+  "soma_b_gpu": {
+    "distractor_probe": "4/4",
+    "distractor_pruned": false,
+    "merged_organ_kb": 124.42,
+    "memory_reduction_pct": 50.0,
+    "crc32": "0x01859F45",
+    "fold_ms": 1.57,
+    "drift_pct": 0.0843,
+    "metal_12": 12,
+    "cuda_a100_12": 11,
+    "total_24": 23
+  },
+  "verdict": "KEEP"
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "soma.somaboundary.v0.eval_selftest/1",
+  "created_at_utc": "2026-12-21T08:01:04Z",
+  "evaluator_version": "somaboundary-v0-eval/1.0.0",
+  "manifest_sha256": "020361f8f061d12dd35b48e5c8766ba040100b043d3c8fa1c97859f3f4aa0252",
+  "seed_sha256": "0a832b6baff39363f9b3f20a22e027e1594368be469d42fad0a98dc165619ccb",
+  "checks": {
+    "reference_passes_all": true,
+    "stub_passes_none": true,
+    "reference_gate_is_ceiling_kill": true,
+    "stub_gate_is_floor_too_hard": true,
+    "reference_fresh_30_of_30": true,
+    "stub_fresh_0_of_30": true
+  },
+  "all_checks_pass": true,
+  "reference": {
+    "rung_pass_counts": {
+      "base": 30,
+      "invariant": 30,
+      "coverage": 30,
+      "silent_change": 30
+    },
+    "gate_verdict": "CEILING_KILL"
+  },
+  "stub": {
+    "rung_pass_counts": {
+      "base": 0,
+      "invariant": 0,
+      "coverage": 0,
+      "silent_change": 0
+    },
+    "gate_verdict": "FLOOR_TOO_HARD"
+  },
+  "runtime_sec": 57.4,
+  "note": "CPU-only plumbing test. References hit the ceiling (30/30 -> CEILING_KILL); shape-correct stubs land on the floor (0/30 -> FLOOR_TOO_HARD). This is NOT a model evaluation and no FreshScore claim about any model is made."
+}

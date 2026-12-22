@@ -1,0 +1,138 @@
+=== SomaJury v0 selftest (CPU) ===
+SomaFuzz v0.1 oracle selftests: 218/218 passed
+SomaFuzz v0.2 oracle selftests: 74/74 passed
+PASS jury_primary accepts harness+agree+clean
+PASS jury_primary rejects harness-only
+PASS jury_primary rejects disagree
+PASS jury_primary rejects both fail harness
+PASS jury_primary accepts B-only harness
+PASS agree_only accepts agree+harness
+PASS agree_only rejects harness-only
+PASS agree_only rejects both harness fail
+PASS samegate_single needs both
+PASS no_harness needs both clean
+PASS tie rule prefers A
+PASS build_conditions single_A/B
+PASS build_conditions retry_B uses retry candidate
+PASS build_conditions jury needs agreement+battery
+PASS canonical json stable
+PASS wilson interval sane
+PASS mcnemar one-sided
+PASS SomaFuzz oracle selftests (218 + 74)
+PASS panel size 69
+PASS panel v01/v02 sizes
+PASS panel sha256 frozen
+PASS battery sha256 frozen
+PASS battery has corpora
+PASS all battery cases oracle-valid
+PASS battery determinism
+PASS battery views are per task (entry function)
+PASS battery views keep the rung-specific driver
+PASS compiler modes present
+PASS first panel reference battery-CLEAN
+PASS self agreement true
+PASS different signatures do not agree
+PASS value mode completeness
+SomaJury v0 selftest: 32/32 passed
+
+=== SomaJury v0 dry-run preflight (CPU; no torch, no GPU) ===
+========================================================================================
+SomaJury v0 -- CPU PREFLIGHT / DRY RUN (no --yes-run-gpu: nothing was generated)
+========================================================================================
+flat dir: /Users/xmacbookm5/Projects/soma/soma-next/moonshot
+script sha256: 89ca969aedc76655ac25670550aa9fd425bc38e3934ea5775d3cd08fd1ecbe7a
+  input experiment_somafuzz_v0.py                                  eedc364fcf731deb...
+  input experiment_somafuzz_v01_audit.py                           cd46a7ba37cd2a68...
+  input experiment_somafuzz_v02_audit.py                           10590b472aa5e886...
+  input experiment_wave338_soma_v412_corrected_benchmark.py        450571895658a5aa...
+  input soma_v2_engine.py                                          d89ac6e63c33b85d...
+  input succession_v01_tasks.json                                  1f88addc5093dd41...
+  input succession_v02_tasks.json                                  f671d389b3873803...
+  input succession_v01_results.ledger.jsonl                        c9a7e3eccc8936b3...
+  input succession_v02_results.ledger.jsonl                        f2795836f966e71d...
+panel: 69 hard C tasks (v01=28, v02=41)  sha256=23238a31506cd297e8d39850000fd21358e76f35ea73017aef1f8a9d5dd86d2c
+  by family: {'color_pixel_c99': 8, 'graph_bfs_c99': 28, 'math_int_c99': 13, 'matrix_c99': 6, 'ringbuf_c99': 9, 'rle_hist_c99': 5}
+  by rung:   {'base': 17, 'coverage': 18, 'invariant': 15, 'silent_change': 19}
+sealed battery: sha256=f586b2e60f716fd0d6ea9af8e2c28143d03a2b33b300762d12c21d212970b226  corpora=40 cases(task total)=5949 distinct=3422
+  eval corpus: task total=9705 distinct=5596; boundary overlap args distinct=2497
+arms used (12): ['bit_c99', 'codec_c99', 'color_pixel_c99', 'dsu_graph_c99', 'graph_bfs_c99', 'img_conv_c99', 'math_int_c99', 'matrix_c99', 'queue_stack_c99', 'ringbuf_c99', 'rle_hist_c99', 'vec_c99']
+compilers: {'clang': '/usr/bin/clang', 'gcc-15': '/opt/homebrew/bin/gcc-15', 'cc': '/usr/bin/cc'}
+outputs: {'out': '/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somajury_v0_results.json', 'prereg': '/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somajury_v0_prereg.json', 'out_exists': False, 'prereg_exists': False}
+PREFLIGHT_OK
+This is DESIGN + CPU PREFLIGHT only. Run with --yes-run-gpu on the T4 staging for the single pre-registered pass.
+
+=== SomaJury v0 battery reference check (CPU; 69 panel reference_solution_c) ===
+EXIT=0
+
+=== battery reference check per task ===
+[1/69] REF SX1-02/coverage        CLEAN vf=0
+[2/69] REF SX1-02/silent_change   CLEAN vf=0
+[3/69] REF SX1-16/coverage        CLEAN vf=0
+[4/69] REF SX1-24/base            CLEAN vf=0
+[5/69] REF SX1-24/invariant       CLEAN vf=0
+[6/69] REF SX1-24/coverage        CLEAN vf=0
+[7/69] REF SX1-24/silent_change   CLEAN vf=0
+[8/69] REF SX1-01/base            CLEAN vf=0
+[9/69] REF SX1-01/invariant       CLEAN vf=0
+[10/69] REF SX1-01/coverage        CLEAN vf=0
+[11/69] REF SX1-04/base            CLEAN vf=0
+[12/69] REF SX1-04/invariant       CLEAN vf=0
+[13/69] REF SX1-04/coverage        CLEAN vf=0
+[14/69] REF SX1-04/silent_change   CLEAN vf=0
+[15/69] REF SX1-05/base            CLEAN vf=0
+[16/69] REF SX1-06/base            CLEAN vf=0
+[17/69] REF SX1-06/invariant       CLEAN vf=0
+[18/69] REF SX1-06/coverage        CLEAN vf=0
+[19/69] REF SX1-06/silent_change   CLEAN vf=0
+[20/69] REF SX1-13/base            CLEAN vf=0
+[21/69] REF SX1-13/invariant       CLEAN vf=0
+[22/69] REF SX1-13/coverage        CLEAN vf=0
+[23/69] REF SX1-13/silent_change   CLEAN vf=0
+[24/69] REF SX1-17/silent_change   CLEAN vf=0
+[25/69] REF SX1-15/base            CLEAN vf=0
+[26/69] REF SX1-15/invariant       CLEAN vf=0
+[27/69] REF SX1-15/coverage        CLEAN vf=0
+[28/69] REF SX1-15/silent_change   CLEAN vf=0
+[29/69] REF SX2-16/silent_change   CLEAN vf=0
+[30/69] REF SX2-19/coverage        CLEAN vf=0
+[31/69] REF SX2-20/base            CLEAN vf=0
+[32/69] REF SX2-20/invariant       CLEAN vf=0
+[33/69] REF SX2-20/coverage        CLEAN vf=0
+[34/69] REF SX2-20/silent_change   CLEAN vf=0
+[35/69] REF SX2-05/base            CLEAN vf=0
+[36/69] REF SX2-05/invariant       CLEAN vf=0
+[37/69] REF SX2-05/coverage        CLEAN vf=0
+[38/69] REF SX2-08/base            CLEAN vf=0
+[39/69] REF SX2-08/invariant       CLEAN vf=0
+[40/69] REF SX2-08/coverage        CLEAN vf=0
+[41/69] REF SX2-08/silent_change   CLEAN vf=0
+[42/69] REF SX2-11/invariant       CLEAN vf=0
+[43/69] REF SX2-28/base            CLEAN vf=0
+[44/69] REF SX2-28/invariant       CLEAN vf=0
+[45/69] REF SX2-28/coverage        CLEAN vf=0
+[46/69] REF SX2-28/silent_change   CLEAN vf=0
+[47/69] REF SX2-31/silent_change   CLEAN vf=0
+[48/69] REF SX2-34/base            CLEAN vf=0
+[49/69] REF SX2-34/invariant       CLEAN vf=0
+[50/69] REF SX2-34/coverage        CLEAN vf=0
+[51/69] REF SX2-34/silent_change   CLEAN vf=0
+[52/69] REF SX2-04/base            CLEAN vf=0
+[53/69] REF SX2-04/invariant       CLEAN vf=0
+[54/69] REF SX2-04/coverage        CLEAN vf=0
+[55/69] REF SX2-04/silent_change   CLEAN vf=0
+[56/69] REF SX2-12/base            CLEAN vf=0
+[57/69] REF SX2-12/silent_change   CLEAN vf=0
+[58/69] REF SX2-27/base            CLEAN vf=0
+[59/69] REF SX2-27/coverage        CLEAN vf=0
+[60/69] REF SX2-27/silent_change   CLEAN vf=0
+[61/69] REF SX2-30/base            CLEAN vf=0
+[62/69] REF SX2-30/invariant       CLEAN vf=0
+[63/69] REF SX2-30/coverage        CLEAN vf=0
+[64/69] REF SX2-30/silent_change   CLEAN vf=0
+[65/69] REF SX2-06/base            CLEAN vf=0
+[66/69] REF SX2-06/invariant       CLEAN vf=0
+[67/69] REF SX2-06/coverage        CLEAN vf=0
+[68/69] REF SX2-06/silent_change   CLEAN vf=0
+[69/69] REF SX2-09/silent_change   CLEAN vf=0
+battery reference check: 69/69 CLEAN (battery sha f586b2e60f716fd0...)
+EXIT=0

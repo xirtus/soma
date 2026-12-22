@@ -1,0 +1,53 @@
+{
+  "wave": "Wave9_MB081_MB086_MB105_MB108",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 586.45,
+  "mb081": {
+    "experiment": "MB-081",
+    "n_nodes": 16,
+    "converged_hops": 2,
+    "hop_coverage_pct_curve": [
+      25.0,
+      75.0,
+      100.0
+    ],
+    "node0_global_48": 44,
+    "node0_global_pct": 91.67,
+    "core_drift_pct": 0.1521,
+    "verdict": "KEEP"
+  },
+  "mb086": {
+    "experiment": "MB-086",
+    "n_specialists": 25,
+    "rank_per_specialist": 2,
+    "fold_ms": 440.18,
+    "retained_36": 35,
+    "retained_pct": 97.22,
+    "core_drift_pct": -0.229,
+    "verdict": "KEEP"
+  },
+  "mb105": {
+    "experiment": "MB-105",
+    "cartridge": "time-reversed-verifier-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x06AE2CDD",
+    "forward_bugs_12": 1,
+    "forward_valid_12": 12,
+    "reverse_bugs_12": 12,
+    "reverse_valid_12": 12,
+    "missed_bugs_caught_pct": 100.0,
+    "verdict": "KEEP"
+  },
+  "mb108": {
+    "experiment": "MB-108",
+    "external_labels_used": 0,
+    "pre_dream_ood_ok_12": 3,
+    "pre_dream_ood_fail_12": 9,
+    "post_dream_ood_ok_12": 10,
+    "post_dream_ood_fail_12": 2,
+    "ood_failure_reduction_pct": 77.78,
+    "post_dream_clean_12": 12,
+    "core_drift_pct": 0.2962,
+    "verdict": "KEEP"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "campaign": "M12_GiantOrganChimera_and_L4_Epistemic_Sparse_Routing",
+  "date": "2026-12-12",
+  "hardware": "Tesla T4 (14.6 GB, float16)",
+  "total_colab_cu_est": 0.75,
+  "m12_r001_dual_giant_bakeoff": {
+    "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct (d=1536)",
+    "intact_ppl": 1.7597,
+    "intact_exec_greedy": "2/8 (Held 2/4)",
+    "intact_exec_bo4": "4/8 (Held 2/4)",
+    "host_only_control_2branch_ppl": 1.5313,
+    "host_only_control_2branch_surv_pct": 114.91,
+    "1.5B_plus_Qwen25_3B_rank144": {"ppl": 1.7066, "surv_pct": 103.11},
+    "1.5B_plus_Qwen3_4B_rank144": {"ppl": 1.6838, "surv_pct": 104.51},
+    "1.5B_plus_3B_and_4B_DualGiant_rank144": {"ppl": 1.6464, "surv_pct": 106.88},
+    "diagnostic_law": "Dual-Giant organs stack additively (3B 103.11% < 4B QK-Norm 104.51% < Dual 106.88%), but fitting P_in on 144 tokens caps bridge rank at <=144 (<10% of d_host=1536)."
+  },
+  "m12_r002_fullrank_and_l4_epistemic_routing": {
+    "n_cal_tokens": 1979,
+    "host_only_control_1branch_ppl": 1.5563,
+    "host_only_control_1branch_surv_pct": 113.07,
+    "fullrank_1.5B_plus_3B_dense": {
+      "ppl": 1.6913,
+      "surv_pct": 104.04,
+      "lift_vs_rank144_pct": 0.93,
+      "exec_greedy": "2/8 (Held 2/4)",
+      "exec_bo4": "3/8 (Held 2/4)"
+    },
+    "stage2_l4_epistemic_sparse_routing": {
+      "wake_25pct": {"actual_wake_pct": 28.4, "flops_saved_pct": 71.6, "ppl": 1.7044, "pct_of_dense_ppl": 99.23},
+      "wake_40pct": {"actual_wake_pct": 45.1, "flops_saved_pct": 54.9, "ppl": 1.6944, "pct_of_dense_ppl": 99.82},
+      "wake_60pct": {"actual_wake_pct": 62.5, "flops_saved_pct": 37.5, "ppl": 1.6935, "pct_of_dense_ppl": 99.87},
+      "live_exec_sparse": {
+        "actual_wake_pct": 73.9,
+        "flops_saved_pct": 26.1,
+        "exec_greedy": "3/8 (+50% vs Intact & Dense Chimera!)",
+        "exec_bo4": "4/8 (rescued Dense Chimera 3/8 -> 4/8!)"
+      }
+    },
+    "stage3_m13_detach_fold": {
+      "status": "completed 28/28 Null-Space Muon steps (loss 0.1734 -> 0.1663), hit 900s timeout during final post-detach eval; needs lr=1.5e-3 for faster greedy lock-in"
+    }
+  }
+}

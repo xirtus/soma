@@ -1,0 +1,53 @@
+{
+  "schema": "somac-cleanroom-v0.1-anchor-validation-results",
+  "status": "PASS_MUTANT_WITNESSES_ONLY_NO_CAPABILITY_CLAIM",
+  "recorded_utc": "2026-12-21T13:44:02Z",
+  "method": "Each negative anchor source was compiled alone with the frozen strict C99+UBSan flags and called on its declared counterexample; positive anchors and ordinary refs are covered by somac_v01_validation_results.json.",
+  "anchor_set_sha256": "626bce2ff6a5d572dd27f2766b6fae383b1f4b7c49c7c34cc33f3bffc2004dd0",
+  "compiled_negative_anchors": 4,
+  "checks": [
+    {
+      "anchor_id": "negative-1",
+      "task_id": "scr_floor_mod_i32",
+      "observed": 5,
+      "expected": 6,
+      "status": "PASS"
+    },
+    {
+      "anchor_id": "negative-2",
+      "task_id": "scr_merge_intervals",
+      "observed": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          3
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "anchor_id": "negative-3",
+      "task_id": "scr_schedule_max_profit",
+      "observed": 6,
+      "expected": 11,
+      "status": "PASS"
+    },
+    {
+      "anchor_id": "negative-4",
+      "task_id": "scr_edit_distance",
+      "observed": 1,
+      "expected": 0,
+      "status": "PASS"
+    }
+  ],
+  "limitation": "This is a local CPU check, not blind reviewer adjudication and not a candidate run."
+}

@@ -1,0 +1,97 @@
+{
+ "schema": "soma.somaboundary.v0.runner_protocol/1",
+ "experiment": "somaboundary-v0-baseline",
+ "written_utc": "2026-12-21T08:08:19Z",
+ "status": "RUNNER_BUILT__CPU_PREFLIGHT_PASS__GPU_UNRUN",
+ "runner_version": "somaboundary-v0-runner/1.0.0",
+ "runner_file": "experiment_somaboundary_v0_run.py",
+ "runner_sha256": "097601549f2ebaa9787c6d6f6a100b516b2167a5f44cc04186d670808c7d0406",
+ "policy_id": "v412-stage1",
+ "policy_decision": {
+  "choice": "stage1_only",
+  "statement": "Run the exact Stage-1 head of the frozen v4.12 cascade used by experiment_succession_v02_eval.py, with the Stage-2 (Qwen2.5-Coder-3B-Instruct, 4-turn) escalation disabled. Stage-1 is the frozen 44-arm router (fit only on the existing 360 benchmark training rows) plus Qwen2.5-Coder-1.5B-Instruct 4-bit/O1Mask/DoRA greedy, then one 3-sample feedback retry on greedy failures. This is a frozen prefix of the v4.12 policy, registered as its own policy_id.",
+  "why_not_full_cascade": [
+   "The evaluation question here is a first panel-usability baseline on 120 boundary-generated C99 tasks; the Stage-1 1.5B head is the cheap, fixed reference point (one 1.5B load, no second 3B model or 4-turn feedback loop).",
+   "A weaker frozen policy is an appropriate probe of the pre-registered panel gate (usable band 6..24/30, coverage gap >= 2, |fresh-invariant| <= 3, silent_change <= fresh); the gate is a panel-usability gate, not a capability claim.",
+   "The prior Succession v0.2 FreshScore 24/34 = 70.6% used the FULL cascade; it is not an apples-to-apples reference for this policy. (On the Succession v0.2 ledger, Stage-1-only pass counts would have been base 17/34, invariant 19/34, coverage 15/34, silent_change 16/34; descriptive only, different panel.)"
+  ],
+  "not_run": [
+   "Stage-2 3B host",
+   "Stage-2 four-turn loop",
+   "SomaCross or any other policy"
+  ],
+  "no_reroll": true,
+  "no_refit_on_somaboundary_prompts": true,
+  "no_family_special_case_routing": true,
+  "policy_id_note": "v412-stage1 is a new policy_id for this runner; all its numeric settings are copied unchanged from the frozen v4.12 Stage-1 block in experiment_succession_v02_eval.py."
+ },
+ "policy_settings": {
+  "arms": 44,
+  "router_fit_rows": 360,
+  "ridge_lambda": 0.005,
+  "tfidf_system": "char_wb ngram (3,5), sublinear_tf",
+  "tfidf_user_word": "word ngram (1,2), sublinear_tf, token_pattern [A-Za-z0-9_]+",
+  "tfidf_user_char": "char_wb ngram (3,5), sublinear_tf",
+  "embedding": "mean 1.5B input embedding, normalized, weight 1.0",
+  "weights": "sys 1.5, word 1.5, char 1.2",
+  "stage1_model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "quantize": "quantize_spine_asym_4bit_inplace(model, 64)",
+  "o1mask": "O1MaskWrapper(sink=4, win=128), non-full layers only; full={0,4,8,12,16,20,24,n_layers-1}",
+  "carts": "benchmark.prepare_cascade reconstructed v4.12 staging state; fp16 arms raw; ternary tau=0.90 (simd_swar_c99 0.55); ALPHA_15_MAP; SVD-orthogonal DoRA",
+  "greedy": "do_sample=False, max_new_tokens=task['max_new_tokens'] (all 120 = 320)",
+  "retry": "after a greedy failure only: do_sample=True, temperature=0.55, top_p=0.92, num_return_sequences=3, same max_new_tokens, first passing sample stops",
+  "chat_template": "tokenizer.apply_chat_template([system,user], tokenize=False, add_generation_prompt=True); padding_side=left"
+ },
+ "gate_interpretation": {
+  "denominator": "30 issues, not 120 tasks: FreshScore = #{i: pass(SB-i/base)}/30. Only the /base rungs enter the 6..24/30 usable-band condition.",
+  "usable_band": "6 <= fresh_passes <= 24 of 30 is a necessary condition, not sufficient. The evaluator's verdict order is: fresh>=27 -> CEILING_KILL; fresh<=3 -> FLOOR_TOO_HARD; else all four conditions -> GO_PANEL_USABLE; else NO_GO. Hence fresh=25 or 26 is NO_GO (not in the band, not at the ceiling kill threshold).",
+  "other_conditions": "fresh_passes - coverage_passes >= 2; abs(fresh_passes - invariant_passes) <= 3; silent_change_passes <= fresh_passes (all of 30, paired by issue).",
+  "applied_by": "experiment_somaboundary_v0_eval.py score (compute_gate); the runner produces only candidates and a per-task ledger, not a verdict.",
+  "not_a_capability_claim": true,
+  "oracle_clean": "The evaluator's optional oracle-clean 24-case battery is reported separately and is NOT part of the gate; leave it enabled (default)."
+ },
+ "pins": {
+  "manifest_canonical_sha256": "020361f8f061d12dd35b48e5c8766ba040100b043d3c8fa1c97859f3f4aa0252",
+  "manifest_file_sha256": "2e167c4922bf950d4225ed77efef31264fdf1b28a1f15892a25e3d66475b9fdf",
+  "commitment_file_sha256": "fa87daaeb326862a8a15f5ca594f9b47eded2a535b1a4bb0104ba6446c64d5ed",
+  "validation_file_sha256": "3958fd73392ffba824f30119130c5701205e6bac988f11f31e69b263c32474b1",
+  "somaboundary_protocol_file_sha256": "796e93d95f0fcd0e5bf9fd89c8d5ed9b59dcb694ccac3b2a50142027281a342c",
+  "evaluator_file_sha256": "cf9133f6bde0baea41c66ef256e09c33fd8dcbc4f6ed4c3f56f2b2c7ac56c499",
+  "mint_file_sha256": "235830bcf2ff5f0b0fbd6955e792a522b7d6a874a235ee7c9f35039ea5249bfb",
+  "v01_mint_file_sha256": "9be6c0204f92e3ef6a25005c3691bb3969f0a2699ad2e98e9b3299c0e31f6d9c",
+  "engine_file_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+  "seed_sha256": "0a832b6baff39363f9b3f20a22e027e1594368be469d42fad0a98dc165619ccb",
+  "benchmark_file_sha256": "450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa",
+  "v47_bundle_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+  "teacher_cart_sha256": {
+   "rsi-dsuc99-14bteacher-1p5b-gen1-r4.soma_cart": "748e66ef8007246deeed26cda8e2af664d3cceaae60a8ba30529927ae5373c28",
+   "rsi-rlec99-14bteacher-1p5b-gen1-r4.soma_cart": "b975cbfe7c6c6853021e9af16704c30ab45f11c11c97b0e462e90589dc6f7130",
+   "rsi-sortc99-14bteacher-1p5b-gen1-r4.soma_cart": "7ca3e9165ea0fccb20aa463371a54df523d153e175f971515b5f23bf6a4cdbac"
+  }
+ },
+ "staging_manifest_file": "somaboundary_v0_runner_staging_manifest.json",
+ "staging_manifest_sha256": "25586beda5c52b50d03f92105b7a103373bd1ed02bdd33fc84f8099a2d8233fc",
+ "helper_module_count": 88,
+ "preflight_receipt_file": "somaboundary_v0_runner_preflight.json",
+ "expected_time": {
+  "measured": false,
+  "expected_s": [
+   360,
+   720
+  ],
+  "point_s": 500,
+  "basis": "Succession v0.2 measured 894.1 s full cascade for 136 tasks (stage1 238.0 s, stage2 470.8 s); three T4 reruns ~743-894 s. Scale the stage-1 loop to 120 tasks with the 320-token cap => ~305 s, plus ~100-250 s prepare_cascade/model load/router; first-time HF download extra. Budget 15 min. No GPU timing exists for SomaBoundary v0."
+ },
+ "evaluation_status": "UNRUN",
+ "model_runs": 0,
+ "gpu_run_performed": false,
+ "t4_commands": [
+  "cd /content/somaboundary_v0",
+  "python -B experiment_somaboundary_v0_run.py preflight --json-out /content/somaboundary_v0/somaboundary_v0_runner_preflight_t4.json",
+  "python -B experiment_somaboundary_v0_run.py preflight --import-check",
+  "python -B experiment_somaboundary_v0_eval.py preflight",
+  "python -B experiment_somaboundary_v0_run.py run --yes-run-gpu --out /content/somaboundary_v0_generations.jsonl --recovery-dir /content/somaboundary_v0_recovery --staging-dir /content/somaboundary_v0_staging",
+  "python -B experiment_somaboundary_v0_eval.py score --generations /content/somaboundary_v0_generations.jsonl --policy-id v412-stage1 --out somaboundary_v0_results.json",
+  "python -B experiment_somaboundary_v0_eval.py gate"
+ ]
+}

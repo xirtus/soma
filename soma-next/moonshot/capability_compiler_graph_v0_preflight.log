@@ -1,0 +1,39 @@
+[CC-GRAPH-V0] protocol written: capability_compiler_graph_v0_protocol.json sha256=4c708357e2ddd3563618703b08b755101091a290201c12ce3012e8b00c5edb1a
+============================================================================================
+CAPABILITY COMPILER v0 (graph_bfs_c99) -- CPU DRY RUN / PREFLIGHT
+no torch import, no model load, no token generated, no GPU
+============================================================================================
+panel: 40 tasks, 10 issues, rungs={'base': 10, 'invariant': 10, 'coverage': 10, 'silent_change': 10}
+panel sha256: fb11f41036a9b60562e5b6c243248da7e2c8afbb396b3c2f771a6c352470cb4c
+tasks v01 sha: 1f88addc5093dd4135851bb336f7991d3f35af53a05072ebcbde4903fad46c0a
+tasks v02 sha: f671d389b38738035e7b1208a7de7d50edced860edeceed4c030b49845b1b393
+benchmark sha: 450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa
+engine sha:    d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5
+v47 bundle sha:99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79
+oracle v0 sha: eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab | oracle v01 sha: cd46a7ba37cd2a681bb68e7ca87b8219aebe88011098f43515db3f10964e6c0e
+oracle: 20 corpora, 2882 distinct cases, per-arm task-corpus total 5768, seed=20261221, n_random=80
+oracle selftest: {'rc': 0, 'last_line': 'SomaFuzz v0.1 oracle selftests: 218/218 passed'}
+gcc=/usr/bin/gcc clang=/usr/bin/clang gcc15=/opt/homebrew/bin/gcc-15
+audit modes: ['clang_O2', 'gcc15_O2', 'clang_san']
+  clang_O2: /usr/bin/clang | Apple clang version 21.0.0 (clang-2100.5.3.3)
+  gcc15_O2: /opt/homebrew/bin/gcc-15 | gcc-15 (Homebrew GCC 15.2.0_1) 15.2.0
+  clang_san: /usr/bin/clang | Apple clang version 21.0.0 (clang-2100.5.3.3)
+arms:
+  B0_baseline              cart=graph_bfs_c99    prompt=original   frozen v4.12 Stage-1 1.5B greedy, graph_bfs_c99 cart, original prompt
+  C0_prompt_neutral        cart=graph_bfs_c99    prompt=neutral    original prompt + length-matched neutral appendix (no graph hints)
+  I1_boundary_checklist    cart=graph_bfs_c99    prompt=checklist  original prompt + graph boundary/contract checklist appendix
+  I2_self_plan             cart=graph_bfs_c99    prompt=plan       original prompt + pre-answer self-plan appendix
+  I3_alt_arm               cart=dsu_graph_c99    prompt=original   no prompt change; all 40 tasks use the adjacent dsu_graph_c99 cartridge
+prompt appendix word counts (control is length-matched to the prompt interventions):
+  B0_baseline              words=0    chars=0    sha=None
+  C0_prompt_neutral        words=164  chars=1038 sha=8271800a261b
+  I1_boundary_checklist    words=143  chars=861  sha=18270c9ebb32
+  I2_self_plan             words=162  chars=986  sha=1cf6233b7b75
+  I3_alt_arm               words=0    chars=0    sha=None
+prior consumed v01: graph n=20 final_pass=6 stage1_pass=1 routes=['graph_bfs_c99']
+prior consumed v02: graph n=20 final_pass=6 stage1_pass=0 routes=['graph_bfs_c99']
+
+PREFLIGHT OK: no problems.
+next (after review): --yes-run-gpu  (one pre-registered pass; refuses to overwrite)
+
+[CC-GRAPH-V0] dry run complete: no model was loaded and no results were written. Use --yes-run-gpu for the single pre-registered pass.

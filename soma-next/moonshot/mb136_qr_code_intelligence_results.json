@@ -1,0 +1,36 @@
+{
+  "experiment": "MB-136_qr_code_intelligence_sub_2953_bytes",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 136.76,
+  "qr_v40l_max_bytes": 2953,
+  "base_fence_stripped_24": 0,
+  "sweep": {
+    "QR_2L_V_R1": {
+      "bytes_per_lang": 2384,
+      "kb_per_lang": 2.33,
+      "fits_single_qr_code": true,
+      "mean_fold_ms": 0.43,
+      "scores": {
+        "SOMA-ANIM": 0,
+        "SOMA-SDF": 0
+      },
+      "total_24": 0,
+      "pct_24": 0.0,
+      "mean_drift_pct": 1.8971
+    },
+    "QR_1L_V_R1": {
+      "bytes_per_lang": 1200,
+      "kb_per_lang": 1.17,
+      "fits_single_qr_code": true,
+      "mean_fold_ms": 0.31,
+      "scores": {
+        "SOMA-ANIM": 0,
+        "SOMA-SDF": 3
+      },
+      "total_24": 3,
+      "pct_24": 12.5,
+      "mean_drift_pct": 2.125
+    }
+  },
+  "verdict": "KILL"
+}

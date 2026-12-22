@@ -1,0 +1,42 @@
+{
+  "wave": "Wave20B_InverseRoPE_MLA_And_MB078_MB120_MB034_Repairs",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 286.1,
+  "mb058_r005_and_mb171_r002_invrope_mla": {
+    "rank_mla": 30,
+    "post_rope_l16_var_pct": 65.56,
+    "inv_rope_l16_var_pct": 90.27,
+    "disk_mb": 4.541,
+    "cold_ttft_ms": 58.76,
+    "full_ttft_ms": 131.29,
+    "r004_qa_12": 0,
+    "invrope_mla_qa_12": 1,
+    "full_qa_12": 12,
+    "verdict": "KILL"
+  },
+  "mb078_r003_flat_ram_100k": {
+    "turn_100k_ram_gb": 8.43422,
+    "ram_growth_mb": 7.2407,
+    "handbook_kb": 16.0,
+    "turn_100k_recall_12": 12,
+    "drift_pct": 0.0,
+    "verdict": "KILL"
+  },
+  "mb120_r002_concept_sleep_cpp": {
+    "base_12": 0,
+    "cart_12": 10,
+    "lift_pp": 83.33,
+    "drift_pct": 0.063,
+    "crc32": "0xFB98C345",
+    "verdict": "KEEP"
+  },
+  "mb034_r003_industrial_anomaly": {
+    "base_24": 0,
+    "r002_24": 16,
+    "r003_24": 12,
+    "accuracy_pct": 50.0,
+    "drift_pct": 0.0003,
+    "crc32": "0x44C92B10",
+    "verdict": "KILL"
+  }
+}

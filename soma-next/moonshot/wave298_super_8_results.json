@@ -1,0 +1,46 @@
+{
+  "wave": "wave298_super_cart_8skill",
+  "hardware": "Tesla T4",
+  "super_cart_kb": 61.86,
+  "kb_per_skill": 7.73,
+  "best_dora_alpha": 0.75,
+  "core_drift_pct": 0.0092,
+  "total_greedy_80": 56,
+  "total_bo4_80": 66,
+  "per_arm": {
+    "pid_ctrl_c99": {
+      "greedy_10": 7,
+      "bo4_10": 8
+    },
+    "dsp_filter_c99": {
+      "greedy_10": 6,
+      "bo4_10": 9
+    },
+    "queue_stack_c99": {
+      "greedy_10": 7,
+      "bo4_10": 9
+    },
+    "sparse_csr_c99": {
+      "greedy_10": 10,
+      "bo4_10": 10
+    },
+    "physics_sim_c99": {
+      "greedy_10": 5,
+      "bo4_10": 8
+    },
+    "color_pixel_c99": {
+      "greedy_10": 6,
+      "bo4_10": 7
+    },
+    "dsu_graph_c99": {
+      "greedy_10": 8,
+      "bo4_10": 8
+    },
+    "img_conv_c99": {
+      "greedy_10": 7,
+      "bo4_10": 7
+    }
+  },
+  "verdict": "KEEP",
+  "elapsed_s": 329.52
+}

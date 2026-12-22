@@ -1,0 +1,177 @@
+{
+  "hardware": "NVIDIA L4",
+  "vram_gb": 22.0,
+  "wall_clock_s": 808.86,
+  "giant_teacher": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "draft": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "quantized_projections": 196,
+  "weight_bits": "Asymmetric clipped Q4_1 g64 native (~0.8 GB, 0 FP16 master, 0 adapters)",
+  "kv_compression": "7.0x Causal-dPPL O(1)-KV [8,14,19,27]",
+  "giant_harvest_count": 9,
+  "fold_steps": 42,
+  "final_4bit_loss": 0.0427,
+  "pre_train_greedy": 3,
+  "post_train_greedy": 6,
+  "pre_heldout_greedy": 4,
+  "post_heldout_greedy": 4,
+  "pre_heldout_bo4": 5,
+  "post_heldout_bo4": 5,
+  "pre_core_ppl": 1.8495,
+  "post_core_ppl": 1.8703,
+  "core_drift_pct": 1.13,
+  "speculative_decode_05b_to_asym4bit_15b": {
+    "exact_match": "3/4",
+    "exact_match_pct": 75.0,
+    "accept_rate_pct": 54.86,
+    "mean_tokens_per_step_tau": 5.05,
+    "wall_speedup_x": 0.68
+  },
+  "folded_params_total": 30670848,
+  "folded_layer_manifest": {
+    "L8.q_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 35.0625,
+      "mean_abs": 0.016558
+    },
+    "L8.v_proj": {
+      "shape": [
+        256,
+        1536
+      ],
+      "l2_norm": 12.4538,
+      "mean_abs": 0.015506
+    },
+    "L8.o_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 29.7582,
+      "mean_abs": 0.014928
+    },
+    "L12.q_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 34.5073,
+      "mean_abs": 0.016603
+    },
+    "L12.v_proj": {
+      "shape": [
+        256,
+        1536
+      ],
+      "l2_norm": 11.6693,
+      "mean_abs": 0.014596
+    },
+    "L12.o_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 28.9741,
+      "mean_abs": 0.014279
+    },
+    "L16.q_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 32.8395,
+      "mean_abs": 0.015904
+    },
+    "L16.v_proj": {
+      "shape": [
+        256,
+        1536
+      ],
+      "l2_norm": 12.4516,
+      "mean_abs": 0.015582
+    },
+    "L16.o_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 29.8701,
+      "mean_abs": 0.014743
+    },
+    "L20.q_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 32.6483,
+      "mean_abs": 0.015611
+    },
+    "L20.v_proj": {
+      "shape": [
+        256,
+        1536
+      ],
+      "l2_norm": 15.387,
+      "mean_abs": 0.018475
+    },
+    "L20.o_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 32.2316,
+      "mean_abs": 0.015992
+    },
+    "L23.q_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 33.7756,
+      "mean_abs": 0.015796
+    },
+    "L23.v_proj": {
+      "shape": [
+        256,
+        1536
+      ],
+      "l2_norm": 14.8884,
+      "mean_abs": 0.016745
+    },
+    "L23.o_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 33.3567,
+      "mean_abs": 0.016593
+    },
+    "L25.q_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 33.7733,
+      "mean_abs": 0.016168
+    },
+    "L25.v_proj": {
+      "shape": [
+        256,
+        1536
+      ],
+      "l2_norm": 14.9634,
+      "mean_abs": 0.0173
+    },
+    "L25.o_proj": {
+      "shape": [
+        1536,
+        1536
+      ],
+      "l2_norm": 34.9924,
+      "mean_abs": 0.01643
+    }
+  }
+}

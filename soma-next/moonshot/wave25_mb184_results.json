@@ -1,0 +1,27 @@
+{
+  "wave": "Wave25_MB184_ThinkingCapRepair",
+  "hardware": "Tesla T4",
+  "model": "Qwen/Qwen3-4B-Thinking-2507",
+  "elapsed_s": 1069.51,
+  "arm_a_unconstrained": {
+    "arm": "ArmA_UnconstrainedThink_cap768",
+    "passed_16": 0,
+    "pass_pct": 0.0,
+    "truncations_16": 16,
+    "total_tokens": 12288,
+    "mean_tokens": 768.0,
+    "wall_s": 729.22
+  },
+  "arm_b_cot_proxy": {
+    "arm": "ArmB_CoTProxy_EmptyThink_cap256",
+    "passed_16": 0,
+    "pass_pct": 0.0,
+    "truncations_16": 16,
+    "total_tokens": 4096,
+    "mean_tokens": 256.0,
+    "wall_s": 242.15
+  },
+  "lift_pp": 0.0,
+  "token_cut_pct": 66.67,
+  "verdict": "KILL"
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "soma.somawitness.v0_1.trial.generation/1",
+  "run_id": "swt01_4b59d28ef03bf9e9",
+  "created_utc": "2026-12-21T09:36:19Z",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "decode": {
+    "do_sample": false,
+    "num_return_sequences": 1,
+    "max_new_tokens": 800,
+    "temperature": null,
+    "top_p": null,
+    "top_k": null,
+    "repetition_penalty": 1.0
+  },
+  "seed": 20261222,
+  "tasks_sha256": "59c9dc1dbea5995510420780022b2f98d099baf58f96111d2511e766d7bfa98c",
+  "preregistration_sha256": "b1730deca730344d7824581617448f0e825b9a2b4dc8a94f4a51f41d994e085d",
+  "generations": [
+    {
+      "task_id": "W01",
+      "index": 0,
+      "generator_seed": 20261282783666,
+      "tokens_generated": 244,
+      "seconds": 13.052,
+      "raw_answer": "```c\n#include <stdint.h>\n\nuint16_t isqrt16(uint16_t x)\n__CPROVER_ensures(__CPROVER_return_value <= 255u)\n__CPROVER_ensures((uint32_t)__CPROVER_return_value * __CPROVER_return_value <= (uint32_t)x)\n__CPROVER_ensures((uint32_t)(__CPROVER_return_value + 1u) * (uint32_t)(__CPROVER_return_value + 1u) > (uint32_t)x)\n{\n  uint16_t low = 0;\n  uint16_t high = 255;\n\n  while (low <= high)\n  {\n    uint16_t mid = (low + high) / 2;\n    uint32_t square = mid * mid;\n\n    if (square == x)\n    {\n      return mid;\n    }\n    else if (square < x)\n    {\n      low = mid + 1;\n    }\n    else\n    {\n      high = mid - 1;\n    }\n  }\n\n  return low - 1;\n}\n```",
+      "raw_answer_sha256": "277c217d7c4cd5efdb7c4a6de386d8c481e4b6696c5b6707bafc3c76c6390646",
+      "chat_prompt_sha256": "bd837456da9049f8457d346a8470be25d67ebea82ed495241677cc8e32c45464"
+    },
+    {
+      "task_id": "W02",
+      "index": 0,
+      "generator_seed": 20261282783763,
+      "tokens_generated": 492,
+      "seconds": 24.709,
+      "raw_answer": "```c\n#include <stdint.h>\nstatic int32_t clamp15(int32_t v) { return v > 32767 ? 32767 : (v < -32768 ? -32768 : v); }\n\nint32_t biquad_q15_value(int16_t x, int16_t x1, int16_t x2, int16_t y1, int16_t y2,\n                         int16_t b0, int16_t b1, int16_t b2, int16_t a1, int16_t a2)\n__CPROVER_requires((int64_t)b0*x + (int64_t)b1*x1 + (int64_t)b2*x2\n                   - (int64_t)a1*y1 - (int64_t)a2*y2 >= -2147483648LL)\n__CPROVER_requires((int64_t)b0*x + (int64_t)b1*x1 + (int64_t)b2*x2\n                   - (int64_t)a1*y1 - (int64_t)a2*y2 <= 2147483647LL)\n__CPROVER_ensures(__CPROVER_return_value == clamp15((int32_t)((int64_t)b0*x + (int64_t)b1*x1 + (int64_t)b2*x2\n                   - (int64_t)a1*y1 - (int64_t)a2*y2) >> 15))\n__CPROVER_ensures(__CPROVER_return_value >= -32768 && __CPROVER_return_value <= 32767)\n{\n  int64_t acc = 0;\n  acc += (int64_t)b0 * x;\n  acc += (int64_t)b1 * x1;\n  acc += (int64_t)b2 * x2;\n  acc -= (int64_t)a1 * y1;\n  acc -= (int64_t)a2 * y2;\n\n  return clamp15((int32_t)(acc >> 15));\n}\n```",
+      "raw_answer_sha256": "bb77bb2953c7e5ae1532d026ce3b452d7ff08ae44907d526eb3bf016eb7c35e5",
+      "chat_prompt_sha256": "90ec0cbb5042474b169d598a474503cdf474e7c7122353b71131b86274655794"
+    },
+    {
+      "task_id": "W03",
+      "index": 0,
+      "generator_seed": 20261282783860,
+      "tokens_generated": 368,
+      "seconds": 18.671,
+      "raw_answer": "```c\n#include <stdint.h>\n\nint slab_alloc_u32(uint32_t *bitmap)\n__CPROVER_requires(__CPROVER_is_fresh(bitmap, sizeof(uint32_t)))\n__CPROVER_assigns(*bitmap)\n__CPROVER_ensures(__CPROVER_return_value >= -1 && __CPROVER_return_value <= 31)\n__CPROVER_ensures(__CPROVER_return_value == -1 <==> __CPROVER_old(*bitmap) == 0xFFFFFFFFu)\n__CPROVER_ensures(__CPROVER_return_value >= 0 ==>\n   (*bitmap == (__CPROVER_old(*bitmap) | (1u << (uint32_t)__CPROVER_return_value))))\n__CPROVER_ensures(__CPROVER_return_value >= 0 ==>\n   ((__CPROVER_old(*bitmap) >> (uint32_t)__CPROVER_return_value) & 1u) == 0u)\n__CPROVER_ensures(__CPROVER_return_value >= 0 ==>\n   (__CPROVER_return_value == 0 ||\n    ((__CPROVER_old(*bitmap) >> ((uint32_t)__CPROVER_return_value - 1u)) & 1u) == 1u))\n__CPROVER_ensures(__CPROVER_return_value == -1 ==> *bitmap == __CPROVER_old(*bitmap))\n{\n  uint32_t i = 0;\n  while (i < 32 && ((*bitmap >> i) & 1u) != 0)\n    i++;\n  if (i == 32)\n    return -1;\n  *bitmap |= (1u << i);\n  return i;\n}\n```",
+      "raw_answer_sha256": "8371b0bfe5142373e5af2d6d767791a1cf38f4ed55f62683205262f725fde263",
+      "chat_prompt_sha256": "3537c8bb217a2f13034dd68523b35c7800d8351912c582997c7999612b3493b5"
+    },
+    {
+      "task_id": "W04",
+      "index": 0,
+      "generator_seed": 20261282783957,
+      "tokens_generated": 207,
+      "seconds": 11.337,
+      "raw_answer": "```c\n#include <stdint.h>\n\nuint64_t sum_multiples_below_u64(uint64_t bound, uint64_t k)\n__CPROVER_requires(k >= 1u)\n__CPROVER_requires(bound >= 1u && bound <= 4294967295ULL)\n__CPROVER_requires(((((bound - 1u) / k) * (((bound - 1u) / k) + 1u)) / 2u) <= UINT64_MAX / k)\n__CPROVER_ensures(__CPROVER_return_value == k * ((((bound - 1u) / k) * (((bound - 1u) / k) + 1u)) / 2u))\n{\n  uint64_t n = (bound - 1u) / k;\n  uint64_t result = k * n * (n + 1) / 2;\n  return result;\n}\n```",
+      "raw_answer_sha256": "18606c3132b0a7467b30a6ae419169c4eb4530449ee5380f4097fe24db1f05b0",
+      "chat_prompt_sha256": "8d4c8e8d1e4a57a210db8db5331afd526fa0b4154423ef6fafcdcb9f92150d62"
+    },
+    {
+      "task_id": "W05",
+      "index": 0,
+      "generator_seed": 20261282784054,
+      "tokens_generated": 388,
+      "seconds": 19.513,
+      "raw_answer": "```c\n#include <stdint.h>\n\nint32_t dot2_i32_exact(int32_t a0, int32_t a1, int32_t x0, int32_t x1)\n__CPROVER_requires(a0 >= -100000 && a0 <= 100000)\n__CPROVER_requires(a1 >= -100000 && a1 <= 100000)\n__CPROVER_requires(x0 >= -100000 && x0 <= 100000)\n__CPROVER_requires(x1 >= -100000 && x1 <= 100000)\n__CPROVER_requires((int64_t)a0*x0 + (int64_t)a1*x1 >= -2147483648LL)\n__CPROVER_requires((int64_t)a0*x0 + (int64_t)a1*x1 <= 2147483647LL)\n__CPROVER_ensures(__CPROVER_return_value == (int32_t)((int64_t)a0*x0 + (int64_t)a1*x1))\n{\n  int64_t result = 0;\n  for (int32_t i = 0; i < 100000; i++) // Assuming a reasonable upper bound for the inputs\n  {\n    result += (int64_t)a0 * x0 + (int64_t)a1 * x1;\n    if (result > INT32_MAX || result < INT32_MIN)\n    {\n      // Handle overflow or underflow\n      break;\n    }\n  }\n  return (int32_t)result;\n}\n```",
+      "raw_answer_sha256": "5336d70f4c85728b191aaa424fc0cafbf2c6a7fec62b4d1db215d7665d144367",
+      "chat_prompt_sha256": "5e4f4f4cf23fc0606902f442d20697f17fe95ae9caae9f8d1a8a9397e5049969"
+    }
+  ]
+}

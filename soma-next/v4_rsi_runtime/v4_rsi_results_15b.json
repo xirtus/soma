@@ -1,0 +1,251 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-1.5B",
+  "device": "mps",
+  "bo_n": 8,
+  "total_wall_s": 387.9,
+  "gen0_static_baseline": {
+    "gen_greedy_pass": "1/6",
+    "gen_bo_pass": "2/6",
+    "gen_mean_ref_ppl": 2.3836,
+    "held_greedy_pass": "2/4",
+    "held_bo_pass": "3/4",
+    "held_mean_ref_ppl": 4.0496,
+    "held_mean_rustc_calls": 4.0
+  },
+  "gen6_soma_v4_rsi": {
+    "gen_online_bo_pass": "4/6",
+    "gen_post_fold_greedy_pass_0adapters": "0/6",
+    "gen_post_fold_mean_ref_ppl": 2.3743,
+    "held_greedy_pass": "1/4",
+    "held_bo_pass": "3/4",
+    "held_mean_ref_ppl": 4.0689,
+    "held_mean_imag_rustc_calls": 4.75,
+    "core_greedy_pass": "2/2",
+    "base_core_ppl": 1.9359,
+    "final_core_ppl": 1.9499,
+    "final_core_drift_pct": 0.72,
+    "mean_hypernet_ms": 3.3946,
+    "mean_imagination_ms": 99.0658,
+    "total_imag_rustc_calls": 49,
+    "total_naive_rustc_calls": 51,
+    "rustc_calls_saved_vs_naive_pct": 3.9
+  },
+  "gen_logs": [
+    {
+      "gen": 1,
+      "task_id": "g1_align_up_4k",
+      "passed_rustc": true,
+      "imag_rustc_calls": 6,
+      "naive_rustc_calls": 6,
+      "hypernet_ms": 19.8616,
+      "zo_ms": 507.2,
+      "imagination_ms": 3.4727,
+      "silent_dof_fold_ms": 11226.1,
+      "core_ppl": 1.942,
+      "core_drift_pct": 0.32
+    },
+    {
+      "gen": 2,
+      "task_id": "g2_fnv1a_64",
+      "passed_rustc": true,
+      "imag_rustc_calls": 5,
+      "naive_rustc_calls": 3,
+      "hypernet_ms": 0.0515,
+      "zo_ms": 653.3,
+      "imagination_ms": 469.5423,
+      "silent_dof_fold_ms": 11150.6,
+      "core_ppl": 1.9526,
+      "core_drift_pct": 0.86
+    },
+    {
+      "gen": 3,
+      "task_id": "g3_decode_uleb128",
+      "passed_rustc": false,
+      "imag_rustc_calls": 8,
+      "naive_rustc_calls": 8,
+      "hypernet_ms": 0.0523,
+      "zo_ms": 514.6,
+      "imagination_ms": 19.2495,
+      "silent_dof_fold_ms": 0.0,
+      "core_ppl": 1.9526,
+      "core_drift_pct": 0.86
+    },
+    {
+      "gen": 4,
+      "task_id": "g4_parse_tlv",
+      "passed_rustc": true,
+      "imag_rustc_calls": 1,
+      "naive_rustc_calls": 2,
+      "hypernet_ms": 0.2172,
+      "zo_ms": 653.3,
+      "imagination_ms": 27.1254,
+      "silent_dof_fold_ms": 4626.7,
+      "core_ppl": 1.9459,
+      "core_drift_pct": 0.52
+    },
+    {
+      "gen": 5,
+      "task_id": "g5_q15_mix",
+      "passed_rustc": true,
+      "imag_rustc_calls": 2,
+      "naive_rustc_calls": 8,
+      "hypernet_ms": 0.0537,
+      "zo_ms": 661.5,
+      "imagination_ms": 65.1813,
+      "silent_dof_fold_ms": 2530.4,
+      "core_ppl": 1.9499,
+      "core_drift_pct": 0.72
+    },
+    {
+      "gen": 6,
+      "task_id": "g6_crc16_ccitt",
+      "passed_rustc": false,
+      "imag_rustc_calls": 8,
+      "naive_rustc_calls": 8,
+      "hypernet_ms": 0.1313,
+      "zo_ms": 502.6,
+      "imagination_ms": 9.8239,
+      "silent_dof_fold_ms": 0.0,
+      "core_ppl": 1.9499,
+      "core_drift_pct": 0.72
+    }
+  ],
+  "held_rows": [
+    {
+      "task_id": "h1_bloom64_check",
+      "greedy_pass": false,
+      "bo_pass": true,
+      "imag_rustc_calls": 5,
+      "naive_rustc_calls": 2,
+      "hypernet_ms": 45.5813,
+      "imagination_ms": 31.5313,
+      "ref_ppl": 3.2808
+    },
+    {
+      "task_id": "h2_dma_burst_len",
+      "greedy_pass": false,
+      "bo_pass": false,
+      "imag_rustc_calls": 8,
+      "naive_rustc_calls": 8,
+      "hypernet_ms": 2.8229,
+      "imagination_ms": 10.2985,
+      "ref_ppl": 5.4281
+    },
+    {
+      "task_id": "h3_next_pow2",
+      "greedy_pass": false,
+      "bo_pass": true,
+      "imag_rustc_calls": 5,
+      "naive_rustc_calls": 5,
+      "hypernet_ms": 1.1341,
+      "imagination_ms": 19.0913,
+      "ref_ppl": 3.4564
+    },
+    {
+      "task_id": "h4_xor_checksum",
+      "greedy_pass": true,
+      "bo_pass": true,
+      "imag_rustc_calls": 1,
+      "naive_rustc_calls": 1,
+      "hypernet_ms": 5.0086,
+      "imagination_ms": 9.7062,
+      "ref_ppl": 4.1102
+    }
+  ],
+  "base_gen_detail": {
+    "greedy_pass": 1,
+    "bo_pass": 2,
+    "total_tasks": 6,
+    "greedy_pass_pct": 16.7,
+    "bo_pass_pct": 33.3,
+    "total_rustc_calls": 35,
+    "mean_rustc_calls": 5.83,
+    "total_rustc_ms": 13960.4,
+    "mean_ref_ppl": 2.3836,
+    "rows": [
+      {
+        "task_id": "g1_align_up_4k",
+        "greedy_pass": true,
+        "bo_pass": true,
+        "naive_rustc_calls": 1,
+        "ref_ppl": 3.33
+      },
+      {
+        "task_id": "g2_fnv1a_64",
+        "greedy_pass": false,
+        "bo_pass": false,
+        "naive_rustc_calls": 8,
+        "ref_ppl": 1.7944
+      },
+      {
+        "task_id": "g3_decode_uleb128",
+        "greedy_pass": false,
+        "bo_pass": false,
+        "naive_rustc_calls": 8,
+        "ref_ppl": 1.9687
+      },
+      {
+        "task_id": "g4_parse_tlv",
+        "greedy_pass": false,
+        "bo_pass": true,
+        "naive_rustc_calls": 2,
+        "ref_ppl": 2.4429
+      },
+      {
+        "task_id": "g5_q15_mix",
+        "greedy_pass": false,
+        "bo_pass": false,
+        "naive_rustc_calls": 8,
+        "ref_ppl": 2.9508
+      },
+      {
+        "task_id": "g6_crc16_ccitt",
+        "greedy_pass": false,
+        "bo_pass": false,
+        "naive_rustc_calls": 8,
+        "ref_ppl": 1.8147
+      }
+    ]
+  },
+  "base_held_detail": {
+    "greedy_pass": 2,
+    "bo_pass": 3,
+    "total_tasks": 4,
+    "greedy_pass_pct": 50.0,
+    "bo_pass_pct": 75.0,
+    "total_rustc_calls": 16,
+    "mean_rustc_calls": 4.0,
+    "total_rustc_ms": 7092.0,
+    "mean_ref_ppl": 4.0496,
+    "rows": [
+      {
+        "task_id": "h1_bloom64_check",
+        "greedy_pass": false,
+        "bo_pass": true,
+        "naive_rustc_calls": 6,
+        "ref_ppl": 3.2747
+      },
+      {
+        "task_id": "h2_dma_burst_len",
+        "greedy_pass": false,
+        "bo_pass": false,
+        "naive_rustc_calls": 8,
+        "ref_ppl": 5.3919
+      },
+      {
+        "task_id": "h3_next_pow2",
+        "greedy_pass": true,
+        "bo_pass": true,
+        "naive_rustc_calls": 1,
+        "ref_ppl": 3.4346
+      },
+      {
+        "task_id": "h4_xor_checksum",
+        "greedy_pass": true,
+        "bo_pass": true,
+        "naive_rustc_calls": 1,
+        "ref_ppl": 4.0973
+      }
+    ]
+  }
+}

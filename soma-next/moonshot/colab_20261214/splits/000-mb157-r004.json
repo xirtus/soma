@@ -1,0 +1,267 @@
+{
+  "bundle_sha256": null,
+  "component_seeds": {
+    "torch": 157
+  },
+  "counts": {
+    "calibration": 8,
+    "test": 36,
+    "train": 0,
+    "validation": 0
+  },
+  "dataset_sha256": "8b052422f4c47322d2c39688ed272dc1919c9d97537d8eeb75976dd72ea971b9",
+  "evidence": "Both answer rows checked for every task. Fixed prompts, no random split. Script hash matches run. The r004 launcher overrides CAP to 384.",
+  "exact_input_overlap": {
+    "calibration/test": []
+  },
+  "hash_rule": "SHA256 UTF-8 exact input or compact sorted-key UTF-8 JSON, ensure_ascii=false. Each role is hashed as an ordered array. Empty roles mean no separate corresponding examples.",
+  "job_id": "000-mb157-r004",
+  "job_sha256": "2e4b9b59832482d6fb68adf7641fa36dab8d2742f15baf422e2cf702da843674",
+  "repeated_inputs": {
+    "calibration": {},
+    "test": {}
+  },
+  "result_sha256": "db0019fae75f22c5d0a49f736ac5a2869380d4e2fb209992141aad2e33e5c401",
+  "role_sha256": {
+    "calibration": "408a9167ea43a969d09977baa4a92cbbc24b71cbd07651b93422356404055a45",
+    "test": "009c40d1b0a938ea19fe70dd74c6394c81b0dba1b36a51429d13c9882c0443ab",
+    "train": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "validation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "roles": {
+    "calibration": [
+      {
+        "id": "calib:0",
+        "input_sha256": "68cc9558a0c42923bb0e8604f17867c2a0ad60521ee6551403111f1581865b51"
+      },
+      {
+        "id": "calib:1",
+        "input_sha256": "c3438eacb3edfa2f38bd850088927be9ac733f07705beb1fdc0dd8b172d9e5e0"
+      },
+      {
+        "id": "calib:2",
+        "input_sha256": "0085e73943dfab570605f617f908caeb0111ab53fbef2c1d90b70e01a823be4d"
+      },
+      {
+        "id": "calib:3",
+        "input_sha256": "15fcd2a0d1b83915a8dd9df92a1b91e26491e04d75c8cb35e4c787b88f9aad1a"
+      },
+      {
+        "id": "calib:4",
+        "input_sha256": "215741fe82aaf9aa5ecbddde232731ce163d9e463b20c7f7b9933a99c449ede6"
+      },
+      {
+        "id": "calib:5",
+        "input_sha256": "3cec856fa3f326756d264884615f07f06a54189677e51b16a79b8d1ffa32e639"
+      },
+      {
+        "id": "calib:6",
+        "input_sha256": "a68830779afe239d5b2251cb4711f52b381cd0d83a792bec3e1304ae64d58a33"
+      },
+      {
+        "id": "calib:7",
+        "input_sha256": "083674ffde30c0ef42c2dea29c2615fec6e58e99b81925d5e4ca28e3477d621c"
+      }
+    ],
+    "test": [
+      {
+        "expected": 78,
+        "id": "mod_0",
+        "input_sha256": "e32e8801bac75b0ea946b0cceca24a971876bb8da89d8fb97f658f207e8af10a"
+      },
+      {
+        "expected": 321,
+        "id": "seq_0",
+        "input_sha256": "eda36e7d91b3729f9e0b25ed785a03f85f0603cb1448b8cb1bda74ed37c06b08"
+      },
+      {
+        "expected": 32,
+        "id": "trace_0",
+        "input_sha256": "253ed3e8b906b53e1c326023023e2ba9923e9c48c28ec3c34d2b5c85c48f6bd9"
+      },
+      {
+        "expected": 27,
+        "id": "lcm_0",
+        "input_sha256": "46d9f920050d37342902a18113d248c1ea901f6778e28cf7ddec084002b906de"
+      },
+      {
+        "expected": 75,
+        "id": "xor_0",
+        "input_sha256": "e2ecc59a46742dff04e31f39b56945b16302c99fb8389e1f17775fbfd9ddfd73"
+      },
+      {
+        "expected": 56,
+        "id": "grid_0",
+        "input_sha256": "8632fbdb5251c91c8fdb9eed684ca0ce1c843260e3973fb19d5aa8380b8e2409"
+      },
+      {
+        "expected": 448,
+        "id": "poly_0",
+        "input_sha256": "94513244d4fd0d1ad32e49952da5ae40f2887418c8d3b71f032ddd667b883e9e"
+      },
+      {
+        "expected": 56,
+        "id": "vm_0",
+        "input_sha256": "dd08d9fdae817fdb75e58353305278630b765528b0dac3a61577478f6e459c75"
+      },
+      {
+        "expected": 44,
+        "id": "bases_0",
+        "input_sha256": "1522dc9ca9157a61c848853d3b60adb1ad79fac31a6301fe1c809937d1437274"
+      },
+      {
+        "expected": 83,
+        "id": "primes_0",
+        "input_sha256": "188549093e9c917507164a6287c9e5bb9351b01f4e5b980aa69dc73ff7c14f83"
+      },
+      {
+        "expected": 110,
+        "id": "det_0",
+        "input_sha256": "8ab55abbad3978b7901ffbe231af4ff317b919a5186dc3e3669ee0274236b91c"
+      },
+      {
+        "expected": 20,
+        "id": "age_0",
+        "input_sha256": "36f99f7eccab422164dbd095bf55c43c2d562a31861d10e9b97b1978ad54ff9d"
+      },
+      {
+        "expected": 76,
+        "id": "mod_1",
+        "input_sha256": "f82867241954de48b95ced782e53b102d92d17fcd9f023224f60dcdbeb75102f"
+      },
+      {
+        "expected": 362,
+        "id": "seq_1",
+        "input_sha256": "d41c05799c1d2caa6acedcea30be1a66af2e031afd8db53bf49f923b054c9419"
+      },
+      {
+        "expected": 36,
+        "id": "trace_1",
+        "input_sha256": "65c13908962a07b1465d34cab16491cef49bca3636c1f8017c98fb2184628772"
+      },
+      {
+        "expected": 10,
+        "id": "lcm_1",
+        "input_sha256": "fce4da61821dcbbd7327bf8297abd9d8330c1a09164c5f7e33130bcda026115e"
+      },
+      {
+        "expected": 78,
+        "id": "xor_1",
+        "input_sha256": "92037ec7438827136a3e5ce6f64a65cab258d6b7662b1f9fc04f4cd6742f4229"
+      },
+      {
+        "expected": 210,
+        "id": "grid_1",
+        "input_sha256": "43eddcd33b607d4cedda17418cd00b6fe32e3ea9d158ca65d2668813c3f19544"
+      },
+      {
+        "expected": 648,
+        "id": "poly_1",
+        "input_sha256": "be256498ea7b1a0ac53f030b69614e1b16655223df9ab05654f9d4de92948649"
+      },
+      {
+        "expected": 84,
+        "id": "vm_1",
+        "input_sha256": "45b8321f88bebf5857cc9e72691ed012e6452e77ba5b81ff619754fc64b9b49c"
+      },
+      {
+        "expected": 48,
+        "id": "bases_1",
+        "input_sha256": "793b261fc35bbb91a659cfd78d84eeff92b36b69a03ffed59279751c369ad7c7"
+      },
+      {
+        "expected": 120,
+        "id": "primes_1",
+        "input_sha256": "c715151bf69d3de91f9d321573f3992b235c8de8f567a58ff7fa6edc39cb10a0"
+      },
+      {
+        "expected": 129,
+        "id": "det_1",
+        "input_sha256": "3c838527ce428eae7414a45fa77c3d06a05b4694ef5b42073dfeb53314bd74ec"
+      },
+      {
+        "expected": 24,
+        "id": "age_1",
+        "input_sha256": "42cba6db4fb2ab40f00ef5f2f00676072af14be39809fc73a6754f986c9abbab"
+      },
+      {
+        "expected": 10,
+        "id": "mod_2",
+        "input_sha256": "2b21927e14548f89f219b7fee19465f2e3446cd4aa01df4534616eb767f543ae"
+      },
+      {
+        "expected": 403,
+        "id": "seq_2",
+        "input_sha256": "f8a38feda182cb8a16ab5f7bf18115818ed70b78e3f27bc6003f86b5f77b360a"
+      },
+      {
+        "expected": 40,
+        "id": "trace_2",
+        "input_sha256": "785c1f4346cca30e4388599b61ec2babdc8fcbd1d7569cadb9b3b07cd9bdd784"
+      },
+      {
+        "expected": 55,
+        "id": "lcm_2",
+        "input_sha256": "420a980e52ecbb27d4ebea953512e597963d1eeebf3d2bb0f4d96401758e4615"
+      },
+      {
+        "expected": 81,
+        "id": "xor_2",
+        "input_sha256": "e717ccc77a35eb7ee0ad4d49a21ea2b7170878a9b29509fd4ef1549599b27d2a"
+      },
+      {
+        "expected": 792,
+        "id": "grid_2",
+        "input_sha256": "2e084f7bdd0dc891a44d2bb2cb75b7abb5c818e01447fff863679f58011cc05b"
+      },
+      {
+        "expected": 900,
+        "id": "poly_2",
+        "input_sha256": "e9b6c5b0a84a596bf737105c443be3ad2bee5a2f600ae238dd76c9538da8aa9a"
+      },
+      {
+        "expected": 116,
+        "id": "vm_2",
+        "input_sha256": "c68a80c30e78c839fd248d5a89fedad87802e80b0b248e997ba86d2ebe040876"
+      },
+      {
+        "expected": 52,
+        "id": "bases_2",
+        "input_sha256": "8ae4b71c0c374e3dc6e385da2a61014016b7b83844737441e63a3d37a2cee7a2"
+      },
+      {
+        "expected": 199,
+        "id": "primes_2",
+        "input_sha256": "8e740cafbf8942c9250f5a2919259aeda6764cdfec17c506c001b00b0fd80118"
+      },
+      {
+        "expected": 150,
+        "id": "det_2",
+        "input_sha256": "934e24aa63e7f31f90a2c97fa1dbd563a53fbcaf420aba40613497eb7b520129"
+      },
+      {
+        "expected": 28,
+        "id": "age_2",
+        "input_sha256": "b692334db9fb222de7d159cfa4229976c1b5f1500808e886a8311216c4ab6021"
+      }
+    ],
+    "train": [],
+    "validation": []
+  },
+  "schema": "soma.eval_splits/1",
+  "scope": "Same 36 task IDs as earlier MB157 r002/r003. No independent confirmation split.",
+  "seed": null,
+  "source_sha256": {
+    "experiment_mb157_r002_fair_ttca.py": "0a60927e3c8a604c08ca96a12f638b0526cb82ab3604e529ce0076ea992d3747"
+  },
+  "test_input_overlap_other_jobs": {
+    "000-mb019-020-022": 0,
+    "001-mb068-r004": 0,
+    "001-mb179-s179": 0,
+    "002-mb177-r005": 0,
+    "003-mb177-r006": 0,
+    "004-mb057-r003-p2": 0,
+    "005-mb057-r003-p3": 0,
+    "006-mb178-r003": 0
+  }
+}

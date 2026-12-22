@@ -1,0 +1,52 @@
+{
+  "hardware": "NVIDIA L4",
+  "wall_clock_s": 45.38,
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "prefix_tokens": 1502,
+  "suffix_tokens": 119,
+  "full_kv_kb": 42056.0,
+  "prefill_ms": 106.37,
+  "ppl_full": 3.42,
+  "sweep": [
+    {
+      "config": "KIVI_4b_All28",
+      "teleport_kv_kb": 14501.4,
+      "wire_compression_x": 2.9,
+      "teleport_mount_ms": 5.0,
+      "handoff_speedup_x": 21.26,
+      "ppl_teleport": 3.4879,
+      "survival_pct": 98.05,
+      "top1_token_agreement_pct": 94.07
+    },
+    {
+      "config": "KIVI_4b_Top14",
+      "teleport_kv_kb": 9098.7,
+      "wire_compression_x": 4.62,
+      "teleport_mount_ms": 1.44,
+      "handoff_speedup_x": 73.8,
+      "ppl_teleport": 4.1983,
+      "survival_pct": 81.46,
+      "top1_token_agreement_pct": 86.44
+    },
+    {
+      "config": "KIVI_4b_Top7_Causal",
+      "teleport_kv_kb": 6397.3,
+      "wire_compression_x": 6.57,
+      "teleport_mount_ms": 1.4,
+      "handoff_speedup_x": 75.72,
+      "ppl_teleport": 5.5738,
+      "survival_pct": 61.36,
+      "top1_token_agreement_pct": 72.88
+    },
+    {
+      "config": "KIVI_4b_Top4_Causal",
+      "teleport_kv_kb": 5239.6,
+      "wire_compression_x": 8.03,
+      "teleport_mount_ms": 1.39,
+      "handoff_speedup_x": 76.79,
+      "ppl_teleport": 8.679,
+      "survival_pct": 39.41,
+      "top1_token_agreement_pct": 64.41
+    }
+  ]
+}

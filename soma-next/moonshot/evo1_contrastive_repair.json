@@ -1,0 +1,34 @@
+{
+  "hardware": "NVIDIA L4",
+  "teacher": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "wall_clock_s": 708.29,
+  "harvested_pairs": 6,
+  "contrastive_repairs": 1,
+  "pristine": {
+    "train": {
+      "shot1": 3,
+      "with_1step_repair": 3
+    },
+    "unseen": {
+      "shot1": 1,
+      "with_1step_repair": 2
+    },
+    "core_ppl": 1.7801
+  },
+  "reflex_cart": {
+    "bytes": 254512,
+    "kb": 248.55,
+    "crc32_hex": "0x37CC73EF",
+    "fold_ms": 26.48,
+    "train": {
+      "shot1": 4,
+      "with_1step_repair": 4
+    },
+    "unseen": {
+      "shot1": 1,
+      "with_1step_repair": 1
+    },
+    "core_ppl": 1.7688,
+    "core_drift_pct": -0.63
+  }
+}

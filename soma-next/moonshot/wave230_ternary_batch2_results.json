@@ -1,0 +1,176 @@
+{
+  "wave": "wave230_ternary_batch2",
+  "hardware": "Tesla T4",
+  "keep_count": 4,
+  "total_skills": 4,
+  "total_fp16_kb": 377.68,
+  "total_ternary_kb": 233.92,
+  "skills": {
+    "crypto_c99": {
+      "fp16_kb": 94.42,
+      "ternary_kb": 58.48,
+      "bo4_10": 9,
+      "greedy_10": 7,
+      "best_alpha": 1.05,
+      "core_drift_pct": -0.1987,
+      "keep": true,
+      "alpha_sweep": [
+        {
+          "alpha": 0.35,
+          "greedy_10": 7,
+          "bo4_10": 8,
+          "core_drift_pct": -0.0585
+        },
+        {
+          "alpha": 0.45,
+          "greedy_10": 7,
+          "bo4_10": 8,
+          "core_drift_pct": -0.0949
+        },
+        {
+          "alpha": 0.65,
+          "greedy_10": 7,
+          "bo4_10": 8,
+          "core_drift_pct": -0.1256
+        },
+        {
+          "alpha": 0.85,
+          "greedy_10": 8,
+          "bo4_10": 8,
+          "core_drift_pct": -0.1697
+        },
+        {
+          "alpha": 1.05,
+          "greedy_10": 7,
+          "bo4_10": 9,
+          "core_drift_pct": -0.1987
+        }
+      ]
+    },
+    "matrix_c99": {
+      "fp16_kb": 94.42,
+      "ternary_kb": 58.17,
+      "bo4_10": 8,
+      "greedy_10": 8,
+      "best_alpha": 1.05,
+      "core_drift_pct": 0.088,
+      "keep": true,
+      "alpha_sweep": [
+        {
+          "alpha": 0.35,
+          "greedy_10": 7,
+          "bo4_10": 8,
+          "core_drift_pct": 0.0041
+        },
+        {
+          "alpha": 0.45,
+          "greedy_10": 7,
+          "bo4_10": 8,
+          "core_drift_pct": 0.0408
+        },
+        {
+          "alpha": 0.65,
+          "greedy_10": 7,
+          "bo4_10": 7,
+          "core_drift_pct": 0.0343
+        },
+        {
+          "alpha": 0.85,
+          "greedy_10": 7,
+          "bo4_10": 8,
+          "core_drift_pct": 0.0592
+        },
+        {
+          "alpha": 1.05,
+          "greedy_10": 8,
+          "bo4_10": 8,
+          "core_drift_pct": 0.088
+        }
+      ]
+    },
+    "fixed_q16_c99": {
+      "fp16_kb": 94.42,
+      "ternary_kb": 58.29,
+      "bo4_10": 9,
+      "greedy_10": 8,
+      "best_alpha": 0.45,
+      "core_drift_pct": 0.0172,
+      "keep": true,
+      "alpha_sweep": [
+        {
+          "alpha": 0.35,
+          "greedy_10": 8,
+          "bo4_10": 8,
+          "core_drift_pct": 0.0304
+        },
+        {
+          "alpha": 0.45,
+          "greedy_10": 8,
+          "bo4_10": 9,
+          "core_drift_pct": 0.0172
+        },
+        {
+          "alpha": 0.65,
+          "greedy_10": 8,
+          "bo4_10": 8,
+          "core_drift_pct": 0.0256
+        },
+        {
+          "alpha": 0.85,
+          "greedy_10": 8,
+          "bo4_10": 8,
+          "core_drift_pct": 0.0786
+        },
+        {
+          "alpha": 1.05,
+          "greedy_10": 8,
+          "bo4_10": 8,
+          "core_drift_pct": 0.1146
+        }
+      ]
+    },
+    "endian_pack_c99": {
+      "fp16_kb": 94.42,
+      "ternary_kb": 58.98,
+      "bo4_10": 9,
+      "greedy_10": 9,
+      "best_alpha": 0.35,
+      "core_drift_pct": 0.0481,
+      "keep": true,
+      "alpha_sweep": [
+        {
+          "alpha": 0.35,
+          "greedy_10": 9,
+          "bo4_10": 9,
+          "core_drift_pct": 0.0481
+        },
+        {
+          "alpha": 0.45,
+          "greedy_10": 9,
+          "bo4_10": 9,
+          "core_drift_pct": 0.0654
+        },
+        {
+          "alpha": 0.65,
+          "greedy_10": 9,
+          "bo4_10": 9,
+          "core_drift_pct": 0.0905
+        },
+        {
+          "alpha": 0.85,
+          "greedy_10": 9,
+          "bo4_10": 10,
+          "core_drift_pct": 0.1508
+        },
+        {
+          "alpha": 1.05,
+          "greedy_10": 9,
+          "bo4_10": 9,
+          "core_drift_pct": 0.1798
+        }
+      ]
+    }
+  },
+  "verdict": "KEEP",
+  "elapsed_s": 392.11
+}

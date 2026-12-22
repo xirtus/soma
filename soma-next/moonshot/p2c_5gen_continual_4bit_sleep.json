@@ -1,0 +1,96 @@
+{
+  "hardware": "Tesla T4",
+  "vram_gb": 14.6,
+  "wall_clock_s": 987.63,
+  "giant_teacher": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "quantized_projections": 196,
+  "kv_compression": "7.0x Causal-dPPL O(1)-KV [8,14,19,27]",
+  "teacher_harvest_count": 7,
+  "retention_matrix": [
+    {
+      "stage": "Gen0",
+      "slice_scores": [
+        0,
+        0,
+        0,
+        1,
+        2
+      ],
+      "train_sum": 3,
+      "core_ppl": 1.8313,
+      "drift_pct": 0.0
+    },
+    {
+      "stage": "Gen2",
+      "ns_rank": 32,
+      "fold_steps": 28,
+      "final_loss": 0.0647,
+      "slice_scores": [
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "train_sum": 4,
+      "core_ppl": 1.8372,
+      "drift_pct": 0.32
+    },
+    {
+      "stage": "Gen3",
+      "ns_rank": 40,
+      "fold_steps": 28,
+      "final_loss": 0.0532,
+      "slice_scores": [
+        0,
+        1,
+        1,
+        1,
+        3
+      ],
+      "train_sum": 6,
+      "core_ppl": 1.8472,
+      "drift_pct": 0.87
+    },
+    {
+      "stage": "Gen4",
+      "ns_rank": 48,
+      "fold_steps": 28,
+      "final_loss": 0.0173,
+      "slice_scores": [
+        0,
+        1,
+        1,
+        1,
+        3
+      ],
+      "train_sum": 6,
+      "core_ppl": 1.8475,
+      "drift_pct": 0.89
+    },
+    {
+      "stage": "Gen5",
+      "ns_rank": 56,
+      "fold_steps": 28,
+      "final_loss": 0.1115,
+      "slice_scores": [
+        0,
+        1,
+        1,
+        1,
+        2
+      ],
+      "train_sum": 5,
+      "core_ppl": 1.8484,
+      "drift_pct": 0.94
+    }
+  ],
+  "pre_heldout_greedy": 4,
+  "post_heldout_greedy": 4,
+  "pre_heldout_bo4": 4,
+  "post_heldout_bo4": 4,
+  "pre_core_ppl": 1.8313,
+  "post_core_ppl": 1.8484,
+  "core_drift_pct": 0.94
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "mesh_infer.py",
+    "--input",
+    "requests_test.json",
+    "--size",
+    "3B",
+    "--seed",
+    "700159",
+    "--batch-size",
+    "8",
+    "--adapters",
+    "mesh_adapters.safetensors",
+    "--out",
+    "result.json"
+  ],
+  "hashes": {
+    "mesh_adapters.safetensors": "f7b4ce0c4544f5766a806ef5eb63c9112a77a89fd798e42fc10d1397af4f7c5b",
+    "mesh_infer.py": "b0bbb5f5de5341cbc8462e7531a67fdc95242121f61e724ec996608d4643003b",
+    "mesh_train.py": "94d694177733197bebbb90b2b6d3d03ca2f173850d6f1fa00f52f762f0ff7a98",
+    "requests_test.json": "80eb830fb5ae60791eb88468dbed6f3380e5007d32bb42fed144d1e18ae03dc1"
+  },
+  "id": "007y-mesh-adapt-test",
+  "outputs": [
+    "result.json"
+  ],
+  "timeout": 1500
+}

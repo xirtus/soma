@@ -1,0 +1,482 @@
+{
+ "schema": "soma.somaboundary.v0.runner.staging_manifest/1",
+ "created_utc": "2026-12-21T08:08:07Z",
+ "runner_version": "somaboundary-v0-runner/1.0.0",
+ "note": "Flat-directory staging manifest for the SomaBoundary v0 frozen v4.12 Stage-1 baseline runner. Copy every listed file verbatim into ONE flat directory (e.g. /content/somaboundary_v0); all paths resolved by the runner/evaluator are relative to that directory, plus teacher_carts/ next to it. Generated on CPU only; no model was run.",
+ "flat_dir_example": "/content/somaboundary_v0",
+ "runner_file": "experiment_somaboundary_v0_run.py",
+ "runner_sha256": "097601549f2ebaa9787c6d6f6a100b516b2167a5f44cc04186d670808c7d0406",
+ "required_sibling_files": {
+  "experiment_somaboundary_v0_run.py": "097601549f2ebaa9787c6d6f6a100b516b2167a5f44cc04186d670808c7d0406",
+  "experiment_somaboundary_v0_eval.py": "cf9133f6bde0baea41c66ef256e09c33fd8dcbc4f6ed4c3f56f2b2c7ac56c499",
+  "experiment_somaboundary_v0_mint.py": "235830bcf2ff5f0b0fbd6955e792a522b7d6a874a235ee7c9f35039ea5249bfb",
+  "experiment_succession_v01_mint.py": "9be6c0204f92e3ef6a25005c3691bb3969f0a2699ad2e98e9b3299c0e31f6d9c",
+  "soma_v2_engine.py": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+  "experiment_wave338_soma_v412_corrected_benchmark.py": "450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa",
+  "soma_v47_ternary_44skill.soma_cascade": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+  "somaboundary_v0_tasks.json": "2e167c4922bf950d4225ed77efef31264fdf1b28a1f15892a25e3d66475b9fdf",
+  "somaboundary_v0_commitment.json": "fa87daaeb326862a8a15f5ca594f9b47eded2a535b1a4bb0104ba6446c64d5ed",
+  "somaboundary_v0_validation.json": "3958fd73392ffba824f30119130c5701205e6bac988f11f31e69b263c32474b1",
+  "somaboundary_v0_protocol.json": "796e93d95f0fcd0e5bf9fd89c8d5ed9b59dcb694ccac3b2a50142027281a342c",
+  "somaboundary_v0_seed.reveal.json": "8e029f65817781554093820504030affe88372eaf23c55a69e48182a3014ec21",
+  "somaboundary_v0_eval_selftest.json": "205b02bb7b651f5f2ce932c038aff5ca5b3b650dfb55ab38815ee69c3b1aeda8"
+ },
+ "teacher_carts_dir": "teacher_carts",
+ "teacher_carts": {
+  "rsi-dsuc99-14bteacher-1p5b-gen1-r4.soma_cart": "748e66ef8007246deeed26cda8e2af664d3cceaae60a8ba30529927ae5373c28",
+  "rsi-rlec99-14bteacher-1p5b-gen1-r4.soma_cart": "b975cbfe7c6c6853021e9af16704c30ab45f11c11c97b0e462e90589dc6f7130",
+  "rsi-sortc99-14bteacher-1p5b-gen1-r4.soma_cart": "7ca3e9165ea0fccb20aa463371a54df523d153e175f971515b5f23bf6a4cdbac"
+ },
+ "helper_module_count": 88,
+ "helper_modules": [
+  {
+   "name": "eval_gate.py",
+   "sha256": "37fe228b3bf2eb4f6949cc99cedd7f3c268d9fc4bb9db991853bf5db3fde2926",
+   "bytes": 8536
+  },
+  {
+   "name": "experiment_mb001_3domain_polymath_fusion.py",
+   "sha256": "208e7eb28f7fec098fea1f54f81d66d9404a8dd7b5d3d0e771d106357c035c2c",
+   "bytes": 19145
+  },
+  {
+   "name": "experiment_mb043_mb038_mb039_mb076_faultloc_astdiff_dpo_canary.py",
+   "sha256": "6ecd7e2212e49db0676d06fced7e7e8d1ea33d0c8e16c6cb33b903fec323e582",
+   "bytes": 42616
+  },
+  {
+   "name": "experiment_mb043_mb039_r002_dpo_drift_repair.py",
+   "sha256": "985433a5c78831d5255d0bdd346129cfd64b16da85956a8ed2d059ebe53737a0",
+   "bytes": 8182
+  },
+  {
+   "name": "experiment_mb079_mb080_10node_hive_and_byzantine_quarantine.py",
+   "sha256": "33f6057d0c4fa0a2222622a905d446105270db0c75404c57d3ca23ecb5881ddb",
+   "bytes": 15443
+  },
+  {
+   "name": "experiment_mb079_r002_svd_guarded_10node_hive.py",
+   "sha256": "72f5069e932b336ad7b1424fec8fce8b0d75a874bfbd2023e8098f17a386b71d",
+   "bytes": 6488
+  },
+  {
+   "name": "experiment_omni_m2_m6_tri_modal_ab.py",
+   "sha256": "9720c7f65b004369a34b572e4a6b64d217ac7790f2a2d9eed8921b1cac3cd4dc",
+   "bytes": 18776
+  },
+  {
+   "name": "experiment_omni_m3_voice_physicist_cartridge.py",
+   "sha256": "defe47ab7c8957c14a85919cec8016372c60b90ae9c1e4d65a207d93b2e579c5",
+   "bytes": 12069
+  },
+  {
+   "name": "experiment_p11_1_cross_domain_polymath_fusion.py",
+   "sha256": "a9683304b517cc944958fb25afe33b036636ead674b0a58219272fce677c8a1c",
+   "bytes": 7867
+  },
+  {
+   "name": "experiment_p7_1_rustc_cartridge_export.py",
+   "sha256": "f5594d6274712c33b7b12838c6590586e338b0728a22d77f6452932d6d25a719",
+   "bytes": 30313
+  },
+  {
+   "name": "experiment_wave102_sed_stream_cli_rsi.py",
+   "sha256": "63ec1a3303930c17769b1fbd5d41a153e449bdfcbaa946c2c0a99c12b89b15ea",
+   "bytes": 9906
+  },
+  {
+   "name": "experiment_wave104_14skill_cascade_148tasks.py",
+   "sha256": "e8aa018c7710074cbc43d60f96414f66eb6632c253cfee91777041ca9bd6f8ab",
+   "bytes": 17098
+  },
+  {
+   "name": "experiment_wave106_embedded_ds_c99_rsi.py",
+   "sha256": "f47d69f20ef69d81b34f55d5c2496edca805e560595b0fe131f94fda85636dea",
+   "bytes": 10761
+  },
+  {
+   "name": "experiment_wave108_15skill_dual_bundle_and_cascade.py",
+   "sha256": "5a52dc2e2bcf9f2fb0b5df646b8744629e561608618a671a7813585f4c9efd93",
+   "bytes": 18512
+  },
+  {
+   "name": "experiment_wave124_bitdelta_ternary_cart.py",
+   "sha256": "21ac2c72dd0f8d561cae50ab9d47bc77caa214e49a03fdf234bc7ee7cc847129",
+   "bytes": 6360
+  },
+  {
+   "name": "experiment_wave127_ternary_batched_15skill_cascade.py",
+   "sha256": "e1218c525cc5d3abd3c9e705daf40e1bb36e77ef64d55b9f0ee9365248d4cc9a",
+   "bytes": 19471
+  },
+  {
+   "name": "experiment_wave133_multifile_repo_cascade.py",
+   "sha256": "9424fc4ec2b6e5f3e7ea847dfc14abaa29172e0e8fbfd2b53df2b13e8db946ed",
+   "bytes": 14563
+  },
+  {
+   "name": "experiment_wave133_r002_multifile_fileblock.py",
+   "sha256": "2489d2b48b57dfa939bf83c004e81d526ffd7c968c45220ae6a38f7fad4f21fe",
+   "bytes": 7288
+  },
+  {
+   "name": "experiment_wave134_multifile_repo_rsi.py",
+   "sha256": "d56d2375117b5fae757d36fabf199f40c070cbd5567dd8688088be93a040f666",
+   "bytes": 12732
+  },
+  {
+   "name": "experiment_wave136_16skill_ternary_cascade.py",
+   "sha256": "17118b6ba5fd41d4588f82dc64280f73aa795cc9ff7c858fae93865f29a2c3ed",
+   "bytes": 19243
+  },
+  {
+   "name": "experiment_wave146_toml_parser_rsi.py",
+   "sha256": "e8dbce5044357fd8ce2c825390c674b81708519d637e6528062288f47e4e1e61",
+   "bytes": 12956
+  },
+  {
+   "name": "experiment_wave147_bit_c99_rsi.py",
+   "sha256": "e18b69eed2ea92b93de5a3e39b1011bc1df38ae4ada518aca1d665964ad2b7f6",
+   "bytes": 13246
+  },
+  {
+   "name": "experiment_wave149_17skill_cascade.py",
+   "sha256": "29cd758143be767c1b391e64ff2c3fb0bf994d7f9d9d4f0166af355043004f03",
+   "bytes": 18848
+  },
+  {
+   "name": "experiment_wave150_ringbuf_c99_rsi.py",
+   "sha256": "26ef8bbb20eaa000949e37e5deffab79a02047a06f1aa0b9fbd563ef4def9941",
+   "bytes": 17630
+  },
+  {
+   "name": "experiment_wave153_18skill_cascade.py",
+   "sha256": "f649b081aca6597129b7c1ca016c44874a32d67f950a835c55cd3b1f89e860dd",
+   "bytes": 19308
+  },
+  {
+   "name": "experiment_wave155_vec_c99_rsi.py",
+   "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+   "bytes": 15008
+  },
+  {
+   "name": "experiment_wave157_19skill_cascade.py",
+   "sha256": "ce22b528dccb084d19d5ca74fdf8d6fd5c9d5f78a6d82ad76838e6306346b3af",
+   "bytes": 19639
+  },
+  {
+   "name": "experiment_wave158_str_c99_rsi.py",
+   "sha256": "1e432f2835173fe2c4a61498bf617756eaa886a879f0ad2486433882d67e521b",
+   "bytes": 16434
+  },
+  {
+   "name": "experiment_wave160_20skill_cascade.py",
+   "sha256": "c49e7bc296d2874bf03c9705f0d6bd26ce3d69f52a63c6ddc0e68e973b4c6227",
+   "bytes": 19994
+  },
+  {
+   "name": "experiment_wave161_sort_c99_rsi.py",
+   "sha256": "6d38300f62f3fe4bccda309506a2a3ddde4f3413131077a3a842dd9a5aadae68",
+   "bytes": 15253
+  },
+  {
+   "name": "experiment_wave163_21skill_cascade.py",
+   "sha256": "47fd3b097aefa8de00ae4661fb8263f2ad0345378c75ab3b50ed1cbde8b686f6",
+   "bytes": 20351
+  },
+  {
+   "name": "experiment_wave166_toml_fenced_rlef.py",
+   "sha256": "0784c52179c96cf580df59bcb11b789930ac81dfce4596c74359ee925fc5e571",
+   "bytes": 9963
+  },
+  {
+   "name": "experiment_wave168_22skill_soma_v21.py",
+   "sha256": "a48955f24b612399730520e9b45c0b45c76f7e33b5a2ccb001d58e568ec7c76e",
+   "bytes": 20778
+  },
+  {
+   "name": "experiment_wave173_crypto_c99_rsi.py",
+   "sha256": "553ca682d48c502bc276d34a0ebc271317a9ffc64b771ed96534016f85323421",
+   "bytes": 10328
+  },
+  {
+   "name": "experiment_wave175_23skill_soma_v22.py",
+   "sha256": "35ca6a1fa291826c61aa2cce7a0e8c37f713984d7e4e802ad724624d6873f555",
+   "bytes": 21629
+  },
+  {
+   "name": "experiment_wave176_matrix_c99_rsi.py",
+   "sha256": "ca3103cb2bc93b8dda76b17a502f17f22fcea3bb0f239f2a1a9ecefbb8c84392",
+   "bytes": 10143
+  },
+  {
+   "name": "experiment_wave178_24skill_soma_v23.py",
+   "sha256": "5ac23889c1d4d1c4f11cf80cd7bb515005d82dd4cd84e5d16f7dec75bd810e28",
+   "bytes": 21982
+  },
+  {
+   "name": "experiment_wave181_stats_prob_c99_rsi.py",
+   "sha256": "11554f0f723f302ebf516ca53eb9a4f93a4b223f2b47c5c3937d36a905d86cbc",
+   "bytes": 9893
+  },
+  {
+   "name": "experiment_wave183_25skill_soma_v24.py",
+   "sha256": "80b8f05dd20dd24ce880756514423b64c746ee2389a66bf87bdac03ee32402cd",
+   "bytes": 22386
+  },
+  {
+   "name": "experiment_wave187_hash_bloom_c99_rsi.py",
+   "sha256": "5500ad397cebe5c382c329158d69ead60a0a0eda9dbd0318b626e8e35d95dfbd",
+   "bytes": 10073
+  },
+  {
+   "name": "experiment_wave188_humaneval_showdown.py",
+   "sha256": "86a46ea5493091235a5fff3c5c9f07cc9639c67531e1b72ff70d2e7b9a760810",
+   "bytes": 13764
+  },
+  {
+   "name": "experiment_wave192_26skill_soma_v25.py",
+   "sha256": "aa6e394d13b63873bdb4c6bae846c8f3d702deacf2684580755e0f5c3164d671",
+   "bytes": 25518
+  },
+  {
+   "name": "experiment_wave196_fixed_q16_c99_rsi.py",
+   "sha256": "a07d888ccfdbd03a226cccc8836900bfefc85bdce31d29f112a0b86b78944221",
+   "bytes": 9631
+  },
+  {
+   "name": "experiment_wave198_27skill_soma_v26.py",
+   "sha256": "db4676f6b3f01d461649e47154ed99f04245f9618e92f2f52b1b0f6b17d81fac",
+   "bytes": 25448
+  },
+  {
+   "name": "experiment_wave199_endian_pack_c99_rsi.py",
+   "sha256": "11ecb196e330b98f2c43a94c71f5fe27ecc0947e2c2ec8c9d22cb5d71e3cd28c",
+   "bytes": 9476
+  },
+  {
+   "name": "experiment_wave201_28skill_soma_v27.py",
+   "sha256": "fa1ddc0887770897362168acdfdf5d40eecceeb772e2aa591802a5cbc5105dc8",
+   "bytes": 24780
+  },
+  {
+   "name": "experiment_wave202_interval_sched_c99_rsi.py",
+   "sha256": "20b88402ca9a21544fb582d00b78818eba57d7557c87fb06faee26a268af01fd",
+   "bytes": 10825
+  },
+  {
+   "name": "experiment_wave204_29skill_soma_v28.py",
+   "sha256": "e7e564fd137d71abdc4cc262c1ad821a65f96c0b3ad5ad596c4a62524583d39e",
+   "bytes": 25250
+  },
+  {
+   "name": "experiment_wave207_arena_alloc_c99_rsi.py",
+   "sha256": "0ea23f3dcbf90a5ee576ec91032896511768c050d14ff9a4e3b70a0aeadc185e",
+   "bytes": 9894
+  },
+  {
+   "name": "experiment_wave209_30skill_soma_v30.py",
+   "sha256": "0860607215ff359b8252f46b6c161cecc673e75155ac2b30253b5aa3e5e67180",
+   "bytes": 25637
+  },
+  {
+   "name": "experiment_wave213_math_int_c99_rsi.py",
+   "sha256": "70f26d0d10dee0c725f5bca39a8bbe161ae86a3707ed7dca45053c20613a67bc",
+   "bytes": 9764
+  },
+  {
+   "name": "experiment_wave215_31skill_soma_v31.py",
+   "sha256": "5a9c0d800537ba4d4ea76a6d3616ef63e4d8f678cbd570bc070460b01f86cd37",
+   "bytes": 25977
+  },
+  {
+   "name": "experiment_wave217_simd_swar_c99_rsi.py",
+   "sha256": "cf48d34fe3857902aa55bc8760e80fa1b4d94d9137fa7a373206310ac8625f84",
+   "bytes": 9819
+  },
+  {
+   "name": "experiment_wave219_32skill_soma_v32.py",
+   "sha256": "a4dd3e37f1a23ddc3bd46cf1c47185f9c5c4ccfb3abe8e8f76b465cc203f897b",
+   "bytes": 26365
+  },
+  {
+   "name": "experiment_wave220_graph_bfs_c99_rsi.py",
+   "sha256": "c6fece8a2f76edea7d631784f49b88f746843f538f20956ca8b4268d94633715",
+   "bytes": 11062
+  },
+  {
+   "name": "experiment_wave229_ternary_v32plus_cascade.py",
+   "sha256": "3755ad542f71b677861d0e5cd8f4121bf6fd1bef9e9059f0c4f93c550974353f",
+   "bytes": 26448
+  },
+  {
+   "name": "experiment_wave232_soma_v33_ternary_24.py",
+   "sha256": "14dd7cfa58d9cdbf72c0a1e66dbb80b8f7dc712e234d3211dd748415ec8d3eca",
+   "bytes": 26508
+  },
+  {
+   "name": "experiment_wave244_soma_v34_ternary_25.py",
+   "sha256": "07299d9e4f6d754f485697722beae0f21d1f18590182abb8ed659975da271982",
+   "bytes": 26413
+  },
+  {
+   "name": "experiment_wave246_soma_v35_ternary_33skill.py",
+   "sha256": "b13dc2cb7367e3e8a0193e96a9eee035b3888cb0fb7ba8f07a506c9a75470086",
+   "bytes": 26965
+  },
+  {
+   "name": "experiment_wave247_codec_c99_rsi.py",
+   "sha256": "86329d9c5b6e60a432a5d0cc10007af13bdbd51c51c7baa9d624ab04f2557e36",
+   "bytes": 10549
+  },
+  {
+   "name": "experiment_wave249_soma_v36_ternary_34skill.py",
+   "sha256": "c211e7b7002c3de3e716ef1f8275feaa082d3ecb7ecab1846755555d9f66cb0c",
+   "bytes": 27310
+  },
+  {
+   "name": "experiment_wave24_rsi_3gen_and_fast_m5_target.py",
+   "sha256": "9e312ccdaa55aa56ac3ac3a4ea7355e571518952a23717c13bb57d6216182509",
+   "bytes": 25222
+  },
+  {
+   "name": "experiment_wave250_parse_lex_c99_rsi.py",
+   "sha256": "97b16c9b521d112aa24181513686a2edca814e31c0703f2b2b067a249adb3fa8",
+   "bytes": 10742
+  },
+  {
+   "name": "experiment_wave252_soma_v37_ternary_35skill.py",
+   "sha256": "8471dda2dc35f6b7b1fdef5a0cb40923e64569904fd09d632588b1276f25b6c7",
+   "bytes": 27692
+  },
+  {
+   "name": "experiment_wave255_pid_ctrl_c99_rsi.py",
+   "sha256": "9292775537f1166e2082b269d58e0ce3aa0a6f96f59ce4e7370bf7309892c4c7",
+   "bytes": 10563
+  },
+  {
+   "name": "experiment_wave260_dsp_filter_c99_rsi.py",
+   "sha256": "16eb4296490ee3c7b85717ffd9115e54d92cf1e1d88bda50c34e5bf95dfbaf4b",
+   "bytes": 11146
+  },
+  {
+   "name": "experiment_wave265_physics_sim_c99_rsi.py",
+   "sha256": "de5d54596948047297cceeae283d633c8ff689e421fa7fd848ae7412ba33e7bf",
+   "bytes": 10536
+  },
+  {
+   "name": "experiment_wave269_queue_stack_c99_rsi.py",
+   "sha256": "f1dbb9e0cad1e1d09d978b6f5ab4c6d976d3a305852e5b44ae25cf1515d7cadc",
+   "bytes": 11806
+  },
+  {
+   "name": "experiment_wave272_color_pixel_c99_rsi.py",
+   "sha256": "b7088535350e2deaf190d6a2c91da8ef7dde106603ea374a319a95a16656e0ce",
+   "bytes": 10206
+  },
+  {
+   "name": "experiment_wave275_dsu_graph_c99_rsi.py",
+   "sha256": "0dfa8d895d4b2fcb789ce42ddf8602ec0eb8e87ea150cf24e759f8aa8c26fd49",
+   "bytes": 10692
+  },
+  {
+   "name": "experiment_wave286_rle_hist_c99_rsi.py",
+   "sha256": "f4ab9354893afceb846c213cee6c1a7b6bd4df256f2eb115960804635dc6a048",
+   "bytes": 11221
+  },
+  {
+   "name": "experiment_wave289_sparse_csr_c99_rsi.py",
+   "sha256": "4c0f2923b3d2d5053b01c5ede88b158f86e15fce3eb4d0f214c5fd9d3db4c703",
+   "bytes": 11674
+  },
+  {
+   "name": "experiment_wave293_img_conv_c99_rsi.py",
+   "sha256": "1e2e90d000b936fadaede68b34213723eb27e7aec0cdd4a6dfc9dc7c7d44c3a2",
+   "bytes": 11187
+  },
+  {
+   "name": "experiment_wave29_hard_rust_algorithms_and_3b_to_1p5b_rsi.py",
+   "sha256": "e1a78a9d5e42b36638a259b95a549d7a23773e50cceea9954537181394837ca2",
+   "bytes": 16688
+  },
+  {
+   "name": "experiment_wave35_cross_lang_python_rust_rsi.py",
+   "sha256": "c0dc194edef8fd78cf7479e806cac5beaab9e7ae4d46d6ac8fdcf9ea387b8de5",
+   "bytes": 13457
+  },
+  {
+   "name": "experiment_wave39_sqlite_sql_zero_teacher_rsi.py",
+   "sha256": "eeb38f1261654ebb48243f04734f60adfbb7099620cfbbc6956c8aff4ca0dc48",
+   "bytes": 10977
+  },
+  {
+   "name": "experiment_wave48_json_tooluse_rsi.py",
+   "sha256": "8b1f03001dea09be509b1d9d7518fb17d334806354a9f56df927e989d8c4eb6b",
+   "bytes": 10419
+  },
+  {
+   "name": "experiment_wave51_concise_math_rsi.py",
+   "sha256": "2b932b7d87ba46fc34b3ed3724e54eefa13d0cac03614a8a3940c20504e5db0b",
+   "bytes": 8145
+  },
+  {
+   "name": "experiment_wave60_regex_zero_teacher_rsi.py",
+   "sha256": "fca89a6825d1164307c1f6ee758523686b735acc2420778702ab83715a00d473",
+   "bytes": 10234
+  },
+  {
+   "name": "experiment_wave64_bash_cli_zero_teacher_rsi.py",
+   "sha256": "a6574a8a4eadc9057a2a0cd62bdc8dc1d5314d81b869f9bdd7280c5e55150950",
+   "bytes": 9943
+  },
+  {
+   "name": "experiment_wave68_c99_systems_rsi.py",
+   "sha256": "b11a8320e8e95d9fa5acf9742dafa282f539832584990884d3a09640965329a6",
+   "bytes": 11392
+  },
+  {
+   "name": "experiment_wave72_router_self_repair_and_hive_pack.py",
+   "sha256": "08f088fc98e709bcfaf595801c583ef65c9c7f3c19cff0b4ecccf14e1b06faab",
+   "bytes": 14186
+  },
+  {
+   "name": "experiment_wave80_awk_stream_rsi.py",
+   "sha256": "27fb4035e81518ffa9fad19c49a59c0426261948dd6f8dcf9728019b2daad7a7",
+   "bytes": 10019
+  },
+  {
+   "name": "experiment_wave84_binary_proto_c99_rsi.py",
+   "sha256": "ca1668c39f1e874fd5fb7b20df48a4f9c526e9a0f20be8e0b5e072cfafa210e8",
+   "bytes": 11488
+  },
+  {
+   "name": "experiment_wave90_graph_dp_python_rsi.py",
+   "sha256": "130f6bf7d68ecd531bd5bd618c8fbc5790a4eb998f344388d4ee44ca94c28fe9",
+   "bytes": 10645
+  },
+  {
+   "name": "experiment_wave95_numeric_dsp_c99_rsi.py",
+   "sha256": "78c61ea0700606fdcc42f01fd83c1a4679deae086c26b6f6bbb9acd8090ccd97",
+   "bytes": 12056
+  },
+  {
+   "name": "omni_gate.py",
+   "sha256": "7f336095600a85629c537702abe3b081022fc540c43d9002adcf6e69e9edda9d",
+   "bytes": 40411
+  },
+  {
+   "name": "soma_v2_engine.py",
+   "sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+   "bytes": 26238
+  }
+ ],
+ "helper_closure_rule": "transitive local imports of experiment_wave338_soma_v412_corrected_benchmark.py among flat sibling *.py; stdlib, __future__, numpy/torch/sklearn/transformers/datasets excluded",
+ "helper_closure_missing": [],
+ "additional_staged_files_note": "experiment_somaboundary_v0_runner_protocol.json, somaboundary_v0_runner_preflight.json and this file are protocol/preflight notes; copy them too for the record. They are not imported.",
+ "t4_extra_requirements": [
+  "gcc/cc on PATH (soma_v2_engine.verify_c99_fenced compiles the per-task harness)",
+  "numpy, torch, datasets, scikit-learn, transformers (same stack as Succession v0.2)",
+  "CUDA GPU (T4 is sufficient; bf16 only on >=sm80, T4 uses float16)",
+  "HuggingFace cache download of Qwen/Qwen2.5-Coder-1.5B-Instruct on first use"
+ ]
+}

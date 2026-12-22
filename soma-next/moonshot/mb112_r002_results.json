@@ -1,0 +1,38 @@
+{
+  "experiment": "MB-112_r002",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 112.8,
+  "fam_lv": {
+    "f2_shift_up": 0.0,
+    "spectral_tilt_darker": 0.25,
+    "aspiration_breathiness": 0.0,
+    "pitch_drift_up": 0.25,
+    "metallic_comb_ring": 1.0,
+    "nasal_antiformant_dip": 0.75
+  },
+  "results": [
+    {
+      "label": "Pristine_Q4_1_3B",
+      "unseen_n": 7,
+      "unseen_pct": 58.33,
+      "core_ppl": 1.7799,
+      "drift_pct": 0.0
+    },
+    {
+      "label": "Random_Curriculum_2ex",
+      "unseen_n": 6,
+      "unseen_pct": 50.0,
+      "core_ppl": 1.7803,
+      "drift_pct": 0.03
+    },
+    {
+      "label": "Soma_Curiosity_LV_2ex",
+      "unseen_n": 8,
+      "unseen_pct": 66.67,
+      "core_ppl": 1.7782,
+      "drift_pct": -0.1
+    }
+  ],
+  "margin_pp": 16.67,
+  "verdict": "KEEP"
+}

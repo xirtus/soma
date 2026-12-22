@@ -1,0 +1,113 @@
+{
+  "wave": "Wave2_MB061_MB067_MB068_MB065",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 510.14,
+  "bf16_core_ppl": 1.69,
+  "q4_1_baseline": {
+    "bpp": 4.5,
+    "core_ppl": 1.7799,
+    "geo_12": 8
+  },
+  "mb061": {
+    "experiment": "MB-061",
+    "best_alpha": 0.65,
+    "awq_q4_core_ppl": 1.6888,
+    "q4_to_bf16_gap_cut_pct": 101.3,
+    "geo_12": 12,
+    "verdict": "KEEP"
+  },
+  "mb067": {
+    "experiment": "MB-067",
+    "candidates": [
+      {
+        "mode": "MXFP4_E8M0_b32",
+        "bpp": 4.25,
+        "core_ppl": 1.7364,
+        "drift_vs_bf16_pct": 2.744,
+        "gap_reduction_vs_q4_pct": 48.41
+      },
+      {
+        "mode": "NVFP4_FP16Scale_b32",
+        "bpp": 4.5,
+        "core_ppl": 1.7288,
+        "drift_vs_bf16_pct": 2.298,
+        "gap_reduction_vs_q4_pct": 56.8,
+        "geo_12": 12
+      },
+      {
+        "mode": "Hadamard32_MXFP4_E8M0",
+        "bpp": 4.25,
+        "core_ppl": 2.3211,
+        "drift_vs_bf16_pct": 37.343,
+        "gap_reduction_vs_q4_pct": -601.97
+      },
+      {
+        "mode": "Hadamard32_NVFP4_b32",
+        "bpp": 4.5,
+        "core_ppl": 1.7846,
+        "drift_vs_bf16_pct": 5.599,
+        "gap_reduction_vs_q4_pct": -5.25
+      }
+    ],
+    "best_fp4": {
+      "mode": "NVFP4_FP16Scale_b32",
+      "bpp": 4.5,
+      "core_ppl": 1.7288,
+      "drift_vs_bf16_pct": 2.298,
+      "gap_reduction_vs_q4_pct": 56.8,
+      "geo_12": 12
+    },
+    "verdict": "KEEP"
+  },
+  "mb068": {
+    "experiment": "MB-068",
+    "plain_2bit_hadamard_ppl": 37481.1553,
+    "sidecar_variants": [
+      {
+        "mode": "AllLinear_2bHad_0p5pctSidecar",
+        "effective_bpp": 2.41,
+        "core_ppl": 15522.0782,
+        "gap_vs_q4_pct": 871977.889,
+        "geo_12": 0
+      },
+      {
+        "mode": "MLP_2bHad_0p5pctSidecar_AttnQ4",
+        "effective_bpp": 2.72,
+        "core_ppl": 15572.1263,
+        "gap_vs_q4_pct": 874789.742,
+        "geo_12": 0
+      }
+    ],
+    "verdict": "KILL"
+  },
+  "mb065": {
+    "experiment": "MB-065",
+    "uniform_3bit_raw_3p25bpp": {
+      "core_ppl": 16156.7012,
+      "geo_12": 0
+    },
+    "uniform_3bit_had_3p25bpp": {
+      "core_ppl": 1284.2173,
+      "geo_12": 0
+    },
+    "mixed_v1": {
+      "bpp": 2.914,
+      "core_ppl": 4684.6563,
+      "geo_12": 0
+    },
+    "mixed_2p5bpp": {
+      "bpp": 2.572,
+      "core_ppl": 4309.2501,
+      "geo_12": 0
+    },
+    "top_sensitive_layers": [
+      5,
+      6,
+      35,
+      8,
+      4,
+      7
+    ],
+    "verdict": "KILL"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "wave": "Wave12_Sub3Bit_Frontier_And_Repair",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "elapsed_sec": 85.91,
+  "bf16_core_ppl": 1.69,
+  "mb062_lloyd_max_2bit": {
+    "uniform_hadamard_2bit_ppl": 8.7092,
+    "pure_lloyd_max_2bit_ppl": 3.4033,
+    "awq_lloyd_max_2bit_ppl": 2.5489,
+    "ppl_gain": 6.1603,
+    "verdict": "KEEP"
+  },
+  "mb063_tcq8_2p25bpp": {
+    "bpp": 2.25,
+    "tcq8_ppl": 2.2177,
+    "uniform_3bit_ref_ppl": 1.9245,
+    "vs_3bit_pct": 15.235,
+    "verdict": "KEEP"
+  },
+  "mb064_online_hadamard_a4": {
+    "unrotated_w4a4_ppl": 6.7759,
+    "hadamard_w4a4_ppl": 1.7756,
+    "hadamard_w4a4_deg_pct": 5.064,
+    "unrotated_w3a4_ppl": 375.4611,
+    "hadamard_w3a4_ppl": 1447.6464,
+    "hadamard_w3a4_deg_pct": 85559.947,
+    "verdict": "KILL"
+  },
+  "mb065_r002_mixed_sensitivity": {
+    "avg_linear_bpp": 2.957,
+    "total_spine_gb": 0.955,
+    "core_ppl": 2.0124,
+    "uniform_3bit_ppl": 1.9245,
+    "verdict": "KEEP"
+  },
+  "mb066_r002_sub3bit_cart_fold": {
+    "spine_gb": 0.955,
+    "base_hits_24": 0,
+    "r001_hits_24": 10,
+    "folded_game_12": 12,
+    "folded_ir_12": 8,
+    "folded_total_24": 20,
+    "drift_game_pct": 0.0997,
+    "drift_ir_pct": 0.1741,
+    "mean_drift_pct": 0.1369,
+    "verdict": "KEEP"
+  }
+}

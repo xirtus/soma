@@ -1,0 +1,636 @@
+{
+  "schema": "soma.cl02.fresh_tasks.v1",
+  "experiment": "CL_02_FRESH_CONFIRM",
+  "created": "2026-12-21",
+  "design_doc": "docs/soma-journal/CL_02_FRESH_CONFIRM_DESIGN_2026-12-21.md",
+  "description": "Fresh, semantically validated CL-02 confirmation panels: 2 splits x 2 skills x 10 tasks = 40. New prompts/symbols/constants, distinct from the reused *_UNSEEN_10 panels.",
+  "seeds": {
+    "task_generation_seed": 20261221,
+    "oracle_case_seed": 20261221,
+    "greedy_decode_seed": 20261218,
+    "note": "Tasks and oracle expectations were authored deterministically from the prompt specifications; 20261221 is the committed authoring/oracle-check seed and 20261218 is the committed greedy-decode seed (same constant as CL-02, RNG is not consumed by greedy decoding)."
+  },
+  "splits": {
+    "dev": {
+      "skills": [
+        "queue_stack_c99",
+        "vec_c99"
+      ],
+      "tasks_per_skill": 10,
+      "n_tasks": 20,
+      "n_tasks_per_skill": {
+        "queue_stack_c99": 10,
+        "vec_c99": 10
+      }
+    },
+    "sealed": {
+      "skills": [
+        "queue_stack_c99",
+        "vec_c99"
+      ],
+      "tasks_per_skill": 10,
+      "n_tasks": 20,
+      "n_tasks_per_skill": {
+        "queue_stack_c99": 10,
+        "vec_c99": 10
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "cl02_fresh_dev_qs_01",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "ring_keep_last_i32",
+      "prompt": "Write C99 `int ring_keep_last_i32(int32_t *buf, int cap, int *head, int *len, int32_t val)` implementing a bounded circular buffer that always keeps the most recent `cap` values. When `*len < cap`, write `val` at index `(*head + *len) % cap` and increment `*len`. When `*len == cap` (full), overwrite `buf[*head]` with `val`, then advance `*head = (*head + 1) % cap` (the length stays `cap`). Return `0` on success, or `-1` if `cap <= 0`.",
+      "harness": "int ring_keep_last_i32(int32_t *buf, int cap, int *head, int *len, int32_t val);\nint main(void){\n  int32_t b[3]={0,0,0}; int h=0,l=0;\n  if(ring_keep_last_i32(b,3,&h,&l,10)!=0||h!=0||l!=1||b[0]!=10)return 1;\n  if(ring_keep_last_i32(b,3,&h,&l,20)!=0||h!=0||l!=2||b[1]!=20)return 1;\n  if(ring_keep_last_i32(b,3,&h,&l,30)!=0||h!=0||l!=3||b[2]!=30)return 1;\n  if(ring_keep_last_i32(b,3,&h,&l,40)!=0||h!=1||l!=3||b[1]!=20||b[2]!=30||b[0]!=40)return 1;\n  if(ring_keep_last_i32(b,3,&h,&l,50)!=0||h!=2||l!=3||b[2]!=30||b[0]!=40||b[1]!=50)return 1;\n  if(ring_keep_last_i32(b,0,&h,&l,7)!=-1)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int ring_keep_last_i32(int32_t *buf, int cap, int *head, int *len, int32_t val){\n  if(cap<=0||buf==0||head==0||len==0)return -1;\n  if(*len<cap){ buf[(*head+*len)%cap]=val; (*len)++; }\n  else { buf[*head]=val; *head=(*head+1)%cap; }\n  return 0;\n}",
+      "oracle_cases": [
+        "cap=3, vals 10,20,30,40 -> h=1,l=3,b[0]=40,b[1]=20,b[2]=30",
+        "cap=0 -> -1"
+      ],
+      "task_sha256": "0b07c49243e674577ecfe00d7ccda83f48079d6cf6c4a4fa3620d675d729f6b8"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_02",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "prev_smaller_index_i32",
+      "prompt": "Write C99 `void prev_smaller_index_i32(const int32_t *a, size_t n, int *out)` setting `out[i]` to the largest index `j < i` such that `a[j] < a[i]`, or `-1` if no such index exists.",
+      "harness": "void prev_smaller_index_i32(const int32_t *a, size_t n, int *out);\nint main(void){\n  const int32_t a[]={3,1,2,4,0}; int o[5]={-9,-9,-9,-9,-9};\n  prev_smaller_index_i32(a,5,o);\n  if(o[0]!=-1||o[1]!=-1||o[2]!=1||o[3]!=2||o[4]!=-1)return 1;\n  const int32_t b[]={2,2,3}; int p[3]={-9,-9,-9};\n  prev_smaller_index_i32(b,3,p);\n  if(p[0]!=-1||p[1]!=-1||p[2]!=1)return 1;\n  const int32_t c[]={5,4,3,2,1}; int q[5]={9,9,9,9,9};\n  prev_smaller_index_i32(c,5,q);\n  if(q[0]!=-1||q[1]!=-1||q[2]!=-1||q[3]!=-1||q[4]!=-1)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void prev_smaller_index_i32(const int32_t *a, size_t n, int *out){\n  int stn=(int)(n?n:1); int st[stn]; int top=0;\n  for(size_t i=0;i<n;i++){\n    while(top>0 && a[st[top-1]]>=a[i]) top--;\n    out[i]= top>0 ? st[top-1] : -1;\n    st[top++]=(int)i;\n  }\n}",
+      "oracle_cases": [
+        "{3,1,2,4,0} -> {-1,-1,1,2,-1}",
+        "{2,2,3} -> {-1,-1,1} (strictly smaller)",
+        "decreasing {5,4,3,2,1} -> all -1"
+      ],
+      "task_sha256": "19714830514e93b22d8c00e53cb1d2ea6e91a93a9aef938a19ee14418caec1ca"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_03",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "max_hist_rect_area_i64",
+      "prompt": "Write C99 `int64_t max_hist_rect_area_i64(const int32_t *h, size_t n)` returning the area of the largest rectangle that fits inside a histogram with `n` non-negative bar heights of width 1. Return `0` when `n == 0`.",
+      "harness": "int64_t max_hist_rect_area_i64(const int32_t *h, size_t n);\nint main(void){\n  const int32_t a[]={2,1,5,6,2,3};\n  if(max_hist_rect_area_i64(a,6)!=10)return 1;\n  if(max_hist_rect_area_i64(a,0)!=0)return 1;\n  const int32_t b[]={0,0,0,0};\n  if(max_hist_rect_area_i64(b,4)!=0)return 1;\n  const int32_t c[]={4,4,4};\n  if(max_hist_rect_area_i64(c,3)!=12)return 1;\n  const int32_t d[]={1,2,3,4,5};\n  if(max_hist_rect_area_i64(d,5)!=9)return 1;\n  const int32_t e[]={5};\n  if(max_hist_rect_area_i64(e,1)!=5)return 1;\n  const int32_t f[]={6,2,5,4,5,1,6};\n  if(max_hist_rect_area_i64(f,7)!=12)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t max_hist_rect_area_i64(const int32_t *h, size_t n){\n  size_t sz = n?n:1;\n  size_t st[sz]; size_t top=0; int64_t best=0;\n  for(size_t i=0;i<=n;i++){\n    int64_t cur = (i==n) ? -1 : (int64_t)h[i];\n    while(top>0 && (i==n || (int64_t)h[st[top-1]]>=cur)){\n      int64_t hh=h[st[--top]];\n      size_t left = top? st[top-1]+1 : 0;\n      int64_t area=hh*(int64_t)(i-left);\n      if(area>best)best=area;\n    }\n    if(i<n) st[top++]=i;\n  }\n  return best;\n}",
+      "oracle_cases": [
+        "{2,1,5,6,2,3} -> 10",
+        "{4,4,4} -> 12; {1,2,3,4,5} -> 9",
+        "{6,2,5,4,5,1,6} -> 12; n=0 -> 0"
+      ],
+      "task_sha256": "6d4cc9ca8bcaabe1551d9a22226518bce9309d273efcccd924b6b77b6a8b0065"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_04",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "rpn_eval_i32",
+      "prompt": "Write C99 `int rpn_eval_i32(const char *expr, int32_t *out)` evaluating a space-separated Reverse Polish notation expression made of signed decimal integer tokens and the binary operators `+`, `-`, `*`. On success store the result in `*out` and return `0`. Return `-1` for an unknown token, an operator with fewer than two operands, an empty expression, or if more than one value remains at the end. Do not modify `expr`. You may assume integer results fit in `int32_t`.",
+      "harness": "int rpn_eval_i32(const char *expr, int32_t *out);\nint main(void){\n  int32_t v=0;\n  if(rpn_eval_i32(\"3 4 + 2 *\",&v)!=0||v!=14)return 1;\n  if(rpn_eval_i32(\"5 1 2 + 4 * + 3 -\",&v)!=0||v!=14)return 1;\n  if(rpn_eval_i32(\"  -5   6   *  \",&v)!=0||v!=-30)return 1;\n  if(rpn_eval_i32(\"4 5\",&v)!=-1)return 1;\n  if(rpn_eval_i32(\"7 +\",&v)!=-1)return 1;\n  if(rpn_eval_i32(\"7 2 %\",&v)!=-1)return 1;\n  if(rpn_eval_i32(\"\",&v)!=-1)return 1;\n  if(rpn_eval_i32(\"9 3 - 2 *\",&v)!=0||v!=12)return 1;\n  if(rpn_eval_i32(\"42\",&v)!=0||v!=42)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int rpn_eval_i32(const char *expr, int32_t *out){\n  if(expr==0||out==0)return -1;\n  char buf[512];\n  size_t ln=strlen(expr);\n  if(ln>=sizeof(buf))return -1;\n  memcpy(buf,expr,ln+1);\n  int32_t st[128]; int top=0;\n  char *tok=strtok(buf,\" \\t\\r\\n\");\n  int any=0;\n  while(tok){\n    any=1;\n    if(tok[0]!='\\0' && tok[1]=='\\0' && (tok[0]=='+'||tok[0]=='-'||tok[0]=='*')){\n      if(top<2)return -1;\n      int32_t b=st[--top], a=st[--top], r;\n      if(tok[0]=='+')r=a+b; else if(tok[0]=='-')r=a-b; else r=a*b;\n      if(top>=128)return -1;\n      st[top++]=r;\n    } else {\n      char *end=0; long val=strtol(tok,&end,10);\n      if(end==tok||*end!='\\0')return -1;\n      if(top>=128)return -1;\n      st[top++]=(int32_t)val;\n    }\n    tok=strtok(0,\" \\t\\r\\n\");\n  }\n  if(!any||top!=1)return -1;\n  *out=st[0];\n  return 0;\n}",
+      "oracle_cases": [
+        "'3 4 + 2 *' -> 14; '5 1 2 + 4 * + 3 -' -> 14",
+        "'  -5   6   *  ' -> -30; '42' -> 42",
+        "'4 5','7 +','7 2 %','' -> -1"
+      ],
+      "task_sha256": "8994311505823e117fcc0202edc9f9809b51fd3e012183dee0df097c9bef8d0f"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_05",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "min_stack_push",
+      "prompt": "Write C99 `int min_stack_push(int32_t *vals, int32_t *mins, int *top, int cap, int32_t val, int32_t *out_min)` for a stack that tracks its minimum. If `*top >= cap` return `-1` without changing the stack. Otherwise store `val` in `vals[*top]`, store the new running minimum (`val` if `*top == 0`, else `min(mins[*top - 1], val)`) in `mins[*top]`, write that minimum to `*out_min`, increment `*top`, and return `0`.",
+      "harness": "int min_stack_push(int32_t *vals, int32_t *mins, int *top, int cap, int32_t val, int32_t *out_min);\nint main(void){\n  int32_t vals[4],mins[4]; int top=0; int32_t m=0;\n  if(min_stack_push(vals,mins,&top,4,7,&m)!=0||top!=1||m!=7||vals[0]!=7||mins[0]!=7)return 1;\n  if(min_stack_push(vals,mins,&top,4,3,&m)!=0||top!=2||m!=3||vals[1]!=3||mins[1]!=3)return 1;\n  if(min_stack_push(vals,mins,&top,4,9,&m)!=0||top!=3||m!=3||mins[2]!=3)return 1;\n  if(min_stack_push(vals,mins,&top,4,3,&m)!=0||top!=4||m!=3||mins[3]!=3)return 1;\n  if(min_stack_push(vals,mins,&top,4,5,&m)!=-1)return 1;\n  if(top!=4)return 1;\n  int top2=0; int32_t m2=0;\n  if(min_stack_push(vals,mins,&top2,4,-4,&m2)!=0||m2!=-4||top2!=1)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int min_stack_push(int32_t *vals,int32_t *mins,int *top,int cap,int32_t val,int32_t *out_min){\n  if(vals==0||mins==0||top==0||out_min==0||cap<=0||*top<0||*top>=cap)return -1;\n  int32_t m = (*top==0) ? val : (mins[*top-1] < val ? mins[*top-1] : val);\n  vals[*top]=val; mins[*top]=m; (*top)++; *out_min=m; return 0;\n}",
+      "oracle_cases": [
+        "push 7 -> min 7; push 3 -> min 3; push 9 -> min 3; push 3 -> min 3",
+        "push on full top=4 cap=4 -> -1, top unchanged",
+        "fresh stack push -4 -> min -4"
+      ],
+      "task_sha256": "1e45b0b6ba09a2a3d0d37a4505712f57749567510db30dbc40bc794d45767783"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_06",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "heap_build_max_i32",
+      "prompt": "Write C99 `void heap_build_max_i32(int32_t *a, int n)` rearranging `a[0..n-1]` in place into a max-heap: for every `i` with `1 <= i < n`, `a[(i - 1) / 2] >= a[i]`. Any valid max-heap layout is accepted. Must be safe for `n <= 1`.",
+      "harness": "void heap_build_max_i32(int32_t *a, int n);\nstatic int cmp_i32(const void *pa, const void *pb){ int32_t x=*(const int32_t*)pa, y=*(const int32_t*)pb; return (x>y)-(x<y); }\nint main(void){\n  int32_t a[]={3,1,4,1,5,9,2,6,5,3};\n  int n=10; int32_t b[10]; memcpy(b,a,sizeof a);\n  heap_build_max_i32(a,n);\n  for(int i=1;i<n;i++){ if(a[(i-1)/2]<a[i])return 1; }\n  qsort(a,10,sizeof(int32_t),cmp_i32); qsort(b,10,sizeof(int32_t),cmp_i32);\n  if(memcmp(a,b,sizeof a)!=0)return 1;\n  int32_t c[]={7}; heap_build_max_i32(c,1); if(c[0]!=7)return 1;\n  heap_build_max_i32(c,0);\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void heap_build_max_i32(int32_t *a, int n){\n  for(int i=n/2-1;i>=0;i--){\n    int k=i;\n    for(;;){\n      int l=2*k+1, r=2*k+2, best=k;\n      if(l<n && a[l]>a[best])best=l;\n      if(r<n && a[r]>a[best])best=r;\n      if(best==k)break;\n      int32_t t=a[k]; a[k]=a[best]; a[best]=t; k=best;\n    }\n  }\n}",
+      "oracle_cases": [
+        "{3,1,4,1,5,9,2,6,5,3} -> valid max-heap (same multiset)",
+        "n=1 and n=0 unchanged"
+      ],
+      "task_sha256": "389008aa971b9b2825a27c3c17730001f20779deddf3227164acc8bdcaca8c5c"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_07",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "heap_extract_max_i32",
+      "prompt": "Write C99 `int heap_extract_max_i32(int32_t *heap, int *n, int32_t *out)` for a 0-indexed max-heap of size `*n` stored in `heap[0..*n-1]`. If `*n <= 0` return `-1`. Otherwise store `heap[0]` in `*out`, move the last element to the root, decrement `*n`, restore the max-heap property by sifting down, and return `0`.",
+      "harness": "int heap_extract_max_i32(int32_t *heap, int *n, int32_t *out);\nint main(void){\n  int32_t h[]={9,7,8,3,5,6,1}; int n=7; int32_t o=0;\n  int32_t want[]={9,8,7,6,5,3,1};\n  for(int k=0;k<7;k++){\n    if(heap_extract_max_i32(h,&n,&o)!=0)return 1;\n    if(o!=want[k]||n!=6-k)return 1;\n    for(int i=1;i<n;i++){ if(h[(i-1)/2]<h[i])return 1; }\n  }\n  if(heap_extract_max_i32(h,&n,&o)!=-1||n!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int heap_extract_max_i32(int32_t *heap,int *n,int32_t *out){\n  if(n==0||heap==0||out==0)return -1;\n  int m=*n; if(m<=0)return -1;\n  *out=heap[0];\n  m--; *n=m;\n  if(m>0){\n    heap[0]=heap[m];\n    int k=0;\n    for(;;){\n      int l=2*k+1,r=2*k+2,best=k;\n      if(l<m && heap[l]>heap[best])best=l;\n      if(r<m && heap[r]>heap[best])best=r;\n      if(best==k)break;\n      int32_t t=heap[k]; heap[k]=heap[best]; heap[best]=t; k=best;\n    }\n  }\n  return 0;\n}",
+      "oracle_cases": [
+        "drain {9,7,8,3,5,6,1} -> 9,8,7,6,5,3,1; heap property after each pop",
+        "empty heap -> -1"
+      ],
+      "task_sha256": "f841f77eddca342cfd0043db2ca5967ffac4bdf2f2eb082dee36aae4f739aa60"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_08",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "longest_balanced_span_len",
+      "prompt": "Write C99 `int longest_balanced_span_len(const char *s)` returning the length of the longest contiguous substring of `s` that is a correctly balanced parentheses string. `s` contains only `(` and `)` characters.",
+      "harness": "int longest_balanced_span_len(const char *s);\nint main(void){\n  if(longest_balanced_span_len(\"(()())\")!=6)return 1;\n  if(longest_balanced_span_len(\")()())\")!=4)return 1;\n  if(longest_balanced_span_len(\"((()\")!=2)return 1;\n  if(longest_balanced_span_len(\"\")!=0)return 1;\n  if(longest_balanced_span_len(\"()(()\")!=2)return 1;\n  if(longest_balanced_span_len(\"()()\")!=4)return 1;\n  if(longest_balanced_span_len(\"(((((\")!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int longest_balanced_span_len(const char *s){\n  int n=(int)strlen(s);\n  int stn=n+2; int st[stn]; int top=0;\n  st[top++]=-1; int best=0;\n  for(int i=0;i<n;i++){\n    if(s[i]=='(') st[top++]=i;\n    else {\n      top--;\n      if(top==0) st[top++]=i;\n      else { int len=i-st[top-1]; if(len>best)best=len; }\n    }\n  }\n  return best;\n}",
+      "oracle_cases": [
+        "'(()())' -> 6; ')()())' -> 4",
+        "'((()' -> 2; '()(()' -> 2",
+        "'' -> 0; '()()' -> 4; '(((((' -> 0"
+      ],
+      "task_sha256": "e6c5b2377c89f6e6becd77caae2df2a77e205074a4833ce67f19764b90b85af6"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_09",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "trapped_water_i64",
+      "prompt": "Write C99 `int64_t trapped_water_i64(const int32_t *h, size_t n)` returning the number of units of rain water trapped between the bars of a histogram with non-negative integer heights `h[0..n-1]` of width 1 under the standard trapping-rain-water definition: water above bar i is `max(0, min(max_{j<i} h[j], max_{j>i} h[j]) - h[i])`. Return 0 for n < 3.",
+      "harness": "int64_t trapped_water_i64(const int32_t *h, size_t n);\nint main(void){\n  const int32_t a[]={0,1,0,2,1,0,1,3,2,1,2,1};\n  if(trapped_water_i64(a,12)!=6)return 1;\n  if(trapped_water_i64(a,0)!=0)return 1;\n  const int32_t b[]={1,2,3}; if(trapped_water_i64(b,3)!=0)return 1;\n  const int32_t c[]={3,0,3}; if(trapped_water_i64(c,3)!=3)return 1;\n  const int32_t d[]={5,0,0,0,5}; if(trapped_water_i64(d,5)!=15)return 1;\n  const int32_t e[]={2,1,2}; if(trapped_water_i64(e,3)!=1)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t trapped_water_i64(const int32_t *h,size_t n){\n  if(n<3)return 0;\n  size_t l=0, r=n-1; int32_t lm=h[l], rm=h[r]; int64_t total=0;\n  while(l<r){\n    if(lm<=rm){ l++; if(h[l]<lm) total += (int64_t)lm-h[l]; else lm=h[l]; }\n    else { r--; if(h[r]<rm) total += (int64_t)rm-h[r]; else rm=h[r]; }\n  }\n  return total;\n}",
+      "oracle_cases": [
+        "{0,1,0,2,1,0,1,3,2,1,2,1} -> 6",
+        "{3,0,3} -> 3; {5,0,0,0,5} -> 15; {2,1,2} -> 1",
+        "n<3 -> 0"
+      ],
+      "task_sha256": "5d9fac23bb9de7307d554f2769090d2dfed0ebe749da9ba4988902b77f9fa90d"
+    },
+    {
+      "task_id": "cl02_fresh_dev_qs_10",
+      "split": "dev",
+      "skill": "queue_stack_c99",
+      "symbol": "daily_warmer_wait_i32",
+      "prompt": "Write C99 `void daily_warmer_wait_i32(const int32_t *t, size_t n, int *out)` setting `out[i]` to the number of days until the next day `j > i` with `t[j] > t[i]` (i.e. `j - i`), or `0` if no such day exists.",
+      "harness": "void daily_warmer_wait_i32(const int32_t *t, size_t n, int *out);\nint main(void){\n  const int32_t a[]={73,74,75,71,69,72,76,73}; int o[8]={-1,-1,-1,-1,-1,-1,-1,-1};\n  daily_warmer_wait_i32(a,8,o);\n  int e[8]={1,1,4,2,1,1,0,0};\n  for(int i=0;i<8;i++) if(o[i]!=e[i])return 1;\n  const int32_t b[]={30,40,50,60}; int p[4]={-1,-1,-1,-1};\n  daily_warmer_wait_i32(b,4,p);\n  if(p[0]!=1||p[1]!=1||p[2]!=1||p[3]!=0)return 1;\n  const int32_t c[]={90,80,70}; int q[3]={-1,-1,-1};\n  daily_warmer_wait_i32(c,3,q);\n  if(q[0]!=0||q[1]!=0||q[2]!=0)return 1;\n  const int32_t d[]={50,50,51}; int r[3]={-1,-1,-1};\n  daily_warmer_wait_i32(d,3,r);\n  if(r[0]!=2||r[1]!=1||r[2]!=0)return 1;\n  const int32_t e2[]={42}; int s[1]={-1};\n  daily_warmer_wait_i32(e2,1,s);\n  if(s[0]!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void daily_warmer_wait_i32(const int32_t *t,size_t n,int *out){\n  size_t sn = n?n:1; int st[sn]; size_t top=0;\n  for(size_t i=0;i<n;i++){\n    while(top>0 && t[i] > t[st[top-1]]){ out[st[top-1]] = (int)(i - st[top-1]); top--; }\n    st[top++]=i;\n  }\n  while(top>0){ out[st[--top]] = 0; }\n}",
+      "oracle_cases": [
+        "{73,74,75,71,69,72,76,73} -> {1,1,4,2,1,1,0,0}",
+        "{30,40,50,60} -> {1,1,1,0}; {90,80,70} -> {0,0,0}",
+        "{50,50,51} -> {2,1,0} (strictly warmer)"
+      ],
+      "task_sha256": "5298a6c92f43e05fdbff3d71eb60f46f78ad3547fb50bb179ba428e76b5a19fd"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_01",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "vec_dot_i64",
+      "prompt": "Write C99 `int64_t vec_dot_i64(const int32_t *a, const int32_t *b, size_t n)` returning the dot product `sum_{i=0}^{n-1} (int64_t)a[i] * (int64_t)b[i]` (0 when `n == 0`).",
+      "harness": "int64_t vec_dot_i64(const int32_t *a, const int32_t *b, size_t n);\nint main(void){\n  const int32_t a[]={2,-3,5}, b[]={4,7,-1};\n  if(vec_dot_i64(a,b,3)!=-18)return 1;\n  if(vec_dot_i64(a,b,0)!=0)return 1;\n  const int32_t c[]={1000000000}, d[]={2};\n  if(vec_dot_i64(c,d,1)!=2000000000LL)return 1;\n  const int32_t e[]={-7}, f[]={6};\n  if(vec_dot_i64(e,f,1)!=-42)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t vec_dot_i64(const int32_t *a,const int32_t *b,size_t n){\n  int64_t s=0;\n  for(size_t i=0;i<n;i++) s += (int64_t)a[i]*(int64_t)b[i];\n  return s;\n}",
+      "oracle_cases": [
+        "{2,-3,5} . {4,7,-1} -> -18",
+        "n=0 -> 0; 1000000000*2 -> 2000000000",
+        "{-7}.{6} -> -42"
+      ],
+      "task_sha256": "41195e7bb3f29a8b1432c1ae5e6bf5e7800002db19166718d7e26cd61f1e83c3"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_02",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "mat_add_i32",
+      "prompt": "Write C99 `void mat_add_i32(const int32_t *A, const int32_t *B, int32_t *C, size_t rows, size_t cols)` computing elementwise `C = A + B` for row-major `rows x cols` matrices.",
+      "harness": "void mat_add_i32(const int32_t *A, const int32_t *B, int32_t *C, size_t rows, size_t cols);\nint main(void){\n  const int32_t A[6]={1,-2,3,4,0,-1}, B[6]={5,2,-7,1,8,1};\n  int32_t C[6]={0,0,0,0,0,0};\n  mat_add_i32(A,B,C,2,3);\n  int e[6]={6,0,-4,5,8,0};\n  for(int i=0;i<6;i++) if(C[i]!=e[i])return 1;\n  int32_t D[3]={7,8,9}; mat_add_i32(A,B,D,0,3); if(D[0]!=7||D[1]!=8||D[2]!=9)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void mat_add_i32(const int32_t *A,const int32_t *B,int32_t *C,size_t rows,size_t cols){\n  for(size_t i=0;i<rows*cols;i++) C[i]=A[i]+B[i];\n}",
+      "oracle_cases": [
+        "2x3 A+B = {6,0,-4,5,8,0}",
+        "rows=0 -> no writes"
+      ],
+      "task_sha256": "521425ebf56b21370614e61f9bf4c67351c2373533e09ea20a6f7d9203a8bc06"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_03",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "mat_col_sum_i64",
+      "prompt": "Write C99 `void mat_col_sum_i64(const int32_t *A, size_t rows, size_t cols, int64_t *out)` storing in `out[j]` the sum of column `j` of the row-major `rows x cols` matrix `A`, as `int64_t`. A column with no rows has sum 0.",
+      "harness": "void mat_col_sum_i64(const int32_t *A, size_t rows, size_t cols, int64_t *out);\nint main(void){\n  const int32_t A[6]={1,2,3,4,5,6}; int64_t o[3]={-1,-1,-1};\n  mat_col_sum_i64(A,2,3,o);\n  if(o[0]!=5||o[1]!=7||o[2]!=9)return 1;\n  int64_t p[3]={11,12,13};\n  mat_col_sum_i64(A,0,3,p);\n  if(p[0]!=0||p[1]!=0||p[2]!=0)return 1;\n  const int32_t B[3]={1000000000,1000000000,1000000000}; int64_t q[1]={0};\n  mat_col_sum_i64(B,3,1,q);\n  if(q[0]!=3000000000LL)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void mat_col_sum_i64(const int32_t *A,size_t rows,size_t cols,int64_t *out){\n  for(size_t j=0;j<cols;j++) out[j]=0;\n  for(size_t i=0;i<rows;i++)\n    for(size_t j=0;j<cols;j++) out[j] += (int64_t)A[i*cols+j];\n}",
+      "oracle_cases": [
+        "{1,2,3;4,5,6} column sums -> {5,7,9}",
+        "rows=0 -> {0,0,0} (empty column sum is 0)",
+        "3x1 of 1000000000 -> 3000000000"
+      ],
+      "task_sha256": "469470808b5b0431fcb2f963aa0350404bda91d8b2c227481c3afe77bf8f5d2f"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_04",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "vec_scale_clamp_i32",
+      "prompt": "Write C99 `void vec_scale_clamp_i32(const int32_t *a, int32_t *out, size_t n, int32_t k, int32_t lo, int32_t hi)` setting `out[i]` to `a[i] * k` clamped to the inclusive range `[lo, hi]`, using a 64-bit intermediate product. You may assume `lo <= hi`.",
+      "harness": "void vec_scale_clamp_i32(const int32_t *a, int32_t *out, size_t n, int32_t k, int32_t lo, int32_t hi);\nint main(void){\n  const int32_t a[3]={3,-2,10}; int32_t o[3]={0,0,0};\n  vec_scale_clamp_i32(a,o,3,4,-5,20);\n  if(o[0]!=12||o[1]!=-5||o[2]!=20)return 1;\n  int32_t p[3]={9,9,9};\n  vec_scale_clamp_i32(a,p,3,-1,-5,20);\n  if(p[0]!=-3||p[1]!=2||p[2]!=-5)return 1;\n  const int32_t b[1]={2147483647}; int32_t q[1]={0};\n  vec_scale_clamp_i32(b,q,1,2,-2147483647,2147483647);\n  if(q[0]!=2147483647)return 1;\n  int32_t r[1]={7}; vec_scale_clamp_i32(a,r,0,3,-1,1); if(r[0]!=7)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void vec_scale_clamp_i32(const int32_t *a,int32_t *out,size_t n,int32_t k,int32_t lo,int32_t hi){\n  for(size_t i=0;i<n;i++){\n    int64_t p=(int64_t)a[i]*(int64_t)k;\n    if(p<(int64_t)lo)p=lo;\n    if(p>(int64_t)hi)p=hi;\n    out[i]=(int32_t)p;\n  }\n}",
+      "oracle_cases": [
+        "{3,-2,10}*4 clamp[-5,20] -> {12,-5,20}",
+        "*-1 clamp[-5,20] -> {-3,2,-5}",
+        "2147483647*2 clamp -> 2147483647 (64-bit intermediate)"
+      ],
+      "task_sha256": "0c980c99b89a1bf7902964af8338a5468e8d202781454727c14dd971d20623e4"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_05",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "vec_max_abs_i64",
+      "prompt": "Write C99 `int64_t vec_max_abs_i64(const int32_t *a, size_t n)` returning `max_{0<=i<n} |(int64_t)a[i]|`, or `0` when `n == 0`.",
+      "harness": "int64_t vec_max_abs_i64(const int32_t *a, size_t n);\nint main(void){\n  const int32_t a[3]={3,-7,2}; if(vec_max_abs_i64(a,3)!=7)return 1;\n  if(vec_max_abs_i64(a,0)!=0)return 1;\n  const int32_t b[2]={-2147483647-1,5}; if(vec_max_abs_i64(b,2)!=2147483648LL)return 1;\n  const int32_t c[1]={-9}; if(vec_max_abs_i64(c,1)!=9)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t vec_max_abs_i64(const int32_t *a,size_t n){\n  int64_t best=0;\n  for(size_t i=0;i<n;i++){ int64_t v=a[i]; if(v<0)v=-v; if(v>best)best=v; }\n  return best;\n}",
+      "oracle_cases": [
+        "{3,-7,2} -> 7; n=0 -> 0",
+        "INT32_MIN -> 2147483648",
+        "{-9} -> 9"
+      ],
+      "task_sha256": "f9f86c90ae11bb99c615826432f77a3d45e214021e85f72d5331d87f0a9770f5"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_06",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "vec_diff_i32",
+      "prompt": "Write C99 `void vec_diff_i32(const int32_t *a, size_t n, int32_t *out)` setting `out[i] = a[i+1] - a[i]` for `0 <= i < n-1`; do nothing when `n < 2`.",
+      "harness": "void vec_diff_i32(const int32_t *a, size_t n, int32_t *out);\nint main(void){\n  const int32_t a[4]={2,5,1,9}; int32_t o[4]={-7,-7,-7,-7};\n  vec_diff_i32(a,4,o);\n  if(o[0]!=3||o[1]!=-4||o[2]!=8||o[3]!=-7)return 1;\n  int32_t p[3]={11,12,13};\n  vec_diff_i32(a,1,p);\n  if(p[0]!=11||p[1]!=12||p[2]!=13)return 1;\n  vec_diff_i32(a,0,p);\n  const int32_t b[3]={-1,-1,-1}; int32_t q[3]={0,0,0};\n  vec_diff_i32(b,3,q);\n  if(q[0]!=0||q[1]!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void vec_diff_i32(const int32_t *a,size_t n,int32_t *out){\n  for(size_t i=0;i+1<n;i++) out[i]=a[i+1]-a[i];\n}",
+      "oracle_cases": [
+        "{2,5,1,9} -> {3,-4,8}",
+        "n=1 no write; n=0 no write",
+        "{-1,-1,-1} -> {0,0}"
+      ],
+      "task_sha256": "477eba672f2b5d9c668c46048e46036f16b5626c66d9f460fbc8b0a26127d988"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_07",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "vec_rotate_left_i32",
+      "prompt": "Write C99 `void vec_rotate_left_i32(int32_t *a, size_t n, size_t k)` rotating `a[0..n-1]` left by `k` positions in place (each element moves to a lower index, wrapping); `k` may exceed `n`. Do nothing when `n == 0`.",
+      "harness": "void vec_rotate_left_i32(int32_t *a, size_t n, size_t k);\nint main(void){\n  int32_t a[5]={1,2,3,4,5};\n  vec_rotate_left_i32(a,5,2);\n  if(a[0]!=3||a[1]!=4||a[2]!=5||a[3]!=1||a[4]!=2)return 1;\n  vec_rotate_left_i32(a,5,5);\n  if(a[0]!=3||a[1]!=4||a[2]!=5||a[3]!=1||a[4]!=2)return 1;\n  int32_t b[5]={1,2,3,4,5};\n  vec_rotate_left_i32(b,5,7);\n  if(b[0]!=3||b[1]!=4||b[2]!=5||b[3]!=1||b[4]!=2)return 1;\n  int32_t c[5]={1,2,3,4,5};\n  vec_rotate_left_i32(c,5,0);\n  if(c[0]!=1||c[4]!=5)return 1;\n  int32_t d[1]={8}; vec_rotate_left_i32(d,1,13); if(d[0]!=8)return 1;\n  int32_t e[2]={5,6}; vec_rotate_left_i32(e,0,1); if(e[0]!=5||e[1]!=6)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void vec_rotate_left_i32(int32_t *a,size_t n,size_t k){\n  if(n==0)return;\n  k%=n; if(k==0)return;\n  int32_t tmp[n];\n  for(size_t i=0;i<n;i++) tmp[i]=a[(i+k)%n];\n  for(size_t i=0;i<n;i++) a[i]=tmp[i];\n}",
+      "oracle_cases": [
+        "{1,2,3,4,5} k=2 -> {3,4,5,1,2}",
+        "k=5 unchanged; k=7 same as k=2",
+        "k=0 unchanged; n=1 unchanged; n=0 no-op"
+      ],
+      "task_sha256": "386f5405c79b55ba13f7165e8344d844f9c8339fc016ff87a43049f43e5164fc"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_08",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "mat_scale_i32",
+      "prompt": "Write C99 `void mat_scale_i32(int32_t *A, size_t rows, size_t cols, int32_t s)` multiplying every element of the row-major `rows x cols` matrix `A` by `s` in place.",
+      "harness": "void mat_scale_i32(int32_t *A, size_t rows, size_t cols, int32_t s);\nint main(void){\n  int32_t a[4]={1,-2,3,4};\n  mat_scale_i32(a,2,2,-3);\n  if(a[0]!=-3||a[1]!=6||a[2]!=-9||a[3]!=-12)return 1;\n  mat_scale_i32(a,2,2,0);\n  if(a[0]!=0||a[1]!=0||a[2]!=0||a[3]!=0)return 1;\n  int32_t b[3]={7,8,9}; mat_scale_i32(b,0,3,2); if(b[0]!=7)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void mat_scale_i32(int32_t *A,size_t rows,size_t cols,int32_t s){\n  for(size_t i=0;i<rows*cols;i++) A[i]*=s;\n}",
+      "oracle_cases": [
+        "{1,-2;3,4} * -3 -> {-3,6,-9,-12}",
+        "scale by 0 -> all zero",
+        "rows=0 -> unchanged"
+      ],
+      "task_sha256": "d69b5ca5d77149e646de720891b96f632b14b3e5bcf575682ec966c105f02c9a"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_09",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "moving_avg_i32",
+      "prompt": "Write C99 `void moving_avg_i32(const int32_t *a, size_t n, size_t w, int32_t *out)` writing the length-`w` moving average of each window `a[i..i+w-1]` as `out[i] = (int32_t)(sum / (int64_t)w)` for `0 <= i <= n - w`, where C integer division truncates toward zero. Do nothing if `w == 0` or `n < w`.",
+      "harness": "void moving_avg_i32(const int32_t *a, size_t n, size_t w, int32_t *out);\nint main(void){\n  const int32_t a[5]={1,2,3,4,5}; int32_t o[5]={0,0,0,0,0};\n  moving_avg_i32(a,5,3,o);\n  if(o[0]!=2||o[1]!=3||o[2]!=4)return 1;\n  const int32_t b[3]={-1,-2,-4}; int32_t p[3]={9,9,9};\n  moving_avg_i32(b,3,2,p);\n  if(p[0]!=-1||p[1]!=-3)return 1;\n  int32_t q[2]={11,12};\n  moving_avg_i32(a,2,3,q); if(q[0]!=11||q[1]!=12)return 1;\n  moving_avg_i32(a,5,0,q); if(q[0]!=11)return 1;\n  int32_t r[1]={0}; moving_avg_i32(a,5,5,r); if(r[0]!=3)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void moving_avg_i32(const int32_t *a,size_t n,size_t w,int32_t *out){\n  if(w==0||n<w)return;\n  int64_t win=0;\n  for(size_t i=0;i<w;i++) win += a[i];\n  out[0]=(int32_t)(win/(int64_t)w);\n  for(size_t i=w;i<n;i++){\n    win += (int64_t)a[i]-a[i-w];\n    out[i-w+1]=(int32_t)(win/(int64_t)w);\n  }\n}",
+      "oracle_cases": [
+        "{1,2,3,4,5} w=3 -> {2,3,4}",
+        "{-1,-2,-4} w=2 -> {-1,-3} (trunc toward zero)",
+        "n<w and w=0 -> no writes; w=5 -> {3}"
+      ],
+      "task_sha256": "f895021beb2247579b4fcb948fcb3bb3bb91d5163d59599a5718dd2a9d32dc44"
+    },
+    {
+      "task_id": "cl02_fresh_dev_vec_10",
+      "split": "dev",
+      "skill": "vec_c99",
+      "symbol": "vec_count_above_i32",
+      "prompt": "Write C99 `size_t vec_count_above_i32(const int32_t *a, size_t n, int32_t threshold)` returning the number of elements `a[i]` with `a[i] > threshold`.",
+      "harness": "size_t vec_count_above_i32(const int32_t *a, size_t n, int32_t threshold);\nint main(void){\n  const int32_t a[4]={1,5,5,8};\n  if(vec_count_above_i32(a,4,4)!=3)return 1;\n  if(vec_count_above_i32(a,4,8)!=0)return 1;\n  if(vec_count_above_i32(a,4,0)!=4)return 1;\n  if(vec_count_above_i32(a,0,0)!=0)return 1;\n  if(vec_count_above_i32(a,4,-1)!=4)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "size_t vec_count_above_i32(const int32_t *a,size_t n,int32_t threshold){\n  size_t c=0;\n  for(size_t i=0;i<n;i++) if(a[i]>threshold)c++;\n  return c;\n}",
+      "oracle_cases": [
+        "{1,5,5,8} thr 4 -> 3; thr 8 -> 0 (strictly greater)",
+        "thr 0 -> 4; n=0 -> 0; thr -1 -> 4"
+      ],
+      "task_sha256": "e3a62e49395b6fa757998aa68b9c13c1d4f5ca492f81f63dcacf9738f14c31ea"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_01",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "ring_read_k_i32",
+      "prompt": "Write C99 `int ring_read_k_i32(const int32_t *buf, int cap, int head, int len, int k, int32_t *out)` copying up to `k` elements of a circular buffer to `out` in logical order, starting at the oldest element `buf[head]` and wrapping modulo `cap`. Copy `min(k, len)` elements (treat `k < 0` as 0; never read more than `len`). Return the number of elements copied.",
+      "harness": "int ring_read_k_i32(const int32_t *buf, int cap, int head, int len, int k, int32_t *out);\nint main(void){\n  const int32_t b[4]={10,20,30,40}; int32_t o[5]={0,0,0,0,0};\n  if(ring_read_k_i32(b,4,3,3,2,o)!=2||o[0]!=40||o[1]!=10)return 1;\n  if(ring_read_k_i32(b,4,3,3,5,o)!=3||o[0]!=40||o[1]!=10||o[2]!=20)return 1;\n  if(ring_read_k_i32(b,4,3,3,0,o)!=0)return 1;\n  if(ring_read_k_i32(b,4,3,3,-2,o)!=0)return 1;\n  int32_t p[4]={0,0,0,0};\n  if(ring_read_k_i32(b,4,0,4,4,p)!=4||p[0]!=10||p[1]!=20||p[2]!=30||p[3]!=40)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int ring_read_k_i32(const int32_t *buf,int cap,int head,int len,int k,int32_t *out){\n  int m = (k<len)?k:len;\n  if(m<0)m=0;\n  for(int i=0;i<m;i++) out[i]=buf[(head+i)%cap];\n  return m;\n}",
+      "oracle_cases": [
+        "buf={10,20,30,40}, head=3,len=3: k=2 -> [40,10] (2)",
+        "k=5 -> [40,10,20] (3); k=0/-2 -> 0",
+        "head=0,len=4,k=4 -> [10,20,30,40]"
+      ],
+      "task_sha256": "4be2e33f9a262e3cb99cde732a65d143ba31285000b24a92ffb38813fb570a96"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_02",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "sum_subarray_min_i64",
+      "prompt": "Write C99 `int64_t sum_subarray_min_i64(const int32_t *a, size_t n)` returning the sum, over all contiguous non-empty subarrays of `a`, of the minimum element of that subarray, as `int64_t`.",
+      "harness": "int64_t sum_subarray_min_i64(const int32_t *a, size_t n);\nint main(void){\n  const int32_t a[]={3,1,2,4}; if(sum_subarray_min_i64(a,4)!=17)return 1;\n  const int32_t b[]={1,1,1}; if(sum_subarray_min_i64(b,3)!=6)return 1;\n  const int32_t c[]={5}; if(sum_subarray_min_i64(c,1)!=5)return 1;\n  if(sum_subarray_min_i64(c,0)!=0)return 1;\n  const int32_t d[]={-2,3}; if(sum_subarray_min_i64(d,2)!=-1)return 1;\n  const int32_t e[]={2,2,2,2}; if(sum_subarray_min_i64(e,4)!=20)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t sum_subarray_min_i64(const int32_t *a,size_t n){\n  if(n==0)return 0;\n  size_t st[n]; size_t pl[n]; size_t nr[n];\n  size_t top=0;\n  for(size_t i=0;i<n;i++){\n    while(top>0 && a[st[top-1]]>=a[i]) top--;\n    pl[i] = top? st[top-1] : (size_t)-1;\n    st[top++]=i;\n  }\n  top=0;\n  for(size_t i=n;i-- > 0;){\n    while(top>0 && a[st[top-1]]>a[i]) top--;\n    nr[i] = top? st[top-1] : n;\n    st[top++]=i;\n  }\n  int64_t total=0;\n  for(size_t i=0;i<n;i++){\n    total += (int64_t)a[i] * (int64_t)(i - pl[i]) * (int64_t)(nr[i] - i);\n  }\n  return total;\n}",
+      "oracle_cases": [
+        "{3,1,2,4} -> 17; {1,1,1} -> 6",
+        "{5} -> 5; n=0 -> 0",
+        "{-2,3} -> -1; {2,2,2,2} -> 20"
+      ],
+      "task_sha256": "eb7a1bf3ad377510830adff386e47e37b739794f7146f06455a27f10bd231dd8"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_03",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "matched_bracket_pairs",
+      "prompt": "Write C99 `int matched_bracket_pairs(const char *s)` validating bracket matching for the three kinds `()`, `[]`, `{}`. If the whole string is well formed return the total number of matched pairs; otherwise return `-1`. Characters other than `( ) [ ] { }` are ignored.",
+      "harness": "int matched_bracket_pairs(const char *s);\nint main(void){\n  if(matched_bracket_pairs(\"{[()]}\")!=3)return 1;\n  if(matched_bracket_pairs(\"()[]{}\")!=3)return 1;\n  if(matched_bracket_pairs(\"([)]\")!=-1)return 1;\n  if(matched_bracket_pairs(\"\")!=0)return 1;\n  if(matched_bracket_pairs(\"(((\")!=-1)return 1;\n  if(matched_bracket_pairs(\"a(b)c[d]\")!=2)return 1;\n  if(matched_bracket_pairs(\"}{\")!=-1)return 1;\n  if(matched_bracket_pairs(\"(()\")!=-1)return 1;\n  if(matched_bracket_pairs(\"[]\")!=1)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int matched_bracket_pairs(const char *s){\n  size_t n=strlen(s);\n  char st[n+1]; int top=0; int pairs=0;\n  for(size_t i=0;i<n;i++){\n    char c=s[i];\n    if(c=='('||c=='['||c=='{') st[top++]=c;\n    else if(c==')'||c==']'||c=='}'){\n      char want = (c==')')?'(' : (c==']'?'[':'{');\n      if(top==0 || st[top-1]!=want) return -1;\n      top--; pairs++;\n    }\n  }\n  return top==0 ? pairs : -1;\n}",
+      "oracle_cases": [
+        "'{[()]}' -> 3; '()[]{}' -> 3; '[]' -> 1",
+        "'([)]' -> -1; '}{' -> -1; '(()' -> -1; '(((' -> -1",
+        "'' -> 0; 'a(b)c[d]' -> 2 (non-brackets ignored)"
+      ],
+      "task_sha256": "78cd2ed71388a0e26958db1e3859edc5b82873b0f02d383af6d3ef7917086775"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_04",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "kth_smallest_i32",
+      "prompt": "Write C99 `int kth_smallest_i32(const int32_t *a, size_t n, size_t k, int32_t *out)` storing the element that would be at index `k` (0-based) in ascending sorted order of `a[0..n-1]` into `*out`. Return `0` on success, or `-1` if `k >= n`. Do not modify `a`. Duplicates count separately.",
+      "harness": "int kth_smallest_i32(const int32_t *a, size_t n, size_t k, int32_t *out);\nint main(void){\n  const int32_t a[]={7,2,9,2,5}; int32_t o=0;\n  if(kth_smallest_i32(a,5,0,&o)!=0||o!=2)return 1;\n  if(kth_smallest_i32(a,5,2,&o)!=0||o!=5)return 1;\n  if(kth_smallest_i32(a,5,4,&o)!=0||o!=9)return 1;\n  if(kth_smallest_i32(a,5,5,&o)!=-1)return 1;\n  if(a[0]!=7||a[1]!=2||a[2]!=9||a[3]!=2||a[4]!=5)return 1;\n  if(kth_smallest_i32(a,0,0,&o)!=-1)return 1;\n  const int32_t b[]={-5}; if(kth_smallest_i32(b,1,0,&o)!=0||o!=-5)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int kth_smallest_i32(const int32_t *a,size_t n,size_t k,int32_t *out){\n  if(k>=n)return -1;\n  int32_t tmp[n];\n  for(size_t i=0;i<n;i++)tmp[i]=a[i];\n  for(size_t i=1;i<n;i++){\n    int32_t v=tmp[i]; size_t j=i;\n    while(j>0 && tmp[j-1]>v){ tmp[j]=tmp[j-1]; j--; }\n    tmp[j]=v;\n  }\n  *out=tmp[k]; return 0;\n}",
+      "oracle_cases": [
+        "{7,2,9,2,5} sorted {2,2,5,7,9}: k=0 -> 2, k=2 -> 5, k=4 -> 9",
+        "k=5 -> -1; n=0 -> -1",
+        "input array unchanged; {-5} k=0 -> -5"
+      ],
+      "task_sha256": "c386ba0dd8d623397f95e66f9e300999691501c3b07f07627da7bf111e757e6c"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_05",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "merge_sorted_i32",
+      "prompt": "Write C99 `size_t merge_sorted_i32(const int32_t *a, size_t na, const int32_t *b, size_t nb, int32_t *out)` merging two ascending-sorted arrays (duplicates kept) into `out` in ascending order and returning `na + nb`.",
+      "harness": "size_t merge_sorted_i32(const int32_t *a, size_t na, const int32_t *b, size_t nb, int32_t *out);\nint main(void){\n  const int32_t a[]={1,3,3,7}, b[]={2,3,8}; int32_t o[7]={0};\n  if(merge_sorted_i32(a,4,b,3,o)!=7)return 1;\n  int e[7]={1,2,3,3,3,7,8};\n  for(int i=0;i<7;i++) if(o[i]!=e[i])return 1;\n  int32_t p[4]={0,0,0,0};\n  if(merge_sorted_i32(a,4,b,0,p)!=4||p[0]!=1||p[3]!=7)return 1;\n  if(merge_sorted_i32(b,0,a,4,p)!=4||p[0]!=1||p[3]!=7)return 1;\n  if(merge_sorted_i32(a,0,b,0,p)!=0)return 1;\n  const int32_t c[]={-3,-1},d[]={-2,0}; int32_t q[4]={0,0,0,0};\n  if(merge_sorted_i32(c,2,d,2,q)!=4||q[0]!=-3||q[1]!=-2||q[2]!=-1||q[3]!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "size_t merge_sorted_i32(const int32_t *a,size_t na,const int32_t *b,size_t nb,int32_t *out){\n  size_t i=0,j=0,k=0;\n  while(i<na && j<nb){\n    if(a[i]<=b[j]) out[k++]=a[i++]; else out[k++]=b[j++];\n  }\n  while(i<na) out[k++]=a[i++];\n  while(j<nb) out[k++]=b[j++];\n  return k;\n}",
+      "oracle_cases": [
+        "{1,3,3,7}+{2,3,8} -> {1,2,3,3,3,7,8} (7)",
+        "empty sides -> other array; both empty -> 0",
+        "{-3,-1}+{-2,0} -> {-3,-2,-1,0}"
+      ],
+      "task_sha256": "67bd86c142c8ded57b928cc82d0c1db5531a5f292863a94fda91cfa7c388e886"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_06",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "stack_perm_ok_i32",
+      "prompt": "Write C99 `int stack_perm_ok_i32(const int32_t *pop_seq, size_t n)` returning `1` if `pop_seq[0..n-1]` is a valid pop order from an initially empty stack when the values `1, 2, ..., n` are pushed in that order (each pushed once, each popped once), and `0` otherwise. `pop_seq` is a permutation of `1..n`. For `n == 0` return `1`.",
+      "harness": "int stack_perm_ok_i32(const int32_t *pop_seq, size_t n);\nint main(void){\n  const int32_t a[]={2,1,3}; if(stack_perm_ok_i32(a,3)!=1)return 1;\n  const int32_t b[]={3,1,2}; if(stack_perm_ok_i32(b,3)!=0)return 1;\n  const int32_t c[]={1,2,3}; if(stack_perm_ok_i32(c,3)!=1)return 1;\n  const int32_t d[]={3,2,1}; if(stack_perm_ok_i32(d,3)!=1)return 1;\n  const int32_t e[]={2,3,1}; if(stack_perm_ok_i32(e,3)!=1)return 1;\n  const int32_t f[]={4,1,2,3}; if(stack_perm_ok_i32(f,4)!=0)return 1;\n  if(stack_perm_ok_i32(a,0)!=1)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int stack_perm_ok_i32(const int32_t *pop_seq,size_t n){\n  if(n==0)return 1;\n  int st[(int)n+1]; size_t top=0; int next=1; int nn=(int)n;\n  for(size_t i=0;i<n;i++){\n    int x=(int)pop_seq[i];\n    while(next<=nn && (top==0 || st[top-1]!=x)) st[top++]=next++;\n    if(top==0 || st[top-1]!=x) return 0;\n    top--;\n  }\n  return 1;\n}",
+      "oracle_cases": [
+        "{2,1,3},{1,2,3},{3,2,1},{2,3,1} -> 1",
+        "{3,1,2},{1,3,2} -> 0",
+        "n=0 -> 1"
+      ],
+      "task_sha256": "2006f1a8d5224b5bc643b80c5758449a020064433906000f156b41d512d68d00"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_07",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "apply_backspaces",
+      "prompt": "Write C99 `size_t apply_backspaces(const char *s, char *out)` where `'<'` is a backspace that deletes the most recent preceding ordinary character (if any). Write the resulting text to `out`, NUL-terminate it, and return its length. `out` has room for `strlen(s) + 1` characters; `s` and `out` do not overlap.",
+      "harness": "size_t apply_backspaces(const char *s, char *out);\nint main(void){\n  char o[32];\n  if(apply_backspaces(\"ab<c\",o)!=2||strcmp(o,\"ac\")!=0)return 1;\n  if(apply_backspaces(\"a<<b\",o)!=1||strcmp(o,\"b\")!=0)return 1;\n  if(apply_backspaces(\"<<<\",o)!=0||strcmp(o,\"\")!=0)return 1;\n  if(apply_backspaces(\"abc<<\",o)!=1||strcmp(o,\"a\")!=0)return 1;\n  if(apply_backspaces(\"a<<<b<c\",o)!=1||strcmp(o,\"c\")!=0)return 1;\n  if(apply_backspaces(\"\",o)!=0||strcmp(o,\"\")!=0)return 1;\n  if(apply_backspaces(\"xyz\",o)!=3||strcmp(o,\"xyz\")!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "size_t apply_backspaces(const char *s, char *out){\n  size_t len=0;\n  for(size_t i=0;s[i];i++){\n    if(s[i]=='<'){ if(len>0)len--; }\n    else out[len++]=s[i];\n  }\n  out[len]='\\0';\n  return len;\n}",
+      "oracle_cases": [
+        "'ab<c' -> 'ac'; 'a<<b' -> 'b'; 'abc<<' -> 'a'",
+        "'<<<' -> ''; 'a<<<b<c' -> 'c'",
+        "'' -> ''; 'xyz' -> 'xyz'"
+      ],
+      "task_sha256": "d3b5d2ee84262efdec8fd6780c1280a498d98939a468fffb7674f3a205c266c5"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_08",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "next_greater_circular_i32",
+      "prompt": "Write C99 `void next_greater_circular_i32(const int32_t *a, size_t n, int32_t *out)` setting `out[i]` to the first element greater than `a[i]` found when scanning forward circularly (wrapping around; at most one full cycle, the starting element itself is not counted), or `-1` if no greater element exists. Do nothing when `n == 0`.",
+      "harness": "void next_greater_circular_i32(const int32_t *a, size_t n, int32_t *out);\nint main(void){\n  const int32_t a[]={1,2,1}; int32_t o[3]={0,0,0};\n  next_greater_circular_i32(a,3,o);\n  if(o[0]!=2||o[1]!=-1||o[2]!=2)return 1;\n  const int32_t b[]={2,2,2}; int32_t p[3]={0,0,0};\n  next_greater_circular_i32(b,3,p);\n  if(p[0]!=-1||p[1]!=-1||p[2]!=-1)return 1;\n  const int32_t c[]={3,1,2}; int32_t q[3]={0,0,0};\n  next_greater_circular_i32(c,3,q);\n  if(q[0]!=-1||q[1]!=2||q[2]!=3)return 1;\n  const int32_t d[]={5}; int32_t r[1]={0};\n  next_greater_circular_i32(d,1,r);\n  if(r[0]!=-1)return 1;\n  int32_t s[1]={7}; next_greater_circular_i32((const int32_t*)s,0,s);\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void next_greater_circular_i32(const int32_t *a,size_t n,int32_t *out){\n  int sn=(int)(n?n:1); int st[sn]; int top=0; int nn=(int)n;\n  for(int ii=2*nn-1; ii>=0; --ii){\n    int i=ii%nn;\n    while(top>0 && a[st[top-1]]<=a[i]) top--;\n    if(ii<nn) out[i]= top>0 ? a[st[top-1]] : -1;\n    st[top++]=i;\n  }\n}",
+      "oracle_cases": [
+        "{1,2,1} -> {2,-1,2}; {2,2,2} -> {-1,-1,-1}",
+        "{3,1,2} -> {-1,2,3}",
+        "{5} -> {-1}; n=0 no-op"
+      ],
+      "task_sha256": "fbbe7da4176c732e3afb8454293f39331139f7e15126669800962e6c414e737f"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_09",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "remove_adjacent_duplicates",
+      "prompt": "Write C99 `int remove_adjacent_duplicates(char *s)` that repeatedly removes adjacent pairs of equal characters from the NUL-terminated string `s` in place and returns the final length. For example, `\"abbaca\"` becomes `\"ca\"`.",
+      "harness": "int remove_adjacent_duplicates(char *s);\nint main(void){\n  char a[]=\"abbaca\"; if(remove_adjacent_duplicates(a)!=2||strcmp(a,\"ca\")!=0)return 1;\n  char b[]=\"azxxzy\"; if(remove_adjacent_duplicates(b)!=2||strcmp(b,\"ay\")!=0)return 1;\n  char c[]=\"\"; if(remove_adjacent_duplicates(c)!=0)return 1;\n  char d[]=\"aaaa\"; if(remove_adjacent_duplicates(d)!=0||strcmp(d,\"\")!=0)return 1;\n  char e[]=\"abba\"; if(remove_adjacent_duplicates(e)!=0||strcmp(e,\"\")!=0)return 1;\n  char f[]=\"abc\"; if(remove_adjacent_duplicates(f)!=3||strcmp(f,\"abc\")!=0)return 1;\n  char g[]=\"aabccb\"; if(remove_adjacent_duplicates(g)!=0||strcmp(g,\"\")!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int remove_adjacent_duplicates(char *s){\n  int n=(int)strlen(s); int top=0;\n  for(int i=0;i<n;i++){\n    if(top>0 && s[top-1]==s[i]) top--;\n    else s[top++]=s[i];\n  }\n  s[top]='\\0';\n  return top;\n}",
+      "oracle_cases": [
+        "'abbaca' -> 'ca'; 'azxxzy' -> 'ay'",
+        "'' -> ''; 'aaaa' -> ''; 'abba' -> ''; 'abc' -> 'abc'",
+        "'aabccb' -> ''"
+      ],
+      "task_sha256": "5bdec22dfb8834414f29090cbc2a90788a9ad893b5d7a1baf0040803c2c0c361"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_qs_10",
+      "split": "sealed",
+      "skill": "queue_stack_c99",
+      "symbol": "eval_prefix_i32",
+      "prompt": "Write C99 `int eval_prefix_i32(const char *expr, int32_t *out)` evaluating a space-separated Polish (prefix) notation expression made of signed decimal integer tokens and the binary operators `+`, `-`, `*`. On success store the result in `*out` and return `0`. Return `-1` for an unknown token, an operator without two operands, more than one value left over, or an empty expression. Do not modify `expr`. You may assume integer results fit in `int32_t`.",
+      "harness": "int eval_prefix_i32(const char *expr, int32_t *out);\nint main(void){\n  int32_t v=0;\n  if(eval_prefix_i32(\"* + 2 3 4\",&v)!=0||v!=20)return 1;\n  if(eval_prefix_i32(\"- 5 2\",&v)!=0||v!=3)return 1;\n  if(eval_prefix_i32(\"+ 1 * 2 3\",&v)!=0||v!=7)return 1;\n  if(eval_prefix_i32(\"- - 5 2 1\",&v)!=0||v!=2)return 1;\n  if(eval_prefix_i32(\"1 2\",&v)!=-1)return 1;\n  if(eval_prefix_i32(\"+ 1\",&v)!=-1)return 1;\n  if(eval_prefix_i32(\"2 + 3 4\",&v)!=-1)return 1;\n  if(eval_prefix_i32(\"2 $ 3\",&v)!=-1)return 1;\n  if(eval_prefix_i32(\"\",&v)!=-1)return 1;\n  if(eval_prefix_i32(\"42\",&v)!=0||v!=42)return 1;\n  if(eval_prefix_i32(\"*  -2   5 \",&v)!=0||v!=-10)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int eval_prefix_i32(const char *expr, int32_t *out){\n  if(!expr||!out)return -1;\n  size_t ln=strlen(expr); if(ln>=512)return -1;\n  char buf[512]; memcpy(buf,expr,ln+1);\n  char *toks[128]; int nt=0;\n  char *tok=strtok(buf,\" \\t\\r\\n\");\n  while(tok){ if(nt>=128)return -1; toks[nt++]=tok; tok=strtok(0,\" \\t\\r\\n\"); }\n  if(nt==0)return -1;\n  int32_t st[128]; int top=0;\n  for(int i=nt-1;i>=0;i--){\n    char *t=toks[i];\n    if(t[0]!='\\0' && t[1]=='\\0' && (t[0]=='+'||t[0]=='-'||t[0]=='*')){\n      if(top<2)return -1;\n      int32_t l=st[--top], r=st[--top], res;\n      if(t[0]=='+')res=l+r; else if(t[0]=='-')res=l-r; else res=l*r;\n      if(top>=128)return -1;\n      st[top++]=res;\n    } else {\n      char *end=0; long val=strtol(t,&end,10);\n      if(end==t||*end!='\\0')return -1;\n      if(top>=128)return -1;\n      st[top++]=(int32_t)val;\n    }\n  }\n  if(top!=1)return -1;\n  *out=st[0]; return 0;\n}",
+      "oracle_cases": [
+        "'* + 2 3 4' -> 20; '- 5 2' -> 3; '+ 1 * 2 3' -> 7; '- - 5 2 1' -> 2",
+        "'42' -> 42; '*  -2   5 ' -> -10",
+        "'1 2','+ 1','2 + 3 4','2 $ 3','' -> -1"
+      ],
+      "task_sha256": "22c306cbfb633b2b26b6f377944c4237ab32bb414e22e34dd54d35e78db38ab7"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_01",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_cumsum_i64",
+      "prompt": "Write C99 `void vec_cumsum_i64(const int32_t *in, int64_t *out, size_t n)` writing inclusive prefix sums: `out[i] = sum_{k=0}^{i} (int64_t)in[k]`. `out` does not overlap `in`.",
+      "harness": "void vec_cumsum_i64(const int32_t *in, int64_t *out, size_t n);\nint main(void){\n  const int32_t a[4]={1,2,-3,4}; int64_t o[4]={0,0,0,0};\n  vec_cumsum_i64(a,o,4);\n  if(o[0]!=1||o[1]!=3||o[2]!=0||o[3]!=4)return 1;\n  const int32_t b[2]={2147483647,2147483647}; int64_t p[2]={0,0};\n  vec_cumsum_i64(b,p,2);\n  if(p[0]!=2147483647LL||p[1]!=4294967294LL)return 1;\n  int64_t q[1]={9}; vec_cumsum_i64(a,q,0); if(q[0]!=9)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void vec_cumsum_i64(const int32_t *in,int64_t *out,size_t n){\n  int64_t acc=0;\n  for(size_t i=0;i<n;i++){ acc += (int64_t)in[i]; out[i]=acc; }\n}",
+      "oracle_cases": [
+        "{1,2,-3,4} -> {1,3,0,4}",
+        "{2147483647,2147483647} -> {2147483647,4294967294}",
+        "n=0 -> no writes"
+      ],
+      "task_sha256": "68f902f227b9aec9072b9cc1836927fce27e0aecb0c4f68445b63ba3abc8a439"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_02",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "mat_frobenius_sq_i64",
+      "prompt": "Write C99 `int64_t mat_frobenius_sq_i64(const int32_t *A, size_t rows, size_t cols)` returning `sum_{i,j} (int64_t)A[i*cols+j]^2` for the row-major matrix `A`.",
+      "harness": "int64_t mat_frobenius_sq_i64(const int32_t *A, size_t rows, size_t cols);\nint main(void){\n  const int32_t a[6]={1,-2,3,4,0,-1};\n  if(mat_frobenius_sq_i64(a,2,3)!=31)return 1;\n  if(mat_frobenius_sq_i64(a,0,3)!=0)return 1;\n  const int32_t b[2]={-100000,100000};\n  if(mat_frobenius_sq_i64(b,1,2)!=20000000000LL)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t mat_frobenius_sq_i64(const int32_t *A,size_t rows,size_t cols){\n  int64_t s=0;\n  for(size_t i=0;i<rows*cols;i++) s += (int64_t)A[i]*(int64_t)A[i];\n  return s;\n}",
+      "oracle_cases": [
+        "{1,-2,3;4,0,-1} -> 31",
+        "rows=0 -> 0",
+        "{-100000,100000} -> 20000000000"
+      ],
+      "task_sha256": "ab85805aef64dc07d8cad15d37f8816a3297a668e957c4837e15f3b754260db1"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_03",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_prefix_min_i32",
+      "prompt": "Write C99 `void vec_prefix_min_i32(const int32_t *in, int32_t *out, size_t n)` writing `out[i] = min_{0<=k<=i} in[k]`; do nothing when `n == 0`.",
+      "harness": "void vec_prefix_min_i32(const int32_t *in, int32_t *out, size_t n);\nint main(void){\n  const int32_t a[5]={5,3,7,2,4}; int32_t o[5]={0,0,0,0,0};\n  vec_prefix_min_i32(a,o,5);\n  if(o[0]!=5||o[1]!=3||o[2]!=3||o[3]!=2||o[4]!=2)return 1;\n  const int32_t b[1]={-6}; int32_t p[1]={0};\n  vec_prefix_min_i32(b,p,1); if(p[0]!=-6)return 1;\n  int32_t q[1]={9}; vec_prefix_min_i32(a,q,0); if(q[0]!=9)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void vec_prefix_min_i32(const int32_t *in,int32_t *out,size_t n){\n  if(n==0)return;\n  int32_t m=in[0]; out[0]=m;\n  for(size_t i=1;i<n;i++){ if(in[i]<m)m=in[i]; out[i]=m; }\n}",
+      "oracle_cases": [
+        "{5,3,7,2,4} -> {5,3,3,2,2}",
+        "{-6} -> {-6}",
+        "n=0 -> no writes"
+      ],
+      "task_sha256": "3630e52b9e98ce08512984f593da03dd14bb185b12f44e9a4772bc382836c342"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_04",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "mat_row_sum_i64",
+      "prompt": "Write C99 `void mat_row_sum_i64(const int32_t *A, size_t rows, size_t cols, int64_t *out)` storing in `out[i]` the sum of row `i` of a row-major `rows x cols` matrix as `int64_t`.",
+      "harness": "void mat_row_sum_i64(const int32_t *A, size_t rows, size_t cols, int64_t *out);\nint main(void){\n  const int32_t a[6]={1,2,3,4,5,6}; int64_t o[2]={0,0};\n  mat_row_sum_i64(a,2,3,o);\n  if(o[0]!=6||o[1]!=15)return 1;\n  int64_t p[2]={9,9}; mat_row_sum_i64(a,0,3,p); if(p[0]!=9||p[1]!=9)return 1;\n  const int32_t b[3]={2000000000,2000000000,2000000000}; int64_t q[1]={0};\n  mat_row_sum_i64(b,1,3,q); if(q[0]!=6000000000LL)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void mat_row_sum_i64(const int32_t *A,size_t rows,size_t cols,int64_t *out){\n  for(size_t i=0;i<rows;i++){\n    int64_t s=0;\n    for(size_t j=0;j<cols;j++) s += (int64_t)A[i*cols+j];\n    out[i]=s;\n  }\n}",
+      "oracle_cases": [
+        "{1,2,3;4,5,6} row sums -> {6,15}",
+        "rows=0 -> no writes",
+        "row of 2000000000 x3 -> 6000000000"
+      ],
+      "task_sha256": "f79c55be85ca378c1a6be7a4ec4d27fbda7086d55212b40d13be971fde4be7e2"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_05",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_concat_i32",
+      "prompt": "Write C99 `void vec_concat_i32(const int32_t *a, size_t na, const int32_t *b, size_t nb, int32_t *out)` writing `a` followed by `b` into `out` (`na + nb` elements total). `out` does not overlap `a` or `b`.",
+      "harness": "void vec_concat_i32(const int32_t *a, size_t na, const int32_t *b, size_t nb, int32_t *out);\nint main(void){\n  const int32_t a[2]={1,2}, b[3]={3,4,5}; int32_t o[5]={0,0,0,0,0};\n  vec_concat_i32(a,2,b,3,o);\n  if(o[0]!=1||o[1]!=2||o[2]!=3||o[3]!=4||o[4]!=5)return 1;\n  int32_t p[3]={9,9,9};\n  vec_concat_i32(a,2,b,0,p); if(p[0]!=1||p[1]!=2)return 1;\n  vec_concat_i32(a,0,b,3,p); if(p[0]!=3||p[1]!=4||p[2]!=5)return 1;\n  int32_t q[1]={7}; vec_concat_i32(a,0,b,0,q); if(q[0]!=7)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "void vec_concat_i32(const int32_t *a,size_t na,const int32_t *b,size_t nb,int32_t *out){\n  size_t k=0;\n  for(size_t i=0;i<na;i++) out[k++]=a[i];\n  for(size_t i=0;i<nb;i++) out[k++]=b[i];\n}",
+      "oracle_cases": [
+        "{1,2}+{3,4,5} -> {1,2,3,4,5}",
+        "na=2,nb=0 -> {1,2}; na=0,nb=3 -> {3,4,5}",
+        "both empty -> no writes"
+      ],
+      "task_sha256": "70e20b933184ff18a744722cb453e126d2231d275ce9380161c6a3e051ede253"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_06",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_lerp_i32",
+      "prompt": "Write C99 `int32_t vec_lerp_i32(int32_t a, int32_t b, int32_t t, int32_t den)` returning `a + (int32_t)(((int64_t)(b - a) * t) / den)` with the product computed in 64-bit and `den > 0`. Integer division truncates toward zero.",
+      "harness": "int32_t vec_lerp_i32(int32_t a, int32_t b, int32_t t, int32_t den);\nint main(void){\n  if(vec_lerp_i32(10,20,1,4)!=12)return 1;\n  if(vec_lerp_i32(20,10,1,4)!=18)return 1;\n  if(vec_lerp_i32(10,20,0,4)!=10)return 1;\n  if(vec_lerp_i32(10,20,4,4)!=20)return 1;\n  if(vec_lerp_i32(-10,0,1,3)!=-7)return 1;\n  if(vec_lerp_i32(-5,-5,3,7)!=-5)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int32_t vec_lerp_i32(int32_t a,int32_t b,int32_t t,int32_t den){\n  int64_t d=(int64_t)((int64_t)b-(int64_t)a)*(int64_t)t;\n  d/=den;\n  return (int32_t)((int64_t)a+d);\n}",
+      "oracle_cases": [
+        "lerp(10,20,1,4) -> 12; lerp(20,10,1,4) -> 18",
+        "t=0 -> a; t=den -> b",
+        "lerp(-10,0,1,3) -> -7; lerp(-5,-5,3,7) -> -5"
+      ],
+      "task_sha256": "7371839d30c197f4c90ecb70d7d7fe55d471b1fc7850fc1ade2ca616fc9f5441"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_07",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_compress_nonzero_i32",
+      "prompt": "Write C99 `size_t vec_compress_nonzero_i32(const int32_t *a, size_t n, int32_t *out)` copying all non-zero elements of `a` to `out` in their original order and returning how many were copied. `out` must not overlap `a`.",
+      "harness": "size_t vec_compress_nonzero_i32(const int32_t *a, size_t n, int32_t *out);\nint main(void){\n  const int32_t a[5]={0,3,0,-1,4}; int32_t o[5]={0,0,0,0,0};\n  if(vec_compress_nonzero_i32(a,5,o)!=3)return 1;\n  if(o[0]!=3||o[1]!=-1||o[2]!=4)return 1;\n  const int32_t b[3]={0,0,0}; int32_t p[3]={7,7,7};\n  if(vec_compress_nonzero_i32(b,3,p)!=0)return 1;\n  const int32_t c[3]={5,6,7}; int32_t q[3]={0,0,0};\n  if(vec_compress_nonzero_i32(c,3,q)!=3||q[0]!=5||q[1]!=6||q[2]!=7)return 1;\n  if(vec_compress_nonzero_i32(a,0,q)!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "size_t vec_compress_nonzero_i32(const int32_t *a,size_t n,int32_t *out){\n  size_t k=0;\n  for(size_t i=0;i<n;i++) if(a[i]!=0) out[k++]=a[i];\n  return k;\n}",
+      "oracle_cases": [
+        "{0,3,0,-1,4} -> {3,-1,4} (3)",
+        "{0,0,0} -> 0; {5,6,7} -> same (3)",
+        "n=0 -> 0"
+      ],
+      "task_sha256": "9d26105c0ef2de51c6da008cfb0510f4ac9cbe1bc9fb89b51149c6761bbc483a"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_08",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "mat_upper_tri_sum_i64",
+      "prompt": "Write C99 `int64_t mat_upper_tri_sum_i64(const int32_t *A, size_t n)` returning the sum of the elements `A[i*n + j]` with `j >= i` (the upper triangle including the diagonal) of the row-major `n x n` matrix `A`.",
+      "harness": "int64_t mat_upper_tri_sum_i64(const int32_t *A, size_t n);\nint main(void){\n  const int32_t a[9]={1,2,3,4,5,6,7,8,9};\n  if(mat_upper_tri_sum_i64(a,3)!=26)return 1;\n  if(mat_upper_tri_sum_i64(a,0)!=0)return 1;\n  const int32_t b[1]={42}; if(mat_upper_tri_sum_i64(b,1)!=42)return 1;\n  const int32_t c[4]={-1,2,3,4}; if(mat_upper_tri_sum_i64(c,2)!=5)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int64_t mat_upper_tri_sum_i64(const int32_t *A,size_t n){\n  int64_t s=0;\n  for(size_t i=0;i<n;i++)\n    for(size_t j=i;j<n;j++) s += (int64_t)A[i*n+j];\n  return s;\n}",
+      "oracle_cases": [
+        "1..9 3x3 upper triangle -> 1+2+3+5+6+9=26",
+        "n=0 -> 0; n=1 {42} -> 42",
+        "{-1,2;3,4} -> -1+2+4=5"
+      ],
+      "task_sha256": "873f6910163bc8246a0a4a32aa0d0a04e124364e513b7dac1cedc4c1ad312e08"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_09",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_partition_negatives_i32",
+      "prompt": "Write C99 `size_t vec_partition_negatives_i32(int32_t *a, size_t n)` rearranging `a` in place so that all strictly negative elements come before all zero and positive elements, and returning the number of negative elements. The relative order within each group does not matter.",
+      "harness": "size_t vec_partition_negatives_i32(int32_t *a, size_t n);\nint main(void){\n  int32_t a[5]={3,-1,0,-5,2};\n  size_t k=vec_partition_negatives_i32(a,5);\n  if(k!=2)return 1;\n  for(size_t i=0;i<k;i++) if(a[i]>=0)return 1;\n  for(size_t i=k;i<5;i++) if(a[i]<0)return 1;\n  int orig[5]={3,-1,0,-5,2};\n  for(int i=0;i<5;i++){\n    int ca=0,cb=0;\n    for(int j=0;j<5;j++){ if(a[j]==orig[i])ca++; if(orig[j]==orig[i])cb++; }\n    if(ca!=cb)return 1;\n  }\n  int32_t b[3]={1,2,3}; if(vec_partition_negatives_i32(b,3)!=0)return 1;\n  int32_t c[3]={-1,-2,-3}; if(vec_partition_negatives_i32(c,3)!=3)return 1;\n  int32_t d[1]={0}; if(vec_partition_negatives_i32(d,0)!=0)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "size_t vec_partition_negatives_i32(int32_t *a,size_t n){\n  size_t i=0, j=n;\n  while(i<j){\n    if(a[i]<0) i++;\n    else { --j; int32_t t=a[i]; a[i]=a[j]; a[j]=t; }\n  }\n  return i;\n}",
+      "oracle_cases": [
+        "{3,-1,0,-5,2} -> negatives first, count 2, same multiset",
+        "{1,2,3} -> 0; {-1,-2,-3} -> 3",
+        "n=0 -> 0"
+      ],
+      "task_sha256": "2e9fb5e967859766aafeb79ac6877a9702d4e395e78333d1348335a9ac75928a"
+    },
+    {
+      "task_id": "cl02_fresh_sealed_vec_10",
+      "split": "sealed",
+      "skill": "vec_c99",
+      "symbol": "vec_min_max_i32",
+      "prompt": "Write C99 `int vec_min_max_i32(const int32_t *a, size_t n, int32_t *out_min, int32_t *out_max)` storing the minimum and maximum of `a[0..n-1]` and returning `0`, or returning `-1` (without writing) when `n == 0`.",
+      "harness": "int vec_min_max_i32(const int32_t *a, size_t n, int32_t *out_min, int32_t *out_max);\nint main(void){\n  const int32_t a[4]={4,-2,9,1}; int32_t mn=0,mx=0;\n  if(vec_min_max_i32(a,4,&mn,&mx)!=0||mn!=-2||mx!=9)return 1;\n  const int32_t b[1]={5}; mn=0;mx=0;\n  if(vec_min_max_i32(b,1,&mn,&mx)!=0||mn!=5||mx!=5)return 1;\n  mn=7;mx=8;\n  if(vec_min_max_i32(a,0,&mn,&mx)!=-1)return 1;\n  if(mn!=7||mx!=8)return 1;\n  printf(\"PASS\\n\"); return 0;\n}",
+      "reference_solution": "int vec_min_max_i32(const int32_t *a,size_t n,int32_t *out_min,int32_t *out_max){\n  if(n==0)return -1;\n  int32_t mn=a[0], mx=a[0];\n  for(size_t i=1;i<n;i++){ if(a[i]<mn)mn=a[i]; if(a[i]>mx)mx=a[i]; }\n  *out_min=mn; *out_max=mx; return 0;\n}",
+      "oracle_cases": [
+        "{4,-2,9,1} -> min -2 max 9",
+        "{5} -> both 5",
+        "n=0 -> -1 and outputs untouched"
+      ],
+      "task_sha256": "c43bc24581e53655d319e1b273209332552e81c4ad6b0348da5e16f8687ac271"
+    }
+  ]
+}

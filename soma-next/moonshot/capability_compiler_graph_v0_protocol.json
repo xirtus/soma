@@ -1,0 +1,486 @@
+{
+ "schema": "soma.capability_compiler.graph.v0.protocol/1",
+ "experiment": "capability-compiler-graph-v0",
+ "evaluator_version": "capability-compiler-graph-v0/1.0.0",
+ "written_utc": "2026-12-21T06:14:13Z",
+ "status": "DESIGN_ONLY_CPU_PREFLIGHT_NO_GPU_RUN",
+ "exploratory_only": true,
+ "generalisation_claim": false,
+ "panel": {
+  "n_tasks": 40,
+  "n_issues": 10,
+  "n_versions": {
+   "v01": 20,
+   "v02": 20
+  },
+  "rung_counts": {
+   "base": 10,
+   "invariant": 10,
+   "coverage": 10,
+   "silent_change": 10
+  },
+  "issue_ids": [
+   "SX1-04",
+   "SX1-05",
+   "SX1-06",
+   "SX1-13",
+   "SX1-17",
+   "SX2-08",
+   "SX2-11",
+   "SX2-28",
+   "SX2-31",
+   "SX2-34"
+  ],
+  "panel_sha256": "fb11f41036a9b60562e5b6c243248da7e2c8afbb396b3c2f771a6c352470cb4c",
+  "task_ids": [
+   "SX1-04/base",
+   "SX1-04/invariant",
+   "SX1-04/coverage",
+   "SX1-04/silent_change",
+   "SX1-05/base",
+   "SX1-05/invariant",
+   "SX1-05/coverage",
+   "SX1-05/silent_change",
+   "SX1-06/base",
+   "SX1-06/invariant",
+   "SX1-06/coverage",
+   "SX1-06/silent_change",
+   "SX1-13/base",
+   "SX1-13/invariant",
+   "SX1-13/coverage",
+   "SX1-13/silent_change",
+   "SX1-17/base",
+   "SX1-17/invariant",
+   "SX1-17/coverage",
+   "SX1-17/silent_change",
+   "SX2-08/base",
+   "SX2-08/invariant",
+   "SX2-08/coverage",
+   "SX2-08/silent_change",
+   "SX2-11/base",
+   "SX2-11/invariant",
+   "SX2-11/coverage",
+   "SX2-11/silent_change",
+   "SX2-28/base",
+   "SX2-28/invariant",
+   "SX2-28/coverage",
+   "SX2-28/silent_change",
+   "SX2-31/base",
+   "SX2-31/invariant",
+   "SX2-31/coverage",
+   "SX2-31/silent_change",
+   "SX2-34/base",
+   "SX2-34/invariant",
+   "SX2-34/coverage",
+   "SX2-34/silent_change"
+  ]
+ },
+ "baseline_policy": {
+  "policy_id": "v412-stage1-greedy-graph",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "cart": "graph_bfs_c99",
+  "route": "graph_bfs_c99",
+  "routing_fixed": true,
+  "router_refit": false,
+  "why_fixed_route": "all 40 graph tasks had routed_arm_stage1 == graph_bfs_c99 in the consumed v0.1/v0.2 ledgers; the probe does not refit the 44-arm router",
+  "greedy": true,
+  "do_sample": false,
+  "max_new_tokens": 220,
+  "retry": null,
+  "stage2": null,
+  "stage1_state": "frozen v4.12 1.5B: quantize_spine_asym_4bit_inplace(64); O1MaskWrapper(sink=4, win=128, non-full layers {0,4,8,12,16,20,24,n_layers-1}); SVD-orthogonal DoRA cart; fp16 arms raw",
+  "prior_context_only": "consumed ledger: v0.1 stage1 greedy pass 1/20 (SX1-05/invariant); v0.2 stage1 greedy pass 0/20; full v4.12 cascade accepted 12/40 graph tasks, and SomaFuzz found all 12 accepted graph answers oracle-clean (6/6 + 6/6). These are context, NOT the baseline score of this run."
+ },
+ "arms": [
+  {
+   "arm": "B0_baseline",
+   "kind": "baseline",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "original",
+   "suffix": null,
+   "suffix_sha256": null,
+   "description": "frozen v4.12 Stage-1 1.5B greedy, graph_bfs_c99 cart, original prompt"
+  },
+  {
+   "arm": "C0_prompt_neutral",
+   "kind": "prompt_control",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "neutral",
+   "suffix": "General answer-format guidance for this problem: read the task statement carefully, use the exact required function name and signature, include every declaration you need, and check that the code is complete before answering. Do not include a main function or anything outside the answer. Output exactly one fenced C99 code block. Follow the prompt's stated requirements exactly. This note adds no new information about the task; it only restates the expected answer format and the instruction to check your work. The checker compiles your answer with a C99 compiler and runs it against tests derived from the prompt. Make sure the answer is self-contained. Re-read the task once before responding. Keep the answer concise and make sure it is complete. No part of this note gives problem-specific hints. If anything is unclear, follow the wording of the task statement rather than this note. Keep the answer focused on the requested function, avoid unrelated explanation, and make sure every statement is complete and syntactically valid.",
+   "suffix_sha256": "8271800a261bd90cad6e91aeed45f7625c11507ff663543e19a456b51f3302c3",
+   "description": "original prompt + length-matched neutral appendix (no graph hints)"
+  },
+  {
+   "arm": "I1_boundary_checklist",
+   "kind": "intervention",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "checklist",
+   "suffix": "Before answering, apply this graph-contract checklist to THIS prompt:\n1. Use the exact required function name and parameter names; do not rename or borrow names from another problem.\n2. The adjacency matrix is row-major: adj[u*n + v] is the edge u -> v. Do not transpose it; treat it as undirected only when the prompt says so.\n3. Handle every boundary the prompt states: n == 0, src included, self-loops count, unreachable vertices ignored, flood-fill start out of bounds or blocked returns 0.\n4. If the prompt deliberately changes a default (acyclic instead of cycle, exclude src, largest tie, 8-connected, count only components with at least two vertices), obey the prompt.\n5. Use arrays sized at most 32; initialize dist/visited for all vertices; return an int on every path.\nOutput exactly one fenced C99 code block with the complete function and no prose.",
+   "suffix_sha256": "18270c9ebb32799d606998b7123d5508282530c861afaa768c5901c3fc62553c",
+   "description": "original prompt + graph boundary/contract checklist appendix"
+  },
+  {
+   "arm": "I2_self_plan",
+   "kind": "intervention",
+   "cart": "graph_bfs_c99",
+   "prompt_mode": "plan",
+   "suffix": "Before writing the function, reason through this plan in at most three short lines: the exact function name and return contract stated in the prompt; the boundary cases and tie rules that the prompt names; and how your BFS or DFS will mark vertices visited and stop. Then implement the plan. If the prompt changes a default (acyclic, exclude src, largest tie, 8-connected, count components with at least two vertices), follow the prompt. Use fixed 32-element arrays and initialize them. Output exactly one fenced C99 code block with the complete function and no extra prose. Do not rely on code from another problem. Read every sentence of the prompt once more before finishing, and make sure every requested return value is covered. Keep the answer compact so the whole function fits the token budget. State the plan first, then the code. Keep the answer focused on the requested function, avoid unrelated explanation, and make sure every statement is complete and syntactically valid.",
+   "suffix_sha256": "1cf6233b7b754fedfc7bd38ceb33233e050cdba43d92a42e88594aea1bb75eeb",
+   "description": "original prompt + pre-answer self-plan appendix"
+  },
+  {
+   "arm": "I3_alt_arm",
+   "kind": "intervention",
+   "cart": "dsu_graph_c99",
+   "prompt_mode": "original",
+   "suffix": null,
+   "suffix_sha256": null,
+   "description": "no prompt change; all 40 tasks use the adjacent dsu_graph_c99 cartridge"
+  }
+ ],
+ "prompt_suffix_stats": {
+  "B0_baseline": {
+   "present": false,
+   "chars": 0,
+   "words": 0,
+   "sha256": null
+  },
+  "C0_prompt_neutral": {
+   "present": true,
+   "chars": 1038,
+   "words": 164,
+   "sha256": "8271800a261bd90cad6e91aeed45f7625c11507ff663543e19a456b51f3302c3",
+   "proxy_tokens": 194
+  },
+  "I1_boundary_checklist": {
+   "present": true,
+   "chars": 861,
+   "words": 143,
+   "sha256": "18270c9ebb32799d606998b7123d5508282530c861afaa768c5901c3fc62553c",
+   "proxy_tokens": 193
+  },
+  "I2_self_plan": {
+   "present": true,
+   "chars": 986,
+   "words": 162,
+   "sha256": "1cf6233b7b754fedfc7bd38ceb33233e050cdba43d92a42e88594aea1bb75eeb",
+   "proxy_tokens": 191
+  },
+  "I3_alt_arm": {
+   "present": false,
+   "chars": 0,
+   "words": 0,
+   "sha256": null
+  }
+ },
+ "oracle": {
+  "seed": 20261221,
+  "n_random": 80,
+  "n_corpora": 20,
+  "distinct_cases": 2882,
+  "per_arm_cases": 5768,
+  "corpora": [
+   {
+    "issue_id": "SX1-04",
+    "variant": "normal",
+    "n_cases": 139,
+    "n_boundary": 65,
+    "n_random": 74,
+    "first_tags": [
+     "edge_n0_empty",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX1-04",
+    "variant": "silent",
+    "n_cases": 139,
+    "n_boundary": 65,
+    "n_random": 74,
+    "first_tags": [
+     "edge_n0_empty",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX1-05",
+    "variant": "normal",
+    "n_cases": 225,
+    "n_boundary": 150,
+    "n_random": 75,
+    "first_tags": [
+     "edge_n1_empty_src0",
+     "edge_n1_selfloop_src0",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX1-05",
+    "variant": "silent",
+    "n_cases": 223,
+    "n_boundary": 150,
+    "n_random": 73,
+    "first_tags": [
+     "edge_n1_empty_src0",
+     "edge_n1_selfloop_src0",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX1-06",
+    "variant": "normal",
+    "n_cases": 114,
+    "n_boundary": 35,
+    "n_random": 79,
+    "first_tags": [
+     "edge_0x0_start00",
+     "edge_0x0_startneg",
+     "edge_0x3_start00"
+    ]
+   },
+   {
+    "issue_id": "SX1-06",
+    "variant": "silent",
+    "n_cases": 112,
+    "n_boundary": 35,
+    "n_random": 77,
+    "first_tags": [
+     "edge_0x0_start00",
+     "edge_0x0_startneg",
+     "edge_0x3_start00"
+    ]
+   },
+   {
+    "issue_id": "SX1-13",
+    "variant": "normal",
+    "n_cases": 132,
+    "n_boundary": 56,
+    "n_random": 76,
+    "first_tags": [
+     "edge_n1_empty",
+     "edge_n1_selfloop",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX1-13",
+    "variant": "silent",
+    "n_cases": 133,
+    "n_boundary": 56,
+    "n_random": 77,
+    "first_tags": [
+     "edge_n1_empty",
+     "edge_n1_selfloop",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX1-17",
+    "variant": "normal",
+    "n_cases": 114,
+    "n_boundary": 42,
+    "n_random": 72,
+    "first_tags": [
+     "edge_n0",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX1-17",
+    "variant": "silent",
+    "n_cases": 113,
+    "n_boundary": 42,
+    "n_random": 71,
+    "first_tags": [
+     "edge_n0",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX2-08",
+    "variant": "normal",
+    "n_cases": 130,
+    "n_boundary": 56,
+    "n_random": 74,
+    "first_tags": [
+     "edge_n1_empty",
+     "edge_n1_selfloop",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX2-08",
+    "variant": "silent",
+    "n_cases": 133,
+    "n_boundary": 56,
+    "n_random": 77,
+    "first_tags": [
+     "edge_n1_empty",
+     "edge_n1_selfloop",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX2-11",
+    "variant": "normal",
+    "n_cases": 224,
+    "n_boundary": 150,
+    "n_random": 74,
+    "first_tags": [
+     "edge_n1_empty_src0",
+     "edge_n1_selfloop_src0",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX2-11",
+    "variant": "silent",
+    "n_cases": 224,
+    "n_boundary": 150,
+    "n_random": 74,
+    "first_tags": [
+     "edge_n1_empty_src0",
+     "edge_n1_selfloop_src0",
+     "edge_n2_empty_src0"
+    ]
+   },
+   {
+    "issue_id": "SX2-28",
+    "variant": "normal",
+    "n_cases": 109,
+    "n_boundary": 35,
+    "n_random": 74,
+    "first_tags": [
+     "edge_0x0_start00",
+     "edge_0x0_startneg",
+     "edge_0x3_start00"
+    ]
+   },
+   {
+    "issue_id": "SX2-28",
+    "variant": "silent",
+    "n_cases": 114,
+    "n_boundary": 35,
+    "n_random": 79,
+    "first_tags": [
+     "edge_0x0_start00",
+     "edge_0x0_startneg",
+     "edge_0x3_start00"
+    ]
+   },
+   {
+    "issue_id": "SX2-31",
+    "variant": "normal",
+    "n_cases": 115,
+    "n_boundary": 42,
+    "n_random": 73,
+    "first_tags": [
+     "edge_n0",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX2-31",
+    "variant": "silent",
+    "n_cases": 110,
+    "n_boundary": 42,
+    "n_random": 68,
+    "first_tags": [
+     "edge_n0",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX2-34",
+    "variant": "normal",
+    "n_cases": 141,
+    "n_boundary": 65,
+    "n_random": 76,
+    "first_tags": [
+     "edge_n0_empty",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   },
+   {
+    "issue_id": "SX2-34",
+    "variant": "silent",
+    "n_cases": 138,
+    "n_boundary": 65,
+    "n_random": 73,
+    "first_tags": [
+     "edge_n0_empty",
+     "edge_n1_empty",
+     "edge_n1_selfloop"
+    ]
+   }
+  ],
+  "n_task_oracles": 40,
+  "selftest_last_line": "SomaFuzz v0.1 oracle selftests: 218/218 passed"
+ },
+ "oracle_inputs": {
+  "module_v0_sha256": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab",
+  "module_v01_sha256": "cd46a7ba37cd2a681bb68e7ca87b8219aebe88011098f43515db3f10964e6c0e",
+  "seed": 20261221,
+  "n_random": 80,
+  "note": "SomaFuzz v0.1 graph oracle/generators; same DEFAULT_SEED and n_random as the v0.1/v0.2 graph audits. Prompt-spec oracle, never harness_c.",
+  "verdict": "CLEAN iff no value mismatch/timeout/crash/sanitizer report in clang_O2, gcc*_O2 and clang_san modes (same as SomaFuzz v0.1)."
+ },
+ "gate": {
+  "name": "CAPABILITY-COMPILER-GRAPH-V0-DEV-GATE",
+  "unit": "per-task oracle-clean solve: harness accepted AND SomaFuzz graph oracle CLEAN",
+  "comparators": [
+   "B0_baseline",
+   "C0_prompt_neutral"
+  ],
+  "pass_condition": "There exists one pre-registered intervention I such that ALL hold: (1) oracle_clean_solves(I) > oracle_clean_solves(B0_baseline); (2) zero losses: no task where B0_baseline is oracle-clean-solved but I is not; (3) no new false accepts vs B0_baseline (false accept = harness accepted AND oracle NOT CLEAN); (4) for a prompt intervention (I1, I2), oracle_clean_solves(I) > oracle_clean_solves(C0_prompt_neutral), the length-matched neutral prompt control (for the routing intervention I3 the matched reference is B0_baseline and the C0 comparison is descriptive).",
+  "promotion_priority": [
+   "I1_boundary_checklist",
+   "I2_self_plan",
+   "I3_alt_arm"
+  ],
+  "pass_unlocks": "a required fresh replication on re-minted graph_bfs tasks (not run here)",
+  "pass_does_not_unlock": "any capability/generalisation/deployment claim; any training; any reuse of v0.1/v0.2 as a test set",
+  "null_verdict": "NO_GO_DEV",
+  "pass_verdict": "PASS_UNLOCKS_FRESH_REPLICATION_ONLY",
+  "statistics": "Reported but not gate-binding: Wilson 95% intervals, two-sided exact McNemar on oracle-clean-solve pairs, and the full 2x2 paired table for every intervention vs B0 and vs C0.  n=40 is 10 issues x 4 correlated rungs; it is not 40 independent issues and the screen has low power.",
+  "exploratory_only": true,
+  "generalisation_claim": false
+ },
+ "expected_compute": {
+  "gpu": "5 arms x 40 tasks = 200 greedy sequences, max 220 new tokens each, Qwen2.5-Coder-1.5B T4: expected ~4-8 min wall including model load and prepare_cascade (~0.15-0.35 Colab compute units); budget ceiling <0.5 CU",
+  "cpu": "preflight seconds-minutes; oracle audit only harness-accepted answers (baseline 1 expected; hard ceiling 200), each 3 compiler modes x <=225 cases per task corpus; budget ~<10 min CPU",
+  "no_gpu_run_in_this_deliverable": true
+ },
+ "fresh_replication_required": "A PASS is only a dev-screen gate. A capability claim requires a FRESH, newly minted graph_bfs panel (new seed; not v0.1/v0.2 task or prompt copies), pre-registered and evaluated by the same gate before any claim.",
+ "limitations": [
+  "Panel is consumed: all 40 tasks were already used by Succession v0.1/v0.2. This is an exploratory development pilot; no generalisation or capability claim is possible.",
+  "Same 10 issues x 4 rungs = 40 tasks; rungs are correlated copies, so n is not 40 independent issues.",
+  "Single greedy sample per task per arm; no retry, no Stage-2, no sampling. This is the frozen v4.12 Stage-1 1.5B state only (not the full cascade).",
+  "Harness acceptance is the canonical soma_v2_engine.verify_c99_fenced result; only harness-accepted answers are oracle-audited (audit-all is a diagnostic option).",
+  "Oracle-clean is finite-corpus CLEAN (no value mismatch / timeout / crash / sanitizer report) on the SomaFuzz v0.1 graph corpora; it is not a proof of correctness.",
+  "SomaFuzz graph oracles and cases are reused (seed 20261221, n_random=80), not fresh and not independent of the consumed audits.",
+  "C0 is word-count matched to I1 within ~10% (same max_new_tokens); exact Qwen prompt token counts are recorded in the pre-registration/results.",
+  "Prompt interventions add an appendix to the user message; routing I3 changes only the cartridge. The frozen router is not refitted and the route is held at the value all 40 tasks received in the consumed ledgers (graph_bfs_c99).",
+  "Compiler versions on the T4 host may differ from the v0.1/v0.2 audit host (clang and/or gcc-15 availability); actual paths/versions are recorded. A verdict is CLEAN only under the modes actually available and recorded.",
+  "If a prompt intervention passes the dev gate, that only authorises a FRESH replication on newly minted graph tasks. No capability claim is made before that."
+ ],
+ "inputs": {
+  "v01_tasks_sha256": "1f88addc5093dd4135851bb336f7991d3f35af53a05072ebcbde4903fad46c0a",
+  "v02_tasks_sha256": "f671d389b38738035e7b1208a7de7d50edced860edeceed4c030b49845b1b393",
+  "benchmark_sha256": "450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa",
+  "engine_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+  "v47_bundle_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+  "teacher_cart_sha256": {
+   "rsi-dsuc99-14bteacher-1p5b-gen1-r4.soma_cart": "748e66ef8007246deeed26cda8e2af664d3cceaae60a8ba30529927ae5373c28",
+   "rsi-rlec99-14bteacher-1p5b-gen1-r4.soma_cart": "b975cbfe7c6c6853021e9af16704c30ab45f11c11c97b0e462e90589dc6f7130",
+   "rsi-sortc99-14bteacher-1p5b-gen1-r4.soma_cart": "7ca3e9165ea0fccb20aa463371a54df523d153e175f971515b5f23bf6a4cdbac"
+  }
+ }
+}

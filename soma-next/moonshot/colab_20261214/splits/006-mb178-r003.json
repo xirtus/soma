@@ -1,0 +1,734 @@
+{
+  "bundle_sha256": "65cf8bd736bac1cdd0830aa87e3dd1cef966c0adfee701d87d85f9aba5e2cb3a",
+  "counts": {
+    "calibration": 0,
+    "test": 48,
+    "train": 64,
+    "validation": 0
+  },
+  "dataset_sha256": "1de404af1b18b121a2b9635892dc93cef5a4c2f3fc138f9c62fb10f6b8c700cc",
+  "evidence": "Matched every shuffled test position, domain and task ID; reproduced name-normalized overlaps.",
+  "exact_input_overlap": {
+    "train/test": []
+  },
+  "hash_rule": "SHA256 UTF-8 exact input or compact sorted-key UTF-8 JSON, ensure_ascii=false. Each role is hashed as an ordered array. Empty roles mean no separate corresponding examples.",
+  "job_id": "006-mb178-r003",
+  "job_sha256": "b1b3777fc7410401e0f35771f1dd6a0b6b50635117ef0eaa8843e793686ccd64",
+  "normalized_train_test_overlap_ids": [
+    "u07_neg_x",
+    "u08_abs_x"
+  ],
+  "repeated_inputs": {
+    "test": {},
+    "train": {}
+  },
+  "result_sha256": "a53086a72d6223149dd5638d37f55f78b72d75d666b7d38b1ff64a04db1d6f18",
+  "role_sha256": {
+    "calibration": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "test": "4e45d0e557015dd0b3db2643bd8c4e46da3e5312ea26904def1ec50811438f3b",
+    "train": "8916a03080b1c497ef6cec2bfbdf74317fe0ab3dde4d3cb33d2fb4ddbac61c43",
+    "validation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "roles": {
+    "calibration": [],
+    "test": [
+      {
+        "domain": "game",
+        "id": "u05_heal",
+        "input_sha256": "65e01ae54ee17c1d2f4b4471eee53ab3eacb24422512e52867d6bea360b2fac5",
+        "normalized_sha256": "df870ce501df6b73d897d34927e557ecca03a5adfe1f43f161fc74d6fcba1390"
+      },
+      {
+        "domain": "dsp",
+        "id": "u01_sine880",
+        "input_sha256": "28280fe32cb908c2354f33d9e6143e97c24f2158977c101bccf9b9b472975c33",
+        "normalized_sha256": "36ba883a1e12d21e43d96d3918bf6d4ecafdd9c9f670ba6ca07b1b3654fe5012"
+      },
+      {
+        "domain": "game",
+        "id": "u12_combo",
+        "input_sha256": "bd1038b5a5d2cf0fb410eb70f0dd9d8751243535e6c32552c6568e5ee2d6b7ff",
+        "normalized_sha256": "51dc5ba584e36e836aa43623b2932632a635ab625783498ee88665d35aab192f"
+      },
+      {
+        "domain": "ir",
+        "id": "u01_triple",
+        "input_sha256": "0e9809047264020c23e305ddb6ada34fce30e3974c8abf0e340ce943b380a9b3",
+        "normalized_sha256": "9c33defb61ef04e88f83812734eff0a4b3603f4025b1a5477937d998a03173c6"
+      },
+      {
+        "domain": "dsp",
+        "id": "u11_mix_att",
+        "input_sha256": "af0e16f5b34d5837109bc1f836cb15844b71027a7f575e833f35bc4529ab0fd6",
+        "normalized_sha256": "bbd22cee6ffa2188b37e07fc23c4bc8e9aa816e35f47af0c6f8c9d5cfaf27132"
+      },
+      {
+        "domain": "dsp",
+        "id": "u10_mix_saw",
+        "input_sha256": "e297cf3c55dbca4f0a852472f2a1abdca4db50c537f97caa81113d4ec2a8ea92",
+        "normalized_sha256": "adc4d8c27f1cfe130caf6996bd6802dfa739aa2bbbf1d3317924caaf6d468ac5"
+      },
+      {
+        "domain": "dsp",
+        "id": "u05_clip_saw",
+        "input_sha256": "b3050762074cbe2904ba50b663784bcd41d8bb39c2ec5d0ac7b1fdee56449733",
+        "normalized_sha256": "c510192d11697ea7ca25918d4a776f51b48d7e847081a9b0a3e537be6435fc5b"
+      },
+      {
+        "domain": "game",
+        "id": "u07_dmg_hl",
+        "input_sha256": "ee3136fefc5b631a269311bac90078be08bb9a723d8fe425fc137f24bb41ffed",
+        "normalized_sha256": "5088d7775d0a404ea74567a2d445abd1f83ba624fe51dd990fb28cb9f3d4dbb5"
+      },
+      {
+        "domain": "dsp",
+        "id": "u04_gain_s",
+        "input_sha256": "eeac4d255815c7b5aa4c05987e387bd64611d1c367ad982c7a5caea713439445",
+        "normalized_sha256": "b8daa9ae429d76d64894530722f8b8428202821957e3d31ea0f76d0ec1783264"
+      },
+      {
+        "domain": "geo",
+        "id": "u09_sc_box",
+        "input_sha256": "5f3f7474aaa67b26335e037b0c36e8c691323ba854e9ccfdfb9af23923c14c48",
+        "normalized_sha256": "7a2cfadb9e9460f133b3241a26803d4fe3d1706b6aff3689243a7aa4713f70dc"
+      },
+      {
+        "domain": "geo",
+        "id": "u10_sub_cc",
+        "input_sha256": "d8e539599f019a6873e32f63cbd140437af110b87d5b51fc5e455d38cdfe66b5",
+        "normalized_sha256": "68d209f5d8c01180e817a7561574b1362003a510900f400b60e25b3f5d0c9eb7"
+      },
+      {
+        "domain": "game",
+        "id": "u02_move",
+        "input_sha256": "e6f26a39b1c0bc0048dc753588d8752a2d765006250bfa177364d7bb7a10b765",
+        "normalized_sha256": "8858b82ba71e0c231eb020dfff4e900050c6814cb3ee3482f80e33da1d963682"
+      },
+      {
+        "domain": "geo",
+        "id": "u07_sub_bb",
+        "input_sha256": "11c02c7b2f527f332133beb5fda59849a308a590fd5f4b11556f478e7bd85122",
+        "normalized_sha256": "ff6600f4544b8aa2b76bb1c0a89272f4e1292a11f0ac76645410ea17132c5bed"
+      },
+      {
+        "domain": "ir",
+        "id": "u07_neg_x",
+        "input_sha256": "6b82506e0224e09fa0e286d27b10f22e639d351917429420019ff3daad82f92d",
+        "normalized_sha256": "85999c4f2336acbf4971c6bc0718864e8728f2d8a2d40239fb146ae61fe3b9bc"
+      },
+      {
+        "domain": "ir",
+        "id": "u08_abs_x",
+        "input_sha256": "14237239b7a207283ee775abba947d33051c087ee2cfc12d5a63d1d43df34acf",
+        "normalized_sha256": "75b4eeea08218936d0e574386cc541950a9f04be131117f2e490f0a25e25eb73"
+      },
+      {
+        "domain": "geo",
+        "id": "u05_sc_sph",
+        "input_sha256": "2369597f2c7d6311a5c374ca38280a16bcf9af1b360f038e4001d7280a7387ac",
+        "normalized_sha256": "f8896aa5cf4dc0e3b0d6d4de1a4be81835724aa0ba5a04ab95c6ffe6efb45166"
+      },
+      {
+        "domain": "geo",
+        "id": "u12_sc_mv",
+        "input_sha256": "c1ef0b28eb834c842072cec2b05a87de56d791807e2d6705c35a40f76c8d678e",
+        "normalized_sha256": "ae67ab8796d988b050407aeb5fa3b40dbe1821c62a84d1f620f474e7e089769d"
+      },
+      {
+        "domain": "ir",
+        "id": "u09_sum_three",
+        "input_sha256": "b9318884c205b52aef85c7b185051f1a3181ee7210f344ab254a2fe079f3f4c0",
+        "normalized_sha256": "a5ffe7b4d07c72abba485e58f798101ac041884ea44a8ee2d3b4a9200bd0a407"
+      },
+      {
+        "domain": "game",
+        "id": "u06_2tick",
+        "input_sha256": "0227129dd1eadaf46b983d6d4edf1cb948e4b2ed44dd27f2b9f2320985e2ae3c",
+        "normalized_sha256": "eb1823b7e0c5858e7cff9f46bbc1fe4b996fed9f54aed88df0a4bb1b8090c5ad"
+      },
+      {
+        "domain": "game",
+        "id": "u04_dmg",
+        "input_sha256": "7e9f2f500f692f8488a4a393eeb7eec04c6a972bd9bb0a59902e441d95de0477",
+        "normalized_sha256": "37a04d8ec74943432c0f991efc940e3c6a8790fc43c549de5a37c1b28c252a62"
+      },
+      {
+        "domain": "ir",
+        "id": "u03_mul_pair",
+        "input_sha256": "1a6abe05b6d549034f7814f90b38b2bc33196420c3186fee5d0c0c839bb5dba7",
+        "normalized_sha256": "28728b06490e3aa00fed6ca48a749c233fa8f2aad2e1f307415260ca2225915c"
+      },
+      {
+        "domain": "dsp",
+        "id": "u02_saw110",
+        "input_sha256": "494cb94161d7aed8dd1a9cc54df38ce38e30c152b10c864cd0477b39d1f70ab6",
+        "normalized_sha256": "e28871a002e21aa9fee42d16a45a6d241f5ae09fa62623c7a6f2fa782022ced6"
+      },
+      {
+        "domain": "ir",
+        "id": "u04_shift_pos",
+        "input_sha256": "ac8cd34ded27d954f21595ca767bb32e52abda113d1aedca13a5e60af4aca610",
+        "normalized_sha256": "25ae4f418babfa131165c4b1b0d10043085b9ce6c3d08adb6892422e061cf3bd"
+      },
+      {
+        "domain": "dsp",
+        "id": "u12_bias_gain",
+        "input_sha256": "9059662e4ac171037a89fcfa4459f25db103fedd38b3ee15c5964bca0db6cdbf",
+        "normalized_sha256": "65fc6d8393bc28372b81207fe3b7b6dfd52c0fa86b716bc764c43e12944b6aba"
+      },
+      {
+        "domain": "geo",
+        "id": "u01_slab",
+        "input_sha256": "121b9fa3eed2a59538d310a9a34c59574967bd86d3347dfc2a8f1f596592dd63",
+        "normalized_sha256": "c38421939af90c8b98d547937a68aabdb4560b4eaa9b7948201c3ded5fdb4976"
+      },
+      {
+        "domain": "geo",
+        "id": "u11_un_ss",
+        "input_sha256": "c3df99e5da005ff223ab17e5f539cd2463fcc0d6db1907507d533e2c5bf1e74f",
+        "normalized_sha256": "79dc10f77a3e6c16bb9feb2793f9f91b3140400af4bbaf51f131031fda79cafd"
+      },
+      {
+        "domain": "game",
+        "id": "u11_brake",
+        "input_sha256": "574c222692f676751fb75c8fa6aeff6b73a37e0ff50e82a303651923a7d43861",
+        "normalized_sha256": "0f8568296b3e8aa178a44ec64b635767988fe84303ff23468220c79dd3680e00"
+      },
+      {
+        "domain": "game",
+        "id": "u09_acc_hl",
+        "input_sha256": "df4cdc4045e6fd0941d2b56e139de3bf182a4815621bd43f3ceb5626f6482c81",
+        "normalized_sha256": "bd7f5fe5bafec962073739bbe1cbc3dfc30dd15019007f7987168a1d87054698"
+      },
+      {
+        "domain": "game",
+        "id": "u10_ko",
+        "input_sha256": "b2974a8068ab7fcf179e07069886e09c711311c504dfe5e562c9579d0e881ed5",
+        "normalized_sha256": "2aaec6704b4ff4adba9c46407ac826670d0bb4ec6d4542e7ccec041762a01188"
+      },
+      {
+        "domain": "geo",
+        "id": "u02_planet",
+        "input_sha256": "6b0cdc8f1d727c0de69201e8d56a54287679c93ccd20f37e8e7d65a88c53a3ee",
+        "normalized_sha256": "8f649c353f4fb7f6c610aa7b68ed4caae32b4b3a91f880917a6bf6c7d131cbf2"
+      },
+      {
+        "domain": "geo",
+        "id": "u04_mv_box",
+        "input_sha256": "9a27a5e434af4cc353f85a15c115dcf955674aabf609aa2839171e3aa88d0e7d",
+        "normalized_sha256": "b93f8d9522940a65adab4a5d919ed8edefe85953212a3f34bca9c6cf24ab33ce"
+      },
+      {
+        "domain": "dsp",
+        "id": "u08_bias_lfo",
+        "input_sha256": "a4250945a173d628eb2399e97bfaf9137d97e9bcff89b6da2d33aef71dab24a7",
+        "normalized_sha256": "d43e373b287b7ddff0ee04bddf995f6614c29632958ae81f8fc608d71913e17d"
+      },
+      {
+        "domain": "dsp",
+        "id": "u07_ring_fm",
+        "input_sha256": "3eb0c4a5c77afbbdcd8755026bfb6a604b925fa648c80b844fea5d4517d0b012",
+        "normalized_sha256": "00c2e76ad96c309ff2c35fd2feb293ef34b343af0804cd0acf69d78041e74948"
+      },
+      {
+        "domain": "ir",
+        "id": "u12_sq_x",
+        "input_sha256": "2d58fc8bfcc776597496ca856bf1141b380798e4333e4fd35def03a59125448c",
+        "normalized_sha256": "5d9df5d2f5ebd0c89a1b4a0460ee870b546ad34e0a308fefa1e5a78dbe74a389"
+      },
+      {
+        "domain": "game",
+        "id": "u03_grav",
+        "input_sha256": "64ad637d5dd65d35446d9e05d04000d7ef9b3d0ef11ad93a8e4f88e012f859b2",
+        "normalized_sha256": "5b67296974de8e7be4bf4cb01622331add04c864c514076886447336f3e81e53"
+      },
+      {
+        "domain": "dsp",
+        "id": "u03_const08",
+        "input_sha256": "903221ca1fd97123c57e09fa141deb07d1f70c957e0dc3e95e3e3a3047d4754b",
+        "normalized_sha256": "89fb895a97e4c8e9f59946083928f382eb689f907135381c4cbe07f4bfd40f0e"
+      },
+      {
+        "domain": "ir",
+        "id": "u11_relu_shift",
+        "input_sha256": "ea40ec696944c16a039d34c205777a14f74ee11237b0618381f8fe4f80e234bb",
+        "normalized_sha256": "641708e3050a97d9b737be05109d7a700c80a42498f48e326a03350b85aede1f"
+      },
+      {
+        "domain": "ir",
+        "id": "u05_cap_ten",
+        "input_sha256": "669075d0e6388f19627476f90d30e6df428fce17abaf36cb29c44d0990862168",
+        "normalized_sha256": "b6306288a2e7937ca98ef32dc8fa04b1fbbf74aa4aa7b20a3989e64225adc539"
+      },
+      {
+        "domain": "ir",
+        "id": "u10_scale_add",
+        "input_sha256": "a1fd30c1e2181372c873bfebbb51bb05926113d5b690c75e85a9d4146df91868",
+        "normalized_sha256": "820044e28381aba6a9b96546be34f8dda448b1cd595c16750c8203a6fb8562fd"
+      },
+      {
+        "domain": "game",
+        "id": "u01_spawn",
+        "input_sha256": "d836b404a84b127e2a6b4f55e7a198402750babc967fe0bb360c5a3a7ad7f460",
+        "normalized_sha256": "2e80c8358a0029254af7c7a135f59e9bee26911800c3b83ba4b900915f61c633"
+      },
+      {
+        "domain": "geo",
+        "id": "u06_un_bc",
+        "input_sha256": "d00ac82f6e72bc5df36be81c25de94b16d0d58c68f34cd3c62b0cf0cd009f9e4",
+        "normalized_sha256": "ff849cd0c1b292880a7532368f1e4176a0af96513ca4210d6acdb178b459cd09"
+      },
+      {
+        "domain": "ir",
+        "id": "u02_sub_pair",
+        "input_sha256": "f5651e187d2020c9a859c14c04d0086de832a0b19df318b25e3361edc8afd3fc",
+        "normalized_sha256": "6f3d8747589ce7f5ae408cc27d483ecd333caf1c4b45d6c9e6d64733a621f2b9"
+      },
+      {
+        "domain": "game",
+        "id": "u08_mv_dmg",
+        "input_sha256": "6e56162624dd3c062250d74ebafc320041ccdd1f53fd17b51084f49daeda4f7f",
+        "normalized_sha256": "98578c1d4dda15c26740eb19f2eaada2ec308b4e06310d706be8b076bd18abe0"
+      },
+      {
+        "domain": "geo",
+        "id": "u03_column",
+        "input_sha256": "d468785d0c07105a04875f6265e600c58061965c639206b3d2aae8abef508e2d",
+        "normalized_sha256": "b7e6b539e2ee83baf7b8b03e014757ee76107c8628fa3b1fad45e09b09f20934"
+      },
+      {
+        "domain": "dsp",
+        "id": "u06_mix_oct",
+        "input_sha256": "8ac04a1cbc13b70b5ab4e0ac3930a98713582c7c6a038c2317efd95de09a1465",
+        "normalized_sha256": "95f46266ebcfde07b78866199bb8876da4779b2055f3f0c51732da63e36f2e22"
+      },
+      {
+        "domain": "geo",
+        "id": "u08_mv_sph",
+        "input_sha256": "a2b3d8d1b95f38567941d341efa94a89fcc3b1ad4758cacdb2e3f5fc07174d93",
+        "normalized_sha256": "aa329b819076c3f95932d2a7bfeaae02e8928823680bb63c5c0955c6fa50fc02"
+      },
+      {
+        "domain": "dsp",
+        "id": "u09_drive_saw",
+        "input_sha256": "f78dae7d7e766c7b1c7b108cea2c820b73fa20ef4dc6aef8145df6d187f41a10",
+        "normalized_sha256": "6ece99c05e379eeaa121311e7f82d2e88105aed57d2bc4df9c73c9afe8663bf2"
+      },
+      {
+        "domain": "ir",
+        "id": "u06_clamp_sym",
+        "input_sha256": "4a85a6e82b82d6dde1c1d6b8838a68373a42b75a0802fc3821c595b700352abf",
+        "normalized_sha256": "4fe045ad787cc3b2bf6110918eafeffb8f182326d1ec12d45ce6f93a46ab7909"
+      }
+    ],
+    "train": [
+      {
+        "domain": "geo",
+        "id": "tr_box",
+        "input_sha256": "5ff1ace35ea7150eb019b25d12cc1eeb67034db451317a27e7c22fbbec18d7f1",
+        "normalized_sha256": "2f5e4302b92bd5035dabc0d5ab49d75fadd0bbdb9c96b76c40ce24091167010d"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_sphere",
+        "input_sha256": "2b31c444df61465921d961859440f9e00aee52a58240ea4dccf41a54fc56e961",
+        "normalized_sha256": "fb2e90e2fadc5414848c0bb4f484505c7433d9ba74cf4e3cd351032cc0551bb3"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_cyl",
+        "input_sha256": "495c6f5be8624fbf01b5a48f317f6eba86a850cabe0aa172b510ed5ecc72af75",
+        "normalized_sha256": "51469bc2009b223d786fafaf09c0f721cb5f586f66de9e610ad71035ad065564"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_move_box",
+        "input_sha256": "d1b5814562f0bb1ce537b1edd3ea5a19495e480d4f71661e94688a76473fcf11",
+        "normalized_sha256": "54135f5314fcef912e377cf00473a5b4e980fe9e698774c983d1f2bacfd95ccf"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_scale_sph",
+        "input_sha256": "0d44d03a079fb75c69c4ede10bfef6a5532881970cb5e6039c254b441eea0879",
+        "normalized_sha256": "f9e9393e1b28cbd90d2963fcbdd7902728e9e1f2d518c62e274b9b933da4072e"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_union_bs",
+        "input_sha256": "618f296963062767ed7136ff73649719b2d2d0e6d09b1beac5dc88c0c9b2a047",
+        "normalized_sha256": "739083bd5829838f1d22c4ca20987af85efab9fb91d3108e27a3ac442a933213"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_sub_bc",
+        "input_sha256": "e2421d18548965843f8f934ab6ebd0f58bc000fe576f5abebc07d572f5e2d5f9",
+        "normalized_sha256": "3c3b2121915611557961b52f2346186367f8bf9921cd2bd33e7c838c07f0e21d"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_move_cyl",
+        "input_sha256": "586fe8f85386311dfa2fe0e5b9b94ed0191f40fc5fe5954e9619b0c251da3228",
+        "normalized_sha256": "47568849df6aed02767555ae13c42b21c128377fc86c408888353c27f49c652b"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_scale_box",
+        "input_sha256": "9822b5569a61128a3e15996f79932137e0c862c5cd0fa7e4c8ef63f6c475efa3",
+        "normalized_sha256": "6cff7f26d2ad6dbcc7ef0159ca0bd5978fc11ee95a4d048e49db39dc56c3b314"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_union_mv",
+        "input_sha256": "3f67ae693024cb00de1bac68669241b16e5cb8793146f0e5227659b778e5eecd",
+        "normalized_sha256": "8ce057928183c1572cdd9a543c00373ad4b3195342bc857e099eac3e124dbab0"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_sub_ss",
+        "input_sha256": "8060c8c43bb2fb56f08b067ec1d6d64f32df474bbb8e516aafa7da4a6f5d7c57",
+        "normalized_sha256": "e3c12643f69a8ac461414712411f8b4330039ad2e9a7bb97d75725fa5e0595a3"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_scale_cyl",
+        "input_sha256": "15cd9172eeedd24a3f73976a5f8bc00c5537f581e8ef4fdfa3d2926cc5b108b7",
+        "normalized_sha256": "3d1ce779d5776c42ed02f6de4092dcb7cc6e6722f937c476f93006804c22f966"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_move_sph",
+        "input_sha256": "b13872d8e02cbcd665c863b761f37dfdf5218b9a77c00e008d3e66fbcb27c15c",
+        "normalized_sha256": "13742d43c4fbacece64c6a30bb64fad3e07ce34f638caa15273dc79532df2f2d"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_sub_cc",
+        "input_sha256": "7b1d59fdcd0b334235881984ceb5d139977ba19d95c507b03c4dac1958726a2d",
+        "normalized_sha256": "7ce85e5cd3126cdc8fb963561263035e04847da35fb177dd0c768c036867939b"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_union_cc",
+        "input_sha256": "0e20c31138da304ecaf046c9a41f00c74fd59f38e3f5d86eb17b15af4a9005cd",
+        "normalized_sha256": "ebcb330ac692b7d327c1eefd12829997629c5491b0b9550fcbfe68a848c1c71e"
+      },
+      {
+        "domain": "geo",
+        "id": "tr_mv_scale",
+        "input_sha256": "9fdfe896d7558fea2687aaeda9a3da56708238efee6672c81d526e2c92e3b443",
+        "normalized_sha256": "3791fd56f478957d1abbfce20d178e19f8f796c0ca45d4b8fc3cdda54b241cb1"
+      },
+      {
+        "domain": "game",
+        "id": "tr_spawn",
+        "input_sha256": "d495a6e7bd400577bb0c7227bb5c6984051144cea9cf65cb758cd9adba0331e3",
+        "normalized_sha256": "acfa0f4458a47d67551e3f17c97bca097779c48a3525252f79a065461e22c12c"
+      },
+      {
+        "domain": "game",
+        "id": "tr_move",
+        "input_sha256": "dfd6cb012247e5a7207012355801fb3599944b4381bef9f25f0b3747fdbe7bfb",
+        "normalized_sha256": "ae86b5bd1da4c59b35f64a103a30f492c1fdbf21f67823891fe6c46da63f46b3"
+      },
+      {
+        "domain": "game",
+        "id": "tr_grav",
+        "input_sha256": "693eca011db9915b0406b6da123de2c3ef204dabcd2cc45279aa147f694e7d76",
+        "normalized_sha256": "238be872afa5a1a301bfe0308a085d555e95044165ecc88814b22c264f09fce5"
+      },
+      {
+        "domain": "game",
+        "id": "tr_dmg",
+        "input_sha256": "5e048996e0427ad93ff59250c84d2253fef3c3a9a7673a69a5f2e7730f416b82",
+        "normalized_sha256": "8bb254373d621f8c2e05bbbf1dec9ffdf860bf509349739c28c90c08f00923b6"
+      },
+      {
+        "domain": "game",
+        "id": "tr_heal",
+        "input_sha256": "ebb00448e5f73cb631dc9ad204768b31b666c4ee5308ff3750586ea7d7adf9f5",
+        "normalized_sha256": "15482907e767b24069b07f861d51bed0e3a5d91030536d55535b8591b09e7c5b"
+      },
+      {
+        "domain": "game",
+        "id": "tr_2tick",
+        "input_sha256": "01442b8b28f0b9caae9af1250b2df44b68662caa11f39e0d02bc9e2e99f436c0",
+        "normalized_sha256": "055faecec4e07c6aa5acba2a260cf67e16ae87e80b969c9441cf072ca518fe9f"
+      },
+      {
+        "domain": "game",
+        "id": "tr_dmg_hl",
+        "input_sha256": "82b4ac3d8655363b0c14a9a5e849d8f2cf3e9e296d3ec6d45e4702ed34963d4c",
+        "normalized_sha256": "54dfc77c98a7f5ca842147427a915bef12d7650c3a5bcecfc254f02ad601899d"
+      },
+      {
+        "domain": "game",
+        "id": "tr_mv_dmg",
+        "input_sha256": "86d9a2b9c528473b193f09adb1a6269ac9df8a95fdb4355bce39129a6c819bcb",
+        "normalized_sha256": "41cb376361ec3c230c2bbd73aec477639b203f4ef7c81dbdffc627593b5d05a9"
+      },
+      {
+        "domain": "game",
+        "id": "tr_acc_hl",
+        "input_sha256": "2aadf2ded8d35dab29dd26aa2a7c124839ab96e131894910ad3a08e1c2e294db",
+        "normalized_sha256": "370b536b63f761586bf8a5de827c0cad47678d9b97081b83caf2ffc7fda3a008"
+      },
+      {
+        "domain": "game",
+        "id": "tr_ko",
+        "input_sha256": "733fb196ed941853b2f44c580c78c7fd8e9605d9c4f018b0999626a6005aba33",
+        "normalized_sha256": "7516353a0eb263028ba078c09666fafb26eda7fded45e1a6bf85fc1c4710a096"
+      },
+      {
+        "domain": "game",
+        "id": "tr_diag",
+        "input_sha256": "536b9f7bc7de79be4799b34f1d446e5020982a6f896c0d5a787f6c550defc717",
+        "normalized_sha256": "aa3b2a1b80dd4c86c8b7ee45fb6ec326f4f78e6ff53207e822295de9ac310336"
+      },
+      {
+        "domain": "game",
+        "id": "tr_jump",
+        "input_sha256": "cc4952d0ede3421ea6350a2a59b664e87c4ccdbf1edeb9a594be89f839d76689",
+        "normalized_sha256": "b40d7078124195d08a1c44874b05c83dc9a0bc5ad49fc8ce5969eca9ff864285"
+      },
+      {
+        "domain": "game",
+        "id": "tr_heal2",
+        "input_sha256": "4f19651b598b5b49a4d1222f1cddd8a1b6e6e8966ed825fa07dc90c0b344a468",
+        "normalized_sha256": "22f109774b59227d54e6d42c32d231e5576d3791ed824a73c150dfd417cf9bda"
+      },
+      {
+        "domain": "game",
+        "id": "tr_dmg2",
+        "input_sha256": "a1e9226f651f8d131db385dbb3193885606d6c373f4f478e6ae9e2750bbdfb9e",
+        "normalized_sha256": "b0f96f834de0b89d7c37d4421d5b81e68d56ef3aa55adf4eac12d786fbce0b95"
+      },
+      {
+        "domain": "game",
+        "id": "tr_acc_dmg",
+        "input_sha256": "0c7294de10849bc2572920159edf586af5ff62a22ffe71e543000d17434f324f",
+        "normalized_sha256": "75b64c76938a9e0d3a3e56b8492beb0b9f5cac4fa115508ed46df4d201d0e040"
+      },
+      {
+        "domain": "game",
+        "id": "tr_full",
+        "input_sha256": "2233ae4e56cc2ffe61e8f77f28afcacee954c3f95fcb0e9a6a20ba801c1e4ddb",
+        "normalized_sha256": "4c93763c7ea5dfb1748b683c1b214f726fb38878e7c9f3ddca3880746f14893a"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_double",
+        "input_sha256": "a7149220438a4e3f52c2112b146e58e8a6932c76a019a98c63bd2aa03f665cc1",
+        "normalized_sha256": "d552f048c6b51753980f83b10c763f95745b485a975e23cac10d8b43014a6ba3"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_add_pair",
+        "input_sha256": "e31da08a602f7164ec82f3470084a4b701272985613688243d91343ff208acb9",
+        "normalized_sha256": "f4d295cbcc832a7f2ae458855577d639ee0f7585cb71c5511c54333987b236cc"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_relu",
+        "input_sha256": "ae511247622e022cec0981cccba7ff5be06ba10e5c0cb5fc0e57428da47a48ab",
+        "normalized_sha256": "dd91c6fa6ccea6835676b743e24c4aff02cf083a58951217c1917543341ee36b"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_clamp01",
+        "input_sha256": "18a27c3a24ee44b7d5de7a71fda3c3e7eb6c48c8877ae6ba31f4a1dd7a81e39d",
+        "normalized_sha256": "a56f2b45a3dd9ba9d4facaa789b6a132e7e985b3131b36fdc1198704de05ee90"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_sub_abs",
+        "input_sha256": "b72eef8f67010a7f73d49b49c2ed60134cc6bd2a61fc00e2e4fd8f987ca98f10",
+        "normalized_sha256": "86df5a34c9ffb5b83a79b0c013f437d8e86c8b892a285d4e11c0f32cff11b399"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_fma",
+        "input_sha256": "5c2b1bd7a0e4d6eca55e6a2d56580310352c274c23b89eb80687ba93439d8075",
+        "normalized_sha256": "b6502c46d0e5dc4af9c2943205108ec781cac90ec7e594e766eef7338a0a95ac"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_affine",
+        "input_sha256": "93351aecc837d66fb0402cde655e084e47b6719764a062d63b5dd81adb5b0e66",
+        "normalized_sha256": "ced45ccd2b1135e0c131428c7b3feee08b08300ce8eb46e4494bcdcbde385251"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_neg_abs",
+        "input_sha256": "4087354daa9ea5b7575e6c892db00a57b45bced96d8c28da6792c022c5abe7bd",
+        "normalized_sha256": "9324864144b460598074f53fe5f817b32edb6af2399082297826cbfc148ebfbe"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_half",
+        "input_sha256": "901b7b68c41ceb082a6113e18acde523bb3b552adaef6e371b8c5b45f8d769ad",
+        "normalized_sha256": "d8f6304a312535e7fe25d89be8ccce93a0c48463e1ad9d03c13065c0423bacd7"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_inc_one",
+        "input_sha256": "734de53cee2939f7d2b81e23912325b28588ec9586120f84df8f3853d99ba473",
+        "normalized_sha256": "2bbd9d3280126f5fc72e235a9bdf857c87b8016f8c875c3fc963e4bf3d1c937c"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_dec_two",
+        "input_sha256": "31a3edca132014e9770bd3d453445c63ff6b0e94ee9d67854165b1474a05cd1b",
+        "normalized_sha256": "5a6c87f22c6385596fd5f3670abd4f5f4e57cbc72c3d46497c920b5d6644cb3f"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_cap_five",
+        "input_sha256": "08c675411987d337f430e9561a273e671875eee0d59908c811400a64feadeffb",
+        "normalized_sha256": "46735e7a0cee6f00f234b103ba54f0a415dc4c9aacc45c3f7c0dea91ab3df870"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_abs_only",
+        "input_sha256": "769bea937225bdb5d2f251fe6f31bb1ae61952d656224eb65b2b5e4035dba9da",
+        "normalized_sha256": "75b4eeea08218936d0e574386cc541950a9f04be131117f2e490f0a25e25eb73"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_neg_only",
+        "input_sha256": "c8554ecd30c67860b30ea25b4367a4b8290d1f719912c591005578cddd58b913",
+        "normalized_sha256": "85999c4f2336acbf4971c6bc0718864e8728f2d8a2d40239fb146ae61fe3b9bc"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_scale_shift2",
+        "input_sha256": "69ad825578f755ebc349017f0d64d3a9e5c53d2635f85f274052354f27bc2e88",
+        "normalized_sha256": "a56b572603d76f56288339cee9f53371373ffd533c7e0d21dc63ebd57095ec86"
+      },
+      {
+        "domain": "ir",
+        "id": "tr_relu_add",
+        "input_sha256": "9e30d91c7492220092226c9452df717a999a86ffe5a71df51c5bda8204fc0212",
+        "normalized_sha256": "aef35d128a70068e9bf9c680f1f75e7bd8cf7c819a37e1f4a171e441898114aa"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_sine",
+        "input_sha256": "509d15ffef22f733b60064fe5dc1f066241f340984f250bfbd6ba771b0c76eef",
+        "normalized_sha256": "138489e9e842c6cf0920741ef0ce1c6692735aae430dd647b00e296b2af5034e"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_saw",
+        "input_sha256": "4c47b746ee0f5552f2bd1f1939736d24b9a10b51d2862266d9fe4e6e8461b6a2",
+        "normalized_sha256": "c3a728f414cb83e72362136e8bb8c2ef5f8967f2b6aa8f34b775184338a028d8"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_const",
+        "input_sha256": "3ba1b2e3c453604e88479f189199f98c93c4169e4b0b255d0acda479c275e8e6",
+        "normalized_sha256": "ee3aa781b0a3ddacec2680ba632e78eede1987631189c143abe9e55dba900f63"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_gain_s",
+        "input_sha256": "6ff68cdcd377a1958d9ba6bd200e94ec11a0dc740ccf8040b43138ea91459058",
+        "normalized_sha256": "90b25c27733f6cde15eecad2e720c1c249877d2f2a21b9947eaf5925ab2ad367"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_clip_s",
+        "input_sha256": "4d028811a6bb4e539c8aa106a896b6c6bd118ec589b9365713918880806e11f7",
+        "normalized_sha256": "2ac68505f3d2a52f4f16e1d85e18bd1a1664893db807803a53e8987d4d3eb0ff"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_mix_ss",
+        "input_sha256": "e772d5b486f60a1f1b2f66c5f66e7d890d3ffd230fe749161283e36c330099be",
+        "normalized_sha256": "d6636a15a64b531312ae5530e2e60a36c110fd4a1650126946d2aae81c84247b"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_ring_s",
+        "input_sha256": "7adca73cb23d5586598829b041d7e807cba338446e18bebfd6f3427670b3a348",
+        "normalized_sha256": "96b13d7faf219d690661f2aaf1ddccc888aee176eded1c33441f6b9dfe40bb80"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_bias_s",
+        "input_sha256": "fa270c3b0d64a68c0027ce4e15b8c467630cacdc02255c8764eb192853d2af43",
+        "normalized_sha256": "d84779df12b8e075a6080e1dbb3746a9d78464e14415d9e14395b958218eecad"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_gain_saw",
+        "input_sha256": "a452bac83ccb1a0c52eb44e485aeb5a785c93e67d15bd3847ae7b6620d12d7f2",
+        "normalized_sha256": "8fb3d87e41b94b054e2dfd323a1447cd12c7c23f0b156d90aa5edfeb8f24f2c5"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_clip_sin",
+        "input_sha256": "909cb9ef907fd9467f88ef2a23f50c144e2375d0914d512193dcb81f5ceb139b",
+        "normalized_sha256": "d1cab8951b983fd3cf8af1a240ee57f397af7e924e24c06bb44dfeb211ff28ae"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_mix_sin",
+        "input_sha256": "63c95418f3dccc601fbf0b90ff1641563912f94865ae44728c6f8083096a81cb",
+        "normalized_sha256": "08b1963c90a8f25d604dbb0d1f8805faf0c2edc7751a403a0eec70f1b544579b"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_ring_saw",
+        "input_sha256": "4f7877e73b6d065d2eed9888d586ed6b3e98d5a9b70a7a6babcc603d1d8a81a9",
+        "normalized_sha256": "ee4ed24c33ede4055a89b20e16fa01950d7f697912a1a83cb5c565fdd1dac523"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_bias_c",
+        "input_sha256": "ecedf8707dbf65498dfa272d92bd132efd06b10a5eca970b1b06c66880922653",
+        "normalized_sha256": "f163c147dcdb4d40de4923e24da75654de8c7ddeb631398fefad61c91e0ac69d"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_drive",
+        "input_sha256": "844e59a76ff38a464982089274575b043006885ecbb2410f9e94ec83b60e0ac7",
+        "normalized_sha256": "c3e84d87e724bb2ab47d3825ab47c886ca049978e2fb24db22d9ace65c49d02c"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_mix_gain",
+        "input_sha256": "b12aae8186cebf404672c17f214b6ed92e6b27edc986f8e98f8c443ac1ae85ee",
+        "normalized_sha256": "35cb523e816ff0f04af6638843af8ad46749b3046ae85d6829e417085e896a4b"
+      },
+      {
+        "domain": "dsp",
+        "id": "tr_ring_bias",
+        "input_sha256": "a1792dd89ce6631f05df9856b22f0cd925c0d3d217c31382bd551b89ac3a5238",
+        "normalized_sha256": "685ee43f3d1dca400a85b254e77a33d179dbbb236706057768945e2638dae10b"
+      }
+    ],
+    "validation": []
+  },
+  "schema": "soma.eval_splits/1",
+  "scope": "Router training prompts and archived domain tests. Hashes use blind prompts; normalized hashes also remove function names. Prior cartridge-training provenance is outside this run.",
+  "seed": 178003,
+  "source_sha256": {
+    "experiment_mb178_r002_routing_only.py": "fde34104f738d4c374c4155fc67238c61d3172148047469273c5fd4d31a47c20",
+    "experiment_mb178_r003_blind_e2e.py": "40235a35f61742c34f48312c0fefcdee4608fae681cf71f0b329a2275c0ced37",
+    "experiment_sf60_r002_zero_prior_soma_ir_repair.py": "d573514f4651f35be9a8cc9fe7515911b8d804498040edc9ae9dd4f2c96a763d",
+    "experiment_sf60_zero_prior_soma_ir_bytecode_compiler.py": "d803b204b46d6ff6b2639a5debcd83fafb76fb54edafbc080124b27229516ccf",
+    "experiment_sf61_zero_prior_soma_geo_3d_dsl_compiler.py": "0c27d24680a77412be9c41b2178c52d7e159f60224c05ba17d20d51e69060900",
+    "experiment_sf63_zero_prior_soma_dsp_audio_patch_dsl.py": "4b61d81ee4465902c1b1521ae2b6303cd6a318c98bbae21deb6526ee0b6fce31",
+    "experiment_sf65_zero_prior_soma_game_ecs_dsl.py": "9f6395c0e362d0523ff24ba0426ed8711b9628a90a2d5ca7197cd38de929f363"
+  },
+  "test_input_overlap_other_jobs": {
+    "000-mb019-020-022": 0,
+    "000-mb157-r004": 0,
+    "001-mb068-r004": 0,
+    "001-mb179-s179": 0,
+    "002-mb177-r005": 0,
+    "003-mb177-r006": 0,
+    "004-mb057-r003-p2": 0,
+    "005-mb057-r003-p3": 0
+  }
+}

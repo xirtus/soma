@@ -1,0 +1,263 @@
+{
+  "schema": "somac-cleanroom-v0.3-validation-results",
+  "status": "PASS_SEED_VALIDATION_ONLY_NO_CAPABILITY_CLAIM",
+  "run_started_utc": "2026-12-21T17:48:46Z",
+  "scope": "CPU-only schema, strict C99+UBSan compile, declared-expectation checks, reference/oracle agreement, boundary/property tests",
+  "not_a_capability_run": true,
+  "check_only": false,
+  "uses_ubsan": true,
+  "asserts_every_declared_expected": true,
+  "task_json_sha256": "c3e93b218d8706f02c7022171ef703ebb41a79a20fed04012fadb0666609e294",
+  "freeze_sha256": "82309e264a8dcd8a4073fabf180ff0bf4421890ed240d57084140089cef95f44",
+  "validator_sha256": "9e32d0c0fb0a1a44187b5fbd606a1b6a9acaa45b0b8b448154044341a7f04000",
+  "protocol_sha256": "05cb1620dd1ad7c9cb17754349fdcc350e3207f067809938fbecebeb7f9d0432",
+  "design_sha256": "0375e76b0b7b5622afc6be6e76f915eaeccb9484e4778aff3c384de003015797",
+  "environment": {
+    "python": "3.15.2",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "compiler_first_line": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "compile_flags": [
+      "-std=c99",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-fPIC",
+      "-shared",
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all"
+    ]
+  },
+  "rng_rule": "SHA-256('somac-v0.3|' + test_rng_seed_hex + '|' + task_id), first 16 bytes, big-endian",
+  "test_rng_seed_hex": "573196c53efc762b65faebb4c722d573",
+  "task_count": 16,
+  "tasks": [
+    {
+      "id": "sc3_mex_positive_i64",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 14,
+      "seeded_property_cases": 200,
+      "value_assertions": 650,
+      "declared_boundary_vectors": 11,
+      "elapsed_seconds": 1.877
+    },
+    {
+      "id": "sc3_max_chunks_sorted_i32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 16,
+      "seeded_property_cases": 260,
+      "value_assertions": 843,
+      "declared_boundary_vectors": 12,
+      "elapsed_seconds": 1.13
+    },
+    {
+      "id": "sc3_lis_strict_len_i32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 16,
+      "seeded_property_cases": 240,
+      "value_assertions": 629,
+      "declared_boundary_vectors": 12,
+      "elapsed_seconds": 1.308
+    },
+    {
+      "id": "sc3_product_except_self_i64",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 10,
+      "seeded_property_cases": 250,
+      "value_assertions": 791,
+      "declared_boundary_vectors": 10,
+      "elapsed_seconds": 0.673
+    },
+    {
+      "id": "sc3_count_triangles_u8",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 13,
+      "seeded_property_cases": 200,
+      "value_assertions": 648,
+      "declared_boundary_vectors": 9,
+      "elapsed_seconds": 0.266
+    },
+    {
+      "id": "sc3_utf8_validate",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 26,
+      "seeded_property_cases": 300,
+      "value_assertions": 1001,
+      "declared_boundary_vectors": 23,
+      "elapsed_seconds": 0.192
+    },
+    {
+      "id": "sc3_valid_sudoku_9x9",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 8,
+      "seeded_property_cases": 200,
+      "value_assertions": 631,
+      "declared_boundary_vectors": 7,
+      "elapsed_seconds": 0.571
+    },
+    {
+      "id": "sc3_house_robber_i64",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 16,
+      "seeded_property_cases": 290,
+      "value_assertions": 881,
+      "declared_boundary_vectors": 13,
+      "elapsed_seconds": 0.819
+    },
+    {
+      "id": "sc3_burst_balloons_i64",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 18,
+      "seeded_property_cases": 200,
+      "value_assertions": 681,
+      "declared_boundary_vectors": 14,
+      "elapsed_seconds": 1.537
+    },
+    {
+      "id": "sc3_euler_totient_u32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 21,
+      "seeded_property_cases": 350,
+      "value_assertions": 1012,
+      "declared_boundary_vectors": 13,
+      "elapsed_seconds": 1.028
+    },
+    {
+      "id": "sc3_conway_next_generation",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 13,
+      "seeded_property_cases": 200,
+      "value_assertions": 1288,
+      "declared_boundary_vectors": 10,
+      "elapsed_seconds": 0.803
+    },
+    {
+      "id": "sc3_next_permutation_i32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 18,
+      "seeded_property_cases": 335,
+      "value_assertions": 960,
+      "declared_boundary_vectors": 15,
+      "elapsed_seconds": 0.956
+    },
+    {
+      "id": "sc3_min_jumps_i32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 23,
+      "seeded_property_cases": 310,
+      "value_assertions": 1000,
+      "declared_boundary_vectors": 15,
+      "elapsed_seconds": 0.802
+    },
+    {
+      "id": "sc3_russian_doll_max",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 15,
+      "seeded_property_cases": 260,
+      "value_assertions": 703,
+      "declared_boundary_vectors": 10,
+      "elapsed_seconds": 0.312
+    },
+    {
+      "id": "sc3_matrix_multiply_i32",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 13,
+      "seeded_property_cases": 120,
+      "value_assertions": 462,
+      "declared_boundary_vectors": 9,
+      "elapsed_seconds": 0.365
+    },
+    {
+      "id": "sc3_longest_common_prefix",
+      "status": "PASS",
+      "compile": {
+        "returncode": 0,
+        "stderr_bytes": 0
+      },
+      "exercised_boundary_cases": 19,
+      "seeded_property_cases": 250,
+      "value_assertions": 821,
+      "declared_boundary_vectors": 14,
+      "elapsed_seconds": 0.199
+    }
+  ],
+  "totals": {
+    "compile_units_passed": 16,
+    "tasks_passed": 16,
+    "declared_boundary_vectors": 197,
+    "exercised_boundary_cases": 259,
+    "seeded_property_cases": 3965,
+    "value_assertions": 13001,
+    "schema_value_assertions": 179
+  },
+  "limitations": [
+    "This is a seed-design validation only. No candidate model or GPU was run.",
+    "Python cross-checks are a third derivation for validation, not blind reviewers.",
+    "Passing these tests does not establish benchmark validity, reviewer agreement, or any capability claim. Blind two-reviewer adjudication is future work.",
+    "The executable oracle set is not yet declared valid by blind adjudication.",
+    "Finite tests are not a proof; the Python derivations share the author."
+  ],
+  "run_finished_utc": "2026-12-21T17:48:59Z"
+}

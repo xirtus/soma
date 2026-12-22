@@ -1,0 +1,23 @@
+{
+  "experiment": "SF-60_r002_zero_prior_soma_ir_v1_repair",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 97.51,
+  "cartridge": {
+    "path": "/tmp/soma-ir-v1-bytecode-r2-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xC17531C5"
+  },
+  "base_fence_stripped": 0,
+  "solo_pos": {
+    "passed": 10,
+    "drift_pct": 0.3208
+  },
+  "pushpull_neg15": {
+    "passed": 12,
+    "drift_pct": 0.0905
+  },
+  "best_mode": "PushPull_-1.5",
+  "true_zero_prior_semantic_lift_pp": 100.0,
+  "best_drift_pct": 0.0905,
+  "verdict": "KEEP"
+}

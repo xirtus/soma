@@ -1,0 +1,27 @@
+{
+  "experiment": "SF-05",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 234.0,
+  "fold_ms": 201.01,
+  "base": {
+    "json": 0,
+    "shell": 3,
+    "sql": 7,
+    "py": 7,
+    "total": 17,
+    "pct": 35.42,
+    "ppl": 1.7799
+  },
+  "polymath_4skill": {
+    "json": 12,
+    "shell": 7,
+    "sql": 10,
+    "py": 6,
+    "total": 35,
+    "pct": 72.92,
+    "ppl": 1.7795,
+    "drift_pct": -0.025
+  },
+  "lift_pp": 37.5,
+  "verdict": "KEEP"
+}

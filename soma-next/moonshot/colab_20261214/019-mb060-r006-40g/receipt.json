@@ -1,0 +1,21 @@
+{
+  "job": "019-mb060-r006-40g",
+  "pid": 155947,
+  "start": 1797281571.1336076,
+  "timeout": false,
+  "elapsed": 402.44,
+  "tail": [
+    "bf16 {'seconds': 107.84536386199761, 'peak_allocated_bytes': 29774332928, 'peak_reserved_bytes': 33862713344, 'end_allocated_bytes': 29548716032}",
+    "decimal_gain8_decode {'seconds': 14.822676394003793, 'peak_allocated_bytes': 30039945728, 'peak_reserved_bytes': 33862713344, 'end_allocated_bytes': 29548716032}",
+    "decimal_gain8 {'seconds': 108.348888677996, 'peak_allocated_bytes': 29774332928, 'peak_reserved_bytes': 33864810496, 'end_allocated_bytes': 29548716032}",
+    "decimal_feedback_decode {'seconds': 14.817196197996964, 'peak_allocated_bytes': 30039945728, 'peak_reserved_bytes': 33864810496, 'end_allocated_bytes': 29548716032}",
+    "decimal_feedback {'seconds': 105.19819626500248, 'peak_allocated_bytes': 29774332928, 'peak_reserved_bytes': 33864810496, 'end_allocated_bytes': 29548716032}"
+  ],
+  "code": 0,
+  "errors": [],
+  "output_hashes": {
+    "result.json": "de36a877a1dc45575d1a0637487a9b1efe59c85b9071cb8d8cf0f417597944b4"
+  },
+  "complete": true,
+  "finish": 1797281973.5719624
+}

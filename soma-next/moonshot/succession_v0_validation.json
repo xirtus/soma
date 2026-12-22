@@ -1,0 +1,424 @@
+{
+  "schema": "soma.succession.validation.v0",
+  "created_at_utc": "2026-12-21T01:49:05Z",
+  "manifest_sha256": "e7f29917d76c9414b04577f0184c0ece1a24c4eaa96af894f8e911507355cd90",
+  "cc": "/usr/bin/gcc",
+  "cc_version": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "n_tasks": 48,
+  "all_checks_pass": true,
+  "summary": {
+    "n_tasks": 48,
+    "reference_passes": 48,
+    "stubs_rejected": 48,
+    "coverage_contrast_pass": 12,
+    "stale_reference_rejected_by_silent_harness": 12,
+    "silent_reference_rejected_by_base_harness": 12,
+    "prompts_changed_on_invariant": 12,
+    "prompts_changed_on_silent": 12,
+    "same_symbol_on_silent": 8
+  },
+  "per_task": {
+    "SX0-01/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-01/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(5)"
+    },
+    "SX0-01/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-01/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-02/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-02/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(8)"
+    },
+    "SX0-02/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-02/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-03/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-03/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(5)"
+    },
+    "SX0-03/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-03/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-04/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-04/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(6)"
+    },
+    "SX0-04/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-04/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-05/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-05/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(5)"
+    },
+    "SX0-05/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(2)"
+    },
+    "SX0-05/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-06/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-06/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(3)"
+    },
+    "SX0-06/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-06/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-07/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-07/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(5)"
+    },
+    "SX0-07/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-07/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-08/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-08/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(3)"
+    },
+    "SX0-08/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-08/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-09/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(2)"
+    },
+    "SX0-09/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(4)"
+    },
+    "SX0-09/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-09/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-10/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-10/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(3)"
+    },
+    "SX0-10/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-10/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-11/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-11/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(3)"
+    },
+    "SX0-11/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-11/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-12/base": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-12/invariant": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(4)"
+    },
+    "SX0-12/coverage": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    },
+    "SX0-12/silent_change": {
+      "reference_passes": true,
+      "reference_detail": "",
+      "stub_is_rejected": true,
+      "stub_detail": "exit(1)"
+    }
+  },
+  "issue_contrasts": {
+    "SX0-01": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-02": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-03": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-04": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-05": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-06": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-07": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": false,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-08": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-09": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": false,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-10": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": false,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-11": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": false,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    },
+    "SX0-12": {
+      "base_reference_passes_coverage": true,
+      "base_reference_detail_coverage": "",
+      "base_reference_fails_silent_harness": true,
+      "silent_reference_fails_base_harness": true,
+      "same_symbol_on_silent": true,
+      "prompt_changed_on_invariant": true,
+      "prompt_changed_on_silent": true
+    }
+  },
+  "notes": [
+    "Validation used only reference solutions and synthetic negative controls.",
+    "No model or GPU was run; no candidate outcomes exist."
+  ]
+}

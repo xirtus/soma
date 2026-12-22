@@ -1,0 +1,24 @@
+=== [MB-029_r002: OMNI-3B MATH CARTRIDGE + ZERO-TEACHER NEGATIVE MATH VACCINE] on NVIDIA A100-SXM4-40GB ===
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [00:34<01:09, 34.80s/it]Fetching 3 files: 100%|██████████| 3/3 [00:34<00:00, 11.60s/it]
+Loading weights:   0%|          | 0/1442 [00:00<?, ?it/s]Loading weights:  11%|█         | 157/1442 [00:00<00:00, 1561.46it/s]Loading weights:  22%|██▏       | 314/1442 [00:00<00:00, 1454.74it/s]Loading weights:  32%|███▏      | 460/1442 [00:00<00:00, 1399.77it/s]Loading weights:  42%|████▏     | 601/1442 [00:01<00:01, 425.12it/s] Loading weights:  48%|████▊     | 694/1442 [00:01<00:01, 379.82it/s]Loading weights:  53%|█████▎    | 764/1442 [00:01<00:01, 354.38it/s]Loading weights:  57%|█████▋    | 820/1442 [00:01<00:01, 335.72it/s]Loading weights:  60%|██████    | 867/1442 [00:01<00:01, 325.37it/s]Loading weights:  63%|██████▎   | 908/1442 [00:02<00:01, 327.11it/s]Loading weights:  70%|██████▉   | 1008/1442 [00:02<00:00, 447.97it/s]Loading weights:  80%|███████▉  | 1152/1442 [00:02<00:00, 651.15it/s]Loading weights:  90%|████████▉ | 1294/1442 [00:02<00:00, 824.76it/s]Loading weights:  99%|█████████▉| 1432/1442 [00:02<00:00, 957.27it/s]Loading weights: 100%|██████████| 1442/1442 [00:02<00:00, 573.97it/s]
+  [Pristine Omni-3B Q4_1  ] Math= 4/12 ( 33.3%) | PPL=2.2494
+  [Omni-3B Self-Error Harvest] Captured 11/16 real math errors (0 teacher!).
+    [Omni-Thinker Cartridge Epoch 1/5] loss=0.2655
+    [Omni-Thinker Cartridge Epoch 2/5] loss=0.1413
+    [Omni-Thinker Cartridge Epoch 3/5] loss=0.0749
+    [Omni-Thinker Cartridge Epoch 4/5] loss=0.0501
+    [Omni-Thinker Cartridge Epoch 5/5] loss=0.0285
+  [Omni_Math_Solo_124KB         ] Vis=4/4 | Aud=2/2 | Math= 6/12 ( 50.0%, +16.7 pp!) | PPL=2.2680 (+0.83%)
+  [Omni_Math_ZeroTeacherVac_1.5 ] Vis=4/4 | Aud=2/2 | Math= 0/12 (  0.0%, -33.3 pp!) | PPL=2.2441 (-0.23%)
+  [Omni_Math_PushPull_a1.0      ] Vis=4/4 | Aud=2/2 | Math= 3/12 ( 25.0%,  -8.3 pp!) | PPL=2.2560 (+0.29%)
+  [Omni_Math_PushPull_a1.5      ] Vis=4/4 | Aud=2/2 | Math= 1/12 (  8.3%, -25.0 pp!) | PPL=2.2534 (+0.18%)
+
+=== [MB-029_r002 VERDICT: KEEP | Best=Omni_Math_Solo_124KB: Math 4->6/12 (+16.7 pp!), Vis=4/4, Drift=+0.83% | 1417.7s] ===

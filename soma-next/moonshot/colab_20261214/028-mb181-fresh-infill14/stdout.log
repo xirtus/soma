@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/tmp/soma-lane-run-028-mb181-fresh-infill14/fresh_worker.py", line 193, in <module>
+    run(parser.parse_args().out)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/soma-lane-run-028-mb181-fresh-infill14/fresh_worker.py", line 131, in run
+    snapshot()
+    ~~~~~~~~^^
+  File "/tmp/soma-lane-run-028-mb181-fresh-infill14/fresh_worker.py", line 54, in snapshot
+    check(actual==digest,"snapshot "+name)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/soma-lane-run-028-mb181-fresh-infill14/fresh_worker.py", line 19, in check
+    if not ok:raise ValueError(why)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: snapshot model-00001-of-00006.safetensors

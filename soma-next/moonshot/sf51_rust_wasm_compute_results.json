@@ -1,0 +1,317 @@
+{
+  "experiment": "SF-51_rust_wasm_compute_compiler_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 169.36,
+  "cartridge": {
+    "path": "/tmp/rust-wasm-compute-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xCCE8AF08"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_gain_buf",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn apply_gain(buf: &mut [f32], gain: f32) {\n    for sample in buf.iter_mut() {\n        *sample *= gain;\n    }\n}\n```"
+        },
+        {
+          "id": "tr_rgba_invert",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn invert_rgba(pixels: &mut [u8]) {\n    for i in (0..pixels.len()).step_by(4) {\n        let r = pixels[i];\n        let g = pixels[i + 1];\n        let b = pixels[i + 2];\n        let a = pixels[i + 3];\n\n        pixels[i] = 255 - r;\n        pixels[i + 1] = 255 - g;\n        pixels[i + 2] = 255 - b;\n        pixels[i + 3] = a;\n    }\n}\n```"
+        },
+        {
+          "id": "tr_dot_f32",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn dot_f32(a: &[f32], b: &[f32]) -> f32 {\n    a.iter()\n        .zip(b.iter())\n        .map(|(&x, &y)| x * y)\n        .sum()\n}\n```"
+        },
+        {
+          "id": "tr_extern_add",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\n#[no_mangle]\npub extern \"C\" fn wasm_add_i32(a: i32, b: i32) -> i32 {\n    a.wrapping_add(b)\n}\n```"
+        },
+        {
+          "id": "tr_clamp_buf",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn clamp_audio(buf: &mut [f32], lo: f32, hi: f32) {\n    for sample in buf.iter_mut() {\n        *sample = sample.clamp(lo, hi);\n    }\n}\n```"
+        },
+        {
+          "id": "tr_particle_step",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn step_positions(pos: &mut [f32], vel: &[f32], dt: f32) {\n    for i in 0..pos.len() {\n        pos[i] += vel[i] * dt;\n    }\n}\n```"
+        },
+        {
+          "id": "tr_rms_f32",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn rms_f32(buf: &[f32]) -> f32 {\n    if buf.is_empty() {\n        0.0\n    } else {\n        let sum_of_squares: f32 = buf.iter().map(|&x| x * x).sum();\n        (sum_of_squares / buf.len() as f32).sqrt()\n    }\n}\n```"
+        },
+        {
+          "id": "tr_fnv1a_hash",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn fnv1a_32(bytes: &[u8]) -> u32 {\n    let mut h = 2166136261u32;\n    for &b in bytes {\n        h ^= b as u32;\n        h = h.wrapping_mul(16777619);\n    }\n    h\n}\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_mix_buffers",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn mix_buffers(dst: &mut [f32], src: &[f32], wet: f32) {\n    assert_eq!(dst.len(), src.len(), \"dst and src must have the same length\");\n    \n    for i in 0..dst.len() {\n        dst[i] = dst[i] * (1.0 - wet) + src[i] * wet;\n    }\n}\n```"
+        },
+        {
+          "id": "u02_rgba_grayscale",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn grayscale_rgba(pixels: &mut [u8]) {\n    for i in (0..pixels.len()).step_by(4) {\n        let r = pixels[i];\n        let g = pixels[i + 1];\n        let b = pixels[i + 2];\n        let avg = ((r as u16 + g as u16 + b as u16) / 3) as u8;\n        pixels[i] = avg;\n        pixels[i + 1] = avg;\n        pixels[i + 2] = avg;\n    }\n}\n```"
+        },
+        {
+          "id": "u03_saxpy_f32",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\n#[no_mangle]\npub extern \"C\" fn saxpy(a: f32, x: &[f32], y: &mut [f32]) {\n    assert_eq!(x.len(), y.len());\n    for i in 0..x.len() {\n        y[i] += a * x[i];\n    }\n}\n```"
+        },
+        {
+          "id": "u04_extern_mul",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\n#[no_mangle]\npub extern \"C\" fn wasm_mul_f32(a: f32, b: f32) -> f32 {\n    a * b\n}\n```"
+        },
+        {
+          "id": "u05_peak_abs",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn peak_abs(buf: &[f32]) -> f32 {\n    buf.iter().fold(0.0, |max, &x| max.max(x.abs()))\n}\n```"
+        },
+        {
+          "id": "u06_dc_offset",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn remove_dc(buf: &mut [f32]) {\n    if buf.is_empty() {\n        return;\n    }\n\n    let sum: f32 = buf.iter().sum();\n    let mean = sum / buf.len() as f32;\n\n    for sample in buf.iter_mut() {\n        *sample -= mean;\n    }\n}\n```"
+        },
+        {
+          "id": "u07_gravity_vel",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn apply_gravity(vy: &mut [f32], g: f32, dt: f32) {\n    for i in 0..vy.len() {\n        vy[i] -= g * dt;\n    }\n}\n```"
+        },
+        {
+          "id": "u08_relu_inplace",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn relu_inplace(buf: &mut [f32]) {\n    for elem in buf.iter_mut() {\n        if *elem < 0.0 {\n            *elem = 0.0;\n        }\n    }\n}\n```"
+        },
+        {
+          "id": "u09_rgba_alpha_scale",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn scale_alpha(pixels: &mut [u8], factor: f32) {\n    for i in (0..pixels.len()).step_by(4) {\n        let mut alpha = pixels[i + 3] as f32;\n        alpha *= factor;\n        alpha = alpha.clamp(0.0, 255.0);\n        pixels[i + 3] = alpha as u8;\n    }\n}\n```"
+        },
+        {
+          "id": "u10_l2_norm",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn l2_norm(v: &[f32]) -> f32 {\n    v.iter().map(|&x| x * x).sum::<f32>().sqrt()\n}\n```"
+        },
+        {
+          "id": "u11_extern_lerp",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\n#[no_mangle]\npub extern \"C\" fn wasm_lerp(a: f32, b: f32, t: f32) -> f32 {\n    a + (b - a) * t\n}\n```"
+        },
+        {
+          "id": "u12_xor_checksum",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn xor_checksum(bytes: &[u8]) -> u8 {\n    bytes.iter().fold(0u8, |acc, &byte| acc ^ byte)\n}\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7805,
+    "drift_pct": 0.0358,
+    "unseen": {
+      "passed": 11,
+      "total": 12,
+      "rate": 0.9167,
+      "details": [
+        {
+          "id": "u01_mix_buffers",
+          "ok": false,
+          "reason": "RUSTC_ERR:error[E0308]: mismatched types",
+          "gen": "pub fn mix_buffers(dst: &mut [f32], src: &[f32], wet: f32) {\n    for (i, (d, s)) in dst.iter_mut().zip(src.iter()) {\n        *d = d * (1.0 - wet) + s * wet;\n    }\n}"
+        },
+        {
+          "id": "u02_rgba_grayscale",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn grayscale_rgba(pixels: &mut [u8]) {\n    for px in pixels.chunks_exact_mut(4) {\n        let avg = (px[0] as u16 + px[1] as u16 + px[2] as u16) / 3;\n        px[0] = avg as u8;\n        px[1] = avg as u8;\n        px[2] = avg as u8;\n    }\n}"
+        },
+        {
+          "id": "u03_saxpy_f32",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn saxpy(a: f32, x: &[f32], y: &mut [f32]) {\n    for (i, &xi) in x.iter().enumerate() {\n        y[i] += a * xi;\n    }\n}"
+        },
+        {
+          "id": "u04_extern_mul",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "#[no_mangle]\npub extern \"C\" fn wasm_mul_f32(a: f32, b: f32) -> f32 {\n    a * b\n}"
+        },
+        {
+          "id": "u05_peak_abs",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn peak_abs(buf: &[f32]) -> f32 {\n    buf.iter().fold(0.0, |max, &x| max.max(x.abs()))\n}"
+        },
+        {
+          "id": "u06_dc_offset",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn remove_dc(buf: &mut [f32]) {\n    if buf.is_empty() {\n        return;\n    }\n\n    let sum: f32 = buf.iter().sum();\n    let mean = sum / buf.len() as f32;\n\n    for sample in buf.iter_mut() {\n        *sample -= mean;\n    }\n}"
+        },
+        {
+          "id": "u07_gravity_vel",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn apply_gravity(vy: &mut [f32], g: f32, dt: f32) {\n    for i in 0..vy.len() {\n        vy[i] -= g * dt;\n    }\n}"
+        },
+        {
+          "id": "u08_relu_inplace",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn relu_inplace(buf: &mut [f32]) {\n    for x in buf.iter_mut() {\n        if *x < 0.0 {\n            *x = 0.0;\n        }\n    }\n}"
+        },
+        {
+          "id": "u09_rgba_alpha_scale",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn scale_alpha(pixels: &mut [u8], factor: f32) {\n    for px in pixels.chunks_exact_mut(4) {\n        let mut alpha = px[3] as f32;\n        alpha *= factor;\n        alpha = alpha.clamp(0.0, 255.0);\n        px[3] = alpha as u8;\n    }\n}"
+        },
+        {
+          "id": "u10_l2_norm",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn l2_norm(v: &[f32]) -> f32 {\n    v.iter().map(|&x| x * x).sum::<f32>().sqrt()\n}"
+        },
+        {
+          "id": "u11_extern_lerp",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "#[no_mangle]\npub extern \"C\" fn wasm_lerp(a: f32, b: f32, t: f32) -> f32 {\n    a + (b - a) * t\n}"
+        },
+        {
+          "id": "u12_xor_checksum",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn xor_checksum(bytes: &[u8]) -> u8 {\n    let mut checksum = 0u8;\n    for &byte in bytes {\n        checksum ^= byte;\n    }\n    checksum\n}"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7756,
+    "drift_pct": -0.2436,
+    "unseen": {
+      "passed": 11,
+      "total": 12,
+      "rate": 0.9167,
+      "details": [
+        {
+          "id": "u01_mix_buffers",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn mix_buffers(dst: &mut [f32], src: &[f32], wet: f32) {\n    for (i, &s) in src.iter().enumerate() {\n        dst[i] = dst[i] * (1.0 - wet) + s * wet;\n    }\n}"
+        },
+        {
+          "id": "u02_rgba_grayscale",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn grayscale_rgba(pixels: &mut [u8]) {\n    for px in pixels.chunks_exact_mut(4) {\n        let avg = (px[0] as u16 + px[1] as u16 + px[2] as u16) / 3;\n        px[0] = avg as u8;\n        px[1] = avg as u8;\n        px[2] = avg as u8;\n    }\n}"
+        },
+        {
+          "id": "u03_saxpy_f32",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn saxpy(a: f32, x: &[f32], y: &mut [f32]) {\n    for (i, &xi) in x.iter().enumerate() {\n        y[i] += a * xi;\n    }\n}"
+        },
+        {
+          "id": "u04_extern_mul",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "#[no_mangle]\npub extern \"C\" fn wasm_mul_f32(a: f32, b: f32) -> f32 {\n    a * b\n}"
+        },
+        {
+          "id": "u05_peak_abs",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn peak_abs(buf: &[f32]) -> f32 {\n    buf.iter()\n        .map(|&x| x.abs())\n        .fold(0.0, |max, abs| max.max(abs))\n}"
+        },
+        {
+          "id": "u06_dc_offset",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn remove_dc(buf: &mut [f32]) {\n    if buf.is_empty() {\n        return;\n    }\n\n    let sum: f32 = buf.iter().sum();\n    let mean = sum / buf.len() as f32;\n\n    for sample in buf.iter_mut() {\n        *sample -= mean;\n    }\n}"
+        },
+        {
+          "id": "u07_gravity_vel",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn apply_gravity(vy: &mut [f32], g: f32, dt: f32) {\n    for i in 0..vy.len() {\n        vy[i] -= g * dt;\n    }\n}"
+        },
+        {
+          "id": "u08_relu_inplace",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn relu_inplace(buf: &mut [f32]) {\n    for x in buf.iter_mut() {\n        if *x < 0.0 {\n            *x = 0.0;\n        }\n    }\n}"
+        },
+        {
+          "id": "u09_rgba_alpha_scale",
+          "ok": false,
+          "reason": "TEST_FAIL",
+          "gen": "pub fn scale_alpha(pixels: &mut [u8], factor: f32) {\n    for i in (0..pixels.len()).step_by(4) {\n        let mut px = pixels[i];\n        px = px.clamp(0, 255);\n        px = (px as f32 * factor) as u8;\n        pixels[i] = px;\n    }\n}"
+        },
+        {
+          "id": "u10_l2_norm",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn l2_norm(v: &[f32]) -> f32 {\n    let mut sum = 0.0;\n    for &x in v {\n        sum += x * x;\n    }\n    sum.sqrt()\n}"
+        },
+        {
+          "id": "u11_extern_lerp",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "#[no_mangle]\npub extern \"C\" fn wasm_lerp(a: f32, b: f32, t: f32) -> f32 {\n    a + (b - a) * t\n}"
+        },
+        {
+          "id": "u12_xor_checksum",
+          "ok": true,
+          "reason": "RUSTC_WASM_PASS",
+          "gen": "pub fn xor_checksum(bytes: &[u8]) -> u8 {\n    let mut result = 0u8;\n    for &byte in bytes {\n        result ^= byte;\n    }\n    result\n}"
+        }
+      ]
+    }
+  },
+  "best_mode": "PushPull_-1.5",
+  "lift_pp": 91.67,
+  "best_drift_pct": -0.2436,
+  "verdict": "KEEP"
+}

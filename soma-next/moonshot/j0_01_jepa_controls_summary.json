@@ -1,0 +1,171 @@
+{
+  "schema": "soma.j0_01.summary/0.1",
+  "wave": "J0-01",
+  "verdict": "KILL",
+  "skills": {
+    "str_c99": {
+      "base_bo4": 6,
+      "total": {
+        "dpo_only": 13,
+        "vis_surprisal": 15,
+        "vis_uniform": 12,
+        "shuffled_shift1": 11,
+        "masked_50": 14
+      },
+      "pairs_vs_dpo": {
+        "vis_surprisal": {
+          "wins": 2,
+          "losses": 0,
+          "mcnemar_p_one_sided": 0.25
+        },
+        "vis_uniform": {
+          "wins": 1,
+          "losses": 2,
+          "mcnemar_p_one_sided": 0.875
+        },
+        "shuffled_shift1": {
+          "wins": 1,
+          "losses": 3,
+          "mcnemar_p_one_sided": 0.9375
+        },
+        "masked_50": {
+          "wins": 2,
+          "losses": 1,
+          "mcnemar_p_one_sided": 0.5
+        }
+      }
+    },
+    "sparse_csr_c99": {
+      "base_bo4": 7,
+      "total": {
+        "dpo_only": 17,
+        "vis_surprisal": 16,
+        "vis_uniform": 17,
+        "shuffled_shift1": 17,
+        "masked_50": 17
+      },
+      "pairs_vs_dpo": {
+        "vis_surprisal": {
+          "wins": 0,
+          "losses": 1,
+          "mcnemar_p_one_sided": 1.0
+        },
+        "vis_uniform": {
+          "wins": 0,
+          "losses": 0,
+          "mcnemar_p_one_sided": 1.0
+        },
+        "shuffled_shift1": {
+          "wins": 0,
+          "losses": 0,
+          "mcnemar_p_one_sided": 1.0
+        },
+        "masked_50": {
+          "wins": 0,
+          "losses": 0,
+          "mcnemar_p_one_sided": 1.0
+        }
+      }
+    },
+    "bit_c99": {
+      "base_bo4": 7,
+      "total": {
+        "dpo_only": 13,
+        "vis_surprisal": 13,
+        "vis_uniform": 14,
+        "shuffled_shift1": 12,
+        "masked_50": 12
+      },
+      "pairs_vs_dpo": {
+        "vis_surprisal": {
+          "wins": 1,
+          "losses": 1,
+          "mcnemar_p_one_sided": 0.75
+        },
+        "vis_uniform": {
+          "wins": 1,
+          "losses": 0,
+          "mcnemar_p_one_sided": 0.5
+        },
+        "shuffled_shift1": {
+          "wins": 0,
+          "losses": 1,
+          "mcnemar_p_one_sided": 1.0
+        },
+        "masked_50": {
+          "wins": 0,
+          "losses": 1,
+          "mcnemar_p_one_sided": 1.0
+        }
+      }
+    },
+    "sort_c99": {
+      "base_bo4": 6,
+      "total": {
+        "dpo_only": 13,
+        "vis_surprisal": 12,
+        "vis_uniform": 13,
+        "shuffled_shift1": 13,
+        "masked_50": 13
+      },
+      "pairs_vs_dpo": {
+        "vis_surprisal": {
+          "wins": 0,
+          "losses": 1,
+          "mcnemar_p_one_sided": 1.0
+        },
+        "vis_uniform": {
+          "wins": 1,
+          "losses": 1,
+          "mcnemar_p_one_sided": 0.75
+        },
+        "shuffled_shift1": {
+          "wins": 0,
+          "losses": 0,
+          "mcnemar_p_one_sided": 1.0
+        },
+        "masked_50": {
+          "wins": 1,
+          "losses": 1,
+          "mcnemar_p_one_sided": 0.75
+        }
+      }
+    }
+  },
+  "total_out_of_80": {
+    "base": 26,
+    "dpo_only": 56,
+    "vis_surprisal": 56,
+    "vis_uniform": 56,
+    "shuffled_shift1": 53,
+    "masked_50": 56
+  },
+  "pooled": {
+    "vis_surprisal": {
+      "wins": 3,
+      "losses": 3,
+      "mcnemar_p_one_sided": 0.65625
+    },
+    "vis_uniform": {
+      "wins": 3,
+      "losses": 3,
+      "mcnemar_p_one_sided": 0.65625
+    },
+    "shuffled_shift1": {
+      "wins": 1,
+      "losses": 4,
+      "mcnemar_p_one_sided": 0.96875
+    },
+    "masked_50": {
+      "wins": 3,
+      "losses": 3,
+      "mcnemar_p_one_sided": 0.65625
+    },
+    "vis_vs_shuffled": {
+      "wins": 6,
+      "losses": 3,
+      "mcnemar_p_one_sided": 0.25390625
+    }
+  },
+  "note": "Transport fails J0-01: pooled vis vs DPO 3W/3L; DPO-only already accounts for the gain. 4 skills, 2 seeds (101,202), 10 tasks each = 80 task-pairs. Existing UNSEEN_10 screen; v4.12 3B teacher; fixed prior per-skill alpha; not an exact v4.3 replication."
+}

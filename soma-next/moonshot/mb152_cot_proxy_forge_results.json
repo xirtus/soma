@@ -1,0 +1,22 @@
+{
+  "experiment": "MB-152_a100_forge_cot_proxy_cartridge",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 104.48,
+  "cartridge": "cot-proxy-frontier-r4.soma_cart",
+  "size_kb": 124.42,
+  "crc32": "0xE7F25151",
+  "train_episodes": 32,
+  "heldout_episodes": 12,
+  "base_cot_ppl": 25.3858,
+  "naive_sft": {
+    "cot_ppl": 21.8358,
+    "core_drift_pct": 1.5241
+  },
+  "soma_kl_nullspace": {
+    "cot_ppl": 15.1536,
+    "cot_ppl_reduction_pct": 40.31,
+    "core_drift_pct": -0.7252,
+    "fused_game_12": 12
+  },
+  "verdict": "KEEP"
+}

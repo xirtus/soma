@@ -1,0 +1,104 @@
+{
+  "wave": "wave319_big_model_scaling",
+  "hardware": "NVIDIA L4",
+  "gpu_tier": {
+    "name": "NVIDIA L4",
+    "vram_gb": 22.03,
+    "tier": "T4-16GB",
+    "max_q4_model": "Qwen/Qwen2.5-Coder-14B-Instruct"
+  },
+  "quantization": "bitsandbytes NF4 4-bit, compute dtype=torch.bfloat16",
+  "shape": "L4-24GB-class: 7B + 14B + 32B attempt (32B chunk=1)",
+  "planned_models": [
+    "Qwen2.5-Coder-7B-Instruct",
+    "Qwen2.5-Coder-14B-Instruct",
+    "Qwen2.5-Coder-32B-Instruct"
+  ],
+  "tasks_30": [
+    "vec_c99",
+    "dsu_graph_c99",
+    "arena_alloc_c99"
+  ],
+  "models": {
+    "Qwen2.5-Coder-7B-Instruct": {
+      "greedy_30": 25,
+      "bo4_30": 29,
+      "per_arm": {
+        "vec_c99": {
+          "greedy_10": 10,
+          "bo4_10": 10
+        },
+        "dsu_graph_c99": {
+          "greedy_10": 7,
+          "bo4_10": 10
+        },
+        "arena_alloc_c99": {
+          "greedy_10": 8,
+          "bo4_10": 9
+        }
+      },
+      "load_s": 64.69,
+      "load_peak_vram_gb": 5.56,
+      "eval_peak_vram_gb": 5.81,
+      "chunk_size": 10,
+      "eval_s": 52.33,
+      "joules": 3314.2,
+      "avg_w": 63.3,
+      "pass_per_100j": 0.875
+    },
+    "Qwen2.5-Coder-14B-Instruct": {
+      "greedy_30": 28,
+      "bo4_30": 30,
+      "per_arm": {
+        "vec_c99": {
+          "greedy_10": 10,
+          "bo4_10": 10
+        },
+        "dsu_graph_c99": {
+          "greedy_10": 8,
+          "bo4_10": 10
+        },
+        "arena_alloc_c99": {
+          "greedy_10": 10,
+          "bo4_10": 10
+        }
+      },
+      "load_s": 136.48,
+      "load_peak_vram_gb": 9.96,
+      "eval_peak_vram_gb": 10.2,
+      "chunk_size": 5,
+      "eval_s": 123.24,
+      "joules": 8780.2,
+      "avg_w": 71.2,
+      "pass_per_100j": 0.342
+    },
+    "Qwen2.5-Coder-32B-Instruct": {
+      "greedy_30": 29,
+      "bo4_30": 30,
+      "per_arm": {
+        "vec_c99": {
+          "greedy_10": 10,
+          "bo4_10": 10
+        },
+        "dsu_graph_c99": {
+          "greedy_10": 9,
+          "bo4_10": 10
+        },
+        "arena_alloc_c99": {
+          "greedy_10": 10,
+          "bo4_10": 10
+        }
+      },
+      "load_s": 612.31,
+      "load_peak_vram_gb": 19.52,
+      "eval_peak_vram_gb": 19.64,
+      "chunk_size": 1,
+      "eval_s": 327.87,
+      "joules": 23167.5,
+      "avg_w": 70.7,
+      "pass_per_100j": 0.129
+    }
+  },
+  "elapsed_s": 1321.18,
+  "verdict": "KEEP"
+}

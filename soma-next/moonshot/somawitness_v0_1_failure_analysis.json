@@ -1,0 +1,94 @@
+{
+  "schema": "soma.somawitness.v0_1.failure_analysis/1",
+  "created_utc": "2026-12-21T09:24:00Z",
+  "source_run_id": "swt_6240b60b97f2e21f",
+  "source_results": "somawitness_v0_trial_results.json",
+  "source_generation": "somawitness_v0_trial_results.generation.json",
+  "source_summary": {
+    "n_tasks": 5,
+    "accepted": 1,
+    "accepted_ids": [
+      "W05"
+    ],
+    "verdict_counts": {
+      "ACCEPTED": 1,
+      "ANNOTATION_INCOMPLETE": 2,
+      "COMPILE_ERROR": 2
+    }
+  },
+  "failure_classes": {
+    "annotation_missing_loop_invariant": "loop exists in the candidate body but the candidate supplied no __CPROVER_loop_invariant clause",
+    "annotation_misplaced": "__CPROVER_loop_invariant / __CPROVER_decreases emitted inside the body (after a statement) or in a loop-free function -> C syntax error",
+    "semantic_misread": "the implementation itself does not match the prompt semantics",
+    "overflow": "signed arithmetic overflow in the implementation"
+  },
+  "per_task": [
+    {
+      "task_id": "W01",
+      "v0_verdict": "ANNOTATION_INCOMPLETE",
+      "observed": "while (x >= y * y) { y++; } carries 0 __CPROVER_loop_invariant clauses",
+      "root_cause": "annotation_missing_loop_invariant",
+      "diagnostic_repair": "added y<=256 / (y==0 || (y-1)^2<=x) invariants + __CPROVER_decreases(256-y) without changing the implementation; CBMC then ACCEPTED 14/14 properties",
+      "implementation_otherwise_ok": true
+    },
+    {
+      "task_id": "W02",
+      "v0_verdict": "COMPILE_ERROR",
+      "observed": "the loop-free body contains __CPROVER_loop_invariant(-2147483648LL <= acc ...) and __CPROVER_decreases(acc) before return -> syntax error before '__CPROVER_loop_invariant'",
+      "root_cause": "annotation_misplaced (+ int32 accumulator can overflow: candidate used int32_t acc = b0*x + ...)",
+      "diagnostic_repair": "removed the two misplaced loop lines and changed the accumulation to int64_t before the cast; CBMC then ACCEPTED 30/30 properties",
+      "implementation_otherwise_ok": true,
+      "note": "keeping int32 accumulation and only removing the misplaced lines: CBMC run timed out at 120 s (no counterexample found)"
+    },
+    {
+      "task_id": "W03",
+      "v0_verdict": "ANNOTATION_INCOMPLETE",
+      "observed": "for (i=0; i<32; i++) ... carries 0 __CPROVER_loop_invariant clauses; the loop scans mask from 0x80000000 downward and returns i (loop counter) instead of the bit index",
+      "root_cause": "annotation_missing_loop_invariant + semantic_misread (MSB-first; index vs mask)",
+      "diagnostic_repair": "not attempted; for *bitmap==1 the candidate sets bit 31 and returns 0, while the spec requires index 1 and old|2 -> would still fail the postcondition after any annotation repair",
+      "implementation_otherwise_ok": false
+    },
+    {
+      "task_id": "W04",
+      "v0_verdict": "COMPILE_ERROR",
+      "observed": "__CPROVER_loop_invariant(sum <= bound) and __CPROVER_decreases(bound - sum) are inside the for body after sum += i*k -> syntax error before '__CPROVER_loop_invariant'",
+      "root_cause": "annotation_misplaced + invalid invariant (partial sum is not <= bound; bound - sum is not a valid decreases measure)",
+      "diagnostic_repair": "not attempted",
+      "implementation_otherwise_ok": false
+    },
+    {
+      "task_id": "W05",
+      "v0_verdict": "ACCEPTED",
+      "observed": "no loop; int64_t accumulation with a redundant guard; CBMC 10/10 properties, 0 failed",
+      "root_cause": "none",
+      "implementation_otherwise_ok": true
+    }
+  ],
+  "attribution": {
+    "prompt_is_only_changed_variable_on_the_paired_contrast": true,
+    "v0_1_changes": [
+      "system prompt: explicit FROZEN SLOT / BODY SLOT / loop-invariant placement syntax",
+      "system prompt: CBMC-verified worked example with loop invariants",
+      "system prompt: self-check list",
+      "per-task hints (loop-free tasks: no loop annotations; W03 index semantics)",
+      "skeleton: BODY SLOT comment"
+    ],
+    "unchanged": [
+      "task prompt text",
+      "frozen signature/requires/ensures prefix",
+      "model Qwen2.5-Coder-1.5B-Instruct",
+      "greedy decode, one attempt, max_new_tokens 800",
+      "official contract splice",
+      "CBMC parse/check",
+      "timeout 120 s"
+    ],
+    "paired_dev_retry_possible": "yes: same 5 tasks, same model, greedy decode (deterministic), same scoring code; a change in accepted count is then attributable to the prompt/skeleton/task-hint bundle on these dev tasks.",
+    "limits": [
+      "prompt was designed after inspecting these very failures -> dev retry, no generalisation claim",
+      "several prompt components changed together -> no component-level attribution without ablation",
+      "greedy single attempt -> no sampling-variance estimate",
+      "still the 5-task discharged subset -> no >=4/10 gate claim, no capability claim"
+    ],
+    "diagnostic_repair_summary": "manual annotation-only repair made W01 ACCEPTED (14/14); removing misplaced annotations + int64 accumulation made W02 ACCEPTED (30/30). W03/W04 also contain semantic/invariant errors beyond the annotation slot problem."
+  }
+}

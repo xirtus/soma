@@ -1,0 +1,65 @@
+{
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "vram_gb": 39.5,
+  "wall_clock_s": 80.37,
+  "drafter": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "target": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "base_05b": {
+    "held_ppl": 2.1728,
+    "top1_pct": 80.56,
+    "core_ppl": 15.0598
+  },
+  "kungfu_unprotected": {
+    "ms": 0.83,
+    "held_ppl": 4.7898,
+    "top1_pct": 73.08,
+    "core_drift_pct": 150.71
+  },
+  "kungfu_nullspace_m22_r002": {
+    "ms": 53.2,
+    "held_ppl": 2.2838,
+    "top1_pct": 80.56,
+    "core_drift_pct": -4.9,
+    "wrappers_remaining": 0
+  },
+  "cfg_spectral_sweep": {
+    "lam_0.0": {
+      "ppl": 2.2838,
+      "top1_pct": 80.56
+    },
+    "lam_0.25": {
+      "ppl": 2.5246,
+      "top1_pct": 77.38
+    },
+    "lam_0.5": {
+      "ppl": 2.9195,
+      "top1_pct": 75.7
+    },
+    "lam_0.75": {
+      "ppl": 3.5643,
+      "top1_pct": 74.21
+    }
+  },
+  "best_cfg_lam": 0.0,
+  "target_solo_wall_s": 9.224,
+  "speculative_gamma12": {
+    "base_05b_drafter": {
+      "exact_match": "0/4",
+      "mean_accept_pct": 48.43,
+      "mean_tau_per_call": 6.18,
+      "total_wall_s": 14.869
+    },
+    "kungfu_ns_05b_drafter": {
+      "exact_match": "0/4",
+      "mean_accept_pct": 51.11,
+      "mean_tau_per_call": 6.21,
+      "total_wall_s": 14.78
+    },
+    "kungfu_ns_plus_cfg_lam0.0": {
+      "exact_match": "0/4",
+      "mean_accept_pct": 51.11,
+      "mean_tau_per_call": 6.21,
+      "total_wall_s": 14.978
+    }
+  }
+}

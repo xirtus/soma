@@ -1,0 +1,78 @@
+{
+  "experiments": [
+    "MB-008",
+    "MB-012"
+  ],
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 601.2,
+  "mb008": {
+    "rows": [
+      {
+        "alpha_voice": 0.0,
+        "beta_math": 0.0,
+        "voice_n": 8,
+        "math8_n": 3,
+        "core_ppl": 1.7828,
+        "core_drift_pct": 0.16
+      },
+      {
+        "alpha_voice": 1.0,
+        "beta_math": 0.0,
+        "voice_n": 12,
+        "math8_n": 5,
+        "core_ppl": 1.7761,
+        "core_drift_pct": -0.21
+      },
+      {
+        "alpha_voice": 0.75,
+        "beta_math": 0.25,
+        "voice_n": 12,
+        "math8_n": 2,
+        "core_ppl": 1.7765,
+        "core_drift_pct": -0.19
+      },
+      {
+        "alpha_voice": 0.5,
+        "beta_math": 0.5,
+        "voice_n": 9,
+        "math8_n": 3,
+        "core_ppl": 1.7725,
+        "core_drift_pct": -0.41
+      },
+      {
+        "alpha_voice": 0.25,
+        "beta_math": 0.75,
+        "voice_n": 9,
+        "math8_n": 4,
+        "core_ppl": 1.7792,
+        "core_drift_pct": -0.04
+      },
+      {
+        "alpha_voice": 0.0,
+        "beta_math": 1.0,
+        "voice_n": 8,
+        "math8_n": 5,
+        "core_ppl": 1.7822,
+        "core_drift_pct": 0.13
+      },
+      {
+        "alpha_voice": 1.0,
+        "beta_math": 1.0,
+        "voice_n": 12,
+        "math8_n": 7,
+        "core_ppl": 1.7756,
+        "core_drift_pct": -0.24
+      }
+    ],
+    "max_ppl_spike_pct": 0.163,
+    "verdict": "KEEP"
+  },
+  "mb012": {
+    "cycles": 10,
+    "core_ppl": 1.8007,
+    "core_drift_pct": 1.169,
+    "mean_weight_rmse": 0.003202,
+    "voice_n": 9,
+    "verdict": "KILL"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "moonshot": "M7_r002_Fast_Sub300s_ZeroBackprop_Hebbian_RSI",
+  "model": "Qwen/Qwen2.5-Coder-1.5B",
+  "hardware": "M5-Metal",
+  "backward_calls_total": 0,
+  "wall_clock_s": 269.4,
+  "gen0_greedy": "0/6",
+  "gen6_online_wins": "3/6",
+  "repaired_wins": 1,
+  "gen6_post_fold_0adapter_greedy": "0/6",
+  "base_gen_ppl": 2.3836,
+  "post_gen_ppl": 2.3905,
+  "gen_ppl_gain_pct": -0.29,
+  "core_greedy_pass": "2/2",
+  "final_core_drift_pct": 0.17,
+  "total_zo_fwds": 165,
+  "gen_logs": [
+    {
+      "gen": 1,
+      "task_id": "g1_align_up_4k",
+      "won": true,
+      "repaired": false,
+      "zo_drop_pct": 0.0,
+      "fwds": 55,
+      "core_drift_pct": 0.04
+    },
+    {
+      "gen": 2,
+      "task_id": "g2_fnv1a_64",
+      "won": true,
+      "repaired": true,
+      "zo_drop_pct": 0.0,
+      "fwds": 55,
+      "core_drift_pct": -0.02
+    },
+    {
+      "gen": 3,
+      "task_id": "g3_decode_uleb128",
+      "won": false,
+      "repaired": false,
+      "zo_drop_pct": 0.0,
+      "fwds": 0,
+      "core_drift_pct": -0.02
+    },
+    {
+      "gen": 4,
+      "task_id": "g4_parse_tlv",
+      "won": true,
+      "repaired": false,
+      "zo_drop_pct": 0.0,
+      "fwds": 55,
+      "core_drift_pct": 0.17
+    },
+    {
+      "gen": 5,
+      "task_id": "g5_q15_mix",
+      "won": false,
+      "repaired": false,
+      "zo_drop_pct": 0.0,
+      "fwds": 0,
+      "core_drift_pct": 0.17
+    },
+    {
+      "gen": 6,
+      "task_id": "g6_crc16_ccitt",
+      "won": false,
+      "repaired": false,
+      "zo_drop_pct": 0.0,
+      "fwds": 0,
+      "core_drift_pct": 0.17
+    }
+  ]
+}

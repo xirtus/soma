@@ -1,0 +1,29 @@
+{
+  "experiment": "MB-134_min_bytes_pure_zero_prior_rank_sweep",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 251.15,
+  "base_fence_stripped_24": 0,
+  "sweep": {
+    "rank_2": {
+      "kb_per_lang": 62.36,
+      "scores": {
+        "SOMA-ANIM": 12,
+        "SOMA-SDF": 11
+      },
+      "total_24": 23,
+      "pct_24": 95.83,
+      "mean_drift_pct": 0.1622
+    },
+    "rank_1": {
+      "kb_per_lang": 31.33,
+      "scores": {
+        "SOMA-ANIM": 10,
+        "SOMA-SDF": 10
+      },
+      "total_24": 20,
+      "pct_24": 83.33,
+      "mean_drift_pct": 0.0376
+    }
+  },
+  "verdict": "KEEP"
+}

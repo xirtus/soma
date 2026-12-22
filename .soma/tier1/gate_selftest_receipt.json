@@ -1,0 +1,157 @@
+{
+  "assertions": {
+    "allow_new_mechanism": true,
+    "canary_35_ok": true,
+    "early_abort_savings_81": true,
+    "phase0_ok": true,
+    "reject_dead_region": true,
+    "reject_missing_citations": true
+  },
+  "cascade_relevant_pattern_ids": [
+    "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+    "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+    "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+    "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+  ],
+  "must_allow_new_mechanism_with_citations": {
+    "cited_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "dead_region_hits": [],
+    "epoch": 16,
+    "missing_relevant": [],
+    "ok": true,
+    "reasons": [],
+    "relevant_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "unknown_citations": [],
+    "wiki_dir": "/Users/xmacbookm5/Projects/soma/.soma/failure_wiki",
+    "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d"
+  },
+  "must_reject_missing_citations": {
+    "cited_pattern_ids": [],
+    "dead_region_hits": [],
+    "epoch": 16,
+    "missing_relevant": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "ok": false,
+    "reasons": [
+      "missing_relevant_pattern_citations"
+    ],
+    "relevant_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "unknown_citations": [],
+    "wiki_dir": "/Users/xmacbookm5/Projects/soma/.soma/failure_wiki",
+    "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d"
+  },
+  "must_reject_v416_dead_region_retry": {
+    "cited_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "dead_region_hits": [
+      {
+        "fingerprint": "blake3:e4a5c168f486c1a7d62918809258fa9792f1d12a764a5bf67962f7e3bdae328f",
+        "incident_id": "blake3:df55d9ce9128d2e24a5feceb2c8b1e6adcc60981417b0aecf5db2b8489bc3fc0",
+        "pattern_id": "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7"
+      }
+    ],
+    "epoch": 16,
+    "missing_relevant": [],
+    "ok": false,
+    "reasons": [
+      "dead_mechanism_adapter_alpha_region"
+    ],
+    "relevant_pattern_ids": [
+      "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+      "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+      "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+      "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+    ],
+    "unknown_citations": [],
+    "wiki_dir": "/Users/xmacbookm5/Projects/soma/.soma/failure_wiki",
+    "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d"
+  },
+  "ok": true,
+  "phase0_checksum": {
+    "checksum": "blake3:7b40041adfe3431fc8797b40f3be3dae277010475800d38008ff9b469f6bc2e0",
+    "n_prompts": 2,
+    "per_prompt": [
+      {
+        "digest": "f5f5a111e1ab780a69a2cfa6546cef66380737d47a2cc495117d3a0a2f0aa9d5",
+        "prompt_index": 0,
+        "top1": 2,
+        "vocab": 3
+      },
+      {
+        "digest": "0c3d0aa289fe2469ded61de7a62b6dc2571dac42226b055798000133943b6e97",
+        "prompt_index": 1,
+        "top1": 0,
+        "vocab": 3
+      }
+    ],
+    "scale": 1000
+  },
+  "phase0_identity_check": {
+    "baseline_checksum": "blake3:7b40041adfe3431fc8797b40f3be3dae277010475800d38008ff9b469f6bc2e0",
+    "current_checksum": "blake3:7b40041adfe3431fc8797b40f3be3dae277010475800d38008ff9b469f6bc2e0",
+    "ok": true,
+    "reasons": []
+  },
+  "phase1_canary_demo": {
+    "canary_ok": true,
+    "canary_size": 35,
+    "n_confirmed_regressions": 0
+  },
+  "phase2_early_abort_demo": {
+    "abort_reason": "unanimous_loss_4_wins_0",
+    "aborted": true,
+    "aborted_at": 4,
+    "complete": false,
+    "early_abort_savings": {
+      "frontier_tasks_skipped": 81,
+      "stage2_skipped": true
+    },
+    "evaluated": 4,
+    "frontier_size": 85,
+    "frontier_tasks_not_evaluated": 81,
+    "losses": 4,
+    "lp_margin_ok": false,
+    "mcnemar_ok": false,
+    "mcnemar_one_sided_p": 1.0,
+    "mean_delta_lp": -0.1,
+    "mean_delta_lp_discordant": -0.1,
+    "promote": false,
+    "ties": 0,
+    "verdict": "KILL_EARLY",
+    "wins": 0
+  },
+  "schema": "soma.tier1.gate_selftest/0.1",
+  "wiki_epoch": 16,
+  "wiki_integrity": {
+    "epoch": 16,
+    "errors": [],
+    "incident_count": 10,
+    "ok": true,
+    "pattern_count": 5,
+    "root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d"
+  },
+  "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d"
+}

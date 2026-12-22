@@ -1,0 +1,45 @@
+{
+  "wave": "Wave7_MB058_MB087_MB041_MB102",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 792.63,
+  "mb058": {
+    "experiment": "MB-058",
+    "repo_tokens": 3349,
+    "disk_cache_mb": 7.297,
+    "cold_start_ttft_ms": 90.53,
+    "full_prefill_ttft_ms": 130.91,
+    "disk_qa_12": 1,
+    "full_qa_12": 12,
+    "verdict": "KILL"
+  },
+  "mb087": {
+    "experiment": "MB-087",
+    "want_packet_bytes": 16,
+    "selected_peers": [],
+    "blindspots_closed_36": 0,
+    "blindspots_closed_pct": 0.0,
+    "core_drift_pct": 0.1286,
+    "verdict": "KILL"
+  },
+  "mb041": {
+    "experiment": "MB-041",
+    "micro_cart_kb": 20.8,
+    "crc32": "0xD9265828",
+    "fold_ms": 11.54,
+    "base_12": 0,
+    "micro_fold_12": 12,
+    "lift_pp": 100.0,
+    "post_exit_persistent_drift_pct": 0.163007,
+    "verdict": "KILL"
+  },
+  "mb102": {
+    "experiment": "MB-102",
+    "bo8_full_12": 8,
+    "poincare_pruned_12": 8,
+    "naive_bo3_12": 7,
+    "bo8_tokens": 16300,
+    "poincare_tokens": 6796,
+    "compute_savings_pct": 58.31,
+    "verdict": "KEEP"
+  }
+}

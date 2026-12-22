@@ -1,0 +1,39 @@
+{
+  "wave": "wave74_1p5b_ridge_and_hive_pack",
+  "hardware": "Tesla T4",
+  "cosine_fmt_acc_66": 65,
+  "cosine_fmt_errs": [
+    {
+      "idx": 36,
+      "true": "regex",
+      "pred": "c99"
+    }
+  ],
+  "ridge_fmt_acc_66": 66,
+  "ridge_raw_acc_66": 64,
+  "bundle_bytes": 545162,
+  "sha256_ok": true,
+  "cold_load_ms": 641.95,
+  "mean_hotswap_ms": 1.389,
+  "turn1_total_66": 50,
+  "turn3_total_66": 53,
+  "turn1_breakdown": {
+    "bug": 11,
+    "json": 10,
+    "sql": 7,
+    "regex": 6,
+    "bash": 6,
+    "c99": 10
+  },
+  "turn3_breakdown": {
+    "bug": 13,
+    "json": 10,
+    "sql": 7,
+    "regex": 6,
+    "bash": 7,
+    "c99": 10
+  },
+  "total_model_calls": 95,
+  "verdict": "KEEP",
+  "elapsed_s": 141.75
+}

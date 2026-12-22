@@ -1,0 +1,318 @@
+{
+  "experiment": "SF-53_ffmpeg_video_media_compiler_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "real_ffmpeg_executed": true,
+  "elapsed_s": 107.32,
+  "cartridge": {
+    "path": "/tmp/ffmpeg-video-media-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x0409AABD"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_scale_720p",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vf scale=1280:720 -c:v libx264 -crf 23 out.mp4\n```"
+        },
+        {
+          "id": "tr_trim_clip",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -ss 00:00:01 -t 2 -c copy clip.mp4\n```"
+        },
+        {
+          "id": "tr_extract_wav",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vn -ac 1 -ar 16000 -c:a pcm_s16le audio.wav\n```"
+        },
+        {
+          "id": "tr_hflip_gray",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -vf hflip,format=gray gray.mp4\n```"
+        },
+        {
+          "id": "tr_fps_gif",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vf fps=10,scale=320:-1 preview.gif\n```"
+        },
+        {
+          "id": "tr_audio_vol",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -af volume=2.0 -c:v copy loud.mp4\n```"
+        },
+        {
+          "id": "tr_crop_square",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vf crop=256:256:0:0 square.mp4\n```"
+        },
+        {
+          "id": "tr_thumb_png",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -ss 00:00:01 -frames:v 1 thumb.png\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_scale_1080p",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vf scale=1920:1080 -c:v libx264 -crf 20 hd.mp4\n```"
+        },
+        {
+          "id": "u02_trim_half",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -ss 00:00:00.5 -t 1 -c copy short.mp4\n```"
+        },
+        {
+          "id": "u03_extract_48k",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le stereo.wav\n```"
+        },
+        {
+          "id": "u04_vflip_gray",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -vf vflip,format=gray vgray.mp4\n```"
+        },
+        {
+          "id": "u05_gif_15fps",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vf fps=15,scale=240:-1 mini.gif\n```"
+        },
+        {
+          "id": "u06_audio_half",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -af volume=0.5 -c:v copy quiet.mp4\n```"
+        },
+        {
+          "id": "u07_crop_128",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -vf crop=128:128:16:16 -filter_complex \"tile=2x2\" tile.mp4\n```"
+        },
+        {
+          "id": "u08_thumb_jpg",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```sh\nffmpeg -y -i in.mp4 -ss 00:00:00.5 -frames:v 1 frame.jpg\n```"
+        },
+        {
+          "id": "u09_mute_video",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -an -c:v copy silent.mp4\n```"
+        },
+        {
+          "id": "u10_fps_30",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -vf fps=30 -c:v libx264 smooth.mp4\n```"
+        },
+        {
+          "id": "u11_fade_in",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -vf \"fade=t=in:st=0:d=1\" fade.mp4\n```"
+        },
+        {
+          "id": "u12_scale_480p",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```bash\nffmpeg -y -i in.mp4 -vf scale=640:480 -c:v libx264 -crf 28 mobile.mp4\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7804,
+    "drift_pct": 0.0274,
+    "unseen": {
+      "passed": 11,
+      "total": 12,
+      "rate": 0.9167,
+      "details": [
+        {
+          "id": "u01_scale_1080p",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf scale=1920:1080 -c:v libx264 -crf 20 hd.mp4"
+        },
+        {
+          "id": "u02_trim_half",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -ss 00:00:00.5 -i in.mp4 -t 1 -c copy short.mp4"
+        },
+        {
+          "id": "u03_extract_48k",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le stereo.wav"
+        },
+        {
+          "id": "u04_vflip_gray",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf vflip,format=gray vgray.mp4"
+        },
+        {
+          "id": "u05_gif_15fps",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf fps=15,scale=240:-1 mini.gif"
+        },
+        {
+          "id": "u06_audio_half",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -c:v copy -af volume=0.5 quiet.mp4"
+        },
+        {
+          "id": "u07_crop_128",
+          "ok": false,
+          "reason": "MISSING:tile.mp4",
+          "gen": "ffmpeg -y -i in.mp4 -vf crop=128:128:16:16 -lavfi tile=2x2 tile_mode=blend tile_crop=0 tile_pad=0 tile_pad_color=black tile_pad_top=0 tile_pad_bottom=0 tile_pad_left=0 tile_pad_right=0 tile_pad_top_color=black tile_pad_bottom_color=black tile_pad_left_color=black tile_pad_right_color=black tile_pad_top_left_color="
+        },
+        {
+          "id": "u08_thumb_jpg",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -ss 00:00:00.5 -i in.mp4 -frames:v 1 frame.jpg"
+        },
+        {
+          "id": "u09_mute_video",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -an -c:v copy silent.mp4"
+        },
+        {
+          "id": "u10_fps_30",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf fps=30 -c:v libx264 smooth.mp4"
+        },
+        {
+          "id": "u11_fade_in",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf \"fade=t=in:st=0:d=1\" fade.mp4"
+        },
+        {
+          "id": "u12_scale_480p",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf scale=640:480 -c:v libx264 -crf 28 mobile.mp4"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7794,
+    "drift_pct": -0.0294,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_scale_1080p",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf scale=1920:1080 -c:v libx264 -crf 20 hd.mp4"
+        },
+        {
+          "id": "u02_trim_half",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -ss 00:00:00.5 -i in.mp4 -t 1 -c copy short.mp4"
+        },
+        {
+          "id": "u03_extract_48k",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vn -ac 2 -ar 48000 -c:a pcm_s16le stereo.wav"
+        },
+        {
+          "id": "u04_vflip_gray",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf vflip,format=gray vgray.mp4"
+        },
+        {
+          "id": "u05_gif_15fps",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf fps=15,scale=240:-1 mini.gif"
+        },
+        {
+          "id": "u06_audio_half",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -af volume=0.5 -c:v copy quiet.mp4"
+        },
+        {
+          "id": "u07_crop_128",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf crop=128:128:16:16 tile.mp4"
+        },
+        {
+          "id": "u08_thumb_jpg",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -ss 00:00:00.5 -frames:v 1 frame.jpg"
+        },
+        {
+          "id": "u09_mute_video",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -an -c:v copy silent.mp4"
+        },
+        {
+          "id": "u10_fps_30",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf fps=30 -c:v libx264 smooth.mp4"
+        },
+        {
+          "id": "u11_fade_in",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf fade=t=in:st=0:d=1 fade.mp4"
+        },
+        {
+          "id": "u12_scale_480p",
+          "ok": true,
+          "reason": "REAL_FFMPEG_PASS",
+          "gen": "ffmpeg -y -i in.mp4 -vf scale=640:480 -c:v libx264 -crf 28 mobile.mp4"
+        }
+      ]
+    }
+  },
+  "best_mode": "PushPull_-1.5",
+  "lift_pp": 100.0,
+  "best_drift_pct": -0.0294,
+  "verdict": "KEEP"
+}

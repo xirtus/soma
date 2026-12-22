@@ -1,0 +1,59 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "wall_clock_s": 198.66,
+  "bad_samples": 8,
+  "pristine": {
+    "side_pct": 66.67,
+    "pert_pct": 75.0,
+    "joint_pct": 58.33,
+    "joint_n": 7,
+    "total": 12
+  },
+  "vaccine_sweep": [
+    {
+      "alpha": 0.25,
+      "kb": 124.42,
+      "fold_ms": 19.28,
+      "unseen_joint_n": 7,
+      "unseen_joint_pct": 58.33,
+      "lift_pp": 0.0,
+      "core_drift_pct": 0.08
+    },
+    {
+      "alpha": 0.5,
+      "kb": 124.42,
+      "fold_ms": 19.55,
+      "unseen_joint_n": 8,
+      "unseen_joint_pct": 66.67,
+      "lift_pp": 8.34,
+      "core_drift_pct": 0.01
+    },
+    {
+      "alpha": 1.0,
+      "kb": 124.42,
+      "fold_ms": 18.88,
+      "unseen_joint_n": 8,
+      "unseen_joint_pct": 66.67,
+      "lift_pp": 8.34,
+      "core_drift_pct": 0.02
+    },
+    {
+      "alpha": 1.5,
+      "kb": 124.42,
+      "fold_ms": 19.13,
+      "unseen_joint_n": 10,
+      "unseen_joint_pct": 83.33,
+      "lift_pp": 25.0,
+      "core_drift_pct": 0.08
+    },
+    {
+      "alpha": 2.0,
+      "kb": 124.42,
+      "fold_ms": 20.09,
+      "unseen_joint_n": 9,
+      "unseen_joint_pct": 75.0,
+      "lift_pp": 16.67,
+      "core_drift_pct": 0.29
+    }
+  ]
+}

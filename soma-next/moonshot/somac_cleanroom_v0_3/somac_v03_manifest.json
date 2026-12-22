@@ -1,0 +1,112 @@
+{
+  "schema": "somac-cleanroom-v0.3-manifest",
+  "version": "0.3.0",
+  "generated_utc": "2026-12-21T17:49:05Z",
+  "status": "FROZEN v0.3 FRESH SEED; VALIDATION PASS (reference/oracle only; UBSan); NO CANDIDATE/MODEL/GPU RUN; NO CAPABILITY CLAIM; G0 STOP",
+  "seed": "573196c53efc762b65faebb4c722d573",
+  "authoring_nonce_hex": "37cc3fac673b86a340c8ba2342497efe",
+  "task_count": 16,
+  "frozen_utc": "2026-12-21T17:48:46Z",
+  "files": {
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_tasks.json": {
+      "sha256": "c3e93b218d8706f02c7022171ef703ebb41a79a20fed04012fadb0666609e294",
+      "bytes": 234940
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_freeze.json": {
+      "sha256": "82309e264a8dcd8a4073fabf180ff0bf4421890ed240d57084140089cef95f44",
+      "bytes": 7291
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_validation_results.json": {
+      "sha256": "1518535db59369db30a593c14cae8275712becda4f48eb8508367693d07d8c11",
+      "bytes": 7561
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/SOMACLEANROOM_V03_PROTOCOL.md": {
+      "sha256": "05cb1620dd1ad7c9cb17754349fdcc350e3207f067809938fbecebeb7f9d0432",
+      "bytes": 15634
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_oracle_defect_log.md": {
+      "sha256": "e965b016850faefd66f2aa99e0ea240b53ce71d0dbc63cdd25da44f4697268cc",
+      "bytes": 907
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_anchor_set.json": {
+      "sha256": "5fecb3707d39286ff23aa4c729637f0f5995ae360b0bf59f571279a8b737a1b8",
+      "bytes": 12045
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/build_anchor_set_v03.py": {
+      "sha256": "e2bb576e6964fc287f09d7a7871e32837f43c4d0d5c0984a834c89150a3ea699",
+      "bytes": 4687
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/validate_anchor_set_v03.py": {
+      "sha256": "45f8d64caa828432c024c80b35c0d3ecdfcdef481866299d453ed3baf37de02c",
+      "bytes": 5029
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_anchor_validation_results.json": {
+      "sha256": "c56999f60693ba2f8f4b667f60e12e77f05a4b9012cae925d49760f78133a04a",
+      "bytes": 1428
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_overlap_check.py": {
+      "sha256": "7b4175b22f5dd97a1f49eda8ba6b6da30b53913053bfccc81f6f00e33a704ea2",
+      "bytes": 17209
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_overlap_check.json": {
+      "sha256": "6f504685766ac2a08ad81804e3d415846557bee5bfb930481a05ab70c23fc2cb",
+      "bytes": 30341
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/somac_v03_overlap_check.md": {
+      "sha256": "c283afadf0d1c4f4eda889f86251651a22e177896ceae3ea7f51b4a96f317fc3",
+      "bytes": 8597
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/validate_somac_v03.py": {
+      "sha256": "9e32d0c0fb0a1a44187b5fbd606a1b6a9acaa45b0b8b448154044341a7f04000",
+      "bytes": 51388
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/build_somac_v03.py": {
+      "sha256": "e7f05052b1db3cc9d1ed9cfb8d1445570522029a673c0ecc75cf019a2f4f0f11",
+      "bytes": 112447
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/freeze_somac_v03.py": {
+      "sha256": "a702f379425705d4fc9d0ddae1bad119018c75af1feb36faf87a6b0db3b51df4",
+      "bytes": 3377
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_3/build_manifest_v03.py": {
+      "sha256": "e05c2b2d668229a2387fa63c79277b249c3768057a1d2600fec2ce39683e8008",
+      "bytes": 3427
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_3_DESIGN_2026-12-21.md": {
+      "sha256": "0375e76b0b7b5622afc6be6e76f915eaeccb9484e4778aff3c384de003015797",
+      "bytes": 7439
+    }
+  },
+  "validation": {
+    "status": "PASS_SEED_VALIDATION_ONLY_NO_CAPABILITY_CLAIM",
+    "totals": {
+      "compile_units_passed": 16,
+      "tasks_passed": 16,
+      "declared_boundary_vectors": 197,
+      "exercised_boundary_cases": 259,
+      "seeded_property_cases": 3965,
+      "value_assertions": 13001,
+      "schema_value_assertions": 179
+    },
+    "run_started_utc": "2026-12-21T17:48:46Z",
+    "run_finished_utc": "2026-12-21T17:48:59Z"
+  },
+  "overlap_check": {
+    "hits": {
+      "exact_prompt_matches": 0,
+      "exact_entry_symbol_matches": 0,
+      "semantic_duplicate_tasks": 0,
+      "semantic_distinct_tasks": 16,
+      "all_16_compared": true,
+      "prior_cleanroom_task_ids_reused": 0
+    },
+    "records": 554,
+    "distinct_prompts": 415,
+    "old_records": 506,
+    "prior_cleanroom_records": 48
+  },
+  "freeze_sha256": "82309e264a8dcd8a4073fabf180ff0bf4421890ed240d57084140089cef95f44",
+  "g0_state": "STOP",
+  "supersedes_v0_2_tasks_sha256": "2d034a7b1a23c2bda96e0690f7a114f9fcf691ed71ae7ce8c6f67d0300ac9957",
+  "note": "fresh sc3_ seed; no prior task identity reused; H1 hygiene hypothesis is untested"
+}

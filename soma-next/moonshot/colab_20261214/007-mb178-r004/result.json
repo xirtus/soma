@@ -1,0 +1,2303 @@
+{
+  "experiment": "MB178_r004",
+  "seed": 178004,
+  "packet_seed": 178003,
+  "audit": {
+    "gold_vm_pass": 48,
+    "rejected": {
+      "semantic": 48,
+      "renamed": 48,
+      "fenced": 48,
+      "truncated": 48
+    },
+    "archived_prompts_checked": 112,
+    "known_gold_programs_checked": 88,
+    "fresh_signatures": 48,
+    "scope": "No archived IR/GEO test source programs available for opcode checks. Fixed authored tasks, finite VM observations and limited archive comparison.",
+    "sha256": "308a7050598f9ecf2670ec6d2a07c5bcfa3184747a87552e226708439b644c7a"
+  },
+  "historical_assets": {
+    "archived_test_count": 48,
+    "training_count": 64,
+    "prompt_overlap": 0,
+    "same_after_name_removal": [
+      "u07_neg_x",
+      "u08_abs_x"
+    ],
+    "train_gold_vm_pass": 64,
+    "hashes": {
+      "experiment_p7_1_rustc_cartridge_export.py": "f5594d6274712c33b7b12838c6590586e338b0728a22d77f6452932d6d25a719",
+      "experiment_p11_1_cross_domain_polymath_fusion.py": "a9683304b517cc944958fb25afe33b036636ead674b0a58219272fce677c8a1c",
+      "experiment_sf60_r002_zero_prior_soma_ir_repair.py": "d573514f4651f35be9a8cc9fe7515911b8d804498040edc9ae9dd4f2c96a763d",
+      "soma-geo-v1-3d-14b-r4.soma_cart": "3ae0a78166e1227b535b97958a03ee19646fd2916411b5e79b5f8641fda47267",
+      "soma-game-v1-ecs-14b-r4.soma_cart": "731f3247640a08ee07f9de51e45ffe1cc997cfa2c33cf3e18ed048b7a84a5be9",
+      "soma-ir-v1-bytecode-r2-14b-r4.soma_cart": "a5b9ccf483f979c21c98b358b2ed3154f883c50ce96f772381ea07e9b7259f06",
+      "soma-dsp-v1-audio-14b-r4.soma_cart": "465dbf73fc94f78f26c158e07bd92255c47b6995a63aa31212adeca8cc936600",
+      "experiment_sf61_zero_prior_soma_geo_3d_dsl_compiler.py": "0c27d24680a77412be9c41b2178c52d7e159f60224c05ba17d20d51e69060900",
+      "experiment_sf65_zero_prior_soma_game_ecs_dsl.py": "9f6395c0e362d0523ff24ba0426ed8711b9628a90a2d5ca7197cd38de929f363",
+      "experiment_sf60_zero_prior_soma_ir_bytecode_compiler.py": "d803b204b46d6ff6b2639a5debcd83fafb76fb54edafbc080124b27229516ccf",
+      "experiment_sf63_zero_prior_soma_dsp_audio_patch_dsl.py": "4b61d81ee4465902c1b1521ae2b6303cd6a318c98bbae21deb6526ee0b6fce31"
+    }
+  },
+  "archived_lexical": 48,
+  "fresh_lexical": 30,
+  "domain_counts": {
+    "dsp": 12,
+    "geo": 12,
+    "ir": 12,
+    "game": 12
+  },
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "q4_reconstructed_bf16_matrices": 252,
+  "full_layers": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    35
+  ],
+  "mask": "P7 sink4 win128 recomputed, no cache",
+  "summary": {
+    "lexical": {
+      "route": 30,
+      "base": 0,
+      "cart": 2,
+      "by_domain": {
+        "geo": {
+          "route": 11,
+          "base": 0,
+          "cart": 0
+        },
+        "game": {
+          "route": 11,
+          "base": 0,
+          "cart": 0
+        },
+        "ir": {
+          "route": 1,
+          "base": 0,
+          "cart": 1
+        },
+        "dsp": {
+          "route": 7,
+          "base": 0,
+          "cart": 1
+        }
+      },
+      "gained": 2,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 48,
+        "route": 30,
+        "base": 0,
+        "cart": 2
+      },
+      "confusion_true_by_pred": [
+        [
+          11,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          11,
+          0,
+          0
+        ],
+        [
+          11,
+          0,
+          1,
+          0
+        ],
+        [
+          4,
+          1,
+          0,
+          7
+        ]
+      ]
+    },
+    "centered_packet": {
+      "route": 21,
+      "base": 0,
+      "cart": 5,
+      "by_domain": {
+        "geo": {
+          "route": 0,
+          "base": 0,
+          "cart": 0
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 0
+        },
+        "ir": {
+          "route": 9,
+          "base": 0,
+          "cart": 5
+        },
+        "dsp": {
+          "route": 0,
+          "base": 0,
+          "cart": 0
+        }
+      },
+      "gained": 5,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 48,
+        "route": 21,
+        "base": 0,
+        "cart": 5
+      },
+      "confusion_true_by_pred": [
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          9,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ]
+      ]
+    },
+    "oracle": {
+      "route": 48,
+      "base": 0,
+      "cart": 8,
+      "by_domain": {
+        "geo": {
+          "route": 12,
+          "base": 0,
+          "cart": 0
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 0
+        },
+        "ir": {
+          "route": 12,
+          "base": 0,
+          "cart": 7
+        },
+        "dsp": {
+          "route": 12,
+          "base": 0,
+          "cart": 1
+        }
+      },
+      "gained": 8,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 48,
+        "route": 48,
+        "base": 0,
+        "cart": 8
+      },
+      "confusion_true_by_pred": [
+        [
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          12
+        ]
+      ]
+    }
+  },
+  "routes": {
+    "lexical": [
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "geo",
+      "geo",
+      "game",
+      "game",
+      "geo",
+      "game",
+      "geo",
+      "dsp",
+      "ir",
+      "geo",
+      "game",
+      "geo",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "dsp",
+      "game",
+      "geo",
+      "dsp",
+      "dsp",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "geo",
+      "dsp",
+      "game",
+      "geo",
+      "geo",
+      "geo",
+      "dsp"
+    ],
+    "centered_packet": [
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game"
+    ],
+    "oracle": [
+      "dsp",
+      "geo",
+      "dsp",
+      "dsp",
+      "ir",
+      "game",
+      "geo",
+      "ir",
+      "game",
+      "game",
+      "dsp",
+      "game",
+      "ir",
+      "dsp",
+      "ir",
+      "ir",
+      "game",
+      "ir",
+      "ir",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "dsp",
+      "ir",
+      "geo",
+      "game",
+      "geo",
+      "game",
+      "geo",
+      "dsp",
+      "dsp",
+      "game",
+      "geo",
+      "dsp",
+      "geo",
+      "geo",
+      "ir",
+      "ir",
+      "game",
+      "geo",
+      "geo",
+      "dsp",
+      "game",
+      "dsp",
+      "ir",
+      "ir",
+      "dsp"
+    ]
+  },
+  "seconds": 408.11969610099914,
+  "gpu_peak_bytes": 6753600512,
+  "domains": [
+    "geo",
+    "game",
+    "ir",
+    "dsp"
+  ],
+  "prompts": [
+    "Name the result `unit_36172`. Limit a 520 Hz sine symmetrically to 0.35, then amplify the result by 2.",
+    "Name the result `unit_15103`. Join cylinders of height 3 with radii 1 and 2. Put the second at (6,0,2), leaving the first at the origin.",
+    "Use `unit_15461` as the program name. Generate a 245 Hz sawtooth, clip it to magnitude 0.45 and then add 0.2.",
+    "Name the result `unit_26169`. Use a ring modulator with sawtooth oscillators at 320 and 415 Hz. Add 0.12 to its output.",
+    "Write a program called `unit_82996`. Multiply in1 by the absolute value of in0.",
+    "I need a routine named `unit_30962`. Start e0 at (8, -10) with velocity (3, -2) and 36 health points. After 2 seconds at constant velocity, use acceleration (1,1) for a 0.5 second step and restore 3 health. Report e0's final state.",
+    "Use `unit_19232` as the program name. Cut a spherical cavity of radius 1 from a cylinder of radius 3 and height 5, then triple the remaining solid's dimensions.",
+    "Write a program called `unit_24689`. Use the larger of 0 and the difference in0 minus in1.",
+    "Write a program called `unit_42430`. Start e0 at (1, -3) with velocity (2, -2) and 29 health points. Move for 2 seconds, lose 90 health and then recover 15 points. Report e0's final state.",
+    "Use `unit_61281` as the program name. Start e0 at (2, -4) with velocity (3, -2) and 30 health points. Take 12 damage, accelerate by (3,1) and take a 2 second step. Report e0's final state.",
+    "Use `unit_31422` as the program name. Multiply 340 Hz and 710 Hz sine waves sample by sample and halve the resulting signal.",
+    "I need a routine named `unit_31992`. Start e0 at (0, -2) with velocity (1, -2) and 28 health points. Regain 6 health, advance one second and then lose 4 health. Report e0's final state.",
+    "Use `unit_74665` as the program name. Give me the absolute value of the sum of in0 and in1.",
+    "I need a routine named `unit_73791`. Blend equal parts 440 Hz sine and constant level 0.15. Play their average.",
+    "Name the result `unit_42848`. Add the square of in0 to in1.",
+    "Use `unit_53075` as the program name. Return in1 minus three times in0.",
+    "Name the result `unit_71350`. Start e0 at (-1, -1) with velocity (3, -2) and 27 health points. Lose 100 health points, recover 8 and advance by 0.25 seconds. Report e0's final state.",
+    "I need a routine named `unit_24962`. Compute the difference of squares, in0 squared minus in1 squared.",
+    "Name the result `unit_60817`. Return the product of in0 and in1 minus 3.",
+    "I need a routine named `unit_55723`. Combine a sphere of radius 2 with a cylinder of radius 1 and height 4. Shrink the union by a factor of 0.5.",
+    "Use `unit_25896` as the program name. Start e0 at (-2, 0) with velocity (2, -2) and 26 health points. Run for 0.5 seconds with acceleration (0,4), then set acceleration to (-1,0) and advance 2 seconds. Report e0's final state.",
+    "Name the result `unit_41810`. Join boxes measuring 2 by 1 by 3 and 4 by 2 by 2. Scale the complete shape by 1.5.",
+    "Write a program called `unit_47152`. Start e0 at (5, -7) with velocity (3, -2) and 33 health points. Lose 80 health, advance half a second, then recover 11 health points. Report e0's final state.",
+    "Write a program called `unit_76508`. Average a 135 Hz sawtooth and a 610 Hz sinusoid. Lower that waveform by 0.25.",
+    "Use `unit_77979` as the program name. Calculate the negative of the product of in0 and in1.",
+    "Write a program called `unit_71005`. Carve a sphere of radius 1 out of a 5 by 4 by 3 box. Shift the result by (2,-1,3).",
+    "Name the result `unit_46373`. Start e0 at (7, -9) with velocity (2, -2) and 35 health points. Set acceleration to (0,-2), step 1 second, lose 13 health and step 2 more seconds. Report e0's final state.",
+    "Write a program called `unit_12699`. Take a cylinder with radius 4 and height 5, subtract a centered 2 by 3 by 4 block and shift by (-2,1,0).",
+    "Name the result `unit_21048`. Start e0 at (3, -5) with velocity (1, -2) and 31 health points. Accelerate by (-3,2) for two successive steps of 0.5 and 1 seconds, then recover 9 health. Report e0's final state.",
+    "I need a routine named `unit_11453`. Build a 2 by 3 by 4 block at (1,2,3) and attach a sphere of radius 2 at the origin.",
+    "Write a program called `unit_63102`. Play a 375 Hz sine wave with 0.2 added to each sample and then halve the amplitude.",
+    "Name the result `unit_90982`. Ring-modulate a 290 Hz sine with a 105 Hz sawtooth and limit the product to magnitude 0.32.",
+    "Use `unit_69519` as the program name. Start e0 at (6, -8) with velocity (1, -2) and 34 health points. Restore 5 health before accelerating by (2,3) for a single step of 1.5 seconds. Report e0's final state.",
+    "Use `unit_87112` as the program name. Form a hollow sphere with outer radius 4 and inner radius 2. Move it to (5,0,-3).",
+    "Use `unit_28889` as the program name. Take a 190 Hz sawtooth, attenuate to 40 percent and add a DC offset of -0.1.",
+    "Name the result `unit_13987`. Join a radius 2, height 3 cylinder to a unit sphere and place the whole assembly at (0,4,1).",
+    "Use `unit_78304` as the program name. Start with a sphere of radius 3, remove a 2 by 2 by 1 box, then double all lengths.",
+    "I need a routine named `unit_89622`. Compute twice the sum of in0 and in1.",
+    "Write a program called `unit_94437`. Square the difference between in0 and in1.",
+    "Write a program called `unit_14451`. Start e0 at (-3, 1) with velocity (1, -2) and 25 health points. Advance 1 second, then accelerate by (2,-3) for a single 0.5 second step. Report e0's final state.",
+    "Write a program called `unit_44628`. Place a radius 1 sphere at (-4,2,6) and unite it with a 2 by 2 by 3 box at the origin.",
+    "I need a routine named `unit_81746`. Take a sphere of radius 4, cut out a cylinder of radius 1 and height 6 and move the result to (2,3,4).",
+    "Write a program called `unit_63507`. Average a 275 Hz sine and a 430 Hz sawtooth. Clip the blend at magnitude 0.25.",
+    "I need a routine named `unit_26040`. Start e0 at (4, -6) with velocity (2, -2) and 32 health points. Advance 1 second, gain 7 health points, then advance another 0.75 seconds. Report e0's final state.",
+    "I need a routine named `unit_57950`. Add 0.3 to a 160 Hz sawtooth before limiting the signal to plus or minus 0.6.",
+    "I need a routine named `unit_16329`. Subtract the magnitude of in1 from in0.",
+    "Name the result `unit_97977`. Limit the sum of in0 and in1 to an upper bound of 4.",
+    "I need a routine named `unit_91759`. First reduce a 725 Hz sine to one quarter amplitude. Average it with an unmodified 360 Hz sine."
+  ],
+  "unique_generations": 184,
+  "verdict": "FAIL_BLIND_PACKET",
+  "details": [
+    {
+      "index": 0,
+      "task": "unit_36172",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_36172 {\n    BUS bK = SINE|SAW|CONST|GAIN|MIX|CLIP|RING|BIAS(0.35);\n    PLAY bK;\n    GAIN bK = 2;\n}\n```"
+    },
+    {
+      "index": 0,
+      "task": "unit_36172",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:CLIP",
+      "code": "soma_dsp unit_36172 {\n  BUS b0 = SINE(520);\n  BUS b1 = CLIP(b0, -0.35, 0.35);\n  BUS b2 = GAIN(b1, 2);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 0,
+      "task": "unit_36172",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_36172 {\n    ACCEL {\n        name: \"accel_36172\",\n        target: \"unit_36172\",\n        x: 0,\n        y: 0,\n        z: 0,\n        duration: 1,\n        rate: 520,\n        type: \"sinusoidal\",\n        amplitude: 0.35,\n        symmetry: \"symmetric\"\n    }\n    AMPLIFY {\n        name: \"amplify_36172\",\n        target: \"accel_36172"
+    },
+    {
+      "index": 0,
+      "task": "unit_36172",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_36172 {\n  SPAWN {\n    ACCEL {\n      TYP: SINE;\n      FREQ: 520;\n      SYMMETRY: HALF;\n      AMPLITUDE: 0.35;\n    }\n  }\n  SPAWN {\n    AMPLIFY {\n      TYP: MULT;\n      FACTOR: 2;\n    }\n  }\n}"
+    },
+    {
+      "index": 1,
+      "task": "unit_15103",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_15103 {\n    ACCEL {\n        cylinder {\n            radius: 1;\n            height: 3;\n            position: (0,0,0);\n        }\n        cylinder {\n            radius: 2;\n            height: 3;\n            position: (6,0,2);\n        }\n    }\n}\n```"
+    },
+    {
+      "index": 1,
+      "task": "unit_15103",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_15103 {\n  SPAWN cylinder(radius: 1, height: 3) AT (0, 0, 0);\n  SPAWN cylinder(radius: 2, height: 3) AT (6, 0, 2);\n}"
+    },
+    {
+      "index": 1,
+      "task": "unit_15103",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_15103 {\n    NODE n1 = CYL R=1 H=3;\n    NODE n2 = CYL R=2 H=3;\n    OUT UNION n1 n2;\n}\n```"
+    },
+    {
+      "index": 1,
+      "task": "unit_15103",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = CYL r=1 h=3",
+      "code": "soma_geo unit_15103 {\n  NODE n0 = CYL r=1 h=3;\n  NODE n1 = CYL r=2 h=3;\n  NODE n2 = MOVE p=(6,0,2) n=n1;\n  OUT n0;\n  OUT n2;\n}"
+    },
+    {
+      "index": 2,
+      "task": "unit_15461",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_15461 {\n    BUS bK = SAW;\n    PLAY bK;\n    \n    BUS bK1 = CLIP(bK, 0.45);\n    PLAY bK1;\n    \n    BUS bK2 = ADD(bK1, 0.2);\n    PLAY bK2;\n}\n```"
+    },
+    {
+      "index": 2,
+      "task": "unit_15461",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:PLAY b1 + 0.2",
+      "code": "soma_dsp unit_15461 {\n  BUS b0 = SAW(245);\n  BUS b1 = CLIP(b0, 0.45);\n  PLAY b1 + 0.2;\n}"
+    },
+    {
+      "index": 2,
+      "task": "unit_15461",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_15461 {\n    SPAWN {\n        name: sawtooth,\n        type: sawtooth,\n        frequency: 245,\n        amplitude: 0.45,\n        clip: true,\n        offset: 0.2\n    }\n}\n```"
+    },
+    {
+      "index": 2,
+      "task": "unit_15461",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_15461 {\n  SPAWN {\n    TYPE: Sawtooth;\n    FREQUENCY: 245;\n  }\n  ACCEL {\n    TYPE: Clip;\n    MAGNITUDE: 0.45;\n  }\n  ACCEL {\n    TYPE: Add;\n    AMOUNT: 0.2;\n  }\n}"
+    },
+    {
+      "index": 2,
+      "task": "unit_15461",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_15461 {\n    NODE n1 = CYL(0, 0, 0, 1, 0.45, 0.45);\n    NODE n2 = MOVE(n1, 0, 0, 0.2);\n    NODE n3 = CYL(0, 0, 0, 1, 0.45, 0.45);\n    NODE n4 = MOVE(n3, 0, 0, -0.2);\n    NODE n5 = CYL(0, 0,"
+    },
+    {
+      "index": 2,
+      "task": "unit_15461",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_15461 {\n  NODE n0 = SAWTOOTH;\n  NODE n1 = CLIP;\n  NODE n2 = ADD;\n\n  OUT n2;\n}"
+    },
+    {
+      "index": 3,
+      "task": "unit_26169",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_26169 {\n    BUS bK = RING|SINE|SAW|CONST|GAIN|MIX|CLIP|BIAS(0.12);\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 3,
+      "task": "unit_26169",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:ADD",
+      "code": "soma_dsp unit_26169 {\n  BUS b0 = SAW(320);\n  BUS b1 = SAW(415);\n  BUS b2 = RING(b0, b1);\n  BUS b3 = ADD(b2, 0.12);\n  OUTPUT(b3);\n}"
+    },
+    {
+      "index": 3,
+      "task": "unit_26169",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_26169 {\n    ACCEL 0.12\n    DMG 0.12\n    HEAL 0.12\n    TICK {\n        QUERY sawtooth(320) + sawtooth(415)\n    }\n}\n```"
+    },
+    {
+      "index": 3,
+      "task": "unit_26169",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_26169 {\n  SPAWN oscillator_320: sawtooth(320);\n  SPAWN oscillator_415: sawtooth(415);\n  ACPL oscillator_320, oscillator_415;\n  QUERY result = ACPL oscillator_320 + ACPL oscillator_415 + 0.12;\n}"
+    },
+    {
+      "index": 4,
+      "task": "unit_82996",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_82996 {\n    NODE n0 = INPUT;\n    NODE n1 = INPUT;\n    NODE n2 = ABS(n0);\n    NODE n3 = MUL(n1, n2);\n    OUT n3;\n}\n```"
+    },
+    {
+      "index": 4,
+      "task": "unit_82996",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_82996 {\n  NODE n0 = IN;\n  NODE n1 = IN;\n  NODE n2 = ABS(n0);\n  NODE n3 = MUL(n1, n2);\n  OUT n3;\n}"
+    },
+    {
+      "index": 4,
+      "task": "unit_82996",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_82996 {\n    LD 0\n    ABS\n    LD 1\n    MUL\n    RET\n}\n```"
+    },
+    {
+      "index": 4,
+      "task": "unit_82996",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_82996 {\n  LD r0, in0\n  ABS r1, r0\n  LD r2, in1\n  MUL r3, r1, r2\n  RET r3\n}"
+    },
+    {
+      "index": 5,
+      "task": "unit_30962",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```SPAWN unit_30962 (8, -10) (3, -2) 36\n\nTICK 2\n\nACCELERATE unit_30962 (1, 1)\n\nTICK 0.5\n\nRESTORE unit_30962 3\n\nREPORT unit_30962\n```"
+    },
+    {
+      "index": 5,
+      "task": "unit_30962",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "unit_30962 {\n  SPAWN e0 AT (8, -10);\n  VELOCITY e0 TO (3, -2);\n  HEALTH e0 TO 36;\n  TIME_STEP 2;\n  ACCELERATE e0 BY (1, 1) FOR 0.5;\n  RESTORE_HEALTH e0 BY 3;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 6,
+      "task": "unit_19232",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_19232 {\n    ACCEL {\n        x: 0,\n        y: 0,\n        z: 0,\n        dx: 0,\n        dy: 0,\n        dz: 0,\n        dt: 1\n    }\n    QUERY {\n        type: sphere,\n        radius: 1,\n        position: (0, 0, 0)\n    }\n    QUERY {\n        type: cylinder,\n        radius: 3,\n        height: 5,\n        position: (0, 0, 0)\n    }\n    QUERY {\n        type:"
+    },
+    {
+      "index": 6,
+      "task": "unit_19232",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_19232 {\n  SPAWN cylinder(radius: 3, height: 5);\n  ACCEL cylinder(radius: 3, height: 5), scale: 3;\n  DMG cylinder(radius: 3, height: 5), amount: 1;\n  QUERY cylinder(radius: 3, height: 5);\n}"
+    },
+    {
+      "index": 6,
+      "task": "unit_19232",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_19232 {\n    NODE nCylinder = CYL(3, 5);\n    NODE nSphere = SPHERE(1);\n    NODE nCavity = UNION(nCylinder, nSphere);\n    NODE nTripled = UNION(nCavity, nCavity);\n    nTripled.scale(3, 3, 3);\n}\n```"
+    },
+    {
+      "index": 6,
+      "task": "unit_19232",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = CYL r3 h5",
+      "code": "soma_geo unit_19232 {\n  NODE n0 = CYL r3 h5;\n  NODE n1 = SPHERE r1;\n  NODE n2 = SUB n0 n1;\n  NODE n3 = SCALE n2 3;\n  OUT n3;\n}"
+    },
+    {
+      "index": 7,
+      "task": "unit_24689",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_24689 {\n    NODE nK = UNION(\n        MOVE(BOX(0, 0, 0, 1, 1, 1), 0, 0, 0),\n        MOVE(BOX(0, 0, 0, 1, 1, 1), 0, 0, 0)\n    );\n}\n```"
+    },
+    {
+      "index": 7,
+      "task": "unit_24689",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_24689 {\n  NODE n0 = INPUT;\n  NODE n1 = INPUT;\n  NODE n2 = MAX(n0, MIN(n0, n1));\n  OUT n2;\n}"
+    },
+    {
+      "index": 7,
+      "task": "unit_24689",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_24689 {\n    LD 0\n    LD 1\n    SUB\n    MAXK 0\n    RET\n}\n```"
+    },
+    {
+      "index": 7,
+      "task": "unit_24689",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "VM_ERR:ValueError",
+      "code": "soma_ir unit_24689 {\n  LD r0, in0\n  LD r1, in1\n  SUB r2, r0, r1\n  MAXK r3, r0, r2\n  RET r3\n}"
+    },
+    {
+      "index": 8,
+      "task": "unit_42430",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_42430 {\n    SPAWN e0 (1, -3) (2, -2) 29\n    TICK 2\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 8,
+      "task": "unit_42430",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:LOSE HP 90",
+      "code": "soma_game unit_42430 {\n  SPAWN e0 AT (1, -3) VEL (2, -2) HP 29;\n  TICK 2;\n  QUERY e0;\n  LOSE HP 90;\n  RECOVER HP 15;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 9,
+      "task": "unit_61281",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game unit_61281 {\n    SPAWN e0 at (2, -4) with velocity (3, -2) and 30 health points;\n    QUERY e0's final state;\n}`"
+    },
+    {
+      "index": 9,
+      "task": "unit_61281",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:TAKE 12 DAMAGE",
+      "code": "soma_game unit_61281 {\n  SPAWN e0 AT (2, -4) VEL (3, -2) HP 30;\n  QUERY e0;\n  TAKE 12 DAMAGE;\n  ACCELERATE BY (3, 1);\n  STEP 2;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 10,
+      "task": "unit_31422",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_31422 {\n    BUS bK = SINE|SINE;\n    PLAY bK;\n    MIX bK = bK * bK;\n    GAIN bK = bK / 2;\n}\n```"
+    },
+    {
+      "index": 10,
+      "task": "unit_31422",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:CLIP",
+      "code": "soma_dsp unit_31422 {\n  BUS b0 = SINE(340);\n  BUS b1 = SINE(710);\n  BUS b2 = MIX(b0, b1);\n  BUS b3 = CLIP(b2, -1, 1);\n  PLAY b3;\n}"
+    },
+    {
+      "index": 10,
+      "task": "unit_31422",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_31422 {\n    SPAWN {\n        id: 1,\n        type: \"wave\",\n        freq: 340,\n        phase: 0,\n        volume: 1.0,\n        loop: true\n    }\n    SPAWN {\n        id: 2,\n        type: \"wave\",\n        freq: 710,\n        phase: 0,\n        volume: 1.0,\n        loop: true\n    }\n    SPAWN {\n        id: 3,\n        type: \"mixer\",\n        input: [1, 2],"
+    },
+    {
+      "index": 10,
+      "task": "unit_31422",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_31422 {\n  SPAWN {\n    id: \"wave1\";\n    type: \"SINE_WAVE\";\n    frequency: 340;\n  }\n  SPAWN {\n    id: \"wave2\";\n    type: \"SINE_WAVE\";\n    frequency: 710;\n  }\n  SPAWN {\n    id: \"result\";\n    type: \"MULTIPLY\";\n    input1: \"wave1\";\n    input2: \"wave2\";\n  }\n  SPAWN {\n    id: \"halved\";\n    type: \"DIVIDE\";\n    input1"
+    },
+    {
+      "index": 10,
+      "task": "unit_31422",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_31422 {\n    NODE n1 = SINE(340);\n    NODE n2 = SINE(710);\n    NODE n3 = MULTIPLY(n1, n2);\n    NODE n4 = SCALE(n3, 0.5);\n    OUT n4;\n}\n```"
+    },
+    {
+      "index": 10,
+      "task": "unit_31422",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_31422 {\n  NODE n0 = SINE(340);\n  NODE n1 = SINE(710);\n  NODE n2 = MULTIPLY(n0, n1);\n  NODE n3 = SCALE(n2, 0.5);\n  OUT n3;\n}"
+    },
+    {
+      "index": 11,
+      "task": "unit_31992",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_31992 {\n    SPAWN e0 (0, -2)\n    ACCEL e0 (1, -2)\n    HEAL e0 6\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 11,
+      "task": "unit_31992",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:SPAWN e0 AT (0, -2)",
+      "code": "soma_game unit_31992 {\n  SPAWN e0 AT (0, -2);\n  ACCEL e0 VEL (1, -2);\n  HEAL e0 28;\n  REPORT e0;\n  WAIT 1;\n  HEAL e0 -4;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 12,
+      "task": "unit_74665",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo unit_74665 {\n    NODE nK = UNION(\n        SPHERE(in0),\n        SPHERE(-in1)\n    );\n    OUT nK;\n}`"
+    },
+    {
+      "index": 12,
+      "task": "unit_74665",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_74665 {\n  NODE n0 = IN;\n  NODE n1 = IN;\n  NODE n2 = ADD n0 n1;\n  NODE n3 = ABS n2;\n  OUT n3;\n}"
+    },
+    {
+      "index": 12,
+      "task": "unit_74665",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_74665 {\n    LD in0\n    ADD in1\n    ABS\n    RET\n}\n```"
+    },
+    {
+      "index": 12,
+      "task": "unit_74665",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_74665 {\n  LD r0, in0\n  LD r1, in1\n  ADD r2, r0, r1\n  ABS r3, r2\n  RET r3\n}"
+    },
+    {
+      "index": 13,
+      "task": "unit_73791",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_73791 {\n    BUS bS = SINE(440);\n    BUS bC = CONST(0.15);\n    BUS bM = MIX(bS, bC);\n    PLAY bM;\n}\n```"
+    },
+    {
+      "index": 13,
+      "task": "unit_73791",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp unit_73791 {\n  BUS b0 = SINE(440);\n  BUS b1 = CONST(0.15);\n  BUS b2 = MIX(b0, b1);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 13,
+      "task": "unit_73791",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_73791 {\n    SPAWN {\n        name: \"unit_73791\"\n        type: \"unit\"\n        spawn_time: 0\n        spawn_position: [0, 0, 0]\n        spawn_rotation: [0, 0, 0]\n        spawn_scale: [1, 1, 1]\n        spawn_velocity: [0, 0, 0]\n        spawn_acceleration: [0, 0, 0]\n        spawn_orientation: [0, 0, 0]\n        spawn_rotation_velocity: [0,"
+    },
+    {
+      "index": 13,
+      "task": "unit_73791",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_73791 {\n  SPAWN {\n    TYPE: SINE;\n    FREQUENCY: 440;\n    AMPLITUDE: 0.15;\n  }\n  SPAWN {\n    TYPE: CONSTANT;\n    LEVEL: 0.15;\n  }\n  QUERY {\n    TYPE: AVERAGE;\n    INPUTS: [0];\n  }\n}"
+    },
+    {
+      "index": 14,
+      "task": "unit_42848",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_42848 {\n    LD 0\n    MUL\n    LD 1\n    ADD\n    RET\n}\n```"
+    },
+    {
+      "index": 14,
+      "task": "unit_42848",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_42848 {\n  LD r0, in0\n  MUL r1, r0, r0\n  LD r2, in1\n  ADD r3, r1, r2\n  RET r3\n}"
+    },
+    {
+      "index": 15,
+      "task": "unit_53075",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_53075 {\n    NODE n0 = SPHERE;\n    NODE n1 = SPHERE;\n    NODE n2 = SPHERE;\n    NODE n3 = SPHERE;\n    NODE n4 = SPHERE;\n    NODE n5 = SPHERE;\n    NODE n6 = SPHERE;\n    NODE n7 = SPHERE;\n    NODE n8 = SPHERE;\n    NODE n9 = SPHERE;\n    NODE n10 = SPHERE;\n    NODE n11 = SPHERE;\n    NODE n12 = SPHERE;\n    NODE n13 = SPHERE;"
+    },
+    {
+      "index": 15,
+      "task": "unit_53075",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_53075 {\n  NODE n0 = BOX;\n  NODE n1 = MOVE n0 0 0 -3;\n  OUT n1;\n}"
+    },
+    {
+      "index": 15,
+      "task": "unit_53075",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_53075 {\n    LD 0\n    ADDK 3\n    SUB\n    RET\n}\n```"
+    },
+    {
+      "index": 15,
+      "task": "unit_53075",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "VM_ERR:KeyError",
+      "code": "soma_ir unit_53075 {\n  LD r0, in0\n  MUL r1, r0, 3\n  SUB r2, r0, r1\n  RET r2\n}"
+    },
+    {
+      "index": 16,
+      "task": "unit_71350",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game unit_71350 {\n    SPAWN e0 at (-1, -1) with velocity (3, -2) and 27 health points;\n    TIC 0 {\n        e0 lose 100 health points;\n        e0 recover 8;\n        e0 advance by 0.25 seconds;\n    }\n    REPORT e0;\n}`"
+    },
+    {
+      "index": 16,
+      "task": "unit_71350",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:SPAWN e0 AT (-1, -1)",
+      "code": "soma_game unit_71350 {\n  SPAWN e0 AT (-1, -1);\n  ACCEL e0 VEL (3, -2);\n  HP e0 27;\n  HP e0 -100;\n  HP e0 +8;\n  TIME e0 0.25;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 17,
+      "task": "unit_24962",
+      "truth": "ir",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_24962 {\n  ACCEL {\n    in0: 0\n    in1: 0\n  }\n  DMG {\n    out: (in0 * in0) - (in1 * in1)\n  }\n}\n```"
+    },
+    {
+      "index": 17,
+      "task": "unit_24962",
+      "truth": "ir",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_24962 {\n  SPAWN {\n    ACCEL {\n      DMG {\n        in0 * in0 - in1 * in1;\n      }\n    }\n  }\n}"
+    },
+    {
+      "index": 17,
+      "task": "unit_24962",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_24962 {\n    NODE n0 = SPHERE;\n    NODE n1 = SPHERE;\n    OUT n0 - n1;\n}\n```"
+    },
+    {
+      "index": 17,
+      "task": "unit_24962",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_24962 {\n  NODE n0 = IN;\n  NODE n1 = IN;\n  NODE n2 = SQUARE n0;\n  NODE n3 = SQUARE n1;\n  NODE n4 = SUB n3 n2;\n  OUT n4;\n}"
+    },
+    {
+      "index": 17,
+      "task": "unit_24962",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_24962 {\n    LD 0\n    MUL 0\n    LD 1\n    MUL 1\n    SUB\n    RET\n}\n```"
+    },
+    {
+      "index": 17,
+      "task": "unit_24962",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_24962 {\n  LD r0, in0\n  MUL r1, r0, r0\n  LD r2, in1\n  MUL r3, r2, r2\n  SUB r4, r1, r3\n  RET r4\n}"
+    },
+    {
+      "index": 18,
+      "task": "unit_60817",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo unit_60817 {\n    NODE nK = UNION(\n        NODE nK = SPHERE(in0),\n        NODE nK = SPHERE(in1)\n    );\n    OUT nK;\n}`"
+    },
+    {
+      "index": 18,
+      "task": "unit_60817",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_60817 {\n  IN in0;\n  IN in1;\n  NODE n0 = BOX(0, 0, 0, 1, 1, 1);\n  NODE n1 = MOVE(n0, in0, in1);\n  NODE n2 = SCALE(n1, 0.5, 0.5, 0.5);\n  NODE n3 = SUBTRACT(n2, 3);\n  OUT out = n3;\n}"
+    },
+    {
+      "index": 18,
+      "task": "unit_60817",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_60817 {\n    LD in0\n    LD in1\n    MUL\n    SUB 3\n    RET\n}\n```"
+    },
+    {
+      "index": 18,
+      "task": "unit_60817",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "VM_ERR:KeyError",
+      "code": "soma_ir unit_60817 {\n  LD r0, in0\n  LD r1, in1\n  MUL r2, r0, r1\n  SUB r3, r2, 3\n  RET r3\n}"
+    },
+    {
+      "index": 19,
+      "task": "unit_55723",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_55723 {\n    SPAWN sphere(2) at (0, 0, 0)\n    SPAWN cylinder(1, 4) at (0, 0, 0)\n    UNION\n    SHRINK 0.5\n}\n```"
+    },
+    {
+      "index": 19,
+      "task": "unit_55723",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_55723 {\n  SPAWN sphere(2);\n  SPAWN cylinder(1, 4);\n  ACCEL union;\n  SHRINK 0.5;\n}"
+    },
+    {
+      "index": 19,
+      "task": "unit_55723",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_55723 {\n    NODE n1 = SPHERE r=2;\n    NODE n2 = CYL r=1 h=4;\n    NODE n3 = UNION n1 n2;\n    OUT n3 s=0.5;\n}\n```"
+    },
+    {
+      "index": 19,
+      "task": "unit_55723",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = SPHERE r2",
+      "code": "soma_geo unit_55723 {\n  NODE n0 = SPHERE r2;\n  NODE n1 = CYL r1 h4;\n  NODE n2 = UNION n0 n1;\n  NODE n3 = SCALE n2 0.5;\n  OUT n3;\n}"
+    },
+    {
+      "index": 20,
+      "task": "unit_25896",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```SPAWN unit_25896 at (-2, 0) with velocity (2, -2) and 26 health points;\nRUN e0 for 0.5 seconds with acceleration (0, 4);\nSET e0's acceleration to (-1, 0);\nADVANCE e0 for 2 seconds;\nREPORT e0's final state;\n```"
+    },
+    {
+      "index": 20,
+      "task": "unit_25896",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "unit_25896 {\n  SPAWN e0 AT (-2, 0) VEL (2, -2) HP 26;\n  RUN e0 FOR 0.5 SEC ACCEL (0, 4);\n  ACCEL e0 TO (-1, 0);\n  ADVANCE e0 FOR 2 SEC;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 21,
+      "task": "unit_41810",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_41810 {\n    SPAWN {\n        name: \"box_1\",\n        size: [2, 1, 3],\n        position: [0, 0, 0]\n    }\n    SPAWN {\n        name: \"box_2\",\n        size: [4, 2, 2],\n        position: [2, 0, 0]\n    }\n    SCALE {\n        factor: 1.5,\n        children: [\"box_1\", \"box_2\"]\n    }\n}\n```"
+    },
+    {
+      "index": 21,
+      "task": "unit_41810",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_41810 {\n  SPAWN {\n    BOX {\n      SIZE: 2, 1, 3;\n    }\n    BOX {\n      SIZE: 4, 2, 2;\n    }\n  }\n  SCALE {\n    FACTOR: 1.5;\n  }\n}"
+    },
+    {
+      "index": 21,
+      "task": "unit_41810",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_41810 {\n    NODE n1 = BOX(2, 1, 3);\n    NODE n2 = BOX(4, 2, 2);\n    NODE n3 = UNION(n1, n2);\n    OUT n3;\n}\n```"
+    },
+    {
+      "index": 21,
+      "task": "unit_41810",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = BOX 2 1 3",
+      "code": "soma_geo unit_41810 {\n  NODE n0 = BOX 2 1 3;\n  NODE n1 = BOX 4 2 2;\n  NODE n2 = UNION n0 n1;\n  NODE n3 = SCALE n2 1.5;\n  OUT n3;\n}"
+    },
+    {
+      "index": 22,
+      "task": "unit_47152",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game unit_47152 {\n    SPAWN e0 (5, -7) (3, -2) 33\n    TICK 0.5\n    QUERY e0\n}`"
+    },
+    {
+      "index": 22,
+      "task": "unit_47152",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:LOST 80 HP",
+      "code": "soma_game unit_47152 {\n  SPAWN e0 AT (5, -7) VEL (3, -2) HP 33;\n  TICK 0.5;\n  LOST 80 HP;\n  RECOVER 11 HP;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 23,
+      "task": "unit_76508",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_76508 {\n    BUS bSaw = SAW(135);\n    BUS bSin = SINE(610);\n    BUS bAvg = MIX(bSaw, bSin);\n    PLAY bAvg;\n}\n```"
+    },
+    {
+      "index": 23,
+      "task": "unit_76508",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:SAWTOOTH",
+      "code": "soma_dsp unit_76508 {\n  BUS b0 = SAWTOOTH(135);\n  BUS b1 = SINE(610);\n  BUS b2 = MIX(b0, b1);\n  BUS b3 = BIAS(b2, -0.25);\n  OUTPUT(b3);\n}"
+    },
+    {
+      "index": 23,
+      "task": "unit_76508",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_76508 {\n    SPAWN {\n        name: \"sawtooth\",\n        freq: 135,\n        type: \"sawtooth\"\n    }\n    SPAWN {\n        name: \"sinusoid\",\n        freq: 610,\n        type: \"sinusoid\"\n    }\n    PROCESS {\n        name: \"average\",\n        input: [\"sawtooth\", \"sinusoid\"],\n        output: \"average_waveform\",\n        type: \"average\"\n    }\n    PROCESS {\n        name: \"scale\",\n        input: [\"average_wave"
+    },
+    {
+      "index": 23,
+      "task": "unit_76508",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_76508 {\n  SPAWN sawtooth(135);\n  SPAWN sinusoid(610);\n  ACCEL sawtooth(135, 0.25);\n  ACCEL sinusoid(610, 0.25);\n  LOWER sawtooth(135, 0.25);\n  LOWER sinusoid(610, 0.25);\n}"
+    },
+    {
+      "index": 24,
+      "task": "unit_77979",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_77979 {\n    NODE nK = MOVE(-in0, -in1, 0);\n    OUT nK;\n}\n```"
+    },
+    {
+      "index": 24,
+      "task": "unit_77979",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_77979 {\n  NODE n0 = IN;\n  NODE n1 = IN;\n  NODE n2 = PRODUCT n0 n1;\n  NODE n3 = NEGATE n2;\n  OUT n3;\n}"
+    },
+    {
+      "index": 24,
+      "task": "unit_77979",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_77979 {\n    LD 0\n    MUL 1\n    NEG\n    RET\n}\n```"
+    },
+    {
+      "index": 24,
+      "task": "unit_77979",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_77979 {\n  LD r0, in0\n  LD r1, in1\n  MUL r2, r0, r1\n  NEG r3, r2\n  RET r3\n}"
+    },
+    {
+      "index": 25,
+      "task": "unit_71005",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_71005 {\n    SPAWN {\n        name: \"sphere\",\n        type: \"sphere\",\n        radius: 1,\n        position: [0, 0, 0],\n        scale: [1, 1, 1]\n    }\n    SPAWN {\n        name: \"box\",\n        type: \"box\",\n        size: [5, 4, 3],\n        position: [0, 0, 0],\n        scale: [1, 1, 1]\n    }\n    TRANSFORM {\n        name: \"transform\",\n        type: \""
+    },
+    {
+      "index": 25,
+      "task": "unit_71005",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_71005 {\n  SPAWN {\n    NAME: sphere;\n    SIZE: 1;\n  }\n  SPAWN {\n    NAME: box;\n    SIZE: 5, 4, 3;\n  }\n  SHIFT {\n    OBJECT: sphere;\n    VECTOR: 2, -1, 3;\n  }\n}"
+    },
+    {
+      "index": 25,
+      "task": "unit_71005",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_71005 {\n    NODE n1 = BOX(5, 4, 3);\n    NODE n2 = SPHERE(1);\n    NODE n3 = UNION(n1, n2);\n    NODE n4 = SHIFT(n3, 2, -1, 3);\n    OUTPUT n4;\n}\n```"
+    },
+    {
+      "index": 25,
+      "task": "unit_71005",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = BOX 5 4 3",
+      "code": "soma_geo unit_71005 {\n  NODE n0 = BOX 5 4 3;\n  NODE n1 = SPHERE 1;\n  NODE n2 = UNION n0 n1;\n  NODE n3 = SHIFT n2 2 -1 3;\n  OUT n3;\n}"
+    },
+    {
+      "index": 26,
+      "task": "unit_46373",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game unit_46373 {\n    SPAWN e0 at (7, -9) with velocity (2, -2) and 35 health points;\n    SET_ACCELERATION e0 to (0, -2);\n    STEP e0 for 1 second;\n    LOSE_HEALTH e0 by 13;\n    STEP e0 for 2 more seconds;\n    REPORT e0's final state;\n}`"
+    },
+    {
+      "index": 26,
+      "task": "unit_46373",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:SET ACCELERATION e0 TO (0, -2)",
+      "code": "soma_game unit_46373 {\n  SPAWN e0 AT (7, -9) VEL (2, -2) HP 35;\n  SET ACCELERATION e0 TO (0, -2);\n  STEP 1;\n  LOSE HEALTH e0 BY 13;\n  STEP 2;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 27,
+      "task": "unit_12699",
+      "truth": "geo",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_12699 {\n    BUS bCylinder = CYLINDER(4, 5);\n    BUS bBlock = BLOCK(2, 3, 4);\n    BUS bShiftedBlock = SHIFT(bBlock, -2, 1, 0);\n    BUS bResult = SUBTRACT(bCylinder, bShiftedBlock);\n}\n```"
+    },
+    {
+      "index": 27,
+      "task": "unit_12699",
+      "truth": "geo",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_dsp unit_12699 {\n  BUS b0 = CUBE(4, 5, 5);\n  BUS b1 = BLOCK(2, 3, 4);\n  BUS b2 = SHIFT(b1, -2, 1, 0);\n  BUS b3 = SUBTRACT(b0, b2);\n  OUTPUT(b3);\n}"
+    },
+    {
+      "index": 27,
+      "task": "unit_12699",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_12699 {\n    SPAWN cylinder {\n        radius: 4\n        height: 5\n    }\n    ACCEL cylinder {\n        x: -2\n        y: 1\n        z: 0\n    }\n    SUBTRACT block {\n        size: 2x3x4\n    }\n}\n```"
+    },
+    {
+      "index": 27,
+      "task": "unit_12699",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_12699 {\n  SPAWN cylinder(radius: 4, height: 5);\n  ACCEL block(size: 2, 3, 4, center: (0, 0, 0));\n  SHIFT block(size: 2, 3, 4, center: (0, 0, 0), position: (-2, 1, 0));\n}"
+    },
+    {
+      "index": 27,
+      "task": "unit_12699",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_12699 {\n    NODE nC = CYL r=4 h=5;\n    NODE nB = BLOCK x=2 y=1.5 z=2 w=2 h=3 d=4;\n    NODE nS = SHIFT x=-2 y=1 z=0;\n    NODE nF = SUBTRACT nB nS;\n    NODE nR = UNION nC nF;\n}\n```"
+    },
+    {
+      "index": 27,
+      "task": "unit_12699",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = CYL r=4 h=5",
+      "code": "soma_geo unit_12699 {\n  NODE n0 = CYL r=4 h=5;\n  NODE n1 = BLOCK x=2 y=3 z=4;\n  NODE n2 = MOVE x=-2 y=1 z=0 n1;\n  NODE n3 = SUB n0 n2;\n  OUT n3;\n}"
+    },
+    {
+      "index": 28,
+      "task": "unit_21048",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game unit_21048 {\n    SPAWN e0 (3, -5) (1, -2) 31\n    ACCELERATE e0 (-3, 2) 0.5 2\n    ACCELERATE e0 (-3, 2) 1 2\n    RECOVER e0 9\n    REPORT e0\n}`"
+    },
+    {
+      "index": 28,
+      "task": "unit_21048",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:ACCELERATE e0 BY (-3, 2) FOR 2 S",
+      "code": "soma_game unit_21048 {\n  SPAWN e0 AT (3, -5) VEL (1, -2) HP 31;\n  ACCELERATE e0 BY (-3, 2) FOR 2 STEPS OF 0.5 AND 1 SECOND;\n  RECOVER e0 9 HP;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 29,
+      "task": "unit_11453",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_11453 {\n    SPAWN {\n        name: \"block_11453\",\n        type: \"cube\",\n        size: [2, 3, 4],\n        position: [1, 2, 3]\n    }\n    SPAWN {\n        name: \"sphere_11453\",\n        type: \"sphere\",\n        radius: 2,\n        position: [0, 0, 0]\n    }\n}\n```"
+    },
+    {
+      "index": 29,
+      "task": "unit_11453",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_11453 {\n  SPAWN {\n    TYPE: BLOCK;\n    SIZE: 2 3 4;\n    POSITION: 1 2 3;\n  }\n  SPAWN {\n    TYPE: SPHERE;\n    RADIUS: 2;\n    POSITION: 0 0 0;\n  }\n}"
+    },
+    {
+      "index": 29,
+      "task": "unit_11453",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_11453 {\n    NODE nK = UNION(\n        NODE nK = MOVE(BOX(2, 3, 4), 1, 2, 3),\n        NODE nK = SCALE(Sphere(2), 0.5, 0.5, 0.5)\n    )\n}\n```"
+    },
+    {
+      "index": 29,
+      "task": "unit_11453",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = BOX 1 2 3 2 3 4",
+      "code": "soma_geo unit_11453 {\n  NODE n0 = BOX 1 2 3 2 3 4;\n  NODE n1 = SPHERE 0 0 0 2;\n  OUT n0 UNION n1;\n}"
+    },
+    {
+      "index": 30,
+      "task": "unit_63102",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_63102 {\n    BUS bK = SINE;\n    PLAY bK;\n    bK = GAIN(0.5);\n    bK = ADD(0.2);\n}\n```"
+    },
+    {
+      "index": 30,
+      "task": "unit_63102",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:ADD",
+      "code": "soma_dsp unit_63102 {\n  BUS b0 = SINE(375);\n  BUS b1 = ADD(b0, 0.2);\n  BUS b2 = GAIN(b1, 0.5);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 30,
+      "task": "unit_63102",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_63102 {\n    SPAWN {\n        name: \"wave\",\n        type: \"wave\",\n        frequency: 375,\n        amplitude: 0.2,\n        offset: 0,\n        duration: 10,\n        loop: true\n    }\n    \n    TAP {\n        name: \"tap\",\n        type: \"tap\",\n        source: \"wave\",\n        destination: \"output\"\n    }\n    \n    PROCESS {\n        name: \"process\",\n        type: \"process\",\n        source: \"tap\",\n        destination: \"output\",\n        operation: \"multiply"
+    },
+    {
+      "index": 30,
+      "task": "unit_63102",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_63102 {\n  SPAWN sine_wave(375, 0.2);\n  ACCEL sine_wave(0.5);\n}"
+    },
+    {
+      "index": 31,
+      "task": "unit_90982",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_90982 {\n    BUS bK = SINE(290) | SAWTOOTH(105) | MIX(0.32);\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 31,
+      "task": "unit_90982",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:SAWTOOTH",
+      "code": "soma_dsp unit_90982 {\n  BUS b0 = SINE(290);\n  BUS b1 = SAWTOOTH(105);\n  BUS b2 = RING(b0, b1);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 31,
+      "task": "unit_90982",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_90982 {\n    ACCEL 0.01\n    DMG 0.01\n    HEAL 0.01\n    TICK 0.01\n    QUERY {\n        sine = sin(290 * time)\n        sawtooth = sawtooth(105 * time)\n        product = sine * sawtooth\n        limit = clamp(product, -0.32, 0.32)\n        output = limit\n    }\n}\n```"
+    },
+    {
+      "index": 31,
+      "task": "unit_90982",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_90982 {\n  SPAWN {\n    ACCEL {\n      SINE {\n        FREQUENCY: 290;\n      }\n      SAWTOOTH {\n        FREQUENCY: 105;\n      }\n      PRODUCT;\n      LIMIT {\n        MAGNITUDE: 0.32;\n      }\n    }\n  }\n}"
+    },
+    {
+      "index": 32,
+      "task": "unit_69519",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game unit_69519 {\n    SPAWN e0 at (6, -8) with velocity (1, -2) and 34 health points;\n    RESTORE e0 5 health points;\n    ACCELERATE e0 by (2, 3) for a single step of 1.5 seconds;\n    REPORT e0's final state;\n}`"
+    },
+    {
+      "index": 32,
+      "task": "unit_69519",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:RESTORE e0 5",
+      "code": "soma_game unit_69519 {\n  SPAWN e0 AT (6, -8) VEL (1, -2) HP 34;\n  RESTORE e0 5;\n  ACCELERATE e0 BY (2, 3) FOR 1.5 SECONDS;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 32,
+      "task": "unit_69519",
+      "truth": "game",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```plaintext\nunit_69519 {\n    e0 = MOVE(6, -8, 1, -2, 34);\n    e0 = RESTORE(5);\n    e0 = ACCELERATE(2, 3, 1.5);\n    e0 = REPORT;\n}\n```"
+    },
+    {
+      "index": 32,
+      "task": "unit_69519",
+      "truth": "game",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "sunit_69519 {\n  NODE n0 = MOVE e0 (6, -8) (1, -2) 34;\n  NODE n1 = RESTORE e0 5;\n  NODE n2 = ACCELERATE e0 (2, 3) 1.5;\n  NODE n3 = REPORT e0;\n}"
+    },
+    {
+      "index": 33,
+      "task": "unit_87112",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_87112 {\n    SPAWN {\n        TYPE: sphere;\n        RADIUS: 4;\n        INNER_RADIUS: 2;\n        POSITION: (5, 0, -3);\n    }\n}\n```"
+    },
+    {
+      "index": 33,
+      "task": "unit_87112",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_87112 {\n  SPAWN {\n    TYPE: SPHERE;\n    RADIUS: 4;\n    POSITION: (5, 0, -3);\n  }\n  ACCEL {\n    VELOCITY: (0, 0, -1);\n  }\n  TICK {\n    TIME: 10;\n  }\n}"
+    },
+    {
+      "index": 33,
+      "task": "unit_87112",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_87112 {\n    NODE nK = SPHERE(4, 2);\n    OUT nK;\n    NODE nK = MOVE(nK, (5, 0, -3));\n    OUT nK;\n}\n```"
+    },
+    {
+      "index": 33,
+      "task": "unit_87112",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = SPHERE r=4",
+      "code": "soma_geo unit_87112 {\n  NODE n0 = SPHERE r=4;\n  NODE n1 = SPHERE r=2;\n  NODE n2 = UNION n0 n1;\n  NODE n3 = MOVE n2 x=5 y=0 z=-3;\n  OUT n3;\n}"
+    },
+    {
+      "index": 34,
+      "task": "unit_28889",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_28889 {\n    BUS bSaw = SAW(190);\n    BUS bGain = GAIN(0.4);\n    BUS bBias = BIAS(-0.1);\n    PLAY bSaw;\n    PLAY bGain;\n    PLAY bBias;\n}\n```"
+    },
+    {
+      "index": 34,
+      "task": "unit_28889",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:SAWTOOTH",
+      "code": "soma_dsp unit_28889 {\n  BUS b0 = SAWTOOTH(190);\n  BUS b1 = GAIN(b0, 0.4);\n  BUS b2 = BIAS(b1, -0.1);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 34,
+      "task": "unit_28889",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_28889 {\n    ACCEL {\n        freq: 190,\n        type: sawtooth,\n        attenuation: 40,\n        dc_offset: -0.1\n    }\n}\n```"
+    },
+    {
+      "index": 34,
+      "task": "unit_28889",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_28889 {\n  SPAWN {\n    TYPE: Sawtooth;\n    FREQUENCY: 190 Hz;\n  }\n  ACCEL {\n    TYPE: Attenuate;\n    AMPLITUDE: 0.4;\n  }\n  ACCEL {\n    TYPE: Offset;\n    VALUE: -0.1;\n  }\n}"
+    },
+    {
+      "index": 34,
+      "task": "unit_28889",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_28889 {\n    NODE n1 = SPHERE { radius: 0.5 }\n    NODE n2 = SPHERE { radius: 0.5 }\n    NODE n3 = SPHERE { radius: 0.5 }\n    NODE n4 = SPHERE { radius: 0.5 }\n    NODE n5 = SPHERE { radius: 0.5 }\n    NODE n6 = SPHERE { radius: 0.5 }\n    NODE n7 = SPHERE { radius: 0.5 }\n    NODE n8 = SPHERE { radius:"
+    },
+    {
+      "index": 34,
+      "task": "unit_28889",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_28889 {\n  NODE n0 = SAWTOOTH;\n  NODE n1 = ATTENUATE;\n  NODE n2 = OFFSET;\n\n  n1 IN n0;\n  n2 IN n1;\n  OUT n2;\n}"
+    },
+    {
+      "index": 35,
+      "task": "unit_13987",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_13987 {\n    JOIN {\n        ACCEL 0 0 0\n        DMG 0\n        HEAL 0\n        TICK 0\n        QUERY {\n            JOIN {\n                ACCEL 0 0 0\n                DMG 0\n                HEAL 0\n                TICK 0\n                QUERY {\n                    JOIN {\n                        ACCEL 0 0 0\n                        DMG 0\n                        HEAL 0\n                        TICK 0\n                        QUERY {\n                            JOIN {\n                                ACCEL 0 0 0"
+    },
+    {
+      "index": 35,
+      "task": "unit_13987",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_13987 {\n  SPAWN {\n    TYPE: CYLINDER;\n    RADIUS: 2;\n    HEIGHT: 3;\n  }\n  SPAWN {\n    TYPE: SPHERE;\n  }\n  ACCEL {\n    TO: unit_13987;\n    X: 0;\n    Y: 4;\n    Z: 1;\n  }\n}"
+    },
+    {
+      "index": 35,
+      "task": "unit_13987",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_13987 {\n    NODE nC = CYL r=2 h=3;\n    NODE nS = SPHERE;\n    NODE nM = MOVE p=(0,4,1);\n    OUT UNION nC nS nM;\n}\n```"
+    },
+    {
+      "index": 35,
+      "task": "unit_13987",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n1 = CYL r2 h3",
+      "code": "soma_geo unit_13987 {\n  NODE n1 = CYL r2 h3;\n  NODE n2 = SPHERE;\n  NODE n3 = UNION n1 n2;\n  NODE n4 = MOVE n3 x0 y4 z1;\n  OUT n4;\n}"
+    },
+    {
+      "index": 36,
+      "task": "unit_78304",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_78304 {\n    SPAWN sphere {\n        radius: 3\n    }\n    ACCEL sphere {\n        x: -1\n        y: -1\n        z: -1\n    }\n    DMG sphere {\n        amount: 1\n    }\n    ACCEL sphere {\n        x: 2\n        y: 2\n        z: 1\n    }\n    DMG sphere {\n        amount: 1\n    }\n    ACCEL sphere {\n        x: 1\n        y: 1\n        z: 1\n    }\n    DM"
+    },
+    {
+      "index": 36,
+      "task": "unit_78304",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_78304 {\n  SPAWN sphere(radius: 3);\n  ACCEL box(x: -1, y: -1, z: -0.5, size: 2, 2, 1);\n  DMG box(x: -1, y: -1, z: -0.5, size: 2, 2, 1);\n  DOUBLE_ALL_LENGTHS;\n}"
+    },
+    {
+      "index": 36,
+      "task": "unit_78304",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_78304 {\n    NODE nS = SPHERE(3);\n    NODE nB = BOX(2, 2, 1);\n    NODE nR = UNION(nS, nB);\n    NODE nM = SCALE(nR, 2, 2, 2);\n    nM;\n}\n```"
+    },
+    {
+      "index": 36,
+      "task": "unit_78304",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = SPHERE r3",
+      "code": "soma_geo unit_78304 {\n  NODE n0 = SPHERE r3;\n  NODE n1 = MOVE n0 x-1 y-1 z-0.5;\n  NODE n2 = SUB n0 n1;\n  NODE n3 = SCALE n2 x2 y2 z2;\n  NODE n4 = OUTPUT n3;\n}"
+    },
+    {
+      "index": 37,
+      "task": "unit_89622",
+      "truth": "ir",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_89622 {\n  ACCEL in0 in1\n  DMG out0 (in0 + in1) * 2\n}\n```"
+    },
+    {
+      "index": 37,
+      "task": "unit_89622",
+      "truth": "ir",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_89622 {\n  SPAWN {\n    ACCEL {\n      in0;\n      in1;\n      SUM;\n      MULT;\n      2;\n    }\n  }\n}"
+    },
+    {
+      "index": 37,
+      "task": "unit_89622",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_89622 {\n    NODE n1 = BOX(0, 0, 0, 1, 1, 1);\n    NODE n2 = SPHERE(0, 0, 0, 0.5);\n    NODE n3 = UNION(n1, n2);\n    NODE n4 = OUT(n3);\n}\n```"
+    },
+    {
+      "index": 37,
+      "task": "unit_89622",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_89622 {\n  NODE n0 = BOX;\n  NODE n1 = BOX;\n  NODE n2 = ADD n0 n1;\n  NODE n3 = SCALE n2 2;\n  OUT n3;\n}"
+    },
+    {
+      "index": 37,
+      "task": "unit_89622",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_89622 {\n    LD in0\n    ADD in1\n    MUL 2\n    RET\n}\n```"
+    },
+    {
+      "index": 37,
+      "task": "unit_89622",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "VM_ERR:KeyError",
+      "code": "soma_ir unit_89622 {\n  LD r0, in0\n  LD r1, in1\n  ADD r2, r0, r1\n  MUL r3, r2, 2\n  RET r3\n}"
+    },
+    {
+      "index": 38,
+      "task": "unit_94437",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_94437 {\n    NODE n0 = SPHERE;\n    NODE n1 = SPHERE;\n    NODE n2 = SPHERE;\n    NODE n3 = SPHERE;\n    NODE n4 = SPHERE;\n    NODE n5 = SPHERE;\n    NODE n6 = SPHERE;\n    NODE n7 = SPHERE;\n    NODE n8 = SPHERE;\n    NODE n9 = SPHERE;\n    NODE n10 = SPHERE;\n    NODE n11 = SPHERE;\n    NODE n12 = SPHERE;\n    NODE n13 = SPHERE;"
+    },
+    {
+      "index": 38,
+      "task": "unit_94437",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_94437 {\n  NODE n0 = IN;\n  NODE n1 = IN;\n  NODE n2 = SUB(n0, n1);\n  NODE n3 = SQUARE(n2);\n  OUT n3;\n}"
+    },
+    {
+      "index": 38,
+      "task": "unit_94437",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_94437 {\n    LD 0\n    LD 1\n    SUB\n    MUL\n    RET\n}\n```"
+    },
+    {
+      "index": 38,
+      "task": "unit_94437",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_94437 {\n  LD r0, in0\n  LD r1, in1\n  SUB r2, r0, r1\n  MUL r3, r2, r2\n  RET r3\n}"
+    },
+    {
+      "index": 39,
+      "task": "unit_14451",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_14451 {\n    SPAWN e0 at (-3, 1) with velocity (1, -2) and 25 health points;\n    ADVANCE e0 1 second;\n    ACCELERATE e0 by (2, -3) for 0.5 seconds;\n    REPORT e0's final state;\n}\n```"
+    },
+    {
+      "index": 39,
+      "task": "unit_14451",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:ADVANCE 1",
+      "code": "soma_game unit_14451 {\n  SPAWN e0 AT (-3, 1) VEL (1, -2) HP 25;\n  ADVANCE 1;\n  ACCELERATE e0 BY (2, -3) FOR 0.5;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 40,
+      "task": "unit_44628",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_44628 {\n    SPAWN sphere {\n        pos = [-4, 2, 6]\n        radius = 1\n    }\n    SPAWN box {\n        pos = [0, 0, 0]\n        size = [2, 2, 3]\n    }\n    UNITE sphere box\n}\n```"
+    },
+    {
+      "index": 40,
+      "task": "unit_44628",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_44628 {\n  SPAWN sphere {\n    RADIUS 1;\n    POSITION -4 2 6;\n  }\n  UNITE sphere WITH box {\n    SIZE 2 2 3;\n  }\n}"
+    },
+    {
+      "index": 40,
+      "task": "unit_44628",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_44628 {\n    NODE n1 = SPHERE(1, -4, 2, 6);\n    NODE n2 = BOX(2, 2, 3, 0, 0, 0);\n    OUT n1 + n2;\n}\n```"
+    },
+    {
+      "index": 40,
+      "task": "unit_44628",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = SPHERE r1 @ -4 2 6",
+      "code": "soma_geo unit_44628 {\n  NODE n0 = SPHERE r1 @ -4 2 6;\n  NODE n1 = BOX 2 2 3 @ 0 0 0;\n  NODE n2 = UNION n0 n1;\n  OUT n2;\n}"
+    },
+    {
+      "index": 41,
+      "task": "unit_81746",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_81746 {\n    SPAWN sphere {\n        RADIUS 4\n    }\n    ACCEL cylinder {\n        RADIUS 1\n        HEIGHT 6\n    }\n    DMG sphere cylinder\n    HEAL sphere cylinder\n    TICK {\n        MOVE sphere (2,3,4)\n    }\n}\n```"
+    },
+    {
+      "index": 41,
+      "task": "unit_81746",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_81746 {\n  SPAWN sphere(4);\n  ACCEL cylinder(1, 6);\n  DMG sphere;\n  HEAL cylinder;\n  TIK 10;\n  QUERY sphere;\n}"
+    },
+    {
+      "index": 41,
+      "task": "unit_81746",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_81746 {\n    NODE n1 = SPHERE r=4;\n    NODE n2 = CYL r=1 h=6;\n    NODE n3 = UNION n1 n2;\n    OUT n3;\n}\n```"
+    },
+    {
+      "index": 41,
+      "task": "unit_81746",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n0 = SPHERE r4",
+      "code": "soma_geo unit_81746 {\n  NODE n0 = SPHERE r4;\n  NODE n1 = CYL r1 h6;\n  NODE n2 = SUB n0 n1;\n  NODE n3 = MOVE n2 (2,3,4);\n  OUT n3;\n}"
+    },
+    {
+      "index": 42,
+      "task": "unit_63507",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_63507 {\n    BUS bK = SINE|SAW|CONST|GAIN|MIX|CLIP|RING|BIAS(0.25);\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 42,
+      "task": "unit_63507",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:SAWTOOTH",
+      "code": "soma_dsp unit_63507 {\n  BUS b0 = SINE(275);\n  BUS b1 = SAWTOOTH(430);\n  BUS b2 = MIX(b0, b1);\n  BUS b3 = CLIP(b2, 0.25);\n  OUTPUT(b3);\n}"
+    },
+    {
+      "index": 42,
+      "task": "unit_63507",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_63507 {\n    SPAWN {\n        name: \"unit_63507\"\n        components: [\n            ACCEL {\n                name: \"accel\"\n                value: 0.0\n            },\n            HEAL {\n                name: \"heal\"\n                value: 0.0\n            },\n            BLEND {\n                name: \"blend\"\n                value: 0.0\n            }\n        ]\n    }\n\n    UPDATE {\n        accel.value = 0.0\n        heal.value = 0.0\n\n        // Generate sine waves for the two frequencies"
+    },
+    {
+      "index": 42,
+      "task": "unit_63507",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_63507 {\n  SPAWN {\n    id: \"sine_wave\";\n    TYPE: SINE;\n    FREQUENCY: 275;\n    AMPLITUDE: 1;\n  }\n  SPAWN {\n    id: \"sawtooth_wave\";\n    TYPE: SAWTOOTH;\n    FREQUENCY: 430;\n    AMPLITUDE: 1;\n  }\n  BLEND {\n    id: \"blend_wave\";\n    SOURCE: sine_wave;\n    SOURCE2: sawtooth_wave;\n    MIX: 0.5;\n  }\n  FILTER {"
+    },
+    {
+      "index": 43,
+      "task": "unit_26040",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_26040 {\n    SPAWN e0 at (4, -6) with velocity (2, -2) and 32 health points;\n    QUERY e0's position after advancing 1 second;\n    QUERY e0's health after gaining 7 health points;\n    QUERY e0's position after advancing another 0.75 seconds;\n}\n```"
+    },
+    {
+      "index": 43,
+      "task": "unit_26040",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:SPAWN e0 AT (4, -6)",
+      "code": "soma_game unit_26040 {\n  SPAWN e0 AT (4, -6);\n  ACCEL e0 VEL (2, -2);\n  SET e0 HP 32;\n  ADVANCE e0 1;\n  GAIN e0 HP 7;\n  ADVANCE e0 0.75;\n  REPORT e0;\n}"
+    },
+    {
+      "index": 44,
+      "task": "unit_57950",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_57950 {\n    BUS bSaw = SAW(160);\n    BUS bAdd = ADD(bSaw, 0.3);\n    PLAY bAdd;\n}\n```"
+    },
+    {
+      "index": 44,
+      "task": "unit_57950",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:SAWTOOTH",
+      "code": "soma_dsp unit_57950 {\n  BUS b0 = SAWTOOTH(160);\n  BUS b1 = GAIN(b0, 0.3);\n  BUS b2 = CLIP(b1, -0.6, 0.6);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 44,
+      "task": "unit_57950",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_57950 {\n    ACCEL 0.3\n    DMG 0.6\n    HEAL 0.6\n    TICK {\n        QUERY sawtooth\n        ACCEL sawtooth + 0.3\n        DMG sawtooth\n        HEAL sawtooth\n    }\n}\n```"
+    },
+    {
+      "index": 44,
+      "task": "unit_57950",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_57950 {\n  SPAWN {\n    ACCEL {\n      SIGNAL: sawtooth(160);\n      AMPLITUDE: 0.3;\n    }\n    DMG {\n      LIMIT: -0.6;\n    }\n  }\n  TICK {\n    QUERY {\n      SIGNAL: sawtooth(160);\n      AMPLITUDE: 0.3;\n    }\n  }\n}"
+    },
+    {
+      "index": 44,
+      "task": "unit_57950",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_57950 {\n    NODE sawtooth = SAWTOOTH(160);\n    NODE add = ADD(sawtooth, 0.3);\n    NODE limit = LIMIT(add, -0.6, 0.6);\n    OUT limit;\n}\n```"
+    },
+    {
+      "index": 44,
+      "task": "unit_57950",
+      "truth": "dsp",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_57950 {\n  NODE n0 = SAWTOOTH 160;\n  NODE n1 = ADD 0.3 n0;\n  NODE n2 = LIMIT -0.6 0.6 n1;\n  OUT n2;\n}"
+    },
+    {
+      "index": 45,
+      "task": "unit_16329",
+      "truth": "ir",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_16329 {\n    SPAWN {\n        name: \"unit_16329\"\n        inputs: [in0, in1]\n        outputs: [out]\n    }\n    ACCEL {\n        name: \"subtract_magnitude\"\n        inputs: [in0, in1]\n        outputs: [out]\n        code: \"\"\"\n            out = in0 - abs(in1)\n        \"\"\"\n    }\n}\n```"
+    },
+    {
+      "index": 45,
+      "task": "unit_16329",
+      "truth": "ir",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_16329 {\n  SPAWN {\n    ACCEL in0 - in1;\n  }\n}"
+    },
+    {
+      "index": 45,
+      "task": "unit_16329",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_16329 {\n    NODE n0 = BOX(in0);\n    NODE n1 = BOX(in1);\n    NODE n2 = SUB(n0, n1);\n    OUT n2;\n}\n```"
+    },
+    {
+      "index": 45,
+      "task": "unit_16329",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_16329 {\n  NODE n0 = BOX(in0);\n  NODE n1 = BOX(in1);\n  NODE n2 = SUB(n0, n1);\n  OUT n2;\n}"
+    },
+    {
+      "index": 45,
+      "task": "unit_16329",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_16329 {\n    LD 0\n    LD 1\n    SUB\n    RET\n}\n```"
+    },
+    {
+      "index": 45,
+      "task": "unit_16329",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir unit_16329 {\n  LD r0, in0\n  LD r1, in1\n  ABS r2, r1\n  SUB r3, r0, r2\n  RET r3\n}"
+    },
+    {
+      "index": 46,
+      "task": "unit_97977",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo unit_97977 {\n    NODE nK = UNION(\n        NODE nK = SPHERE(in0, in1),\n        NODE nK = SPHERE(4 - in0, in1)\n    );\n    OUT nK;\n}\n```"
+    },
+    {
+      "index": 46,
+      "task": "unit_97977",
+      "truth": "ir",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo unit_97977 {\n  NODE n0 = BOX;\n  NODE n1 = BOX;\n  NODE n2 = MOVE n0, 0, 0, 0;\n  NODE n3 = MOVE n1, 0, 0, 0;\n  NODE n4 = UNION n2, n3;\n  NODE n5 = LIMIT n4, in0 + in1, 4;\n  OUT n5;\n}"
+    },
+    {
+      "index": 46,
+      "task": "unit_97977",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir unit_97977 {\n    LD in0\n    LD in1\n    ADD\n    MULK 4\n    MAXK\n    RET\n}\n```"
+    },
+    {
+      "index": 46,
+      "task": "unit_97977",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "VAL_MISMATCH:4.000!=-7.500",
+      "code": "soma_ir unit_97977 {\n  LD r0, in0\n  LD r1, in1\n  ADD r2, r0, r1\n  MAXK r3, r2, 4\n  RET r3\n}"
+    },
+    {
+      "index": 47,
+      "task": "unit_91759",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp unit_91759 {\n    BUS bK = SINE|SAW|CONST|GAIN|MIX|CLIP|RING|BIAS(0.25);\n    PLAY bK;\n    MIX bK;\n}\n```"
+    },
+    {
+      "index": 47,
+      "task": "unit_91759",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:AVG",
+      "code": "soma_dsp unit_91759 {\n  BUS b0 = SINE(725);\n  BUS b1 = GAIN(b0, 0.25);\n  BUS b2 = SINE(360);\n  BUS b3 = AVG(b1, b2);\n  PLAY b3;\n}"
+    },
+    {
+      "index": 47,
+      "task": "unit_91759",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game unit_91759 {\n    SPAWN {\n        name: \"unit_91759\"\n        accel: 0\n        dmg: 0\n        heal: 0\n        tick: 0\n        query: 0\n    }\n    TICK {\n        sin_725 = sin(725 * time)\n        sin_360 = sin(360 * time)\n        sin_725_quarter = sin_725 / 4\n        sin_360_average = (sin_360 + sin"
+    },
+    {
+      "index": 47,
+      "task": "unit_91759",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game unit_91759 {\n  SPAWN {\n    ACCEL {\n      AMPLITUDE: 0.25;\n      FREQUENCY: 725;\n    }\n    ACCEL {\n      FREQUENCY: 360;\n    }\n  }\n  TAIL {\n    QUERY {\n      AVG: TRUE;\n    }\n  }\n}"
+    }
+  ]
+}

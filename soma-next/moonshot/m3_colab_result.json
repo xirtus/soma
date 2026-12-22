@@ -1,0 +1,37 @@
+{
+  "moonshot": "M3_20Gen_Active_LLM_JEPA_Muon_SilentDOF_LivingSpine",
+  "model": "Qwen/Qwen2.5-Coder-0.5B",
+  "hardware": "Tesla T4",
+  "num_generations": 20,
+  "wall_clock_s": 38.06,
+  "adamw_ce_baseline": {
+    "mode": "adamw_ce",
+    "wall_s": 6.99,
+    "base_core_ppl": 1.7608,
+    "final_core_ppl": 485165195.4098,
+    "core_drift_pct": 27554323842.1,
+    "mean_20gen_gain_pct": -21709587627.9,
+    "gen1_retention_gain_pct": -29000703905.52,
+    "gen10_retention_gain_pct": -25324340961.4,
+    "gen20_gain_pct": -24701802080.08,
+    "skipped_steps": 0,
+    "total_steps": 80,
+    "skip_rate_pct": 0.0
+  },
+  "muon_jepa_silent_dof": {
+    "mode": "muon_jepa_silent_dof",
+    "wall_s": 9.37,
+    "base_core_ppl": 1.7608,
+    "final_core_ppl": 1.752,
+    "core_drift_pct": -0.5,
+    "mean_20gen_gain_pct": 0.3,
+    "gen1_retention_gain_pct": 1.69,
+    "gen10_retention_gain_pct": 0.32,
+    "gen20_gain_pct": 0.13,
+    "skipped_steps": 0,
+    "total_steps": 80,
+    "skip_rate_pct": 0.0
+  },
+  "composite_baseline_score": -49263911470.0,
+  "composite_wild_score": 0.3
+}

@@ -1,0 +1,31 @@
+{
+  "experiment": "SF-09",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 285.8,
+  "n_fused_domains": 8,
+  "total_cart_kb": 1119.5,
+  "fold_ms": 285.99,
+  "base": {
+    "json": 0,
+    "yaml": 0,
+    "shell": 3,
+    "sql": 7,
+    "voice": 7,
+    "total": 17,
+    "pct": 28.33,
+    "ppl": 1.7799
+  },
+  "brain_8domain": {
+    "json": 11,
+    "yaml": 3,
+    "shell": 6,
+    "sql": 9,
+    "voice": 12,
+    "total": 41,
+    "pct": 68.33,
+    "ppl": 1.7747,
+    "drift_pct": -0.291
+  },
+  "lift_pp": 40.0,
+  "verdict": "KEEP"
+}

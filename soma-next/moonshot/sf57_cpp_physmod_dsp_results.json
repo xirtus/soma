@@ -1,0 +1,317 @@
+{
+  "experiment": "SF-57_cpp_physmod_audio_dsp_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 120.37,
+  "cartridge": {
+    "path": "/tmp/cpp-physmod-dsp-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xCDDC1453"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_karplus_step",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat karplus_step(float prev, float curr, float decay) {\n    return 0.5f * (prev + curr) * decay;\n}\n```"
+        },
+        {
+          "id": "tr_onepole_lp",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat onepole_lp(float x, float y_prev, float alpha) {\n    return y_prev + alpha * (x - y_prev);\n}\n```"
+        },
+        {
+          "id": "tr_soft_clip",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat soft_clip(float x, float drive) {\n    return std::tanh(x * drive);\n}\n```"
+        },
+        {
+          "id": "tr_ring_mod",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat ring_mod(float carrier, float modulator, float mix) {\n    return carrier * (1.0f - mix) + (carrier * modulator) * mix;\n}\n```"
+        },
+        {
+          "id": "tr_dc_blocker",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat dc_block(float x, float x_prev, float y_prev, float r) {\n    return x - x_prev + r * y_prev;\n}\n```"
+        },
+        {
+          "id": "tr_delay_fb",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat delay_feedback(float input, float delayed, float fb) {\n    return input + delayed * fb;\n}\n```"
+        },
+        {
+          "id": "tr_midi_to_hz",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat midi_to_hz(float note) {\n    return 440.0f * std::pow(2.0f, (note - 69.0f) / 12.0f);\n}\n```"
+        },
+        {
+          "id": "tr_db_to_gain",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat db_to_gain(float db) {\n    return std::pow(10.0f, db / 20.0f);\n}\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_waveguide_damp",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat waveguide_damp(float a, float b, float c, float loss) {\n    return (0.25f * a + 0.5f * b + 0.25f * c) * loss;\n}\n```"
+        },
+        {
+          "id": "u02_onepole_hp",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat onepole_hp(float x, float lp_prev, float alpha) {\n    float lp = lp_prev + alpha * (x - lp_prev);\n    return x - lp;\n}\n```"
+        },
+        {
+          "id": "u03_hard_clip",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat hard_clip(float x, float limit) {\n    return std::clamp(x, -limit, limit);\n}\n```"
+        },
+        {
+          "id": "u04_fm_sample",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat fm_osc(float carrier_phase, float mod_val, float index) {\n    return std::sin(carrier_phase + index * mod_val);\n}\n```"
+        },
+        {
+          "id": "u05_phase_wrap",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat advance_phase(float phase, float inc) {\n    phase += inc;\n    if (phase >= 1.0f) {\n        phase -= 1.0f;\n    }\n    return phase;\n}\n```"
+        },
+        {
+          "id": "u06_crossfade",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat crossfade(float dry, float wet, float mix) {\n    return dry * (1.0f - mix) + wet * mix;\n}\n```"
+        },
+        {
+          "id": "u07_pan_left",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat pan_left_gain(float pan) {\n    return std::cos(pan * 1.5707963f);\n}\n```"
+        },
+        {
+          "id": "u08_pan_right",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat pan_right_gain(float pan) {\n    return std::sin(pan * 1.5707963f);\n}\n```"
+        },
+        {
+          "id": "u09_env_follow",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat env_follow(float x, float env_prev, float coeff) {\n    return coeff * env_prev + (1.0f - coeff) * std::fabs(x);\n}\n```"
+        },
+        {
+          "id": "u10_cubic_shaper",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat cubic_saturate(float x) {\n    if (x < -1.0f) {\n        return -1.0f;\n    }\n    if (x > 1.0f) {\n        return 1.0f;\n    }\n    return x - (x * x * x) / 3.0f;\n}\n```"
+        },
+        {
+          "id": "u11_comb_step",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat comb_filter(float x, float d, float g) {\n    return x + g * d;\n}\n```"
+        },
+        {
+          "id": "u12_gain_to_db",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```cpp\nfloat gain_to_db(float g) {\n    return 20.0f * std::log10(std::max(g, 1e-6f));\n}\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7848,
+    "drift_pct": 0.2768,
+    "unseen": {
+      "passed": 11,
+      "total": 12,
+      "rate": 0.9167,
+      "details": [
+        {
+          "id": "u01_waveguide_damp",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float waveguide_damp(float a, float b, float c, float loss) {\n    return (0.25f * a + 0.5f * b + 0.25f * c) * loss;\n}"
+        },
+        {
+          "id": "u02_onepole_hp",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float onepole_hp(float x, float lp_prev, float alpha) {\n    float lp = lp_prev + alpha * (x - lp_prev);\n    return x - lp;\n}"
+        },
+        {
+          "id": "u03_hard_clip",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float hard_clip(float x, float limit) {\n    return std::clamp(x, -limit, limit);\n}"
+        },
+        {
+          "id": "u04_fm_sample",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float fm_osc(float carrier_phase, float mod_val, float index) {\n    return std::sin(carrier_phase + index * mod_val);\n}"
+        },
+        {
+          "id": "u05_phase_wrap",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float advance_phase(float phase, float inc) {\n    phase += inc;\n    if (phase >= 1.0f) {\n        phase -= 1.0f;\n    }\n    return phase;\n}"
+        },
+        {
+          "id": "u06_crossfade",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float crossfade(float dry, float wet, float mix) {\n    return dry * (1.0f - mix) + wet * mix;\n}"
+        },
+        {
+          "id": "u07_pan_left",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float pan_left_gain(float pan) {\n    return std::cos(pan * 1.5707963f);\n}"
+        },
+        {
+          "id": "u08_pan_right",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float pan_right_gain(float pan) {\n    return std::sin(pan * 1.5707963f);\n}"
+        },
+        {
+          "id": "u09_env_follow",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float env_follow(float x, float env_prev, float coeff) {\n    return coeff * env_prev + (1.0f - coeff) * std::fabs(x);\n}"
+        },
+        {
+          "id": "u10_cubic_shaper",
+          "ok": false,
+          "reason": "TEST_FAIL",
+          "gen": "float cubic_saturate(float x) {\n    if (x < -1.0f) {\n        return -1.0f;\n    }\n    if (x > 1.0f) {\n        return 1.0f;\n    }\n    return x - (x * x * x) / 3.0f;\n}"
+        },
+        {
+          "id": "u11_comb_step",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float comb_filter(float x, float d, float g) {\n    return x + g * d;\n}"
+        },
+        {
+          "id": "u12_gain_to_db",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float gain_to_db(float g) {\n    return 20.0f * std::log10(std::max(g, 1e-6f));\n}"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7851,
+    "drift_pct": 0.2946,
+    "unseen": {
+      "passed": 11,
+      "total": 12,
+      "rate": 0.9167,
+      "details": [
+        {
+          "id": "u01_waveguide_damp",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float waveguide_damp(float a, float b, float c, float loss) {\n    return (0.25f * a + 0.5f * b + 0.25f * c) * loss;\n}"
+        },
+        {
+          "id": "u02_onepole_hp",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float onepole_hp(float x, float lp_prev, float alpha) {\n    float lp = lp_prev + alpha * (x - lp_prev);\n    return x - lp;\n}"
+        },
+        {
+          "id": "u03_hard_clip",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float hard_clip(float x, float limit) {\n    return std::clamp(x, -limit, limit);\n}"
+        },
+        {
+          "id": "u04_fm_sample",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float fm_osc(float carrier_phase, float mod_val, float index) {\n    return std::sin(carrier_phase + index * mod_val);\n}"
+        },
+        {
+          "id": "u05_phase_wrap",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float advance_phase(float phase, float inc) {\n    phase += inc;\n    if (phase >= 1.0f) {\n        phase -= 1.0f;\n    }\n    return phase;\n}"
+        },
+        {
+          "id": "u06_crossfade",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float crossfade(float dry, float wet, float mix) {\n    return dry * (1.0f - mix) + wet * mix;\n}"
+        },
+        {
+          "id": "u07_pan_left",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float pan_left_gain(float pan) {\n    return std::cos(pan * 1.5707963f);\n}"
+        },
+        {
+          "id": "u08_pan_right",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float pan_right_gain(float pan) {\n    return std::sin(pan * 1.5707963f);\n}"
+        },
+        {
+          "id": "u09_env_follow",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float env_follow(float x, float env_prev, float coeff) {\n    return coeff * env_prev + (1.0f - coeff) * std::fabs(x);\n}"
+        },
+        {
+          "id": "u10_cubic_shaper",
+          "ok": false,
+          "reason": "TEST_FAIL",
+          "gen": "float cubic_saturate(float x) {\n    if (x < -1.0f) {\n        return -1.0f;\n    }\n    if (x > 1.0f) {\n        return 1.0f;\n    }\n    return x - (x * x * x) / 3.0f;\n}"
+        },
+        {
+          "id": "u11_comb_step",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float comb_filter(float x, float d, float g) {\n    return x + g * d;\n}"
+        },
+        {
+          "id": "u12_gain_to_db",
+          "ok": true,
+          "reason": "GPP_DSP_PASS",
+          "gen": "float gain_to_db(float g) {\n    return 20.0f * std::log10(std::max(g, 1e-6f));\n}"
+        }
+      ]
+    }
+  },
+  "best_mode": "Solo_Pos",
+  "lift_pp": 91.67,
+  "best_drift_pct": 0.2768,
+  "verdict": "KEEP"
+}

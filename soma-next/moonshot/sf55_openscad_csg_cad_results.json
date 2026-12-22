@@ -1,0 +1,317 @@
+{
+  "experiment": "SF-55_openscad_parametric_csg_cad_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 113.85,
+  "cartridge": {
+    "path": "/tmp/openscad-csg-cad-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x0F94B5DE"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_hollow_box",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\ndifference() {\n    cube([20, 20, 20]);\n    translate([2, 2, 2]) cube([16, 16, 20]);\n}\n```"
+        },
+        {
+          "id": "tr_pipe_tube",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\ndifference() {\n    cylinder(h=32, r=8, center=true, $fn=64);\n    cylinder(h=30, r=10, center=true, $fn=64);\n}\n```"
+        },
+        {
+          "id": "tr_union_snowman",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nunion() {\n    sphere(r=10, $fn=48);\n    translate([0, 0, 14]) sphere(r=6, $fn=48);\n}\n```"
+        },
+        {
+          "id": "tr_intersect_lens",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nintersection() {\n    cube([15, 15, 15], center=true);\n    sphere(r=10, $fn=48);\n}\n```"
+        },
+        {
+          "id": "tr_hull_bar",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nhull() {\n    translate([-10, 0, 0]) cylinder(h=4, r=5, $fn=32);\n    translate([10, 0, 0]) cylinder(h=4, r=5, $fn=32);\n}\n```"
+        },
+        {
+          "id": "tr_extrude_plate",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nlinear_extrude(height=5) square([30, 12], center=true);\n```"
+        },
+        {
+          "id": "tr_rotate_arch",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nrotate([90, 0, 0]) cylinder(h=20, r=4, center=true, $fn=32);\n```"
+        },
+        {
+          "id": "tr_module_pin",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nmodule pin(r=3, h=12) {\n  cylinder(h=h, r=r, $fn=32);\n}\n\npin(r=4, h=15);\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_tray_cut",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\ndifference() {\n    cube([40, 30, 10]);\n    translate([3, 3, 2]) cube([34, 24, 12]);\n}\n```"
+        },
+        {
+          "id": "u02_washer_ring",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\ndifference() {\n    cylinder(h=6, r=5, center=true, $fn=64);\n    cylinder(h=4, r=12, center=true, $fn=64);\n}\n```"
+        },
+        {
+          "id": "u03_union_tower",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nunion() {\n    cube([12, 12, 4], center=true);\n    translate([0, 0, 8]) cylinder(h=12, r=3, center=true, $fn=32);\n}\n```"
+        },
+        {
+          "id": "u04_intersect_gem",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nintersection() {\n    cube([18, 18, 18], center=true);\n    sphere(r=12, $fn=64);\n}\n```"
+        },
+        {
+          "id": "u05_hull_capsule",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nhull() {\n    translate([-15, 0, 0]) sphere(r=4, $fn=32);\n    translate([15, 0, 0]) sphere(r=4, $fn=32);\n}\n```"
+        },
+        {
+          "id": "u06_extrude_disc",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nlinear_extrude(height=8) circle(r=15, $fn=64);\n```"
+        },
+        {
+          "id": "u07_rotate_bar",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\ncylinder(h=25, r=2, center=true, $fn=32);\nrotate([0, 90, 0]);\n```"
+        },
+        {
+          "id": "u08_module_post",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nmodule post(r=2, h=10) {\n  cylinder(h=h, r=r, $fn=48);\n}\n\npost(r=5, h=20);\n```"
+        },
+        {
+          "id": "u09_scale_dome",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nscale([1.5, 1.0, 0.5]) sphere(r=10, $fn=48);\n```"
+        },
+        {
+          "id": "u10_hole_plate",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\ndifference() {\n    cube([24, 24, 6], center=true);\n    cylinder(h=10, r=3, center=true, $fn=32);\n}\n```"
+        },
+        {
+          "id": "u11_union_cross",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nunion() {\n    cube([20, 4, 4], center=true);\n    cube([4, 20, 4], center=true);\n}\n```"
+        },
+        {
+          "id": "u12_extrude_twist",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```scad\nlinear_extrude(height=20, twist=90) square([10, 10], center=true);\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7797,
+    "drift_pct": -0.0127,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_tray_cut",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "difference() {\n    cube([40, 30, 10]);\n    translate([3, 3, 2]) cube([34, 24, 12]);\n}"
+        },
+        {
+          "id": "u02_washer_ring",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "difference() {\n    cylinder(h=6, r=5, center=true, $fn=64);\n    cylinder(h=4, r=12, center=true, $fn=64);\n}"
+        },
+        {
+          "id": "u03_union_tower",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "union() {\n    cube([12, 12, 4], center=true);\n    translate([0, 0, 8]) cylinder(h=12, r=3, center=true, $fn=32);\n}"
+        },
+        {
+          "id": "u04_intersect_gem",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "intersection() {\n    cube([18, 18, 18], center=true);\n    sphere(r=12, $fn=64);\n}"
+        },
+        {
+          "id": "u05_hull_capsule",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "hull() {\n    translate([-15, 0, 0]) sphere(r=4, $fn=32);\n    translate([15, 0, 0]) sphere(r=4, $fn=32);\n}"
+        },
+        {
+          "id": "u06_extrude_disc",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "linear_extrude(height=8) {\n    circle(r=15, $fn=64);\n}"
+        },
+        {
+          "id": "u07_rotate_bar",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "rotate([0, 90, 0]) {\n    cylinder(h=25, r=2, center=true, $fn=32);\n}"
+        },
+        {
+          "id": "u08_module_post",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "module post(r=2, h=10) {\n    cylinder(h=h, r=r, $fn=48);\n}\npost(r=5, h=20);"
+        },
+        {
+          "id": "u09_scale_dome",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "scale([1.5, 1.0, 0.5]) {\n    sphere(r=10, $fn=48);\n}"
+        },
+        {
+          "id": "u10_hole_plate",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "difference() {\n    cube([24, 24, 6], center=true);\n    cylinder(h=10, r=3, center=true, $fn=32);\n}"
+        },
+        {
+          "id": "u11_union_cross",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "union() {\n    cube([20, 4, 4], center=true);\n    cube([4, 20, 4], center=true);\n}"
+        },
+        {
+          "id": "u12_extrude_twist",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "linear_extrude(height=20, twist=90) {\n    square([10, 10], center=true);\n}"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7824,
+    "drift_pct": 0.1425,
+    "unseen": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "details": [
+        {
+          "id": "u01_tray_cut",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "difference() {\n    cube([40, 30, 10]);\n    translate([3, 3, 2]) cube([34, 24, 12]);\n}"
+        },
+        {
+          "id": "u02_washer_ring",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "difference() {\n    cylinder(h=6, r=5, center=true, $fn=64);\n    cylinder(h=4, r=12, center=true, $fn=64);\n}"
+        },
+        {
+          "id": "u03_union_tower",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "union() {\n    cube([12, 12, 4], center=true);\n    translate([0, 0, 8]) cylinder(h=12, r=3, center=true, $fn=32);\n}"
+        },
+        {
+          "id": "u04_intersect_gem",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "intersection() {\n    cube([18, 18, 18], center=true);\n    sphere(r=12, $fn=64);\n}"
+        },
+        {
+          "id": "u05_hull_capsule",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "hull() {\n    translate([-15, 0, 0]) sphere(r=4, $fn=32);\n    translate([15, 0, 0]) sphere(r=4, $fn=32);\n}"
+        },
+        {
+          "id": "u06_extrude_disc",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "linear_extrude(height=8) {\n    circle(r=15, $fn=64);\n}"
+        },
+        {
+          "id": "u07_rotate_bar",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "rotate([0, 90, 0]) {\n    cylinder(h=25, r=2, center=true, $fn=32);\n}"
+        },
+        {
+          "id": "u08_module_post",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "module post(r=2, h=10) {\n    cylinder(h=h, r=r, $fn=48);\n}\npost(r=5, h=20);"
+        },
+        {
+          "id": "u09_scale_dome",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "scale([1.5, 1.0, 0.5]) {\n    sphere(r=10, $fn=48);\n}"
+        },
+        {
+          "id": "u10_hole_plate",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "difference() {\n    cube([24, 24, 6], center=true);\n    cylinder(h=10, r=3, center=true, $fn=32);\n}"
+        },
+        {
+          "id": "u11_union_cross",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "union() {\n    cube([20, 4, 4], center=true);\n    cube([4, 20, 4], center=true);\n}"
+        },
+        {
+          "id": "u12_extrude_twist",
+          "ok": true,
+          "reason": "OPENSCAD_CSG_PASS",
+          "gen": "linear_extrude(height=20, twist=90) {\n    square([10, 10], center=true);\n}"
+        }
+      ]
+    }
+  },
+  "best_mode": "Solo_Pos",
+  "lift_pp": 100.0,
+  "best_drift_pct": -0.0127,
+  "verdict": "KEEP"
+}

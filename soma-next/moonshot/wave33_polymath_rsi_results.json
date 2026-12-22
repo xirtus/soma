@@ -1,0 +1,32 @@
+{
+  "wave": "wave33_unified_bug_and_algo_rsi",
+  "hardware": "Tesla T4",
+  "base_ppl": 1.7897,
+  "harvested_train_24": 21,
+  "gen_curve": [
+    {
+      "gen": 1,
+      "harvested_24": 20,
+      "bugs_16": 9,
+      "algo_12": 10,
+      "core_drift_pct": -0.0499,
+      "rolled_back": false,
+      "canary_5": 5
+    },
+    {
+      "gen": 2,
+      "harvested_24": 21,
+      "bugs_16": 9,
+      "algo_12": 10,
+      "core_drift_pct": -0.0499,
+      "rolled_back": true,
+      "canary_5": 0
+    }
+  ],
+  "fused_bugs_16": 11,
+  "fused_algo_12": 7,
+  "fused_core_ppl": 1.7799,
+  "fused_core_drift_pct": -0.5472,
+  "verdict": "KILL",
+  "elapsed_s": 890.82
+}

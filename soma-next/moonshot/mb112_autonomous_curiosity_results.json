@@ -1,0 +1,78 @@
+{
+  "experiment": "MB-112_autonomous_curiosity_self_curriculum",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 139.53,
+  "curiosity_ranking": [
+    {
+      "name": "rust_bitops",
+      "future_weight": 1.6,
+      "curiosity_roi": 3.5789,
+      "probe_rate": 0.0
+    },
+    {
+      "name": "py_linalg",
+      "future_weight": 1.0,
+      "curiosity_roi": 2.7869,
+      "probe_rate": 0.0
+    },
+    {
+      "name": "c11_algo",
+      "future_weight": 1.2,
+      "curiosity_roi": 2.1935,
+      "probe_rate": 0.0
+    }
+  ],
+  "autonomously_selected_family": "rust_bitops",
+  "self_verified_curriculum_count": 8,
+  "cartridge": {
+    "path": "/tmp/curiosity-rust-bitops-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x3FA555B5"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "rust_unseen_12": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "mean_toks": 39.7
+    },
+    "py_probe": {
+      "passed": 0,
+      "total": 4,
+      "rate": 0.0,
+      "mean_toks": 30.5
+    },
+    "c11_probe": {
+      "passed": 0,
+      "total": 4,
+      "rate": 0.0,
+      "mean_toks": 46.5
+    }
+  },
+  "after_self_taught": {
+    "core_ppl": 1.7755,
+    "drift_pct": -0.2495,
+    "rust_unseen_12": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "mean_toks": 35.5
+    },
+    "py_probe": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "mean_toks": 26.8
+    },
+    "c11_probe": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0,
+      "mean_toks": 34.5
+    }
+  },
+  "lift_pp": 100.0,
+  "zero_collateral_regression": true,
+  "verdict": "KEEP"
+}

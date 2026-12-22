@@ -1,0 +1,22 @@
+{
+  "hardware": "Tesla T4",
+  "vram_gb": 14.6,
+  "wall_clock_s": 1016.07,
+  "giant_teacher": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "host": "Qwen/Qwen3-1.7B",
+  "quantized_projections": 196,
+  "weight_bits": "4-bit g64 native (0 FP16 master, 0 adapters)",
+  "kv_compression": "4.0x Causal-dPPL O(1)-KV [5,10,11,15,16,18,19]",
+  "giant_harvest_count": 7,
+  "fold_steps": 40,
+  "final_4bit_loss": 0.1979,
+  "pre_train_greedy": 3,
+  "post_train_greedy": 3,
+  "pre_heldout_greedy": 1,
+  "post_heldout_greedy": 2,
+  "pre_heldout_bo4": 1,
+  "post_heldout_bo4": 2,
+  "pre_core_ppl": 2.8464,
+  "post_core_ppl": 2.6239,
+  "core_drift_pct": -7.82
+}

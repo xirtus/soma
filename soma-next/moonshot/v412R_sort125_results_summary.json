@@ -1,0 +1,47 @@
+{
+  "schema": "soma.t1_04.v412R_sort125/0.1",
+  "verdict": "KILL_3_RUNS",
+  "what": "v4.12 configuration with newly regenerated Wave326 sort teacher (payload crc 0xAE4928AE) at alpha1.25",
+  "score": {
+    "stage1_1p5b_ok": 350,
+    "stage2_3b_rescued": 74,
+    "cascade_total": 424,
+    "bundle_mb": 5.489,
+    "elapsed_s": 1782.54,
+    "verdict": "KILL",
+    "sha256_verified": true
+  },
+  "sort_breakdown": {
+    "stage1": 7,
+    "total": 9
+  },
+  "cascade": {
+    "path": "soma-next/moonshot/soma_v412R_sort125_ternary_44skill.soma_cascade",
+    "sha256": "d005e85e08b0de3d18e4f11da9e01eee98356fbdd3fb4a6c95966d2e3a4bb367",
+    "bytes": 5755358
+  },
+  "note": "Not the original v4.12; regenerated sort teacher only. Original 427/448 record remains last valid; this candidate is 424 and KILL. Replication run2 422/448 (360+62) also KILL.",
+  "replication": {
+    "run1": {
+      "stage1": 350,
+      "stage2": 74,
+      "total": 424,
+      "sort_total": 9
+    },
+    "run2": {
+      "stage1": 360,
+      "stage2": 62,
+      "total": 422,
+      "sort_total": 8
+    },
+    "verdict": "both KILL"
+  },
+  "corrected_benchmark_run": {
+    "stage1": 349,
+    "stage2": 67,
+    "total": 416,
+    "sort_total": 9,
+    "verdict": "KILL",
+    "elapsed_s": 1743.58
+  }
+}

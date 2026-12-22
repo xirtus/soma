@@ -1,0 +1,68 @@
+{
+  "moonshot": "M1_r002_Convex_Zsoma_Attention_Beaming",
+  "source_family": "Qwen/Qwen2.5-Coder-1.5B",
+  "target_family": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "hardware": "Tesla T4",
+  "m_atoms": 8,
+  "skill_bytes_fp16": 16,
+  "wall_clock_s": 138.78,
+  "mean_beamed_0data_gain_pct": -69073.09,
+  "mean_beamed_plus3_gain_pct": -64364.68,
+  "mean_oracle_gain_pct": 3.73,
+  "mean_beam_ms": 0.5898,
+  "max_unmount_drift_pct": 0.0,
+  "rows": [
+    {
+      "domain": "tlv_packet_decode",
+      "target_base_ppl": 2.4336,
+      "target_beamed_0data_ppl": 3684.7569,
+      "target_beamed_plus3_ppl": 3362.2354,
+      "target_oracle_ppl": 2.3625,
+      "beamed_gain_pct": -151310.97,
+      "polish_gain_pct": -138058.18,
+      "oracle_gain_pct": 2.92,
+      "beam_ms": 1.9362,
+      "polish_ms": 539.01,
+      "unmount_drift_pct": 0.0
+    },
+    {
+      "domain": "fnv1a_64_hash",
+      "target_base_ppl": 2.5233,
+      "target_beamed_0data_ppl": 1665.2322,
+      "target_beamed_plus3_ppl": 1593.982,
+      "target_oracle_ppl": 2.4139,
+      "beamed_gain_pct": -65893.03,
+      "polish_gain_pct": -63069.39,
+      "oracle_gain_pct": 4.34,
+      "beam_ms": 0.1464,
+      "polish_ms": 535.13,
+      "unmount_drift_pct": 0.0
+    },
+    {
+      "domain": "biquad_iir_filter",
+      "target_base_ppl": 2.174,
+      "target_beamed_0data_ppl": 612.9498,
+      "target_beamed_plus3_ppl": 586.1617,
+      "target_oracle_ppl": 2.112,
+      "beamed_gain_pct": -28094.81,
+      "polish_gain_pct": -26862.6,
+      "oracle_gain_pct": 2.85,
+      "beam_ms": 0.1428,
+      "polish_ms": 689.69,
+      "unmount_drift_pct": 0.0
+    },
+    {
+      "domain": "bloom_bitset",
+      "target_base_ppl": 2.1881,
+      "target_beamed_0data_ppl": 680.3438,
+      "target_beamed_plus3_ppl": 646.9759,
+      "target_oracle_ppl": 2.0823,
+      "beamed_gain_pct": -30993.56,
+      "polish_gain_pct": -29468.56,
+      "oracle_gain_pct": 4.83,
+      "beam_ms": 0.134,
+      "polish_ms": 519.17,
+      "unmount_drift_pct": 0.0
+    }
+  ]
+}

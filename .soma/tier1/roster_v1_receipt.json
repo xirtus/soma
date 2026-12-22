@@ -1,0 +1,26 @@
+{
+  "schema": "soma.tier1.t1_01_receipt/0.1",
+  "t1_step": "T1-01",
+  "roster_id": "roster_v1",
+  "roster_path": ".soma/tier1/roster_v1.json",
+  "roster_canonical_sha256": "19d84bb625e43b7514fe569364ab6c1f97477eb288802a767ba078e7aab52c90",
+  "roster_file_sha256": "c777773329ca82b2750d77a5334d3a5f99158d5b30a19067264c5d33858cc13f",
+  "source_sha256": "05d1d4960d2ad2718d1aa5c1419eb1708bc4b1fdb26bc73f343c447998b88c5a",
+  "checks": {
+    "canary35": 35,
+    "frontier85": 85,
+    "residual13": 13,
+    "flippers45": 45,
+    "persistent70_original": 70,
+    "common_final7": 7,
+    "frontier_persistent40": 40,
+    "canary_x_frontier": 0,
+    "residual13_subset_frontier": true,
+    "common7_forced_into_frontier": true,
+    "canary_arms": 35,
+    "arms_unsampled_by_canary": 9,
+    "alwayspass_per_arm_min": 3
+  },
+  "notes": "Issue T1-01 says all-three-disjoint but also forces the 7 common residuals into frontier and defines residual13 as a subset; cannot both hold. Resolved in favour of actual T1-02 usage: canary is disjoint; residual13 sits inside frontier85.",
+  "verdict": "PASS"
+}

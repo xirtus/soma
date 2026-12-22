@@ -1,0 +1,41 @@
+{
+  "wave": "wave112_speculative_pld_ising_speed",
+  "hardware": "Tesla T4",
+  "m15_base": {
+    "ok": 20,
+    "tokens": 2938,
+    "s": 111.4,
+    "tok_s": 26.37
+  },
+  "m15_ising_eat": {
+    "ok": 20,
+    "tokens": 2919,
+    "s": 108.9,
+    "tok_s": 26.81
+  },
+  "m3_base": {
+    "ok": 24,
+    "tokens": 3328,
+    "s": 155.16,
+    "tok_s": 21.45
+  },
+  "m3_pld": {
+    "ok": 24,
+    "tokens": 3332,
+    "s": 132.91,
+    "tok_s": 25.07
+  },
+  "m3_spec_1p5b": {
+    "ok": 24,
+    "tokens": 3332,
+    "s": 166.34,
+    "tok_s": 20.03
+  },
+  "speedups": {
+    "ising_eat_1p5b": 1.02,
+    "pld_3b": 1.17,
+    "spec_1p5b_to_3b": 0.93
+  },
+  "verdict": "KILL",
+  "elapsed_s": 711.61
+}

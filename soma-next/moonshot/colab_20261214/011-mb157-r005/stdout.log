@@ -1,0 +1,183 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+cal_mc 192 {'stock': {'cal_mc': 1.183132383001066, 'test_mc': 0.0, 'test_integer': 0.0}, 'prefill': {'cal_mc': 1.4393856729948311, 'test_mc': 0.0, 'test_integer': 0.0}, 'residual': {'cal_mc': 1.438491870998405, 'test_mc': 0.0, 'test_integer': 0.0}}
+test_mc 384 {'stock': {'cal_mc': 1.183132383001066, 'test_mc': 2.3910068809891527, 'test_integer': 0.0}, 'prefill': {'cal_mc': 1.4393856729948311, 'test_mc': 2.91158136300146, 'test_integer': 0.0}, 'residual': {'cal_mc': 1.438491870998405, 'test_mc': 2.908694233006827, 'test_integer': 0.0}}
+test_integer 96 {'stock': {'cal_mc': 1.183132383001066, 'test_mc': 2.3910068809891527, 'test_integer': 2.338098373998946}, 'prefill': {'cal_mc': 1.4393856729948311, 'test_mc': 2.91158136300146, 'test_integer': 1.3668155199957255}, 'residual': {'cal_mc': 1.438491870998405, 'test_mc': 2.908694233006827, 'test_integer': 2.428872077998676}}
+{
+  "experiment": "MB157_r005",
+  "seed": 157005,
+  "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "revision": null,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "transformers": "5.24.1",
+  "torch": "2.14.1+cu130",
+  "quantization": "Q4 simulated group64 BF16",
+  "scale": 0.9749007225036621,
+  "projection_calibration_sha": "6f6a7434eae4617728d0e3b5750813b36b63e9de329e847a9ee72c9b37487245",
+  "archived_prompt_set_sha": "56ddb12f0aab85d69d0be8f248ea25c1ab22b31029e376736b8df75b57783f6c",
+  "script_sha": "5e10c7711ff9458ba9207e69638a221416057c69f46e0799c5e8878ffe6e0d0a",
+  "prior_sha": "0a60927e3c8a604c08ca96a12f638b0526cb82ab3604e529ce0076ea992d3747",
+  "cap": 8,
+  "batch": 16,
+  "arms": "stock, r004 full overwrite, independent replay 0.25 residual preserving original KVs in 8:16",
+  "sham_equal": true,
+  "label_ids": [
+    32,
+    33,
+    34,
+    35
+  ],
+  "summary": {
+    "stock": {
+      "raw": {
+        "total": 96,
+        "correct": 31,
+        "first_order": 30,
+        "correct_views": 107,
+        "stable": 2,
+        "nll": 1.3640330710052457,
+        "ece": 0.025657088409046434
+      },
+      "diagnostic_temperature": 2.0,
+      "calibrated": {
+        "total": 96,
+        "correct": 31,
+        "first_order": 30,
+        "correct_views": 107,
+        "stable": 2,
+        "nll": 1.3709085646571693,
+        "ece": 0.04951772634479196
+      },
+      "integer_correct": 2,
+      "valid_integer": 78,
+      "cap_hits": 18,
+      "seconds": {
+        "cal_mc": 1.183132383001066,
+        "test_mc": 2.3910068809891527,
+        "test_integer": 2.338098373998946
+      },
+      "families": {
+        "age": 4,
+        "bases": 4,
+        "trace": 2,
+        "mod": 3,
+        "seq": 2,
+        "lcm": 4,
+        "xor": 1,
+        "grid": 2,
+        "poly": 1,
+        "vm": 3,
+        "primes": 3,
+        "det": 2
+      }
+    },
+    "prefill": {
+      "raw": {
+        "total": 96,
+        "correct": 27,
+        "first_order": 25,
+        "correct_views": 99,
+        "stable": 0,
+        "nll": 1.3783715805465735,
+        "ece": 0.014085888369737721
+      },
+      "diagnostic_temperature": 3.0,
+      "calibrated": {
+        "total": 96,
+        "correct": 27,
+        "first_order": 25,
+        "correct_views": 99,
+        "stable": 0,
+        "nll": 1.3816545163959886,
+        "ece": 0.019288153955374334
+      },
+      "integer_correct": 2,
+      "valid_integer": 95,
+      "cap_hits": 1,
+      "seconds": {
+        "cal_mc": 1.4393856729948311,
+        "test_mc": 2.91158136300146,
+        "test_integer": 1.3668155199957255
+      },
+      "families": {
+        "age": 3,
+        "bases": 4,
+        "trace": 3,
+        "mod": 2,
+        "seq": 2,
+        "lcm": 1,
+        "xor": 1,
+        "grid": 2,
+        "poly": 1,
+        "vm": 3,
+        "primes": 3,
+        "det": 2
+      },
+      "paired_mc": {
+        "gained": 5,
+        "lost": 9,
+        "nominal_mcnemar_p": 0.4239501953125
+      },
+      "paired_integer": {
+        "gained": 0,
+        "lost": 0,
+        "nominal_mcnemar_p": 1.0
+      }
+    },
+    "residual": {
+      "raw": {
+        "total": 96,
+        "correct": 31,
+        "first_order": 26,
+        "correct_views": 104,
+        "stable": 0,
+        "nll": 1.367287767169076,
+        "ece": 0.029389726407786736
+      },
+      "diagnostic_temperature": 1.5,
+      "calibrated": {
+        "total": 96,
+        "correct": 31,
+        "first_order": 26,
+        "correct_views": 104,
+        "stable": 0,
+        "nll": 1.3706554651042313,
+        "ece": 0.04409266386314926
+      },
+      "integer_correct": 2,
+      "valid_integer": 86,
+      "cap_hits": 10,
+      "seconds": {
+        "cal_mc": 1.438491870998405,
+        "test_mc": 2.908694233006827,
+        "test_integer": 2.428872077998676
+      },
+      "families": {
+        "age": 3,
+        "bases": 3,
+        "trace": 2,
+        "mod": 3,
+        "seq": 2,
+        "lcm": 4,
+        "xor": 2,
+        "grid": 3,
+        "poly": 2,
+        "vm": 2,
+        "primes": 3,
+        "det": 2
+      },
+      "paired_mc": {
+        "gained": 3,
+        "lost": 3,
+        "nominal_mcnemar_p": 1.0
+      },
+      "paired_integer": {
+        "gained": 0,
+        "lost": 0,
+        "nominal_mcnemar_p": 1.0
+      }
+    }
+  },
+  "verdict": "NO_RECOVERY",
+  "timing": "synchronized device wall seconds excluding tokenization; 4 option rotations per test question",
+  "caveat": "Matched quartets share options, nominal per-question p values are descriptive only."
+}

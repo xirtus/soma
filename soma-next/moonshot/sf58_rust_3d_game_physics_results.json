@@ -1,0 +1,317 @@
+{
+  "experiment": "SF-58_rust_3d_game_physics_math_cartridge",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 199.34,
+  "cartridge": {
+    "path": "/tmp/rust-3d-game-physics-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x93601A92"
+  },
+  "base": {
+    "core_ppl": 1.7799,
+    "train": {
+      "passed": 0,
+      "total": 8,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "tr_dot3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn dot3(a: [f32; 3], b: [f32; 3]) -> f32 {\n    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]\n}\n```"
+        },
+        {
+          "id": "tr_cross3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn cross3(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {\n    [\n        a[1] * b[2] - a[2] * b[1],\n        a[2] * b[0] - a[0] * b[2],\n        a[0] * b[1] - a[1] * b[0]\n    ]\n}\n```"
+        },
+        {
+          "id": "tr_aabb_hit",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn aabb_overlap(min_a: [f32; 3], max_a: [f32; 3], min_b: [f32; 3], max_b: [f32; 3]) -> bool {\n    for i in 0..3 {\n        if !(min_a[i] <= max_b[i] && min_b[i] <= max_a[i]) {\n            return false;\n        }\n    }\n    true\n}\n```"
+        },
+        {
+          "id": "tr_reflect3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn reflect3(v: [f32; 3], n: [f32; 3]) -> [f32; 3] {\n    let dot_product = v.iter().zip(n.iter()).map(|(&a, &b)| a * b).sum::<f32>();\n    v.map(|&a| a - 2.0 * dot_product * b)\n}\n```"
+        },
+        {
+          "id": "tr_spring_f",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn hooke_spring(disp: f32, vel: f32, k: f32, damp: f32) -> f32 {\n    -k * disp - damp * vel\n}\n```"
+        },
+        {
+          "id": "tr_smoothstep",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {\n    let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);\n    t * t * (3.0 - 2.0 * t)\n}\n```"
+        },
+        {
+          "id": "tr_point_sphere",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn point_in_sphere(p: [f32; 3], c: [f32; 3], r: f32) -> bool {\n    let squared_distance = (p[0] - c[0]).powi(2) + (p[1] - c[1]).powi(2) + (p[2] - c[2]).powi(2);\n    squared_distance <= r.powi(2)\n}\n```"
+        },
+        {
+          "id": "tr_verlet",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn verlet_next(curr: f32, prev: f32, acc: f32, dt: f32) -> f32 {\n    2.0 * curr - prev + acc * dt * dt\n}\n```"
+        }
+      ]
+    },
+    "unseen": {
+      "passed": 0,
+      "total": 12,
+      "rate": 0.0,
+      "details": [
+        {
+          "id": "u01_len3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn len3(v: [f32; 3]) -> f32 {\n    (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()\n}\n```"
+        },
+        {
+          "id": "u02_dist3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn dist3(a: [f32; 3], b: [f32; 3]) -> f32 {\n    let dx = a[0] - b[0];\n    let dy = a[1] - b[1];\n    let dz = a[2] - b[2];\n    dx.powi(2) + dy.powi(2) + dz.powi(2).sqrt()\n}\n```"
+        },
+        {
+          "id": "u03_lerp3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {\n    let mut result = [0.0; 3];\n    for i in 0..3 {\n        result[i] = a[i] + (b[i] - a[i]) * t;\n    }\n    result\n}\n```"
+        },
+        {
+          "id": "u04_sphere_hit",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn spheres_overlap(c1: [f32; 3], r1: f32, c2: [f32; 3], r2: f32) -> bool {\n    let squared_distance = (c1[0] - c2[0]).powi(2) + (c1[1] - c2[1]).powi(2) + (c1[2] - c2[2]).powi(2);\n    squared_distance <= (r1 + r2) * (r1 + r2)\n}\n```"
+        },
+        {
+          "id": "u05_point_aabb",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn point_in_aabb(p: [f32; 3], lo: [f32; 3], hi: [f32; 3]) -> bool {\n    for i in 0..3 {\n        if !(lo[i] <= p[i] && p[i] <= hi[i]) {\n            return false;\n        }\n    }\n    true\n}\n```"
+        },
+        {
+          "id": "u06_ray_point",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn ray_at(origin: [f32; 3], dir: [f32; 3], t: f32) -> [f32; 3] {\n    origin.map(|o| o + dir[o as usize] * t)\n}\n```"
+        },
+        {
+          "id": "u07_norm3",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn normalize3(v: [f32; 3]) -> [f32; 3] {\n    let len = (v[0].powi(2) + v[1].powi(2) + v[2].powi(2)).sqrt();\n    if len < 1e-8 {\n        [0.0; 3]\n    } else {\n        [v[0] / len, v[1] / len, v[2] / len]\n    }\n}\n```"
+        },
+        {
+          "id": "u08_kinetic_e",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn kinetic_energy(mass: f32, vel: [f32; 3]) -> f32 {\n    0.5 * mass * (vel[0].powi(2) + vel[1].powi(2) + vel[2].powi(2))\n}\n```"
+        },
+        {
+          "id": "u09_drag_force",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn drag_1d(vel: f32, coeff: f32) -> f32 {\n    -coeff * vel * vel.abs()\n}\n```"
+        },
+        {
+          "id": "u10_schlick",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn fresnel_schlick(cos_theta: f32, f0: f32) -> f32 {\n    f0 + (1.0 - f0) * (1.0 - cos_theta).clamp(0.0, 1.0).powi(5)\n}\n```"
+        },
+        {
+          "id": "u11_plane_dist",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn signed_plane_dist(p: [f32; 3], n: [f32; 3], d: f32) -> f32 {\n    p[0] * n[0] + p[1] * n[1] + p[2] * n[2] + d\n}\n```"
+        },
+        {
+          "id": "u12_impulse_vel",
+          "ok": false,
+          "reason": "MARKDOWN_FENCE_VIOLATION",
+          "gen": "```rust\npub fn apply_impulse(vel: [f32; 3], impulse: [f32; 3], inv_mass: f32) -> [f32; 3] {\n    let mut new_vel = vel;\n    for i in 0..3 {\n        new_vel[i] += impulse[i] * inv_mass;\n    }\n    new_vel\n}\n```"
+        }
+      ]
+    }
+  },
+  "solo": {
+    "core_ppl": 1.7772,
+    "drift_pct": -0.1518,
+    "unseen": {
+      "passed": 10,
+      "total": 12,
+      "rate": 0.8333,
+      "details": [
+        {
+          "id": "u01_len3",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn len3(v: [f32; 3]) -> f32 {\n    (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()\n}"
+        },
+        {
+          "id": "u02_dist3",
+          "ok": false,
+          "reason": "RUSTC:error: mismatched closing delimiter: `)`",
+          "gen": "pub fn dist3(a: [f32; 3], b: [f32; 3]) -> f32 {\n    let dx = a[0] - b[0];\n    let dy = a[1] - b[1];\n    let dz = a[2] - b[2];\n    dx * dx + dy * dy + dz * dz).sqrt()\n}"
+        },
+        {
+          "id": "u03_lerp3",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {\n    [\n        a[0] + (b[0] - a[0]) * t,\n        a[1] + (b[1] - a[1]) * t,\n        a[2] + (b[2] - a[2]) * t,\n    ]\n}"
+        },
+        {
+          "id": "u04_sphere_hit",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn spheres_overlap(c1: [f32; 3], r1: f32, c2: [f32; 3], r2: f32) -> bool {\n    let dx = c1[0] - c2[0];\n    let dy = c1[1] - c2[1];\n    let dz = c1[2] - c2[2];\n    dx * dx + dy * dy + dz * dz <= (r1 + r2) * (r1 + r2)\n}"
+        },
+        {
+          "id": "u05_point_aabb",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn point_in_aabb(p: [f32; 3], lo: [f32; 3], hi: [f32; 3]) -> bool {\n    for i in 0..3 {\n        if !(lo[i] <= p[i] && p[i] <= hi[i]) {\n            return false;\n        }\n    }\n    true\n}"
+        },
+        {
+          "id": "u06_ray_point",
+          "ok": false,
+          "reason": "RUSTC:error[E0369]: cannot multiply `[f32; 3]` by `f32`",
+          "gen": "pub fn ray_at(origin: [f32; 3], dir: [f32; 3], t: f32) -> [f32; 3] {\n    origin + dir * t\n}"
+        },
+        {
+          "id": "u07_norm3",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn normalize3(v: [f32; 3]) -> [f32; 3] {\n    let len = (v[0].powi(2) + v[1].powi(2) + v[2].powi(2)).sqrt();\n    if len < 1e-8 {\n        [0.0; 3]\n    } else {\n        [v[0] / len, v[1] / len, v[2] / len]\n    }\n}"
+        },
+        {
+          "id": "u08_kinetic_e",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn kinetic_energy(mass: f32, vel: [f32; 3]) -> f32 {\n    0.5 * mass * (vel[0].powi(2) + vel[1].powi(2) + vel[2].powi(2))\n}"
+        },
+        {
+          "id": "u09_drag_force",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn drag_1d(vel: f32, coeff: f32) -> f32 {\n    -coeff * vel * vel.abs()\n}"
+        },
+        {
+          "id": "u10_schlick",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn fresnel_schlick(cos_theta: f32, f0: f32) -> f32 {\n    f0 + (1.0 - f0) * (1.0 - cos_theta).clamp(0.0, 1.0).powi(5)\n}"
+        },
+        {
+          "id": "u11_plane_dist",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn signed_plane_dist(p: [f32; 3], n: [f32; 3], d: f32) -> f32 {\n    p[0] * n[0] + p[1] * n[1] + p[2] * n[2] + d\n}"
+        },
+        {
+          "id": "u12_impulse_vel",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn apply_impulse(vel: [f32; 3], impulse: [f32; 3], inv_mass: f32) -> [f32; 3] {\n    let mut new_vel = vel;\n    for i in 0..3 {\n        new_vel[i] += impulse[i] * inv_mass;\n    }\n    new_vel\n}"
+        }
+      ]
+    }
+  },
+  "pushpull_neg15": {
+    "core_ppl": 1.7807,
+    "drift_pct": 0.0477,
+    "unseen": {
+      "passed": 10,
+      "total": 12,
+      "rate": 0.8333,
+      "details": [
+        {
+          "id": "u01_len3",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn len3(v: [f32; 3]) -> f32 {\n    (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()\n}"
+        },
+        {
+          "id": "u02_dist3",
+          "ok": false,
+          "reason": "RUSTC:error: mismatched closing delimiter: `)`",
+          "gen": "pub fn dist3(a: [f32; 3], b: [f32; 3]) -> f32 {\n    let dx = a[0] - b[0];\n    let dy = a[1] - b[1];\n    let dz = a[2] - b[2];\n    dx * dx + dy * dy + dz * dz).sqrt()\n}"
+        },
+        {
+          "id": "u03_lerp3",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {\n    [\n        a[0] + (b[0] - a[0]) * t,\n        a[1] + (b[1] - a[1]) * t,\n        a[2] + (b[2] - a[2]) * t,\n    ]\n}"
+        },
+        {
+          "id": "u04_sphere_hit",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn spheres_overlap(c1: [f32; 3], r1: f32, c2: [f32; 3], r2: f32) -> bool {\n    let dx = c1[0] - c2[0];\n    let dy = c1[1] - c2[1];\n    let dz = c1[2] - c2[2];\n    dx * dx + dy * dy + dz * dz <= (r1 + r2) * (r1 + r2)\n}"
+        },
+        {
+          "id": "u05_point_aabb",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn point_in_aabb(p: [f32; 3], lo: [f32; 3], hi: [f32; 3]) -> bool {\n    for i in 0..3 {\n        if !(lo[i] <= p[i] && p[i] <= hi[i]) {\n            return false;\n        }\n    }\n    true\n}"
+        },
+        {
+          "id": "u06_ray_point",
+          "ok": false,
+          "reason": "RUSTC:error[E0369]: cannot multiply `[f32; 3]` by `f32`",
+          "gen": "pub fn ray_at(origin: [f32; 3], dir: [f32; 3], t: f32) -> [f32; 3] {\n    origin + dir * t\n}"
+        },
+        {
+          "id": "u07_norm3",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn normalize3(v: [f32; 3]) -> [f32; 3] {\n    let len = (v[0].powi(2) + v[1].powi(2) + v[2].powi(2)).sqrt();\n    if len < 1e-8 {\n        [0.0; 3]\n    } else {\n        [v[0] / len, v[1] / len, v[2] / len]\n    }\n}"
+        },
+        {
+          "id": "u08_kinetic_e",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn kinetic_energy(mass: f32, vel: [f32; 3]) -> f32 {\n    0.5 * mass * (vel[0].powi(2) + vel[1].powi(2) + vel[2].powi(2))\n}"
+        },
+        {
+          "id": "u09_drag_force",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn drag_1d(vel: f32, coeff: f32) -> f32 {\n    -coeff * vel * vel.abs()\n}"
+        },
+        {
+          "id": "u10_schlick",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn fresnel_schlick(cos_theta: f32, f0: f32) -> f32 {\n    f0 + (1.0 - f0) * (1.0 - cos_theta).clamp(0.0, 1.0).powi(5)\n}"
+        },
+        {
+          "id": "u11_plane_dist",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn signed_plane_dist(p: [f32; 3], n: [f32; 3], d: f32) -> f32 {\n    p[0] * n[0] + p[1] * n[1] + p[2] * n[2] + d\n}"
+        },
+        {
+          "id": "u12_impulse_vel",
+          "ok": true,
+          "reason": "RUST_PHYS_PASS",
+          "gen": "pub fn apply_impulse(vel: [f32; 3], impulse: [f32; 3], inv_mass: f32) -> [f32; 3] {\n    let mut new_vel = vel;\n    for i in 0..3 {\n        new_vel[i] += impulse[i] * inv_mass;\n    }\n    new_vel\n}"
+        }
+      ]
+    }
+  },
+  "best_mode": "Solo_Pos",
+  "lift_pp": 83.33,
+  "best_drift_pct": -0.1518,
+  "verdict": "KEEP"
+}

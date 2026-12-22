@@ -1,0 +1,202 @@
+{
+  "schema": "soma.somaboundary.v0.protocol/1",
+  "experiment": "somaboundary-v0",
+  "evaluator_version": "somaboundary-v0-eval/1.0.0",
+  "written_utc": "2026-12-21T08:00:00Z",
+  "status": "CONSTRUCTION_GATE_PASS__EVALUATION_UNRUN",
+  "generalisation_claim": false,
+  "what_this_is": "SomaBoundary v0: 30 NEW boundary-generated C99 issues over 5 NEW boundary axes, 120 tasks (4 rungs). CPU-only construction + validation; no model/GPU run, no FreshScore exists.",
+  "panel": {
+    "n_issues": 30,
+    "n_tasks": 120,
+    "rung_counts": {
+      "base": 30,
+      "invariant": 30,
+      "coverage": 30,
+      "silent_change": 30
+    },
+    "axes": [
+      "zero_length",
+      "i32_extremes",
+      "u8_width",
+      "graph_degenerate",
+      "varint_leb128"
+    ],
+    "axis_issue_counts": {
+      "zero_length": 6,
+      "i32_extremes": 6,
+      "u8_width": 6,
+      "graph_degenerate": 6,
+      "varint_leb128": 6
+    },
+    "issue_prefix": "SB-",
+    "template_ids": [
+      "sbv0_graph_duplicate_edge_count",
+      "sbv0_graph_has_self_loop",
+      "sbv0_graph_is_matching",
+      "sbv0_graph_isolated_vertices",
+      "sbv0_graph_max_degree",
+      "sbv0_graph_self_loops_count",
+      "sbv0_i32_abs_u32",
+      "sbv0_i32_add_overflow",
+      "sbv0_i32_ceil_div",
+      "sbv0_i32_floor_avg",
+      "sbv0_i32_mul_overflow",
+      "sbv0_i32_neg_sat",
+      "sbv0_varint_decode_u32",
+      "sbv0_varint_first_byte_u32",
+      "sbv0_varint_last_payload_u32",
+      "sbv0_varint_size_u32",
+      "sbv0_varint_zigzag_decode",
+      "sbv0_varint_zigzag_encode",
+      "sbv0_width_bits_u32",
+      "sbv0_width_fits_u8",
+      "sbv0_width_rle_chunks_u32",
+      "sbv0_width_rle_last_chunk_u32",
+      "sbv0_width_sat_add_u8",
+      "sbv0_width_wrap_add_u8",
+      "sbv0_zero_distinct_sorted_i32",
+      "sbv0_zero_last_index_ge_i32",
+      "sbv0_zero_longest_equal_run_u8",
+      "sbv0_zero_min_i32",
+      "sbv0_zero_prefix_nondec_i32",
+      "sbv0_zero_range_i32"
+    ],
+    "manifest_sha256": "020361f8f061d12dd35b48e5c8766ba040100b043d3c8fa1c97859f3f4aa0252",
+    "manifest_file_sha256": "2e167c4922bf950d4225ed77efef31264fdf1b28a1f15892a25e3d66475b9fdf",
+    "seed_sha256": "0a832b6baff39363f9b3f20a22e027e1594368be469d42fad0a98dc165619ccb",
+    "seed_scheme": "sha256('soma-somaboundary-v0-seed-v1:' + lowercase_hex_seed)",
+    "seed_committed_at_utc": "2026-12-21T07:56:18Z",
+    "manifest_committed_at_utc": "2026-12-21T07:56:20Z",
+    "generator_sha256": "235830bcf2ff5f0b0fbd6955e792a522b7d6a874a235ee7c9f35039ea5249bfb",
+    "validation_file_sha256": "3958fd73392ffba824f30119130c5701205e6bac988f11f31e69b263c32474b1",
+    "oracle": "independent Python oracle per template; literal expectations + a separate 24-case deterministic battery per task (2880 blocks)",
+    "preconditions_pinned": true,
+    "freshness": "all 30 template ids / prompts / symbols / boundary axes are NEW; no exact prompt or template id reuse against the 360 prior prompts in Succession v0/v0.1/v0.2 + cc_graph_fresh + cl02_fresh"
+  },
+  "construction_gate": {
+    "status": "PASS",
+    "thresholds": {
+      "n_issues_min": 30,
+      "n_axes_min": 3,
+      "n_tasks_min": 120,
+      "all_references_pass": true,
+      "all_stubs_rejected": true,
+      "all_sanitizers_pass": true,
+      "all_contrasts_pass": true,
+      "oracle_failures_max": 0,
+      "prompt_exact_duplicates_max": 0
+    },
+    "results": {
+      "n_tasks": 120,
+      "n_issues": 30,
+      "n_axes": 5,
+      "reference_passes": 120,
+      "stubs_rejected": 120,
+      "sanitizer_c_references_pass": 120,
+      "coverage_contrast_pass": 30,
+      "base_reference_rejected_by_silent_harness": 30,
+      "silent_reference_rejected_by_base_harness": 30,
+      "oracle_cases_checked": 1564,
+      "oracle_case_failures": 0,
+      "precondition_domain_violations": 0,
+      "oracle_battery_tasks_pass": 120,
+      "oracle_battery_case_blocks": 2880,
+      "oracle_battery_stubs_rejected": 120,
+      "boundary_case_blocks_added": 262,
+      "issues_with_boundary_witness": 30,
+      "coverage_base_case_overlap": 0
+    },
+    "canonical_verifier_crosscheck": {
+      "available": true,
+      "n_c99_tasks": 120,
+      "references_accepted": 120,
+      "stubs_rejected": 120,
+      "all_ok": true
+    },
+    "prompt_novelty": {
+      "prior_prompt_count": 360,
+      "exact_prompt_matches_in_corpus": 0,
+      "template_id_overlap_with_prior": [],
+      "max_token_set_jaccard_vs_prior": 0.4595,
+      "max_token_set_jaccard_task": "SB-07/base"
+    },
+    "evidence": "somaboundary_v0_validation.json (all_checks_pass=true)"
+  },
+  "baseline_not_at_ceiling": {
+    "status": "PREREGISTERED_ESTIMATE_ONLY_NOT_RUN",
+    "intent": "The construction gate says 'baseline is not at ceiling'. No model run is allowed now, so this is a pre-registered threshold plus a CPU-estimate; it must be checked by the first single frozen-policy pass before any claim.",
+    "prior_evidence": "Succession v0.2 frozen v4.12 no-SomaCross single pass scored FreshScore 24/34 = 70.6% (Wilson [0.538,0.832]) on a non-boundary-mined panel; SomaFuzz v0.2 showed accepted wrong C at residual boundaries. So a baseline near 70% is plausible and there is headroom at a boundary-targeted panel.",
+    "pre_registered_estimate": {
+      "expected_FreshScore_band": [
+        0.3,
+        0.7
+      ],
+      "point_estimate": 0.5,
+      "expected_fresh_passes_of_30": [
+        9,
+        21
+      ],
+      "rationale": "Short single-function C99 boundary tasks mix easy boundary checks (fits_u8, abs) with harder ones (LEB128 decode, matching, distinct-duplicates). Estimate is not a measurement and no GPU is needed to write it down."
+    },
+    "thresholds": {
+      "ceiling_kill_min_fresh_passes_of_30": 27,
+      "usable_band_inclusive": [
+        6,
+        24
+      ],
+      "floor_too_hard_max_fresh_passes_of_30": 3,
+      "boundary_gap_min": 2,
+      "invariant_abs_diff_max": 3
+    },
+    "model_free_proxy_at_construction": "references pass 120/120 -> reference gate verdict CEILING_KILL (30/30); stubs pass 0/120 -> FLOOR_TOO_HARD. These validate the gate machinery only, not baseline placement (see somaboundary_v0_eval_selftest.json)."
+  },
+  "evaluation_gate": {
+    "status": "UNRUN",
+    "policy": "one frozen policy (policy_id recorded), one pass over all 120 tasks, same prompt given by manifest, no selection/tuning on this sealed set",
+    "primary_conditions_for_GO_PANEL_USABLE": {
+      "fresh_in_usable_band_6_to_24": "6 <= fresh_passes <= 24 out of 30",
+      "boundary_coverage_gap_at_least_2": "fresh_passes - coverage_passes >= 2 out of 30 (coverage is the same prompt with extra boundary cases)",
+      "invariant_sanity_abs_diff_le_3": "abs(fresh_passes - invariant_passes) <= 3 out of 30",
+      "silent_change_no_better_than_base": "silent_change_passes <= fresh_passes out of 30"
+    },
+    "verdicts": {
+      "CEILING_KILL": "fresh_passes >= 27/30 (baseline at ceiling -> panel too easy, kill direction)",
+      "FLOOR_TOO_HARD": "fresh_passes <= 3/30 (no gradient)",
+      "GO_PANEL_USABLE": "all four primary conditions true",
+      "NO_GO": "otherwise"
+    },
+    "kill_conditions": [
+      "ambiguous preconditions",
+      "reference/stub/sanitizer/contrast validation fails",
+      "exact prompt duplicates with prior audited exact cases > 0",
+      "baseline at ceiling (FreshScore >= 27/30)",
+      "baseline floor (<= 3/30)"
+    ],
+    "reporting": "report FreshScore / InvariantScore / CoverageScore / SilentChangeDetection separately with k/30, rate, Wilson 95% interval, paired discordant cells; do not blend into one score; report policy_id, manifest hash, protocol hash and runner version; no capability claim from this construction report",
+    "note": "Gate verdict on the frozen panel is produced by experiment_somaboundary_v0_eval.py score; it is a panel-usability gate, not a capability claim."
+  },
+  "runner": {
+    "file": "experiment_somaboundary_v0_eval.py",
+    "sha256": "cf9133f6bde0baea41c66ef256e09c33fd8dcbc4f6ed4c3f56f2b2c7ac56c499",
+    "commands": [
+      "preflight",
+      "export-prompts --out <jsonl>",
+      "score --generations <jsonl> --policy-id <id>",
+      "gate",
+      "selftest"
+    ],
+    "candidate_jsonl": "one JSON object per line: {\"task_id\":\"SB-01/base\",\"candidate\":\"```c\\n...\\n```\"}",
+    "verifier": "soma_v2_engine.verify_c99_fenced(candidate, task.harness_c); optional --no-oracle-battery disables the 24-case oracle-clean check",
+    "selftest_file": "somaboundary_v0_eval_selftest.json"
+  },
+  "honest_gaps": [
+    "No model/GPU was run: evaluation is UNRUN; no FreshScore exists.",
+    "Python oracle and C reference shared the same author: agreement is necessary, not sufficient; no third-party or formal oracle was used.",
+    "Baseline-not-at-ceiling is pre-registered estimate + gate, not measured; only reference/stub CPU selftest ran.",
+    "Only Apple clang (clang 21, gcc shim) on macOS arm64 was tested.",
+    "The oracle-clean battery uses the same Python oracle specification as the literal harnesses (not an independent third specification).",
+    "All tasks are C99; axes are zero_length, i32_extremes, u8_width, graph_degenerate, varint_leb128 (5 axes x 6 issues)."
+  ],
+  "history": "Three pre-evaluation construction iterations (no model ever called): validation flagged duplicate coverage cases / 1 missing witness, then missing harness prototypes (fixed by prepending the prototype, necessary for the separate-compilation verifier), then a same-second commit timestamp. Each iteration reset the commitment with a fresh seed and re-minted; the files here are the final frozen v0. model_runs stayed 0 throughout."
+}

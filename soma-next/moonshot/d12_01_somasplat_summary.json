@@ -1,0 +1,62 @@
+{
+  "schema": "soma.d12_01.somasplat_summary/0.1",
+  "verdict": "KILL_D12_01_GAUSSIAN_SPLAT_ROUTER",
+  "panel": "32 skills x10 (Wave300 ARMS_16+EXTRA_16), 5-shot per class x 5 random splits, layer14 h_mid",
+  "primary_h_mean": {
+    "top1": {
+      "mean_cosine": 0.795,
+      "euclidean": 0.7887,
+      "gaussian_diag": 0.785,
+      "gaussian_rank4": 0.7787,
+      "logistic": 0.855
+    },
+    "top2": {
+      "mean_cosine": 0.9112,
+      "euclidean": 0.8988,
+      "gaussian_diag": 0.8987,
+      "gaussian_rank4": 0.8987,
+      "logistic": 0.9575
+    }
+  },
+  "secondary_h_last": {
+    "top1": {
+      "mean_cosine": 0.7825,
+      "euclidean": 0.78,
+      "gaussian_diag": 0.7575,
+      "gaussian_rank4": 0.8,
+      "logistic": 0.8975
+    },
+    "top2": {
+      "mean_cosine": 0.8925,
+      "euclidean": 0.8938,
+      "gaussian_diag": 0.8688,
+      "gaussian_rank4": 0.9025,
+      "logistic": 0.9737
+    }
+  },
+  "gate": {
+    "rule": "gaussian top1 >= best non-gaussian baseline +5pp OR true top-2 mixture gain >=2pp",
+    "gaussian_top1_vs_logistic_mean": [
+      -0.0763,
+      0.855,
+      0.785
+    ],
+    "gaussian_top1_vs_logistic_last": [
+      -0.0975,
+      0.8975,
+      0.8
+    ],
+    "naive_top2_coverage_branch": "true mechanically (top2 includes top1) but not accepted as a mixture win; logistic top2 .9575/.9738 also beats gaussian top2 .899/.9025",
+    "pass": false
+  },
+  "notes": [
+    "Gaussian diag/rank4 top1 ~0.78-0.80 vs logistic .855/.8975.",
+    "Mean-cosine/euclidean also beat Gaussian on mean-pool.",
+    "Use qera-healed bf16 base layer14; prompt mean / last token; 5-shot per class."
+  ],
+  "files": [
+    "soma-next/moonshot/d12_01_somasplat_results.json",
+    "soma-next/moonshot/d12_01_somasplat_results_last.json",
+    "/content/d12_01_somasplat/hmid_layer14.npz"
+  ]
+}

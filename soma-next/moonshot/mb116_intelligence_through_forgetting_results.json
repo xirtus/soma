@@ -1,0 +1,20 @@
+{
+  "experiment": "MB-116",
+  "title": "Wild Bet #8 \u2014 Intelligence Through Forgetting (4 Principles [87.5% Forgotten] vs 32-Memory Replay)",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 83.5,
+  "replay_32": {
+    "unseen": 12,
+    "pct": 100.0,
+    "drift_pct": 0.034,
+    "sleep_s": 25.13
+  },
+  "forget_4_principles": {
+    "unseen": 11,
+    "pct": 91.67,
+    "drift_pct": -0.073,
+    "sleep_s": 12.12
+  },
+  "sleep_speedup_x": 2.07,
+  "verdict": "KILL"
+}

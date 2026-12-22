@@ -1,0 +1,886 @@
+{
+  "7": {
+    "champion": {
+      "arm": "bug",
+      "seed": 20261226,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter() {\n        v.push(-x);\n    }\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "error[E0499]: cannot borrow `*v` as mutable more than once at a time | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter_mut() {\n        v.push(-*x);\n    }\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "error[E0499]: cannot borrow `*v` as mutable more than once at a time | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter_mut() {\n        v.push(-x.clone());\n    }\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "error[E0600]: cannot apply unary operator `-` to type `&mut i32` | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter_mut() {\n        v.push(-x);\n    }\n}"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "bug",
+      "seed": 20261226,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter() {\n        v.push(-x);\n    }\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "error[E0499]: cannot borrow `*v` as mutable more than once at a time | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter_mut() {\n        v.push(-*x);\n    }\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "error[E0499]: cannot borrow `*v` as mutable more than once at a time | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter_mut() {\n        v.push(-x.clone());\n    }\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "error[E0600]: cannot apply unary operator `-` to type `&mut i32` | error: aborting due to previous error",
+          "text": "pub fn append_negated(v: &mut Vec<i32>) {\n    for x in v.iter_mut() {\n        v.push(-x);\n    }\n}"
+        }
+      ]
+    }
+  },
+  "12": {
+    "champion": {
+      "arm": "bug",
+      "seed": 20261231,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "bug",
+      "seed": 20261231,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "error[E0308]: mismatched types | error[E0308]: mismatched types",
+          "text": "pub fn ratio_bps(a: i64, b: i64) -> f64 {\n    ((a as f64) / (b as f64)) * 10000.0\n}"
+        }
+      ]
+    }
+  },
+  "47": {
+    "champion": {
+      "arm": "sql",
+      "seed": 20261266,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "sql",
+      "seed": 20261266,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "expected=[(5,)], got=[(2,)]",
+          "text": "SELECT emp_id FROM proj GROUP BY emp_id ORDER BY SUM(hours) DESC LIMIT 1;"
+        }
+      ]
+    }
+  },
+  "175": {
+    "champion": {
+      "arm": "bit_c99",
+      "seed": 20261394,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x at even positions and y at odd positions\n    return ((x & 0xFF) << 4) | ((y >> 4) & 0xFF);\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x and y\n    return ((x & 0xFF) << 8) | ((y & 0xFF) >> 8);\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x at even positions and y at odd positions\n    return ((x & 0xAAAA) << 4) | ((y & 0x5555) >> 1);\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x at even positions and y at odd positions\n    return ((x & 0xAAAA) << 1) | ((y & 0xAAAA) >> 1);\n}"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "bit_c99",
+      "seed": 20261394,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x at even positions and y at odd positions\n    return ((x & 0xFF) << 4) | ((y >> 4) & 0xFF);\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x and y\n    return ((x & 0xFF) << 8) | ((y & 0xFF) >> 8);\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x at even positions and y at odd positions\n    return ((x & 0xAAAA) << 4) | ((y & 0x5555) >> 1);\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint32_t bit_interleave16(uint16_t x, uint16_t y) {\n    // Interleave bits of x at even positions and y at odd positions\n    return ((x & 0xAAAA) << 1) | ((y & 0xAAAA) >> 1);\n}"
+        }
+      ]
+    }
+  },
+  "176": {
+    "champion": {
+      "arm": "bit_c99",
+      "seed": 20261395,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    while (len--) {\n        crc ^= *data++;\n        for (int i = 0; i < 8; ++i) {\n            crc <<= 1;\n            if (crc & 0x80) {\n                crc ^= 0x07;\n            }\n        }\n    }\n    return crc;\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    while (len--) {\n        crc ^= *data++;\n        for (int i = 0; i < 8; ++i) {\n            if ((crc & 0x80) != 0) {\n                crc = (crc << 1) ^ 0x07;\n            } else {\n                crc <<= 1;\n            }\n        }\n    }\n    return crc;\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpfatrcreg/t.c: In function \u2018bit_crc8\u2019:",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    const uint8_t poly = 0x07;\n\n    for (size_t i = 0; i < len; ++i) {\n        for (int j = 7; j >= 0; --j) {\n            bool bit = (crc ^ data[i]) & (1 << j);\n            crc = (bit ? crc ^ poly : crc);\n        }\n    }\n\n    return crc;\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    while (len--) {\n        crc ^= *data++;\n        for (int i = 0; i < 8; ++i) {\n            crc <<= 1;\n            if (crc & 0x80) {\n                crc ^= 0x07;\n            }\n        }\n    }\n    return crc;\n}"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "bit_c99",
+      "seed": 20261395,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    while (len--) {\n        crc ^= *data++;\n        for (int i = 0; i < 8; ++i) {\n            crc <<= 1;\n            if (crc & 0x80) {\n                crc ^= 0x07;\n            }\n        }\n    }\n    return crc;\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    while (len--) {\n        crc ^= *data++;\n        for (int i = 0; i < 8; ++i) {\n            if ((crc & 0x80) != 0) {\n                crc = (crc << 1) ^ 0x07;\n            } else {\n                crc <<= 1;\n            }\n        }\n    }\n    return crc;\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmp4qo8d1vc/t.c: In function \u2018bit_crc8\u2019:",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    const uint8_t poly = 0x07;\n\n    for (size_t i = 0; i < len; ++i) {\n        for (int j = 7; j >= 0; --j) {\n            bool bit = (crc ^ data[i]) & (1 << j);\n            crc = (bit ? crc ^ poly : crc);\n        }\n    }\n\n    return crc;\n}"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "",
+          "text": "#include <stdint.h>\n\nuint8_t bit_crc8(const uint8_t *data, size_t len) {\n    uint8_t crc = 0;\n    while (len--) {\n        crc ^= *data++;\n        for (int i = 0; i < 8; ++i) {\n            crc <<= 1;\n            if (crc & 0x80) {\n                crc ^= 0x07;\n            }\n        }\n    }\n    return crc;\n}"
+        }
+      ]
+    }
+  },
+  "182": {
+    "champion": {
+      "arm": "ringbuf_c99",
+      "seed": 20261401,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "/tmp/tmp8luhuloo/t.c:34:1: error: expected \u2018;\u2019, \u2018,\u2019 or \u2018)\u2019 before \u2018int\u2019",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\n// Initialize the ring buffer\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\n// Push a value onto the ring buffer\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false; // Buffer is full\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) & r->mask;\n    return true;\n}\n\n// Pop a value from the ring buffer\nbool p2_pop(pow2_ring_t *r, int32_t *out"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "/tmp/tmpk_p82l6o/t.c: In function \u2018p2_pop\u2019:",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false;\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) % (r->mask + 1);\n    return true;\n}\n\nbool p2_pop(pow2_ring_t *r, int32_t *out) {\n    if (r->head == r->tail) {\n        return false;\n    }\n    *out = r"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpfufr44ff/t.c: In function \u2018p2_pop\u2019:",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false; // Ring buffer is full\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) % r->mask;\n    return true;\n}\n\nbool p2_pop(pow2_ring_t *r, int32_t *out) {\n    if (r->head == r->tail) {\n        return false; // Ring buffer is empty"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmpnuj8ds0r/t.c: In function \u2018p2_pop\u2019:",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false; // Ring is full\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) % (r->mask + 1);\n    return true;\n}\n\nbool p2_pop(pow2_ring_t *r, int32_t *out) {\n    if (r->head == r->tail) {\n        return false; // Ring"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "ringbuf_c99",
+      "seed": 20261401,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "/tmp/tmpuprra8c6/t.c:34:1: error: expected \u2018;\u2019, \u2018,\u2019 or \u2018)\u2019 before \u2018int\u2019",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\n// Initialize the ring buffer\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\n// Push a value onto the ring buffer\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false; // Buffer is full\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) & r->mask;\n    return true;\n}\n\n// Pop a value from the ring buffer\nbool p2_pop(pow2_ring_t *r, int32_t *out"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "/tmp/tmp84_p4iek/t.c: In function \u2018p2_pop\u2019:",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false;\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) % (r->mask + 1);\n    return true;\n}\n\nbool p2_pop(pow2_ring_t *r, int32_t *out) {\n    if (r->head == r->tail) {\n        return false;\n    }\n    *out = r"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpgjpry3q1/t.c: In function \u2018p2_pop\u2019:",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false; // Ring buffer is full\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) % r->mask;\n    return true;\n}\n\nbool p2_pop(pow2_ring_t *r, int32_t *out) {\n    if (r->head == r->tail) {\n        return false; // Ring buffer is empty"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmpim03eyl0/t.c: In function \u2018p2_pop\u2019:",
+          "text": "```c\n#include <stdint.h>\n\ntypedef struct {\n    int32_t *buf;\n    size_t mask, head, tail;\n} pow2_ring_t;\n\nvoid p2_init(pow2_ring_t *r, int32_t *mem, size_t cap_pow2) {\n    r->buf = mem;\n    r->mask = cap_pow2 - 1;\n    r->head = 0;\n    r->tail = 0;\n}\n\nbool p2_push(pow2_ring_t *r, int32_t v) {\n    if ((r->head - r->tail) == (r->mask + 1)) {\n        return false; // Ring is full\n    }\n    r->buf[r->head] = v;\n    r->head = (r->head + 1) % (r->mask + 1);\n    return true;\n}\n\nbool p2_pop(pow2_ring_t *r, int32_t *out) {\n    if (r->head == r->tail) {\n        return false; // Ring"
+        }
+      ]
+    }
+  },
+  "242": {
+    "champion": {
+      "arm": "matrix_c99",
+      "seed": 20261461,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h - 1; ++y) {\n        for (int x = 0; x < w - 1; ++x) {\n            int sum = 0;\n            for (int i = y; i <= y + 1; ++i) {\n                for (int j = x; j <= x + 1; ++j) {\n                    sum += in[i * w + j];\n                }\n            }\n            out[y * w + x] = (sum - 4) / 4;\n        }\n    }\n}\n```\n\nThis function computes the average of each 2x2 block in a given input array `in`, and stores the result in the output array `out`. The function iterates over all possible 2x2 blocks within the input image, calculates their sum, subtracts 4"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdio.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h; ++y) {\n        for (int x = 0; x < w; ++x) {\n            int sum = 0;\n            for (int dy = -1; dy <= 1; ++dy) {\n                for (int dx = -1; dx <= 1; ++dx) {\n                    if (y + dy >= 0 && y + dy < h && x + dx >= 0 && x + dx < w) {\n                        sum += in[(y + dy) * w + (x + dx)];\n                    }\n                }\n            }\n            out[y * w + x] = sum / 4;\n        }\n    }\n}\n```\n\nTo verify the correctness of this function, you can use a simple test case like this:\n\n```c\n#include <stdio.h>\n#include \"avgpool"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdio.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h; y++) {\n        for (int x = 0; x < w; x++) {\n            int sum = 0;\n            for (int i = -1; i <= 1; i++) {\n                for (int j = -1; j <= 1; j++) {\n                    if (y + i >= 0 && y + i < h && x + j >= 0 && x + j < w) {\n                        sum += in[y + i * h + (x + j) * w];\n                    }\n                }\n            }\n            out[y * w + x] = sum / 4;\n        }\n    }\n}\n```\n\nThis function iterates over each pixel in the input image and computes the average of a 2x2 block centered at that pixel. The result is stored in the"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h - 1; y++) {\n        for (int x = 0; x < w - 1; x++) {\n            int sum = 0;\n            for (int i = y; i <= y + 1; i++) {\n                for (int j = x; j <= x + 1; j++) {\n                    sum += in[i * w + j];\n                }\n            }\n            out[y * w + x] = (sum - 4) / 4;\n        }\n    }\n}\n```\n\nThis function computes the average of a 2x2 block in the input array `in`, excluding the central element, and stores the result in the corresponding position in the output array `out`. The verification should pass now."
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "matrix_c99",
+      "seed": 20261461,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h - 1; ++y) {\n        for (int x = 0; x < w - 1; ++x) {\n            int sum = 0;\n            for (int i = y; i <= y + 1; ++i) {\n                for (int j = x; j <= x + 1; ++j) {\n                    sum += in[i * w + j];\n                }\n            }\n            out[y * w + x] = (sum - 4) / 4;\n        }\n    }\n}\n```\n\nThis function computes the average of each 2x2 block in a given input array `in`, and stores the result in the output array `out`. The function iterates over all possible 2x2 blocks within the input image, calculates their sum, subtracts 4"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdio.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h; ++y) {\n        for (int x = 0; x < w; ++x) {\n            int sum = 0;\n            for (int dy = -1; dy <= 1; ++dy) {\n                for (int dx = -1; dx <= 1; ++dx) {\n                    if (y + dy >= 0 && y + dy < h && x + dx >= 0 && x + dx < w) {\n                        sum += in[(y + dy) * w + (x + dx)];\n                    }\n                }\n            }\n            out[y * w + x] = sum / 4;\n        }\n    }\n}\n```\n\nTo verify the correctness of this function, you can use a simple test case like this:\n\n```c\n#include <stdio.h>\n#include \"avgpool"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdio.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h; y++) {\n        for (int x = 0; x < w; x++) {\n            int sum = 0;\n            for (int i = -1; i <= 1; i++) {\n                for (int j = -1; j <= 1; j++) {\n                    if (y + i >= 0 && y + i < h && x + j >= 0 && x + j < w) {\n                        sum += in[y + i * h + (x + j) * w];\n                    }\n                }\n            }\n            out[y * w + x] = sum / 4;\n        }\n    }\n}\n```\n\nThis function iterates over each pixel in the input image and computes the average of a 2x2 block centered at that pixel. The result is stored in the"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid avgpool2x2_i32(const int32_t *in, int32_t *out, int h, int w) {\n    for (int y = 0; y < h - 1; y++) {\n        for (int x = 0; x < w - 1; x++) {\n            int sum = 0;\n            for (int i = y; i <= y + 1; i++) {\n                for (int j = x; j <= x + 1; j++) {\n                    sum += in[i * w + j];\n                }\n            }\n            out[y * w + x] = (sum - 4) / 4;\n        }\n    }\n}\n```\n\nThis function computes the average of a 2x2 block in the input array `in`, excluding the central element, and stores the result in the corresponding position in the output array `out`. The verification should pass now."
+        }
+      ]
+    }
+  },
+  "243": {
+    "champion": {
+      "arm": "matrix_c99",
+      "seed": 20261462,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; ++r) {\n        for (int c = 1; c < w - 1; ++c) {\n            gx[r * w + c] = \n                img[(r - 1) * w + c - 1] * -1 +\n                img[r * w + c] * 0 +\n                img[(r - 1) * w + c + 1] * 1 +\n                img[r * w + c - 2] * -2 +\n                img[r * w + c] * 0 +\n                img[r * w + c + 2] * 2;\n        }\n    }\n}\n```\n\nThis function iterates over the interior of the image (`(1<=r<h-1, 1<=c<w-1)`),"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; r++) {\n        for (int c = 1; c < w - 1; c++) {\n            gx[(r - 1) * w + (c - 1)] = img[r * w + c] * -1 +\n                                             img[(r + 1) * w + c] * -2 +\n                                             img[r * w + c + 1] * -1 +\n                                             img[r * w + c - 1] * 1 +\n                                             img[(r - 1) * w + c + 1] * 2 +\n                                             img[(r + 1) * w + c - 1] * 1;\n        }\n    }\n}\n```\n\nThis function computes the horizontal Sobel operator on a grayscale image represented by `uint8_t"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmphz9fg5sj/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; r++) {\n        for (int c = 1; c < w - 1; c++) {\n            int sum = 0;\n            sum += img[r - 1][c - 1] * -1;\n            sum += img[r - 1][c] * 0;\n            sum += img[r - 1][c + 1] * 1;\n            sum += img[r][c - 1] * -2;\n            sum += img[r][c] * 0;\n            sum += img[r][c + 1] * 2;\n            sum += img[r + 1][c - 1] * -1;\n            sum += img[r + 1][c] * 0;\n            sum += img[r + 1"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmp2gh6yc3y/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; ++r) {\n        for (int c = 1; c < w - 1; ++c) {\n            gx[c + r*w] = img[(r - 1)*w + c - 1] * -1 +\n                             img[r * w + c - 1] * 0 +\n                             img[(r + 1)*w + c - 1] * 1 +\n                             img[(r - 1)*w + c] * -2 +\n                             img[r * w + c] * 0 +\n                             img[(r + 1)*w + c] * 2 +\n                             img[(r - 1)*w + c + 1] * -1 +\n                             img[r * w + c + 1] * 0 +\n                            "
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "matrix_c99",
+      "seed": 20261462,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; ++r) {\n        for (int c = 1; c < w - 1; ++c) {\n            gx[r * w + c] = \n                img[(r - 1) * w + c - 1] * -1 +\n                img[r * w + c] * 0 +\n                img[(r - 1) * w + c + 1] * 1 +\n                img[r * w + c - 2] * -2 +\n                img[r * w + c] * 0 +\n                img[r * w + c + 2] * 2;\n        }\n    }\n}\n```\n\nThis function iterates over the interior of the image (`(1<=r<h-1, 1<=c<w-1)`),"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; r++) {\n        for (int c = 1; c < w - 1; c++) {\n            gx[(r - 1) * w + (c - 1)] = img[r * w + c] * -1 +\n                                             img[(r + 1) * w + c] * -2 +\n                                             img[r * w + c + 1] * -1 +\n                                             img[r * w + c - 1] * 1 +\n                                             img[(r - 1) * w + c + 1] * 2 +\n                                             img[(r + 1) * w + c - 1] * 1;\n        }\n    }\n}\n```\n\nThis function computes the horizontal Sobel operator on a grayscale image represented by `uint8_t"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpxy9y783e/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; r++) {\n        for (int c = 1; c < w - 1; c++) {\n            int sum = 0;\n            sum += img[r - 1][c - 1] * -1;\n            sum += img[r - 1][c] * 0;\n            sum += img[r - 1][c + 1] * 1;\n            sum += img[r][c - 1] * -2;\n            sum += img[r][c] * 0;\n            sum += img[r][c + 1] * 2;\n            sum += img[r + 1][c - 1] * -1;\n            sum += img[r + 1][c] * 0;\n            sum += img[r + 1"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmpu_jdj2y1/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nvoid sobel_gx_3x3_i32(const uint8_t *img, int32_t *gx, int h, int w) {\n    for (int r = 1; r < h - 1; ++r) {\n        for (int c = 1; c < w - 1; ++c) {\n            gx[c + r*w] = img[(r - 1)*w + c - 1] * -1 +\n                             img[r * w + c - 1] * 0 +\n                             img[(r + 1)*w + c - 1] * 1 +\n                             img[(r - 1)*w + c] * -2 +\n                             img[r * w + c] * 0 +\n                             img[(r + 1)*w + c] * 2 +\n                             img[(r - 1)*w + c + 1] * -1 +\n                             img[r * w + c + 1] * 0 +\n                            "
+        }
+      ]
+    }
+  },
+  "308": {
+    "champion": {
+      "arm": "math_int_c99",
+      "seed": 20261527,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    uint32_t y = 0;\n    while (x >= y * y + y) {\n        y++;\n    }\n    return y - 1;\n}\n```\n\nThis function implements the integer square root calculation using a binary search approach. It initializes `y` to 0 and iteratively doubles `y` until `x` is less than or equal to `y * y + y`. The loop ensures that `y` is the greatest integer such that `y * y <= x`, which corresponds to the floor of the square root of `x`."
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "Command '['/tmp/tmpx9v66eho/t.out']' timed out after 4 seconds",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    uint32_t y = 0;\n    while (x >= y * y) {\n        y++;\n    }\n    return y - 1;\n}\n```\n\nThis function implements the integer square root calculation using a binary search approach. It initializes `y` to 0 and then iteratively increases `y` until `y * y` is greater than or equal to `x`. At this point, `y - 1` is the floor of the square root of `x`."
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    if (x == 0) return 0;\n\n    uint32_t guess = x / 2;\n    while (guess * guess > x) {\n        guess = (guess + x / guess) / 2;\n    }\n\n    return guess;\n}\n```\n\nThis function implements the Newton-Raphson method to find the integer square root of a non-negative integer \\( x \\). It starts with an initial guess that is half of \\( x \\), then iteratively improves the guess by averaging it with \\( \\frac{x}{\\text{guess}} \\). The loop continues until the guess squared is approximately equal to \\( x \\)."
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "Command '['/tmp/tmp9r5iaw8u/t.out']' timed out after 4 seconds",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    uint32_t y = 0;\n    while (y * y <= x) {\n        y++;\n    }\n    return y - 1;\n}\n```"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "math_int_c99",
+      "seed": 20261527,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    uint32_t y = 0;\n    while (x >= y * y + y) {\n        y++;\n    }\n    return y - 1;\n}\n```\n\nThis function implements the integer square root calculation using a binary search approach. It initializes `y` to 0 and iteratively doubles `y` until `x` is less than or equal to `y * y + y`. The loop ensures that `y` is the greatest integer such that `y * y <= x`, which corresponds to the floor of the square root of `x`."
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "Command '['/tmp/tmpr9nq9aww/t.out']' timed out after 4 seconds",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    uint32_t y = 0;\n    while (x >= y * y) {\n        y++;\n    }\n    return y - 1;\n}\n```\n\nThis function implements the integer square root calculation using a binary search approach. It initializes `y` to 0 and then iteratively increases `y` until `y * y` is greater than or equal to `x`. At this point, `y - 1` is the floor of the square root of `x`."
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    if (x == 0) return 0;\n\n    uint32_t guess = x / 2;\n    while (guess * guess > x) {\n        guess = (guess + x / guess) / 2;\n    }\n\n    return guess;\n}\n```\n\nThis function implements the Newton-Raphson method to find the integer square root of a non-negative integer \\( x \\). It starts with an initial guess that is half of \\( x \\), then iteratively improves the guess by averaging it with \\( \\frac{x}{\\text{guess}} \\). The loop continues until the guess squared is approximately equal to \\( x \\)."
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "Command '['/tmp/tmp8nzeunm1/t.out']' timed out after 4 seconds",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t isqrt_u32(uint32_t x) {\n    uint32_t y = 0;\n    while (y * y <= x) {\n        y++;\n    }\n    return y - 1;\n}\n```"
+        }
+      ]
+    }
+  },
+  "309": {
+    "champion": {
+      "arm": "math_int_c99",
+      "seed": 20261528,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) {\n        return 0;\n    }\n    \n    uint32_t result = 0;\n    while (x >>= 1) {\n        result++;\n    }\n    \n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given `uint64_t` number `x`. It iterates until `x` becomes `1`, counting the number of right shifts, which corresponds to the floor of the logarithm. The result is then incremented by one to account for the ceiling."
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) return 0;\n    \n    uint32_t result = 0;\n    while (x >>= 1) result++;\n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given `uint64_t` number `x`. It iteratively right-shifts `x` by 1 until it becomes 0, incrementing a counter each time. The final count represents the highest power of 2 less than or equal to `x`, plus one."
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) return 0;\n    \n    uint32_t result = 0;\n    while (x >>= 1) {\n        result++;\n    }\n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given `uint64_t` value `x`. It initializes a counter to 0 and shifts `x` right until it becomes 0, incrementing the counter each time. The final result is the number of shifts plus one, which represents the smallest power of 2 greater than or equal to `x`."
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) return 0;\n    \n    uint32_t result = 0;\n    while (x >>= 1) {\n        result++;\n    }\n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given 64-bit unsigned integer `x`. It iterates until `x` becomes 1, incrementing a counter each time, which represents the number of shifts needed to reduce `x` to 1. The final result is the count plus one, indicating the smallest power of 2 greater than or equal to `x`."
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "math_int_c99",
+      "seed": 20261528,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) {\n        return 0;\n    }\n    \n    uint32_t result = 0;\n    while (x >>= 1) {\n        result++;\n    }\n    \n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given `uint64_t` number `x`. It iterates until `x` becomes `1`, counting the number of right shifts, which corresponds to the floor of the logarithm. The result is then incremented by one to account for the ceiling."
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) return 0;\n    \n    uint32_t result = 0;\n    while (x >>= 1) result++;\n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given `uint64_t` number `x`. It iteratively right-shifts `x` by 1 until it becomes 0, incrementing a counter each time. The final count represents the highest power of 2 less than or equal to `x`, plus one."
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) return 0;\n    \n    uint32_t result = 0;\n    while (x >>= 1) {\n        result++;\n    }\n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given `uint64_t` value `x`. It initializes a counter to 0 and shifts `x` right until it becomes 0, incrementing the counter each time. The final result is the number of shifts plus one, which represents the smallest power of 2 greater than or equal to `x`."
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t ilog2_ceil_u64(uint64_t x) {\n    if (x == 1) return 0;\n    \n    uint32_t result = 0;\n    while (x >>= 1) {\n        result++;\n    }\n    return result + 1;\n}\n```\n\nThis function calculates the ceiling of the base-2 logarithm of a given 64-bit unsigned integer `x`. It iterates until `x` becomes 1, incrementing a counter each time, which represents the number of shifts needed to reduce `x` to 1. The final result is the count plus one, indicating the smallest power of 2 greater than or equal to `x`."
+        }
+      ]
+    }
+  },
+  "336": {
+    "champion": {
+      "arm": "graph_bfs_c99",
+      "seed": 20261555,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "/tmp/tmp9vixlec3/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define MAX_N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[MAX_N];\n    bool visited[MAX_N];\n\n    // Initialize distances to infinity except source\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n    dist[src] = 0;\n\n    // Priority queue to always pick the node with the smallest distance\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && (u == -1 || dist[j] < dist[u])) {\n                u = j;\n            }\n        }\n\n        if (u == -1) break; // No more unvisited nodes\n\n        visited[u] = true;\n\n        // Update distances of all adjacent nodes\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0) {\n                int new_dist = dist[u] + w[u * n + v];\n                if (new_dist <"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "/tmp/tmp7ppaekvc/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[n][n], visited[n];\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j < n; ++j) {\n            if (i == j) {\n                dist[i][j] = 0;\n            } else {\n                dist[i][j] = w[i * n + j];\n            }\n        }\n        visited[i] = 0;\n    }\n\n    for (int i = 0; i < n; ++i) {\n        int min_dist = INT_MAX, min_index;\n\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && dist[i][j] < min_dist) {\n                min_dist = dist[i][j];\n                min_index = j;\n            }\n        }\n\n        visited[min_index] = 1;\n\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && dist[min_index][j] + dist[min_index][i] < dist[i][j]) {\n                dist[i][j] = dist[min_index][j] + dist[min_index][i];\n            }\n       "
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpmkwoxjov/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    if (src >= n || dst >= n) return -1;\n\n    int dist[N];\n    bool visited[N];\n\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n\n    dist[src] = 0;\n\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && (u == -1 || dist[j] < dist[u])) {\n                u = j;\n            }\n        }\n\n        if (u == -1) break;\n\n        visited[u] = true;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0 && dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u] + w[u * n + v];\n            }\n        }\n    }\n\n    return dist[dst] == INT_MAX ? -1"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmp0o4bkzcl/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    if (src >= n || dst >= n) return -1;\n\n    int dist[N];\n    bool visited[N];\n\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n\n    dist[src] = 0;\n\n    for (int i = 0; i < n; ++i) {\n        int u = min_dist(dist, visited, n);\n        visited[u] = true;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0 &&\n                dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u] + w[u * n + v];\n            }\n        }\n    }\n\n    return dist[dst] == INT_MAX ? -1 : dist[dst];\n}\n\nint min_dist(int *dist, bool *visited, int n) {\n    int min_val = INT_MAX, min_index;\n\n    for (int i = 0; i < n; ++i) {\n        if"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "graph_bfs_c99",
+      "seed": 20261555,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "/tmp/tmpd58wvlcp/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define MAX_N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[MAX_N];\n    bool visited[MAX_N];\n\n    // Initialize distances to infinity except source\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n    dist[src] = 0;\n\n    // Priority queue to always pick the node with the smallest distance\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && (u == -1 || dist[j] < dist[u])) {\n                u = j;\n            }\n        }\n\n        if (u == -1) break; // No more unvisited nodes\n\n        visited[u] = true;\n\n        // Update distances of all adjacent nodes\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0) {\n                int new_dist = dist[u] + w[u * n + v];\n                if (new_dist <"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "/tmp/tmpcyazzw8b/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[n];\n    bool visited[n];\n\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n\n    dist[src] = 0;\n\n    for (int i = 0; i < n - 1; ++i) {\n        int u = -1;\n        int min_dist = INT_MAX;\n\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && dist[j] < min_dist) {\n                u = j;\n                min_dist = dist[j];\n            }\n        }\n\n        if (u == -1)\n            break;\n\n        visited[u] = true;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0 && dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u] + w[u * n + v];\n            }\n        }\n    }\n\n    return dist[dst] == INT_MAX ? -1 : dist[dst];\n}\n\n// Example usage\nint main()"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpo1js0c8w/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    if (src >= n || dst >= n) return -1;\n\n    int dist[N];\n    bool visited[N];\n\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n\n    dist[src] = 0;\n\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && (u == -1 || dist[j] < dist[u])) {\n                u = j;\n            }\n        }\n\n        if (u == -1) break;\n\n        visited[u] = true;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0 && dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u] + w[u * n + v];\n            }\n        }\n    }\n\n    return dist[dst] == INT_MAX ? -1"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmp_dygcjo0/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[N], visited[N];\n    int u, min_dist, next_node;\n\n    // Initialize distances and visited array\n    for (u = 0; u < n; ++u) {\n        dist[u] = INT_MAX;\n        visited[u] = 0;\n    }\n    dist[src] = 0;\n\n    while (!visited[dst]) {\n        min_dist = INT_MAX;\n        next_node = -1;\n\n        // Find the vertex with the minimum distance that has not been visited\n        for (u = 0; u < n; ++u) {\n            if (!visited[u] && dist[u] < min_dist) {\n                min_dist = dist[u];\n                next_node = u;\n            }\n        }\n\n        if (next_node == -1)\n            return -1; // No path exists\n\n        visited[next_node] = 1;\n\n        // Update distances of adjacent vertices\n        for (u = 0; u < n; ++u) {\n            if (!visited[u] && w[next_node * n + u] > 0) {\n                int new_dist = dist[next_node] + w[next_node * n"
+        }
+      ]
+    }
+  },
+  "399": {
+    "champion": {
+      "arm": "color_pixel_c99",
+      "seed": 20261618,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "/tmp/tmp9a3iwj8a/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    // Extracting the alpha channel from src\n    uint8_t a = src & 0xFF;\n    \n    // Extracting the RGB channels from src\n    uint8_t r = (src >> 16) & 0xFF;\n    uint8_t g = (src >> 8) & 0xFF;\n    uint8_t b = src & 0xFF;\n    \n    // Extracting the alpha channel from dst\n    uint8_t da = dst & 0xFF;\n    \n    // Calculating the new RGB values using the alpha blending formula\n    uint8_t nr = (r * a + d * (255 - a)) / 255;\n    uint8_t ng = (g * a + d * (255 - a)) / 255;\n    uint8_t nb = (b * a + d * (255 -"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "/tmp/tmp0zu71zd6/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    uint8_t a = src & 0xFF; // Extract alpha from source\n    uint8_t r = (src >> 16) & 0xFF; // Extract red from source\n    uint8_t g = (src >> 8) & 0xFF; // Extract green from source\n    uint8_t b = src & 0xFF; // Extract blue from source\n\n    uint8_t dr = (r * a + (255 - a) * (dst >> 16)) / 255; // Calculate new red\n    uint8_t dg = (g * a + (255 - a) * (dst >> 8)) / 255; // Calculate new green\n    uint8_t db = (b * a + (255 - a) * (dst & 0xFF)) / 255;"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmplhk2ig3n/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\n// Blend two RGBA8888 pixels using alpha blending\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    // Extract the alpha channel from both sources\n    uint8_t a_dst = (dst >> 24) & 0xFF;\n    uint8_t a_src = (src >> 24) & 0xFF;\n\n    // Calculate the blended color components\n    uint8_t r_dst = (dst >> 16) & 0xFF;\n    uint8_t g_dst = (dst >> 8) & 0xFF;\n    uint8_t b_dst = dst & 0xFF;\n    uint8_t r_src = (src >> 16) & 0xFF;\n    uint8_t g_src = (src >> 8) & 0xFF;\n    uint8_t b_src = src & 0xFF;\n\n    uint8_t r = (r_src * a_src + r_dst * (25"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmpv4rwyvg4/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\n// Blend two RGBA8888 pixels using the source's alpha as a weight.\n// The destination's alpha is set to 255.\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    // Extract components of destination and source\n    uint8_t da = (dst >> 24) & 0xFF; // Alpha from destination\n    uint8_t dr = (dst >> 16) & 0xFF; // Red from destination\n    uint8_t dg = (dst >> 8) & 0xFF; // Green from destination\n    uint8_t db = dst & 0xFF;       // Blue from destination\n\n    uint8_t sa = (src >> 24) & 0xFF; // Alpha from source\n    uint8_t sr = (src >> 16) & 0xFF; // Red from source\n    uint8_t sg = (src >> 8) & 0xFF"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "color_pixel_c99",
+      "seed": 20261618,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "/tmp/tmpml6212x3/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    // Extracting the alpha channel from src\n    uint8_t a = src & 0xFF;\n    \n    // Extracting the RGB channels from src\n    uint8_t r = (src >> 16) & 0xFF;\n    uint8_t g = (src >> 8) & 0xFF;\n    uint8_t b = src & 0xFF;\n    \n    // Extracting the alpha channel from dst\n    uint8_t da = dst & 0xFF;\n    \n    // Calculating the new RGB values using the alpha blending formula\n    uint8_t nr = (r * a + d * (255 - a)) / 255;\n    uint8_t ng = (g * a + d * (255 - a)) / 255;\n    uint8_t nb = (b * a + d * (255 -"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "/tmp/tmps2ry5ptl/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    uint8_t a = src & 0xFF; // Extract alpha from source\n    uint8_t r = (src >> 16) & 0xFF; // Extract red from source\n    uint8_t g = (src >> 8) & 0xFF; // Extract green from source\n    uint8_t b = src & 0xFF; // Extract blue from source\n\n    uint8_t dr = (dst >> 16) & 0xFF; // Extract red from destination\n    uint8_t dg = (dst >> 8) & 0xFF; // Extract green from destination\n    uint8_t db = dst & 0xFF; // Extract blue from destination\n\n    uint8_t new_r = (dr * a + db * (255 - a)) / 255; // Calculate new red\n    uint8_t new_g = ("
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmp0aq8igob/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\n// Blend two RGBA8888 pixels using alpha blending\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    // Extract the alpha channel from both sources\n    uint8_t a_dst = (dst >> 24) & 0xFF;\n    uint8_t a_src = (src >> 24) & 0xFF;\n\n    // Calculate the blended color components\n    uint8_t r_dst = (dst >> 16) & 0xFF;\n    uint8_t g_dst = (dst >> 8) & 0xFF;\n    uint8_t b_dst = dst & 0xFF;\n    uint8_t r_src = (src >> 16) & 0xFF;\n    uint8_t g_src = (src >> 8) & 0xFF;\n    uint8_t b_src = src & 0xFF;\n\n    uint8_t r = (r_src * a_src + r_dst * (25"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "/tmp/tmpvbla6j07/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdint.h>\n\n// Blend two RGBA8888 pixels using the source's alpha as a weight.\n// The destination's alpha is set to 255.\nuint32_t blend_rgba8888_over(uint32_t dst, uint32_t src) {\n    // Extract components of destination and source\n    uint8_t dR = (dst >> 24) & 0xFF;\n    uint8_t dG = (dst >> 16) & 0xFF;\n    uint8_t dB = (dst >> 8) & 0xFF;\n    uint8_t da = dst & 0xFF;\n\n    uint8_t sR = (src >> 24) & 0xFF;\n    uint8_t sG = (src >> 16) & 0xFF;\n    uint8_t sB = (src >> 8) & 0xFF;\n    uint8_t sa = src & 0xFF;\n\n    // Calculate blended RGB components\n    uint8_t blendedR"
+        }
+      ]
+    }
+  },
+  "425": {
+    "champion": {
+      "arm": "rle_hist_c99",
+      "seed": 20261644,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\n// Function to reverse the encoding process\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    for (size_t i = 0; i < n; ++i) {\n        // Find the index of the current byte in the source array\n        size_t idx = src[i];\n        // Copy the byte at the found index to the output array\n        out[i] = src[idx];\n    }\n}\n```"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n#include <stdlib.h>\n\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = src[i];\n    }\n}\n```"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmpv67ihnar/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    unsigned char value;\n    unsigned char count;\n} MoveToFrontState;\n\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    MoveToFrontState state[256] = {0};\n    size_t out_index = 0;\n\n    for (size_t i = 0; i < n; ++i) {\n        unsigned char value = src[i];\n        if (state[value].count == 0) {\n            state[value].value = value;\n            state[value].count = 1;\n        } else {\n            state[value].count++;\n            // Move to front\n            for (size_t j = value + 1; j > state[value].value; --j) {\n                state[j - 1].value = state[j].value;\n                state[j - 1].count = state[j].count;\n            }\n            state[state[value].value].value = value;\n            state[state[value].value].count"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = src[src[i]];\n    }\n}\n```"
+        }
+      ]
+    },
+    "candidate": {
+      "arm": "rle_hist_c99",
+      "seed": 20261644,
+      "pieces": [
+        {
+          "phase": "greedy",
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\n// Function to reverse the encoding process\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    for (size_t i = 0; i < n; ++i) {\n        // Find the index of the current byte in the source array\n        size_t idx = src[i];\n        // Copy the byte at the found index to the output array\n        out[i] = src[idx];\n    }\n}\n```"
+        },
+        {
+          "phase": "sample3",
+          "index": 0,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n#include <stdlib.h>\n\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = src[i];\n    }\n}\n```"
+        },
+        {
+          "phase": "sample3",
+          "index": 1,
+          "pass": false,
+          "error": "/tmp/tmp55khggc4/t.c:9:1: error: stray \u2018`\u2019 in program",
+          "text": "```c\n#include <stdio.h>\n#include <stdlib.h>\n\ntypedef struct {\n    unsigned char value;\n    unsigned char count;\n} MoveToFrontState;\n\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    MoveToFrontState state[256] = {0};\n    size_t out_index = 0;\n\n    for (size_t i = 0; i < n; ++i) {\n        unsigned char value = src[i];\n        if (state[value].count == 0) {\n            state[value].value = value;\n            state[value].count = 1;\n        } else {\n            state[value].count++;\n            // Move to front\n            for (size_t j = value + 1; j > state[value].value; --j) {\n                state[j - 1].value = state[j].value;\n                state[j - 1].count = state[j].count;\n            }\n            state[state[value].value].value = value;\n            state[state[value].value].count"
+        },
+        {
+          "phase": "sample3",
+          "index": 2,
+          "pass": false,
+          "error": "nonzero_exit",
+          "text": "```c\n#include <stdint.h>\n\nvoid move_to_front_decode(const uint8_t *src, size_t n, uint8_t *out) {\n    for (size_t i = 0; i < n; ++i) {\n        out[i] = src[src[i]];\n    }\n}\n```"
+        }
+      ]
+    }
+  }
+}

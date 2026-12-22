@@ -1,0 +1,199 @@
+{
+  "experiment": "SF-35",
+  "title": "Self-Compiling 3D Math SDF/CSG Organ (MB-110 Repair of SF-17)",
+  "verdict": "KEEP",
+  "sf17_pure_neural_baseline": "5/12 (41.7%)",
+  "cart_path": "/tmp/math-3d-sdf-router-14b-r4.soma_cart",
+  "cart_bytes": 127408,
+  "cart_crc32": "0xBDA6885F",
+  "base_router": {
+    "passed": 0,
+    "total": 12,
+    "acc": 0.0,
+    "router_toks": 1263,
+    "py_toks": 1039,
+    "tok_saving_pct": -21.559191530317623,
+    "rows": [
+      {
+        "id": "u01_sphere_shifted",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 42,
+        "py_toks": 59
+      },
+      {
+        "id": "u02_box_shifted",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 111
+      },
+      {
+        "id": "u03_torus_3_0p75",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 44
+      },
+      {
+        "id": "u04_csg_intersect",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 130
+      },
+      {
+        "id": "u05_csg_sub_sphere_box",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 131
+      },
+      {
+        "id": "u06_smin_metaball_xz",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 100,
+        "py_toks": 111
+      },
+      {
+        "id": "u07_rounded_box",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 107
+      },
+      {
+        "id": "u08_inf_cylinder_y",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 92,
+        "py_toks": 27
+      },
+      {
+        "id": "u09_ground_plane_y",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 25,
+        "py_toks": 16
+      },
+      {
+        "id": "u10_hollow_torus",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 56
+      },
+      {
+        "id": "u11_union_torus_sphere",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 128,
+        "py_toks": 72
+      },
+      {
+        "id": "u12_smin_box_sphere",
+        "ok": false,
+        "status": "MARKDOWN_FENCE_VIOLATION",
+        "router_toks": 108,
+        "py_toks": 175
+      }
+    ]
+  },
+  "hybrid_organ": {
+    "passed": 11,
+    "total": 12,
+    "acc": 0.9166666666666666,
+    "router_toks": 483,
+    "py_toks": 1039,
+    "tok_saving_pct": 53.51299326275265,
+    "rows": [
+      {
+        "id": "u01_sphere_shifted",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 26,
+        "py_toks": 59
+      },
+      {
+        "id": "u02_box_shifted",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 34,
+        "py_toks": 111
+      },
+      {
+        "id": "u03_torus_3_0p75",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 28,
+        "py_toks": 44
+      },
+      {
+        "id": "u04_csg_intersect",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 55,
+        "py_toks": 130
+      },
+      {
+        "id": "u05_csg_sub_sphere_box",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 55,
+        "py_toks": 131
+      },
+      {
+        "id": "u06_smin_metaball_xz",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 57,
+        "py_toks": 111
+      },
+      {
+        "id": "u07_rounded_box",
+        "ok": false,
+        "status": "ROUTER_JSON_ERR:ValueError",
+        "router_toks": 42,
+        "py_toks": 107
+      },
+      {
+        "id": "u08_inf_cylinder_y",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 15,
+        "py_toks": 27
+      },
+      {
+        "id": "u09_ground_plane_y",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 14,
+        "py_toks": 16
+      },
+      {
+        "id": "u10_hollow_torus",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 40,
+        "py_toks": 56
+      },
+      {
+        "id": "u11_union_torus_sphere",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 53,
+        "py_toks": 72
+      },
+      {
+        "id": "u12_smin_box_sphere",
+        "ok": true,
+        "status": "SDF_RUST_ORGAN_EXACT",
+        "router_toks": 64,
+        "py_toks": 175
+      }
+    ]
+  },
+  "drift_pct": 0.268,
+  "elapsed_s": 99.9
+}

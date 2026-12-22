@@ -1,0 +1,20 @@
+{
+  "experiment": "MB-131_fewer_neurons_more_intelligence",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 169.51,
+  "layers_orig": 36,
+  "layers_active": 30,
+  "neuron_reduction_pct": 16.67,
+  "ms_per_tok_36L": 43.942,
+  "ms_per_tok_30L": 36.593,
+  "decode_speedup_pct": 16.72,
+  "stock_36L_24": 0,
+  "naive_30L_24": 0,
+  "compact_30L_24": 14,
+  "compact_30L_breakdown": {
+    "SOMA-GEO": 6,
+    "SOMA-GAME": 8
+  },
+  "fold_ms": 55.7,
+  "verdict": "KILL"
+}

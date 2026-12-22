@@ -1,0 +1,610 @@
+{
+  "schema": "soma.tier1.t1_02c_canary_screen/0.1",
+  "wave": "T1-02c",
+  "roster_sha256": "19d84bb625e43b7514fe569364ab6c1f97477eb288802a767ba078e7aab52c90",
+  "screen_ids": [
+    14,
+    19,
+    37,
+    41,
+    53,
+    69,
+    94,
+    102,
+    108,
+    137,
+    145,
+    154,
+    173,
+    184,
+    190,
+    216,
+    220,
+    228,
+    244,
+    269,
+    294,
+    301,
+    314,
+    335,
+    343,
+    361,
+    373,
+    405,
+    415,
+    419,
+    435,
+    446,
+    158,
+    160,
+    161,
+    162,
+    163,
+    167,
+    318,
+    319,
+    321,
+    323,
+    324,
+    325,
+    326,
+    327,
+    348,
+    351,
+    354,
+    356
+  ],
+  "screen": {
+    "14": {
+      "arm": "bug",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "19": {
+      "arm": "rs_alg",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "37": {
+      "arm": "py_alg",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "41": {
+      "arm": "sql",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "53": {
+      "arm": "json",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "69": {
+      "arm": "regex",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "94": {
+      "arm": "proto",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "102": {
+      "arm": "awk",
+      "passes": 3,
+      "n": 4,
+      "attempts": [
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    "108": {
+      "arm": "proto",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "137": {
+      "arm": "num_c",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "145": {
+      "arm": "sed",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "154": {
+      "arm": "dsc",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "173": {
+      "arm": "bit_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "184": {
+      "arm": "ringbuf_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "190": {
+      "arm": "vec_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "216": {
+      "arm": "sort_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "220": {
+      "arm": "toml_py",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "228": {
+      "arm": "crypto_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "244": {
+      "arm": "matrix_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "269": {
+      "arm": "fixed_q16_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "294": {
+      "arm": "interval_sched_c99",
+      "passes": 2,
+      "n": 4,
+      "attempts": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    "301": {
+      "arm": "arena_alloc_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "314": {
+      "arm": "math_int_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "335": {
+      "arm": "graph_bfs_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "343": {
+      "arm": "codec_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "361": {
+      "arm": "pid_ctrl_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "373": {
+      "arm": "dsp_filter_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "405": {
+      "arm": "color_pixel_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "415": {
+      "arm": "dsu_graph_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "419": {
+      "arm": "rle_hist_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "435": {
+      "arm": "sparse_csr_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "446": {
+      "arm": "img_conv_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "158": {
+      "arm": "repo_edit",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "160": {
+      "arm": "repo_edit",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "161": {
+      "arm": "repo_edit",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "162": {
+      "arm": "repo_edit",
+      "passes": 3,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    "163": {
+      "arm": "repo_edit",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "167": {
+      "arm": "repo_edit",
+      "passes": 0,
+      "n": 4,
+      "attempts": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "318": {
+      "arm": "simd_swar_c99",
+      "passes": 3,
+      "n": 4,
+      "attempts": [
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    "319": {
+      "arm": "simd_swar_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "321": {
+      "arm": "simd_swar_c99",
+      "passes": 2,
+      "n": 4,
+      "attempts": [
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    "323": {
+      "arm": "simd_swar_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "324": {
+      "arm": "simd_swar_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "325": {
+      "arm": "simd_swar_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "326": {
+      "arm": "simd_swar_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "327": {
+      "arm": "simd_swar_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "348": {
+      "arm": "parse_lex_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "351": {
+      "arm": "parse_lex_c99",
+      "passes": 2,
+      "n": 4,
+      "attempts": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "354": {
+      "arm": "parse_lex_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "356": {
+      "arm": "parse_lex_c99",
+      "passes": 4,
+      "n": 4,
+      "attempts": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "elapsed_s": 1297.87
+}

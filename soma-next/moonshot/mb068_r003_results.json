@@ -1,0 +1,27 @@
+{
+  "experiment": "MB-068_r003",
+  "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "dtype": "torch.bfloat16",
+  "bf16_ppl": 1.6881485817081805,
+  "q4_ppl": 1.7773957225775985,
+  "r002_ppl": 19972.993715916167,
+  "r003_ppl": 26502.32604570759,
+  "scope": "Projection weights only. Excludes embeddings, head, norms, biases, LUT and CSR headers. Assumes 0.5% sidecar, 32 bits per entry. No packed inference.",
+  "counts": {
+    "attention": 339738624,
+    "up_gate": 1623195648,
+    "down": 811597824
+  },
+  "assumed_bpp": {
+    "attention": 4.5,
+    "up_gate": 2.66,
+    "down": 3.25
+  },
+  "r002_bpp": 2.8853061224489798,
+  "r003_bpp": 3.0578911564625852,
+  "r003_two_fp16_group_fields_bpp": 3.1310204081632653,
+  "ppl_pass": false,
+  "size_pass": false,
+  "verdict": "KILL"
+}

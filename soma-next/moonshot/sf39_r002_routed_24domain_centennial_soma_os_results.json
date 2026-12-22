@@ -1,0 +1,36 @@
+{
+  "experiment": "SF-39_r002",
+  "title": "CENTENNIAL KEEP #100 \u2014 Routed 24-Domain Soma OS (6x4 Studio Pager)",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 158.8,
+  "n_indexed_domains": 24,
+  "total_cart_kb": 3110.25,
+  "router_acc_pct": 100.0,
+  "router_us_per_query": 15.13,
+  "sf39_static_baseline": "19/60 (31.7%, +0.66% drift, KILL)",
+  "scores": {
+    "3DSDF_Organ": 12,
+    "UnityC#": 10,
+    "Docker": 12,
+    "CSS_UI": 12,
+    "GHA": 12
+  },
+  "total": 58,
+  "pct": 96.67,
+  "lift_vs_static_pp": 64.97,
+  "studio_drifts_pct": {
+    "studio_3d_shaders": 0.306,
+    "studio_game_engines": 0.342,
+    "studio_devops_ci": 0.098,
+    "studio_web_ui": 0.283
+  },
+  "studio_fold_ms": {
+    "studio_3d_shaders": 211.13,
+    "studio_game_engines": 101.74,
+    "studio_devops_ci": 101.81,
+    "studio_web_ui": 102.31
+  },
+  "mean_drift_pct": 0.257,
+  "max_drift_pct": 0.342,
+  "verdict": "KEEP"
+}

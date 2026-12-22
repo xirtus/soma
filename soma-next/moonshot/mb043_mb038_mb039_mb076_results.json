@@ -1,0 +1,60 @@
+{
+  "wave": "Wave5_MB043_MB039_MB038_MB076",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 258.48,
+  "mb043": {
+    "experiment": "MB-043",
+    "cartridge": "rust-fault-localizer-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xB5AB5333",
+    "base_12": 1,
+    "cart_12": 12,
+    "lift_pp": 91.67,
+    "core_drift_pct": 0.5643,
+    "verdict": "KILL"
+  },
+  "mb039": {
+    "experiment": "MB-039",
+    "sft_only_12": 5,
+    "sft_errors": 7,
+    "sft_drift_pct": -0.2004,
+    "nullspace_dpo_12": 12,
+    "dpo_errors": 0,
+    "dpo_drift_pct": 0.5643,
+    "error_reduction_pct": 100.0,
+    "verdict": "KILL"
+  },
+  "mb038": {
+    "experiment": "MB-038",
+    "cartridge": "surgical-ast-patch-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0x270F6E99",
+    "base_full_rewrite": {
+      "passed": 3,
+      "pct": 25.0,
+      "mean_tokens": 154.67
+    },
+    "base_surgical": {
+      "passed": 4,
+      "pct": 33.33,
+      "mean_tokens": 18.58
+    },
+    "soma_surgical_cart": {
+      "passed": 9,
+      "pct": 75.0,
+      "mean_tokens": 14.17
+    },
+    "token_reduction_vs_rewrite_pct": 90.84,
+    "core_drift_pct": 0.196,
+    "verdict": "KEEP"
+  },
+  "mb076": {
+    "experiment": "MB-076",
+    "n_domains": 16,
+    "mean_canary_ms": 61.22,
+    "regressions_caught_16": 16,
+    "false_alarms_8": 0,
+    "max_valid_mean_drift_pct": 0.8033,
+    "verdict": "KEEP"
+  }
+}

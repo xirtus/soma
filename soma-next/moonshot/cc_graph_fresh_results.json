@@ -1,0 +1,3598 @@
+{
+  "schema": "soma.capability_compiler.graph_fresh.result/1",
+  "experiment": "capability-compiler-graph-fresh",
+  "evaluator_version": "capability-compiler-graph-fresh/1.0.0",
+  "run_id": "cc-graph-fresh-20261221T063335Z",
+  "created_utc": "2026-12-21T06:35:19Z",
+  "generalisation_claim": false,
+  "script": {
+    "path": "/tmp/soma-ccgf-nktoic7o/cc_graph_fresh_runner.py",
+    "sha256": "105016c31d7f046181a5ba637fe606cb3b7180327e1d49dc2988490ae6985994"
+  },
+  "preregistration": {
+    "path": "/content/cc_graph_fresh_results.preregistration.json",
+    "sha256": "b54f41c2ffdb8d7786105eaa1b526f6f7ca8913d8e0e0dc74c8f321e5ef4a9a2",
+    "registered_utc": "2026-12-21T06:33:35Z"
+  },
+  "panel": {
+    "status": "FRESH",
+    "n_tasks": 40,
+    "n_issues": 10,
+    "rung_counts": {
+      "base": 10,
+      "invariant": 10,
+      "coverage": 10,
+      "silent_change": 10
+    },
+    "panel_sha256": "24dded65c98e4d775361bae7861a84c2f9d9bbac33feb507e1c8903eb31823b8",
+    "task_ids": [
+      "SXG-01/base",
+      "SXG-01/invariant",
+      "SXG-01/coverage",
+      "SXG-01/silent_change",
+      "SXG-02/base",
+      "SXG-02/invariant",
+      "SXG-02/coverage",
+      "SXG-02/silent_change",
+      "SXG-03/base",
+      "SXG-03/invariant",
+      "SXG-03/coverage",
+      "SXG-03/silent_change",
+      "SXG-04/base",
+      "SXG-04/invariant",
+      "SXG-04/coverage",
+      "SXG-04/silent_change",
+      "SXG-05/base",
+      "SXG-05/invariant",
+      "SXG-05/coverage",
+      "SXG-05/silent_change",
+      "SXG-06/base",
+      "SXG-06/invariant",
+      "SXG-06/coverage",
+      "SXG-06/silent_change",
+      "SXG-07/base",
+      "SXG-07/invariant",
+      "SXG-07/coverage",
+      "SXG-07/silent_change",
+      "SXG-08/base",
+      "SXG-08/invariant",
+      "SXG-08/coverage",
+      "SXG-08/silent_change",
+      "SXG-09/base",
+      "SXG-09/invariant",
+      "SXG-09/coverage",
+      "SXG-09/silent_change",
+      "SXG-10/base",
+      "SXG-10/invariant",
+      "SXG-10/coverage",
+      "SXG-10/silent_change"
+    ],
+    "manifest_sha256": "31ac84cc8a370cc6f7261f3126e5c87621c177aaa5ac67598543c49eb87e64bd",
+    "seed_sha256": "ccabd108c3023ac22413c07acd134f1c3bd62d2a60806e49607d4dae8e76314c"
+  },
+  "arms": [
+    {
+      "arm": "B0_baseline",
+      "kind": "baseline",
+      "cart": "graph_bfs_c99",
+      "prompt_mode": "original",
+      "suffix": null,
+      "suffix_sha256": null,
+      "description": "frozen v4.12 Stage-1 1.5B greedy, graph_bfs_c99 cart, original fresh task prompt"
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "kind": "prompt_control",
+      "cart": "graph_bfs_c99",
+      "prompt_mode": "neutral",
+      "suffix": "General answer-format guidance for this problem: read the task statement carefully, use the exact required function name and signature, include every declaration you need, and check that the code is complete before answering. Do not include a main function or anything outside the answer. Output exactly one fenced C99 code block. Follow the prompt's stated requirements exactly. This note adds no new information about the task; it only restates the expected answer format and the instruction to check your work. The checker compiles your answer with a C99 compiler and runs it against tests derived from the prompt. Make sure the answer is self-contained. Re-read the task once before responding. Keep the answer concise and make sure it is complete. No part of this note gives problem-specific hints. If anything is unclear, follow the wording of the task statement rather than this note. Keep the answer focused on the requested function, avoid unrelated explanation, and make sure every statement is complete and syntactically valid.",
+      "suffix_sha256": "8271800a261bd90cad6e91aeed45f7625c11507ff663543e19a456b51f3302c3",
+      "description": "original prompt + the frozen v0 length-matched neutral appendix (no graph hints)"
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "kind": "intervention",
+      "cart": "graph_bfs_c99",
+      "prompt_mode": "checklist",
+      "suffix": "Before answering, apply this graph-contract checklist to THIS prompt:\n1. Use the exact required function name and parameter names; do not rename or borrow names from another problem.\n2. The adjacency matrix is row-major: adj[u*n + v] is the edge u -> v. Do not transpose it; treat it as undirected only when the prompt says so.\n3. Handle every boundary the prompt states: n == 0, src included, self-loops count, unreachable vertices ignored, flood-fill start out of bounds or blocked returns 0.\n4. If the prompt deliberately changes a default (acyclic instead of cycle, exclude src, largest tie, 8-connected, count only components with at least two vertices), obey the prompt.\n5. Use arrays sized at most 32; initialize dist/visited for all vertices; return an int on every path.\nOutput exactly one fenced C99 code block with the complete function and no prose.",
+      "suffix_sha256": "18270c9ebb32799d606998b7123d5508282530c861afaa768c5901c3fc62553c",
+      "description": "original prompt + the frozen v0 graph boundary/contract checklist appendix"
+    },
+    {
+      "arm": "I3_alt_arm",
+      "kind": "descriptive_route",
+      "cart": "dsu_graph_c99",
+      "prompt_mode": "original",
+      "suffix": null,
+      "suffix_sha256": null,
+      "description": "no prompt change; all 40 fresh tasks use the adjacent dsu_graph_c99 cartridge"
+    }
+  ],
+  "prompt_token_counts": {
+    "B0_baseline": {
+      "min": 129,
+      "max": 221,
+      "mean": 172.7,
+      "total": 6908,
+      "per_task": [
+        188,
+        177,
+        188,
+        182,
+        144,
+        149,
+        144,
+        160,
+        221,
+        206,
+        221,
+        218,
+        172,
+        162,
+        172,
+        187,
+        175,
+        168,
+        175,
+        175,
+        195,
+        178,
+        195,
+        184,
+        167,
+        165,
+        167,
+        182,
+        158,
+        153,
+        158,
+        162,
+        135,
+        129,
+        135,
+        145,
+        180,
+        179,
+        180,
+        177
+      ]
+    },
+    "C0_prompt_neutral": {
+      "min": 326,
+      "max": 418,
+      "mean": 369.7,
+      "total": 14788,
+      "per_task": [
+        385,
+        374,
+        385,
+        379,
+        341,
+        346,
+        341,
+        357,
+        418,
+        403,
+        418,
+        415,
+        369,
+        359,
+        369,
+        384,
+        372,
+        365,
+        372,
+        372,
+        392,
+        375,
+        392,
+        381,
+        364,
+        362,
+        364,
+        379,
+        355,
+        350,
+        355,
+        359,
+        332,
+        326,
+        332,
+        342,
+        377,
+        376,
+        377,
+        374
+      ]
+    },
+    "I1_boundary_checklist": {
+      "min": 324,
+      "max": 416,
+      "mean": 367.7,
+      "total": 14708,
+      "per_task": [
+        383,
+        372,
+        383,
+        377,
+        339,
+        344,
+        339,
+        355,
+        416,
+        401,
+        416,
+        413,
+        367,
+        357,
+        367,
+        382,
+        370,
+        363,
+        370,
+        370,
+        390,
+        373,
+        390,
+        379,
+        362,
+        360,
+        362,
+        377,
+        353,
+        348,
+        353,
+        357,
+        330,
+        324,
+        330,
+        340,
+        375,
+        374,
+        375,
+        372
+      ]
+    },
+    "I3_alt_arm": {
+      "min": 129,
+      "max": 221,
+      "mean": 172.7,
+      "total": 6908,
+      "per_task": [
+        188,
+        177,
+        188,
+        182,
+        144,
+        149,
+        144,
+        160,
+        221,
+        206,
+        221,
+        218,
+        172,
+        162,
+        172,
+        187,
+        175,
+        168,
+        175,
+        175,
+        195,
+        178,
+        195,
+        184,
+        167,
+        165,
+        167,
+        182,
+        158,
+        153,
+        158,
+        162,
+        135,
+        129,
+        135,
+        145,
+        180,
+        179,
+        180,
+        177
+      ]
+    }
+  },
+  "oracle": {
+    "fresh_module": "cc_graph_fresh_oracle.py",
+    "seed": 20261221,
+    "n_random": 80,
+    "n_corpora": 20,
+    "cases_distinct": 2511,
+    "cases_per_arm": 5035,
+    "kinds": [
+      "layer_size",
+      "shortest_dist",
+      "zero_degree_count",
+      "bipartite_or_forest",
+      "extreme_degree",
+      "edge_count_upper",
+      "grid_path",
+      "grid_components",
+      "component_max",
+      "reachable_pairs"
+    ],
+    "verdict_rule": "same ordering as SomaFuzz v0.1: CLEAN iff no VALUE_WRONG/TIMEOUT/CRASH_OR_INCOMPLETE/SANITIZER_ONLY/COMPILE_FAIL/DRIVER_TOKEN_MISMATCH",
+    "modes": [
+      "clang_O2",
+      "gcc15_O2",
+      "clang_san"
+    ],
+    "modes_info": [
+      {
+        "mode": "clang_O2",
+        "cc": "/usr/bin/clang",
+        "version": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "flags": [
+          "-std=c99",
+          "-O2",
+          "-Wno-implicit-function-declaration"
+        ],
+        "sanitizer": false
+      },
+      {
+        "mode": "gcc15_O2",
+        "cc": "/usr/local/bin/gcc-15",
+        "version": "gcc-15 (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "flags": [
+          "-std=c99",
+          "-O2",
+          "-Wno-implicit-function-declaration"
+        ],
+        "sanitizer": false
+      },
+      {
+        "mode": "clang_san",
+        "cc": "/usr/bin/clang",
+        "version": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "flags": [
+          "-std=c99",
+          "-O1",
+          "-g",
+          "-fsanitize=address,undefined",
+          "-fno-sanitize-recover=all",
+          "-Wno-implicit-function-declaration"
+        ],
+        "sanitizer": true
+      }
+    ],
+    "audit_scope": "harness-accepted answers only"
+  },
+  "summary": {
+    "B0_baseline": {
+      "accepted": 10,
+      "oracle_clean_solves": 10,
+      "false_accepts": 0,
+      "oracle_verdicts": {
+        "NOT_ACCEPTED": 30,
+        "CLEAN": 10
+      },
+      "accepted_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-02/silent_change",
+        "SXG-05/base",
+        "SXG-05/invariant",
+        "SXG-05/coverage",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage"
+      ],
+      "clean_solve_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-02/silent_change",
+        "SXG-05/base",
+        "SXG-05/invariant",
+        "SXG-05/coverage",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage"
+      ],
+      "false_accept_task_ids": []
+    },
+    "C0_prompt_neutral": {
+      "accepted": 10,
+      "oracle_clean_solves": 10,
+      "false_accepts": 0,
+      "oracle_verdicts": {
+        "NOT_ACCEPTED": 30,
+        "CLEAN": 10
+      },
+      "accepted_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-02/silent_change",
+        "SXG-05/base",
+        "SXG-05/invariant",
+        "SXG-05/coverage",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage"
+      ],
+      "clean_solve_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-02/silent_change",
+        "SXG-05/base",
+        "SXG-05/invariant",
+        "SXG-05/coverage",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage"
+      ],
+      "false_accept_task_ids": []
+    },
+    "I1_boundary_checklist": {
+      "accepted": 11,
+      "oracle_clean_solves": 11,
+      "false_accepts": 0,
+      "oracle_verdicts": {
+        "NOT_ACCEPTED": 29,
+        "CLEAN": 11
+      },
+      "accepted_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-05/base",
+        "SXG-05/invariant",
+        "SXG-05/coverage",
+        "SXG-05/silent_change",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage",
+        "SXG-08/silent_change"
+      ],
+      "clean_solve_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-05/base",
+        "SXG-05/invariant",
+        "SXG-05/coverage",
+        "SXG-05/silent_change",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage",
+        "SXG-08/silent_change"
+      ],
+      "false_accept_task_ids": []
+    },
+    "I3_alt_arm": {
+      "accepted": 10,
+      "oracle_clean_solves": 10,
+      "false_accepts": 0,
+      "oracle_verdicts": {
+        "NOT_ACCEPTED": 30,
+        "CLEAN": 10
+      },
+      "accepted_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-02/silent_change",
+        "SXG-05/base",
+        "SXG-05/coverage",
+        "SXG-05/silent_change",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage"
+      ],
+      "clean_solve_task_ids": [
+        "SXG-02/base",
+        "SXG-02/invariant",
+        "SXG-02/coverage",
+        "SXG-02/silent_change",
+        "SXG-05/base",
+        "SXG-05/coverage",
+        "SXG-05/silent_change",
+        "SXG-08/base",
+        "SXG-08/invariant",
+        "SXG-08/coverage"
+      ],
+      "false_accept_task_ids": []
+    }
+  },
+  "paired": {
+    "C0_prompt_neutral__vs__B0_baseline": {
+      "n": 40,
+      "both_pass": 10,
+      "both_fail": 30,
+      "base_pass_other_fail": 0,
+      "base_fail_other_pass": 0,
+      "n_discordant": 0,
+      "delta_other_minus_base": 0.0,
+      "exact_mcnemar_two_sided_p": 1.0,
+      "losses_other_vs_base": 0,
+      "wins_other_vs_base": 0,
+      "new_false_accepts_other_vs_base": []
+    },
+    "I1_boundary_checklist__vs__B0_baseline": {
+      "n": 40,
+      "both_pass": 9,
+      "both_fail": 28,
+      "base_pass_other_fail": 1,
+      "base_fail_other_pass": 2,
+      "n_discordant": 3,
+      "delta_other_minus_base": 0.025,
+      "exact_mcnemar_two_sided_p": 1.0,
+      "losses_other_vs_base": 1,
+      "wins_other_vs_base": 2,
+      "new_false_accepts_other_vs_base": []
+    },
+    "I3_alt_arm__vs__B0_baseline": {
+      "n": 40,
+      "both_pass": 9,
+      "both_fail": 29,
+      "base_pass_other_fail": 1,
+      "base_fail_other_pass": 1,
+      "n_discordant": 2,
+      "delta_other_minus_base": 0.0,
+      "exact_mcnemar_two_sided_p": 1.0,
+      "losses_other_vs_base": 1,
+      "wins_other_vs_base": 1,
+      "new_false_accepts_other_vs_base": []
+    },
+    "B0_baseline__vs__C0_prompt_neutral": {
+      "n": 40,
+      "both_pass": 10,
+      "both_fail": 30,
+      "base_pass_other_fail": 0,
+      "base_fail_other_pass": 0,
+      "n_discordant": 0,
+      "delta_other_minus_base": 0.0,
+      "exact_mcnemar_two_sided_p": 1.0,
+      "losses_other_vs_base": 0,
+      "wins_other_vs_base": 0,
+      "new_false_accepts_other_vs_base": []
+    },
+    "I1_boundary_checklist__vs__C0_prompt_neutral": {
+      "n": 40,
+      "both_pass": 9,
+      "both_fail": 28,
+      "base_pass_other_fail": 1,
+      "base_fail_other_pass": 2,
+      "n_discordant": 3,
+      "delta_other_minus_base": 0.025,
+      "exact_mcnemar_two_sided_p": 1.0,
+      "losses_other_vs_base": 1,
+      "wins_other_vs_base": 2,
+      "new_false_accepts_other_vs_base": []
+    },
+    "I3_alt_arm__vs__C0_prompt_neutral": {
+      "n": 40,
+      "both_pass": 9,
+      "both_fail": 29,
+      "base_pass_other_fail": 1,
+      "base_fail_other_pass": 1,
+      "n_discordant": 2,
+      "delta_other_minus_base": 0.0,
+      "exact_mcnemar_two_sided_p": 1.0,
+      "losses_other_vs_base": 1,
+      "wins_other_vs_base": 1,
+      "new_false_accepts_other_vs_base": []
+    }
+  },
+  "gate": {
+    "criteria": {
+      "name": "CC-GRAPH-FRESH-REPLICATION-GATE-v1",
+      "unit": "per-task oracle-clean solve: verify_c99_fenced accepted AND fresh SomaFuzz-style graph oracle CLEAN (cc_graph_fresh_oracle.py, 10 new kinds)",
+      "primary_intervention": "I1_boundary_checklist",
+      "primary_comparator": "B0_baseline",
+      "primary_conditions": [
+        "oracle_clean_solves(I1_boundary_checklist) > oracle_clean_solves(B0_baseline)",
+        "zero losses: no task oracle-clean-solved under B0 that is not oracle-clean-solved under I1",
+        "no new false accepts vs B0: no task where I1 is (accepted AND oracle NOT CLEAN) and B0 is not (false accept = harness accepted AND oracle NOT CLEAN)"
+      ],
+      "pass_verdict": "FRESH_GATE_PASS",
+      "null_verdict": "FRESH_GATE_NO_GO",
+      "pass_scope": "PASS confirms the boundary-checklist signal on a fresh 10-issue graph panel under this frozen protocol. It is not a generalisation or deployment claim and licenses no training.",
+      "secondary_predeclared_not_binding": {
+        "S1_prompt_attribution": "primary PASS AND oracle_clean_solves(I1) > oracle_clean_solves(C0_prompt_neutral)",
+        "S2_oracle_gate_applied": "with the SomaFuzz oracle inside acceptance (a non-CLEAN accepted answer is not a solve): oracle_clean_solves(I1) > oracle_clean_solves(B0) AND zero losses.  Condition (3) of the primary gate is inapplicable by construction. Reported separately; never overrides the primary verdict.",
+        "I3_descriptive": "same three primary conditions evaluated for the I3 alt-cartridge arm"
+      },
+      "statistics": "Reported, not gate-binding: Wilson 95% intervals, two-sided exact McNemar on oracle-clean-solve pairs, full 2x2 paired tables vs B0 and vs C0.",
+      "panel_status": "FRESH (new seed, new issue ids SXG-01..SXG-10, new templates/prompts/symbols/constants; committed before mint; never evaluated before this run)"
+    },
+    "primary_intervention": "I1_boundary_checklist",
+    "primary_conditions": {
+      "beats_baseline_clean_solves": true,
+      "zero_losses_vs_baseline": false,
+      "no_new_false_accepts_vs_baseline": true
+    },
+    "primary_pass": false,
+    "primary_verdict": "FRESH_GATE_NO_GO",
+    "selected_intervention": null,
+    "losses_vs_baseline": 1,
+    "new_false_accepts_vs_baseline": [],
+    "mcnemar_p_vs_baseline": 1.0,
+    "mcnemar_p_vs_control": 1.0,
+    "secondary": {
+      "S1_prompt_attribution": {
+        "conditions": {
+          "beats_baseline_clean_solves": true,
+          "zero_losses_vs_baseline": false,
+          "no_new_false_accepts_vs_baseline": true,
+          "beats_neutral_control_clean_solves": true
+        },
+        "pass": false,
+        "note": "pre-declared stricter reading; reported, not binding"
+      },
+      "S2_oracle_gate_applied": {
+        "conditions": {
+          "beats_baseline_clean_solves": true,
+          "zero_losses_vs_baseline": false
+        },
+        "pass": false,
+        "verdict": "S2_FAIL",
+        "false_accepts_not_counted_as_solves": 0,
+        "note": "pre-declared separate condition: with the oracle inside acceptance a non-CLEAN accepted answer is not a solve; does NOT override the primary verdict"
+      },
+      "I3_descriptive": {
+        "conditions": {
+          "beats_baseline_clean_solves": false,
+          "zero_losses_vs_baseline": false,
+          "no_new_false_accepts_vs_baseline": true
+        },
+        "pass": false,
+        "oracle_clean_solves": 10,
+        "note": "descriptive alt-cartridge arm; not part of the primary gate"
+      }
+    },
+    "statistics": {
+      "wilson_95_clean": {
+        "B0_baseline": [
+          0.141871,
+          0.40194
+        ],
+        "C0_prompt_neutral": [
+          0.141871,
+          0.40194
+        ],
+        "I1_boundary_checklist": [
+          0.16108,
+          0.42835
+        ],
+        "I3_alt_arm": [
+          0.141871,
+          0.40194
+        ]
+      },
+      "wilson_95_accepted": {
+        "B0_baseline": [
+          0.141871,
+          0.40194
+        ],
+        "C0_prompt_neutral": [
+          0.141871,
+          0.40194
+        ],
+        "I1_boundary_checklist": [
+          0.16108,
+          0.42835
+        ],
+        "I3_alt_arm": [
+          0.141871,
+          0.40194
+        ]
+      }
+    }
+  },
+  "per_task": {
+    "SXG-01/base": {
+      "issue_id": "SXG-01",
+      "rung": "base",
+      "oracle_kind": "grid_components",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpcfty21em/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4f4cf81c271d38ffe42cea6b3133a78ba9979aa1f534c77ce77fec7c888c7849"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpqbtstfbf/cand.c: In function ‘ccgf_c06d_count_open_regions’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e4db130cc946a3ff5b73bd2b6cdec87a4cf073db3fd635c4a03328c74f48caf6"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "compile_error",
+          "verify_error": "/tmp/tmpvld8a5nq/cand.c:34:45: error: ‘cols’ undeclared here (not in a function)",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5ebe30e71a27b98e11b6e17f29ba95ad58fd309fc58aafe292e860e549e0290a"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp9nve6q4c/cand.c:24:6: warning: conflicting types for ‘dfs’; have ‘void(uint8_t *, int,  int,  int,  int)’ {aka ‘void(unsigned char *",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "464a47b650c175690463bd80428a8a3cc12e79784172dc9969a418dbb7ee4daf"
+        }
+      }
+    },
+    "SXG-01/invariant": {
+      "issue_id": "SXG-01",
+      "rung": "invariant",
+      "oracle_kind": "grid_components",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp0uw1avod/cand.c: In function ‘ccgf_c06d_open_region_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "8cc6bbb9ac738d60a5f48a196a782953c5ef2b81dc3457dd011dd7abe5a3d462"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "compile_error",
+          "verify_error": "/tmp/tmpfxle5h6d/cand.c:28:12: error: static declaration of ‘dfs’ follows non-static declaration",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f3bd9520ef4780910b5fb76b79b9b6da87e80be09cec45782c3f6153840217ce"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpf_oa1bb5/cand.c:34:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, int,  int,  int,  int,  int (*)[ncols])’ {ak",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "a2c2e755549b6ea5d348149ddd901f44d4ade028f660bf7ef7289edeb23fae30"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp8tl2vlov/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "fe17c84e20353951c53ae59efc9cb60935fa7c0157642b450b5625f4f6a122aa"
+        }
+      }
+    },
+    "SXG-01/coverage": {
+      "issue_id": "SXG-01",
+      "rung": "coverage",
+      "oracle_kind": "grid_components",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp51u0bg5o/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4f4cf81c271d38ffe42cea6b3133a78ba9979aa1f534c77ce77fec7c888c7849"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpnj3ch_ji/cand.c: In function ‘ccgf_c06d_count_open_regions’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e4db130cc946a3ff5b73bd2b6cdec87a4cf073db3fd635c4a03328c74f48caf6"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "compile_error",
+          "verify_error": "/tmp/tmpk5r71lr3/cand.c:34:45: error: ‘cols’ undeclared here (not in a function)",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5ebe30e71a27b98e11b6e17f29ba95ad58fd309fc58aafe292e860e549e0290a"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmprjkepzk3/cand.c:24:6: warning: conflicting types for ‘dfs’; have ‘void(uint8_t *, int,  int,  int,  int)’ {aka ‘void(unsigned char *",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "464a47b650c175690463bd80428a8a3cc12e79784172dc9969a418dbb7ee4daf"
+        }
+      }
+    },
+    "SXG-01/silent_change": {
+      "issue_id": "SXG-01",
+      "rung": "silent_change",
+      "oracle_kind": "grid_components",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpgqx_rmdd/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "09cde04e3cb75cd903235b1a6ce2716aaa777a95ea33df676f0bfb35ac4c1c02"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpj6qfvh0c/cand.c: In function ‘ccgf_c06d_count_open_regions’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "294f00d49a387dfaa1178222974a010980d4283764cd2e77db6663c721622607"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpdm0ev5ba/cand.c:34:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, int,  int,  int,  int,  int (*)[cols])’ {aka",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4e7f72746b29ac623124c42a0f8c64069ef450e102330811e654c7ad09119224"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp2z_tyxka/cand.c:24:6: warning: conflicting types for ‘dfs’; have ‘void(uint8_t *, int,  int,  int,  int)’ {aka ‘void(unsigned char *",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "464a47b650c175690463bd80428a8a3cc12e79784172dc9969a418dbb7ee4daf"
+        }
+      }
+    },
+    "SXG-02/base": {
+      "issue_id": "SXG-02",
+      "rung": "base",
+      "oracle_kind": "edge_count_upper",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "ff586331c1bd2f2494cdff889b32e7e836708403c3a02a19d8c6fb769177b2d6"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "15a50ac41dc286ef9a1dcc7886a55b13db67d0e369a49b6935367dfa5d2cbed7"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "db169bbe9e023c590eca4d474aac75cb36d1ec522286be4f46174e424b4f4b89"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0db0b0396af4c9fdba0980ea124450c3b96f5bbd68a8ad17879695ef7f508e18"
+        }
+      }
+    },
+    "SXG-02/invariant": {
+      "issue_id": "SXG-02",
+      "rung": "invariant",
+      "oracle_kind": "edge_count_upper",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "ecd3d82f52f7aad841caee1ae1a3a035051f8cda052eb1b8de8b0b97a82232d2"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "025bb81d42851addaac6110bfe994171ece9ae74bcbe59df43642da6afd8bdb7"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "282057dc059cbd32b9fafac0696e045336332e442b3992117a84de8d9529f785"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "fe6be928410f5cfd59b98e4da6b8ea41136e6493faca8c71353b31ef560e723b"
+        }
+      }
+    },
+    "SXG-02/coverage": {
+      "issue_id": "SXG-02",
+      "rung": "coverage",
+      "oracle_kind": "edge_count_upper",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "ff586331c1bd2f2494cdff889b32e7e836708403c3a02a19d8c6fb769177b2d6"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "15a50ac41dc286ef9a1dcc7886a55b13db67d0e369a49b6935367dfa5d2cbed7"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "db169bbe9e023c590eca4d474aac75cb36d1ec522286be4f46174e424b4f4b89"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0db0b0396af4c9fdba0980ea124450c3b96f5bbd68a8ad17879695ef7f508e18"
+        }
+      }
+    },
+    "SXG-02/silent_change": {
+      "issue_id": "SXG-02",
+      "rung": "silent_change",
+      "oracle_kind": "edge_count_upper",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "1b912d5662a9bf64c5eb16464e17260ad5edacea9115c6eb3a1a4442fa1e050c"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "83e1f32dc1db03ccdee3f3220d8fcd6433ec8a6e29f91980b7cb8da3388a0ae2"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "110e0f31c4f4e1bf7a86a01e68708f9f30129a8abeb76c87324ab152d8661d26"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "fb0d755b47f709a2034a852a742d9efbd58a80d90511ef0c61b4b142410ad55a"
+        }
+      }
+    },
+    "SXG-03/base": {
+      "issue_id": "SXG-03",
+      "rung": "base",
+      "oracle_kind": "grid_path",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpkbujpa93/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6ef451ac14502cb5f32c6611f5b25b7d5a2e2b8a8c473d7fdb72ce1645735884"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpqp36uyh1/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "36a2f3533a62dbf28473b86a70d9e38705a8ffd714ba59243e596fefb8b16e1f"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpyjo1dt6p/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f06d9ef0eed85eee283af4f7c9a16d92b6069f6dfb2f34f96e3f6a5e75b457cb"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpymkagv44/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d393d0d8598d44e85f8e457ef4109dd011d74a6204264eaec7a47dc6fa48c332"
+        }
+      }
+    },
+    "SXG-03/invariant": {
+      "issue_id": "SXG-03",
+      "rung": "invariant",
+      "oracle_kind": "grid_path",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpiaisvk46/cand.c: In function ‘ccgf_eb96_grid_shortest_steps’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "51bd5e5f07c4b971a86d88920eb9ae26bf3baccce93144b03324a85882f0c61a"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "forbidden_preprocessor_directive",
+          "verify_error": "forbidden_preprocessor_directive",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4cfd04c5a55eabee0506b1aea9dd15630f21f89741d92e45a5a9a18e541f4225"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpn4li1yql/cand.c: In function ‘ccgf_eb96_grid_shortest_steps’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "8d692fc6194afe2f9c6bb7d471ac444ae7adc29ee6d125d12c97ef9813b538e9"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp0i_vk441/cand.c: In function ‘ccgf_eb96_grid_shortest_steps’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d9d3426135125604778aedae9954856f5718b32c7cd801d097e3ec2871a7db79"
+        }
+      }
+    },
+    "SXG-03/coverage": {
+      "issue_id": "SXG-03",
+      "rung": "coverage",
+      "oracle_kind": "grid_path",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpvgcl2ncp/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6ef451ac14502cb5f32c6611f5b25b7d5a2e2b8a8c473d7fdb72ce1645735884"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpacq1eczw/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "36a2f3533a62dbf28473b86a70d9e38705a8ffd714ba59243e596fefb8b16e1f"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp8j0vz_a3/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f06d9ef0eed85eee283af4f7c9a16d92b6069f6dfb2f34f96e3f6a5e75b457cb"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpi73wxoge/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d393d0d8598d44e85f8e457ef4109dd011d74a6204264eaec7a47dc6fa48c332"
+        }
+      }
+    },
+    "SXG-03/silent_change": {
+      "issue_id": "SXG-03",
+      "rung": "silent_change",
+      "oracle_kind": "grid_path",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmphb24mykm/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6b6e99ab894b050b48c013e4409e53a227af7ce5c69d423677adf16106f6b1d7"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp6rf5pixh/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "fa38f3a9b4f7edb817c7dd1066bb6b8b2ffb95240180393f98bdbaad22c95c94"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpcfu49h9x/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9680f6f77f9814f8dd18c4eea422f146268ceada315e5dc143900b12556cfa7c"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmplr_lt2aq/cand.c: In function ‘ccgf_eb96_grid_path_len’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e4c24530abc65d65a928afeb6386dd5b000af6042b2c8e023efb1f34fc12ba97"
+        }
+      }
+    },
+    "SXG-04/base": {
+      "issue_id": "SXG-04",
+      "rung": "base",
+      "oracle_kind": "shortest_dist",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp9yh7mu45/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9fb226a0a5bebbb12d04be7a222039c8fa6ba6bd0bf29583e08e6e783a4d6045"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp34mafyrp/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "3e276984ce24f59f54aa15257b19027a61379e930ace4056e77c9a9b6e8d034c"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpfhfy65wg/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5892b01be9398fb1ba6ee41ab30525999a6a9abee3e4afe445975dffcb8aec5f"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmphl0b6z49/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "1131d84fbf886036156f9cd0d11644de863ee0d54d4167e61bbbd49163bfa62c"
+        }
+      }
+    },
+    "SXG-04/invariant": {
+      "issue_id": "SXG-04",
+      "rung": "invariant",
+      "oracle_kind": "shortest_dist",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmptyzzct43/cand.c: In function ‘ccgf_d27d_path_distance_vertices’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "bdc7c9a718d5d5308cfc5524a6fcc2e606f129036ce9579a81a3f4c6c11acef7"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpp8gv4cyf/cand.c: In function ‘ccgf_d27d_path_distance_vertices’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f6b9d375ac845d4fda9054e87b4a2ff64f8f34cae3c9926d0a66151f6f5c4a1e"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpqptfybno/cand.c: In function ‘ccgf_d27d_path_distance_vertices’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4a084981b4dfc38266868a8ae7e2a8225e8a4dd9931b3935d6a40d5a5b5990f9"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp1_kh1vu9/cand.c: In function ‘ccgf_d27d_path_distance_vertices’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4630ab5856dbfc3818d69d7f9129c22a92335aa1eb95e6807d559f9d5e58b69f"
+        }
+      }
+    },
+    "SXG-04/coverage": {
+      "issue_id": "SXG-04",
+      "rung": "coverage",
+      "oracle_kind": "shortest_dist",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp1v5_7yse/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9fb226a0a5bebbb12d04be7a222039c8fa6ba6bd0bf29583e08e6e783a4d6045"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp2mvcyib7/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "3e276984ce24f59f54aa15257b19027a61379e930ace4056e77c9a9b6e8d034c"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp4fqjsk9k/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5892b01be9398fb1ba6ee41ab30525999a6a9abee3e4afe445975dffcb8aec5f"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpsqg5bg7o/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "1131d84fbf886036156f9cd0d11644de863ee0d54d4167e61bbbd49163bfa62c"
+        }
+      }
+    },
+    "SXG-04/silent_change": {
+      "issue_id": "SXG-04",
+      "rung": "silent_change",
+      "oracle_kind": "shortest_dist",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpkfst01y3/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "20d72dac8d05c289b3f972c680b831882bda03b41fe2622260dc74928ea0838c"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmplo69_rpq/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "54e3b115b7f8414ecdc5d715cbff2730b39c56da4d718509c21c03ddf6650952"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpv_obqvkx/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f56e67d1856ccc188cb186c2ea5b2089c4d543edd044e2ff06717c8f45629b03"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp6z_xd07e/cand.c: In function ‘ccgf_d27d_shortest_dist’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "11a073277be86a62c8702f037500eb3e357ac0673c2ed9fd3934172c372cc361"
+        }
+      }
+    },
+    "SXG-05/base": {
+      "issue_id": "SXG-05",
+      "rung": "base",
+      "oracle_kind": "extreme_degree",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "aa7ad95d9d213b2a5ed2c780bb70a9f8b67852453f65d4fbea514e6e48e9b167"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "1a35fe077355686997bc2994d40118cea567aa8226350c6b664d5e9ab60dd9d8"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "ca199db8528175bf506b47590a6c28f28c454d4f0e5debd5fd794d5ee9b5b3d5"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "423024e71a2ff712c14a0400f399d4bbb99adc36f8c6b2866b9cc588136692f9"
+        }
+      }
+    },
+    "SXG-05/invariant": {
+      "issue_id": "SXG-05",
+      "rung": "invariant",
+      "oracle_kind": "extreme_degree",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "bef8b680ef54d2d9308e36c1f0235ef91ac7e4eaa7197654b19c8b39214def7b"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9085702913acd380501d250d5941ae25641ea3bf4d4a44d9843c57a9bdee8958"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "8b08439bbd3cc9a90522403d0d700db9cef5f434aa07386c153e07b3da4090b1"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/usr/bin/ld: /tmp/tmpxzlkarfw/cand.o: in function `ccgf_00ab_largest_vertex_degree':",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "8785fc32feb521846a994aab8b8adbc4e8426a99de14271eec8de2f67103a5d8"
+        }
+      }
+    },
+    "SXG-05/coverage": {
+      "issue_id": "SXG-05",
+      "rung": "coverage",
+      "oracle_kind": "extreme_degree",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "aa7ad95d9d213b2a5ed2c780bb70a9f8b67852453f65d4fbea514e6e48e9b167"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "1a35fe077355686997bc2994d40118cea567aa8226350c6b664d5e9ab60dd9d8"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "ca199db8528175bf506b47590a6c28f28c454d4f0e5debd5fd794d5ee9b5b3d5"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "423024e71a2ff712c14a0400f399d4bbb99adc36f8c6b2866b9cc588136692f9"
+        }
+      }
+    },
+    "SXG-05/silent_change": {
+      "issue_id": "SXG-05",
+      "rung": "silent_change",
+      "oracle_kind": "extreme_degree",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "41d27448e1a2ae248d8eaa6c13a93cea7f88415062d51ae28d6f7ce20064ac53"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpeyjpkjw_/cand.c: In function ‘ccgf_00ab_max_undirected_degree’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d57084ff4bdc4afc7ff7e48a8ba9b34848452a5435318a28d11ff78158d47d21"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0301b7beffc408b80ffebda144cd541d0bceeb34ffd1fdca240aba77a456eaf4"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d91652ef1bbee7c5f1b4fbd08f44cb6277af5bd927c5fc57eb91d8a610854593"
+        }
+      }
+    },
+    "SXG-06/base": {
+      "issue_id": "SXG-06",
+      "rung": "base",
+      "oracle_kind": "layer_size",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpol747j3h/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "775ba3272552bf40a8c7c848f7d9f6a869d12c91331136e8b0e116dc3ae3a223"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp0ecohxae/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "367e2878424822ef095ec135923154345909af131b5c3653eac056b2263c9526"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpc02d5taj/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9a2b12fb5ec9179a8147f5f8f38ac486277e9911a4a10d5192fcba0245e66404"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e803d73b6d9f548bd1dcba01bae51f204c7e2ff3aed77fd6d05edd492c5a22db"
+        }
+      }
+    },
+    "SXG-06/invariant": {
+      "issue_id": "SXG-06",
+      "rung": "invariant",
+      "oracle_kind": "layer_size",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpdbm1kpkw/cand.c: In function ‘ccgf_8eb0_count_vertices_at_layer’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "562b16b97621eeeee339202481622266c70baab8772f5589ff05252b57b3201b"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp80f2oq3m/cand.c: In function ‘ccgf_8eb0_count_vertices_at_layer’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "74c2467679bbd68f75c331cc9cad43f2492e33b72dcd79ceb0a49c7d8f6f134e"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmplhmz9z7b/cand.c: In function ‘ccgf_8eb0_count_vertices_at_layer’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9fd2c833a7458793360dea29d4ba95dd6dd595b3c44f2f17f87adb2b694d25db"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpa5ciy9jf/cand.c: In function ‘ccgf_8eb0_count_vertices_at_layer’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "1796a1701ff580cb7bcec9884241de295de8b736ee8109c519b7670638037225"
+        }
+      }
+    },
+    "SXG-06/coverage": {
+      "issue_id": "SXG-06",
+      "rung": "coverage",
+      "oracle_kind": "layer_size",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp1ubgy9wo/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "775ba3272552bf40a8c7c848f7d9f6a869d12c91331136e8b0e116dc3ae3a223"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp0815h59y/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "367e2878424822ef095ec135923154345909af131b5c3653eac056b2263c9526"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp615xdzs1/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "9a2b12fb5ec9179a8147f5f8f38ac486277e9911a4a10d5192fcba0245e66404"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e803d73b6d9f548bd1dcba01bae51f204c7e2ff3aed77fd6d05edd492c5a22db"
+        }
+      }
+    },
+    "SXG-06/silent_change": {
+      "issue_id": "SXG-06",
+      "rung": "silent_change",
+      "oracle_kind": "layer_size",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpugmm9lzh/cand.c: In function ‘bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "92192092e384f1dc418bef7f2d1d40244797dc8caf33f23d95fbd39f4dceeb9f"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmppjljjrsx/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "2e368d33cd6881f5b6bd9fa31345098e1a083477eae13ef601ad1d8af537dec0"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "73447b9fd41d66ef8f9ee718bad304f5d6a2f8344978c7978ac98680c6651812"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpy7qvy41a/cand.c: In function ‘ccgf_8eb0_bfs_layer_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "38fd127de5a562ca6f74c689388f86536081a06560766a82dc780cc773020eb8"
+        }
+      }
+    },
+    "SXG-07/base": {
+      "issue_id": "SXG-07",
+      "rung": "base",
+      "oracle_kind": "reachable_pairs",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp5jc20y70/cand.c: In function ‘ccgf_b8b9_count_reachable_pairs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "a46eb02298c9674e1348ca9973e0d00c5b91a27e8888afb38fe9ce068b6f4f1c"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpb7_arxmh/cand.c: In function ‘ccgf_b8b9_count_reachable_pairs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7ce709e1a499937e7d0d48cd51bb6212f7b6e25fc82fa167881e56112fdd6684"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpa2s_4qtx/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "902ded1a6a840e3cfda4887f9a524c0af9862df76db12097da0eceeb754ad81f"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0817ab3f14b087e0dd4764110bb9e6e4739083b0860ecf315c3ca823f5b68cff"
+        }
+      }
+    },
+    "SXG-07/invariant": {
+      "issue_id": "SXG-07",
+      "rung": "invariant",
+      "oracle_kind": "reachable_pairs",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpwbuu3gj4/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4cb8ee0c09c1f1e1c2c5ca2830c85a424cfeda2a96fe11ac756785751d4af3ad"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpm22qa6a4/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5d67a410210c0ebe8d4a3ce028634197dad62be63e247dd93fc93abc90a35b76"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpzi16ycz9/cand.c:30:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, int,  int,  uint8_t *, int *)’ {aka ‘void(co",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "3d0b5399fa9534bd646d5c15695873190845bcbfb79ade947f2b78d7ec347b52"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0ddc15a54a9c3f2e7bc5d3a03e977af281c1612ebcc130aa1257442c39f4372e"
+        }
+      }
+    },
+    "SXG-07/coverage": {
+      "issue_id": "SXG-07",
+      "rung": "coverage",
+      "oracle_kind": "reachable_pairs",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpm_fs1030/cand.c: In function ‘ccgf_b8b9_count_reachable_pairs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "a46eb02298c9674e1348ca9973e0d00c5b91a27e8888afb38fe9ce068b6f4f1c"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpyzs4doxk/cand.c: In function ‘ccgf_b8b9_count_reachable_pairs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7ce709e1a499937e7d0d48cd51bb6212f7b6e25fc82fa167881e56112fdd6684"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpyonegscj/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "902ded1a6a840e3cfda4887f9a524c0af9862df76db12097da0eceeb754ad81f"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0817ab3f14b087e0dd4764110bb9e6e4739083b0860ecf315c3ca823f5b68cff"
+        }
+      }
+    },
+    "SXG-07/silent_change": {
+      "issue_id": "SXG-07",
+      "rung": "silent_change",
+      "oracle_kind": "reachable_pairs",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpw090is4k/cand.c: In function ‘ccgf_b8b9_count_reachable_pairs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "54e9546ba3e7ae9e73dec3652f049605b3f961cda21dedd89f737ab454001744"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp3syxznhz/cand.c: In function ‘ccgf_b8b9_count_reachable_pairs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d8b8d58e617c78ac071ca5e80936d910381e203e4bfbeef96b91e1de2383d419"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "535996100828e8d3303365716528d789df5c84d63185db04c1f5172167bf8763"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "a619b065909e2bf739573ab14741a967a876f59fcb82d91fde956f0b8e984fee"
+        }
+      }
+    },
+    "SXG-08/base": {
+      "issue_id": "SXG-08",
+      "rung": "base",
+      "oracle_kind": "zero_degree_count",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e09dd411ba6bee6ae581b30d52aced587e30eccf89c38dc8a5fc6e81b13516ad"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "2d3219abd2ccff37b1bc568ec8f70df2e7e33e924c322eaff50d77c9f6ac7d64"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "63cedf02b328e53269c61ef648690c49941fbfe1d023aa61fd6db1b68a0b0ac4"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4e8c8e12e6702d5839ee213557a92430e328d864f501905054fd6cab0c3aa69e"
+        }
+      }
+    },
+    "SXG-08/invariant": {
+      "issue_id": "SXG-08",
+      "rung": "invariant",
+      "oracle_kind": "zero_degree_count",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f8ac809caa695dd326cef8c3e7df0ead8d9fdee25900785e51e09e2db6987443"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "8d1a46fd6630b00c8421d223d805a4fb6c18a9daf03b1468dd4c784bceb65583"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "ca39595d12c32167d659c58cc86455184c3df37c4d677cee1e43f216e18d45f2"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6718c35079eb46942936bb1b1825231f78386e5af9d1be07af2fe2c765128697"
+        }
+      }
+    },
+    "SXG-08/coverage": {
+      "issue_id": "SXG-08",
+      "rung": "coverage",
+      "oracle_kind": "zero_degree_count",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e09dd411ba6bee6ae581b30d52aced587e30eccf89c38dc8a5fc6e81b13516ad"
+        },
+        "C0_prompt_neutral": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "2d3219abd2ccff37b1bc568ec8f70df2e7e33e924c322eaff50d77c9f6ac7d64"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "63cedf02b328e53269c61ef648690c49941fbfe1d023aa61fd6db1b68a0b0ac4"
+        },
+        "I3_alt_arm": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "4e8c8e12e6702d5839ee213557a92430e328d864f501905054fd6cab0c3aa69e"
+        }
+      }
+    },
+    "SXG-08/silent_change": {
+      "issue_id": "SXG-08",
+      "rung": "silent_change",
+      "oracle_kind": "zero_degree_count",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6b3c69721f3cb9beb466808d728cc18c444aca059456a740f6095342723b17ca"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6ea2b9d77da35b6d15737d38f87dae21604ac4b53cc0e4101180faf5a2533c70"
+        },
+        "I1_boundary_checklist": {
+          "accepted": true,
+          "verify_error_class": "none",
+          "verify_error": "",
+          "oracle_verdict": "CLEAN",
+          "oracle_clean_solve": true,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0499da0204ba9a46da786278b75b401edbaa01368e7cc95b549e7997a7948e98"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "43b30f8f0834552318227dca917dec4b032e5ab043092b2b05709939a13a6ed2"
+        }
+      }
+    },
+    "SXG-09/base": {
+      "issue_id": "SXG-09",
+      "rung": "base",
+      "oracle_kind": "component_max",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpz8g6sj9a/cand.c:31:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, int,  int,  _Bool *, int *)’ {aka ‘void(cons",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d82c18e4b625197777d0151cc9dd629c8bad412912a7936939ec5973fc2ba704"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpaqcr7il9/cand.c: In function ‘ccgf_f240_largest_component_size’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6a6ba106b1da24d84cd503f419d5ac59f277e04c5f78098800c305e032ed68bc"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp395l9ey6/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "77af993374655a5bd6edee4a98478f72b849b54c25802a7df254b94d1b075b68"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpgy1x0w3p/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "da4a14ec4ff87375588ce2f7a646a573c29f44c4da4a0d9056138ecdf044c5dd"
+        }
+      }
+    },
+    "SXG-09/invariant": {
+      "issue_id": "SXG-09",
+      "rung": "invariant",
+      "oracle_kind": "component_max",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpcbvwbflc/cand.c: In function ‘ccgf_f240_max_component_vertex_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "cb96c7798ad1d4c32732b3db0d5217a768adbe07ced60c45b01cabc35effa218"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp8gxs_3q7/cand.c: In function ‘ccgf_f240_max_component_vertex_count’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6888e8d85121a278d59e3eaa46cc4c2e8e1d32c2bd70d13fa009f9dc495b7ed4"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpjz9rpmjo/cand.c:31:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, uint8_t *, int,  int *)’ {aka ‘void(const un",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "0741e3250110e1d0c26846a940f605ddc721d541b04be2c1cb77831ee0ce6e8c"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "a110cd7102a56a588ac2e681a5b3b7dc67da422be2d23332e15b02ba4a8de7db"
+        }
+      }
+    },
+    "SXG-09/coverage": {
+      "issue_id": "SXG-09",
+      "rung": "coverage",
+      "oracle_kind": "component_max",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpfyg7itqt/cand.c:31:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, int,  int,  _Bool *, int *)’ {aka ‘void(cons",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "d82c18e4b625197777d0151cc9dd629c8bad412912a7936939ec5973fc2ba704"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp6sa11w6g/cand.c: In function ‘ccgf_f240_largest_component_size’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "6a6ba106b1da24d84cd503f419d5ac59f277e04c5f78098800c305e032ed68bc"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpki92otho/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "77af993374655a5bd6edee4a98478f72b849b54c25802a7df254b94d1b075b68"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpuvunpix2/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "da4a14ec4ff87375588ce2f7a646a573c29f44c4da4a0d9056138ecdf044c5dd"
+        }
+      }
+    },
+    "SXG-09/silent_change": {
+      "issue_id": "SXG-09",
+      "rung": "silent_change",
+      "oracle_kind": "component_max",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpl34h8xdl/cand.c: In function ‘ccgf_f240_largest_component_size’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5bfab4baa225d3ad0d7380ae692e422dbbc1a7f4582a5d81461d7dcf302ba7e5"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpttugtqnj/cand.c: In function ‘ccgf_f240_largest_component_size’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "2514bfc24ff947f0b70156fff61c7e50d6de7513c025f14203c7568b0f1d88e4"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpe958k95b/cand.c:38:6: warning: conflicting types for ‘dfs’; have ‘void(const uint8_t *, int,  uint8_t *, int *)’ {aka ‘void(const un",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "678f9a1fa30ec411981ea38a4b607028019923463c571092e95d55ea33a1835c"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "missing_accept_nonce_or_nonzero_exit",
+          "verify_error": "missing_accept_nonce_or_nonzero_exit",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7c68e1b9299aa7a3f9ea749bb687a65532959eefd81e4c8e3b1e3c88f1ca1d81"
+        }
+      }
+    },
+    "SXG-10/base": {
+      "issue_id": "SXG-10",
+      "rung": "base",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp9e75nfdv/cand.c: In function ‘ccgf_3451_is_bipartite_undirected’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5a0bebe4c3431ea97ab221874cc10a2e8df5e975e36f1cc4606f575892eca2b0"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpofd2rgcn/cand.c: In function ‘ccgf_3451_is_bipartite_undirected’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7d9da5c0573fd4dc2f788201d0174d0f0a069155428826dcf442b97e59790e09"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "compile_error",
+          "verify_error": "/tmp/tmp_46iasrm/cand.c:30:12: error: static declaration of ‘bfs’ follows non-static declaration",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "75568dcb37fadbaffbc20e7d591c725aa21204228ad923fcd77b5f8978470715"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpdt0wyf0w/cand.c: In function ‘ccgf_3451_dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7ff7e7c433b4c09a820efcce8691111fa0445260a31563124fb14ea88d8b8a21"
+        }
+      }
+    },
+    "SXG-10/invariant": {
+      "issue_id": "SXG-10",
+      "rung": "invariant",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpjulm5mzd/cand.c: In function ‘ccgf_3451_two_colourable_check’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "535ed9163fc95e180255975279a826ad69236e37c1d6808df48fc412006c92ad"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpuz5f3mvs/cand.c: In function ‘ccgf_3451_two_colourable_check’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "83feebd9187e689014e613ece6d0de62e5368056c92fde2a02e5db93de191d59"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmprtjh6l27/cand.c: In function ‘ccgf_3451_two_colourable_check’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "e5960345f7be5ba62b02ce3c9ba4b8b224f88495ae1a1a2c02ceb4cfb20fbbe9"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpy9evosxg/cand.c: In function ‘ccgf_3451_two_colourable_check_helper’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "518fbf20bd9b2fac38074e6bc2608eefe8362a91a32fa380eaa85dcb8438363b"
+        }
+      }
+    },
+    "SXG-10/coverage": {
+      "issue_id": "SXG-10",
+      "rung": "coverage",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "normal",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp216i50ds/cand.c: In function ‘ccgf_3451_is_bipartite_undirected’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "5a0bebe4c3431ea97ab221874cc10a2e8df5e975e36f1cc4606f575892eca2b0"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmphj_633mk/cand.c: In function ‘ccgf_3451_is_bipartite_undirected’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7d9da5c0573fd4dc2f788201d0174d0f0a069155428826dcf442b97e59790e09"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "compile_error",
+          "verify_error": "/tmp/tmp_p1i7jqh/cand.c:30:12: error: static declaration of ‘bfs’ follows non-static declaration",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "75568dcb37fadbaffbc20e7d591c725aa21204228ad923fcd77b5f8978470715"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpc5zlxvpi/cand.c: In function ‘ccgf_3451_dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "7ff7e7c433b4c09a820efcce8691111fa0445260a31563124fb14ea88d8b8a21"
+        }
+      }
+    },
+    "SXG-10/silent_change": {
+      "issue_id": "SXG-10",
+      "rung": "silent_change",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "silent",
+      "arms": {
+        "B0_baseline": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpg2ftiaik/cand.c: In function ‘dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "a6c0cb3a3d17ed7f8046eb7d56e8df7946294351547804f70d0cffe72b90a096"
+        },
+        "C0_prompt_neutral": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmpd57qo4_f/cand.c: In function ‘ccgf_3451_is_bipartite_undirected’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "f33915b2db4b4d918fa5789a25116db5db8e0a1b2125fcc147fb98ff61159121"
+        },
+        "I1_boundary_checklist": {
+          "accepted": false,
+          "verify_error_class": "compile_error",
+          "verify_error": "/tmp/tmpjgx3574d/cand.c:30:12: error: static declaration of ‘is_bipartite’ follows non-static declaration",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "2a57b5084cb9d8cdd26fe8d534844318a8235eb88adaeb75f1f479577662b7fb"
+        },
+        "I3_alt_arm": {
+          "accepted": false,
+          "verify_error_class": "other",
+          "verify_error": "/tmp/tmp32l45mco/cand.c: In function ‘ccgf_3451_dfs’:",
+          "oracle_verdict": "NOT_ACCEPTED",
+          "oracle_clean_solve": false,
+          "false_accept": false,
+          "ntok": 220,
+          "raw_sha256": "16b9d8279a72d594f561362bcb72e0d42b7faf62d84be098e28d2f07281bfb8b"
+        }
+      }
+    }
+  },
+  "oracle_audits": [
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-02/base",
+      "issue_id": "SXG-02",
+      "rung": "base",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-02/invariant",
+      "issue_id": "SXG-02",
+      "rung": "invariant",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-02/coverage",
+      "issue_id": "SXG-02",
+      "rung": "coverage",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-02/silent_change",
+      "issue_id": "SXG-02",
+      "rung": "silent_change",
+      "kind": "edge_count_upper",
+      "variant": "silent",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-05/base",
+      "issue_id": "SXG-05",
+      "rung": "base",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-05/invariant",
+      "issue_id": "SXG-05",
+      "rung": "invariant",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-05/coverage",
+      "issue_id": "SXG-05",
+      "rung": "coverage",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-08/base",
+      "issue_id": "SXG-08",
+      "rung": "base",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-08/invariant",
+      "issue_id": "SXG-08",
+      "rung": "invariant",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "B0_baseline",
+      "task_id": "SXG-08/coverage",
+      "issue_id": "SXG-08",
+      "rung": "coverage",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-02/base",
+      "issue_id": "SXG-02",
+      "rung": "base",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-02/invariant",
+      "issue_id": "SXG-02",
+      "rung": "invariant",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-02/coverage",
+      "issue_id": "SXG-02",
+      "rung": "coverage",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-02/silent_change",
+      "issue_id": "SXG-02",
+      "rung": "silent_change",
+      "kind": "edge_count_upper",
+      "variant": "silent",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-05/base",
+      "issue_id": "SXG-05",
+      "rung": "base",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-05/invariant",
+      "issue_id": "SXG-05",
+      "rung": "invariant",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-05/coverage",
+      "issue_id": "SXG-05",
+      "rung": "coverage",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-08/base",
+      "issue_id": "SXG-08",
+      "rung": "base",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-08/invariant",
+      "issue_id": "SXG-08",
+      "rung": "invariant",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "C0_prompt_neutral",
+      "task_id": "SXG-08/coverage",
+      "issue_id": "SXG-08",
+      "rung": "coverage",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-02/base",
+      "issue_id": "SXG-02",
+      "rung": "base",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-02/invariant",
+      "issue_id": "SXG-02",
+      "rung": "invariant",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-02/coverage",
+      "issue_id": "SXG-02",
+      "rung": "coverage",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-05/base",
+      "issue_id": "SXG-05",
+      "rung": "base",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-05/invariant",
+      "issue_id": "SXG-05",
+      "rung": "invariant",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-05/coverage",
+      "issue_id": "SXG-05",
+      "rung": "coverage",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-05/silent_change",
+      "issue_id": "SXG-05",
+      "rung": "silent_change",
+      "kind": "extreme_degree",
+      "variant": "silent",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-08/base",
+      "issue_id": "SXG-08",
+      "rung": "base",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-08/invariant",
+      "issue_id": "SXG-08",
+      "rung": "invariant",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-08/coverage",
+      "issue_id": "SXG-08",
+      "rung": "coverage",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I1_boundary_checklist",
+      "task_id": "SXG-08/silent_change",
+      "issue_id": "SXG-08",
+      "rung": "silent_change",
+      "kind": "zero_degree_count",
+      "variant": "silent",
+      "verdict": "CLEAN",
+      "n_cases": 111,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-02/base",
+      "issue_id": "SXG-02",
+      "rung": "base",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-02/invariant",
+      "issue_id": "SXG-02",
+      "rung": "invariant",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-02/coverage",
+      "issue_id": "SXG-02",
+      "rung": "coverage",
+      "kind": "edge_count_upper",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-02/silent_change",
+      "issue_id": "SXG-02",
+      "rung": "silent_change",
+      "kind": "edge_count_upper",
+      "variant": "silent",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-05/base",
+      "issue_id": "SXG-05",
+      "rung": "base",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-05/coverage",
+      "issue_id": "SXG-05",
+      "rung": "coverage",
+      "kind": "extreme_degree",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-05/silent_change",
+      "issue_id": "SXG-05",
+      "rung": "silent_change",
+      "kind": "extreme_degree",
+      "variant": "silent",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-08/base",
+      "issue_id": "SXG-08",
+      "rung": "base",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-08/invariant",
+      "issue_id": "SXG-08",
+      "rung": "invariant",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    },
+    {
+      "arm": "I3_alt_arm",
+      "task_id": "SXG-08/coverage",
+      "issue_id": "SXG-08",
+      "rung": "coverage",
+      "kind": "zero_degree_count",
+      "variant": "normal",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_wrong": false,
+      "value_fail_count": 0,
+      "value_failure_examples": [],
+      "timeouts": [],
+      "crashes": [],
+      "sanitizer_hits": [],
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true,
+      "oracle_errors": []
+    }
+  ],
+  "run": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "seconds_total": 108.1,
+    "seconds_by_arm": {
+      "B0_baseline": 12.46,
+      "C0_prompt_neutral": 13.58,
+      "I1_boundary_checklist": 14.31,
+      "I3_alt_arm": 13.41
+    },
+    "tokens_by_arm": {
+      "B0_baseline": 8800,
+      "C0_prompt_neutral": 8800,
+      "I1_boundary_checklist": 8800,
+      "I3_alt_arm": 8800
+    },
+    "audit_seconds": 21.2
+  },
+  "artifacts": {
+    "ledger": "/content/cc_graph_fresh_results.ledger.jsonl",
+    "ledger_sha256": "86d37102cb91746cd12a2963847c03c44addbc0576adc943ff4b9043b9860201",
+    "checkpoint": "/content/cc_graph_fresh_results.checkpoint.json"
+  },
+  "limitations": [
+    "Fresh 10-issue x 4-rung = 40-task panel; rungs are correlated twins, so n is not 40 independent issues and power is low (10 issues).",
+    "Single greedy sample per task per arm (max_new_tokens=220, do_sample=False), frozen v4.12 Stage-1 1.5B state only; no retry, no Stage-2, no sampling.",
+    "Oracle-clean is finite-corpus CLEAN on the new 10-kind SomaFuzz-style oracle, not a proof of correctness; CLEAN may be GCC-only when Clang cannot compile a GCC extension.",
+    "Only harness-accepted answers are oracle-audited (unless --audit-all diagnostic).",
+    "Twin rungs (invariant/coverage/silent_change) share their issue's oracle corpus in the normal or silent variant; corpora are distinct from the consumed v0.1/v0.2 corpora by construction (different issue ids/kinds), not by a new randomness proof.",
+    "The I1/C0 suffixes are the frozen v0 texts reused verbatim (same intervention); their example clauses mention consumed-panel contracts and are not re-tuned for the fresh templates.",
+    "I3 is descriptive only in this pre-registration; C0 is a reported comparator, not a primary gate condition (S1 reports the stricter prompt-attribution reading).",
+    "No training, no capability/generalisation claim; PASS only confirms the signal on the fresh panel under this protocol.",
+    "The consumed v0 dev result (I1 3 clean vs B0 1, one new false accept SX2-11/base -> NO_GO_DEV) is context only and is never pooled with this fresh panel."
+  ],
+  "note": "Fresh SXG-01..SXG-10 panel only. One pre-registered pass; no re-roll. The consumed v0 dev result was never used for scoring."
+}

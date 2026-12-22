@@ -1,0 +1,23 @@
+{
+  "experiment": "SF-27",
+  "skill_id": "regex-precision",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 89.1,
+  "base_ppl": 1.7799,
+  "base_unseen": 0,
+  "solo_pos": {
+    "unseen": 9,
+    "drift_pct": -0.054,
+    "fold_ms": 19.26
+  },
+  "push_pull_1p50": {
+    "unseen": 7,
+    "drift_pct": -0.166,
+    "fold_ms": 34.69
+  },
+  "best_unseen": 9,
+  "lift_pp": 75.0,
+  "cart_bytes": 127408,
+  "cart_crc32": "0x57BB4039",
+  "verdict": "KEEP"
+}

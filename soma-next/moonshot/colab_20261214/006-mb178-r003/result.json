@@ -1,0 +1,1667 @@
+{
+  "experiment": "MB178_r003",
+  "seed": 178003,
+  "provenance": {
+    "archived_test_count": 48,
+    "training_count": 64,
+    "prompt_overlap": 0,
+    "same_after_name_removal": [
+      "u07_neg_x",
+      "u08_abs_x"
+    ],
+    "train_gold_vm_pass": 64,
+    "hashes": {
+      "experiment_p7_1_rustc_cartridge_export.py": "f5594d6274712c33b7b12838c6590586e338b0728a22d77f6452932d6d25a719",
+      "experiment_p11_1_cross_domain_polymath_fusion.py": "a9683304b517cc944958fb25afe33b036636ead674b0a58219272fce677c8a1c",
+      "experiment_sf60_r002_zero_prior_soma_ir_repair.py": "d573514f4651f35be9a8cc9fe7515911b8d804498040edc9ae9dd4f2c96a763d",
+      "soma-geo-v1-3d-14b-r4.soma_cart": "3ae0a78166e1227b535b97958a03ee19646fd2916411b5e79b5f8641fda47267",
+      "soma-game-v1-ecs-14b-r4.soma_cart": "731f3247640a08ee07f9de51e45ffe1cc997cfa2c33cf3e18ed048b7a84a5be9",
+      "soma-ir-v1-bytecode-r2-14b-r4.soma_cart": "a5b9ccf483f979c21c98b358b2ed3154f883c50ce96f772381ea07e9b7259f06",
+      "soma-dsp-v1-audio-14b-r4.soma_cart": "465dbf73fc94f78f26c158e07bd92255c47b6995a63aa31212adeca8cc936600",
+      "experiment_sf61_zero_prior_soma_geo_3d_dsl_compiler.py": "0c27d24680a77412be9c41b2178c52d7e159f60224c05ba17d20d51e69060900",
+      "experiment_sf65_zero_prior_soma_game_ecs_dsl.py": "9f6395c0e362d0523ff24ba0426ed8711b9628a90a2d5ca7197cd38de929f363",
+      "experiment_sf60_zero_prior_soma_ir_bytecode_compiler.py": "d803b204b46d6ff6b2639a5debcd83fafb76fb54edafbc080124b27229516ccf",
+      "experiment_sf63_zero_prior_soma_dsp_audio_patch_dsl.py": "4b61d81ee4465902c1b1521ae2b6303cd6a318c98bbae21deb6526ee0b6fce31"
+    }
+  },
+  "raw_tag_hits": 48,
+  "blind_lexical_hits": 48,
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "q4_reconstructed_bf16_matrices": 252,
+  "full_layers": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    35
+  ],
+  "mask": "P7 sink4 win128 recomputed, no cache",
+  "summary": {
+    "lexical": {
+      "route": 48,
+      "base": 0,
+      "cart": 39,
+      "by_domain": {
+        "geo": {
+          "route": 12,
+          "base": 0,
+          "cart": 7
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 12
+        },
+        "ir": {
+          "route": 12,
+          "base": 0,
+          "cart": 10
+        },
+        "dsp": {
+          "route": 12,
+          "base": 0,
+          "cart": 10
+        }
+      },
+      "gained": 39,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 46,
+        "route": 46,
+        "base": 0,
+        "cart": 38
+      }
+    },
+    "centered_packet": {
+      "route": 28,
+      "base": 0,
+      "cart": 26,
+      "by_domain": {
+        "geo": {
+          "route": 1,
+          "base": 0,
+          "cart": 1
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 12
+        },
+        "ir": {
+          "route": 12,
+          "base": 0,
+          "cart": 10
+        },
+        "dsp": {
+          "route": 3,
+          "base": 0,
+          "cart": 3
+        }
+      },
+      "gained": 26,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 46,
+        "route": 26,
+        "base": 0,
+        "cart": 25
+      }
+    },
+    "oracle": {
+      "route": 48,
+      "base": 0,
+      "cart": 39,
+      "by_domain": {
+        "geo": {
+          "route": 12,
+          "base": 0,
+          "cart": 7
+        },
+        "game": {
+          "route": 12,
+          "base": 0,
+          "cart": 12
+        },
+        "ir": {
+          "route": 12,
+          "base": 0,
+          "cart": 10
+        },
+        "dsp": {
+          "route": 12,
+          "base": 0,
+          "cart": 10
+        }
+      },
+      "gained": 39,
+      "lost": 0,
+      "excluding_name_duplicates": {
+        "n": 46,
+        "route": 46,
+        "base": 0,
+        "cart": 38
+      }
+    }
+  },
+  "routes": {
+    "lexical": [
+      "game",
+      "dsp",
+      "game",
+      "ir",
+      "dsp",
+      "dsp",
+      "dsp",
+      "game",
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "ir",
+      "ir",
+      "geo",
+      "geo",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "dsp",
+      "ir",
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "game",
+      "game",
+      "geo",
+      "geo",
+      "dsp",
+      "dsp",
+      "ir",
+      "game",
+      "dsp",
+      "ir",
+      "ir",
+      "ir",
+      "game",
+      "geo",
+      "ir",
+      "game",
+      "geo",
+      "dsp",
+      "geo",
+      "dsp",
+      "ir"
+    ],
+    "centered_packet": [
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "dsp",
+      "game",
+      "dsp",
+      "geo",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "ir",
+      "ir",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "ir",
+      "ir",
+      "dsp",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "ir",
+      "ir",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "game",
+      "ir",
+      "game",
+      "game",
+      "game",
+      "ir"
+    ],
+    "oracle": [
+      "game",
+      "dsp",
+      "game",
+      "ir",
+      "dsp",
+      "dsp",
+      "dsp",
+      "game",
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "geo",
+      "ir",
+      "ir",
+      "geo",
+      "geo",
+      "ir",
+      "game",
+      "game",
+      "ir",
+      "dsp",
+      "ir",
+      "dsp",
+      "geo",
+      "geo",
+      "game",
+      "game",
+      "game",
+      "geo",
+      "geo",
+      "dsp",
+      "dsp",
+      "ir",
+      "game",
+      "dsp",
+      "ir",
+      "ir",
+      "ir",
+      "game",
+      "geo",
+      "ir",
+      "game",
+      "geo",
+      "dsp",
+      "geo",
+      "dsp",
+      "ir"
+    ]
+  },
+  "seconds": 263.15902305599957,
+  "gpu_peak_bytes": 6753600512,
+  "verdict": "FAIL_BLIND_PACKET",
+  "details": [
+    {
+      "index": 0,
+      "task": "u05_heal",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game medkit_use {\n    SPAWN e0 (0.0, 0.0) (0.0, 0.0) 35.0\n    HEAL e0 45.0\n    QUERY e0\n}`"
+    },
+    {
+      "index": 0,
+      "task": "u05_heal",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game medkit_use {\n  SPAWN e0 AT (0.0, 0.0) VEL (0.0, 0.0) HP 35.0;\n  HEAL e0 45.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 1,
+      "task": "u01_sine880",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_dsp high_a5 { \n  BUS bK = SINE(880.0); \n  PLAY bK; \n}`"
+    },
+    {
+      "index": 1,
+      "task": "u01_sine880",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp high_a5 {\n  BUS b0 = SINE(880.0);\n  PLAY b0;\n}"
+    },
+    {
+      "index": 1,
+      "task": "u01_sine880",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir high_a5 {\n    LD 0\n    ADDK 880.0\n    MULK 2 * PI\n    ADDK 0.5\n    MULK 2 * PI\n    ADDK 0.5\n    MULK 2 * PI\n    ADDK 0.5\n    MULK 2 * PI\n    ADDK 0.5\n    MULK 2 * PI\n    ADDK 0.5\n    MULK 2 * PI\n    ADDK 0.5\n    MULK 2 * PI"
+    },
+    {
+      "index": 1,
+      "task": "u01_sine880",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir high_a5 {\n  LD r0, 880.0\n  MULK r1, r0, 3.141592653589793\n  ADDK r2, r1, 3.141592653589793\n  RET r2\n}"
+    },
+    {
+      "index": 2,
+      "task": "u12_combo",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```yaml\nsoma_game boss_phase {\n    spawn e0 (1.0, 3.0) (2.0, 4.0) 95.0\n    ACCEL e0 (0.0, -4.0)\n    TICK 1.0\n    DMG e0 30.0\n    HEAL e0 10.0\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 2,
+      "task": "u12_combo",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game boss_phase {\n  SPAWN e0 AT (1.0, 3.0) VEL (2.0, 4.0) HP 95.0;\n  ACCEL e0 (0.0, -4.0);\n  TICK 1.0;\n  DMG e0 30.0;\n  HEAL e0 10.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 3,
+      "task": "u01_triple",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir triple_x {\n    LD in0\n    MULK 3.0\n    RET\n}\n```"
+    },
+    {
+      "index": 3,
+      "task": "u01_triple",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir triple_x {\n  LD r0, in0\n  MULK r1, r0, 3.0\n  RET r1\n}"
+    },
+    {
+      "index": 4,
+      "task": "u11_mix_att",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp soft_chord {\n    BUS bK = MIX(0.4, SINE(261.0), SINE(392.0));\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 4,
+      "task": "u11_mix_att",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:SCALE",
+      "code": "soma_dsp soft_chord {\n  BUS b0 = SINE(261.0);\n  BUS b1 = SINE(392.0);\n  BUS b2 = MIX(b0, b1);\n  BUS b3 = SCALE(b2, 0.4);\n  PLAY b3;\n}"
+    },
+    {
+      "index": 4,
+      "task": "u11_mix_att",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game soft_chord {\n    ACCEL 0.5\n    DMG 10\n    HEAL 5\n    TICK 0.1\n    QUERY {\n        if (SINE(261.0) + SINE(392.0) > 0.8) {\n            return 1;\n        }\n        return 0;\n    }\n}\n```"
+    },
+    {
+      "index": 4,
+      "task": "u11_mix_att",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game soft_chord {\n  SPAWN {\n    ACCEL {\n      SINE(261.0) * 0.4;\n      SINE(392.0) * 0.4;\n    }\n  }\n}"
+    },
+    {
+      "index": 5,
+      "task": "u10_mix_saw",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp detune_saw {\n    BUS bK = MIX(SAW(220.0), SAW(222.0));\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 5,
+      "task": "u10_mix_saw",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp detune_saw {\n  BUS b0 = SAW(220.0);\n  BUS b1 = SAW(222.0);\n  BUS b2 = MIX(b0, b1);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 5,
+      "task": "u10_mix_saw",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game detune_saw {\n    SPAWN {\n        name: \"detune_saw\",\n        components: [\n            ACCEL(0.5),\n            DMG(10),\n            HEAL(5),\n            MIX(SAW(220.0), SAW(222.0))\n        ]\n    }\n}\n```"
+    },
+    {
+      "index": 5,
+      "task": "u10_mix_saw",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game detune_saw {\n  SPAWN {\n    MIX {\n      SAW(220.0);\n      SAW(222.0);\n    }\n  }\n}"
+    },
+    {
+      "index": 6,
+      "task": "u05_clip_saw",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp grit_bass {\n    BUS bK = SAW(80.0);\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 6,
+      "task": "u05_clip_saw",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp grit_bass {\n  BUS b0 = SAW(80.0);\n  BUS b1 = CLIP(b0, 0.5);\n  PLAY b1;\n}"
+    },
+    {
+      "index": 7,
+      "task": "u07_dmg_hl",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game duel_turn {\n    SPAWN e0 (4.0, 2.0) (0.0, 0.0) 70.0\n    DMG e0 25.0\n    HEAL e0 15.0\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 7,
+      "task": "u07_dmg_hl",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game duel_turn {\n  SPAWN e0 AT (4.0, 2.0) VEL (0.0, 0.0) HP 70.0;\n  DMG e0 25.0;\n  HEAL e0 15.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 8,
+      "task": "u04_gain_s",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp quiet_tone {\n    BUS bK = SINE(660.0);\n    PLAY bK * GAIN(bK, 0.3);\n}\n```"
+    },
+    {
+      "index": 8,
+      "task": "u04_gain_s",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp quiet_tone {\n  BUS b0 = SINE(660.0);\n  BUS b1 = GAIN(b0, 0.3);\n  PLAY b1;\n}"
+    },
+    {
+      "index": 9,
+      "task": "u09_sc_box",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo scaled_slab { NODE nK = SCALE(3.0, BOX(2.0, 1.0, 1.0)); OUT nK; }`"
+    },
+    {
+      "index": 9,
+      "task": "u09_sc_box",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo scaled_slab {\n  NODE n0 = BOX(2.0, 1.0, 1.0);\n  NODE n1 = SCALE(n0, 3.0);\n  OUT n1;\n}"
+    },
+    {
+      "index": 10,
+      "task": "u10_sub_cc",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game ring_tube {\n    ACCEL {\n        CYL(2.0, 5.0)\n    }\n    DMG {\n        CYL(3.0, 5.0)\n    }\n    HEAL {\n        CYL(2.0, 5.0)\n    }\n    QUERY {\n        CYL(3.0, 5.0)\n    }\n}\n```"
+    },
+    {
+      "index": 10,
+      "task": "u10_sub_cc",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game ring_tube {\n  SPAWN {\n    CYL(3.0, 5.0);\n  }\n  ACCEL {\n    CYL(2.0, 5.0);\n  }\n  DMG {\n    CYL(3.0, 5.0) - CYL(2.0, 5.0);\n  }\n}"
+    },
+    {
+      "index": 10,
+      "task": "u10_sub_cc",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo ring_tube {\n    OUT UNION {\n        CYL(2.0, 5.0);\n        CYL(3.0, 5.0);\n    }\n}`"
+    },
+    {
+      "index": 10,
+      "task": "u10_sub_cc",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo ring_tube {\n  NODE n0 = CYL(3.0, 5.0);\n  NODE n1 = CYL(2.0, 5.0);\n  NODE n2 = SUB(n0, n1);\n  OUT n2;\n}"
+    },
+    {
+      "index": 11,
+      "task": "u02_move",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game arrow_shot {\n    SPAWN e0 (0.0, 1.0) (10.0, 2.0) 1.0\n    TICK 0.5\n    QUERY e0\n}`"
+    },
+    {
+      "index": 11,
+      "task": "u02_move",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game arrow_shot {\n  SPAWN e0 AT (0.0, 1.0) VEL (10.0, 2.0) HP 1.0;\n  TICK 0.5;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 12,
+      "task": "u07_sub_bb",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game hollow_cube {\n    SPAWN {\n        name: \"cube\",\n        pos: (0, 0, 0),\n        size: (4, 4, 4),\n        shape: BOX(4.0, 4.0, 4.0),\n        material: \"metal\",\n        physics: {\n            mass: 100,\n            friction: 0.5,\n            restitution: 0.3\n        }\n    }\n\n    SPAWN {\n        name: \"hole\",\n        pos: (0, 0, 0),\n        size: (4, 4"
+    },
+    {
+      "index": 12,
+      "task": "u07_sub_bb",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game hollow_cube {\n  SPAWN {\n    BOX(4.0, 4.0, 4.0);\n  }\n  ACCEL {\n    BOX(2.0, 2.0, 2.0);\n  }\n}"
+    },
+    {
+      "index": 12,
+      "task": "u07_sub_bb",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_geo hollow_cube {\n    OUT UNION {\n        OUT SPHERE(2.0, 2.0, 2.0);\n        OUT SPHERE(2.0, 2.0, 2.0);\n        OUT SPHERE(2.0, 2.0, 2.0);\n        OUT SPHERE(2.0, 2.0, 2.0);\n        OUT SPHERE(2.0, 2.0, 2.0);\n        OUT SPHERE(2.0, 2.0, 2.0);\n        OUT SP"
+    },
+    {
+      "index": 12,
+      "task": "u07_sub_bb",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_geo hollow_cube {\n  NODE n0 = BOX(4.0, 4.0, 4.0);\n  NODE n1 = BOX(2.0, 2.0, 2.0);\n  NODE n2 = SUB(n0, n1);\n  NODE n3 = TRANSLATE(n2, 1.0, 1.0, 1.0);\n  NODE n4 = TRANSLATE(n3, -1.0, -1.0, -1.0);\n  NODE n5 = TRANSLATE(n4, 1.0,"
+    },
+    {
+      "index": 13,
+      "task": "u07_neg_x",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir negate_x {\n    LD in0\n    NEG\n    RET\n}\n```"
+    },
+    {
+      "index": 13,
+      "task": "u07_neg_x",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_OP:NEG r0",
+      "code": "soma_ir negate_x {\n  LD r0, in0\n  NEG r0\n  RET r0\n}"
+    },
+    {
+      "index": 14,
+      "task": "u08_abs_x",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir abs_x {\n    LD in0\n    ABS\n    RET\n}\n```"
+    },
+    {
+      "index": 14,
+      "task": "u08_abs_x",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir abs_x {\n  LD r0, in0\n  ABS r1, r0\n  RET r1\n}"
+    },
+    {
+      "index": 15,
+      "task": "u05_sc_sph",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo giant_orb { SPHERE(2.0) SCALE(2.0); }`"
+    },
+    {
+      "index": 15,
+      "task": "u05_sc_sph",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo giant_orb {\n  NODE n0 = SPHERE(2.0);\n  NODE n1 = SCALE(n0, 2.0);\n  OUT n1;\n}"
+    },
+    {
+      "index": 15,
+      "task": "u05_sc_sph",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir giant_orb {\n    LD 2.0\n    MULK SPHERE\n    ADDK 2.0\n    RET\n}\n```"
+    },
+    {
+      "index": 15,
+      "task": "u05_sc_sph",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir giant_orb {\n  LD SPHERE(2.0)\n  MULK 2.0\n  RET\n}"
+    },
+    {
+      "index": 16,
+      "task": "u12_sc_mv",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game buoy_top {\n    ACCEL 0.0 0.0 0.0\n    DMG 0.0\n    HEAL 0.0\n    TICK 0.0\n    QUERY 0.0\n    CYL(1.0, 3.0) * 2.0 + (0.0, 2.0, 0.0)\n}\n```"
+    },
+    {
+      "index": 16,
+      "task": "u12_sc_mv",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game buoy_top {\n  SPAWN CYL(1.0, 3.0);\n  ACCEL (0.0, 2.0, 0.0);\n  SCALE 2.0;\n}"
+    },
+    {
+      "index": 16,
+      "task": "u12_sc_mv",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo buoy_top { CYL(1.0, 3.0) SCALE(2.0) MOVE(0.0, 2.0, 0.0); }`"
+    },
+    {
+      "index": 16,
+      "task": "u12_sc_mv",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "CTR:(0.0, 0.0, 0.0)!=(0.0, 2.0, 0.0)",
+      "code": "soma_geo buoy_top {\n  NODE n0 = CYL(1.0, 3.0);\n  NODE n1 = SCALE(n0, 2.0);\n  OUT n1;\n}"
+    },
+    {
+      "index": 17,
+      "task": "u09_sum_three",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir sum_three {\n    LD in0\n    ADD in1\n    ADD in2\n    RET\n}\n```"
+    },
+    {
+      "index": 17,
+      "task": "u09_sum_three",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir sum_three {\n  LD r0, in0\n  LD r1, in1\n  LD r2, in2\n  ADD r3, r0, r1\n  ADD r4, r3, r2\n  RET r4\n}"
+    },
+    {
+      "index": 18,
+      "task": "u06_2tick",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```json\n{\n  \"jet_boost\": {\n    \"e0\": {\n      \"spawn\": {\n        \"pos\": [0.0, 0.0],\n        \"vel\": [1.0, 0.0],\n        \"hp\": 100.0\n      },\n      \"accel\": {\n        \"e0\": {\n          \"acc\": [3.0, 0.0]\n        }\n      },\n      \"ticks\": [\n        1.0,\n        1.0\n      ],\n      \"query\": {\n        \"e0\": {}\n      }\n    }\n  }\n}"
+    },
+    {
+      "index": 18,
+      "task": "u06_2tick",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game jet_boost {\n  SPAWN e0 AT (0.0, 0.0) VEL (1.0, 0.0) HP 100.0;\n  ACCEL e0 (3.0, 0.0);\n  TICK 1.0;\n  TICK 1.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 19,
+      "task": "u04_dmg",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game laser_hit {\n    SPAWN e0 (1.0, 1.0) (0.0, 0.0) 90.0\n    DMG e0 35.0\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 19,
+      "task": "u04_dmg",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game laser_hit {\n  SPAWN e0 AT (1.0, 1.0) VEL (0.0, 0.0) HP 90.0;\n  DMG e0 35.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 20,
+      "task": "u03_mul_pair",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir mul_pair {\n    LD 0\n    LD 1\n    MUL\n    RET\n}\n```"
+    },
+    {
+      "index": 20,
+      "task": "u03_mul_pair",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir mul_pair {\n  LD r0, in0\n  LD r1, in1\n  MUL r2, r0, r1\n  RET r2\n}"
+    },
+    {
+      "index": 21,
+      "task": "u02_saw110",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp bass_saw {\n    BUS bK = SAW(110.0);\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 21,
+      "task": "u02_saw110",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp bass_saw {\n  BUS b0 = SAW(110.0);\n  PLAY b0;\n}"
+    },
+    {
+      "index": 21,
+      "task": "u02_saw110",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir bass_saw {\n    LD 110.0\n    ADDK 1.0\n    RET\n}\n```"
+    },
+    {
+      "index": 21,
+      "task": "u02_saw110",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir bass_saw {\n  LD r0, 110.0\n  RET\n}"
+    },
+    {
+      "index": 22,
+      "task": "u04_shift_pos",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir shift_five {\n    LD in0\n    ADDK 5.0\n    RET\n}\n```"
+    },
+    {
+      "index": 22,
+      "task": "u04_shift_pos",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir shift_five {\n  LD r0, in0\n  ADDK r1, r0, 5.0\n  RET r1\n}"
+    },
+    {
+      "index": 23,
+      "task": "u12_bias_gain",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp dc_amp {\n    BUS bK = CONST(0.1);\n    PLAY bK;\n    bK = BIAS(bK, 0.4);\n    bK = GAIN(bK, 2.0);\n}\n```"
+    },
+    {
+      "index": 23,
+      "task": "u12_bias_gain",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp dc_amp {\n  BUS b0 = CONST(0.1);\n  BUS b1 = BIAS(b0, 0.4);\n  BUS b2 = GAIN(b1, 2.0);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 24,
+      "task": "u01_slab",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo slab_a {\n    NODE nK = BOX(5.0, 2.0, 3.0);\n    OUT nK;\n}`"
+    },
+    {
+      "index": 24,
+      "task": "u01_slab",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo slab_a {\n  NODE n0 = BOX(5.0, 2.0, 3.0);\n  OUT n0;\n}"
+    },
+    {
+      "index": 24,
+      "task": "u01_slab",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir slab_a {\n    LD 0\n    ADDK 5.0\n    LD 1\n    ADDK 2.0\n    LD 2\n    ADDK 3.0\n    RET\n}\n```"
+    },
+    {
+      "index": 24,
+      "task": "u01_slab",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir slab_a {\n  LD 0, 5.0\n  LD 1, 2.0\n  LD 2, 3.0\n  BOX 0, 1, 2\n}"
+    },
+    {
+      "index": 25,
+      "task": "u11_un_ss",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game dual_orbs {\n    ACCEL {\n        x: 0.0,\n        y: 0.0,\n        z: 2.0\n    }\n}\n```"
+    },
+    {
+      "index": 25,
+      "task": "u11_un_ss",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game dual_orbs {\n  SPAWN SPHERE(1.0);\n  SPAWN SPHERE(1.0) ACCEL (0.0, 0.0, 2.0);\n}"
+    },
+    {
+      "index": 25,
+      "task": "u11_un_ss",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo dual_orbs { NODE nK = UNION; OUT nK; }`"
+    },
+    {
+      "index": 25,
+      "task": "u11_un_ss",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n2 = MOVE(n1, (0.0, 0.0, 2.",
+      "code": "soma_geo dual_orbs {\n  NODE n0 = SPHERE(1.0);\n  NODE n1 = SPHERE(1.0);\n  NODE n2 = MOVE(n1, (0.0, 0.0, 2.0));\n  NODE n3 = UNION(n0, n2);\n  OUTPUT n3;\n}"
+    },
+    {
+      "index": 26,
+      "task": "u11_brake",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```json\n{\n  \"ship_brake\": {\n    \"e0\": {\n      \"spawn\": {\n        \"pos\": [0.0, 0.0],\n        \"vel\": [8.0, 0.0],\n        \"hp\": 100.0\n      },\n      \"accel\": {\n        \"e0\": [-2.0, 0.0]\n      },\n      \"tick\": 2.0,\n      \"dmg\": {\n        \"e0\": 10.0\n      },\n      \"query\": {\n        \"e0\": {}\n      }\n    }"
+    },
+    {
+      "index": 26,
+      "task": "u11_brake",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game ship_brake {\n  SPAWN e0 AT (0.0, 0.0) VEL (8.0, 0.0) HP 100.0;\n  ACCEL e0 (-2.0, 0.0);\n  TICK 2.0;\n  DMG e0 10.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 27,
+      "task": "u09_acc_hl",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```plaintext\nsoma_game wing_lift\nspawn e0 (0.0, 2.0) (2.0, 1.0) 40.0\nACCEL e0 (0.0, 6.0)\nTICK 0.5\nHEAL e0 10.0\nQUERY e0\n```"
+    },
+    {
+      "index": 27,
+      "task": "u09_acc_hl",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game wing_lift {\n  SPAWN e0 AT (0.0, 2.0) VEL (2.0, 1.0) HP 40.0;\n  ACCEL e0 (0.0, 6.0);\n  TICK 0.5;\n  HEAL e0 10.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 28,
+      "task": "u10_ko",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game minion_ko {\n    SPAWN e0 (2.0, 2.0) (0.0, 0.0) 15.0\n    DMG e0 40.0\n    QUERY e0\n}`"
+    },
+    {
+      "index": 28,
+      "task": "u10_ko",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game minion_ko {\n  SPAWN e0 AT (2.0, 2.0) VEL (0.0, 0.0) HP 15.0;\n  DMG e0 40.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 29,
+      "task": "u02_planet",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo planet_x {\n    SPHERE(3.0);\n}`"
+    },
+    {
+      "index": 29,
+      "task": "u02_planet",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo planet_x {\n  NODE n0 = SPHERE(3.0);\n  OUT n0;\n}"
+    },
+    {
+      "index": 29,
+      "task": "u02_planet",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir planet_x {\n    LD 3.0\n    RET\n}\n```"
+    },
+    {
+      "index": 29,
+      "task": "u02_planet",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir planet_x {\n  LD SPHERE(3.0)\n  RET\n}"
+    },
+    {
+      "index": 30,
+      "task": "u04_mv_box",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game crate_hi {\n    SPAWN {\n        name: \"crate\",\n        pos: (0.0, 0.0, 0.0),\n        size: (3.0, 3.0, 3.0),\n        box: true,\n        move_by: (2.0, 0.0, 4.0)\n    }\n}\n```"
+    },
+    {
+      "index": 30,
+      "task": "u04_mv_box",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game crate_hi {\n  SPAWN {\n    BOX(3.0, 3.0, 3.0);\n    MOVE BY (2.0, 0.0, 4.0);\n  }\n}"
+    },
+    {
+      "index": 30,
+      "task": "u04_mv_box",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo crate_hi { NODE nK = MOVE(BOX(3.0, 3.0, 3.0), (2.0, 0.0, 4.0)); OUT nK; }`"
+    },
+    {
+      "index": 30,
+      "task": "u04_mv_box",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n1 = MOVE(n0, (2.0, 0.0, 4.",
+      "code": "soma_geo crate_hi {\n  NODE n0 = BOX(3.0, 3.0, 3.0);\n  NODE n1 = MOVE(n0, (2.0, 0.0, 4.0));\n  OUT n1;\n}"
+    },
+    {
+      "index": 31,
+      "task": "u08_bias_lfo",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_dsp env_shift { \n    BUS bK = SINE(4.0);\n    PLAY bK;\n}`"
+    },
+    {
+      "index": 31,
+      "task": "u08_bias_lfo",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp env_shift {\n  BUS b0 = SINE(4.0);\n  BUS b1 = BIAS(b0, 0.5);\n  PLAY b1;\n}"
+    },
+    {
+      "index": 31,
+      "task": "u08_bias_lfo",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir env_shift {\n    LD 0\n    ADDK 0.5\n    MUL\n    RET\n}\n```"
+    },
+    {
+      "index": 31,
+      "task": "u08_bias_lfo",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir env_shift {\n  LD SINE(4.0)\n  ADDK 0.5\n  RET\n}"
+    },
+    {
+      "index": 32,
+      "task": "u07_ring_fm",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp gong_hit {\n    BUS bK = RING(SINE(300.0), SINE(450.0));\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 32,
+      "task": "u07_ring_fm",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp gong_hit {\n  BUS b0 = SINE(300.0);\n  BUS b1 = SINE(450.0);\n  BUS b2 = RING(b0, b1);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 32,
+      "task": "u07_ring_fm",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game gong_hit {\n    SPAWN {\n        name: \"gong\",\n        pos: (0, 0),\n        size: (10, 10),\n        color: (255, 0, 0),\n        accel: (0, 0),\n        vel: (0, 0),\n        ring_modulate: true,\n        ring_modulation_freq: 1.0,\n        ring_modulation_amplitude: 0.5,\n        ring_modulation_phase: 0.0,\n        ring_modulation_freq2: 2.0,\n        ring_modulation"
+    },
+    {
+      "index": 32,
+      "task": "u07_ring_fm",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game gong_hit {\n  SPAWN {\n    TYPE: GONG;\n    POSITION: (0, 0);\n    RING {\n      MODULATORS: SINE(300.0), SINE(450.0);\n    }\n  }\n  TICK {\n    DELAY: 100;\n  }\n}"
+    },
+    {
+      "index": 33,
+      "task": "u12_sq_x",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir square_x {\n    LD 0\n    MULK 0\n    RET\n}\n```"
+    },
+    {
+      "index": 33,
+      "task": "u12_sq_x",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir square_x {\n  LD r0, in0\n  MUL r1, r0, r0\n  RET r1\n}"
+    },
+    {
+      "index": 34,
+      "task": "u03_grav",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```plaintext\nsoma_game stone_fall {\n    SPAWN e0 (0.0, 20.0) (0.0, 0.0) 50.0\n    ACCEL e0 (0.0, -9.0)\n    TICK 1.0\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 34,
+      "task": "u03_grav",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game stone_fall {\n  SPAWN e0 AT (0.0, 20.0) VEL (0.0, 0.0) HP 50.0;\n  ACCEL e0 (0.0, -9.0);\n  TICK 1.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 35,
+      "task": "u03_const08",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp dc_high {\n    BUS bK = CONST(0.8);\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 35,
+      "task": "u03_const08",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp dc_high {\n  BUS b0 = CONST(0.8);\n  PLAY b0;\n}"
+    },
+    {
+      "index": 35,
+      "task": "u03_const08",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir dc_high {\n    LD 0\n    MULK 0.8\n    RET\n}\n```"
+    },
+    {
+      "index": 35,
+      "task": "u03_const08",
+      "truth": "dsp",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir dc_high {\n  LD r0, CONST(0.8)\n  RET\n}"
+    },
+    {
+      "index": 36,
+      "task": "u11_relu_shift",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir relu_bias {\n    LD in0\n    ADDK 1.0\n    MAXK 0.0\n    RET\n}\n```"
+    },
+    {
+      "index": 36,
+      "task": "u11_relu_shift",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir relu_bias {\n  LD r0, in0\n  ADDK r1, r0, 1.0\n  MAXK r2, r1, 0.0\n  RET r2\n}"
+    },
+    {
+      "index": 37,
+      "task": "u05_cap_ten",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir cap_ten {\n    LD in0\n    MINK 10.0\n    RET\n}\n```"
+    },
+    {
+      "index": 37,
+      "task": "u05_cap_ten",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir cap_ten {\n  LD r0, in0\n  MINK r1, r0, 10.0\n  RET r1\n}"
+    },
+    {
+      "index": 38,
+      "task": "u10_scale_add",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir linear_ab {\n    LD in0\n    MULK 0.5\n    ADD 2.0\n    RET\n}\n```"
+    },
+    {
+      "index": 38,
+      "task": "u10_scale_add",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir linear_ab {\n  LD r0, in0\n  MULK r1, r0, 0.5\n  ADDK r2, r1, 2.0\n  RET r2\n}"
+    },
+    {
+      "index": 39,
+      "task": "u01_spawn",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_game npc_guard {\n    SPAWN e0 (3.0, 4.0) (0.0, 0.0) 120.0\n    QUERY e0\n}`"
+    },
+    {
+      "index": 39,
+      "task": "u01_spawn",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game npc_guard {\n  SPAWN e0 AT (3.0, 4.0) VEL (0.0, 0.0) HP 120.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 40,
+      "task": "u06_un_bc",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game pedestal {\n    UNION {\n        BOX(3.0, 3.0, 2.0),\n        CYL(1.0, 6.0)\n    }\n}\n```"
+    },
+    {
+      "index": 40,
+      "task": "u06_un_bc",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game pedestal {\n  SPAWN {\n    UNION {\n      BOX(3.0, 3.0, 2.0);\n      CYL(1.0, 6.0);\n    }\n  }\n}"
+    },
+    {
+      "index": 40,
+      "task": "u06_un_bc",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo pedestal { UNION BOX(3.0, 3.0, 2.0) CYL(1.0, 6.0); }`"
+    },
+    {
+      "index": 40,
+      "task": "u06_un_bc",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo pedestal {\n  NODE n0 = BOX(3.0, 3.0, 2.0);\n  NODE n1 = CYL(1.0, 6.0);\n  NODE n2 = UNION(n0, n1);\n  OUT n2;\n}"
+    },
+    {
+      "index": 41,
+      "task": "u02_sub_pair",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir sub_pair {\n    LD 0\n    LD 1\n    SUB\n    RET\n}\n```"
+    },
+    {
+      "index": 41,
+      "task": "u02_sub_pair",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAIR_VM_PASS",
+      "code": "soma_ir sub_pair {\n  LD r0, in0\n  LD r1, in1\n  SUB r2, r0, r1\n  RET r2\n}"
+    },
+    {
+      "index": 42,
+      "task": "u08_mv_dmg",
+      "truth": "game",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game spike_dash {\n    SPAWN e0 (0.0, 0.0) (6.0, 0.0) 80.0\n    TICK 1.5\n    DMG e0 20.0\n    QUERY e0\n}\n```"
+    },
+    {
+      "index": 42,
+      "task": "u08_mv_dmg",
+      "truth": "game",
+      "selected": "game",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGAME_VM_PASS",
+      "code": "soma_game spike_dash {\n  SPAWN e0 AT (0.0, 0.0) VEL (6.0, 0.0) HP 80.0;\n  TICK 1.5;\n  DMG e0 20.0;\n  QUERY e0;\n}"
+    },
+    {
+      "index": 43,
+      "task": "u03_column",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo col_tall { CYL(2.0, 10.0); }`"
+    },
+    {
+      "index": 43,
+      "task": "u03_column",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMAGEO_VM_PASS",
+      "code": "soma_geo col_tall {\n  NODE n0 = CYL(2.0, 10.0);\n  OUT n0;\n}"
+    },
+    {
+      "index": 43,
+      "task": "u03_column",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir col_tall {\n    LD 2.0\n    MULK 10.0\n    RET\n}\n```"
+    },
+    {
+      "index": 43,
+      "task": "u03_column",
+      "truth": "geo",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_ir col_tall {\n  LD CYL(2.0, 10.0)\n}"
+    },
+    {
+      "index": 44,
+      "task": "u06_mix_oct",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp octave_mix {\n    BUS bK = MIX(SINE(220.0), SINE(440.0));\n    PLAY bK;\n}\n```"
+    },
+    {
+      "index": 44,
+      "task": "u06_mix_oct",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": true,
+      "reason": "SOMADSP_VM_PASS",
+      "code": "soma_dsp octave_mix {\n  BUS b0 = SINE(220.0);\n  BUS b1 = SINE(440.0);\n  BUS b2 = MIX(b0, b1);\n  PLAY b2;\n}"
+    },
+    {
+      "index": 44,
+      "task": "u06_mix_oct",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game octave_mix {\n    ACCEL 0.5\n    DMG 10\n    HEAL 5\n    TICK 100\n    QUERY {\n        MIX SINE(220.0) SINE(440.0)\n    }\n}\n```"
+    },
+    {
+      "index": 44,
+      "task": "u06_mix_oct",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game octave_mix {\n  SPAWN {\n    MIX {\n      SINE(220.0);\n      SINE(440.0);\n    }\n  }\n}"
+    },
+    {
+      "index": 45,
+      "task": "u08_mv_sph",
+      "truth": "geo",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game sun_pos {\n    SPHERE(2.0)\n        ACCEL(5.0, -5.0, 10.0)\n        DMG(100)\n        HEAL(50)\n        TICK(10)\n        QUERY(\"position\")\n}\n```"
+    },
+    {
+      "index": 45,
+      "task": "u08_mv_sph",
+      "truth": "geo",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game sun_pos {\n  SPAWN SPHERE(2.0);\n  ACCEL (5.0, -5.0, 10.0);\n}"
+    },
+    {
+      "index": 45,
+      "task": "u08_mv_sph",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": false,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "`soma_geo sun_pos { SPHERE(2.0) MOVE(5.0, -5.0, 10.0); }`"
+    },
+    {
+      "index": 45,
+      "task": "u08_mv_sph",
+      "truth": "geo",
+      "selected": "geo",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_STMT:NODE n1 = MOVE(n0, (5.0, -5.0, 1",
+      "code": "soma_geo sun_pos {\n  NODE n0 = SPHERE(2.0);\n  NODE n1 = MOVE(n0, (5.0, -5.0, 10.0));\n  OUT n1;\n}"
+    },
+    {
+      "index": 46,
+      "task": "u09_drive_saw",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_dsp hot_saw {\n    BUS bK = SAW(220.0);\n    PLAY bK;\n    bK = GAIN(bK, 3.0);\n    bK = CLIP(bK, 0.8);\n}\n```"
+    },
+    {
+      "index": 46,
+      "task": "u09_drive_saw",
+      "truth": "dsp",
+      "selected": "dsp",
+      "cart": true,
+      "ok": false,
+      "reason": "WAVE_ERR:2.2000",
+      "code": "soma_dsp hot_saw {\n  BUS b0 = SAW(220.0);\n  BUS b1 = GAIN(b0, 3.0);\n  PLAY b1;\n}"
+    },
+    {
+      "index": 46,
+      "task": "u09_drive_saw",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_game hot_saw {\n  SPAWN {\n    ACCEL 0.5\n    DMG 10.0\n    HEAL 5.0\n    TICK 0.1\n    QUERY {\n      SAW 220.0\n      CLIP 0.8\n    }\n  }\n}\n```"
+    },
+    {
+      "index": 46,
+      "task": "u09_drive_saw",
+      "truth": "dsp",
+      "selected": "game",
+      "cart": true,
+      "ok": false,
+      "reason": "BAD_HEADER",
+      "code": "soma_game hot_saw {\n  SPAWN {\n    ACCEL(220.0);\n    DMG(3.0);\n    HEAL(0.8);\n  }\n}"
+    },
+    {
+      "index": 47,
+      "task": "u06_clamp_sym",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": false,
+      "ok": false,
+      "reason": "MARKDOWN_FENCE_VIOLATION",
+      "code": "```soma_ir clamp_sym {\n    LD in0\n    MUL 1.0\n    MAXK -1.0\n    MINK 1.0\n    RET\n}\n```"
+    },
+    {
+      "index": 47,
+      "task": "u06_clamp_sym",
+      "truth": "ir",
+      "selected": "ir",
+      "cart": true,
+      "ok": false,
+      "reason": "VM_ERR:KeyError",
+      "code": "soma_ir clamp_sym {\n  LD r0, in0\n  MUL r1, r0, 2.0\n  MAXK r2, r1, -1.0\n  MINK r3, r2, 1.0\n  RET r3\n}"
+    }
+  ]
+}

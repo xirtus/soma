@@ -1,0 +1,496 @@
+{
+  "archived_suite_sha256": "bb2c1313c573d2442f532fe9d550bd70f52098af3feb84b96d94f9e4fb5f31e3",
+  "bundle_sha256": "3251461369fa3c4fd2f043bce3fd5438668750c240a940c4a50206345c6fb73a",
+  "counts": {
+    "calibration": 0,
+    "demonstrations": 2,
+    "test": 72,
+    "train": 0,
+    "validation": 0
+  },
+  "dataset_sha256": "9a2fff5dec40f305a34ee15508ab16345c11f9c675ac8eb6d3f36602063fb7db",
+  "evidence": "Regenerated exact suite hash, including dual oracle answers, and checked paired rows.",
+  "exact_input_overlap": {
+    "test/demonstrations": []
+  },
+  "hash_rule": "SHA256 UTF-8 exact input or compact sorted-key UTF-8 JSON, ensure_ascii=false. Each role is hashed as an ordered array. Empty roles mean no separate corresponding examples.",
+  "job_id": "001-mb179-s179",
+  "job_sha256": "8be054bd4faccc113412c0e927e1c3ecde919778ad2964af0b561d76fbc8566e",
+  "repeated_inputs": {
+    "demonstrations": {},
+    "test": {}
+  },
+  "result_sha256": "18cbddc5610c5418c50dac4aa30205eaa73cf467dde0210fbcd2ecede496cff2",
+  "role_sha256": {
+    "calibration": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "demonstrations": "24fc97f89c698d070a54246e5eab13127e223dfb84325e1c81e417cbe82b9ac7",
+    "test": "602237c16f357a64d0df9991e0dfcfe5fbc1267a69945fa5174440129543e103",
+    "train": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "validation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "roles": {
+    "calibration": [],
+    "demonstrations": [
+      {
+        "id": "example:0",
+        "input_sha256": "92ca92dfdef4a75296f036ca01b7a3d77059b1f8985fa3a685b21de713359791"
+      },
+      {
+        "id": "example:1",
+        "input_sha256": "12e2ed0acea757fcbf02917560c136a2a064fe02d9859fa4c19b639752195585"
+      }
+    ],
+    "test": [
+      {
+        "expected": 262,
+        "family": "crt",
+        "id": "crt_0",
+        "input_sha256": "920a2bec533416e933c023f58d0800e2742a38a8202ab735127e2f55535dfedf"
+      },
+      {
+        "expected": 70,
+        "family": "bits",
+        "id": "bits_0",
+        "input_sha256": "9199d60efbaef8a1353d07915204f54af4e7d6aaed89fbd222808e529b7dba7f"
+      },
+      {
+        "expected": 7030,
+        "family": "paths",
+        "id": "paths_0",
+        "input_sha256": "3736dff2feffb62969f40978ab2a771e4480267c9df83a133036206fe3cf56d7"
+      },
+      {
+        "expected": 145,
+        "family": "divisibility",
+        "id": "divisibility_0",
+        "input_sha256": "1b7a819fef880d93039606dc967e71ebf09e125ac893b32bbfc2b9a18101a210"
+      },
+      {
+        "expected": 28923,
+        "family": "rotate",
+        "id": "rotate_0",
+        "input_sha256": "f645a2669f132d94d603e79f60853b711c0f5514780ec4225508fd56842a5314"
+      },
+      {
+        "expected": 33,
+        "family": "coins",
+        "id": "coins_0",
+        "input_sha256": "75de48c3a6262ec96c0b66feb12070b10011782de393162d9473bdba84ad02ac"
+      },
+      {
+        "expected": 88,
+        "family": "checksum",
+        "id": "checksum_0",
+        "input_sha256": "3690065ceb5b661dfa3b9e3511699a8c677b776ce6321269d071c61b55072573"
+      },
+      {
+        "expected": 171,
+        "family": "pairs",
+        "id": "pairs_0",
+        "input_sha256": "18d2f3801397bf5fe2c38e35e487f50bf92004f21409c4d50ceba0d2e96ee12b"
+      },
+      {
+        "expected": 167,
+        "family": "digits",
+        "id": "digits_0",
+        "input_sha256": "e123de9e56b687bbadc7b872b9efb1f00295deb82f3a72406eaad6bd80ccdd62"
+      },
+      {
+        "expected": 35316,
+        "family": "recurrence",
+        "id": "recurrence_0",
+        "input_sha256": "001141a8ab1ecb7fb2b21d772cf1b3e1ecdcfa294a2c423f73518f6ab25b53a0"
+      },
+      {
+        "expected": 40530,
+        "family": "squares",
+        "id": "squares_0",
+        "input_sha256": "4d2cc62efb07d6264590178dd703a07bd287c0795b97d9715746bca62d018646"
+      },
+      {
+        "expected": 508269,
+        "family": "stack",
+        "id": "stack_0",
+        "input_sha256": "0258ba6718edbe06453abd21694095fc55c6884968203a486513a6b7c15e04cb"
+      },
+      {
+        "expected": 221,
+        "family": "checksum",
+        "id": "checksum_1",
+        "input_sha256": "501459085c83bcf781d016a0cfad22abc08c371f7b85e6bb070fd5daec62bda5"
+      },
+      {
+        "expected": 202160,
+        "family": "squares",
+        "id": "squares_1",
+        "input_sha256": "3bd0d7e7b3c5b2900fbe3a99e27478bf0fce0ef743e67ab9060c4e112d5557d0"
+      },
+      {
+        "expected": 61805,
+        "family": "rotate",
+        "id": "rotate_1",
+        "input_sha256": "ea27182fc2aa4e6d8346278447f629f8c5322ddc3d4adaf91ba52c1e8d7eef46"
+      },
+      {
+        "expected": 63646,
+        "family": "stack",
+        "id": "stack_1",
+        "input_sha256": "0c84ae95ac7a2eab4e27a08c97d803a69085cb21451e8ed497e4c3d79e37d284"
+      },
+      {
+        "expected": 867,
+        "family": "paths",
+        "id": "paths_1",
+        "input_sha256": "0013374e981f667a7e9682461483018b60ccff36aaf528fc448ccdf05462c238"
+      },
+      {
+        "expected": 166,
+        "family": "divisibility",
+        "id": "divisibility_1",
+        "input_sha256": "142df4f2fef5ab346a8cbf4ff47b50aec3b4c238085a68821df742e0df389913"
+      },
+      {
+        "expected": 15,
+        "family": "digits",
+        "id": "digits_1",
+        "input_sha256": "a8b9559f30cd1a04797ab0e2674de9ce0cd61ad391ae3dda9cf5c4c0f6054d3f"
+      },
+      {
+        "expected": 481,
+        "family": "pairs",
+        "id": "pairs_1",
+        "input_sha256": "15f284179142f017b59a75703bf1dfb007581d5a31d4efa9f54eed299270455b"
+      },
+      {
+        "expected": 120,
+        "family": "bits",
+        "id": "bits_1",
+        "input_sha256": "44bb5d5253322f75a872bcc52bc889694347e71dd5313ce55e74f67dbaef7091"
+      },
+      {
+        "expected": 653,
+        "family": "crt",
+        "id": "crt_1",
+        "input_sha256": "54a3a7ffa0239eeb2ad0dc156ea9199e8c988c00222b9ea544b1ee41683ee3c6"
+      },
+      {
+        "expected": 99,
+        "family": "coins",
+        "id": "coins_1",
+        "input_sha256": "508172845a736928ab0f373b4413d2af2ff08fd02440ab99d9ce06989d13e4f9"
+      },
+      {
+        "expected": 191022248,
+        "family": "recurrence",
+        "id": "recurrence_1",
+        "input_sha256": "799f217a68387e17b3285cc0b542e04e8528237fd84f4aec320929a6367c551d"
+      },
+      {
+        "expected": 144876544,
+        "family": "recurrence",
+        "id": "recurrence_2",
+        "input_sha256": "09d69aae21a0ba6c537a71dd2281ba2f30609f602d6b8a83ebd8d9b08bd0f4f1"
+      },
+      {
+        "expected": 1674315,
+        "family": "stack",
+        "id": "stack_2",
+        "input_sha256": "59100c760d10f79a5c865611fbb2db54ab051cc9e2ec3747c2e3e60425c1aa15"
+      },
+      {
+        "expected": 210,
+        "family": "bits",
+        "id": "bits_2",
+        "input_sha256": "3c1834c3224c19c74bc04b94c737eda24f8b1874407fae853ba9aa129f032b7c"
+      },
+      {
+        "expected": 32450,
+        "family": "paths",
+        "id": "paths_2",
+        "input_sha256": "7bd730c99aa6a61f4ced08e621ff01332e6ec9b8d0fb0eb6705383476c9720b8"
+      },
+      {
+        "expected": 160,
+        "family": "checksum",
+        "id": "checksum_2",
+        "input_sha256": "ff6d0d959f59b6545ea584582d2b41d29038bf521a7b7a1b6771e02d82c7bf4a"
+      },
+      {
+        "expected": 11,
+        "family": "digits",
+        "id": "digits_2",
+        "input_sha256": "1d8abdd4f0f9ad83bead29d09772ef0e6a63c0d39c0ea2e448de2cea3b88c876"
+      },
+      {
+        "expected": 81,
+        "family": "pairs",
+        "id": "pairs_2",
+        "input_sha256": "8e3b3766a7104f6e3d9a889b8ba830444b89ed149b88af7ebc1abc8d3593b191"
+      },
+      {
+        "expected": 58,
+        "family": "coins",
+        "id": "coins_2",
+        "input_sha256": "f77e2cbf26bb520c4a109c1bc3af4b24dfe146be8f8f3d9431deea01b095fa21"
+      },
+      {
+        "expected": 12438,
+        "family": "rotate",
+        "id": "rotate_2",
+        "input_sha256": "1ab2dd6bb899cc18c49722e68cb0b9370bcac524f11f772a5ba1e5864fa2ced4"
+      },
+      {
+        "expected": 729,
+        "family": "crt",
+        "id": "crt_2",
+        "input_sha256": "61260aad7429cf65235af3d8e90583eea5f4fc246dcae2d18d12ab76ab70d5a8"
+      },
+      {
+        "expected": 268,
+        "family": "divisibility",
+        "id": "divisibility_2",
+        "input_sha256": "22716eece5f56bb3299129d92ba72a1038a98b859e9e24298fea652d33f9d984"
+      },
+      {
+        "expected": 857052,
+        "family": "squares",
+        "id": "squares_2",
+        "input_sha256": "1781f4dc2f23ffece660e1cff7f62fa29fe8269b5c17920d7985e8afbb0dd840"
+      },
+      {
+        "expected": 1068,
+        "family": "crt",
+        "id": "crt_3",
+        "input_sha256": "5914682064f10f35a5685a27b47e18668b4cc3bf0b7a28290f5e7b6863586475"
+      },
+      {
+        "expected": 3450174,
+        "family": "stack",
+        "id": "stack_3",
+        "input_sha256": "18c83eabfa0a3cc2001a42d36fc2fb70883c4698c5d54f4893eb91f737b7707c"
+      },
+      {
+        "expected": 116,
+        "family": "coins",
+        "id": "coins_3",
+        "input_sha256": "814b66af20550a64bb3c428afbc112bf92fd8b04f14fe21caa0de27bb9fcbfae"
+      },
+      {
+        "expected": 1411632,
+        "family": "squares",
+        "id": "squares_3",
+        "input_sha256": "a7e012e79338647fe355f783260d7bdb9588dafc28553daecc0976e2a146e489"
+      },
+      {
+        "expected": 60038,
+        "family": "paths",
+        "id": "paths_3",
+        "input_sha256": "e6ffa480f57c9cced32da924457aba9de8e7cdc1a6b6ff871f6ac458e4267d0d"
+      },
+      {
+        "expected": 110,
+        "family": "checksum",
+        "id": "checksum_3",
+        "input_sha256": "0b28c90f31578a37cb3a1c362ca610e7f7e93c78776897166597d78170a309de"
+      },
+      {
+        "expected": 84,
+        "family": "bits",
+        "id": "bits_3",
+        "input_sha256": "661c219ba4f2bbc0ef3830a3c8d1eb43432cf62dd9400880100022069cf48abc"
+      },
+      {
+        "expected": 178,
+        "family": "divisibility",
+        "id": "divisibility_3",
+        "input_sha256": "072b78f5afb596a46ae556c0142d8caf6fab719bb006df5259067f13dd72e12b"
+      },
+      {
+        "expected": 608267520,
+        "family": "recurrence",
+        "id": "recurrence_3",
+        "input_sha256": "660c81fb9e9fc2c5033ff90960f32960de8e24c7741e776fef408311ce19b1e2"
+      },
+      {
+        "expected": 36065,
+        "family": "rotate",
+        "id": "rotate_3",
+        "input_sha256": "e7bc8fa32cbe169beb537965baa7f56145b2e4b5360141097085ce95e56a65b1"
+      },
+      {
+        "expected": 466,
+        "family": "digits",
+        "id": "digits_3",
+        "input_sha256": "daecaac7c7ef786b75104a511c06e56c1dec7cd63d0ee4605d4cae44340ac33f"
+      },
+      {
+        "expected": 117,
+        "family": "pairs",
+        "id": "pairs_3",
+        "input_sha256": "5a8eacab7a232026b60870283a1ae829546a8a9b14d850e68012f650bfe77f87"
+      },
+      {
+        "expected": 1113,
+        "family": "crt",
+        "id": "crt_4",
+        "input_sha256": "7429baef61d2443681b90b99226b87153aecafb0170df26475babb90e1bcf8d1"
+      },
+      {
+        "expected": 217,
+        "family": "pairs",
+        "id": "pairs_4",
+        "input_sha256": "9a83466aebeec5ed66f342393ce16d8c3d95397454dcf449472ece266a58eede"
+      },
+      {
+        "expected": 136384,
+        "family": "recurrence",
+        "id": "recurrence_4",
+        "input_sha256": "797ae77a94064a0d9c29caacdbc94c600fcb48790a33559e99050639a597c402"
+      },
+      {
+        "expected": 44454,
+        "family": "rotate",
+        "id": "rotate_4",
+        "input_sha256": "a13f0b7bd4363e15bfb8349b714e650fa48e04a06268823aef4ebccf504e2a9a"
+      },
+      {
+        "expected": 34,
+        "family": "checksum",
+        "id": "checksum_4",
+        "input_sha256": "77e9a8340551c18f0c78cb750618115c7e262c08ab9460e0f525d60ed50f62a0"
+      },
+      {
+        "expected": 521,
+        "family": "divisibility",
+        "id": "divisibility_4",
+        "input_sha256": "a156243834012829e7c674ca2fcbc13e2052b1c55c3799f3450a9a6a6194190d"
+      },
+      {
+        "expected": 210,
+        "family": "bits",
+        "id": "bits_4",
+        "input_sha256": "bc5861419a844088e7532717684e008e76d3fb994d9ef7f0cde7f1b54aadcd21"
+      },
+      {
+        "expected": 1094132,
+        "family": "squares",
+        "id": "squares_4",
+        "input_sha256": "e95b2d2e052d75049b3bf95d25740bb747ae09332157fee4e4b204feb6d85af2"
+      },
+      {
+        "expected": 28,
+        "family": "digits",
+        "id": "digits_4",
+        "input_sha256": "1c8727c547e36c009173235c39550a2b565fb410376d5fc543a9fb7fec05516c"
+      },
+      {
+        "expected": 195,
+        "family": "coins",
+        "id": "coins_4",
+        "input_sha256": "f78ea608bf1c239bf85e27918ba88862ee26448a6966aa13e9e824483c860dd1"
+      },
+      {
+        "expected": 952432,
+        "family": "stack",
+        "id": "stack_4",
+        "input_sha256": "52c9934ba53743df9e1d9e1bfd2e638031fb8fb7b8648c9b1754f7578b38dbed"
+      },
+      {
+        "expected": 23424,
+        "family": "paths",
+        "id": "paths_4",
+        "input_sha256": "41d55a74aae17d25d4d09c1595ac359c2401f360a5e22508893656295e3b176d"
+      },
+      {
+        "expected": 210,
+        "family": "coins",
+        "id": "coins_5",
+        "input_sha256": "7e0025826567a5f792af450ab91f923b808072884fad576816f3a9d9cb7084b8"
+      },
+      {
+        "expected": 582776,
+        "family": "stack",
+        "id": "stack_5",
+        "input_sha256": "017e5cc5c5e83893f50e71ed4dfa4511473e05eef6da703e0e46dc3878699cb5"
+      },
+      {
+        "expected": 211,
+        "family": "digits",
+        "id": "digits_5",
+        "input_sha256": "8263072c2fa5a82177387ff9af6909ba75f6a2db74b88f43157063740bb2dadf"
+      },
+      {
+        "expected": 281,
+        "family": "divisibility",
+        "id": "divisibility_5",
+        "input_sha256": "98987f3b7ccc0c78eb9aa6a8d2075c4b8b48e97264ccc2cfc7197f05050daf02"
+      },
+      {
+        "expected": 450,
+        "family": "pairs",
+        "id": "pairs_5",
+        "input_sha256": "3c374c703dae9fc22d86e48f1c52d26bff1c309c945c405b2099ba35a9841cd1"
+      },
+      {
+        "expected": 462,
+        "family": "bits",
+        "id": "bits_5",
+        "input_sha256": "a10a7406cb4afeb5113bf0b10fa96989365ff073b06264207f69dad023e54396"
+      },
+      {
+        "expected": 1097376956416,
+        "family": "recurrence",
+        "id": "recurrence_5",
+        "input_sha256": "fb606c0958a365cf12eb6368d0eca763547175868112907f2dce9d3d1632b8c7"
+      },
+      {
+        "expected": 1416,
+        "family": "crt",
+        "id": "crt_5",
+        "input_sha256": "945f6188c9d7bcef165b1c16b9f839009978a5292c322100dd0520721db480f5"
+      },
+      {
+        "expected": 9,
+        "family": "checksum",
+        "id": "checksum_5",
+        "input_sha256": "e96e2617604263a149d234e63496fbfe9e8d126f7e45236c8e1eca8974bd9074"
+      },
+      {
+        "expected": 3816,
+        "family": "rotate",
+        "id": "rotate_5",
+        "input_sha256": "73b9660093067d350cf05d037d7828761bca83c32baaba181df9e427ca248a07"
+      },
+      {
+        "expected": 6344360,
+        "family": "squares",
+        "id": "squares_5",
+        "input_sha256": "862dcb545b722e65b6df73bd81961f4cb4cac0715005b609fc114a9f26399428"
+      },
+      {
+        "expected": 33756,
+        "family": "paths",
+        "id": "paths_5",
+        "input_sha256": "dfe5bb83005b09f1ceaaa8d3fe87866094b1980cf071c74f8941ad6c39fe9c4a"
+      }
+    ],
+    "train": [],
+    "validation": []
+  },
+  "schema": "soma.eval_splits/1",
+  "scope": "Seed 179 pilot, subsequently used for format development. Two fixed in-context demonstrations. No independent validation in this job.",
+  "seed": 179,
+  "source_sha256": {
+    "experiment_mb179_verified_math_code.py": "c92e346bcad685758c9166e11b6b184b9458a15079f5d6057dbb88ae15af89c1"
+  },
+  "test_input_overlap_other_jobs": {
+    "000-mb019-020-022": 0,
+    "000-mb157-r004": 0,
+    "001-mb068-r004": 0,
+    "002-mb177-r005": 0,
+    "003-mb177-r006": 0,
+    "004-mb057-r003-p2": 0,
+    "005-mb057-r003-p3": 0,
+    "006-mb178-r003": 0
+  }
+}

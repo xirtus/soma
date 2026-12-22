@@ -1,0 +1,47 @@
+{
+  "schema": "soma.v412.score_uncertainty/0.1",
+  "runs": [
+    {
+      "file": "wave338_v412_ternary_results.json",
+      "stage1": 355,
+      "stage2": 72,
+      "total": 427,
+      "bundle_mb": 5.479
+    },
+    {
+      "file": "wave338_v412_ternary_results_postpatch.json",
+      "stage1": 354,
+      "stage2": 72,
+      "total": 426,
+      "bundle_mb": 5.479
+    },
+    {
+      "file": "wave338_v412_corrected_results.json",
+      "stage1": 353,
+      "stage2": 70,
+      "total": 423,
+      "bundle_mb": 5.479
+    },
+    {
+      "file": "wave338_v412_seeded_results_run1.json",
+      "stage1": 351,
+      "stage2": 70,
+      "total": 421,
+      "bundle_mb": 5.479
+    },
+    {
+      "file": "wave338_v412_seeded_results_run2.json",
+      "stage1": 349,
+      "stage2": 78,
+      "total": 427,
+      "bundle_mb": 5.479
+    }
+  ],
+  "total_mean": 424.8,
+  "total_sd_sample": 2.6832815729997477,
+  "total_min": 421,
+  "total_max": 427,
+  "stage1_mean": 352.4,
+  "stage1_sd_sample": 2.4083189157584592,
+  "note": "five pre-loss, same v4.12 state/bundle5.479; includes benchmark/postpatch variants but they share model state; variation is sampling nondeterminism"
+}

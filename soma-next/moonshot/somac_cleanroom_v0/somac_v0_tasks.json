@@ -1,0 +1,1172 @@
+{
+  "schema": "somac-cleanroom-v0-tasks",
+  "version": "0.1.0",
+  "status": "FROZEN-SEED-ONLY; reference/oracle validation is not a capability claim",
+  "authoring": {
+    "agent_role": "cleanroom-benchmark-builder",
+    "agent_id": "somac-cleanroom-v0-author",
+    "declared_model": "deepseek-flash",
+    "task_source": "standard textbook algorithms and data structures, freshly worded and freshly implemented for this seed",
+    "permitted_reads": [
+      "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md",
+      "docs/soma-journal/SOMA_CLOSEOUT_2026-12-21.md"
+    ],
+    "clean_room_attestation": "Authored in a fresh delegated context. The author read only the two permitted close-out files before writing and did not open any existing Soma task bank, prompt-spec generator, prior experiment result, or previous benchmark. No candidate model, GPU, or capability trial was run while creating this seed.",
+    "scoring_eligibility_rule": "The future measured agent/model must differ from the declared author provenance (agent_id and declared_model) and must not be the author agent instance. The lead must record that check before scoring; otherwise the seed cannot support a reopened claim."
+  },
+  "seed": {
+    "authoring_nonce_hex": "5b49ee0d255e62771e9e9ae3b3b468a1",
+    "test_rng_seed_hex": "25d1c77e6e66141ac864b012cfc89dd4",
+    "created_utc": "2026-12-21T12:55:52Z",
+    "task_order": "frozen list order, 1..16",
+    "test_rng_rule": "For each task id, seed = first 16 bytes of SHA-256(\"somac-v0|\" + test_rng_seed_hex + \"|\" + task_id); use Python random.Random(seed). Validation consumes the PRNG in listed task order. See validate_somac_v0.py."
+  },
+  "freeze": {
+    "rule": "All authoring text is complete before validation; the canonical task-record hashes and artifact hashes are recorded in somac_v0_freeze.json before the first validation run.",
+    "task_record_sha256": {
+      "scr_floor_mod_i32": "885147785d6a9ff1c2ec00289f98607add11706a848e2f4d4dc38015f06e99b9",
+      "scr_digit_sum_base": "f03fde18b86f0444df15c4c96aa46712b1c866137faee894263768d0cf27e8c3",
+      "scr_count_primes_leq": "397f5c8358f16e1a74dc195de69a27cb77a01a4ad56efb87fb79748aac54e059",
+      "scr_merge_intervals": "9cb07b3c44c56ec2e0e3f684d6540d3fa1afedc855f10c8eddfecc4be53297f8",
+      "scr_count_subarray_sum": "db199d950978731369c8419bd57d1e76353fd2b1dcb5f2a3505e0f21d86d4de7",
+      "scr_select_kth_smallest": "62d817a5641744db50f6284f1aebf76b8fc117365b26df37f217786a2ff136d5",
+      "scr_longest_valid_parentheses": "5a0c1d278c5a4dd7ab275cff84a41d701e45513766c98b47bb63588c71f15a34",
+      "scr_next_greater_index": "62e96c45cc807210605382c600b7584c223f1b7131b69c852202fcb6a5889bbf",
+      "scr_rotate_left_bytes": "21b93fa59484b9adf544174c90f9dc58a6873a1a4c22b2e0c90263ccc3ff4217",
+      "scr_min_path_sum": "3a9131a8075ca31a391e0d7c8d1a3c5c9abb88217836f5856927238b3a6cbe25",
+      "scr_schedule_max_profit": "0ebdc4a5818b4bb310c2e84fdefd57588926eeef9a63acc26be649a5abdca15e",
+      "scr_edit_distance": "b7ddb6c85912bb9f6ba1e859f996c44c93e14db78bf4690b4aed6ddefe65d80e",
+      "scr_pow_mod_u64": "ae6aea4bec18cee19330176138f8780faa9a88c1a63a6554481b6011525527a6",
+      "scr_count_inversions": "41a8244f9e866cd9b66d12286d94389b3aec7ba521f088e3830843430a89338b",
+      "scr_lps_length": "e64f090a91fe8b6b2c7babdfe5ce40c1e37b668755b7dc5e5df767eb36e8aa5e",
+      "scr_coin_change_min": "0166f1eedcb04290682d675b2d1bebf0dfbe25227a076dcbed291ef6dd8fb204"
+    }
+  },
+  "task_count": 16,
+  "tasks": [
+    {
+      "id": "scr_floor_mod_i32",
+      "title": "Signed floor-modulus in canonical range",
+      "signature": "int32_t scr_floor_mod_i32(int64_t value, int32_t modulus)",
+      "prompt": "Write a C99 function named `scr_floor_mod_i32` with exactly this signature:\n\n    int32_t scr_floor_mod_i32(int64_t value, int32_t modulus);\n\nPrecondition: `modulus > 0`. For every `int64_t value`, including `INT64_MIN`,\nreturn the unique `r` with `0 <= r < modulus` such that `value - r` is an\ninteger multiple of `modulus`. The result is the nonnegative floor-modulus\n(for example, `-1` modulo `7` is `6`, not `-1`). Do not use floating point.\nUse well-defined C99 integer arithmetic only. Include every header you need.\n",
+      "reference_entry": "scr_floor_mod_i32",
+      "oracle_a_entry": "scr_floor_mod_i32_oa",
+      "oracle_b_entry": "scr_floor_mod_i32_ob",
+      "reference_solution": "#include <stdint.h>\n\nint32_t scr_floor_mod_i32(int64_t value, int32_t modulus) {\n    int64_t r = value % (int64_t)modulus;\n    if (r < 0) {\n        r += (int64_t)modulus;\n    }\n    return (int32_t)r;\n}\n",
+      "oracle_a": "#include <stdint.h>\n\nint32_t scr_floor_mod_i32_oa(int64_t value, int32_t modulus) {\n    int64_t m = (int64_t)modulus;\n    return (int32_t)(((value % m) + m) % m);\n}\n",
+      "oracle_b": "#include <stdint.h>\n\nint32_t scr_floor_mod_i32_ob(int64_t value, int32_t modulus) {\n    uint64_t m;\n    uint64_t magnitude;\n    if (value >= 0) {\n        return (int32_t)((uint64_t)value % (uint64_t)modulus);\n    }\n    m = (uint64_t)modulus;\n    magnitude = (uint64_t)(-(value + 1));\n    return (int32_t)(m - 1U - (magnitude % m));\n}\n",
+      "oracle_strategy": "Reference uses the C99 truncated remainder followed by one correction. Oracle A uses the branch-free double-modulus identity; oracle B uses a sign-magnitude identity that never negates INT64_MIN.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "value": 0,
+            "modulus": 1
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "value": -1,
+            "modulus": 7
+          },
+          "expected": 6
+        },
+        {
+          "input": {
+            "value": -7,
+            "modulus": 7
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "value": -9223372036854775808,
+            "modulus": 3
+          },
+          "expected": 1
+        },
+        {
+          "input": {
+            "value": 9223372036854775807,
+            "modulus": 2147483647
+          },
+          "expected": 1
+        }
+      ],
+      "property_family": "For 250 seeded samples, mix all-int32-range and modulus-sized signed values across moduli 1, 2, 3, 7, 2^31-2 and 2^31-1; compare reference and both oracles to Python's nonnegative remainder.",
+      "hashes": {
+        "prompt_sha256": "affea3d3590d159def97c6f1068951cea4a914e9b53ba56f875f2e4017354428",
+        "reference_solution_sha256": "1c5ebd5bd314f25a2a71507bc7b5f8545d0b149a1989cbd577aa95ac197b2321",
+        "oracle_a_sha256": "234f2f6f49bd5632da4fc09237972bdb1f1b10e43306289854077c19bd6b1103",
+        "oracle_b_sha256": "93070b5ce097d3ca2780114ffd2d83d68159e745bac0687b0ef09554e6082b36"
+      }
+    },
+    {
+      "id": "scr_digit_sum_base",
+      "title": "Sum of base-b digits",
+      "signature": "uint64_t scr_digit_sum_base(uint64_t n, uint32_t base)",
+      "prompt": "Write a C99 function named `scr_digit_sum_base` with exactly this signature:\n\n    uint64_t scr_digit_sum_base(uint64_t n, uint32_t base);\n\nPrecondition: `2 <= base <= 36`. Write `n` in base `base` without leading\nzeros and return the arithmetic sum of its digits. The representation of zero\nis the single digit `0`, so the result for `n == 0` is `0`. Digits are values\nin `[0, base-1]`, not ASCII characters. Use only integer arithmetic and C99\nheaders.\n",
+      "reference_entry": "scr_digit_sum_base",
+      "oracle_a_entry": "scr_digit_sum_base_oa",
+      "oracle_b_entry": "scr_digit_sum_base_ob",
+      "reference_solution": "#include <stdint.h>\n\nuint64_t scr_digit_sum_base(uint64_t n, uint32_t base) {\n    uint64_t sum = 0;\n    do {\n        sum += n % (uint64_t)base;\n        n /= (uint64_t)base;\n    } while (n != 0U);\n    return sum;\n}\n",
+      "oracle_a": "#include <stdint.h>\n\nuint64_t scr_digit_sum_base_oa(uint64_t n, uint32_t base) {\n    uint64_t sum = 0;\n    uint64_t place = 1;\n    while (place <= n / (uint64_t)base) {\n        place *= (uint64_t)base;\n    }\n    for (;;) {\n        sum += n / place;\n        n %= place;\n        if (place == 1) {\n            break;\n        }\n        place /= (uint64_t)base;\n    }\n    return sum;\n}\n",
+      "oracle_b": "#include <stdint.h>\n\nstatic uint64_t scr_digit_sum_base_ob_rec(uint64_t n, uint64_t base) {\n    if (n == 0U) {\n        return 0U;\n    }\n    return n % base + scr_digit_sum_base_ob_rec(n / base, base);\n}\n\nuint64_t scr_digit_sum_base_ob(uint64_t n, uint32_t base) {\n    return scr_digit_sum_base_ob_rec(n, (uint64_t)base);\n}\n",
+      "oracle_strategy": "Reference divides repeatedly; oracle A locates the largest power of the base and extracts digits by place value; oracle B is a recursive digit recurrence.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "n": 0,
+            "base": 2
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "n": 12345,
+            "base": 10
+          },
+          "expected": 15
+        },
+        {
+          "input": {
+            "n": 18446744073709551615,
+            "base": 2
+          },
+          "expected": 64
+        },
+        {
+          "input": {
+            "n": 255,
+            "base": 16
+          },
+          "expected": 30
+        }
+      ],
+      "property_family": "For 250 seeded samples, use bases 2..36 and n drawn from full uint64 range plus powers-of-base boundaries; compare all three functions to an independent Python digit loop.",
+      "hashes": {
+        "prompt_sha256": "991c2c913664b185cde65aef68398ad6b21dd772201218f0eefb1ff3a5a3ce6b",
+        "reference_solution_sha256": "87ef91e072f5dce56c35b2f03f50fe20e11a0bb5b591f7d63519b2cf20f89e0a",
+        "oracle_a_sha256": "9742c75ca5b102dd4928f8bd667c6f24a1cea4203d20985c920d1ec0c1514a5f",
+        "oracle_b_sha256": "a937146b38acf97c03596b5e21da10438572cb062d36158b3b41934ece9ab4f6"
+      }
+    },
+    {
+      "id": "scr_count_primes_leq",
+      "title": "Prime-counting function up to 200000",
+      "signature": "uint32_t scr_count_primes_leq(uint32_t n)",
+      "prompt": "Write a C99 function named `scr_count_primes_leq` with exactly this signature:\n\n    uint32_t scr_count_primes_leq(uint32_t n);\n\nPrecondition: `0 <= n <= 200000`. Return the number of primes in `[2, n]`.\nA prime is an integer greater than 1 with exactly two positive divisors.\nIn particular, return `0` for `n == 0` and `n == 1`, and return `1` for\n`n == 2`. Use only C99.\n",
+      "reference_entry": "scr_count_primes_leq",
+      "oracle_a_entry": "scr_count_primes_leq_oa",
+      "oracle_b_entry": "scr_count_primes_leq_ob",
+      "reference_solution": "#include <stdint.h>\n\nuint32_t scr_count_primes_leq(uint32_t n) {\n    unsigned char composite[200001];\n    uint32_t i;\n    uint32_t count = 0;\n    if (n < 2U) {\n        return 0U;\n    }\n    for (i = 0U; i <= n; ++i) {\n        composite[i] = 0U;\n    }\n    for (i = 2U; i <= n / i; ++i) {\n        if (!composite[i]) {\n            uint32_t j;\n            for (j = i * i; j <= n; j += i) {\n                composite[j] = 1U;\n            }\n        }\n    }\n    for (i = 2U; i <= n; ++i) {\n        if (!composite[i]) {\n            ++count;\n        }\n    }\n    return count;\n}\n",
+      "oracle_a": "#include <stdint.h>\n\nuint32_t scr_count_primes_leq_oa(uint32_t n) {\n    uint32_t x;\n    uint32_t count = 0;\n    for (x = 2U; x <= n; ++x) {\n        uint32_t d;\n        int prime = 1;\n        for (d = 2U; d <= x / d; ++d) {\n            if (x % d == 0U) {\n                prime = 0;\n                break;\n            }\n        }\n        count += (uint32_t)prime;\n    }\n    return count;\n}\n",
+      "oracle_b": "#include <stdint.h>\n\nstatic int scr_count_primes_leq_ob_is_prime(uint32_t x) {\n    uint32_t d;\n    if (x < 2U) {\n        return 0;\n    }\n    if (x % 2U == 0U) {\n        return x == 2U;\n    }\n    if (x % 3U == 0U) {\n        return x == 3U;\n    }\n    for (d = 5U; d <= x / d; d += 6U) {\n        if (x % d == 0U || x % (d + 2U) == 0U) {\n            return 0;\n        }\n    }\n    return 1;\n}\n\nuint32_t scr_count_primes_leq_ob(uint32_t n) {\n    uint32_t x;\n    uint32_t count = 0;\n    for (x = 2U; x <= n; ++x) {\n        count += (uint32_t)scr_count_primes_leq_ob_is_prime(x);\n    }\n    return count;\n}\n",
+      "oracle_strategy": "Reference is a sieve of Eratosthenes. Oracle A tries every divisor up to sqrt(x); oracle B uses the 6k +/- 1 trial-division characterization.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "n": 0
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "n": 1
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "n": 2
+          },
+          "expected": 1
+        },
+        {
+          "input": {
+            "n": 100
+          },
+          "expected": 25
+        },
+        {
+          "input": {
+            "n": 100000
+          },
+          "expected": 9592
+        },
+        {
+          "input": {
+            "n": 200000
+          },
+          "expected": 17984
+        }
+      ],
+      "property_family": "Check every n in 0..300 plus 30 seeded n in 0..200000; compare the sieve reference and both trial-division oracles.",
+      "hashes": {
+        "prompt_sha256": "62d97981457eca6c91d5f28fd3de64dfef53adfd4b60a74edaae5dcb5429e70a",
+        "reference_solution_sha256": "a4bfe583a708758050b95d3d01c478ea74b272ee4c07f2ef08d88b182c6395de",
+        "oracle_a_sha256": "93540fd65312296da6d23d07de21ba5c936a3a2f694aba545cb49272f2d7ad8b",
+        "oracle_b_sha256": "b01a2a14c797af34a0922257ac3fea06e0fa9d9099e7819c508a0f20ccea1b21"
+      }
+    },
+    {
+      "id": "scr_merge_intervals",
+      "title": "Merge closed intervals in place into output arrays",
+      "signature": "size_t scr_merge_intervals(const int32_t *start, const int32_t *end, size_t n, int32_t *out_start, int32_t *out_end)",
+      "prompt": "Write a C99 function named `scr_merge_intervals` with exactly this signature:\n\n    size_t scr_merge_intervals(const int32_t *start, const int32_t *end,\n                               size_t n, int32_t *out_start, int32_t *out_end);\n\nPreconditions: `n <= 128`; for each `i < n`, `start[i] <= end[i]`; the input\nintervals are the closed intervals `[start[i], end[i]]` and may be in any\norder. The two output arrays each have room for `n` elements and do not\noverlap any input or each other. If `n == 0`, return `0` without dereferencing\nany pointer.\n\nMerge two intervals when they overlap or share an endpoint, i.e. when the next\nstart is at most the current merged end. Write the merged closed intervals to\nthe output arrays in strictly increasing order of start and return their\ncount. Keep an interval's endpoints as they are (this is not discretization:\n`[1,1]` and `[2,2]` stay separate because 2 is greater than 1).\n",
+      "reference_entry": "scr_merge_intervals",
+      "oracle_a_entry": "scr_merge_intervals_oa",
+      "oracle_b_entry": "scr_merge_intervals_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\ntypedef struct scr_merge_ref_item {\n    int32_t start;\n    int32_t end;\n} scr_merge_ref_item;\n\nstatic int scr_merge_ref_cmp(const void *pa, const void *pb) {\n    const scr_merge_ref_item *a = (const scr_merge_ref_item *)pa;\n    const scr_merge_ref_item *b = (const scr_merge_ref_item *)pb;\n    if (a->start != b->start) {\n        return a->start < b->start ? -1 : 1;\n    }\n    if (a->end != b->end) {\n        return a->end < b->end ? -1 : 1;\n    }\n    return 0;\n}\n\nsize_t scr_merge_intervals(const int32_t *start, const int32_t *end, size_t n,\n                           int32_t *out_start, int32_t *out_end) {\n    scr_merge_ref_item items[128];\n    size_t i;\n    size_t m = 0;\n    if (n == 0U) {\n        return 0U;\n    }\n    for (i = 0U; i < n; ++i) {\n        items[i].start = start[i];\n        items[i].end = end[i];\n    }\n    qsort(items, n, sizeof(items[0]), scr_merge_ref_cmp);\n    for (i = 0U; i < n; ++i) {\n        if (m == 0U || items[i].start > items[m - 1U].end) {\n            items[m++] = items[i];\n        } else if (items[i].end > items[m - 1U].end) {\n            items[m - 1U].end = items[i].end;\n        }\n    }\n    for (i = 0U; i < m; ++i) {\n        out_start[i] = items[i].start;\n        out_end[i] = items[i].end;\n    }\n    return m;\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\ntypedef struct scr_merge_oa_item {\n    int32_t start;\n    int32_t end;\n} scr_merge_oa_item;\n\nsize_t scr_merge_intervals_oa(const int32_t *start, const int32_t *end, size_t n,\n                              int32_t *out_start, int32_t *out_end) {\n    scr_merge_oa_item items[128];\n    size_t i;\n    size_t m = 0;\n    if (n == 0U) {\n        return 0U;\n    }\n    for (i = 0U; i < n; ++i) {\n        items[i].start = start[i];\n        items[i].end = end[i];\n    }\n    for (i = 1U; i < n; ++i) {\n        scr_merge_oa_item key = items[i];\n        size_t j = i;\n        while (j > 0U &&\n               (items[j - 1U].start > key.start ||\n                (items[j - 1U].start == key.start &&\n                 items[j - 1U].end > key.end))) {\n            items[j] = items[j - 1U];\n            --j;\n        }\n        items[j] = key;\n    }\n    for (i = 0U; i < n; ++i) {\n        if (m == 0U || items[i].start > items[m - 1U].end) {\n            items[m++] = items[i];\n        } else if (items[i].end > items[m - 1U].end) {\n            items[m - 1U].end = items[i].end;\n        }\n    }\n    for (i = 0U; i < m; ++i) {\n        out_start[i] = items[i].start;\n        out_end[i] = items[i].end;\n    }\n    return m;\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nsize_t scr_merge_intervals_ob(const int32_t *start, const int32_t *end, size_t n,\n                              int32_t *out_start, int32_t *out_end) {\n    unsigned char used[128];\n    size_t i;\n    size_t step;\n    size_t m = 0;\n    if (n == 0U) {\n        return 0U;\n    }\n    for (i = 0U; i < n; ++i) {\n        used[i] = 0U;\n    }\n    for (step = 0U; step < n; ++step) {\n        size_t best = 128U;\n        for (i = 0U; i < n; ++i) {\n            if (!used[i] &&\n                (best == 128U || start[i] < start[best] ||\n                 (start[i] == start[best] && end[i] < end[best]))) {\n                best = i;\n            }\n        }\n        used[best] = 1U;\n        if (m == 0U || start[best] > out_end[m - 1U]) {\n            out_start[m] = start[best];\n            out_end[m] = end[best];\n            ++m;\n        } else if (end[best] > out_end[m - 1U]) {\n            out_end[m - 1U] = end[best];\n        }\n    }\n    return m;\n}\n",
+      "oracle_strategy": "Reference and oracle A sort with qsort and insertion sort respectively, then sweep once. Oracle B repeatedly selects the least unused interval and merges directly, using no sort library.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "intervals": []
+          },
+          "expected": []
+        },
+        {
+          "input": {
+            "intervals": [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          },
+          "expected": [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ]
+        },
+        {
+          "input": {
+            "intervals": [
+              [
+                5,
+                6
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          "expected": [
+            [
+              1,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        },
+        {
+          "input": {
+            "intervals": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          },
+          "expected": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "property_family": "For 200 seeded samples from n=0..20, generate intervals with starts -30..30 and nonnegative lengths; compare all functions to an interval-merge oracle written independently in Python. Also check n=0 with null pointers, duplicates, nesting, touching ends, and n=128.",
+      "hashes": {
+        "prompt_sha256": "5f1555d3dee4e1f23f91dbf1d27469ac8568dbaa1fac48b2d7f422e96e3ccdf7",
+        "reference_solution_sha256": "06567f58edcbd0b5901d6e725d87c61055131022b811e1b68e9fe3afb71108d3",
+        "oracle_a_sha256": "438dcf285dffbd38c26a1168d9df7725defeaa1b54e213f50c05863d3edbc2a3",
+        "oracle_b_sha256": "8893f655c9aa245ccf3b786db1c5d665a228b8374ddadc0492ccc44853c0c4c2"
+      }
+    },
+    {
+      "id": "scr_count_subarray_sum",
+      "title": "Count nonempty subarrays with a target sum",
+      "signature": "uint64_t scr_count_subarray_sum(const int32_t *a, size_t n, int64_t target)",
+      "prompt": "Write a C99 function named `scr_count_subarray_sum` with exactly this signature:\n\n    uint64_t scr_count_subarray_sum(const int32_t *a, size_t n, int64_t target);\n\nPreconditions: `n <= 512`; `a` is NULL only when `n == 0`; when `n > 0`, `a`\npoints to `n` signed 32-bit integers. Return the number of nonempty contiguous\nsubarrays `a[l..r]` whose sum equals `target`. A subarray is identified by its\ninclusive endpoints; a one-element subarray counts when that element equals\n`target`. The count fits in `uint64_t`. Handle `n == 0` without dereferencing\n`a` and return `0`.\n",
+      "reference_entry": "scr_count_subarray_sum",
+      "oracle_a_entry": "scr_count_subarray_sum_oa",
+      "oracle_b_entry": "scr_count_subarray_sum_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nuint64_t scr_count_subarray_sum(const int32_t *a, size_t n, int64_t target) {\n    int64_t seen[513];\n    int64_t prefix = 0;\n    size_t seen_count = 1U;\n    uint64_t answer = 0;\n    size_t i;\n    if (n == 0U) {\n        return 0U;\n    }\n    seen[0] = 0;\n    for (i = 0U; i < n; ++i) {\n        int64_t wanted;\n        size_t lo;\n        size_t hi;\n        size_t first;\n        size_t insert_at;\n        size_t j;\n        prefix += (int64_t)a[i];\n        wanted = prefix - target;\n        lo = 0U;\n        hi = seen_count;\n        while (lo < hi) {\n            size_t mid = lo + (hi - lo) / 2U;\n            if (seen[mid] < wanted) {\n                lo = mid + 1U;\n            } else {\n                hi = mid;\n            }\n        }\n        first = lo;\n        lo = 0U;\n        hi = seen_count;\n        while (lo < hi) {\n            size_t mid = lo + (hi - lo) / 2U;\n            if (seen[mid] <= wanted) {\n                lo = mid + 1U;\n            } else {\n                hi = mid;\n            }\n        }\n        answer += (uint64_t)(lo - first);\n        lo = 0U;\n        hi = seen_count;\n        while (lo < hi) {\n            size_t mid = lo + (hi - lo) / 2U;\n            if (seen[mid] < prefix) {\n                lo = mid + 1U;\n            } else {\n                hi = mid;\n            }\n        }\n        insert_at = lo;\n        for (j = seen_count; j > insert_at; --j) {\n            seen[j] = seen[j - 1U];\n        }\n        seen[insert_at] = prefix;\n        ++seen_count;\n    }\n    return answer;\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nuint64_t scr_count_subarray_sum_oa(const int32_t *a, size_t n, int64_t target) {\n    uint64_t answer = 0;\n    size_t left;\n    for (left = 0U; left < n; ++left) {\n        int64_t sum = 0;\n        size_t right;\n        for (right = left; right < n; ++right) {\n            sum += (int64_t)a[right];\n            if (sum == target) {\n                ++answer;\n            }\n        }\n    }\n    return answer;\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\ntypedef struct scr_count_subarray_sum_map_entry {\n    int64_t key;\n    uint64_t count;\n    unsigned char used;\n} scr_count_subarray_sum_map_entry;\n\nstatic size_t scr_count_subarray_sum_hash(int64_t key) {\n    uint64_t z = (uint64_t)key;\n    z ^= z >> 33;\n    z *= UINT64_C(0xff51afd7ed558ccd);\n    z ^= z >> 33;\n    return (size_t)z & 1023U;\n}\n\nuint64_t scr_count_subarray_sum_ob(const int32_t *a, size_t n, int64_t target) {\n    scr_count_subarray_sum_map_entry table[1024];\n    int64_t prefix = 0;\n    uint64_t answer = 0;\n    size_t i;\n    size_t slot;\n    for (i = 0U; i < 1024U; ++i) {\n        table[i].used = 0U;\n    }\n    prefix = 0;\n    slot = scr_count_subarray_sum_hash(prefix);\n    while (table[slot].used) {\n        slot = (slot + 1U) & 1023U;\n    }\n    table[slot].used = 1U;\n    table[slot].key = prefix;\n    table[slot].count = 1U;\n    for (i = 0U; i < n; ++i) {\n        int64_t wanted;\n        prefix += (int64_t)a[i];\n        wanted = prefix - target;\n        slot = scr_count_subarray_sum_hash(wanted);\n        while (table[slot].used && table[slot].key != wanted) {\n            slot = (slot + 1U) & 1023U;\n        }\n        if (table[slot].used) {\n            answer += table[slot].count;\n        }\n        slot = scr_count_subarray_sum_hash(prefix);\n        while (table[slot].used && table[slot].key != prefix) {\n            slot = (slot + 1U) & 1023U;\n        }\n        if (!table[slot].used) {\n            table[slot].used = 1U;\n            table[slot].key = prefix;\n            table[slot].count = 0U;\n        }\n        ++table[slot].count;\n    }\n    return answer;\n}\n",
+      "oracle_strategy": "Reference keeps a sorted list of all previous prefix sums and binary-searches the equal block for prefix-target. Oracle A is direct O(n^2) enumeration by start; oracle B is an independent open-addressed hash-table enumeration of prefix pairs while scanning once.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "a": [],
+            "target": 0
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "a": [
+              1,
+              -1,
+              1,
+              -1
+            ],
+            "target": 0
+          },
+          "expected": 4
+        },
+        {
+          "input": {
+            "a": [
+              0,
+              0,
+              0
+            ],
+            "target": 0
+          },
+          "expected": 6
+        },
+        {
+          "input": {
+            "a": [
+              3,
+              4,
+              5
+            ],
+            "target": 9
+          },
+          "expected": 1
+        },
+        {
+          "input": {
+            "a": [
+              1,
+              2,
+              3
+            ],
+            "target": 99
+          },
+          "expected": 0
+        }
+      ],
+      "property_family": "For 200 seeded samples n=0..35, draw a[i] from -20..20 and target from -60..60; compare all functions and Python double-prefix enumeration. Also test n=512 all zeros and all INT32_MAX with a two-element target.",
+      "hashes": {
+        "prompt_sha256": "57c899e88e826dd7b9804ac1b860173260cc998f790a6155f8d00eca178b12cb",
+        "reference_solution_sha256": "1ca5232585d0b50f0ddf3596138e0157d558dac3e7ddcb7f63725be94ebcef74",
+        "oracle_a_sha256": "1ab34a51f7f5f17fcef3ded0ba964694f1de427015c57132ff93b4c1a1ed228d",
+        "oracle_b_sha256": "ccb64bcda58d35be5447865c81c0836d8b5c6e2c17d22f2640f64dee4f206f00"
+      }
+    },
+    {
+      "id": "scr_select_kth_smallest",
+      "title": "Zero-based kth smallest with duplicates",
+      "signature": "int32_t scr_select_kth_smallest(const int32_t *a, size_t n, size_t k)",
+      "prompt": "Write a C99 function named `scr_select_kth_smallest` with exactly this\nsignature:\n\n    int32_t scr_select_kth_smallest(const int32_t *a, size_t n, size_t k);\n\nPreconditions: `1 <= n <= 256`, `0 <= k < n`, and `a` points to `n` signed\n32-bit integers. Order the values as a multiset (duplicates retain their\npositions); return the value at zero-based index `k` in nondecreasing order.\nFor example, for `a = {5, 1, 3, 3}` the `k = 1` answer is `3`. Do not modify\nthe input array; using a local copy is allowed. The call must be valid for\nevery `int32_t` value inside the array.\n",
+      "reference_entry": "scr_select_kth_smallest",
+      "oracle_a_entry": "scr_select_kth_smallest_oa",
+      "oracle_b_entry": "scr_select_kth_smallest_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nstatic int32_t scr_select_kth_smallest_ref(int32_t *v, long lo, long hi, long k) {\n    int32_t pivot = v[lo + (hi - lo) / 2];\n    long lt = lo;\n    long i = lo;\n    long gt = hi;\n    while (i <= gt) {\n        if (v[i] < pivot) {\n            int32_t t = v[i];\n            v[i] = v[lt];\n            v[lt] = t;\n            ++lt;\n            ++i;\n        } else if (v[i] > pivot) {\n            int32_t t = v[i];\n            v[i] = v[gt];\n            v[gt] = t;\n            --gt;\n        } else {\n            ++i;\n        }\n    }\n    if (k < lt) {\n        return scr_select_kth_smallest_ref(v, lo, lt - 1, k);\n    }\n    if (k <= gt) {\n        return pivot;\n    }\n    return scr_select_kth_smallest_ref(v, gt + 1, hi, k);\n}\n\nint32_t scr_select_kth_smallest(const int32_t *a, size_t n, size_t k) {\n    int32_t work[256];\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        work[i] = a[i];\n    }\n    return scr_select_kth_smallest_ref(work, 0L, (long)n - 1L, (long)k);\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nint32_t scr_select_kth_smallest_oa(const int32_t *a, size_t n, size_t k) {\n    int32_t work[256];\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        work[i] = a[i];\n    }\n    for (i = 1U; i < n; ++i) {\n        int32_t key = work[i];\n        size_t j = i;\n        while (j > 0U && work[j - 1U] > key) {\n            work[j] = work[j - 1U];\n            --j;\n        }\n        work[j] = key;\n    }\n    return work[k];\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nint32_t scr_select_kth_smallest_ob(const int32_t *a, size_t n, size_t k) {\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        size_t less = 0U;\n        size_t equal = 0U;\n        size_t j;\n        for (j = 0U; j < n; ++j) {\n            if (a[j] < a[i]) {\n                ++less;\n            } else if (a[j] == a[i]) {\n                ++equal;\n            }\n        }\n        if (k >= less && k < less + equal) {\n            return a[i];\n        }\n    }\n    return a[0];\n}\n",
+      "oracle_strategy": "Reference copies the array and uses three-way quickselect. Oracle A copies and insertion-sorts; oracle B ranks each distinct candidate by counting smaller and equal values without sorting.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "a": [
+              5,
+              1,
+              3,
+              3
+            ],
+            "k": 1
+          },
+          "expected": 3
+        },
+        {
+          "input": {
+            "a": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "k": 0
+          },
+          "expected": 1
+        },
+        {
+          "input": {
+            "a": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "k": 4
+          },
+          "expected": 5
+        },
+        {
+          "input": {
+            "a": [
+              7,
+              7,
+              7
+            ],
+            "k": 2
+          },
+          "expected": 7
+        },
+        {
+          "input": {
+            "a": [
+              -2147483648,
+              2147483647
+            ],
+            "k": 0
+          },
+          "expected": -2147483648
+        }
+      ],
+      "property_family": "For 250 seeded samples use n=1..50 with many duplicated and extreme values; for each random valid k compare reference and both oracles to Python's sorted(a)[k]. Add n=256 boundary draws and already-sorted or reverse-sorted arrays.",
+      "hashes": {
+        "prompt_sha256": "48168229e28f6e18211717952d66f0d8ffa3eef3e1ae4510eca0145320270854",
+        "reference_solution_sha256": "3df255d88b8cb6d480edb1df19b1fea9f8c1b711f0dd489747a2ca4add6d03fa",
+        "oracle_a_sha256": "93428d9a6c4d1d40b518bdc2d8da5ba408a86ee47c570304557451c57bf0ea83",
+        "oracle_b_sha256": "2d8d9160c8b6e960fc8a1e7b13aa10f1d66e0755c87730baf800ce001a3ca844"
+      }
+    },
+    {
+      "id": "scr_longest_valid_parentheses",
+      "title": "Longest well-formed parentheses substring",
+      "signature": "size_t scr_longest_valid_parentheses(const char *s)",
+      "prompt": "Write a C99 function named `scr_longest_valid_parentheses` with exactly this\nsignature:\n\n    size_t scr_longest_valid_parentheses(const char *s);\n\nPrecondition: `s` is a non-NULL NUL-terminated string whose characters are\nonly `'('` and `')'`, and its length is at most 4096. Return the length of its\nlongest contiguous substring that is a valid parentheses sequence. A valid\nsequence is well-balanced: scanning it never has more closing than opening\nparentheses, and the final balance is zero. Return `0` when no nonempty valid\nsubstring exists. Only the pair `(` `)` is involved; other bracket kinds do\nnot occur.\n",
+      "reference_entry": "scr_longest_valid_parentheses",
+      "oracle_a_entry": "scr_longest_valid_parentheses_oa",
+      "oracle_b_entry": "scr_longest_valid_parentheses_ob",
+      "reference_solution": "#include <stddef.h>\n#include <string.h>\n\nsize_t scr_longest_valid_parentheses(const char *s) {\n    long stack[4097];\n    long top = 0;\n    size_t best = 0U;\n    size_t i;\n    size_t n = strlen(s);\n    stack[0] = -1L;\n    for (i = 0U; i < n; ++i) {\n        if (s[i] == '(') {\n            stack[++top] = (long)i;\n        } else {\n            size_t length;\n            if (top > 0L) {\n                --top;\n            } else {\n                stack[0] = (long)i;\n            }\n            length = i - (size_t)stack[top];\n            if (length > best) {\n                best = length;\n            }\n        }\n    }\n    return best;\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <string.h>\n\nsize_t scr_longest_valid_parentheses_oa(const char *s) {\n    size_t n = strlen(s);\n    size_t open = 0U;\n    size_t close = 0U;\n    size_t best = 0U;\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        if (s[i] == '(') {\n            ++open;\n        } else {\n            ++close;\n        }\n        if (open == close) {\n            size_t length = 2U * close;\n            if (length > best) {\n                best = length;\n            }\n        } else if (close > open) {\n            open = 0U;\n            close = 0U;\n        }\n    }\n    open = 0U;\n    close = 0U;\n    for (i = n; i > 0U; --i) {\n        if (s[i - 1U] == ')') {\n            ++close;\n        } else {\n            ++open;\n        }\n        if (open == close) {\n            size_t length = 2U * open;\n            if (length > best) {\n                best = length;\n            }\n        } else if (open > close) {\n            open = 0U;\n            close = 0U;\n        }\n    }\n    return best;\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <string.h>\n\nsize_t scr_longest_valid_parentheses_ob(const char *s) {\n    size_t dp[4097];\n    size_t n = strlen(s);\n    size_t best = 0U;\n    size_t i;\n    dp[0] = 0U;\n    for (i = 1U; i <= n; ++i) {\n        dp[i] = 0U;\n        if (s[i - 1U] == ')') {\n            if (i >= 2U && s[i - 2U] == '(') {\n                dp[i] = dp[i - 2U] + 2U;\n            } else if (dp[i - 1U] > 0U) {\n                size_t inner = dp[i - 1U];\n                if (i >= inner + 2U) {\n                    size_t k = i - inner - 2U;\n                    if (s[k] == '(') {\n                        dp[i] = inner + 2U + dp[k];\n                    }\n                }\n            }\n            if (dp[i] > best) {\n                best = dp[i];\n            }\n        }\n    }\n    return best;\n}\n",
+      "oracle_strategy": "Reference uses the last-unmatched-index stack algorithm. Oracle A uses the two directional balance-counter sweeps; oracle B uses the standard longest-valid-parentheses-ending-at-i dynamic recurrence.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "s": ""
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "s": "(()"
+          },
+          "expected": 2
+        },
+        {
+          "input": {
+            "s": ")()())"
+          },
+          "expected": 4
+        },
+        {
+          "input": {
+            "s": "()(())"
+          },
+          "expected": 6
+        },
+        {
+          "input": {
+            "s": "()(()"
+          },
+          "expected": 2
+        }
+      ],
+      "property_family": "For 250 seeded samples of length 0..30 over '(' and ')', compare all three functions with Python's independent start/end balance scan. Add all-'(' and all-')' cases and a 4096-character balanced boundary.",
+      "hashes": {
+        "prompt_sha256": "bd0a0782239ac13d5dac33a7ad0ca3968b147b1cb279fa6d4c1b05c3c3fceb0c",
+        "reference_solution_sha256": "332b2dcb2ff846fa86225669db6f02e6c5908488ed8228728d6c5eee09cd279e",
+        "oracle_a_sha256": "bab91c7f1da024b53051bc59ed4b617bc01fce9d792e672e21720b4328887865",
+        "oracle_b_sha256": "91e3d0be3189fb5b72ee772bcde8b3a892505a84da73f52de2429f25adcbdeca"
+      }
+    },
+    {
+      "id": "scr_next_greater_index",
+      "title": "Next strictly greater element to the right",
+      "signature": "void scr_next_greater_index(const int32_t *a, size_t n, int32_t *out)",
+      "prompt": "Write a C99 function named `scr_next_greater_index` with exactly this signature:\n\n    void scr_next_greater_index(const int32_t *a, size_t n, int32_t *out);\n\nPreconditions: `n <= 256`; when `n > 0`, `a` points to `n` signed 32-bit\nintegers and `out` points to a distinct array of `n` signed 32-bit integers.\nFor every `i`, set `out[i]` to the smallest index `j > i` with\n`a[j] > a[i]`, or to `-1` if no such `j` exists. The comparison is strict, so\nequal values are skipped. All indices fit in `int32_t`. If `n == 0`, do not\ndereference either pointer. Do not modify the input array.\n",
+      "reference_entry": "scr_next_greater_index",
+      "oracle_a_entry": "scr_next_greater_index_oa",
+      "oracle_b_entry": "scr_next_greater_index_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nvoid scr_next_greater_index(const int32_t *a, size_t n, int32_t *out) {\n    size_t stack[256];\n    size_t top = 0U;\n    size_t i;\n    for (i = n; i > 0U; --i) {\n        size_t index = i - 1U;\n        while (top > 0U && a[stack[top - 1U]] <= a[index]) {\n            --top;\n        }\n        out[index] = top > 0U ? (int32_t)stack[top - 1U] : -1;\n        stack[top++] = index;\n    }\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nvoid scr_next_greater_index_oa(const int32_t *a, size_t n, int32_t *out) {\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        size_t j;\n        out[i] = -1;\n        for (j = i + 1U; j < n; ++j) {\n            if (a[j] > a[i]) {\n                out[i] = (int32_t)j;\n                break;\n            }\n        }\n    }\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nvoid scr_next_greater_index_ob(const int32_t *a, size_t n, int32_t *out) {\n    int32_t stack[256];\n    size_t top = 0U;\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        out[i] = -1;\n        while (top > 0U && a[stack[top - 1U]] < a[i]) {\n            out[stack[top - 1U]] = (int32_t)i;\n            --top;\n        }\n        stack[top++] = (int32_t)i;\n    }\n}\n",
+      "oracle_strategy": "Reference scans right-to-left with a decreasing monotonic stack. Oracle A checks every later index directly; oracle B scans left-to-right and resolves pending positions with a stack of unresolved smaller indices.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "a": [
+              2,
+              1,
+              3
+            ]
+          },
+          "expected": [
+            2,
+            2,
+            -1
+          ]
+        },
+        {
+          "input": {
+            "a": [
+              3,
+              1,
+              2
+            ]
+          },
+          "expected": [
+            -1,
+            2,
+            -1
+          ]
+        },
+        {
+          "input": {
+            "a": [
+              2,
+              2,
+              3
+            ]
+          },
+          "expected": [
+            2,
+            2,
+            -1
+          ]
+        },
+        {
+          "input": {
+            "a": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "expected": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        }
+      ],
+      "property_family": "For 250 seeded samples use n=0..40 with values -8..8 to exercise ties; compare all functions to a Python nested-loop oracle. Include empty null-pointer calls, monotone arrays, duplicates, and n=256 boundaries.",
+      "hashes": {
+        "prompt_sha256": "09ed7164d70116883f7da5e6b15bc66bc4287d65753fc1c8140d0396b44f70eb",
+        "reference_solution_sha256": "be5ac6043bafbfdafe761135f25ec699c8bf0d0ce6e7ade6c84de41be54641fd",
+        "oracle_a_sha256": "898377714b5058707c8bf64ea878d5769530d0443ac28a4b66b827d2edaa3c9d",
+        "oracle_b_sha256": "bf43b6a612edce76e8e36c5fa140dad24bc9344e49a544ee7fe05be41d83d1dc"
+      }
+    },
+    {
+      "id": "scr_rotate_left_bytes",
+      "title": "In-place left rotation of arbitrary bytes",
+      "signature": "void scr_rotate_left_bytes(char *s, size_t n, size_t k)",
+      "prompt": "Write a C99 function named `scr_rotate_left_bytes` with exactly this signature:\n\n    void scr_rotate_left_bytes(char *s, size_t n, size_t k);\n\nPreconditions: `s` points to a writable buffer of exactly `n` bytes when\n`n > 0`; `n <= 1024`; the bytes may have any value, including zero, and need\nnot be text or NUL-terminated. Rotate the buffer left by `k` positions in\nplace, where positions are taken modulo `n`. After the call, for every\n`0 <= i < n`, the byte at index `i` is the old byte at `(i + k) mod n`.\nIf `n == 0`, do not dereference `s`; if `k` is a multiple of `n`, leave the\nbuffer unchanged. Do not allocate externally.\n",
+      "reference_entry": "scr_rotate_left_bytes",
+      "oracle_a_entry": "scr_rotate_left_bytes_oa",
+      "oracle_b_entry": "scr_rotate_left_bytes_ob",
+      "reference_solution": "#include <stddef.h>\n\nstatic void scr_rotate_left_bytes_ref_rev(char *s, size_t lo, size_t hi) {\n    while (lo + 1U < hi) {\n        char t = s[lo];\n        s[lo] = s[hi - 1U];\n        s[hi - 1U] = t;\n        ++lo;\n        --hi;\n    }\n}\n\nvoid scr_rotate_left_bytes(char *s, size_t n, size_t k) {\n    if (n == 0U) {\n        return;\n    }\n    k %= n;\n    if (k == 0U) {\n        return;\n    }\n    scr_rotate_left_bytes_ref_rev(s, 0U, n);\n    scr_rotate_left_bytes_ref_rev(s, 0U, n - k);\n    scr_rotate_left_bytes_ref_rev(s, n - k, n);\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <string.h>\n\nvoid scr_rotate_left_bytes_oa(char *s, size_t n, size_t k) {\n    unsigned char tmp[1024];\n    size_t i;\n    if (n == 0U) {\n        return;\n    }\n    k %= n;\n    for (i = 0U; i < n; ++i) {\n        tmp[i] = (unsigned char)s[(i + k) % n];\n    }\n    memcpy(s, tmp, n);\n}\n",
+      "oracle_b": "#include <stddef.h>\n\nstatic size_t scr_rotate_left_bytes_ob_gcd(size_t a, size_t b) {\n    while (b != 0U) {\n        size_t t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nvoid scr_rotate_left_bytes_ob(char *s, size_t n, size_t k) {\n    size_t groups;\n    size_t start;\n    if (n == 0U) {\n        return;\n    }\n    k %= n;\n    if (k == 0U) {\n        return;\n    }\n    groups = scr_rotate_left_bytes_ob_gcd(n, k);\n    for (start = 0U; start < groups; ++start) {\n        char carry = s[start];\n        size_t current = start;\n        for (;;) {\n            size_t next = current + k;\n            if (next >= n) {\n                next -= n;\n            }\n            if (next == start) {\n                break;\n            }\n            s[current] = s[next];\n            current = next;\n        }\n        s[current] = carry;\n    }\n}\n",
+      "oracle_strategy": "Reference uses three in-place reversals. Oracle A uses an index-shifted temporary buffer; oracle B uses the cycle-leader juggling algorithm with gcd(n, k) independent cycles.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "s": "abcde",
+            "k": 2
+          },
+          "expected": "cdeab"
+        },
+        {
+          "input": {
+            "s": "abcdef",
+            "k": 0
+          },
+          "expected": "abcdef"
+        },
+        {
+          "input": {
+            "s": "abcdef",
+            "k": 100
+          },
+          "expected": "cdefab"
+        },
+        {
+          "input": {
+            "s": "",
+            "k": 7
+          },
+          "expected": ""
+        }
+      ],
+      "property_family": "For 300 seeded samples of n=0..40 and k from 0..4n, rotate arbitrary bytes 0..255 and compare all functions and Python's slicing-derived left rotation. Test k=n, k=n+1, GCD=1, composite GCD, and n=1024.",
+      "hashes": {
+        "prompt_sha256": "968ed5828bc26c4ce25d6b47d277b4fddab77f3ee54c269dadb39f5129cd324c",
+        "reference_solution_sha256": "2e24db503141515f49591a544f61f52a946faba537d18c2fbc892c87a2871f13",
+        "oracle_a_sha256": "3ba3e13b8f4af5d4558eaaa7668df1f080a3b0a432390b9993629535e58b77e9",
+        "oracle_b_sha256": "446d32f5b62d98a01f2936931899ba98fd062b27e5983e951f225bab66e3b9a7"
+      }
+    },
+    {
+      "id": "scr_min_path_sum",
+      "title": "Minimum-weight right/down grid path",
+      "signature": "int64_t scr_min_path_sum(const int32_t *grid, size_t rows, size_t cols)",
+      "prompt": "Write a C99 function named `scr_min_path_sum` with exactly this signature:\n\n    int64_t scr_min_path_sum(const int32_t *grid, size_t rows, size_t cols);\n\nPreconditions: `1 <= rows <= 64`, `1 <= cols <= 64`, and `grid` is a\nrow-major `rows * cols` array of signed 32-bit integers. A path starts at\n`(0, 0)`, ends at `(rows - 1, cols - 1)`, and at every step moves either one\ncell down or one cell right. Its weight is the sum of every cell it visits,\nincluding both endpoints. Return the minimum possible path weight. Grid\nvalues may be negative. Use a signed 64-bit accumulator so the sum is exact.\n",
+      "reference_entry": "scr_min_path_sum",
+      "oracle_a_entry": "scr_min_path_sum_oa",
+      "oracle_b_entry": "scr_min_path_sum_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nint64_t scr_min_path_sum(const int32_t *grid, size_t rows, size_t cols) {\n    int64_t dp[64][64];\n    size_t r;\n    size_t c;\n    for (r = 0U; r < rows; ++r) {\n        for (c = 0U; c < cols; ++c) {\n            int64_t here = (int64_t)grid[r * cols + c];\n            if (r == 0U && c == 0U) {\n                dp[r][c] = here;\n            } else if (r == 0U) {\n                dp[r][c] = dp[r][c - 1U] + here;\n            } else if (c == 0U) {\n                dp[r][c] = dp[r - 1U][c] + here;\n            } else {\n                int64_t best = dp[r - 1U][c] < dp[r][c - 1U]\n                                   ? dp[r - 1U][c]\n                                   : dp[r][c - 1U];\n                dp[r][c] = best + here;\n            }\n        }\n    }\n    return dp[rows - 1U][cols - 1U];\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nstatic int64_t scr_min_path_sum_oa_rec(const int32_t *grid, size_t rows,\n                                       size_t cols, size_t r, size_t c,\n                                       int64_t memo[64][64],\n                                       unsigned char seen[64][64]) {\n    int64_t best;\n    if (r == rows - 1U && c == cols - 1U) {\n        return (int64_t)grid[r * cols + c];\n    }\n    if (seen[r][c]) {\n        return memo[r][c];\n    }\n    if (r + 1U < rows) {\n        best = scr_min_path_sum_oa_rec(grid, rows, cols, r + 1U, c, memo, seen);\n        if (c + 1U < cols) {\n            int64_t right = scr_min_path_sum_oa_rec(grid, rows, cols, r,\n                                                    c + 1U, memo, seen);\n            if (right < best) {\n                best = right;\n            }\n        }\n    } else {\n        best = scr_min_path_sum_oa_rec(grid, rows, cols, r, c + 1U, memo, seen);\n    }\n    seen[r][c] = 1U;\n    memo[r][c] = best + (int64_t)grid[r * cols + c];\n    return memo[r][c];\n}\n\nint64_t scr_min_path_sum_oa(const int32_t *grid, size_t rows, size_t cols) {\n    int64_t memo[64][64];\n    unsigned char seen[64][64];\n    size_t r;\n    size_t c;\n    for (r = 0U; r < 64U; ++r) {\n        for (c = 0U; c < 64U; ++c) {\n            memo[r][c] = 0;\n            seen[r][c] = 0U;\n        }\n    }\n    return scr_min_path_sum_oa_rec(grid, rows, cols, 0U, 0U, memo, seen);\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nstatic int64_t scr_min_path_sum_ob_rec(const int32_t *grid, size_t rows,\n                                       size_t cols, size_t r, size_t c) {\n    int64_t here = (int64_t)grid[r * cols + c];\n    if (r == rows - 1U && c == cols - 1U) {\n        return here;\n    }\n    if (r + 1U == rows) {\n        return here + scr_min_path_sum_ob_rec(grid, rows, cols, r, c + 1U);\n    }\n    if (c + 1U == cols) {\n        return here + scr_min_path_sum_ob_rec(grid, rows, cols, r + 1U, c);\n    }\n    {\n        int64_t down = scr_min_path_sum_ob_rec(grid, rows, cols, r + 1U, c);\n        int64_t right = scr_min_path_sum_ob_rec(grid, rows, cols, r, c + 1U);\n        return here + (down < right ? down : right);\n    }\n}\n\nint64_t scr_min_path_sum_ob(const int32_t *grid, size_t rows, size_t cols) {\n    return scr_min_path_sum_ob_rec(grid, rows, cols, 0U, 0U);\n}\n",
+      "oracle_strategy": "Reference fills a forward two-dimensional DP table. Oracle A uses top-down memoized recursion over down/right moves. Oracle B literally enumerates every path recursively without memoization (used only on small grids).",
+      "oracle_limits": "Oracle B is an exhaustive path enumerator valid for rows, cols <= 5; reference, oracle A and Python cover the full stated domain.",
+      "boundary_vectors": [
+        {
+          "grid": [
+            [
+              5
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "grid": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          "expected": 12
+        },
+        {
+          "grid": [
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              1,
+              5,
+              1
+            ],
+            [
+              4,
+              2,
+              1
+            ]
+          ],
+          "expected": 7
+        },
+        {
+          "grid": [
+            [
+              -1,
+              -2,
+              -3
+            ]
+          ],
+          "expected": -6
+        }
+      ],
+      "property_family": "For 150 seeded samples use rows, cols in 1..8 and values -20..20; compare reference, oracle A, Python's independent DP, and oracle B when both dimensions are at most 5. Add 1x64, 64x1, 64x64, all-negative, and all-same-value boundaries.",
+      "hashes": {
+        "prompt_sha256": "70e82643ae0d9b90d2df8c767ecb8819c019c5d5447432f8c0f3ed6d98b053f7",
+        "reference_solution_sha256": "15b4cc81b4deea2c9c9aae7bb3cfbeae8ae28f168dda9e3295e1409039e6826a",
+        "oracle_a_sha256": "7646fa1b212e18da9e566d62ef34b43341d7be49786169e9293d23b36d9df218",
+        "oracle_b_sha256": "de6f88fd4c6a492f8673e216d54fd1654e5bfc7dadc28f7f919aa06436145dc9"
+      }
+    },
+    {
+      "id": "scr_schedule_max_profit",
+      "title": "Maximum-profit nonoverlapping half-open interval schedule",
+      "signature": "int64_t scr_schedule_max_profit(const int64_t *start, const int64_t *end, const int64_t *profit, size_t n)",
+      "prompt": "Write a C99 function named `scr_schedule_max_profit` with exactly this\nsignature:\n\n    int64_t scr_schedule_max_profit(const int64_t *start, const int64_t *end,\n                                    const int64_t *profit, size_t n);\n\nPreconditions: `n <= 256`. When `n > 0`, the three arrays point to `n`\nelements, each job satisfies `start[i] < end[i]` and `profit[i] >= 0`, and the\njobs may be listed in any order. Job `i` occupies the half-open interval\n`[start[i], end[i])`; two jobs may both be chosen exactly when their\nhalf-open intervals are disjoint. In particular, one job may start at the\nsame instant another ends. Choose a subset of pairwise compatible jobs.\nReturn the maximum sum of their profits. Choosing no jobs is allowed and has\nprofit `0`. If `n == 0`, return `0` without dereferencing any pointer.\n",
+      "reference_entry": "scr_schedule_max_profit",
+      "oracle_a_entry": "scr_schedule_max_profit_oa",
+      "oracle_b_entry": "scr_schedule_max_profit_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n#include <stdlib.h>\n\ntypedef struct scr_schedule_ref_job {\n    int64_t start;\n    int64_t end;\n    int64_t profit;\n} scr_schedule_ref_job;\n\nstatic int scr_schedule_ref_cmp(const void *pa, const void *pb) {\n    const scr_schedule_ref_job *a = (const scr_schedule_ref_job *)pa;\n    const scr_schedule_ref_job *b = (const scr_schedule_ref_job *)pb;\n    if (a->end != b->end) {\n        return a->end < b->end ? -1 : 1;\n    }\n    if (a->start != b->start) {\n        return a->start < b->start ? -1 : 1;\n    }\n    if (a->profit != b->profit) {\n        return a->profit < b->profit ? -1 : 1;\n    }\n    return 0;\n}\n\nint64_t scr_schedule_max_profit(const int64_t *start, const int64_t *end,\n                                const int64_t *profit, size_t n) {\n    scr_schedule_ref_job jobs[256];\n    int64_t dp[257];\n    size_t i;\n    if (n == 0U) {\n        return 0;\n    }\n    for (i = 0U; i < n; ++i) {\n        jobs[i].start = start[i];\n        jobs[i].end = end[i];\n        jobs[i].profit = profit[i];\n    }\n    qsort(jobs, n, sizeof(jobs[0]), scr_schedule_ref_cmp);\n    dp[0] = 0;\n    for (i = 0U; i < n; ++i) {\n        size_t lo = 0U;\n        size_t hi = i;\n        int64_t take;\n        while (lo < hi) {\n            size_t mid = lo + (hi - lo) / 2U;\n            if (jobs[mid].end <= jobs[i].start) {\n                lo = mid + 1U;\n            } else {\n                hi = mid;\n            }\n        }\n        take = jobs[i].profit + dp[lo];\n        dp[i + 1U] = dp[i] > take ? dp[i] : take;\n    }\n    return dp[n];\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nstatic int64_t scr_schedule_max_profit_oa_rec(\n    const int64_t *start, const int64_t *end, const int64_t *profit, size_t n,\n    size_t i, size_t *chosen, size_t chosen_count, int64_t current_profit) {\n    int64_t best;\n    int compatible = 1;\n    size_t k;\n    if (i == n) {\n        return current_profit;\n    }\n    best = scr_schedule_max_profit_oa_rec(start, end, profit, n, i + 1U,\n                                          chosen, chosen_count, current_profit);\n    for (k = 0U; k < chosen_count; ++k) {\n        size_t j = chosen[k];\n        if (!(end[i] <= start[j] || end[j] <= start[i])) {\n            compatible = 0;\n            break;\n        }\n    }\n    if (compatible) {\n        int64_t with_it;\n        chosen[chosen_count] = i;\n        with_it = scr_schedule_max_profit_oa_rec(\n            start, end, profit, n, i + 1U, chosen, chosen_count + 1U,\n            current_profit + profit[i]);\n        if (with_it > best) {\n            best = with_it;\n        }\n    }\n    return best;\n}\n\nint64_t scr_schedule_max_profit_oa(const int64_t *start, const int64_t *end,\n                                   const int64_t *profit, size_t n) {\n    size_t chosen[256];\n    return scr_schedule_max_profit_oa_rec(start, end, profit, n, 0U, chosen,\n                                          0U, 0);\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\ntypedef struct scr_schedule_ob_job {\n    int64_t start;\n    int64_t end;\n    int64_t profit;\n} scr_schedule_ob_job;\n\nint64_t scr_schedule_max_profit_ob(const int64_t *start, const int64_t *end,\n                                   const int64_t *profit, size_t n) {\n    scr_schedule_ob_job jobs[256];\n    int64_t dp[257];\n    size_t i;\n    if (n == 0U) {\n        return 0;\n    }\n    for (i = 0U; i < n; ++i) {\n        jobs[i].start = start[i];\n        jobs[i].end = end[i];\n        jobs[i].profit = profit[i];\n    }\n    for (i = 1U; i < n; ++i) {\n        scr_schedule_ob_job key = jobs[i];\n        size_t j = i;\n        while (j > 0U &&\n               (jobs[j - 1U].end > key.end ||\n                (jobs[j - 1U].end == key.end &&\n                 jobs[j - 1U].start > key.start))) {\n            jobs[j] = jobs[j - 1U];\n            --j;\n        }\n        jobs[j] = key;\n    }\n    dp[0] = 0;\n    for (i = 0U; i < n; ++i) {\n        size_t lo = 0U;\n        size_t hi = i;\n        int64_t take;\n        while (lo < hi) {\n            size_t mid = lo + (hi - lo) / 2U;\n            if (jobs[mid].end <= jobs[i].start) {\n                lo = mid + 1U;\n            } else {\n                hi = mid;\n            }\n        }\n        take = jobs[i].profit + dp[lo];\n        dp[i + 1U] = dp[i] > take ? dp[i] : take;\n    }\n    return dp[n];\n}\n",
+      "oracle_strategy": "Reference sorts by end and uses iterative DP with binary search. Oracle A exhaustively tries every compatible subset by recursion. Oracle B uses an independent insertion-sorted DP implementation of the same end-time recurrence with linear-compatible prefix search by binary search.",
+      "oracle_limits": "Oracle A is exponential and is invoked only for n <= 18; reference, oracle B and Python cover the full stated domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "jobs": [
+              [
+                1,
+                3,
+                5
+              ],
+              [
+                2,
+                4,
+                6
+              ],
+              [
+                3,
+                5,
+                4
+              ]
+            ]
+          },
+          "expected": 9
+        },
+        {
+          "input": {
+            "jobs": []
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "jobs": [
+              [
+                0,
+                2,
+                10
+              ],
+              [
+                2,
+                3,
+                1
+              ]
+            ]
+          },
+          "expected": 11
+        },
+        {
+          "input": {
+            "jobs": [
+              [
+                5,
+                8,
+                7
+              ],
+              [
+                0,
+                10,
+                20
+              ],
+              [
+                1,
+                4,
+                8
+              ]
+            ]
+          },
+          "expected": 20
+        }
+      ],
+      "property_family": "For 150 seeded samples use n=0..12, integer start/end in -20..30 with start < end, and profit 0..30; compare reference and both oracles to a Python exhaustive-subset result. Add n=256 random boundary and zero-profit cases; for large cases compare reference and oracle B to Python DP only.",
+      "hashes": {
+        "prompt_sha256": "d93bd237b135102b8854466c1369249762b193727dc252c34938395e95980ad1",
+        "reference_solution_sha256": "e487737603fae10714949509694fa0b748f68791ccfdc46a9ed07d51c3a22465",
+        "oracle_a_sha256": "d4b7751a42e056739299aeb946143091a9cca8ad4c67633a1f2181b782bd0b09",
+        "oracle_b_sha256": "93a8befea80d8df2f5595bf427352062a5d6d2356ae43bdd0743f75dd324e438"
+      }
+    },
+    {
+      "id": "scr_edit_distance",
+      "title": "Levenshtein edit distance over explicit-length byte strings",
+      "signature": "size_t scr_edit_distance(const char *a, size_t n, const char *b, size_t m)",
+      "prompt": "Write a C99 function named `scr_edit_distance` with exactly this signature:\n\n    size_t scr_edit_distance(const char *a, size_t n,\n                             const char *b, size_t m);\n\nPreconditions: `n <= 128`, `m <= 128`; a pointer is NULL only when its length\nis zero. The buffers contain exactly `n` and `m` bytes (they may contain NUL\nbytes and need not be NUL-terminated). Return the Levenshtein edit distance\nbetween the byte strings: the minimum number of single-byte insertions,\ndeletions, and substitutions needed to turn `a` into `b`, with each operation\ncost 1. Compare bytes as unsigned character values. If both lengths are zero,\nreturn 0.\n",
+      "reference_entry": "scr_edit_distance",
+      "oracle_a_entry": "scr_edit_distance_oa",
+      "oracle_b_entry": "scr_edit_distance_ob",
+      "reference_solution": "#include <stddef.h>\n\nsize_t scr_edit_distance(const char *a, size_t n, const char *b, size_t m) {\n    size_t prev[129];\n    size_t cur[129];\n    size_t i;\n    size_t j;\n    for (j = 0U; j <= m; ++j) {\n        prev[j] = j;\n    }\n    for (i = 1U; i <= n; ++i) {\n        cur[0] = i;\n        for (j = 1U; j <= m; ++j) {\n            size_t del = prev[j] + 1U;\n            size_t ins = cur[j - 1U] + 1U;\n            size_t sub = prev[j - 1U] +\n                         ((unsigned char)a[i - 1U] ==\n                                  (unsigned char)b[j - 1U]\n                              ? 0U\n                              : 1U);\n            size_t best = del < ins ? del : ins;\n            if (sub < best) {\n                best = sub;\n            }\n            cur[j] = best;\n        }\n        for (j = 0U; j <= m; ++j) {\n            prev[j] = cur[j];\n        }\n    }\n    return prev[m];\n}\n",
+      "oracle_a": "#include <stddef.h>\n\nstatic size_t scr_edit_distance_oa_rec(const char *a, size_t n, const char *b,\n                                       size_t m, size_t i, size_t j,\n                                       int memo[129][129]) {\n    size_t best;\n    if (i == 0U) {\n        return j;\n    }\n    if (j == 0U) {\n        return i;\n    }\n    if (memo[i][j] >= 0) {\n        return (size_t)memo[i][j];\n    }\n    best = scr_edit_distance_oa_rec(a, n, b, m, i - 1U, j - 1U, memo) +\n           ((unsigned char)a[i - 1U] == (unsigned char)b[j - 1U] ? 0U : 1U);\n    {\n        size_t del = scr_edit_distance_oa_rec(a, n, b, m, i - 1U, j, memo) + 1U;\n        size_t ins = scr_edit_distance_oa_rec(a, n, b, m, i, j - 1U, memo) + 1U;\n        if (del < best) {\n            best = del;\n        }\n        if (ins < best) {\n            best = ins;\n        }\n    }\n    memo[i][j] = (int)best;\n    return best;\n}\n\nsize_t scr_edit_distance_oa(const char *a, size_t n, const char *b, size_t m) {\n    int memo[129][129];\n    size_t i;\n    size_t j;\n    for (i = 0U; i <= n; ++i) {\n        for (j = 0U; j <= m; ++j) {\n            memo[i][j] = -1;\n        }\n    }\n    return scr_edit_distance_oa_rec(a, n, b, m, n, m, memo);\n}\n",
+      "oracle_b": "#include <stddef.h>\n\nsize_t scr_edit_distance_ob(const char *a, size_t n, const char *b, size_t m) {\n    size_t dp[129][129];\n    size_t i;\n    size_t j;\n    for (i = 0U; i <= n; ++i) {\n        dp[i][0] = i;\n    }\n    for (j = 0U; j <= m; ++j) {\n        dp[0][j] = j;\n    }\n    for (i = 1U; i <= n; ++i) {\n        for (j = 1U; j <= m; ++j) {\n            size_t del = dp[i - 1U][j] + 1U;\n            size_t ins = dp[i][j - 1U] + 1U;\n            size_t sub = dp[i - 1U][j - 1U] +\n                         ((unsigned char)a[i - 1U] ==\n                                  (unsigned char)b[j - 1U]\n                              ? 0U\n                              : 1U);\n            size_t best = del < ins ? del : ins;\n            if (sub < best) {\n                best = sub;\n            }\n            dp[i][j] = best;\n        }\n    }\n    return dp[n][m];\n}\n",
+      "oracle_strategy": "Reference uses a two-row bottom-up Wagner-Fischer DP. Oracle A is a top-down memoized recursion. Oracle B fills the full two-dimensional DP table in the opposite memory layout.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "a": "",
+            "b": ""
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "a": "kitten",
+            "b": "sitting"
+          },
+          "expected": 3
+        },
+        {
+          "input": {
+            "a": "sunday",
+            "b": "saturday"
+          },
+          "expected": 3
+        },
+        {
+          "input": {
+            "a": "abc",
+            "b": ""
+          },
+          "expected": 3
+        },
+        {
+          "input": {
+            "a": "a\u0000b",
+            "b": "a\u0000c"
+          },
+          "expected": 1
+        }
+      ],
+      "property_family": "For 250 seeded samples use n,m=0..25 and bytes from {0, 97, 98, 255}; compare all functions to a Python Levenshtein DP. Also compare 128x128 boundary samples and explicitly NUL-containing byte vectors.",
+      "hashes": {
+        "prompt_sha256": "5d9b9517bbf44977e9ee5f9bf34f9028cf025ab96e791a0d21eb588d0ca1f45b",
+        "reference_solution_sha256": "531f52d135240aeb067ba9b0d8b7f2ad11999728772522c5144482a19e04060e",
+        "oracle_a_sha256": "d64121fa95c33001dccb0984129d681ffbeddfd34a52eed02b312a72fd776232",
+        "oracle_b_sha256": "521e9efd6f4e7d350140b1f4c9fc20e1afbeae55f843aa8c3b250f39e16fa653"
+      }
+    },
+    {
+      "id": "scr_pow_mod_u64",
+      "title": "Modular exponentiation with a bounded-safe modulus",
+      "signature": "uint64_t scr_pow_mod_u64(uint64_t base, uint64_t exp, uint64_t mod)",
+      "prompt": "Write a C99 function named `scr_pow_mod_u64` with exactly this signature:\n\n    uint64_t scr_pow_mod_u64(uint64_t base, uint64_t exp, uint64_t mod);\n\nPreconditions: `1 <= mod <= 1000000000`; `base` and `exp` are arbitrary\n`uint64_t` values. Return `(base^exp) mod mod`, where exponent 0 is defined\nto produce `1 mod mod` (so the result is 0 when `mod == 1`). Use C99 integer\narithmetic only; the given modulus bound makes every intermediate product fit\nin `uint64_t`. Do not use the floating-point `pow` function.\n",
+      "reference_entry": "scr_pow_mod_u64",
+      "oracle_a_entry": "scr_pow_mod_u64_oa",
+      "oracle_b_entry": "scr_pow_mod_u64_ob",
+      "reference_solution": "#include <stdint.h>\n\nuint64_t scr_pow_mod_u64(uint64_t base, uint64_t exp, uint64_t mod) {\n    uint64_t result = 1U % mod;\n    base %= mod;\n    while (exp > 0U) {\n        if ((exp & 1U) != 0U) {\n            result = (result * base) % mod;\n        }\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return result;\n}\n",
+      "oracle_a": "#include <stdint.h>\n\nstatic uint64_t scr_pow_mod_u64_oa_rec(uint64_t base, uint64_t exp,\n                                       uint64_t mod) {\n    if (exp == 0U) {\n        return 1U % mod;\n    }\n    if ((exp & 1U) != 0U) {\n        return (base * scr_pow_mod_u64_oa_rec(base, exp - 1U, mod)) % mod;\n    }\n    return scr_pow_mod_u64_oa_rec((base * base) % mod, exp / 2U, mod);\n}\n\nuint64_t scr_pow_mod_u64_oa(uint64_t base, uint64_t exp, uint64_t mod) {\n    return scr_pow_mod_u64_oa_rec(base % mod, exp, mod);\n}\n",
+      "oracle_b": "#include <stdint.h>\n\nuint64_t scr_pow_mod_u64_ob(uint64_t base, uint64_t exp, uint64_t mod) {\n    uint64_t result = 1U % mod;\n    uint64_t i;\n    base %= mod;\n    for (i = 0U; i < exp; ++i) {\n        result = (result * base) % mod;\n    }\n    return result;\n}\n",
+      "oracle_strategy": "Reference is iterative binary exponentiation. Oracle A is a recursive exponent-halving identity. Oracle B is direct repeated multiplication, an independent brute-force oracle limited to small exponents.",
+      "oracle_limits": "Oracle B is direct repeated multiplication and is invoked only for exp <= 10000; reference, oracle A and Python cover the full domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "base": 2,
+            "exp": 10,
+            "mod": 1000
+          },
+          "expected": 24
+        },
+        {
+          "input": {
+            "base": 5,
+            "exp": 0,
+            "mod": 13
+          },
+          "expected": 1
+        },
+        {
+          "input": {
+            "base": 0,
+            "exp": 0,
+            "mod": 1
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "base": 10,
+            "exp": 3,
+            "mod": 7
+          },
+          "expected": 6
+        },
+        {
+          "input": {
+            "base": 18446744073709551615,
+            "exp": 2,
+            "mod": 1000000000
+          },
+          "expected": 349108225
+        }
+      ],
+      "property_family": "For 250 seeded samples use random base/exp/mod with mod in [1,1000000000] and exp in 0..80; compare all three functions to Python's three-argument pow. Compare reference and oracle A for exp up to UINT64_MAX, mod=1, base=0, and modulus-boundary values.",
+      "hashes": {
+        "prompt_sha256": "b797cd5ada64ebd75b71dfbecfdaa9a9e71192a674a6a3749eda67b41350fcab",
+        "reference_solution_sha256": "d8a3ddb812600d74bbdf4879967fd962bd0dc6930708016c889fa5a7fcb4a9a2",
+        "oracle_a_sha256": "3bc500e194ce58af0c91198cdf51b307317f0fc304c50852ffcba64e3fc8cf7b",
+        "oracle_b_sha256": "bd35882e2287291d5341567ac25e5eff1be8b29c973f485e2d7a82bee14eb314"
+      }
+    },
+    {
+      "id": "scr_count_inversions",
+      "title": "Strict inversion count with stable handling of equals",
+      "signature": "uint64_t scr_count_inversions(const int32_t *a, size_t n)",
+      "prompt": "Write a C99 function named `scr_count_inversions` with exactly this signature:\n\n    uint64_t scr_count_inversions(const int32_t *a, size_t n);\n\nPreconditions: `n <= 512`; `a` points to `n` signed 32-bit integers. An\ninversion is a pair of indices `0 <= i < j < n` with `a[i] > a[j]` (strict\ninequality). Return the number of such pairs. Equal values do not form an\ninversion. If `n < 2`, return `0` without dereferencing `a`. Do not modify\nthe input array.\n",
+      "reference_entry": "scr_count_inversions",
+      "oracle_a_entry": "scr_count_inversions_oa",
+      "oracle_b_entry": "scr_count_inversions_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nstatic uint64_t scr_count_inversions_ref_sort(int32_t *a, int32_t *tmp,\n                                               size_t left, size_t right) {\n    size_t mid;\n    size_t i;\n    size_t j;\n    size_t k;\n    uint64_t count;\n    if (right - left < 2U) {\n        return 0U;\n    }\n    mid = left + (right - left) / 2U;\n    count = scr_count_inversions_ref_sort(a, tmp, left, mid) +\n            scr_count_inversions_ref_sort(a, tmp, mid, right);\n    i = left;\n    j = mid;\n    k = left;\n    while (i < mid && j < right) {\n        if (a[i] <= a[j]) {\n            tmp[k++] = a[i++];\n        } else {\n            tmp[k++] = a[j++];\n            count += (uint64_t)(mid - i);\n        }\n    }\n    while (i < mid) {\n        tmp[k++] = a[i++];\n    }\n    while (j < right) {\n        tmp[k++] = a[j++];\n    }\n    for (i = left; i < right; ++i) {\n        a[i] = tmp[i];\n    }\n    return count;\n}\n\nuint64_t scr_count_inversions(const int32_t *a, size_t n) {\n    int32_t work[512];\n    int32_t tmp[512];\n    size_t i;\n    if (n < 2U) {\n        return 0U;\n    }\n    for (i = 0U; i < n; ++i) {\n        work[i] = a[i];\n    }\n    return scr_count_inversions_ref_sort(work, tmp, 0U, n);\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nuint64_t scr_count_inversions_oa(const int32_t *a, size_t n) {\n    uint64_t count = 0U;\n    size_t i;\n    size_t j;\n    for (i = 0U; i < n; ++i) {\n        for (j = i + 1U; j < n; ++j) {\n            if (a[i] > a[j]) {\n                ++count;\n            }\n        }\n    }\n    return count;\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nstatic size_t scr_count_inversions_ob_lower(const int32_t *sorted, size_t n,\n                                            int32_t value) {\n    size_t lo = 0U;\n    size_t hi = n;\n    while (lo < hi) {\n        size_t mid = lo + (hi - lo) / 2U;\n        if (sorted[mid] < value) {\n            lo = mid + 1U;\n        } else {\n            hi = mid;\n        }\n    }\n    return lo;\n}\n\nuint64_t scr_count_inversions_ob(const int32_t *a, size_t n) {\n    int32_t sorted[512];\n    uint32_t bit[513];\n    uint64_t answer = 0U;\n    size_t i;\n    for (i = 0U; i < n; ++i) {\n        sorted[i] = a[i];\n    }\n    for (i = 1U; i < n; ++i) {\n        int32_t key = sorted[i];\n        size_t j = i;\n        while (j > 0U && sorted[j - 1U] > key) {\n            sorted[j] = sorted[j - 1U];\n            --j;\n        }\n        sorted[j] = key;\n    }\n    for (i = 0U; i <= n; ++i) {\n        bit[i] = 0U;\n    }\n    for (i = 0U; i < n; ++i) {\n        size_t index = scr_count_inversions_ob_lower(sorted, n, a[i]) + 1U;\n        uint32_t leq_prior = 0U;\n        size_t k = index;\n        while (k > 0U) {\n            leq_prior += bit[k];\n            k -= k & (~k + 1U);\n        }\n        answer += (uint64_t)i - (uint64_t)leq_prior;\n        k = index;\n        while (k <= n) {\n            ++bit[k];\n            k += k & (~k + 1U);\n        }\n    }\n    return answer;\n}\n",
+      "oracle_strategy": "Reference is a merge-sort inversion count on a local copy. Oracle A is the O(n^2) definitional pair scan; oracle B uses coordinate compression and a Fenwick tree counting prior values greater than the current one.",
+      "oracle_limits": "Both oracles cover the full stated precondition domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "a": [
+              2,
+              4,
+              1,
+              3,
+              5
+            ]
+          },
+          "expected": 3
+        },
+        {
+          "input": {
+            "a": [
+              2,
+              2,
+              2
+            ]
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "a": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "expected": 10
+        },
+        {
+          "input": {
+            "a": [
+              2147483647,
+              -2147483648,
+              0
+            ]
+          },
+          "expected": 2
+        },
+        {
+          "input": {
+            "a": []
+          },
+          "expected": 0
+        }
+      ],
+      "property_family": "For 250 seeded samples use n=0..60 with values -10..10, many ties; compare all functions to Python's double-loop count. Add n=512 reverse-sorted, all-equal, and random boundary cases.",
+      "hashes": {
+        "prompt_sha256": "8d4ed417e7e40dff28f74592ad6755a55c56e144e2fba6fb6747a39d4fe7b8d6",
+        "reference_solution_sha256": "5ef8720ef610deeb00cc10d9f005b6e31cc885261793241749a3cd8e6cf557e8",
+        "oracle_a_sha256": "ca33adbdb2f5298656e7c183bdb2c23fe4cc7afc04f7a5e9f145039e1e5b3682",
+        "oracle_b_sha256": "dd6813d20db530e2def9512016308bcb59dfe607d9b2129387c10f78996d85cc"
+      }
+    },
+    {
+      "id": "scr_lps_length",
+      "title": "Longest palindromic subsequence over explicit byte lengths",
+      "signature": "size_t scr_lps_length(const char *s, size_t n)",
+      "prompt": "Write a C99 function named `scr_lps_length` with exactly this signature:\n\n    size_t scr_lps_length(const char *s, size_t n);\n\nPreconditions: `0 <= n <= 128`; `s` points to exactly `n` bytes when `n > 0`\nand may be NULL when `n == 0`. The bytes may include NUL and any other byte\nvalues; the buffer need not be NUL-terminated. Return the length of the\nlongest palindromic subsequence of `s`. A subsequence is obtained by deleting\nzero or more bytes without changing the relative order of the remaining\nbytes; a palindrome reads the same forwards and backwards. Return `0` for\n`n == 0`. Do not modify the input.\n",
+      "reference_entry": "scr_lps_length",
+      "oracle_a_entry": "scr_lps_length_oa",
+      "oracle_b_entry": "scr_lps_length_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nsize_t scr_lps_length(const char *s, size_t n) {\n    uint16_t dp[128][128];\n    size_t len;\n    size_t i;\n    if (n == 0U) {\n        return 0U;\n    }\n    for (i = 0U; i < n; ++i) {\n        dp[i][i] = 1U;\n    }\n    for (len = 2U; len <= n; ++len) {\n        for (i = 0U; i + len <= n; ++i) {\n            size_t j = i + len - 1U;\n            if ((unsigned char)s[i] == (unsigned char)s[j]) {\n                dp[i][j] = (uint16_t)(2U + (len == 2U ? 0U : dp[i + 1U][j - 1U]));\n            } else {\n                dp[i][j] = dp[i + 1U][j] > dp[i][j - 1U]\n                               ? dp[i + 1U][j]\n                               : dp[i][j - 1U];\n            }\n        }\n    }\n    return (size_t)dp[0][n - 1U];\n}\n",
+      "oracle_a": "#include <stddef.h>\n\nsize_t scr_lps_length_oa(const char *s, size_t n) {\n    uint16_t prev[129];\n    uint16_t cur[129];\n    size_t i;\n    size_t j;\n    for (j = 0U; j <= n; ++j) {\n        prev[j] = 0U;\n    }\n    for (i = 1U; i <= n; ++i) {\n        cur[0] = 0U;\n        for (j = 1U; j <= n; ++j) {\n            if ((unsigned char)s[i - 1U] == (unsigned char)s[n - j]) {\n                cur[j] = (uint16_t)(prev[j - 1U] + 1U);\n            } else {\n                cur[j] = prev[j] > cur[j - 1U] ? prev[j] : cur[j - 1U];\n            }\n        }\n        for (j = 0U; j <= n; ++j) {\n            prev[j] = cur[j];\n        }\n    }\n    return (size_t)prev[n];\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nsize_t scr_lps_length_ob(const char *s, size_t n) {\n    uint32_t mask;\n    uint32_t limit = (uint32_t)1U << (unsigned)n;\n    size_t best = 0U;\n    char picked[20];\n    for (mask = 1U; mask < limit; ++mask) {\n        size_t length = 0U;\n        size_t i;\n        size_t left;\n        size_t right;\n        int palindrome = 1;\n        for (i = 0U; i < n; ++i) {\n            if (((mask >> (unsigned)i) & 1U) != 0U) {\n                picked[length++] = s[i];\n            }\n        }\n        if (length <= best) {\n            continue;\n        }\n        left = 0U;\n        right = length - 1U;\n        while (left < right) {\n            if ((unsigned char)picked[left] != (unsigned char)picked[right]) {\n                palindrome = 0;\n                break;\n            }\n            ++left;\n            --right;\n        }\n        if (palindrome) {\n            best = length;\n        }\n    }\n    return best;\n}\n",
+      "oracle_strategy": "Reference uses interval DP. Oracle A is the independent LCS(s, reverse(s)) dynamic program. Oracle B literally enumerates every subsequence bitmask and checks whether it is a palindrome (small n only).",
+      "oracle_limits": "Oracle B enumerates all subsequences and is invoked only for n <= 18; reference, oracle A and Python cover the full stated domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "s": "",
+            "n": 0
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "s": "bbbab"
+          },
+          "expected": 4
+        },
+        {
+          "input": {
+            "s": "cbbd"
+          },
+          "expected": 2
+        },
+        {
+          "input": {
+            "s": "abcde"
+          },
+          "expected": 1
+        },
+        {
+          "input": {
+            "s": "aaaaa"
+          },
+          "expected": 5
+        }
+      ],
+      "property_family": "For 250 seeded samples use n=0..16 and bytes from {0, 97, 98, 255}; compare all functions to Python's interval DP. Add n=128 same-byte, two-symbol, repeated-pattern and explicit-NUL cases; compare reference and oracle A there.",
+      "hashes": {
+        "prompt_sha256": "638a284b5c6ded1c86d39a4cc9bf1cae0aace3ca6e57d76afa61086a0e533cfb",
+        "reference_solution_sha256": "c8308e5594f473a8fb15891f6c37e6417ae6a10840df88b4e4cb3c25f7b56728",
+        "oracle_a_sha256": "f9d8b7ce8f53c7ee8770dab662fb88d4660c46581f7c8c9409d4110e506ec80f",
+        "oracle_b_sha256": "a2e57c49c3037466ad1212c9a82e87a6854b67e4ea9d6bf46300f7b19382e9bc"
+      }
+    },
+    {
+      "id": "scr_coin_change_min",
+      "title": "Minimum number of unlimited coins for exact amount",
+      "signature": "int32_t scr_coin_change_min(const int32_t *coins, size_t n, int32_t amount)",
+      "prompt": "Write a C99 function named `scr_coin_change_min` with exactly this signature:\n\n    int32_t scr_coin_change_min(const int32_t *coins, size_t n,\n                                int32_t amount);\n\nPreconditions: `1 <= n <= 64`, `0 <= amount <= 100000`, and each `coins[j]`\nis in `[1, 100000]`. Coin denominations may repeat and there is an unlimited\nsupply of each kind. Return the minimum number of coins whose values sum\nexactly to `amount`. Return `0` when `amount == 0`, and return `-1` when the\namount cannot be formed. Do not use floating point.\n",
+      "reference_entry": "scr_coin_change_min",
+      "oracle_a_entry": "scr_coin_change_min_oa",
+      "oracle_b_entry": "scr_coin_change_min_ob",
+      "reference_solution": "#include <stddef.h>\n#include <stdint.h>\n\nint32_t scr_coin_change_min(const int32_t *coins, size_t n, int32_t amount) {\n    int32_t dp[100001];\n    int32_t i;\n    size_t j;\n    int32_t unreachable;\n    if (amount == 0) {\n        return 0;\n    }\n    unreachable = amount + 1;\n    for (i = 0; i <= amount; ++i) {\n        dp[i] = unreachable;\n    }\n    dp[0] = 0;\n    for (i = 1; i <= amount; ++i) {\n        for (j = 0U; j < n; ++j) {\n            int32_t coin = coins[j];\n            if (coin <= i && dp[i - coin] != unreachable) {\n                int32_t candidate = dp[i - coin] + 1;\n                if (candidate < dp[i]) {\n                    dp[i] = candidate;\n                }\n            }\n        }\n    }\n    return dp[amount] == unreachable ? -1 : dp[amount];\n}\n",
+      "oracle_a": "#include <stddef.h>\n#include <stdint.h>\n\nint32_t scr_coin_change_min_oa(const int32_t *coins, size_t n, int32_t amount) {\n    int32_t distance[100001];\n    int32_t queue[100001];\n    size_t head = 0U;\n    size_t tail = 0U;\n    int32_t value;\n    int32_t i;\n    for (i = 0; i <= amount; ++i) {\n        distance[i] = -1;\n    }\n    distance[0] = 0;\n    queue[tail++] = 0;\n    while (head < tail) {\n        size_t j;\n        value = queue[head++];\n        if (value == amount) {\n            return distance[value];\n        }\n        for (j = 0U; j < n; ++j) {\n            int32_t next = value + coins[j];\n            if (next <= amount && distance[next] == -1) {\n                distance[next] = distance[value] + 1;\n                queue[tail++] = next;\n            }\n        }\n    }\n    return -1;\n}\n",
+      "oracle_b": "#include <stddef.h>\n#include <stdint.h>\n\nstatic int32_t scr_coin_change_min_ob_rec(const int32_t *coins, size_t n,\n                                           int32_t remaining) {\n    int32_t best = -1;\n    size_t j;\n    if (remaining == 0) {\n        return 0;\n    }\n    for (j = 0U; j < n; ++j) {\n        if (coins[j] <= remaining) {\n            int32_t sub = scr_coin_change_min_ob_rec(coins, n,\n                                                     remaining - coins[j]);\n            if (sub >= 0 && (best < 0 || sub + 1 < best)) {\n                best = sub + 1;\n            }\n        }\n    }\n    return best;\n}\n\nint32_t scr_coin_change_min_ob(const int32_t *coins, size_t n, int32_t amount) {\n    return scr_coin_change_min_ob_rec(coins, n, amount);\n}\n",
+      "oracle_strategy": "Reference is bottom-up amount DP. Oracle A is breadth-first search over amounts with unit-cost coin edges. Oracle B is an exhaustive recursive search over all sequences of coins (small amounts only).",
+      "oracle_limits": "Oracle B is exponential recursion and is invoked only for amount <= 20; reference, oracle A and Python cover the full stated domain.",
+      "boundary_vectors": [
+        {
+          "input": {
+            "coins": [
+              1,
+              2,
+              5
+            ],
+            "amount": 11
+          },
+          "expected": 3
+        },
+        {
+          "input": {
+            "coins": [
+              2,
+              4
+            ],
+            "amount": 3
+          },
+          "expected": -1
+        },
+        {
+          "input": {
+            "coins": [
+              7
+            ],
+            "amount": 0
+          },
+          "expected": 0
+        },
+        {
+          "input": {
+            "coins": [
+              3,
+              5,
+              7
+            ],
+            "amount": 14
+          },
+          "expected": 2
+        },
+        {
+          "input": {
+            "coins": [
+              6,
+              9,
+              20
+            ],
+            "amount": 43
+          },
+          "expected": -1
+        }
+      ],
+      "property_family": "For 250 seeded samples use n=1..6, coins in 1..25, amount in 0..80; compare all functions to Python's bottom-up DP. Add amount=100000 with coin 1, unreachable high amounts, duplicate coins, and exact-coin boundaries.",
+      "hashes": {
+        "prompt_sha256": "7e7d6ea24abcc5bd0ea478bbe5d5eb6a31b8f09c6f377bcbe00c094c589e118a",
+        "reference_solution_sha256": "91f48c6d65f48408d75aabaa47e9ed2f262db88c009d5a103b330fb63d7865e4",
+        "oracle_a_sha256": "96c44029bcb1f6d4bca9910319c605a6e90469e041e3195a41c8b94f674edff9",
+        "oracle_b_sha256": "4fbbd52c4945299451122c2173688ac7bcef4abf5afd6bd64e1c2f3614e65c91"
+      }
+    }
+  ],
+  "claim_limits": [
+    "No model, GPU, capability, or candidate trial was run.",
+    "Reference/oracle agreement is design validation, not an independently adjudicated capability result.",
+    "No SomaFuzz gate is used and no oracle-clean label is asserted.",
+    "No capability claim is made; fresh blind adjudication and replication are still required under SOMACLEANROOM_V0_PROTOCOL.md."
+  ]
+}

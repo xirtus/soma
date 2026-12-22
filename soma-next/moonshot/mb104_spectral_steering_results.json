@@ -1,0 +1,68 @@
+{
+  "experiment": "MB-104",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 120.8,
+  "pristine": {
+    "voice_n": 7,
+    "core_ppl": 1.7799
+  },
+  "results": [
+    {
+      "config": "Top64_Boost_1.05x",
+      "voice_n": 7,
+      "voice_pct": 58.33,
+      "lift_pp": 0.0,
+      "core_ppl": 1.7844,
+      "core_drift_pct": 0.25
+    },
+    {
+      "config": "Top64_Boost_1.12x",
+      "voice_n": 7,
+      "voice_pct": 58.33,
+      "lift_pp": 0.0,
+      "core_ppl": 1.7838,
+      "core_drift_pct": 0.22
+    },
+    {
+      "config": "Top32_Boost_1.15x",
+      "voice_n": 7,
+      "voice_pct": 58.33,
+      "lift_pp": 0.0,
+      "core_ppl": 1.7874,
+      "core_drift_pct": 0.42
+    },
+    {
+      "config": "Tail_Denoise_Keep90pct",
+      "voice_n": 7,
+      "voice_pct": 58.33,
+      "lift_pp": 0.0,
+      "core_ppl": 1.7806,
+      "core_drift_pct": 0.04
+    },
+    {
+      "config": "Tail_Denoise_Keep80pct",
+      "voice_n": 6,
+      "voice_pct": 50.0,
+      "lift_pp": -8.33,
+      "core_ppl": 1.7753,
+      "core_drift_pct": -0.26
+    },
+    {
+      "config": "Sharpen_Top64_1.08_Keep90",
+      "voice_n": 7,
+      "voice_pct": 58.33,
+      "lift_pp": 0.0,
+      "core_ppl": 1.7817,
+      "core_drift_pct": 0.1
+    }
+  ],
+  "best": {
+    "config": "Tail_Denoise_Keep90pct",
+    "voice_n": 7,
+    "voice_pct": 58.33,
+    "lift_pp": 0.0,
+    "core_ppl": 1.7806,
+    "core_drift_pct": 0.04
+  },
+  "verdict": "KILL"
+}

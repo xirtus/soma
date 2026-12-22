@@ -1,0 +1,153 @@
+{
+  "experiment": "Soma_Core_v4.2_RSI_Plus_Rustc_SelfRepair",
+  "model": "Qwen/Qwen2.5-Coder-1.5B",
+  "device": "mps",
+  "wall_s": 355.2,
+  "gen0_static_greedy": "1/6",
+  "gen0_held_greedy": "2/4",
+  "gen6_online_bo_repair_pass": "4/6",
+  "gen6_repaired_wins": 1,
+  "gen6_post_fold_0adapter_greedy": "4/6",
+  "gen6_held_greedy": "1/4",
+  "gen6_held_bo_repair_pass": "4/4",
+  "core_greedy_pass": "2/2",
+  "base_core_ppl": 1.9359,
+  "final_core_ppl": 1.94,
+  "final_core_drift_pct": 0.22,
+  "gen_logs": [
+    {
+      "gen": 1,
+      "task_id": "g1_align_up_4k",
+      "passed": true,
+      "via_self_repair": false,
+      "greedy_locked_during_fold": true,
+      "fold_steps": 8,
+      "imag_rustc_calls": 1,
+      "hyper_ms": 9.1974,
+      "imag_ms": 6.255,
+      "fold_ms": 6336.1,
+      "core_drift_pct": 0.36
+    },
+    {
+      "gen": 2,
+      "task_id": "g2_fnv1a_64",
+      "passed": true,
+      "via_self_repair": true,
+      "greedy_locked_during_fold": true,
+      "fold_steps": 12,
+      "imag_rustc_calls": 9,
+      "hyper_ms": 0.0511,
+      "imag_ms": 0.277,
+      "fold_ms": 33876.7,
+      "core_drift_pct": 0.59
+    },
+    {
+      "gen": 3,
+      "task_id": "g3_decode_uleb128",
+      "passed": true,
+      "via_self_repair": false,
+      "greedy_locked_during_fold": true,
+      "fold_steps": 8,
+      "imag_rustc_calls": 6,
+      "hyper_ms": 0.644,
+      "imag_ms": 276.4668,
+      "fold_ms": 12091.1,
+      "core_drift_pct": 0.99
+    },
+    {
+      "gen": 4,
+      "task_id": "g4_parse_tlv",
+      "passed": true,
+      "via_self_repair": false,
+      "greedy_locked_during_fold": true,
+      "fold_steps": 8,
+      "imag_rustc_calls": 2,
+      "hyper_ms": 1.1667,
+      "imag_ms": 7.3203,
+      "fold_ms": 7296.8,
+      "core_drift_pct": 0.22
+    },
+    {
+      "gen": 5,
+      "task_id": "g5_q15_mix",
+      "passed": false,
+      "via_self_repair": false,
+      "greedy_locked_during_fold": false,
+      "fold_steps": 0,
+      "imag_rustc_calls": 12,
+      "hyper_ms": 0.0496,
+      "imag_ms": 40.7058,
+      "fold_ms": 0.0,
+      "core_drift_pct": 0.22
+    },
+    {
+      "gen": 6,
+      "task_id": "g6_crc16_ccitt",
+      "passed": false,
+      "via_self_repair": false,
+      "greedy_locked_during_fold": false,
+      "fold_steps": 0,
+      "imag_rustc_calls": 12,
+      "hyper_ms": 0.0751,
+      "imag_ms": 5.8205,
+      "fold_ms": 0.0,
+      "core_drift_pct": 0.22
+    }
+  ],
+  "post_gen_rows": [
+    {
+      "task_id": "g1_align_up_4k",
+      "greedy_pass_0adapters": true
+    },
+    {
+      "task_id": "g2_fnv1a_64",
+      "greedy_pass_0adapters": true
+    },
+    {
+      "task_id": "g3_decode_uleb128",
+      "greedy_pass_0adapters": true
+    },
+    {
+      "task_id": "g4_parse_tlv",
+      "greedy_pass_0adapters": true
+    },
+    {
+      "task_id": "g5_q15_mix",
+      "greedy_pass_0adapters": false
+    },
+    {
+      "task_id": "g6_crc16_ccitt",
+      "greedy_pass_0adapters": false
+    }
+  ],
+  "held_rows": [
+    {
+      "task_id": "h1_bloom64_check",
+      "greedy_pass": false,
+      "bo_repair_pass": true,
+      "via_self_repair": false,
+      "imag_calls": 1
+    },
+    {
+      "task_id": "h2_dma_burst_len",
+      "greedy_pass": false,
+      "bo_repair_pass": true,
+      "via_self_repair": false,
+      "imag_calls": 3
+    },
+    {
+      "task_id": "h3_next_pow2",
+      "greedy_pass": false,
+      "bo_repair_pass": true,
+      "via_self_repair": false,
+      "imag_calls": 6
+    },
+    {
+      "task_id": "h4_xor_checksum",
+      "greedy_pass": true,
+      "bo_repair_pass": true,
+      "via_self_repair": false,
+      "imag_calls": 1
+    }
+  ]
+}

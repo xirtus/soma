@@ -1,0 +1,925 @@
+{
+  "schema": "soma.somasynth.v0_1.results/1",
+  "created_utc": "2026-12-21T09:55:43.438980+00:00",
+  "design": "docs/soma-journal/SOMASYNTH_V0_1_FRESH10_DESIGN_2026-12-21.md",
+  "protocol": {
+    "path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somasynth_v0_1_protocol.json",
+    "sha256": "6d018a437bbf1243682958f91bf581f51f2e125c3e7e086e2cbaa8675eeecd00",
+    "sealed_utc": "2026-12-21T09:55:35.878129+00:00"
+  },
+  "protocol_hash_checks": {
+    "tasks_sha256": true,
+    "script_sha256": true,
+    "validation_sha256": true
+  },
+  "smoke": false,
+  "inputs": {
+    "tasks_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somasynth_v0_1_fresh_tasks.json",
+    "tasks_sha256": "72d8da36c5e04e830a1c10a6af9fee2bebb3c9e35d7786bc4aab14e1643f97f0",
+    "validation_sha256": "6a8f1bf2415c66103f4303f1fb5ddf967daec45898eeb90ea57b0949bcb1c4f5"
+  },
+  "tool_versions": {
+    "python": "3.15.2",
+    "platform": "darwin",
+    "z3_python": "5.3.3",
+    "z3_import_error": null,
+    "cbmc": {
+      "path": "/opt/homebrew/bin/cbmc",
+      "version": "6.11.0 (cbmc-6.11.0)"
+    },
+    "goto-cc": {
+      "path": "/opt/homebrew/bin/goto-cc",
+      "version": "clang version 21.0.0 (goto-cc 6.11.0 (cbmc-6.11.0))"
+    },
+    "goto-instrument": {
+      "path": "/opt/homebrew/bin/goto-instrument",
+      "version": "6.11.0 (cbmc-6.11.0)"
+    },
+    "clang": {
+      "path": "/usr/bin/clang",
+      "version": "Apple clang version 21.0.0 (clang-2100.5.3.3)"
+    }
+  },
+  "seed": 20261222,
+  "budget_s_per_task": 600.0,
+  "records": [
+    {
+      "task_id": "F01",
+      "name": "clamp_i32",
+      "fn": "clamp_i32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "nested ternary over 10 comparison predicates x 3 values (x,lo,hi): 10*3*10*3*3 = 2700",
+        "family_size": 2700,
+        "initial_tests": 1,
+        "cegis_rounds": 2,
+        "counterexamples_added": 12,
+        "z3_calls": 13,
+        "z3_sat": 12,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.078,
+        "test_filter_seconds": 0.0025,
+        "survivors_last_round": 31,
+        "wall_seconds": 0.118,
+        "params": [
+          0,
+          1,
+          1,
+          2,
+          0
+        ],
+        "candidate_body": "  return (x < lo) ? lo : ((x > hi) ? hi : x);\n"
+      },
+      "candidate_body": "  return (x < lo) ? lo : ((x > hi) ? hi : x);\n",
+      "candidate_body_sha256": "f41dee4782d43401161b28dd285d14dfc17dbe78b5a7ea5ac047a1604aa61168",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "115dc577251f112a3fedb9338b286955647a0ba2ec07d4da3c5294ec67bed1de",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": false,
+      "cbmc": {
+        "task_id": "F01",
+        "name": "clamp_i32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 423,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.175,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.06,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.055,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.055,
+        "properties_total": 4,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 77,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.067,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.051,
+        "run_out": "PASS 77 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F02",
+      "name": "max3_i32",
+      "fn": "max3_i32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "imax3/imin3 expression trees over a permutation of a,b,c: 2 shapes * 6 perms * 2 * 2 = 48",
+        "family_size": 48,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 1,
+        "z3_sat": 0,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.0725,
+        "test_filter_seconds": 0.0001,
+        "survivors_last_round": 16,
+        "wall_seconds": 0.074,
+        "params": [
+          0,
+          [
+            0,
+            1,
+            2
+          ],
+          0,
+          0
+        ],
+        "candidate_body": "  return imax3(imax3(a, b), c);\n"
+      },
+      "candidate_body": "  return imax3(imax3(a, b), c);\n",
+      "candidate_body_sha256": "d0bf9543092ab1d8b49a2564c742721a4802cc722e5532ddcabb2d11e31f7f17",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "334d7fe370ceb0928ea5147148a73aed6039682a0298bd02c21efed683f38c40",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": true,
+      "cbmc": {
+        "task_id": "F02",
+        "name": "max3_i32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 498,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.117,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.011,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.021,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.021,
+        "properties_total": 8,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 74,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.068,
+        "compile_tail": "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somasynth_fresh_run_19o56dig/boundary_F02/F02_boundary.c:12:16: warning: unused function 'imin3' [-Wunused-function]\n   12 | static int32_t imin3(int32_t p, int32_t q) { return p < q ? p : q; }\n      |                ^~~~~\n1 warning generated.\n",
+        "run_rc": 0,
+        "run_seconds": 0.06,
+        "run_out": "PASS 74 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F03",
+      "name": "median3_i32",
+      "fn": "median3_i32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "3 compare-exchanges on 3 registers (6 ordered pairs each) and a final register index: 6^3*3 = 648",
+        "family_size": 648,
+        "initial_tests": 1,
+        "cegis_rounds": 2,
+        "counterexamples_added": 12,
+        "z3_calls": 13,
+        "z3_sat": 12,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.2494,
+        "test_filter_seconds": 0.0011,
+        "survivors_last_round": 48,
+        "wall_seconds": 0.269,
+        "params": [
+          [
+            0,
+            2,
+            4
+          ],
+          1
+        ],
+        "candidate_body": "  int32_t v0 = a;\n  int32_t v1 = b;\n  int32_t v2 = c;\n  if (v0 > v1) { int32_t tt = v0; v0 = v1; v1 = tt; }\n  if (v0 > v2) { int32_t tt = v0; v0 = v2; v2 = tt; }\n  if (v1 > v2) { int32_t tt = v1; v1 = v2; v2 = tt; }\n  return v1;\n"
+      },
+      "candidate_body": "  int32_t v0 = a;\n  int32_t v1 = b;\n  int32_t v2 = c;\n  if (v0 > v1) { int32_t tt = v0; v0 = v1; v1 = tt; }\n  if (v0 > v2) { int32_t tt = v0; v0 = v2; v2 = tt; }\n  if (v1 > v2) { int32_t tt = v1; v1 = v2; v2 = tt; }\n  return v1;\n",
+      "candidate_body_sha256": "787ef547fa8161be6113d77063b70d982c9f90b99eb9651c891b6ea45aede331",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "90d0a92455e0ab2baa10fa0b42449c8a9bcb055bde826862eefb6e2bb9ef5b7c",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": false,
+      "cbmc": {
+        "task_id": "F03",
+        "name": "median3_i32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 834,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.189,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.017,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.675,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.675,
+        "properties_total": 3,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 76,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.074,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.05,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F04",
+      "name": "signum_i32",
+      "fn": "signum_i32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "nested ternary over 6 sign predicates x values {-1,0,1}: 6*3*6*3*3 = 972",
+        "family_size": 972,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 11,
+        "z3_sat": 10,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.0162,
+        "test_filter_seconds": 0.0005,
+        "survivors_last_round": 324,
+        "wall_seconds": 0.029,
+        "params": [
+          0,
+          2,
+          1,
+          0,
+          1
+        ],
+        "candidate_body": "  return (x > 0) ? 1 : ((x < 0) ? -1 : 0);\n"
+      },
+      "candidate_body": "  return (x > 0) ? 1 : ((x < 0) ? -1 : 0);\n",
+      "candidate_body_sha256": "e86fa6f0c4cef52f70a99ccb20213d148ff9e5ba0327c454935f12c32e8a7ea8",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "e21f4f0c61cac14619647776e4b451100046b41dc4c92fa3988ac64d2f3751e2",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": false,
+      "cbmc": {
+        "task_id": "F04",
+        "name": "signum_i32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 273,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.17,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.018,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.008,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.008,
+        "properties_total": 3,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 75,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.066,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.05,
+        "run_out": "PASS 75 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F05",
+      "name": "sat_add_i32",
+      "fn": "sat_add_i32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "int64 sum then two-bound clamp: upper U in {2^31-2,2^31-1,2^31} x cmp {>,>=} x lower L in {-2^31-1,-2^31,-2^31+1} x cmp {<,<=}: 36",
+        "family_size": 36,
+        "initial_tests": 1,
+        "cegis_rounds": 2,
+        "counterexamples_added": 12,
+        "z3_calls": 13,
+        "z3_sat": 12,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.0405,
+        "test_filter_seconds": 0.0002,
+        "survivors_last_round": 4,
+        "wall_seconds": 0.057,
+        "params": [
+          2147483647,
+          0,
+          -2147483648,
+          0
+        ],
+        "candidate_body": "  int64_t s = (int64_t)a + (int64_t)b;\n  if (s > 2147483647LL) return 2147483647;\n  if (s < -2147483648LL) return -2147483648;\n  return (int32_t)s;\n"
+      },
+      "candidate_body": "  int64_t s = (int64_t)a + (int64_t)b;\n  if (s > 2147483647LL) return 2147483647;\n  if (s < -2147483648LL) return -2147483648;\n  return (int32_t)s;\n",
+      "candidate_body_sha256": "ed858a2a27b4233919bbe38cfdeb3cb6d16bdd963f7af139ef95d98a3a758edf",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "1d07820dad491b35a44880d26eafde8e5a2b01352461c23178ede3b23c81c8ac",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": true,
+      "cbmc": {
+        "task_id": "F05",
+        "name": "sat_add_i32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 415,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.119,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.011,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.017,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.017,
+        "properties_total": 5,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 77,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.068,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.046,
+        "run_out": "PASS 77 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F06",
+      "name": "abs_diff_u32",
+      "fn": "abs_diff_u32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "compare (4 predicates) then choose a-b or b-a: 16",
+        "family_size": 16,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 2,
+        "z3_sat": 1,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.0291,
+        "test_filter_seconds": 0.0,
+        "survivors_last_round": 8,
+        "wall_seconds": 0.031,
+        "params": [
+          0,
+          0,
+          1
+        ],
+        "candidate_body": "  return a >= b ? a - b : b - a;\n"
+      },
+      "candidate_body": "  return a >= b ? a - b : b - a;\n",
+      "candidate_body_sha256": "9c7654169997bcda91f036671a71250e168fc72be4b7225d208ab8b0f915944e",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "b0acaeebb38e8116a7bbec909296da23edea1f160971b49df9fa4b86d341a335",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": true,
+      "cbmc": {
+        "task_id": "F06",
+        "name": "abs_diff_u32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 176,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.228,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.013,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.029,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.029,
+        "properties_total": 1,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 76,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.07,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.051,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F07",
+      "name": "avg_floor_u32",
+      "fn": "avg_floor_u32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "bitwise average identities: AND/XOR, OR/XOR, shift+c 1bit, (a+b)>>K, shifted-remainder form; K over 0..31: 158",
+        "family_size": 158,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 1,
+        "z3_sat": 0,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.018,
+        "test_filter_seconds": 0.0001,
+        "survivors_last_round": 5,
+        "wall_seconds": 0.019,
+        "params": [
+          0,
+          1
+        ],
+        "candidate_body": "  return (a & b) + ((a ^ b) >> 1);\n"
+      },
+      "candidate_body": "  return (a & b) + ((a ^ b) >> 1);\n",
+      "candidate_body_sha256": "2edf9713aa0919d1c356dc47327b3a085a434ae73b1f55ea6105a577c69652f3",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "c5fbb84b054b7baa11c063186647334498bd2a4cb6f091bd856e9bb5e379efc4",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": true,
+      "cbmc": {
+        "task_id": "F07",
+        "name": "avg_floor_u32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 199,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.224,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.014,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.015,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.015,
+        "properties_total": 1,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 76,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.063,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.052,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F08",
+      "name": "swap16_u32",
+      "fn": "swap16_u32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "return (x >> K) OP (x << L), OP in {|,^,+}, K,L in 0..31: 3072",
+        "family_size": 3072,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 1,
+        "z3_sat": 0,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.002,
+        "test_filter_seconds": 0.0021,
+        "survivors_last_round": 3,
+        "wall_seconds": 0.006,
+        "params": [
+          0,
+          16,
+          16
+        ],
+        "candidate_body": "  return (x >> 16) | (x << 16);\n"
+      },
+      "candidate_body": "  return (x >> 16) | (x << 16);\n",
+      "candidate_body_sha256": "752f56f554256bf029dfdc94a579e67caba471343f61cbc44e9cba5cfe5aa785",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "f6b94954c499b2216208083703b6f32d5c7a861c2b976aabd7a7e8b0e79f3877",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": true,
+      "cbmc": {
+        "task_id": "F08",
+        "name": "swap16_u32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 170,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.121,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.014,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.008,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.008,
+        "properties_total": 1,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 75,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.11,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.069,
+        "run_out": "PASS 75 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F09",
+      "name": "clamp_i32_to_i16",
+      "fn": "clamp_i32_to_i16",
+      "backend": "sat",
+      "synthesis": {
+        "family": "i16 clamp thresholds U in {32766,32767,32768} cmp {>,>=} x L in {-32769,-32768,-32767} cmp {<,<=}: 36",
+        "family_size": 36,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 3,
+        "z3_sat": 2,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.0292,
+        "test_filter_seconds": 0.0001,
+        "survivors_last_round": 12,
+        "wall_seconds": 0.033,
+        "params": [
+          32767,
+          0,
+          -32768,
+          0
+        ],
+        "candidate_body": "  if (x > 32767) return 32767;\n  if (x < -32768) return -32768;\n  return (int16_t)x;\n"
+      },
+      "candidate_body": "  if (x > 32767) return 32767;\n  if (x < -32768) return -32768;\n  return (int16_t)x;\n",
+      "candidate_body_sha256": "15c93dbf78178baf78c440d59bda0a415256ead45a5311d59081d3dc23389102",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "607d61badb783dd04e909d2b938dd99ff306964a2b3443e2c13ce852ed6b68aa",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": false,
+      "cbmc": {
+        "task_id": "F09",
+        "name": "clamp_i32_to_i16",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 268,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.136,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.013,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.01,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.01,
+        "properties_total": 1,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 76,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.1,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.056,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    },
+    {
+      "task_id": "F10",
+      "name": "align_down_8_u32",
+      "fn": "align_down_8_u32",
+      "backend": "sat",
+      "synthesis": {
+        "family": "mask x & ~lowK, shift (x>>K)<<K (K 1..31); x-x%K and x-(x&(K-1)) for K in 13 powers of two: 88",
+        "family_size": 88,
+        "initial_tests": 1,
+        "cegis_rounds": 1,
+        "counterexamples_added": 0,
+        "z3_calls": 3,
+        "z3_sat": 2,
+        "z3_unsat": 1,
+        "z3_unknown": 0,
+        "z3_check_seconds": 0.0232,
+        "test_filter_seconds": 0.0001,
+        "survivors_last_round": 12,
+        "wall_seconds": 0.027,
+        "params": [
+          "andmask",
+          3
+        ],
+        "candidate_body": "  return x & 0xFFFFFFF8u;\n"
+      },
+      "candidate_body": "  return x & 0xFFFFFFF8u;\n",
+      "candidate_body_sha256": "1b59ccdd12759f827eb7034e89a723d8ffd4dc5e61fe09d2d792fc9fdfe0a21a",
+      "manual_per_input_patches": 0,
+      "candidate_source_sha256": "51466dc948f85783c4023b9a8aed6d01312beede87515c8772a08981f73c79a6",
+      "contract_source_check": "prefix_verbatim",
+      "body_equals_reference_body_after_ws_norm": false,
+      "cbmc": {
+        "task_id": "F10",
+        "name": "align_down_8_u32",
+        "backend": "sat",
+        "contract_source": "candidate_verbatim",
+        "has_loop": false,
+        "loop_invariant_clauses": 0,
+        "decreases_clauses": 0,
+        "annotation_complete": true,
+        "code_chars": 302,
+        "steps": [
+          {
+            "name": "goto-cc",
+            "rc": 0,
+            "seconds": 0.153,
+            "timed_out": false
+          },
+          {
+            "name": "enforce-contract",
+            "rc": 0,
+            "seconds": 0.013,
+            "timed_out": false
+          },
+          {
+            "name": "cbmc",
+            "rc": 0,
+            "seconds": 0.013,
+            "timed_out": false
+          }
+        ],
+        "cbmc_wall_seconds": 0.013,
+        "properties_total": 4,
+        "properties_failed": 0,
+        "failed_property_names": [],
+        "verification_successful": true,
+        "verification_failed": false,
+        "verdict": "ACCEPTED"
+      },
+      "oracle_boundary": {
+        "vectors": 80,
+        "compiler": "/usr/bin/clang",
+        "status": "PASS",
+        "compile_rc": 0,
+        "compile_seconds": 0.072,
+        "compile_tail": "",
+        "run_rc": 0,
+        "run_seconds": 0.048,
+        "run_out": "PASS 80 vectors\n"
+      },
+      "status": "SYNTHESIZED_CBMC_VERIFIED"
+    }
+  ],
+  "summary": {
+    "n_tasks": 10,
+    "complete_fresh10": true,
+    "verified_count": 10,
+    "verified_ids": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10"
+    ],
+    "gate": {
+      "rule": "GO iff >=4 of the 10 fresh contracts F01-F10 yield SYNTHESIZED_CBMC_VERIFIED within the fixed 600 s/task budget, with no manual per-input patch, no manual body edit, and the sealed protocol hashes intact; else KILL.",
+      "go_threshold": 4,
+      "gate_met": true,
+      "decision": "GO_FRESH10"
+    },
+    "run_seconds": 4.65,
+    "seed": 20261222,
+    "budget_s_per_task": 600.0,
+    "cbmc_timeout_s": 120,
+    "created_utc": "2026-12-21T09:55:43.437803+00:00",
+    "note": "Fresh-10 preregistered probe. Hand-written sketch families; contract-guided completion, not open-ended synthesis or a capability score. W01/W03 loop attempts are a separate exploratory artifact.",
+    "manual_per_input_patches_total": 0
+  },
+  "limits": [
+    "Sketch families are hand-written per task; the solver fills holes only.",
+    "Fresh tasks F01-F10 were authored for this probe (10 new functions); no W01-W05 contract is reused for the claim.",
+    "Single deterministic seed; no repeat-variance study.",
+    "Z3 QF_BV equivalence and CBMC acceptance are trusted-oracle claims over the analyst-authored contracts; prompt fidelity is inherited from the contracts."
+  ]
+}

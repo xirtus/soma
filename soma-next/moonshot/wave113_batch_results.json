@@ -1,0 +1,20 @@
+{
+  "wave": "wave113_batched_cascade_speedup",
+  "hardware": "Tesla T4",
+  "m15_batch10": {
+    "ok": 20,
+    "tokens": 4590,
+    "s": 25.72,
+    "tok_s": 178.49
+  },
+  "m3_batch10": {
+    "ok": 24,
+    "tokens": 4960,
+    "s": 28.36,
+    "tok_s": 174.91
+  },
+  "speedup_1p5b_vs_w112": 4.33,
+  "speedup_3b_vs_w112": 5.47,
+  "verdict": "KEEP",
+  "elapsed_s": 92.08
+}

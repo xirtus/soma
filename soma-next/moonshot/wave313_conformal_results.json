@@ -1,0 +1,28 @@
+{
+  "wave": "wave313_conformal_knightian_gate",
+  "n_tasks": 100,
+  "base_acc_pct": 69.0,
+  "metrics": {
+    "neg_mean_logp": {
+      "auroc": 0.6737,
+      "selective_acc_70_pct": 71.43
+    },
+    "mean_entropy": {
+      "auroc": 0.6723,
+      "selective_acc_70_pct": 70.0
+    },
+    "inv_min_margin": {
+      "auroc": 0.7307,
+      "selective_acc_70_pct": 77.14
+    },
+    "pink_flip_rate": {
+      "auroc": 0.5091,
+      "selective_acc_70_pct": 70.0
+    }
+  },
+  "best_signal": "inv_min_margin",
+  "best_auroc": 0.7307,
+  "best_selective_acc_70_pct": 77.14,
+  "verdict": "KEEP",
+  "elapsed_s": 1151.62
+}

@@ -1,0 +1,261 @@
+[N1-01F] confirm canonical audit: present=True pass=True valid=8 invalid=[243]
+==============================================================================================
+[N1-01F] SomaCross FULL-448 promotion validation on NVIDIA L4; dtype=torch.bfloat16
+[N1-01F] engine_sha=d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5
+[N1-01F] benchmark_sha=450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa roster_file_sha=cfc34ffccd06c9dffe29a31628179865d3e80dc2a4ad0c62a5f201645bed18a1
+[N1-01F] v47_bundle_sha=99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79 teacher_carts_sha=3/3
+[N1-01F] canonical verifier: B.verify(B.ARMS[eval_items[tid][0]], raw, target) for every accept
+[N1-01F] pool: 9 frozen arms ['proto', 'dsc', 'bit_c99', 'vec_c99', 'crypto_c99', 'endian_pack_c99', 'simd_swar_c99', 'parse_lex_c99', 'pid_ctrl_c99']
+==============================================================================================
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] eval_items=448 train_items=360
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:   4%|▍         | 15/338 [00:00<00:02, 128.42it/s]
+Loading weights:  21%|██        | 71/338 [00:00<00:00, 363.70it/s]
+Loading weights:  36%|███▋      | 123/338 [00:00<00:00, 411.26it/s]
+Loading weights:  51%|█████     | 173/338 [00:00<00:00, 434.29it/s]
+Loading weights:  67%|██████▋   | 225/338 [00:00<00:00, 463.22it/s]
+Loading weights:  82%|████████▏ | 276/338 [00:00<00:00, 478.46it/s]
+Loading weights:  97%|█████████▋| 327/338 [00:00<00:00, 479.14it/s]
+Loading weights: 100%|██████████| 338/338 [00:00<00:00, 444.73it/s]
+[N1-01F] host loaded: layers=28; O1Mask full=[0, 4, 8, 12, 16, 20, 24, 27]
+[N1-01F] router fitted; router!=dataset arm on 8/448: [88, 89, 90, 91, 92, 94, 96, 156]
+[N1-01F] benchmark.prepare_cascade(output_dir=/content/n1_01_full448_recovery, staging_dir=<fresh temp>) ...
+  [Bundle] /content/n1_01_full448_recovery/soma_v412_reconstructed_ternary_44skill.soma_cascade | 5744805 bytes (5.479 MiB) | SHA256=1eb668f325ae467a0e6806f26f7c0d5e3eef5367d700b245c5e7b61d03ddd48a
+[N1-01F] prepared bundle sha=1eb668f325ae467a0e6806f26f7c0d5e3eef5367d700b245c5e7b61d03ddd48a mb=5.479 manifest=78a2f05b46b088140a2537e6add2d0161caf770013e301e57bb55d9764ffce94
+[N1-01F] 1.5B carts loaded=44/44 cart_errors=0
+[N1-01F] dora_w15 built for 44 arms, keys=18
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] [Baseline Stage 1] resolved=353/448 | 683.2s | escalated=95
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] alt 1/95 task=3 std=bug tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=20.7s
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] alt 2/95 task=7 std=bug tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=32.2s
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] alt 3/95 task=12 std=bug tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=48.2s
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] alt 4/95 task=17 std=rs_alg tries=1 pass=1 arms=['proto'] elapsed=54.4s
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] alt 5/95 task=20 std=rs_alg tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=88.9s
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] alt 6/95 task=26 std=rs_alg tries=3 pass=1 arms=['bit_c99'] elapsed=96.6s
+[N1-01F] alt 7/95 task=31 std=py_alg tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=121.9s
+[N1-01F] alt 8/95 task=35 std=py_alg tries=1 pass=1 arms=['proto'] elapsed=127.6s
+[N1-01F] alt 9/95 task=45 std=sql tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=143.7s
+[N1-01F] alt 10/95 task=47 std=sql tries=1 pass=1 arms=['proto'] elapsed=144.1s
+[N1-01F] alt 11/95 task=58 std=math tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=146.1s
+[N1-01F] alt 12/95 task=63 std=math tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=148.0s
+[N1-01F] alt 13/95 task=65 std=math tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=150.5s
+[N1-01F] alt 14/95 task=68 std=regex tries=1 pass=1 arms=['proto'] elapsed=151.8s
+[N1-01F] alt 15/95 task=70 std=regex tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=154.3s
+[N1-01F] alt 16/95 task=74 std=regex tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=160.9s
+[N1-01F] alt 17/95 task=76 std=regex tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=165.5s
+[N1-01F] alt 18/95 task=85 std=bash tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=174.1s
+[N1-01F] alt 19/95 task=87 std=bash tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=175.8s
+[N1-01F] alt 20/95 task=104 std=awk tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=180.0s
+[N1-01F] alt 21/95 task=105 std=awk tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=186.9s
+[N1-01F] alt 22/95 task=107 std=awk tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=190.5s
+[N1-01F] alt 23/95 task=114 std=proto tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=216.0s
+[N1-01F] alt 24/95 task=124 std=graph_dp tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=261.1s
+[N1-01F] alt 25/95 task=135 std=num_c tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=284.9s
+[N1-01F] alt 26/95 task=139 std=sed tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=287.7s
+[N1-01F] alt 27/95 task=146 std=sed tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=290.7s
+[N1-01F] alt 28/95 task=156 std=c99 tries=1 pass=1 arms=['proto'] elapsed=293.4s
+[N1-01F] alt 29/95 task=159 std=repo_edit tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=339.9s
+[N1-01F] alt 30/95 task=162 std=repo_edit tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=406.0s
+[N1-01F] alt 31/95 task=166 std=repo_edit tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=448.3s
+[N1-01F] alt 32/95 task=169 std=bit_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=481.2s
+[N1-01F] alt 33/95 task=170 std=bit_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=512.0s
+[N1-01F] alt 34/95 task=175 std=bit_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=557.2s
+[N1-01F] alt 35/95 task=180 std=ringbuf_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=617.8s
+[N1-01F] alt 36/95 task=182 std=ringbuf_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=687.5s
+[N1-01F] alt 37/95 task=185 std=ringbuf_c99 tries=1 pass=1 arms=['proto'] elapsed=694.0s
+[N1-01F] alt 38/95 task=199 std=str_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=719.6s
+[N1-01F] alt 39/95 task=200 std=str_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=787.5s
+[N1-01F] alt 40/95 task=202 std=str_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=843.3s
+[N1-01F] alt 41/95 task=207 std=str_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=910.7s
+[N1-01F] alt 42/95 task=209 std=sort_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=978.6s
+[N1-01F] alt 43/95 task=211 std=sort_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1048.0s
+[N1-01F] alt 44/95 task=213 std=sort_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1105.4s
+[N1-01F] alt 45/95 task=218 std=toml_py tries=1 pass=1 arms=['proto'] elapsed=1106.4s
+[N1-01F] alt 46/95 task=219 std=toml_py tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1151.4s
+[N1-01F] alt 47/95 task=224 std=toml_py tries=8 pass=1 arms=['parse_lex_c99'] elapsed=1190.2s
+[N1-01F] alt 48/95 task=225 std=toml_py tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1246.2s
+[N1-01F] alt 49/95 task=226 std=toml_py tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1296.5s
+[N1-01F] alt 50/95 task=231 std=crypto_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=1344.5s
+[N1-01F] alt 51/95 task=242 std=matrix_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1407.5s
+[N1-01F] alt 52/95 task=243 std=matrix_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1476.7s
+[N1-01F] alt 53/95 task=258 std=hash_bloom_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1532.4s
+[N1-01F] alt 54/95 task=266 std=hash_bloom_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1600.0s
+[N1-01F] alt 55/95 task=267 std=hash_bloom_c99 tries=5 pass=1 arms=['crypto_c99'] elapsed=1626.0s
+[N1-01F] alt 56/95 task=283 std=endian_pack_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=1679.0s
+[N1-01F] alt 57/95 task=285 std=endian_pack_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=1735.4s
+[N1-01F] alt 58/95 task=286 std=endian_pack_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=1762.7s
+[N1-01F] alt 59/95 task=292 std=interval_sched_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1818.9s
+[N1-01F] alt 60/95 task=295 std=interval_sched_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1888.7s
+[N1-01F] alt 61/95 task=300 std=arena_alloc_c99 tries=7 pass=1 arms=['simd_swar_c99'] elapsed=1929.8s
+[N1-01F] alt 62/95 task=308 std=math_int_c99 tries=4 pass=1 arms=['vec_c99'] elapsed=1943.7s
+[N1-01F] alt 63/95 task=309 std=math_int_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=1985.7s
+[N1-01F] alt 64/95 task=312 std=math_int_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2033.7s
+[N1-01F] alt 65/95 task=318 std=simd_swar_c99 tries=1 pass=1 arms=['proto'] elapsed=2035.9s
+[N1-01F] alt 66/95 task=320 std=simd_swar_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=2091.1s
+[N1-01F] alt 67/95 task=321 std=simd_swar_c99 tries=3 pass=1 arms=['bit_c99'] elapsed=2104.5s
+[N1-01F] alt 68/95 task=322 std=simd_swar_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=2144.7s
+[N1-01F] alt 69/95 task=325 std=simd_swar_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=2193.5s
+[N1-01F] alt 70/95 task=331 std=graph_bfs_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2216.6s
+[N1-01F] alt 71/95 task=338 std=codec_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2289.1s
+[N1-01F] alt 72/95 task=339 std=codec_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2329.4s
+[N1-01F] alt 73/95 task=349 std=parse_lex_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=2384.6s
+[N1-01F] alt 74/95 task=353 std=parse_lex_c99 tries=1 pass=1 arms=['proto'] elapsed=2392.4s
+[N1-01F] alt 75/95 task=355 std=parse_lex_c99 tries=2 pass=1 arms=['dsc'] elapsed=2400.1s
+[N1-01F] alt 76/95 task=356 std=parse_lex_c99 tries=2 pass=1 arms=['dsc'] elapsed=2407.2s
+[N1-01F] alt 77/95 task=357 std=parse_lex_c99 tries=8 pass=0 arms=['pid_ctrl_c99'] elapsed=2459.9s
+[N1-01F] alt 78/95 task=360 std=pid_ctrl_c99 tries=8 pass=0 arms=['parse_lex_c99'] elapsed=2494.8s
+[N1-01F] alt 79/95 task=386 std=physics_sim_c99 tries=1 pass=1 arms=['proto'] elapsed=2498.6s
+[N1-01F] alt 80/95 task=387 std=physics_sim_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2544.9s
+[N1-01F] alt 81/95 task=389 std=queue_stack_c99 tries=1 pass=1 arms=['proto'] elapsed=2547.9s
+[N1-01F] alt 82/95 task=395 std=queue_stack_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2604.2s
+[N1-01F] alt 83/95 task=398 std=color_pixel_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2671.8s
+[N1-01F] alt 84/95 task=399 std=color_pixel_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2740.0s
+[N1-01F] alt 85/95 task=402 std=color_pixel_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2799.8s
+[N1-01F] alt 86/95 task=403 std=color_pixel_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2819.3s
+[N1-01F] alt 87/95 task=406 std=color_pixel_c99 tries=2 pass=1 arms=['dsc'] elapsed=2829.4s
+[N1-01F] alt 88/95 task=410 std=dsu_graph_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2895.2s
+[N1-01F] alt 89/95 task=417 std=dsu_graph_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=2963.1s
+[N1-01F] alt 90/95 task=421 std=rle_hist_c99 tries=1 pass=1 arms=['proto'] elapsed=2969.4s
+[N1-01F] alt 91/95 task=425 std=rle_hist_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=3013.7s
+[N1-01F] alt 92/95 task=437 std=sparse_csr_c99 tries=3 pass=1 arms=['bit_c99'] elapsed=3028.1s
+[N1-01F] alt 93/95 task=439 std=img_conv_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=3089.3s
+[N1-01F] alt 94/95 task=443 std=img_conv_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=3151.5s
+[N1-01F] alt 95/95 task=447 std=img_conv_c99 tries=9 pass=0 arms=['pid_ctrl_c99'] elapsed=3189.2s
+[N1-01F] [Candidate Stage 1.5] alt attempts=694 alt passes=22 | 3189.2s
+
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/434 [00:00<00:55,  7.75it/s]
+Loading weights:   6%|▋         | 28/434 [00:00<00:02, 144.17it/s]
+Loading weights:  15%|█▍        | 63/434 [00:00<00:01, 223.93it/s]
+Loading weights:  21%|██        | 89/434 [00:00<00:01, 234.79it/s]
+Loading weights:  29%|██▊       | 124/434 [00:00<00:01, 267.02it/s]
+Loading weights:  37%|███▋      | 159/434 [00:00<00:00, 285.42it/s]
+Loading weights:  43%|████▎     | 188/434 [00:00<00:00, 280.82it/s]
+Loading weights:  50%|█████     | 218/434 [00:00<00:00, 279.55it/s]
+Loading weights:  59%|█████▉    | 255/434 [00:00<00:00, 299.04it/s]
+Loading weights:  66%|██████▌   | 285/434 [00:01<00:00, 294.53it/s]
+Loading weights:  73%|███████▎  | 315/434 [00:01<00:00, 280.62it/s]
+Loading weights:  81%|████████  | 351/434 [00:01<00:00, 294.90it/s]
+Loading weights:  89%|████████▊ | 385/434 [00:01<00:00, 307.47it/s]
+Loading weights:  96%|█████████▌| 416/434 [00:01<00:00, 294.32it/s]
+Loading weights: 100%|██████████| 434/434 [00:01<00:00, 274.90it/s]
+[N1-01F] 3B host loaded: layers=36; O1Mask full3=[0, 4, 8, 12, 16, 20, 24, 28, 35]
+[N1-01F] 3B carts loaded (45), deltas3 for 44 arms
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+  [rustc] Found: rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball) (/usr/bin/rustc)
+[N1-01F] [Baseline Stage 2] rescued=70 | total=423/448 | 914.5s
+[N1-01F] ================================================================================
+[N1-01F] FULL448 baseline: stage1=353 stage2=70 total=423/448
+[N1-01F] FULL448 candidate: stage1=375 total=427/448 (stage1.5=22 attempts=694 net_wins=4 outside_residual13=2)
+[N1-01F] exact one-sided McNemar (descriptive): p=0.0625
+[N1-01F] PROMOTION GATE: PROMOTE_FULL448_CANONICAL_VALIDATED
+[N1-01F] result_json=/content/n1_01_somacross_full448_results.json

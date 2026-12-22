@@ -1,0 +1,115 @@
+{
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "stock_k1": {
+    "label": "stock_k1",
+    "passed": 4,
+    "total": 12,
+    "pass_rate": 0.3333,
+    "mean_total_tokens": 218.7,
+    "mean_tps": 22.7,
+    "expected_ttca_s": 29.081,
+    "tpcs": 656.0,
+    "wrong_to_right": 0,
+    "right_to_wrong": 0
+  },
+  "sweeps": [
+    {
+      "name": "late_lkm2_28_32_raw_k2",
+      "bridge_kb": 0.0,
+      "summary": {
+        "label": "late_lkm2_28_32_raw_k2",
+        "passed": 4,
+        "total": 12,
+        "pass_rate": 0.3333,
+        "mean_total_tokens": 231.2,
+        "mean_tps": 20.1,
+        "expected_ttca_s": 34.622,
+        "tpcs": 693.8,
+        "wrong_to_right": 1,
+        "right_to_wrong": 1
+      }
+    },
+    {
+      "name": "late_lkm2_28_32_procrustes_k2",
+      "bridge_kb": 16.19,
+      "summary": {
+        "label": "late_lkm2_28_32_procrustes_k2",
+        "passed": 4,
+        "total": 12,
+        "pass_rate": 0.3333,
+        "mean_total_tokens": 226.8,
+        "mean_tps": 20.0,
+        "expected_ttca_s": 34.195,
+        "tpcs": 680.2,
+        "wrong_to_right": 1,
+        "right_to_wrong": 1
+      }
+    },
+    {
+      "name": "mid_10_18_raw_k2",
+      "bridge_kb": 0.0,
+      "summary": {
+        "label": "mid_10_18_raw_k2",
+        "passed": 5,
+        "total": 12,
+        "pass_rate": 0.4167,
+        "mean_total_tokens": 218.7,
+        "mean_tps": 18.4,
+        "expected_ttca_s": 28.7,
+        "tpcs": 524.8,
+        "wrong_to_right": 1,
+        "right_to_wrong": 0
+      }
+    },
+    {
+      "name": "mid_10_18_procrustes_k2",
+      "bridge_kb": 16.19,
+      "summary": {
+        "label": "mid_10_18_procrustes_k2",
+        "passed": 5,
+        "total": 12,
+        "pass_rate": 0.4167,
+        "mean_total_tokens": 231.8,
+        "mean_tps": 18.2,
+        "expected_ttca_s": 30.712,
+        "tpcs": 556.2,
+        "wrong_to_right": 1,
+        "right_to_wrong": 0
+      }
+    },
+    {
+      "name": "mid_14_22_raw_k2",
+      "bridge_kb": 0.0,
+      "summary": {
+        "label": "mid_14_22_raw_k2",
+        "passed": 3,
+        "total": 12,
+        "pass_rate": 0.25,
+        "mean_total_tokens": 202.1,
+        "mean_tps": 18.4,
+        "expected_ttca_s": 44.139,
+        "tpcs": 808.3,
+        "wrong_to_right": 0,
+        "right_to_wrong": 1
+      }
+    },
+    {
+      "name": "mid_14_22_procrustes_k2",
+      "bridge_kb": 16.19,
+      "summary": {
+        "label": "mid_14_22_procrustes_k2",
+        "passed": 4,
+        "total": 12,
+        "pass_rate": 0.3333,
+        "mean_total_tokens": 198.2,
+        "mean_tps": 18.3,
+        "expected_ttca_s": 32.654,
+        "tpcs": 594.8,
+        "wrong_to_right": 1,
+        "right_to_wrong": 1
+      }
+    }
+  ],
+  "wall_clock_s": 968.68
+}

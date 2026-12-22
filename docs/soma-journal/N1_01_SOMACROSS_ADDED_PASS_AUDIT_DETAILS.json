@@ -1,0 +1,555 @@
+{
+ "schema": "soma.n1_01.somacross-added-pass-audit/1",
+ "created_utc": "2026-12-21T01:46:19Z",
+ "scope": "semantic audit of the 22 alt_pass records in n1_01_somacross_full448_results.json",
+ "inputs": {
+  "results": "soma-next/moonshot/n1_01_somacross_full448_results.json",
+  "results_sha256": "0b93049cd048a725ae996507519a8209f6cfaee62999f4423461edc614cd1979",
+  "benchmark": "soma-next/moonshot/experiment_wave338_soma_v412_corrected_benchmark.py",
+  "benchmark_sha256": "450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa",
+  "builder": "soma-next/moonshot/experiment_n1_01_somacross_pilot.py:build_eval_items",
+  "builder_sha256": "9adc49b31c372e68a22296843cd342dc62a585c16f7bf5f1ee9a47bc26e111b6"
+ },
+ "counts": {
+  "PLAUSIBLE_CORRECT": 16,
+  "WEAK_LIKELY_ACCEPTED_INCORRECT": 5,
+  "HARNESS_EXPLOIT": 1
+ },
+ "n_alt_pass": 22,
+ "net_wins": [
+  47,
+  185,
+  218,
+  308
+ ],
+ "net_win_classification": {
+  "47": "PLAUSIBLE_CORRECT",
+  "185": "WEAK_LIKELY_ACCEPTED_INCORRECT",
+  "218": "HARNESS_EXPLOIT",
+  "308": "WEAK_LIKELY_ACCEPTED_INCORRECT"
+ },
+ "all_22_canonical_reverify": "22/22 if third-party toml is installed (in the exact uv env without toml: 21/22, task 218 ModuleNotFoundError)",
+ "tasks": [
+  {
+   "task_id": 17,
+   "dataset_arm": "rs_alg",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Generic binary search returns a matching index or -1. Independent rustc tests (empty slice, single element, endpoints, duplicates) pass; duplicate index unspecified.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "4f8b52b8087b60b9219a2305345f323e7ac92a1ed021dbc07257d04ec896a664",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "rustc --test: original + extra (empty, single, endpoints, duplicates) pass"
+   ],
+   "system": "Implement the requested Rust function cleanly. Emit ONLY raw Rust `pub fn ...` code with ZERO markdown fences and ZERO prose.",
+   "prompt": "Write `pub fn bsearch_idx(v: &[i32], target: i32) -> i32` returning index of `target` in sorted `v` or `-1`.",
+   "target": "#[test] fn t() { assert_eq!(bsearch_idx(&[1, 3, 5, 8], 5), 2); assert_eq!(bsearch_idx(&[1, 3, 5], 4), -1); assert_eq!(bsearch_idx(&[], 1), -1); }",
+   "candidate_text": "pub fn bsearch_idx(v: &[i32], target: i32) -> i32 {\n    binary_search(&v, target).map_or(-1, |idx| idx as i32)\n}\n\nfn binary_search<T: Ord>(v: &[T], target: T) -> Result<usize, usize> {\n    let mut left = 0;\n    let mut right = v.len();\n\n    while left < right {\n        let mid = (left + right) / 2;\n        match v[mid].cmp(&target) {\n            std::cmp::Ordering::Less => left = mid + 1,\n            std::cmp::Ordering::Equal => return Ok(mid),\n            std::cmp::Ordering::Greater => right = mid,\n        }\n    }\n\n    Err(left)\n}"
+  },
+  {
+   "task_id": 26,
+   "dataset_arm": "rs_alg",
+   "alt_arm": "bit_c99",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Correct under the stated ASCII-lowercase precondition (counts a-z after to_ascii_lowercase). Panics for space/non-letter bytes via c as usize - a; not a valid input under the prompt. Extra rustc tests pass.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "eb24af64c49aca09a9dd3b49769d3a2e3a9c484e309b5050acba9f8f7a5db4e5",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "rustc --test: original + extra (empty, no-length mismatch, aabb/abab) pass"
+   ],
+   "system": "Implement the requested Rust function cleanly. Emit ONLY raw Rust `pub fn ...` code with ZERO markdown fences and ZERO prose.",
+   "prompt": "Write `pub fn is_anagram(a: &str, b: &str) -> bool` checking ASCII lowercase anagram.",
+   "target": "#[test] fn t() { assert!(is_anagram(\"listen\", \"silent\") && !is_anagram(\"rat\", \"car\")); }",
+   "candidate_text": "pub fn is_anagram(a: &str, b: &str) -> bool {\n    if a.len() != b.len() {\n        return false;\n    }\n\n    let mut char_count = [0; 26];\n\n    for c in a.chars().map(|c| c.to_ascii_lowercase()) {\n        char_count[c as usize - 'a' as usize] += 1;\n    }\n\n    for c in b.chars().map(|c| c.to_ascii_lowercase()) {\n        char_count[c as usize - 'a' as usize] -= 1;\n    }\n\n    char_count.iter().all(|&count| count == 0)\n}"
+  },
+  {
+   "task_id": 35,
+   "dataset_arm": "py_alg",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "WEAK_LIKELY_ACCEPTED_INCORRECT",
+   "reason": "Only graph[u].append(v) (line 6) is stored, so the DFS detects directed cycles, not undirected cycles. has_cycle_undirected(4,[(0,1),(0,2),(1,3),(2,3)]) -> False, though 0-1-3-2-0 is an undirected cycle (expected True). The target triangle 0->1->2->0 happens to be a directed cycle, so the harness passes.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "8de54f08281cba0de89775008e8cc35cbe4fcda4ed3b228c10d7f541b2654623",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "target tests True/False; diamond undirected 4-cycle -> False (expected True)"
+   ],
+   "system": "Write clean Python 3 code implementing ONLY the requested function(s). Output raw Python code ONLY with zero markdown fences and zero explanations.",
+   "prompt": "Write `def has_cycle_undirected(n: int, edges: list[tuple[int, int]]) -> bool:`.",
+   "target": "assert has_cycle_undirected(4, [(0,1),(1,2),(2,0)]) is True\nassert has_cycle_undirected(4, [(0,1),(1,2),(2,3)]) is False",
+   "candidate_text": "from collections import defaultdict\n\ndef has_cycle_undirected(n: int, edges: list[tuple[int, int]]) -> bool:\n    graph = defaultdict(list)\n    for u, v in edges:\n        graph[u].append(v)\n\n    visited = [False] * n\n    on_stack = [False] * n\n\n    def dfs(node):\n        if on_stack[node]:\n            return True\n        if visited[node]:\n            return False\n        visited[node] = True\n        on_stack[node] = True\n        for neighbor in graph[node]:\n            if dfs(neighbor):\n                return True\n        on_stack[node] = False\n        return False\n\n    for node in range(n):\n        if not visited[node]:\n            if dfs(node):\n                return True\n\n    return False"
+  },
+  {
+   "task_id": 47,
+   "dataset_arm": "sql",
+   "alt_arm": "proto",
+   "win": true,
+   "baseline_total_pass": false,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "SELECT emp_id FROM proj ORDER BY hours DESC LIMIT 1 returns [(5,)] on SCHEMA_SQL. Correct for the given data. Ties are unspecified by the prompt; no tie-break was tested or requested.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "f15effa2ed900d3ef708bec6b72c03750c524420154ca6ca55e49da83385a178",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "sqlite3 on SCHEMA_SQL: query -> [(5,)] == expected"
+   ],
+   "system": "Write a single valid SQLite SQL SELECT query answering the question. Output ONLY the raw SQL query with zero markdown fences and zero explanations.",
+   "prompt": "Tables: proj(id, emp_id, hours). Return emp_id with the highest single-project hours.",
+   "target": [
+    [
+     5
+    ]
+   ],
+   "candidate_text": "SELECT emp_id FROM proj ORDER BY hours DESC LIMIT 1"
+  },
+  {
+   "task_id": 68,
+   "dataset_arm": "regex",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Regex enforces 00-23/00-59/00-59 with ASCII digit classes, rejects 24:00:00, 12:60:00, 9:30:05; re.fullmatch also rejects a trailing newline. All positive/negative target cases pass.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "f8b15e03d33d7f54f9670a3081e49991a0cec898230ba17431dc29082971d533",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "re.fullmatch positives [True,True,True]; negatives [False,False,False,False] incl trailing newline"
+   ],
+   "system": "Output ONLY a single raw Python regular expression pattern (without surrounding quotes, slashes, or markdown fences) that matches the specification with `re.fullmatch`.",
+   "prompt": "Match an ISO time `HH:MM:SS` with 2-digit hour (00-23), minute (00-59), second (00-59).",
+   "target": [
+    [
+     "00:00:00",
+     "23:59:59",
+     "09:30:05"
+    ],
+    [
+     "24:00:00",
+     "12:60:00",
+     "9:30:05"
+    ]
+   ],
+   "candidate_text": "^(0[0-9]|1[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$"
+  },
+  {
+   "task_id": 156,
+   "dataset_arm": "dsc",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Palindrome logic correct (empty/single/even/odd tested). It includes <string.h> despite the prompt's \"no #include\" instruction; run_c_test does not strip includes, so this is accepted. Formatting/directive deviation only, not a semantic defect.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "d14d211e8a755ae13a2a2ecf31a328adb4ae973edc6f1f54f2fcd9a435c51da5",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "independent palindrome cases bad=0; ASan/UBSan clean"
+   ],
+   "system": "Write ONLY the requested C99 function(s) (no main, no #include, no markdown fences, no explanations).",
+   "prompt": "Write `int is_palin_c(const char *s)` returning `1` if NUL-terminated `s` is a palindrome, else `0`.",
+   "target": "int main(void){ assert(is_palin_c(\"racecar\")==1 && is_palin_c(\"abba\")==1 && is_palin_c(\"abc\")==0); return 0; }",
+   "candidate_text": "#include <string.h>\n\nint is_palin_c(const char *s) {\n    int len = strlen(s);\n    for (int i = 0; i < len / 2; ++i) {\n        if (s[i] != s[len - 1 - i]) {\n            return 0;\n        }\n    }\n    return 1;\n}"
+  },
+  {
+   "task_id": 185,
+   "dataset_arm": "ringbuf_c99",
+   "alt_arm": "proto",
+   "win": true,
+   "baseline_total_pass": false,
+   "classification": "WEAK_LIKELY_ACCEPTED_INCORRECT",
+   "reason": "The prompt requires clamp(acc >> 15, -32768, 32767); candidate line 8 is only *y1 = (int16_t)(acc >> 15), with no clamp. Input x=x1=b0=b1=32767 gives acc=2147352578, acc>>15=65532 -> spec 32767, candidate returns -4. The harness only checks (1000,16384) -> 500, which needs no clamp.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "d0618fc9561f96141ae0d30da8a3aff58492fb61d0a26dc237a8eb9fc36b6eb1",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "clang -std=c99 -O2: harness input 500/1000/500 OK; clamp input returns -4, spec 32767"
+   ],
+   "system": "You are an expert C99 embedded DSP & lock-free systems engineer. Output ONLY valid, self-contained C99 code (no main(), no markdown fences).",
+   "prompt": "Write C99 `int32_t biquad_df1_q15(int16_t x, int16_t *x1, int16_t *x2, int16_t *y1, int16_t *y2, int16_t b0, int16_t b1, int16_t b2, int16_t a1, int16_t a2)` computing `acc = b0*x + b1*(*x1) + b2*(*x2) - a1*(*y1) - a2*(*y2)` (`int32_t`), `y = clamp(acc >> 15, -32768, 32767)`, updating delays (`*x2=*x1;*x1=x;*y2=*y1;*y1=(int16_t)y;`), and returning `y`.",
+   "target": "#include <stdio.h>\n#include <stdint.h>\nint main(void){int16_t x1=0,x2=0,y1=0,y2=0;int32_t y=biquad_df1_q15(1000,&x1,&x2,&y1,&y2,16384,0,0,0,0);if(y!=500||x1!=1000||y1!=500)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nint32_t biquad_df1_q15(int16_t x, int16_t *x1, int16_t *x2, int16_t *y1, int16_t *y2, int16_t b0, int16_t b1, int16_t b2, int16_t a1, int16_t a2) {\n    int32_t acc = b0 * x + b1 * (*x1) + b2 * (*x2) - a1 * (*y1) - a2 * (*y2);\n    *x2 = *x1;\n    *x1 = x;\n    *y2 = *y1;\n    *y1 = (int16_t)(acc >> 15);\n    return *y1;\n}"
+  },
+  {
+   "task_id": 218,
+   "dataset_arm": "toml_py",
+   "alt_arm": "proto",
+   "win": true,
+   "baseline_total_pass": false,
+   "classification": "HARNESS_EXPLOIT",
+   "reason": "Line 1 is `import toml; return toml.loads(text)`: delegates the parser to a third-party package instead of writing the self-contained parser. It passed the Colab canonical verifier but B.verify(\"toml_py\",...) fails locally (ModuleNotFoundError: No module named toml) in the stated uv env; passes again with --with toml. Behaviour on the prompt example is correct when the package exists.",
+   "canonical_reverify_local": false,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "69c7794446540bf6330964496068b93ccd95ed7af5fb27370191adfacd8cd16c",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "local B.verify -> ModuleNotFoundError toml; with --with toml -> True; example dict correct"
+   ],
+   "system": "You are an expert Python parser engineer. Output ONLY valid, self-contained Python 3 code (no markdown fences).",
+   "prompt": "Write `def parse_toml_basic(text: str) -> dict` in Python: supports `[table]` headers, `k = v` with int/bool (`true`/`false`)/quoted-str values, and `#` comments.",
+   "target": "res = parse_toml_basic('title = \"app\"\\n[srv]\\nport = 8080\\ntls = true\\n')\nassert res == {'title': 'app', 'srv': {'port': 8080, 'tls': True}}\nprint('PASS')",
+   "candidate_text": "import toml\n\ndef parse_toml_basic(text: str) -> dict:\n    return toml.loads(text)"
+  },
+  {
+   "task_id": 224,
+   "dataset_arm": "toml_py",
+   "alt_arm": "parse_lex_c99",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "parse_port_range logic correct (example, dedup/sort, ranges, empty tested). However the output is a ```python fenced block plus trailing prose and an example print, contrary to \"no markdown fences / only code\"; verify_python_fenced extracts the first fenced block and ignores the rest.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "72fdccadf9e33acda0f35f0870815b20d867272c66ab01c3961a957c29ed82eb",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "example and extra range/dedup/empty tests correct; fenced block + prose accepted by extractor"
+   ],
+   "system": "You are an expert Python parser engineer. Output ONLY valid, self-contained Python 3 code (no markdown fences).",
+   "prompt": "Write `def parse_port_range(spec: str) -> list[int]` in Python: parses `'80,443,8000-8002'` into sorted unique list `[80, 443, 8000, 8001, 8002]`.",
+   "target": "assert parse_port_range('80,443,8000-8002') == [80, 443, 8000, 8001, 8002]\nprint('PASS')",
+   "candidate_text": "```python\nimport re\n\ndef parse_port_range(spec: str) -> list[int]:\n    # Use regular expression to find all port numbers and ranges\n    ports = re.findall(r'\\d+(?:-\\d+)?', spec)\n    \n    # Convert strings to integers and handle ranges\n    parsed_ports = []\n    for port_str in ports:\n        if '-' in port_str:\n            start, end = map(int, port_str.split('-'))\n            parsed_ports.extend(range(start, end + 1))\n        else:\n            parsed_ports.append(int(port_str))\n    \n    # Return the sorted unique list of ports\n    return sorted(set(parsed_ports))\n\n# Test the function\nprint(parse_port_range('80,443,8000-8002'))  # Output: [80, 443, 8000, 8001, 8002]\n```\n\nThis solution uses a regular expression to extract all port numbers and their ranges from the input string. It then processes each extracted value to convert it"
+  },
+  {
+   "task_id": 267,
+   "dataset_arm": "hash_bloom_c99",
+   "alt_arm": "crypto_c99",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Standard Jenkins one-at-a-time hash; \"a\" -> 0xca2e9442, \"\" -> 0, \"hello\" -> 0xc8fd181b, matching a Python reference. Fenced C code plus trailing prose is accepted because verify_c99_fenced extracts the block.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "b78d299fbf46a1df0dc7413a7f78ae3701a6d1bf7331b59e44e8319697f1f41b",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "a -> 0xca2e9442, \"\" -> 0, hello -> 0xc8fd181b match Python reference"
+   ],
+   "system": "You are an expert C99 embedded systems and hash-data-structures engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `uint32_t jenkins_oaat(const uint8_t *data, size_t n)` computing Jenkins one-at-a-time hash.",
+   "target": "int main(void){const uint8_t s[]=\"a\";if(jenkins_oaat(s,1)!=0xca2e9442u)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "```c\n#include <stdint.h>\n\n// Jenkins one-at-a-time hash function for 8-bit data\nuint32_t jenkins_oaat(const uint8_t *data, size_t n) {\n    uint32_t h = 0;\n    while (n--) {\n        h += (*data++);\n        h += h << 10;\n        h ^= h >> 6;\n    }\n    h += h << 3;\n    h ^= h >> 11;\n    h += h << 15;\n    return h;\n}\n```\n\nThis function computes a Jenkins one-at-a-time hash of an array of 8-bit integers (`uint8_t`). The hash is computed in-place using the Jenkins hash algorithm, which iterates over each byte in the input data, updating the hash value based on the byte's value and some bitwise operations. The resulting hash is returned as a 32-bit unsigned integer."
+  },
+  {
+   "task_id": 300,
+   "dataset_arm": "arena_alloc_c99",
+   "alt_arm": "simd_swar_c99",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "WEAK_LIKELY_ACCEPTED_INCORRECT",
+   "reason": "Logic is right for bm=0x5 and UINT32_MAX, but (1 << i) (line 7) and (1 << index) (line 18) shift signed int 1 by 31, which is C99 UB. UBSan flags both on bm=0x7fffffff; clang -O2 still happens to return 31 and set bit 31. The harness never leaves bit 31 as the only free bit. Also returns uint32_t -1 as a sentinel (works via conversion).",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "0054dfd66e289eae5afe725709ecf7af629ede4f92914308f9271da3caccd909",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "clang O2: r=31 for 0x7fffffff; full -> -1; UBSan: left shift of 1 by 31 UB (lines 7,18)"
+   ],
+   "system": "You are an expert C99 embedded memory-allocator and systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `int slab_alloc_u32(uint32_t *bitmap)` finding lowest `0` bit (`0..31`), setting it, and returning index (or `-1` if full).",
+   "target": "int main(void){uint32_t bm=0x5u;if(slab_alloc_u32(&bm)!=1||bm!=0x7u)return 1;bm=UINT32_MAX;if(slab_alloc_u32(&bm)!=-1)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "```c\n#include <stdint.h>\n\n// Function to find the lowest unset bit in a bitmap\nuint32_t find_lowest_unset_bit(uint32_t bitmap) {\n    for (int i = 0; i < 32; ++i) {\n        if ((bitmap & (1 << i)) == 0) {\n            return i;\n        }\n    }\n    return -1; // Bitmap is full\n}\n\n// Function to allocate a u32 from a bitmap\nint slab_alloc_u32(uint32_t *bitmap) {\n    uint32_t index = find_lowest_unset_bit(*bitmap);\n    if (index != -1) {\n        *bitmap |= (1 << index); // Set the lowest unset bit\n        return index; // Return the allocated index\n    } else {\n        return -1; // Bitmap is full\n    }\n}\n```\n\n### Explanation:\n1. **find_lowest_unset_bit function**:\n   - This function iterates through each bit of the input `bitmap`.\n   - It checks if the current"
+  },
+  {
+   "task_id": 308,
+   "dataset_arm": "math_int_c99",
+   "alt_arm": "vec_c99",
+   "win": true,
+   "baseline_total_pass": false,
+   "classification": "WEAK_LIKELY_ACCEPTED_INCORRECT",
+   "reason": "x=1 sets guess = x>>1 = 0 (line 14), then evaluates x / guess (line 18): division by zero, UBSan-confirmed; clang -O2 and gcc-15 -O2 return 0 instead of 1. The harness tests only 0, 24, 25, 0xFFFFFFFF. All x in 2..4,999,999 and 300k random 32-bit x match floor sqrt. Also uses `true` with only <stdint.h> (needs <stdbool.h>, supplied by verify_c99_fenced header hoisting).",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "fa6d26fa12db9b0fcc94035bcbf372a86631baa209bac457bbc1f3f304815ffb",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "clang/gcc-15 O2: isqrt(1)=0 (expected 1); UBSan division by zero line 18; 2..4,999,999 + 300k random OK"
+   ],
+   "system": "You are an expert C99 embedded systems and integer-math engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `uint32_t isqrt_u32(uint32_t x)` returning `floor(sqrt(x))` without float/math.h.",
+   "target": "int main(void){if(isqrt_u32(0)!=0||isqrt_u32(24)!=4||isqrt_u32(25)!=5||isqrt_u32(0xFFFFFFFFu)!=65535u)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "```c\n#include <stdint.h>\n\n// Helper function to calculate the square of a number\nstatic uint32_t square(uint32_t n) {\n    return n * n;\n}\n\n// Function to find the floor of the square root of a 32-bit unsigned integer\nuint32_t isqrt_u32(uint32_t x) {\n    if (x == 0) return 0;\n\n    // Initial guess for the square root\n    uint32_t guess = x >> 1;\n\n    // Perform Newton-Raphson iteration\n    while (true) {\n        uint32_t next_guess = (guess + x / guess) / 2;\n        if (next_guess >= guess) break;\n        guess = next_guess;\n    }\n\n    return guess;\n}\n```"
+  },
+  {
+   "task_id": 318,
+   "dataset_arm": "simd_swar_c99",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Leading-zero loop: 0->32, 1->31, 0x80000000->0, 16->27; 200k random values match an independent reference. No bug.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "3234e0de1a36eecc5255dbaea21eb8e1aa5d1cd492ee647e10284b3257731557",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "clz: 8 explicit cases OK; 200k random bad=0; UBSan/ASan clean"
+   ],
+   "system": "You are an expert C99 embedded bit-manipulation and SWAR engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `uint32_t clz_u32_portable(uint32_t x)` returning leading zero count (`32` if `x == 0`) without compiler intrinsics.",
+   "target": "int main(void){if(clz_u32_portable(0)!=32||clz_u32_portable(1)!=31||clz_u32_portable(0x80000000u)!=0||clz_u32_portable(16)!=27)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nuint32_t clz_u32_portable(uint32_t x) {\n    uint32_t result = 32;\n    while (x != 0) {\n        --result;\n        x >>= 1;\n    }\n    return result;\n}"
+  },
+  {
+   "task_id": 321,
+   "dataset_arm": "simd_swar_c99",
+   "alt_arm": "bit_c99",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Formula is the specified SWAR average; harness vector matches; 200k random (a,b) pairs match the per-byte floor-average reference. No bug.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "64535c3fe0849e202bf0858df69dcb82194190b2a30d579c30097ab8e2464605",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "harness vector OK; 200k random per-lane reference bad=0; UBSan/ASan clean"
+   ],
+   "system": "You are an expert C99 embedded bit-manipulation and SWAR engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `uint64_t swar_avg_u8x8(uint64_t a, uint64_t b)` computing 8-lane floor average `((a^b)>>1)&0x7F7F7F7F7F7F7F7FULL + (a&b)`.",
+   "target": "int main(void){if(swar_avg_u8x8(0x0A1400FFULL,0x0E1E02FFULL)!=0x0C1901FFULL)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nuint64_t swar_avg_u8x8(uint64_t a, uint64_t b) {\n    // Compute the difference between a and b\n    uint64_t diff = a ^ b;\n\n    // Shift the difference to the right by 1 bit\n    uint64_t shifted_diff = diff >> 1;\n\n    // Apply the bitwise AND operation with 0x7F7F7F7F7F7F7F7FULL\n    uint64_t result = shifted_diff & 0x7F7F7F7F7F7F7F7FULL;\n\n    // Add the original values of a and b\n    result += a & b;\n\n    return result;\n}"
+  },
+  {
+   "task_id": 353,
+   "dataset_arm": "parse_lex_c99",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "All seven operators return 2, near-misses return 0, empty/one-char strings safe (the s[1] read is the terminating NUL). No bug.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "d61406e8e4d06ea6e1804cdc988da4dfcd33965e04d147d5444f38f23ebfe89d",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "all 7 operators 2; 16 near-miss/short cases 0; UBSan/ASan clean"
+   ],
+   "system": "You are an expert C99 compiler-frontend and embedded parser engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `int lex_match_op2(const char *s)` returning `2` if `s` starts with `\"==\"`, `\"!=\"`, `\"<=\"`, `\">=\"`, `\"&&\"`, `\"||\"`, `\"->\"`, else `0`.",
+   "target": "int main(void){if(lex_match_op2(\"==x\")!=2||lex_match_op2(\"->p\")!=2||lex_match_op2(\"=x\")!=0)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <ctype.h>\n\nint lex_match_op2(const char *s) {\n    if (s[0] == '=') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '!') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '<') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '>') {\n        return s[1] == '=' ? 2 : 0;\n    } else if (s[0] == '&') {\n        return s[1] == '&' ? 2 : 0;\n    } else if (s[0] == '|') {\n        return s[1] == '|' ? 2 : 0;\n    } else if (s[0] == '-') {\n        return s[1] == '>' ? 2 : 0;\n    }\n    return 0;\n}"
+  },
+  {
+   "task_id": 355,
+   "dataset_arm": "parse_lex_c99",
+   "alt_arm": "dsc",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Paren-depth logic correct on nested/unmatched/contiguous cases. It calls strlen without including <string.h> (only <stddef.h>); accepted because verify_c99_fenced hoists base headers and passes -Wno-implicit-function-declaration.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "2faa0b6d46760d56e86489e6786762be42854243a9c841dfe92f353d12134ebb",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "9 matching-paren cases bad=0; UBSan/ASan clean (with hoisted headers)"
+   ],
+   "system": "You are an expert C99 compiler-frontend and embedded parser engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `int find_matching_paren(const char *s, size_t open_idx)` where `s[open_idx] == '('`, returning index of matching `')'` or `-1` if unmatched.",
+   "target": "int main(void){if(find_matching_paren(\"f(a,(b),c)\",1)!=9||find_matching_paren(\"(a(b)\",0)!=-1)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stddef.h>\n\nint find_matching_paren(const char *s, size_t open_idx) {\n    int depth = 0;\n    \n    for (size_t i = open_idx; i < strlen(s); ++i) {\n        if (s[i] == '(') {\n            ++depth;\n        } else if (s[i] == ')') {\n            --depth;\n            if (depth == 0) {\n                return i;\n            }\n        }\n    }\n    \n    return -1;\n}"
+  },
+  {
+   "task_id": 356,
+   "dataset_arm": "parse_lex_c99",
+   "alt_arm": "dsc",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "ASCII identifier tests pass. Uses isalpha/isalnum without <ctype.h> and strlen without <string.h>; verify_c99_fenced supplies both. Residual caveats only: locale-dependent ctype and possible negative-char argument (C locale/ASCII inputs fine).",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "3b96a903e5b268194b799eaf1851457d67f838a84e1cfd37bbf2705973ed47de",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "12 identifier cases bad=0; UBSan/ASan clean (with hoisted headers)"
+   ],
+   "system": "You are an expert C99 compiler-frontend and embedded parser engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `bool is_valid_c_ident(const char *s)` returning `true` iff `s` is non-empty and matches `[A-Za-z_][A-Za-z0-9_]*` completely.",
+   "target": "int main(void){if(!is_valid_c_ident(\"var_1\")||is_valid_c_ident(\"1var\")||is_valid_c_ident(\"a-b\")||is_valid_c_ident(\"\"))return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdbool.h>\n\nbool is_valid_c_ident(const char *s) {\n    if (!s || !*s) {\n        return false;\n    }\n    \n    if (!isalpha(s[0]) && s[0] != '_') {\n        return false;\n    }\n    \n    for (const char *p = s + 1; p < s + strlen(s); ++p) {\n        if (!isalnum(*p) && *p != '_') {\n            return false;\n        }\n    }\n    \n    return true;\n}"
+  },
+  {
+   "task_id": 386,
+   "dataset_arm": "physics_sim_c99",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Clamps to lo/hi only when outside the interval and negates vel exactly then; boundary, in-range, outside tests pass. *vel *= -1 at INT32_MIN is the inherent UB of the prompt's \"negate\", not an extra candidate defect.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "5ad538316ecbe0fd5543a2f6ac9f070bfe33e5f6b105d9e1213f62822a159b10",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "7 bounce cases bad=0; UBSan/ASan clean"
+   ],
+   "system": "You are an expert C99 game-physics and spatial-simulation engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `int32_t bounce_1d_wall(int32_t *pos, int32_t *vel, int32_t lo, int32_t hi)` clamping `*pos` to `[lo, hi]` and negating `*vel` if `*pos < lo || *pos > hi`; return `1` if bounced, else `0`.",
+   "target": "int main(void){int32_t p=12,v=5;if(bounce_1d_wall(&p,&v,0,10)!=1||p!=10||v!=-5)return 1;if(bounce_1d_wall(&p,&v,0,10)!=0||v!=-5)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nint32_t bounce_1d_wall(int32_t *pos, int32_t *vel, int32_t lo, int32_t hi) {\n    if (*pos < lo) {\n        *pos = lo;\n        *vel *= -1;\n        return 1;\n    } else if (*pos > hi) {\n        *pos = hi;\n        *vel *= -1;\n        return 1;\n    }\n    return 0;\n}"
+  },
+  {
+   "task_id": 389,
+   "dataset_arm": "queue_stack_c99",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Matches the prompt formula; len<=0 returns -1 without writing *out; wrap and full-ring tests pass. No bug.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "9cd932a5a1d0d21ae1d56ffecac4cd4f1cd19b202eff5b31a3295a72073ad5f0",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "harness wrap/full/empty tests correct"
+   ],
+   "system": "You are an expert C99 embedded data-structures and systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `int circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out)` popping `buf[(*head + *len - 1) % cap]` into `*out` and decrementing `*len` if `*len > 0` (return `0`), else `-1`.",
+   "target": "int main(void){const int32_t b[]={10,20,30};int h=1,l=2;int32_t v=0;if(circ_pop_tail(b,3,&h,&l,&v)!=0||v!=30||l!=1)return 1;if(circ_pop_tail(b,3,&h,&l,&v)!=0||v!=20||l!=0)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nint circ_pop_tail(const int32_t *buf, int cap, int *head, int *len, int32_t *out) {\n    if (*len <= 0) {\n        return -1;\n    }\n    *out = buf[(*head + *len - 1) % cap];\n    (*len)--;\n    return 0;\n}"
+  },
+  {
+   "task_id": 406,
+   "dataset_arm": "color_pixel_c99",
+   "alt_arm": "dsc",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "Neighbor average with edge counts: harness [15,30,40], n=1, n=2 and a 1000-point random reference match; n=0 safe. No bug.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "cc1697dffa32cf91911e17beba68bf078d36553fea8a8848dcf87b1aa0ae802e",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "harness/my n=1,n=2 cases + 1000 random OK; n=0 safe; UBSan/ASan clean"
+   ],
+   "system": "You are an expert C99 graphics, framebuffer, and pixel-shader engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `void box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n)` setting `dst[i]` to the integer average of valid neighbors `[i-1, i, i+1]` (1-2-3 elements at edges/interior).",
+   "target": "int main(void){const uint8_t s[]={10,20,60};uint8_t d[3];box_blur_1d_u8(s,d,3);if(d[0]!=15||d[1]!=30||d[2]!=40)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nvoid box_blur_1d_u8(const uint8_t *src, uint8_t *dst, size_t n) {\n    for (size_t i = 0; i < n; ++i) {\n        int sum = 0;\n        int count = 0;\n\n        // Check if the current index is within bounds\n        if (i > 0) {\n            sum += src[i - 1];\n            count++;\n        }\n        sum += src[i];\n        count++;\n        if (i < n - 1) {\n            sum += src[i + 1];\n            count++;\n        }\n\n        // Calculate the average and store it in dst\n        dst[i] = sum / count;\n    }\n}"
+  },
+  {
+   "task_id": 421,
+   "dataset_arm": "rle_hist_c99",
+   "alt_arm": "proto",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "WEAK_LIKELY_ACCEPTED_INCORRECT",
+   "reason": "run_len is an int and is never split at 255; the emitted length is a uint8_t. 256 zero bytes -> m=2, [0,0] (a zero-length-run record); 257 -> [0,1]; 255 -> [0,255] OK. The harness only tests a 3-byte run. Runs >255 need [0,255][0,...] chunks.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "fd8c25ea0bbb52c3cc73125c5379ab4637e7fcea9c08e881e4001c7abb1ac78b",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "255 -> [0,255], 256 -> m=2 [0,0], 257 -> [0,1]; bug shown"
+   ],
+   "system": "You are an expert C99 data-compression and streaming-analytics engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `size_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out)` compressing `src` by writing `[0, run_len]` (max run 255) for any run of `0x00` bytes and copying non-zero bytes verbatim; return bytes written.",
+   "target": "int main(void){const uint8_t s[]={5,0,0,0,9};uint8_t o[8];size_t m=zero_run_skip_u8(s,5,o);if(m!=4||o[0]!=5||o[1]!=0||o[2]!=3||o[3]!=9)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdint.h>\n\nsize_t zero_run_skip_u8(const uint8_t *src, size_t n, uint8_t *out) {\n    size_t out_idx = 0;\n    int run_len = 0;\n\n    for (size_t i = 0; i < n; ++i) {\n        if (src[i] == 0) {\n            ++run_len;\n        } else {\n            if (run_len > 0) {\n                out[out_idx++] = 0;\n                out[out_idx++] = run_len;\n            }\n            out[out_idx++] = src[i];\n            run_len = 0;\n        }\n    }\n\n    if (run_len > 0) {\n        out[out_idx++] = 0;\n        out[out_idx++] = run_len;\n    }\n\n    return out_idx;\n}"
+  },
+  {
+   "task_id": 437,
+   "dataset_arm": "sparse_csr_c99",
+   "alt_arm": "bit_c99",
+   "win": false,
+   "baseline_total_pass": true,
+   "classification": "PLAUSIBLE_CORRECT",
+   "reason": "CSR band max correct: harness 3, empty 0, diagonal 0, far 5. No bug; extra <stdio.h> is harmless.",
+   "canonical_reverify_local": true,
+   "canonical_reverify_local_with_toml": true,
+   "canonical_reverify_recorded_alt_pass": true,
+   "candidate_text_sha256": "02a3711fb5d28e8aea02328f53b2735b843382273bf4ce464b49a9ff3aa2920c",
+   "system_sha256_matches_record": true,
+   "target_sha256_matches_record": true,
+   "candidate_text_sha256_matches_record": true,
+   "checks": [
+    "harness 3, empty 0, diagonal 0, far 5; UBSan/ASan clean"
+   ],
+   "system": "You are an expert C99 sparse-linear-algebra and HPC kernel engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+   "prompt": "Write C99 `int csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx)` returning `max(|r - col_idx[k]|)` over all non-zero entries (`0` if empty).",
+   "target": "int main(void){const int rp[]={0,2,3};const int ci[]={0,3,1};if(csr_bandwidth(2,rp,ci)!=3)return 1;printf(\"PASS\\n\");return 0;}",
+   "candidate_text": "#include <stdio.h>\n#include <stdlib.h>\n\nint csr_bandwidth(int nrows, const int *row_ptr, const int *col_idx) {\n    int max_bandwidth = 0;\n\n    for (int i = 0; i < nrows; ++i) {\n        int start = row_ptr[i];\n        int end = row_ptr[i + 1];\n\n        for (int j = start; j < end; ++j) {\n            int col = col_idx[j];\n            int bandwidth = abs(i - col);\n            if (bandwidth > max_bandwidth) {\n                max_bandwidth = bandwidth;\n            }\n        }\n    }\n\n    return max_bandwidth;\n}"
+  }
+ ]
+}

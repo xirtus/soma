@@ -1,0 +1,64 @@
+# Succession v0 evaluator -- CPU dry-run log (no model / GPU run)
+# utc: 2026-12-21T02:05:53Z
+# host: Darwin 27.0.0 arm64
+# script sha256: f632100453af6c5f7400be30e4072fe006204f4e9955911b3bb0e15767ed2e56
+
+===============================================================================
+1) python3 soma-next/moonshot/experiment_succession_v0_eval.py   (default dry-run, no torch)
+===============================================================================
+============================================================================================
+SUCCESSION v0 evaluator -- CPU DRY RUN (no --yes-run-gpu: no model loaded, no GPU)
+============================================================================================
+[SUCC-V0] evaluator_version = succession-v0-eval/1.0.0
+[SUCC-V0] policy_id         = v412
+[SUCC-V0] manifest canonical sha256 = e7f29917d76c9414b04577f0184c0ece1a24c4eaa96af894f8e911507355cd90
+[SUCC-V0] manifest file sha256      = 80b42f9190f66eb6bb6fe72a5df3b1487ca5b0ac394ae1955b032ffdc2995077
+[SUCC-V0] seed sha256 (recomputed)  = f3fefddc0f3aa889cfa35051849e44562b97ead0c10a154a7b0b05b6fad127d0
+[SUCC-V0] seed reveal file sha256   = c6d1fb091ea8061bba7f1eb7d227e058ec692a83000c9c9fdad11c3df94427f0
+[SUCC-V0] benchmark sha256           = 450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa
+[SUCC-V0] engine sha256              = d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5
+[SUCC-V0] v47 bundle sha256          = 99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79
+[SUCC-V0] tasks=48 issues=12 rung_counts={'base': 12, 'invariant': 12, 'coverage': 12, 'silent_change': 12} families={'bit_c99': 12, 'vec_c99': 12, 'sort_c99': 12, 'str_c99': 12} same_symbol_silent=8
+[SUCC-V0] benchmark local import closure: 88 flat sibling modules
+[SUCC-V0] benchmark policy markers: {'version="soma-v4.12-ternary"': True, 'tau=0.55': True, 'lam=0.005': True, 'tfidf_char_wb_3_5_sublinear': True, 'stage1 retry 3 samples temp 0.55': True, 'stage2 4 turns': True}
+[SUCC-V0] C compiler: /usr/bin/gcc
+[SUCC-V0] policy: frozen v4.12 44-arm TF-IDF ridge router (fit only on 360 benchmark train rows) -> Stage-1 1.5B DoRA greedy + 3-sample feedback retry -> Stage-2 3B 4-turn; accept = soma_v2_engine.verify_c99_fenced(raw, task['harness_c']); no refit, no special-case routing, one pass.
+[SUCC-V0] PREFLIGHT OK
+[SUCC-V0] dry run complete; no model was loaded and nothing was written. Re-run with --yes-run-gpu to perform the single pre-registered pass.
+
+===============================================================================
+2) uv run --python 3.13 --with numpy --with torch --with datasets --with scikit-learn --with transformers python soma-next/moonshot/experiment_succession_v0_eval.py --tasks soma-next/moonshot/succession_v0_tasks.json --out /tmp/succession_v0_dryrun_notwritten.json --import-check
+===============================================================================
+============================================================================================
+SUCCESSION v0 evaluator -- CPU DRY RUN (no --yes-run-gpu: no model loaded, no GPU)
+============================================================================================
+[SUCC-V0] evaluator_version = succession-v0-eval/1.0.0
+[SUCC-V0] policy_id         = v412
+[SUCC-V0] manifest canonical sha256 = e7f29917d76c9414b04577f0184c0ece1a24c4eaa96af894f8e911507355cd90
+[SUCC-V0] manifest file sha256      = 80b42f9190f66eb6bb6fe72a5df3b1487ca5b0ac394ae1955b032ffdc2995077
+[SUCC-V0] seed sha256 (recomputed)  = f3fefddc0f3aa889cfa35051849e44562b97ead0c10a154a7b0b05b6fad127d0
+[SUCC-V0] seed reveal file sha256   = c6d1fb091ea8061bba7f1eb7d227e058ec692a83000c9c9fdad11c3df94427f0
+[SUCC-V0] benchmark sha256           = 450571895658a5aa1a5def9357bd049b8f8470f993b61c0d3f9662e3013fbafa
+[SUCC-V0] engine sha256              = d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5
+[SUCC-V0] v47 bundle sha256          = 99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79
+[SUCC-V0] tasks=48 issues=12 rung_counts={'base': 12, 'invariant': 12, 'coverage': 12, 'silent_change': 12} families={'bit_c99': 12, 'vec_c99': 12, 'sort_c99': 12, 'str_c99': 12} same_symbol_silent=8
+[SUCC-V0] benchmark local import closure: 88 flat sibling modules
+[SUCC-V0] benchmark policy markers: {'version="soma-v4.12-ternary"': True, 'tau=0.55': True, 'lam=0.005': True, 'tfidf_char_wb_3_5_sublinear': True, 'stage1 retry 3 samples temp 0.55': True, 'stage2 4 turns': True}
+[SUCC-V0] C compiler: /usr/bin/gcc
+[SUCC-V0] policy: frozen v4.12 44-arm TF-IDF ridge router (fit only on 360 benchmark train rows) -> Stage-1 1.5B DoRA greedy + 3-sample feedback retry -> Stage-2 3B 4-turn; accept = soma_v2_engine.verify_c99_fenced(raw, task['harness_c']); no refit, no special-case routing, one pass.
+[SUCC-V0] PREFLIGHT OK
+[SUCC-V0] IMPORT CHECK OK: ARMS=44 train_rows=360 labels=0..43 verify_c99_fenced=soma_v2_engine helpers=present; no model loaded
+
+===============================================================================
+3) Verifier wiring check (CPU, no model): soma_v2_engine.verify_c99_fenced(
+      task["reference_solution_c"], task["harness_c"]) over all 48 sealed tasks
+===============================================================================
+reference verify_c99_fenced pass: 48 / 48
+failures: []
+empty answer passes? False
+
+===============================================================================
+4) --yes-run-gpu guard on a CPU-only box (uv environment, torch present, CUDA absent)
+===============================================================================
+[SUCC-V0] --yes-run-gpu given but torch.cuda.is_available() is False; refusing to run the model pass on CPU. Nothing was run.
+exit=1  (no files written)

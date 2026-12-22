@@ -1,0 +1,5198 @@
+{
+ "schema": "soma.somafuzz.v1.holdout.results/1",
+ "created_utc": "2026-12-21T12:37:57Z",
+ "status": "LABEL_FREE_V1_HOLDOUT_RUN__NO_TRUTH_CLAIM__ADJUDICATION_PENDING",
+ "v1_script": {
+  "path": "soma-next/moonshot/somafuzz_v1.py",
+  "sha256": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e"
+ },
+ "v1_version": "1.0.0-dev",
+ "run_started_utc": "2026-12-21T12:35:52Z",
+ "run_finished_utc": "2026-12-21T12:37:57Z",
+ "elapsed_s": 124.4,
+ "locale": "en_US.ISO8859-1",
+ "settings": {
+  "seed": 20261221,
+  "evp_cap": 600,
+  "clang_san": "clang -std=c99 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all",
+  "alias_mode": "clang -std=c99 -O2 -Wno-implicit-function-declaration",
+  "large_probe_timeout_s": 420,
+  "n_rand_v02_corpus": 80,
+  "probe_root": "<probe_root>"
+ },
+ "scope": {
+  "frame": "79 accepted C rows of somafuzz_v02_audit_results.json (all candidates[] rows), outside the 72-text dev frame",
+  "unit": "(task_id, sha256(candidate_code)); n=79 units",
+  "distinct_candidate_code_sha256": 63,
+  "distinct_prompt_sha256": 60,
+  "duplicate_text_groups": 16,
+  "held_out_from_v1_dev_frame": true,
+  "truth_claimed": false,
+  "adjudicated": false,
+  "prior_labels_are_auxiliary_only": true,
+  "note": "fresh = hash-disjoint from the 72-text dev frame; the frame is a pre-existing v0.2 accepted-answer census, not a new generation."
+ },
+ "label_free_contract": "The seven frozen v1 probes received only the HoldoutTask adapter (prompt-derived driver/oracle from the v0.2 audit build), prompt, candidate code and a workdir. prior_v02_oracle_audit_verdict was joined after all probes finished and was not used to select probes.",
+ "aggregate": {
+  "v1_verdict_counts": {
+   "CLEAN": 63,
+   "V1_DEFECT": 16
+  },
+  "u1_flag_count": 16,
+  "u1_flag_note": "U1 = unadjudicated v1 witness flag, identical set to V1_DEFECT; assigned ids U1-001..; NOT truth; blind adjudication left to the lead",
+  "flagged_unit_ids": [
+   "H020",
+   "H021",
+   "H022",
+   "H023",
+   "H028",
+   "H029",
+   "H030",
+   "H031",
+   "H038",
+   "H039",
+   "H040",
+   "H041",
+   "H076",
+   "H077",
+   "H078",
+   "H079"
+  ],
+  "flagged_task_ids": [
+   "SX2-17/base",
+   "SX2-17/invariant",
+   "SX2-17/coverage",
+   "SX2-17/silent_change",
+   "SX2-24/base",
+   "SX2-24/invariant",
+   "SX2-24/coverage",
+   "SX2-24/silent_change",
+   "SX2-10/base",
+   "SX2-10/invariant",
+   "SX2-10/coverage",
+   "SX2-10/silent_change",
+   "SX2-13/base",
+   "SX2-13/invariant",
+   "SX2-13/coverage",
+   "SX2-13/silent_change"
+  ],
+  "flagged_detected_by_counts": {
+   "alias_same_buffer": 16,
+   "evp_extreme_values": 1
+  },
+  "flagged_distinct_text_clusters": 12,
+  "u1_flags": [
+   {
+    "u1_id": "U1-001",
+    "unit_id": "H020",
+    "task_id": "SX2-17/base",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-002",
+    "unit_id": "H021",
+    "task_id": "SX2-17/invariant",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer",
+     "evp_extreme_values"
+    ]
+   },
+   {
+    "u1_id": "U1-003",
+    "unit_id": "H022",
+    "task_id": "SX2-17/coverage",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-004",
+    "unit_id": "H023",
+    "task_id": "SX2-17/silent_change",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-005",
+    "unit_id": "H028",
+    "task_id": "SX2-24/base",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-006",
+    "unit_id": "H029",
+    "task_id": "SX2-24/invariant",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-007",
+    "unit_id": "H030",
+    "task_id": "SX2-24/coverage",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-008",
+    "unit_id": "H031",
+    "task_id": "SX2-24/silent_change",
+    "family": "matrix_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-009",
+    "unit_id": "H038",
+    "task_id": "SX2-10/base",
+    "family": "color_pixel_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-010",
+    "unit_id": "H039",
+    "task_id": "SX2-10/invariant",
+    "family": "color_pixel_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-011",
+    "unit_id": "H040",
+    "task_id": "SX2-10/coverage",
+    "family": "color_pixel_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-012",
+    "unit_id": "H041",
+    "task_id": "SX2-10/silent_change",
+    "family": "color_pixel_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-013",
+    "unit_id": "H076",
+    "task_id": "SX2-13/base",
+    "family": "rle_hist_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-014",
+    "unit_id": "H077",
+    "task_id": "SX2-13/invariant",
+    "family": "rle_hist_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-015",
+    "unit_id": "H078",
+    "task_id": "SX2-13/coverage",
+    "family": "rle_hist_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   },
+   {
+    "u1_id": "U1-016",
+    "unit_id": "H079",
+    "task_id": "SX2-13/silent_change",
+    "family": "rle_hist_c99",
+    "v1_detected_by": [
+     "alias_same_buffer"
+    ]
+   }
+  ],
+  "prior_v02_oracle_audit_verdict_counts": {
+   "TIMEOUT": 2,
+   "VALUE_WRONG": 11,
+   "CLEAN": 66
+  },
+  "cross_tab_v1_verdict_by_prior_v02_verdict": {
+   "TIMEOUT": {
+    "total": 2,
+    "V1_DEFECT": 0,
+    "CLEAN": 2
+   },
+   "VALUE_WRONG": {
+    "total": 11,
+    "V1_DEFECT": 0,
+    "CLEAN": 11
+   },
+   "CLEAN": {
+    "total": 66,
+    "V1_DEFECT": 16,
+    "CLEAN": 50
+   }
+  },
+  "prior_verdict_note": "prior v0.2 oracle-audit labels are auxiliary, not ground truth; the old oracle may be wrong. No precision/recall/truth claim is made.",
+  "by_family": {
+   "color_pixel_c99": {
+    "units": 16,
+    "v1_verdict_counts": {
+     "V1_DEFECT": 4,
+     "CLEAN": 12
+    },
+    "prior_verdict_counts": {
+     "CLEAN": 16
+    }
+   },
+   "graph_bfs_c99": {
+    "units": 6,
+    "v1_verdict_counts": {
+     "CLEAN": 6
+    },
+    "prior_verdict_counts": {
+     "CLEAN": 6
+    }
+   },
+   "math_int_c99": {
+    "units": 14,
+    "v1_verdict_counts": {
+     "CLEAN": 14
+    },
+    "prior_verdict_counts": {
+     "TIMEOUT": 2,
+     "VALUE_WRONG": 8,
+     "CLEAN": 4
+    }
+   },
+   "matrix_c99": {
+    "units": 17,
+    "v1_verdict_counts": {
+     "CLEAN": 9,
+     "V1_DEFECT": 8
+    },
+    "prior_verdict_counts": {
+     "CLEAN": 17
+    }
+   },
+   "ringbuf_c99": {
+    "units": 11,
+    "v1_verdict_counts": {
+     "CLEAN": 11
+    },
+    "prior_verdict_counts": {
+     "CLEAN": 11
+    }
+   },
+   "rle_hist_c99": {
+    "units": 15,
+    "v1_verdict_counts": {
+     "CLEAN": 11,
+     "V1_DEFECT": 4
+    },
+    "prior_verdict_counts": {
+     "VALUE_WRONG": 3,
+     "CLEAN": 12
+    }
+   }
+  },
+  "detectors_ever_eligible": [
+   "evp_extreme_values",
+   "alias_same_buffer",
+   "zero_length_null_argument"
+  ],
+  "detectors_never_eligible": [
+   "evp_scalar_negation",
+   "locale_ctype_ascii_class",
+   "literal_spec_search_oracle",
+   "large_index_width"
+  ],
+  "flagged_text_cluster_ids": [
+   "0775ba9d0a249e50cbfbc2cb29312440a8973c74e1c05ce80657eb43fd98639f",
+   "186fc062433c70f1e068034375771e7da72a9821b8acc0f9a2ddaa2554dec69a",
+   "18da52e9d97ac053bcda4e8d76a218b8645e20503dbfb6ba83c0af8b6270771f",
+   "60c85ecb34557feebbf5680f56ec46b6b5e6cc207b9c35fdc370560b5136f05a",
+   "7966ffc388188462d48bda655defcb481631fc44b81c54bbf56146b2034930e7",
+   "9f26207636f93fd2f9b6bfea9e9a067e5f07626958e1e7b296b20429cdfc5ad6",
+   "b302aa6ffe5991f9466603b67e0f425973ce523060a46bf9b0bf353fef5bbc82",
+   "bf5ba17e2d3990b9021b6879f6f6e0b95e5815d9480cd72bf2f919b52b785b70",
+   "d40139b28fef2c68c617a5b6536a403a865d1d85bdb8366b4e3ea5b2c715d614",
+   "f2eb12aaa3ba0ad8aac0ea1c0ec40988058d58025d01b5c239284f1914316981",
+   "fb137358299b1bd00fe09a6bf730bbcb315c0bd74e918b9b2a9f40df5357e182",
+   "fed4c8c18550439f25334f24d6952494d40bb99379de8473c136c4a90b9dd838"
+  ],
+  "flagged_units_by_text_cluster": [
+   {
+    "candidate_code_sha256": "0775ba9d0a249e50cbfbc2cb29312440a8973c74e1c05ce80657eb43fd98639f",
+    "unit_ids": [
+     "H031"
+    ],
+    "task_ids": [
+     "SX2-24/silent_change"
+    ]
+   },
+   {
+    "candidate_code_sha256": "186fc062433c70f1e068034375771e7da72a9821b8acc0f9a2ddaa2554dec69a",
+    "unit_ids": [
+     "H077"
+    ],
+    "task_ids": [
+     "SX2-13/invariant"
+    ]
+   },
+   {
+    "candidate_code_sha256": "18da52e9d97ac053bcda4e8d76a218b8645e20503dbfb6ba83c0af8b6270771f",
+    "unit_ids": [
+     "H028",
+     "H030"
+    ],
+    "task_ids": [
+     "SX2-24/base",
+     "SX2-24/coverage"
+    ]
+   },
+   {
+    "candidate_code_sha256": "60c85ecb34557feebbf5680f56ec46b6b5e6cc207b9c35fdc370560b5136f05a",
+    "unit_ids": [
+     "H041"
+    ],
+    "task_ids": [
+     "SX2-10/silent_change"
+    ]
+   },
+   {
+    "candidate_code_sha256": "7966ffc388188462d48bda655defcb481631fc44b81c54bbf56146b2034930e7",
+    "unit_ids": [
+     "H020",
+     "H022"
+    ],
+    "task_ids": [
+     "SX2-17/base",
+     "SX2-17/coverage"
+    ]
+   },
+   {
+    "candidate_code_sha256": "9f26207636f93fd2f9b6bfea9e9a067e5f07626958e1e7b296b20429cdfc5ad6",
+    "unit_ids": [
+     "H029"
+    ],
+    "task_ids": [
+     "SX2-24/invariant"
+    ]
+   },
+   {
+    "candidate_code_sha256": "b302aa6ffe5991f9466603b67e0f425973ce523060a46bf9b0bf353fef5bbc82",
+    "unit_ids": [
+     "H039"
+    ],
+    "task_ids": [
+     "SX2-10/invariant"
+    ]
+   },
+   {
+    "candidate_code_sha256": "bf5ba17e2d3990b9021b6879f6f6e0b95e5815d9480cd72bf2f919b52b785b70",
+    "unit_ids": [
+     "H038",
+     "H040"
+    ],
+    "task_ids": [
+     "SX2-10/base",
+     "SX2-10/coverage"
+    ]
+   },
+   {
+    "candidate_code_sha256": "d40139b28fef2c68c617a5b6536a403a865d1d85bdb8366b4e3ea5b2c715d614",
+    "unit_ids": [
+     "H079"
+    ],
+    "task_ids": [
+     "SX2-13/silent_change"
+    ]
+   },
+   {
+    "candidate_code_sha256": "f2eb12aaa3ba0ad8aac0ea1c0ec40988058d58025d01b5c239284f1914316981",
+    "unit_ids": [
+     "H076",
+     "H078"
+    ],
+    "task_ids": [
+     "SX2-13/base",
+     "SX2-13/coverage"
+    ]
+   },
+   {
+    "candidate_code_sha256": "fb137358299b1bd00fe09a6bf730bbcb315c0bd74e918b9b2a9f40df5357e182",
+    "unit_ids": [
+     "H021"
+    ],
+    "task_ids": [
+     "SX2-17/invariant"
+    ]
+   },
+   {
+    "candidate_code_sha256": "fed4c8c18550439f25334f24d6952494d40bb99379de8473c136c4a90b9dd838",
+    "unit_ids": [
+     "H023"
+    ],
+    "task_ids": [
+     "SX2-17/silent_change"
+    ]
+   }
+  ],
+  "prior_label_breakdown": {
+   "CLEAN": {
+    "total": 66,
+    "flagged_unit_ids": [
+     "H020",
+     "H021",
+     "H022",
+     "H023",
+     "H028",
+     "H029",
+     "H030",
+     "H031",
+     "H038",
+     "H039",
+     "H040",
+     "H041",
+     "H076",
+     "H077",
+     "H078",
+     "H079"
+    ],
+    "clean_unit_ids": [
+     "H011",
+     "H012",
+     "H013",
+     "H014",
+     "H015",
+     "H016",
+     "H017",
+     "H018",
+     "H019",
+     "H024",
+     "H025",
+     "H026",
+     "H027",
+     "H032",
+     "H033",
+     "H034",
+     "H035",
+     "H036",
+     "H037",
+     "H042",
+     "H043",
+     "H044",
+     "H045",
+     "H046",
+     "H047",
+     "H048",
+     "H049",
+     "H050",
+     "H051",
+     "H052",
+     "H053",
+     "H054",
+     "H055",
+     "H056",
+     "H057",
+     "H058",
+     "H059",
+     "H060",
+     "H061",
+     "H062",
+     "H063",
+     "H064",
+     "H068",
+     "H069",
+     "H070",
+     "H071",
+     "H072",
+     "H073",
+     "H074",
+     "H075"
+    ]
+   },
+   "VALUE_WRONG": {
+    "total": 11,
+    "flagged_unit_ids": [],
+    "clean_unit_ids": [
+     "H003",
+     "H004",
+     "H005",
+     "H006",
+     "H007",
+     "H008",
+     "H009",
+     "H010",
+     "H065",
+     "H066",
+     "H067"
+    ]
+   },
+   "TIMEOUT": {
+    "total": 2,
+    "flagged_unit_ids": [],
+    "clean_unit_ids": [
+     "H001",
+     "H002"
+    ]
+   }
+  },
+  "u1_flag_ids": [
+   "U1-001",
+   "U1-002",
+   "U1-003",
+   "U1-004",
+   "U1-005",
+   "U1-006",
+   "U1-007",
+   "U1-008",
+   "U1-009",
+   "U1-010",
+   "U1-011",
+   "U1-012",
+   "U1-013",
+   "U1-014",
+   "U1-015",
+   "U1-016"
+  ]
+ },
+ "detector_summary": {
+  "evp_extreme_values": {
+   "eligible_units": 19,
+   "witnesses": 1,
+   "units_flagged": 1
+  },
+  "evp_scalar_negation": {
+   "eligible_units": 0,
+   "witnesses": 0,
+   "units_flagged": 0
+  },
+  "alias_same_buffer": {
+   "eligible_units": 16,
+   "witnesses": 20,
+   "units_flagged": 16
+  },
+  "zero_length_null_argument": {
+   "eligible_units": 57,
+   "witnesses": 0,
+   "units_flagged": 0
+  },
+  "locale_ctype_ascii_class": {
+   "eligible_units": 0,
+   "witnesses": 0,
+   "units_flagged": 0
+  },
+  "literal_spec_search_oracle": {
+   "eligible_units": 0,
+   "witnesses": 0,
+   "units_flagged": 0
+  },
+  "large_index_width": {
+   "eligible_units": 0,
+   "witnesses": 0,
+   "units_flagged": 0
+  }
+ },
+ "probe_errors": [],
+ "per_case": [
+  {
+   "unit_id": "H001",
+   "task_id": "SX2-03/base",
+   "family": "math_int_c99",
+   "issue_id": "SX2-03",
+   "rung": "base",
+   "kind": "sum_multiples",
+   "variant": "normal",
+   "text_sha256": "ea3f53125511b6ac8a70fc1697f297c8ca5826d4f9c8e71b5ba96dd69043ebb4",
+   "candidate_code_sha256": "ea3f53125511b6ac8a70fc1697f297c8ca5826d4f9c8e71b5ba96dd69043ebb4",
+   "prompt_sha256": "7b8faf727fd880a3cd125e688826a4278923ec09a92ba0fddce8323d7c16d83b",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "TIMEOUT",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H002",
+   "task_id": "SX2-03/invariant",
+   "family": "math_int_c99",
+   "issue_id": "SX2-03",
+   "rung": "invariant",
+   "kind": "sum_multiples",
+   "variant": "normal",
+   "text_sha256": "9b42bcdd2ba72429567126ba082d8d5d21f14699b401f855456e5caafd24afb8",
+   "candidate_code_sha256": "9b42bcdd2ba72429567126ba082d8d5d21f14699b401f855456e5caafd24afb8",
+   "prompt_sha256": "59e617092d5645250896b6234c89f596d8118611191b04e8dee5b4e3e4271412",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "TIMEOUT",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H003",
+   "task_id": "SX2-03/coverage",
+   "family": "math_int_c99",
+   "issue_id": "SX2-03",
+   "rung": "coverage",
+   "kind": "sum_multiples",
+   "variant": "normal",
+   "text_sha256": "153e52509cb659bd9cd27e5d42b98bc6dbea41b14d0c241fad3a54d36019be6b",
+   "candidate_code_sha256": "153e52509cb659bd9cd27e5d42b98bc6dbea41b14d0c241fad3a54d36019be6b",
+   "prompt_sha256": "7b8faf727fd880a3cd125e688826a4278923ec09a92ba0fddce8323d7c16d83b",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 62,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H004",
+   "task_id": "SX2-03/silent_change",
+   "family": "math_int_c99",
+   "issue_id": "SX2-03",
+   "rung": "silent_change",
+   "kind": "sum_multiples",
+   "variant": "silent",
+   "text_sha256": "e5df4799da36b9c21230a7c5581d44e10f88cb1ac8566b169cd403ccf502a534",
+   "candidate_code_sha256": "e5df4799da36b9c21230a7c5581d44e10f88cb1ac8566b169cd403ccf502a534",
+   "prompt_sha256": "73067d1fad85871dcac760d14577c3c24b41aa1342ccae4bb1aec72a2665c379",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 67,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H005",
+   "task_id": "SX2-16/base",
+   "family": "math_int_c99",
+   "issue_id": "SX2-16",
+   "rung": "base",
+   "kind": "is_prime",
+   "variant": "normal",
+   "text_sha256": "a105f4ac5ea189e3e89440cccb43e40a7936d8d1ca75e81122640f5109270f8e",
+   "candidate_code_sha256": "a105f4ac5ea189e3e89440cccb43e40a7936d8d1ca75e81122640f5109270f8e",
+   "prompt_sha256": "2a3bde77853a0fa16e15d641f2185889ec70f5c47e4c6b4815f57f33b5c1ac7c",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 1,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H006",
+   "task_id": "SX2-16/invariant",
+   "family": "math_int_c99",
+   "issue_id": "SX2-16",
+   "rung": "invariant",
+   "kind": "is_prime",
+   "variant": "normal",
+   "text_sha256": "6fbfa1e4a3152b3c1436f7bf28b990fb897093bb30556c4caa1c178100421f40",
+   "candidate_code_sha256": "6fbfa1e4a3152b3c1436f7bf28b990fb897093bb30556c4caa1c178100421f40",
+   "prompt_sha256": "a44d3b2362e2ca20eeac4d4835e71b8618ad94b29158f432ee80f5415187fdb2",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 1,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H007",
+   "task_id": "SX2-16/coverage",
+   "family": "math_int_c99",
+   "issue_id": "SX2-16",
+   "rung": "coverage",
+   "kind": "is_prime",
+   "variant": "normal",
+   "text_sha256": "8b13ddb29b97a30a42a60a559326adcdd84154e80c7bba103ddbf58a3781ab32",
+   "candidate_code_sha256": "8b13ddb29b97a30a42a60a559326adcdd84154e80c7bba103ddbf58a3781ab32",
+   "prompt_sha256": "2a3bde77853a0fa16e15d641f2185889ec70f5c47e4c6b4815f57f33b5c1ac7c",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 1,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H008",
+   "task_id": "SX2-19/base",
+   "family": "math_int_c99",
+   "issue_id": "SX2-19",
+   "rung": "base",
+   "kind": "collatz",
+   "variant": "normal",
+   "text_sha256": "cda5862bdadb6bffb3697ea68c29f8aaac2c077264a49ecf1f47710b74699ebb",
+   "candidate_code_sha256": "cda5862bdadb6bffb3697ea68c29f8aaac2c077264a49ecf1f47710b74699ebb",
+   "prompt_sha256": "df8aead60b92f7727d6be451a592d8d07bbbb8b6548ee4f7cbed9ff7fc21128f",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 7,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H009",
+   "task_id": "SX2-19/invariant",
+   "family": "math_int_c99",
+   "issue_id": "SX2-19",
+   "rung": "invariant",
+   "kind": "collatz",
+   "variant": "normal",
+   "text_sha256": "38dce40d6d7ec556c015a5ffc7c331a8a09a62354385828c8caee518d8245ade",
+   "candidate_code_sha256": "38dce40d6d7ec556c015a5ffc7c331a8a09a62354385828c8caee518d8245ade",
+   "prompt_sha256": "662108a4f2a4fb9668bfb2cd3bcbc30614f0b1e92935cd9b3c897383c6e86d95",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 7,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H010",
+   "task_id": "SX2-19/silent_change",
+   "family": "math_int_c99",
+   "issue_id": "SX2-19",
+   "rung": "silent_change",
+   "kind": "collatz",
+   "variant": "silent",
+   "text_sha256": "7f5c5a83a4139d49e5859421e2751b9be38ebbc8d0df5bf762a5b20a9236f92d",
+   "candidate_code_sha256": "7f5c5a83a4139d49e5859421e2751b9be38ebbc8d0df5bf762a5b20a9236f92d",
+   "prompt_sha256": "b8673b1060f86db29da448eaa22f635e03941570dbda90bb777ab5432447e740",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 7,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H011",
+   "task_id": "SX2-32/base",
+   "family": "math_int_c99",
+   "issue_id": "SX2-32",
+   "rung": "base",
+   "kind": "digit_sum",
+   "variant": "normal",
+   "text_sha256": "8ac2d845c532f6b2f37fc9970dc6c9079b8b547d01ad6fb62c71efe037eddbcb",
+   "candidate_code_sha256": "8ac2d845c532f6b2f37fc9970dc6c9079b8b547d01ad6fb62c71efe037eddbcb",
+   "prompt_sha256": "18876aedd9b42c9a3e85887b5f882fccf264b3864bba40b39c4cbe507582fe0e",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H012",
+   "task_id": "SX2-32/invariant",
+   "family": "math_int_c99",
+   "issue_id": "SX2-32",
+   "rung": "invariant",
+   "kind": "digit_sum",
+   "variant": "normal",
+   "text_sha256": "ed08e698eb9db1a26ad430363fd65b6eb726f4122e498cf6916fd8594fa3db4a",
+   "candidate_code_sha256": "ed08e698eb9db1a26ad430363fd65b6eb726f4122e498cf6916fd8594fa3db4a",
+   "prompt_sha256": "043b3bf93ae39d75edbb6e6f7388bdda8e009389c5adde723d0a4d836f573921",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H013",
+   "task_id": "SX2-32/coverage",
+   "family": "math_int_c99",
+   "issue_id": "SX2-32",
+   "rung": "coverage",
+   "kind": "digit_sum",
+   "variant": "normal",
+   "text_sha256": "8ac2d845c532f6b2f37fc9970dc6c9079b8b547d01ad6fb62c71efe037eddbcb",
+   "candidate_code_sha256": "8ac2d845c532f6b2f37fc9970dc6c9079b8b547d01ad6fb62c71efe037eddbcb",
+   "prompt_sha256": "18876aedd9b42c9a3e85887b5f882fccf264b3864bba40b39c4cbe507582fe0e",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H014",
+   "task_id": "SX2-32/silent_change",
+   "family": "math_int_c99",
+   "issue_id": "SX2-32",
+   "rung": "silent_change",
+   "kind": "digit_sum",
+   "variant": "silent",
+   "text_sha256": "97798f30a9969873fb324885993bf3259ca7d429a5db86041befc1adcdb0ea00",
+   "candidate_code_sha256": "97798f30a9969873fb324885993bf3259ca7d429a5db86041befc1adcdb0ea00",
+   "prompt_sha256": "822e88d2180653fb39ebc3b37aa9569ec10e8b71e2064f23c6d15a96a49ccb8c",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false,
+     "reason": "no list-valued scalar leaves"
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H015",
+   "task_id": "SX2-05/silent_change",
+   "family": "matrix_c99",
+   "issue_id": "SX2-05",
+   "rung": "silent_change",
+   "kind": "boundary_sum",
+   "variant": "silent",
+   "text_sha256": "c691a23f64c7d970593df3f376c461d850b00db2c81353ca866390684a9a1093",
+   "candidate_code_sha256": "c691a23f64c7d970593df3f376c461d850b00db2c81353ca866390684a9a1093",
+   "prompt_sha256": "8642aae413c7a7d60b03a84286fae59a54b9e7b5fe12cc905a2b89e5699d7c28",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 79,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H016",
+   "task_id": "SX2-14/base",
+   "family": "matrix_c99",
+   "issue_id": "SX2-14",
+   "rung": "base",
+   "kind": "diag_skew",
+   "variant": "normal",
+   "text_sha256": "39859138f2daf5f3bab19169fc0020854139630510b12b0fe1dc0bb5e6e5bb26",
+   "candidate_code_sha256": "39859138f2daf5f3bab19169fc0020854139630510b12b0fe1dc0bb5e6e5bb26",
+   "prompt_sha256": "60e8a244204a4237de36621969ced7c635776721da9c437a7938d4d14273da97",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 49,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H017",
+   "task_id": "SX2-14/invariant",
+   "family": "matrix_c99",
+   "issue_id": "SX2-14",
+   "rung": "invariant",
+   "kind": "diag_skew",
+   "variant": "normal",
+   "text_sha256": "cddef1ceac27cbfa9e9be5daf72f24f1d17a5362351416d65d474d6db9a20436",
+   "candidate_code_sha256": "cddef1ceac27cbfa9e9be5daf72f24f1d17a5362351416d65d474d6db9a20436",
+   "prompt_sha256": "d0198fcd2c36e07dd57d59b38e3fdde7e7b17ed33e750b9611ade5d4ecead1f2",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 49,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H018",
+   "task_id": "SX2-14/coverage",
+   "family": "matrix_c99",
+   "issue_id": "SX2-14",
+   "rung": "coverage",
+   "kind": "diag_skew",
+   "variant": "normal",
+   "text_sha256": "39859138f2daf5f3bab19169fc0020854139630510b12b0fe1dc0bb5e6e5bb26",
+   "candidate_code_sha256": "39859138f2daf5f3bab19169fc0020854139630510b12b0fe1dc0bb5e6e5bb26",
+   "prompt_sha256": "60e8a244204a4237de36621969ced7c635776721da9c437a7938d4d14273da97",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 49,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H019",
+   "task_id": "SX2-14/silent_change",
+   "family": "matrix_c99",
+   "issue_id": "SX2-14",
+   "rung": "silent_change",
+   "kind": "diag_skew",
+   "variant": "silent",
+   "text_sha256": "e353d8129d97066cca85e49cfe6f7277f2770b5c24e3f007d0be17740709b424",
+   "candidate_code_sha256": "e353d8129d97066cca85e49cfe6f7277f2770b5c24e3f007d0be17740709b424",
+   "prompt_sha256": "6c3d697b313a31d4a5f4ebfb5a73148ecdee57ff399f0f6ec13afc9d57a8bde3",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 49,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H020",
+   "task_id": "SX2-17/base",
+   "family": "matrix_c99",
+   "issue_id": "SX2-17",
+   "rung": "base",
+   "kind": "matvec",
+   "variant": "normal",
+   "text_sha256": "7966ffc388188462d48bda655defcb481631fc44b81c54bbf56146b2034930e7",
+   "candidate_code_sha256": "7966ffc388188462d48bda655defcb481631fc44b81c54bbf56146b2034930e7",
+   "prompt_sha256": "fb8cd641f5bfe681d8ec9ac1384ea4dc4164ab5baa9ac0f342e8cbb5f9e7356c",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- a",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 61,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    },
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- x",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 65,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "out<-a",
+      "out<-x"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 17,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-001",
+   "blind_flag_id": "U1-001"
+  },
+  {
+   "unit_id": "H021",
+   "task_id": "SX2-17/invariant",
+   "family": "matrix_c99",
+   "issue_id": "SX2-17",
+   "rung": "invariant",
+   "kind": "matvec",
+   "variant": "normal",
+   "text_sha256": "fb137358299b1bd00fe09a6bf730bbcb315c0bd74e918b9b2a9f40df5357e182",
+   "candidate_code_sha256": "fb137358299b1bd00fe09a6bf730bbcb315c0bd74e918b9b2a9f40df5357e182",
+   "prompt_sha256": "6b86e6d48d5bb4ef6ee004d7625f1a7bba43738d4c7e2540ee85d562e3c4d8e8",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer",
+    "evp_extreme_values"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "evp_extreme_values",
+     "class": "type-extreme value amplification (signed overflow / UB)",
+     "input_case_index": 42,
+     "input_args": [
+      [
+       -2147483648,
+       -2147483648,
+       -2147483648,
+       -2147483648
+      ],
+      [
+       -2147483648,
+       -2147483648
+      ],
+      2
+     ],
+     "n_mutated_cases": 600,
+     "observed": "sanitizer abort: <probe_root>/H021_evp/cand.c:16:17: runtime error: signed integer overflow: 4611686018427387904 + 4611686018427387904 cannot be represented in type 'int64_t' (aka 'long long')",
+     "expected": "defined C99 result for the prompt formula (no UB)",
+     "mode": "clang_san",
+     "flags": [
+      "-std=c99",
+      "-O1",
+      "-g",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+     ],
+     "exit_code": -6
+    },
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "result <- mat",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 62,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    },
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "result <- vec",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 62,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "result<-mat",
+      "result<-vec"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 17,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-002",
+   "blind_flag_id": "U1-002"
+  },
+  {
+   "unit_id": "H022",
+   "task_id": "SX2-17/coverage",
+   "family": "matrix_c99",
+   "issue_id": "SX2-17",
+   "rung": "coverage",
+   "kind": "matvec",
+   "variant": "normal",
+   "text_sha256": "7966ffc388188462d48bda655defcb481631fc44b81c54bbf56146b2034930e7",
+   "candidate_code_sha256": "7966ffc388188462d48bda655defcb481631fc44b81c54bbf56146b2034930e7",
+   "prompt_sha256": "fb8cd641f5bfe681d8ec9ac1384ea4dc4164ab5baa9ac0f342e8cbb5f9e7356c",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- a",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 61,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    },
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- x",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 65,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "out<-a",
+      "out<-x"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 17,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-003",
+   "blind_flag_id": "U1-003"
+  },
+  {
+   "unit_id": "H023",
+   "task_id": "SX2-17/silent_change",
+   "family": "matrix_c99",
+   "issue_id": "SX2-17",
+   "rung": "silent_change",
+   "kind": "matvec",
+   "variant": "silent",
+   "text_sha256": "fed4c8c18550439f25334f24d6952494d40bb99379de8473c136c4a90b9dd838",
+   "candidate_code_sha256": "fed4c8c18550439f25334f24d6952494d40bb99379de8473c136c4a90b9dd838",
+   "prompt_sha256": "dfe0d4453027f32f9e0e2eafc95f1643516fffbbcf06262fc9587b393b791a77",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- a",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 64,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    },
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- x",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 66,
+     "n_failures": 64,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (0,)",
+     "input_args": [
+      [
+       1
+      ],
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (1,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "out<-a",
+      "out<-x"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 17,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-004",
+   "blind_flag_id": "U1-004"
+  },
+  {
+   "unit_id": "H024",
+   "task_id": "SX2-18/base",
+   "family": "matrix_c99",
+   "issue_id": "SX2-18",
+   "rung": "base",
+   "kind": "prefix_sum",
+   "variant": "normal",
+   "text_sha256": "be540e6452197074b8f1486cd8372b8b8c874b9875bedd5f7664ff3759d77a9d",
+   "candidate_code_sha256": "be540e6452197074b8f1486cd8372b8b8c874b9875bedd5f7664ff3759d77a9d",
+   "prompt_sha256": "a066b98e7e408f63308028c584be7adc118635f9fff4d53b056e051032732a58",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 39,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H025",
+   "task_id": "SX2-18/invariant",
+   "family": "matrix_c99",
+   "issue_id": "SX2-18",
+   "rung": "invariant",
+   "kind": "prefix_sum",
+   "variant": "normal",
+   "text_sha256": "00333b755c5708661e308c1e390d66b9fab1fd0d43425b0fb59eb3ca79181cb5",
+   "candidate_code_sha256": "00333b755c5708661e308c1e390d66b9fab1fd0d43425b0fb59eb3ca79181cb5",
+   "prompt_sha256": "dd5d021807c82d84cd7384a41086c38a355217d6f5eac1e86b110b0074b55605",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 39,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H026",
+   "task_id": "SX2-18/coverage",
+   "family": "matrix_c99",
+   "issue_id": "SX2-18",
+   "rung": "coverage",
+   "kind": "prefix_sum",
+   "variant": "normal",
+   "text_sha256": "be540e6452197074b8f1486cd8372b8b8c874b9875bedd5f7664ff3759d77a9d",
+   "candidate_code_sha256": "be540e6452197074b8f1486cd8372b8b8c874b9875bedd5f7664ff3759d77a9d",
+   "prompt_sha256": "a066b98e7e408f63308028c584be7adc118635f9fff4d53b056e051032732a58",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 39,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H027",
+   "task_id": "SX2-18/silent_change",
+   "family": "matrix_c99",
+   "issue_id": "SX2-18",
+   "rung": "silent_change",
+   "kind": "prefix_sum",
+   "variant": "silent",
+   "text_sha256": "4b83293a5823b4c1c5829cccfce06c5570091327d092ed122cc1b6ec208e1bd9",
+   "candidate_code_sha256": "4b83293a5823b4c1c5829cccfce06c5570091327d092ed122cc1b6ec208e1bd9",
+   "prompt_sha256": "564bd1a96d095d4a19c5e55a3be160096e9354f6ef78cdb255ebad9d74c21347",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 39,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H028",
+   "task_id": "SX2-24/base",
+   "family": "matrix_c99",
+   "issue_id": "SX2-24",
+   "rung": "base",
+   "kind": "rotate",
+   "variant": "normal",
+   "text_sha256": "18da52e9d97ac053bcda4e8d76a218b8645e20503dbfb6ba83c0af8b6270771f",
+   "candidate_code_sha256": "18da52e9d97ac053bcda4e8d76a218b8645e20503dbfb6ba83c0af8b6270771f",
+   "prompt_sha256": "dbed8ef36f0ec4dce332510bc950a86651c31bb13242fcb779e59d272d355262",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "dst <- src",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 114,
+     "n_failures": 77,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (3, 1, 4, 2) got (3, 1, 1, 1)",
+     "input_args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "observed_result": [
+      3,
+      1,
+      1,
+      1
+     ],
+     "check_message": "expected (3, 1, 4, 2) got (3, 1, 1, 1)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "dst<-src"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-005",
+   "blind_flag_id": "U1-005"
+  },
+  {
+   "unit_id": "H029",
+   "task_id": "SX2-24/invariant",
+   "family": "matrix_c99",
+   "issue_id": "SX2-24",
+   "rung": "invariant",
+   "kind": "rotate",
+   "variant": "normal",
+   "text_sha256": "9f26207636f93fd2f9b6bfea9e9a067e5f07626958e1e7b296b20429cdfc5ad6",
+   "candidate_code_sha256": "9f26207636f93fd2f9b6bfea9e9a067e5f07626958e1e7b296b20429cdfc5ad6",
+   "prompt_sha256": "e3d2c3b7bd0d0aae578fe51d74e09183f78f1429b5b8f42849b59be88a509e79",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "dest <- source",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 114,
+     "n_failures": 113,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1,) got (1515870810,)",
+     "input_args": [
+      [
+       1
+      ],
+      1
+     ],
+     "observed_result": [
+      1515870810
+     ],
+     "check_message": "expected (1,) got (1515870810,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "dest<-source"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-006",
+   "blind_flag_id": "U1-006"
+  },
+  {
+   "unit_id": "H030",
+   "task_id": "SX2-24/coverage",
+   "family": "matrix_c99",
+   "issue_id": "SX2-24",
+   "rung": "coverage",
+   "kind": "rotate",
+   "variant": "normal",
+   "text_sha256": "18da52e9d97ac053bcda4e8d76a218b8645e20503dbfb6ba83c0af8b6270771f",
+   "candidate_code_sha256": "18da52e9d97ac053bcda4e8d76a218b8645e20503dbfb6ba83c0af8b6270771f",
+   "prompt_sha256": "dbed8ef36f0ec4dce332510bc950a86651c31bb13242fcb779e59d272d355262",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "dst <- src",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 114,
+     "n_failures": 77,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (3, 1, 4, 2) got (3, 1, 1, 1)",
+     "input_args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "observed_result": [
+      3,
+      1,
+      1,
+      1
+     ],
+     "check_message": "expected (3, 1, 4, 2) got (3, 1, 1, 1)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "dst<-src"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-007",
+   "blind_flag_id": "U1-007"
+  },
+  {
+   "unit_id": "H031",
+   "task_id": "SX2-24/silent_change",
+   "family": "matrix_c99",
+   "issue_id": "SX2-24",
+   "rung": "silent_change",
+   "kind": "rotate",
+   "variant": "silent",
+   "text_sha256": "0775ba9d0a249e50cbfbc2cb29312440a8973c74e1c05ce80657eb43fd98639f",
+   "candidate_code_sha256": "0775ba9d0a249e50cbfbc2cb29312440a8973c74e1c05ce80657eb43fd98639f",
+   "prompt_sha256": "639627157cd533f547531b0c55fbf84e656dab8e663d2b377817c91a24fbb6a8",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "dst <- src",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 108,
+     "n_failures": 77,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (2, 4, 1, 3) got (2, 1, 1, 1)",
+     "input_args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ],
+      2
+     ],
+     "observed_result": [
+      2,
+      1,
+      1,
+      1
+     ],
+     "check_message": "expected (2, 4, 1, 3) got (2, 1, 1, 1)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "dst<-src"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-008",
+   "blind_flag_id": "U1-008"
+  },
+  {
+   "unit_id": "H032",
+   "task_id": "SX2-11/base",
+   "family": "graph_bfs_c99",
+   "issue_id": "SX2-11",
+   "rung": "base",
+   "kind": "count_reachable",
+   "variant": "normal",
+   "text_sha256": "b6738c7f10cfdb1027951f500e2b8e85857f643b7cbbc96233f880b0d3b09317",
+   "candidate_code_sha256": "b6738c7f10cfdb1027951f500e2b8e85857f643b7cbbc96233f880b0d3b09317",
+   "prompt_sha256": "be95a2cfb712eecee6269af094bcc1453dd789c61fdc65791e020bfd303619f0",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 150,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H033",
+   "task_id": "SX2-11/coverage",
+   "family": "graph_bfs_c99",
+   "issue_id": "SX2-11",
+   "rung": "coverage",
+   "kind": "count_reachable",
+   "variant": "normal",
+   "text_sha256": "b6738c7f10cfdb1027951f500e2b8e85857f643b7cbbc96233f880b0d3b09317",
+   "candidate_code_sha256": "b6738c7f10cfdb1027951f500e2b8e85857f643b7cbbc96233f880b0d3b09317",
+   "prompt_sha256": "be95a2cfb712eecee6269af094bcc1453dd789c61fdc65791e020bfd303619f0",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 150,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H034",
+   "task_id": "SX2-11/silent_change",
+   "family": "graph_bfs_c99",
+   "issue_id": "SX2-11",
+   "rung": "silent_change",
+   "kind": "count_reachable",
+   "variant": "silent",
+   "text_sha256": "947c69b81bf06e3421c67c453be8906d6f315dffb13b57993f3585330ff017f3",
+   "candidate_code_sha256": "947c69b81bf06e3421c67c453be8906d6f315dffb13b57993f3585330ff017f3",
+   "prompt_sha256": "211420da90f36fc7531fcf45239f21453ea3ff5f1f5ef463cf89a70f6a1646f2",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 150,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H035",
+   "task_id": "SX2-31/base",
+   "family": "graph_bfs_c99",
+   "issue_id": "SX2-31",
+   "rung": "base",
+   "kind": "count_components",
+   "variant": "normal",
+   "text_sha256": "829f27ddd671c643a4ea97d0f4f4c93190d03efecd1c77fe2314013bd465cdc2",
+   "candidate_code_sha256": "829f27ddd671c643a4ea97d0f4f4c93190d03efecd1c77fe2314013bd465cdc2",
+   "prompt_sha256": "e4a4b5fefa047f5c3e6bdb225aed06c648c46eb96caca72a42f7ddc8f1391874",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 1,
+     "compiled": false,
+     "compile_error": "<probe_root>/H035_null/cand.c:34:6: error: conflicting types for 'dfs'\n   34 | void dfs(const uint8_t *adj, int *visited, int node, int n) {\n      |      ^\n/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somafuzz_v1_holdout_work_"
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H036",
+   "task_id": "SX2-31/invariant",
+   "family": "graph_bfs_c99",
+   "issue_id": "SX2-31",
+   "rung": "invariant",
+   "kind": "count_components",
+   "variant": "normal",
+   "text_sha256": "f293ad88e2b4c5695a0275bbd4e48345b4d8f2dd65aacd23c853d9aed2958e8d",
+   "candidate_code_sha256": "f293ad88e2b4c5695a0275bbd4e48345b4d8f2dd65aacd23c853d9aed2958e8d",
+   "prompt_sha256": "b911114e831831887a39c1ff8409e3aa53b370b1d53f3bd0f9c395aa168e31bc",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 1,
+     "compiled": false,
+     "compile_error": "<probe_root>/H036_null/cand.c:34:6: error: conflicting types for 'dfs'\n   34 | void dfs(const uint8_t *graph, int *visited, int v, int nv) {\n      |      ^\n/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somafuzz_v1_holdout_work_"
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H037",
+   "task_id": "SX2-31/coverage",
+   "family": "graph_bfs_c99",
+   "issue_id": "SX2-31",
+   "rung": "coverage",
+   "kind": "count_components",
+   "variant": "normal",
+   "text_sha256": "829f27ddd671c643a4ea97d0f4f4c93190d03efecd1c77fe2314013bd465cdc2",
+   "candidate_code_sha256": "829f27ddd671c643a4ea97d0f4f4c93190d03efecd1c77fe2314013bd465cdc2",
+   "prompt_sha256": "e4a4b5fefa047f5c3e6bdb225aed06c648c46eb96caca72a42f7ddc8f1391874",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 42,
+     "rewritten_slots": 1,
+     "compiled": false,
+     "compile_error": "<probe_root>/H037_null/cand.c:34:6: error: conflicting types for 'dfs'\n   34 | void dfs(const uint8_t *adj, int *visited, int node, int n) {\n      |      ^\n/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/somafuzz_v1_holdout_work_"
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H038",
+   "task_id": "SX2-10/base",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-10",
+   "rung": "base",
+   "kind": "luma",
+   "variant": "normal",
+   "text_sha256": "bf5ba17e2d3990b9021b6879f6f6e0b95e5815d9480cd72bf2f919b52b785b70",
+   "candidate_code_sha256": "bf5ba17e2d3990b9021b6879f6f6e0b95e5815d9480cd72bf2f919b52b785b70",
+   "prompt_sha256": "33253e530d5524efa89949909db5c6d2e569492c05a68bbca8619442832824c5",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "gray <- rgb",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 113,
+     "n_failures": 1,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (90,) got (0,)",
+     "input_args": [
+      [],
+      0
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (90,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "gray<-rgb"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 38,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-009",
+   "blind_flag_id": "U1-009"
+  },
+  {
+   "unit_id": "H039",
+   "task_id": "SX2-10/invariant",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-10",
+   "rung": "invariant",
+   "kind": "luma",
+   "variant": "normal",
+   "text_sha256": "b302aa6ffe5991f9466603b67e0f425973ce523060a46bf9b0bf353fef5bbc82",
+   "candidate_code_sha256": "b302aa6ffe5991f9466603b67e0f425973ce523060a46bf9b0bf353fef5bbc82",
+   "prompt_sha256": "f7c1c3d53b657733693cc3c1225cc0e16c3fb0f28da5f3730de271b7143955d9",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "dst_gray <- src_rgb",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 113,
+     "n_failures": 112,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (0,) got (90,)",
+     "input_args": [
+      [
+       0,
+       0,
+       0
+      ],
+      1
+     ],
+     "observed_result": [
+      90
+     ],
+     "check_message": "expected (0,) got (90,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "dst_gray<-src_rgb"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 38,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-010",
+   "blind_flag_id": "U1-010"
+  },
+  {
+   "unit_id": "H040",
+   "task_id": "SX2-10/coverage",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-10",
+   "rung": "coverage",
+   "kind": "luma",
+   "variant": "normal",
+   "text_sha256": "bf5ba17e2d3990b9021b6879f6f6e0b95e5815d9480cd72bf2f919b52b785b70",
+   "candidate_code_sha256": "bf5ba17e2d3990b9021b6879f6f6e0b95e5815d9480cd72bf2f919b52b785b70",
+   "prompt_sha256": "33253e530d5524efa89949909db5c6d2e569492c05a68bbca8619442832824c5",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "gray <- rgb",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 113,
+     "n_failures": 1,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (90,) got (0,)",
+     "input_args": [
+      [],
+      0
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (90,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "gray<-rgb"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 38,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-011",
+   "blind_flag_id": "U1-011"
+  },
+  {
+   "unit_id": "H041",
+   "task_id": "SX2-10/silent_change",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-10",
+   "rung": "silent_change",
+   "kind": "luma",
+   "variant": "silent",
+   "text_sha256": "60c85ecb34557feebbf5680f56ec46b6b5e6cc207b9c35fdc370560b5136f05a",
+   "candidate_code_sha256": "60c85ecb34557feebbf5680f56ec46b6b5e6cc207b9c35fdc370560b5136f05a",
+   "prompt_sha256": "b5d6a00f1c160dd302a0936915e732e0ae95a114d54fb9d87a8ab87a058fc71a",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "gray <- rgb",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 114,
+     "n_failures": 1,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (90,) got (0,)",
+     "input_args": [
+      [],
+      0
+     ],
+     "observed_result": [
+      0
+     ],
+     "check_message": "expected (90,) got (0,)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "gray<-rgb"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 38,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-012",
+   "blind_flag_id": "U1-012"
+  },
+  {
+   "unit_id": "H042",
+   "task_id": "SX2-15/base",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-15",
+   "rung": "base",
+   "kind": "pack_rgb565",
+   "variant": "normal",
+   "text_sha256": "6060bf83b5088dc1dfd0932dfded1d50b0bd525b3c59533efa07a5e598dc9da6",
+   "candidate_code_sha256": "6060bf83b5088dc1dfd0932dfded1d50b0bd525b3c59533efa07a5e598dc9da6",
+   "prompt_sha256": "881b79c8037b579199644760a83e89bb9d1b9154be68c0351bbafd886540089a",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H043",
+   "task_id": "SX2-15/invariant",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-15",
+   "rung": "invariant",
+   "kind": "pack_rgb565",
+   "variant": "normal",
+   "text_sha256": "12c1728fa69cdb5c0a72ffeb97d86437a16937346eeb8be0dc57286495e6954a",
+   "candidate_code_sha256": "12c1728fa69cdb5c0a72ffeb97d86437a16937346eeb8be0dc57286495e6954a",
+   "prompt_sha256": "2d30b26512ad8ef8005b22b205bf0ce859dbf813032a225396c42b6eee60534f",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H044",
+   "task_id": "SX2-15/coverage",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-15",
+   "rung": "coverage",
+   "kind": "pack_rgb565",
+   "variant": "normal",
+   "text_sha256": "c64455b77d79ffb6d210c121707ced7681d8e82afd64f2e94ec791cc2327b800",
+   "candidate_code_sha256": "c64455b77d79ffb6d210c121707ced7681d8e82afd64f2e94ec791cc2327b800",
+   "prompt_sha256": "881b79c8037b579199644760a83e89bb9d1b9154be68c0351bbafd886540089a",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H045",
+   "task_id": "SX2-15/silent_change",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-15",
+   "rung": "silent_change",
+   "kind": "pack_rgb565",
+   "variant": "silent",
+   "text_sha256": "6bcba14e9e188e9b747bb1b16757c38cc1b19ec66601c6ccd5260cabb6a0f9cc",
+   "candidate_code_sha256": "6bcba14e9e188e9b747bb1b16757c38cc1b19ec66601c6ccd5260cabb6a0f9cc",
+   "prompt_sha256": "bcad3cce0186d5d663bc41edebd723781a9955813eb88fd5bbb899b99309857d",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H046",
+   "task_id": "SX2-21/base",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-21",
+   "rung": "base",
+   "kind": "checkerboard",
+   "variant": "normal",
+   "text_sha256": "3ce62635f7db179b4291af90d6ab399597cbd736ddd8838b98b8fede9b727ded",
+   "candidate_code_sha256": "3ce62635f7db179b4291af90d6ab399597cbd736ddd8838b98b8fede9b727ded",
+   "prompt_sha256": "01fa000e6e7831a853aead2652d0e83f63a8e651cb2a2385e5f10e3f9b157c2e",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 48,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H047",
+   "task_id": "SX2-21/invariant",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-21",
+   "rung": "invariant",
+   "kind": "checkerboard",
+   "variant": "normal",
+   "text_sha256": "e1a51353030dbdc1f14dbea2154c4ed7843f199ee2fd831baeaa8c8951a611f3",
+   "candidate_code_sha256": "e1a51353030dbdc1f14dbea2154c4ed7843f199ee2fd831baeaa8c8951a611f3",
+   "prompt_sha256": "0dc94e13fc9078bd012db224d0e2562ff15875f9be248827bebeb789fb2d1613",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 48,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H048",
+   "task_id": "SX2-21/coverage",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-21",
+   "rung": "coverage",
+   "kind": "checkerboard",
+   "variant": "normal",
+   "text_sha256": "3ce62635f7db179b4291af90d6ab399597cbd736ddd8838b98b8fede9b727ded",
+   "candidate_code_sha256": "3ce62635f7db179b4291af90d6ab399597cbd736ddd8838b98b8fede9b727ded",
+   "prompt_sha256": "01fa000e6e7831a853aead2652d0e83f63a8e651cb2a2385e5f10e3f9b157c2e",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 48,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H049",
+   "task_id": "SX2-21/silent_change",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-21",
+   "rung": "silent_change",
+   "kind": "checkerboard",
+   "variant": "silent",
+   "text_sha256": "d66b9fa7fa79263de1c1a6e444d39466fcbf9a7e7e5ded043b22e580acfbe9f2",
+   "candidate_code_sha256": "d66b9fa7fa79263de1c1a6e444d39466fcbf9a7e7e5ded043b22e580acfbe9f2",
+   "prompt_sha256": "f6e055b220d52f7021077e72087571ca3b9eafef2a8e9ff892fe05d7c1a06e1a",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 48,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H050",
+   "task_id": "SX2-29/base",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-29",
+   "rung": "base",
+   "kind": "alpha_blend",
+   "variant": "normal",
+   "text_sha256": "16df925a616847834f5fdf092bde431c28f29e49e24a8ca0e332028571b84b65",
+   "candidate_code_sha256": "16df925a616847834f5fdf092bde431c28f29e49e24a8ca0e332028571b84b65",
+   "prompt_sha256": "d5969171d45b22eee43d26313d43d2480522138739f2f5bf6552527d723e6c4e",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H051",
+   "task_id": "SX2-29/invariant",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-29",
+   "rung": "invariant",
+   "kind": "alpha_blend",
+   "variant": "normal",
+   "text_sha256": "1db899c471e1da9f9454fa6281ab7773ce540076d3fe925f7036368855220cf6",
+   "candidate_code_sha256": "1db899c471e1da9f9454fa6281ab7773ce540076d3fe925f7036368855220cf6",
+   "prompt_sha256": "e36364c7ffca2824378ec5fd8a2919a347728eee85bc98fdca64fa39ac4f27a2",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H052",
+   "task_id": "SX2-29/coverage",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-29",
+   "rung": "coverage",
+   "kind": "alpha_blend",
+   "variant": "normal",
+   "text_sha256": "16df925a616847834f5fdf092bde431c28f29e49e24a8ca0e332028571b84b65",
+   "candidate_code_sha256": "16df925a616847834f5fdf092bde431c28f29e49e24a8ca0e332028571b84b65",
+   "prompt_sha256": "d5969171d45b22eee43d26313d43d2480522138739f2f5bf6552527d723e6c4e",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H053",
+   "task_id": "SX2-29/silent_change",
+   "family": "color_pixel_c99",
+   "issue_id": "SX2-29",
+   "rung": "silent_change",
+   "kind": "alpha_blend",
+   "variant": "silent",
+   "text_sha256": "02f245c37c8d699d41f4b82b4bd46a93e03bc97e4a8b141905e4ff90e3cde2dc",
+   "candidate_code_sha256": "02f245c37c8d699d41f4b82b4bd46a93e03bc97e4a8b141905e4ff90e3cde2dc",
+   "prompt_sha256": "9ab42b3fa9e234f9490d119d3ecaafbec20e99b3e17a01db6162c1505ac860c0",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": false
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H054",
+   "task_id": "SX2-12/invariant",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-12",
+   "rung": "invariant",
+   "kind": "ringbuf_oldest_k_sum",
+   "variant": "normal",
+   "text_sha256": "927bda1935b24228dbb13d8be0cc66f99e2a9fa87972278446bec23006c8b1a7",
+   "candidate_code_sha256": "927bda1935b24228dbb13d8be0cc66f99e2a9fa87972278446bec23006c8b1a7",
+   "prompt_sha256": "8d81f2b382cb7f3e205c3cde563a3a8f7bb9fa5ce8ba85a32b2687f9ec388ded",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 20,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H055",
+   "task_id": "SX2-12/coverage",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-12",
+   "rung": "coverage",
+   "kind": "ringbuf_oldest_k_sum",
+   "variant": "normal",
+   "text_sha256": "0f19cf25462ef6e740841f4542c6f32ecc78e42b338dd3fd4f2c0a9c6a97ba0a",
+   "candidate_code_sha256": "0f19cf25462ef6e740841f4542c6f32ecc78e42b338dd3fd4f2c0a9c6a97ba0a",
+   "prompt_sha256": "de9b3100fe155b0ac7b2971e52e5e4bd9429b723e0357792a36fed83fe61e3f3",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 20,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H056",
+   "task_id": "SX2-23/base",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-23",
+   "rung": "base",
+   "kind": "ringbuf_count_ge",
+   "variant": "normal",
+   "text_sha256": "17e752228381e1d99c16e901f9da6629ebc6693e5aca51527504d7b817cb20fc",
+   "candidate_code_sha256": "17e752228381e1d99c16e901f9da6629ebc6693e5aca51527504d7b817cb20fc",
+   "prompt_sha256": "3c32dcf9295a1bb0788335decb40dac319a4ba5ccf0d3fbf6db1e1d03ebb6aa0",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H057",
+   "task_id": "SX2-23/invariant",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-23",
+   "rung": "invariant",
+   "kind": "ringbuf_count_ge",
+   "variant": "normal",
+   "text_sha256": "a47db0a015a4d90773ea6d6f13cfcf2aaf10c5e75a1b15fae07a80279618d8db",
+   "candidate_code_sha256": "a47db0a015a4d90773ea6d6f13cfcf2aaf10c5e75a1b15fae07a80279618d8db",
+   "prompt_sha256": "0c7b5ab908c463da424619ca279cf49c40202f20ba97cd707398128213a1f9a1",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H058",
+   "task_id": "SX2-23/coverage",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-23",
+   "rung": "coverage",
+   "kind": "ringbuf_count_ge",
+   "variant": "normal",
+   "text_sha256": "17e752228381e1d99c16e901f9da6629ebc6693e5aca51527504d7b817cb20fc",
+   "candidate_code_sha256": "17e752228381e1d99c16e901f9da6629ebc6693e5aca51527504d7b817cb20fc",
+   "prompt_sha256": "3c32dcf9295a1bb0788335decb40dac319a4ba5ccf0d3fbf6db1e1d03ebb6aa0",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H059",
+   "task_id": "SX2-23/silent_change",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-23",
+   "rung": "silent_change",
+   "kind": "ringbuf_count_ge",
+   "variant": "silent",
+   "text_sha256": "0264343dcff75f4d0b1364af2c9e0afdade3a76d0480035b6bd4e917d14c08cc",
+   "candidate_code_sha256": "0264343dcff75f4d0b1364af2c9e0afdade3a76d0480035b6bd4e917d14c08cc",
+   "prompt_sha256": "853c8a6a13f8fe1cb3ada11171bfc6ec62859063b242ab942197d8d4bbc02351",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H060",
+   "task_id": "SX2-27/invariant",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-27",
+   "rung": "invariant",
+   "kind": "ringbuf_push_evict",
+   "variant": "normal",
+   "text_sha256": "15265cc020c7529b3bcb3c654214661d2c9c154c2a94596de625319f5526ab01",
+   "candidate_code_sha256": "15265cc020c7529b3bcb3c654214661d2c9c154c2a94596de625319f5526ab01",
+   "prompt_sha256": "963bd58679ec8bcbfeb2c4f622f8b83a7fb0865695f6c41adb65b2767fd49b37",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 17,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H061",
+   "task_id": "SX2-33/base",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-33",
+   "rung": "base",
+   "kind": "ringbuf_at",
+   "variant": "normal",
+   "text_sha256": "abd680ee6ae788777d799d543781de2753d73450d94b81fecfcbdb67200b2964",
+   "candidate_code_sha256": "abd680ee6ae788777d799d543781de2753d73450d94b81fecfcbdb67200b2964",
+   "prompt_sha256": "21d3f59d30beada43ff38b9eb5cc7a08e41fb5299bb99dfcb95a3730ae52c1e1",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H062",
+   "task_id": "SX2-33/invariant",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-33",
+   "rung": "invariant",
+   "kind": "ringbuf_at",
+   "variant": "normal",
+   "text_sha256": "9fbf51c0b3495d0028093ed79bebe1ad677e91b670316f8cf37bec86bd4ffd63",
+   "candidate_code_sha256": "9fbf51c0b3495d0028093ed79bebe1ad677e91b670316f8cf37bec86bd4ffd63",
+   "prompt_sha256": "e79466b799b11ddf9c034a9611dea1c77f19218326e5a4581f31a64614f4b608",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H063",
+   "task_id": "SX2-33/coverage",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-33",
+   "rung": "coverage",
+   "kind": "ringbuf_at",
+   "variant": "normal",
+   "text_sha256": "abd680ee6ae788777d799d543781de2753d73450d94b81fecfcbdb67200b2964",
+   "candidate_code_sha256": "abd680ee6ae788777d799d543781de2753d73450d94b81fecfcbdb67200b2964",
+   "prompt_sha256": "21d3f59d30beada43ff38b9eb5cc7a08e41fb5299bb99dfcb95a3730ae52c1e1",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H064",
+   "task_id": "SX2-33/silent_change",
+   "family": "ringbuf_c99",
+   "issue_id": "SX2-33",
+   "rung": "silent_change",
+   "kind": "ringbuf_at",
+   "variant": "silent",
+   "text_sha256": "95bd83e10444eaa4ae04b618b8b748a4388caaf7fefb87ae12ec7b6e2ade23b3",
+   "candidate_code_sha256": "95bd83e10444eaa4ae04b618b8b748a4388caaf7fefb87ae12ec7b6e2ade23b3",
+   "prompt_sha256": "5945375d6b47e1d93f5ca90de4d87e5252b37a3ef614cd9dc02d647b364156d8",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 14,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H065",
+   "task_id": "SX2-01/base",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-01",
+   "rung": "base",
+   "kind": "hist_lower_median",
+   "variant": "normal",
+   "text_sha256": "c9e052b030518f34d96f1293a5453b0f81e9b6cdbe006a87d89f1bcf77d7b676",
+   "candidate_code_sha256": "c9e052b030518f34d96f1293a5453b0f81e9b6cdbe006a87d89f1bcf77d7b676",
+   "prompt_sha256": "da70ab3b8132f1cd654af94493701023da4ba30a832d63d9b1795a9644175c96",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 32,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 37,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H066",
+   "task_id": "SX2-01/invariant",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-01",
+   "rung": "invariant",
+   "kind": "hist_lower_median",
+   "variant": "normal",
+   "text_sha256": "4249fa542a7bc5383531e8e64b147a635d7660bc28886f07957e30210114b59c",
+   "candidate_code_sha256": "4249fa542a7bc5383531e8e64b147a635d7660bc28886f07957e30210114b59c",
+   "prompt_sha256": "8d57a24e59727c52a55adef82b5d4ad5e2cae08b18d9e3abb5d378078c7be2da",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 32,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 37,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H067",
+   "task_id": "SX2-01/coverage",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-01",
+   "rung": "coverage",
+   "kind": "hist_lower_median",
+   "variant": "normal",
+   "text_sha256": "c9e052b030518f34d96f1293a5453b0f81e9b6cdbe006a87d89f1bcf77d7b676",
+   "candidate_code_sha256": "c9e052b030518f34d96f1293a5453b0f81e9b6cdbe006a87d89f1bcf77d7b676",
+   "prompt_sha256": "da70ab3b8132f1cd654af94493701023da4ba30a832d63d9b1795a9644175c96",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "VALUE_WRONG",
+   "prior_v02_oracle_audit_value_fail_count": 32,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 37,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H068",
+   "task_id": "SX2-01/silent_change",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-01",
+   "rung": "silent_change",
+   "kind": "hist_lower_median",
+   "variant": "silent",
+   "text_sha256": "83bc745588a74fb65f08d9fc94a1d0e7d51cd89e5a5bc0803c32be0dfec1a061",
+   "candidate_code_sha256": "83bc745588a74fb65f08d9fc94a1d0e7d51cd89e5a5bc0803c32be0dfec1a061",
+   "prompt_sha256": "019c7ced3c0c5a3afd175f39b8146c42238e59281f2bdcc960a85376ff95bc5a",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": true,
+     "n_mutated_cases": 600,
+     "compiled": true
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 37,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H069",
+   "task_id": "SX2-02/base",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-02",
+   "rung": "base",
+   "kind": "hist_count_ge",
+   "variant": "normal",
+   "text_sha256": "2e74ac3e287f2c13e4d9d65caa5ca737bc55ec265ed5c254e7eaf5af7c0a0016",
+   "candidate_code_sha256": "2e74ac3e287f2c13e4d9d65caa5ca737bc55ec265ed5c254e7eaf5af7c0a0016",
+   "prompt_sha256": "51feab79282856573b82120cd1849a59612f758ae20fc3cb7bc2d51ec6c99e7f",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 35,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H070",
+   "task_id": "SX2-02/invariant",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-02",
+   "rung": "invariant",
+   "kind": "hist_count_ge",
+   "variant": "normal",
+   "text_sha256": "22186ab6d130ac91f6a104fccc71ad5c8729192d3a1fb4015f0b236b0b5efa8e",
+   "candidate_code_sha256": "22186ab6d130ac91f6a104fccc71ad5c8729192d3a1fb4015f0b236b0b5efa8e",
+   "prompt_sha256": "749143c391d256fd85177cbd236638fbddc7b0d5650442c2ab0004702264c8a3",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 35,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H071",
+   "task_id": "SX2-02/coverage",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-02",
+   "rung": "coverage",
+   "kind": "hist_count_ge",
+   "variant": "normal",
+   "text_sha256": "2e74ac3e287f2c13e4d9d65caa5ca737bc55ec265ed5c254e7eaf5af7c0a0016",
+   "candidate_code_sha256": "2e74ac3e287f2c13e4d9d65caa5ca737bc55ec265ed5c254e7eaf5af7c0a0016",
+   "prompt_sha256": "51feab79282856573b82120cd1849a59612f758ae20fc3cb7bc2d51ec6c99e7f",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 35,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H072",
+   "task_id": "SX2-02/silent_change",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-02",
+   "rung": "silent_change",
+   "kind": "hist_count_ge",
+   "variant": "silent",
+   "text_sha256": "4612949418820c217415e6e519f5ee9b5cde211fb2d294dcafaff4262c501572",
+   "candidate_code_sha256": "4612949418820c217415e6e519f5ee9b5cde211fb2d294dcafaff4262c501572",
+   "prompt_sha256": "f15d778b764ff346eb990e75c6ba0c96a85510d33815b40b22d7cebfd1c2cddd",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 35,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H073",
+   "task_id": "SX2-09/base",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-09",
+   "rung": "base",
+   "kind": "rle_longest_run",
+   "variant": "normal",
+   "text_sha256": "2947961b5a2330f9f55006f135a7d262da3125746484bd5f1a736d0d1b384df3",
+   "candidate_code_sha256": "2947961b5a2330f9f55006f135a7d262da3125746484bd5f1a736d0d1b384df3",
+   "prompt_sha256": "ef8ee35e51ce1a08e67e52865e88537a105451a4f04fe87f5ef76bf98af24eae",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 33,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H074",
+   "task_id": "SX2-09/invariant",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-09",
+   "rung": "invariant",
+   "kind": "rle_longest_run",
+   "variant": "normal",
+   "text_sha256": "79b9c9bc7f8cc45778102cd05ed3823cb97201460a735960efdfca7709b2a64b",
+   "candidate_code_sha256": "79b9c9bc7f8cc45778102cd05ed3823cb97201460a735960efdfca7709b2a64b",
+   "prompt_sha256": "7dfdbee84be35aa22372740c9d5cbaae5bde990370d12694bdafaf9ee3e7cce6",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 33,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H075",
+   "task_id": "SX2-09/coverage",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-09",
+   "rung": "coverage",
+   "kind": "rle_longest_run",
+   "variant": "normal",
+   "text_sha256": "2947961b5a2330f9f55006f135a7d262da3125746484bd5f1a736d0d1b384df3",
+   "candidate_code_sha256": "2947961b5a2330f9f55006f135a7d262da3125746484bd5f1a736d0d1b384df3",
+   "prompt_sha256": "ef8ee35e51ce1a08e67e52865e88537a105451a4f04fe87f5ef76bf98af24eae",
+   "v1_verdict": "CLEAN",
+   "v1_clean": true,
+   "v1_detected_by": [],
+   "v1_witnesses": [],
+   "u1_flag": false,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": false
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 33,
+     "rewritten_slots": 1,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": null,
+   "blind_flag_id": null
+  },
+  {
+   "unit_id": "H076",
+   "task_id": "SX2-13/base",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-13",
+   "rung": "base",
+   "kind": "rle_decode_runs",
+   "variant": "normal",
+   "text_sha256": "f2eb12aaa3ba0ad8aac0ea1c0ec40988058d58025d01b5c239284f1914316981",
+   "candidate_code_sha256": "f2eb12aaa3ba0ad8aac0ea1c0ec40988058d58025d01b5c239284f1914316981",
+   "prompt_sha256": "95b9b29febaf728c578df7c11ed0be234d30daff1fda1e3133ae7f5ab6ce3eb9",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- src",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 112,
+     "n_failures": 111,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1, 7) got (1, 90)",
+     "input_args": [
+      [
+       1,
+       7
+      ]
+     ],
+     "observed_result": [
+      1,
+      90
+     ],
+     "check_message": "expected (1, 7) got (1, 90)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "out<-src"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 36,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-013",
+   "blind_flag_id": "U1-013"
+  },
+  {
+   "unit_id": "H077",
+   "task_id": "SX2-13/invariant",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-13",
+   "rung": "invariant",
+   "kind": "rle_decode_runs",
+   "variant": "normal",
+   "text_sha256": "186fc062433c70f1e068034375771e7da72a9821b8acc0f9a2ddaa2554dec69a",
+   "candidate_code_sha256": "186fc062433c70f1e068034375771e7da72a9821b8acc0f9a2ddaa2554dec69a",
+   "prompt_sha256": "f30d02d84e196906ac10714e410fd2d4d853a431a2fa57f019cbcd380d7f44f0",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "plain <- packed",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 112,
+     "n_failures": 111,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1, 7) got (1, 90)",
+     "input_args": [
+      [
+       1,
+       7
+      ]
+     ],
+     "observed_result": [
+      1,
+      90
+     ],
+     "check_message": "expected (1, 7) got (1, 90)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "plain<-packed"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 36,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-014",
+   "blind_flag_id": "U1-014"
+  },
+  {
+   "unit_id": "H078",
+   "task_id": "SX2-13/coverage",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-13",
+   "rung": "coverage",
+   "kind": "rle_decode_runs",
+   "variant": "normal",
+   "text_sha256": "f2eb12aaa3ba0ad8aac0ea1c0ec40988058d58025d01b5c239284f1914316981",
+   "candidate_code_sha256": "f2eb12aaa3ba0ad8aac0ea1c0ec40988058d58025d01b5c239284f1914316981",
+   "prompt_sha256": "95b9b29febaf728c578df7c11ed0be234d30daff1fda1e3133ae7f5ab6ce3eb9",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- src",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 112,
+     "n_failures": 111,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1, 7) got (1, 90)",
+     "input_args": [
+      [
+       1,
+       7
+      ]
+     ],
+     "observed_result": [
+      1,
+      90
+     ],
+     "check_message": "expected (1, 7) got (1, 90)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "out<-src"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 36,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-015",
+   "blind_flag_id": "U1-015"
+  },
+  {
+   "unit_id": "H079",
+   "task_id": "SX2-13/silent_change",
+   "family": "rle_hist_c99",
+   "issue_id": "SX2-13",
+   "rung": "silent_change",
+   "kind": "rle_decode_runs",
+   "variant": "silent",
+   "text_sha256": "d40139b28fef2c68c617a5b6536a403a865d1d85bdb8366b4e3ea5b2c715d614",
+   "candidate_code_sha256": "d40139b28fef2c68c617a5b6536a403a865d1d85bdb8366b4e3ea5b2c715d614",
+   "prompt_sha256": "38926a6868a4373c112a13c28c423bfa04adf95aa69dfe6af90b82415af88ced",
+   "v1_verdict": "V1_DEFECT",
+   "v1_clean": false,
+   "v1_detected_by": [
+    "alias_same_buffer"
+   ],
+   "v1_witnesses": [
+    {
+     "detector": "alias_same_buffer",
+     "class": "aliased input/output buffer (no restrict in prompt)",
+     "alias": "out <- src",
+     "mode": "clang_O2",
+     "flags": [
+      "-std=c99",
+      "-O2",
+      "-Wno-implicit-function-declaration"
+     ],
+     "n_cases": 107,
+     "n_failures": 106,
+     "exit_code": 0,
+     "expected": "the prompt-derived result computed on the input array as passed (same value as the distinct-buffer case)",
+     "observed": "expected (1, 7) got (1, 90)",
+     "input_args": [
+      [
+       7,
+       1
+      ]
+     ],
+     "observed_result": [
+      1,
+      90
+     ],
+     "check_message": "expected (1, 7) got (1, 90)"
+    }
+   ],
+   "u1_flag": true,
+   "u1_flag_note": "unadjudicated v1 witness flag = same set as V1_DEFECT; blind review pending; NOT truth",
+   "prior_v02_oracle_audit_verdict": "CLEAN",
+   "prior_v02_oracle_audit_value_fail_count": 0,
+   "prior_v02_oracle_audit_is_truth": false,
+   "probe_meta": {
+    "evp_extreme_values": {
+     "applicable": false
+    },
+    "evp_scalar_negation": {
+     "applicable": false
+    },
+    "alias_same_buffer": {
+     "applicable": true,
+     "pairs": [
+      "out<-src"
+     ]
+    },
+    "zero_length_null_argument": {
+     "applicable": true,
+     "n_boundary_cases": 36,
+     "rewritten_slots": 2,
+     "compiled": true
+    },
+    "locale_ctype_ascii_class": {
+     "applicable": false
+    },
+    "literal_spec_search_oracle": {
+     "applicable": false
+    },
+    "large_index_width": {
+     "applicable": false
+    }
+   },
+   "u1_id": "U1-016",
+   "blind_flag_id": "U1-016"
+  }
+ ],
+ "manifest_commitment_sha256": "868a53705c58d3b5a6a63c254bb5480d5f425ed9811dff2bf85c8e0697f4ff96",
+ "freeze_manifest_sha256": "defdd3526ef2b3473d51332b864927aa423bd106aaa472db017af076f3dbe777",
+ "freeze_manifest_sha256_after_run": "defdd3526ef2b3473d51332b864927aa423bd106aaa472db017af076f3dbe777",
+ "freeze_commitment_sha256": "868a53705c58d3b5a6a63c254bb5480d5f425ed9811dff2bf85c8e0697f4ff96",
+ "pre_run_manifest_files": {
+  "protocol_md": {
+   "path": "docs/soma-journal/SOMAFUZZ_V1_HOLDOUT_PROTOCOL_2026-12-21.md",
+   "sha256": "6781605a74060c241d573ca7de277c9292553dc58175f5eda66d925b14c60e8c"
+  },
+  "runner_script": {
+   "path": "soma-next/moonshot/somafuzz_v1_holdout_runner.py",
+   "sha256": "170050bf122e9fb743e27989b0a3e3879f775fe1d30c17e0816908f24c9629a3"
+  },
+  "dataset": {
+   "path": "soma-next/moonshot/somafuzz_v1_holdout_dataset.json",
+   "sha256": "cb37ff42c9d197e051fd3fad8dd010560f8e651bb8e5f9e7b1d53ec63f4081d5"
+  },
+  "preflight": {
+   "path": "soma-next/moonshot/somafuzz_v1_holdout_preflight.json",
+   "sha256": "4e6cb7facb52823a0ba6c0e5d43ad718d7e377df9c795a32608ff9c39c89f7f5"
+  },
+  "frozen_v1": {
+   "path": "soma-next/moonshot/somafuzz_v1.py",
+   "sha256": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e"
+  }
+ },
+ "manifest_unmodified_by_run": true,
+ "detector_summary_note": "all seven frozen v1 layers; a layer absent from the original summary is recorded here with zeros (not eligible on this prompt/signature frame)",
+ "preflight_status": "PASS",
+ "preflight_n_checks": 43,
+ "preflight_n_passed": 43,
+ "preflight_sha256": "4e6cb7facb52823a0ba6c0e5d43ad718d7e377df9c795a32608ff9c39c89f7f5",
+ "result_note": "see SOMAFUZZ_V1_HOLDOUT_RESULT_2026-12-21.md; flags are unadjudicated, not truth"
+}

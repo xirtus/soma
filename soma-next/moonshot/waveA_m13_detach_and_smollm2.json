@@ -1,0 +1,179 @@
+{
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "vram_gb": 39.5,
+  "wall_clock_s": 683.77,
+  "part1_m13_detach": {
+    "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "donor": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "intact_ppl": 1.7576,
+    "intact_exec": {
+      "greedy_pass": 2,
+      "bo_pass": 3,
+      "total": 8,
+      "held_greedy": 2,
+      "held_bo": 2,
+      "per_task": {
+        "t1_crc16_ccitt": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t2_uleb128_codec": {
+          "split": "train",
+          "greedy": false,
+          "bo": true
+        },
+        "t3_ring_buffer": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t4_q15_saturating": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "h1_fnv1a_64": {
+          "split": "held_out",
+          "greedy": true,
+          "bo": true
+        },
+        "h2_rle_pairs_255": {
+          "split": "held_out",
+          "greedy": false,
+          "bo": false
+        },
+        "h3_tlv_frame_parse": {
+          "split": "held_out",
+          "greedy": true,
+          "bo": true
+        },
+        "h4_bitpack_u5": {
+          "split": "held_out",
+          "greedy": false,
+          "bo": false
+        }
+      }
+    },
+    "chimera_wake_pct": 50.23,
+    "chimera_exec": {
+      "greedy_pass": 2,
+      "bo_pass": 2,
+      "total": 8,
+      "held_greedy": 2,
+      "held_bo": 2,
+      "per_task": {
+        "t1_crc16_ccitt": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t2_uleb128_codec": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t3_ring_buffer": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t4_q15_saturating": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "h1_fnv1a_64": {
+          "split": "held_out",
+          "greedy": true,
+          "bo": true
+        },
+        "h2_rle_pairs_255": {
+          "split": "held_out",
+          "greedy": false,
+          "bo": false
+        },
+        "h3_tlv_frame_parse": {
+          "split": "held_out",
+          "greedy": true,
+          "bo": true
+        },
+        "h4_bitpack_u5": {
+          "split": "held_out",
+          "greedy": false,
+          "bo": false
+        }
+      }
+    },
+    "fold_stats": {
+      "folded_tasks": 3,
+      "steps": 20,
+      "final_loss": 0.2625
+    },
+    "organs_remaining": 0,
+    "adapters_remaining": 0,
+    "detached_ppl": 1.7566,
+    "core_drift_pct": -0.06,
+    "detached_exec": {
+      "greedy_pass": 2,
+      "bo_pass": 4,
+      "total": 8,
+      "held_greedy": 2,
+      "held_bo": 2,
+      "per_task": {
+        "t1_crc16_ccitt": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t2_uleb128_codec": {
+          "split": "train",
+          "greedy": false,
+          "bo": true
+        },
+        "t3_ring_buffer": {
+          "split": "train",
+          "greedy": false,
+          "bo": false
+        },
+        "t4_q15_saturating": {
+          "split": "train",
+          "greedy": false,
+          "bo": true
+        },
+        "h1_fnv1a_64": {
+          "split": "held_out",
+          "greedy": true,
+          "bo": true
+        },
+        "h2_rle_pairs_255": {
+          "split": "held_out",
+          "greedy": false,
+          "bo": false
+        },
+        "h3_tlv_frame_parse": {
+          "split": "held_out",
+          "greedy": true,
+          "bo": true
+        },
+        "h4_bitpack_u5": {
+          "split": "held_out",
+          "greedy": false,
+          "bo": false
+        }
+      }
+    }
+  },
+  "part2_smollm2_xfamily": {
+    "host": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "donor": "Qwen/Qwen3-4B",
+    "intact_ppl": 1.7892,
+    "host_ctrl_ppl": 1.7071,
+    "host_ctrl_surv": 104.81,
+    "chimera_dense_ppl": 2620.4804,
+    "chimera_dense_surv": 0.07,
+    "epistemic_40_wake_pct": 38.18,
+    "epistemic_40_flops_saved_pct": 61.82,
+    "epistemic_40_ppl": 29.2684
+  }
+}

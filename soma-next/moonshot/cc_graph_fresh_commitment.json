@@ -1,0 +1,24 @@
+{
+  "evaluation_status": "UNRUN",
+  "evaluation_status_at_commit": "UNRUN",
+  "evaluations_at_seed_commit": 0,
+  "manifest_committed_at_utc": "2026-12-21T06:25:54Z",
+  "manifest_schema": "soma.capability_compiler.graph_fresh.tasks/1",
+  "manifest_sha256": "31ac84cc8a370cc6f7261f3126e5c87621c177aaa5ac67598543c49eb87e64bd",
+  "mint_version": "cc-graph-fresh-mint/1.0.0",
+  "model_runs": 0,
+  "n_issues": 10,
+  "n_tasks": 40,
+  "note": "Seed commitment written BEFORE minting and before any model evaluation. Seed hash is sha256(domain + seed hex); seed stays in the separate reveal file. This commitment is for a FRESH panel only (no v0.1/v0.2 task is reused).",
+  "rung_counts": {
+    "base": 10,
+    "coverage": 10,
+    "invariant": 10,
+    "silent_change": 10
+  },
+  "schema": "soma.capability_compiler.graph_fresh.commitment/1",
+  "seed_committed_at_utc": "2026-12-21T06:23:38Z",
+  "seed_scheme": "sha256('soma-cc-graph-fresh-seed-v1:' + lowercase_hex_seed)",
+  "seed_sha256": "ccabd108c3023ac22413c07acd134f1c3bd62d2a60806e49607d4dae8e76314c",
+  "spec_version": "capability-compiler-graph-fresh-design-2026-12-21"
+}

@@ -1,0 +1,69 @@
+{
+  "experiment": "MB-111",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 113.5,
+  "loo_cross_skill_overlap_pct": 33.06,
+  "results": [
+    {
+      "k_atoms": 16,
+      "genome_bytes_fp16": 64,
+      "genome_bytes_int8": 32,
+      "compression_vs_14b_millions_x": 460.94,
+      "unseen_n": 9,
+      "unseen_pct": 75.0,
+      "core_ppl": 1.778,
+      "core_drift_pct": -0.11
+    },
+    {
+      "k_atoms": 32,
+      "genome_bytes_fp16": 128,
+      "genome_bytes_int8": 64,
+      "compression_vs_14b_millions_x": 230.47,
+      "unseen_n": 10,
+      "unseen_pct": 83.33,
+      "core_ppl": 1.7765,
+      "core_drift_pct": -0.19
+    },
+    {
+      "k_atoms": 64,
+      "genome_bytes_fp16": 256,
+      "genome_bytes_int8": 128,
+      "compression_vs_14b_millions_x": 115.23,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7774,
+      "core_drift_pct": -0.14
+    },
+    {
+      "k_atoms": 128,
+      "genome_bytes_fp16": 512,
+      "genome_bytes_int8": 256,
+      "compression_vs_14b_millions_x": 57.62,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7755,
+      "core_drift_pct": -0.24
+    },
+    {
+      "k_atoms": 256,
+      "genome_bytes_fp16": 1024,
+      "genome_bytes_int8": 512,
+      "compression_vs_14b_millions_x": 28.81,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7748,
+      "core_drift_pct": -0.29
+    }
+  ],
+  "best_sub1kb_genome": {
+    "k_atoms": 64,
+    "genome_bytes_fp16": 256,
+    "genome_bytes_int8": 128,
+    "compression_vs_14b_millions_x": 115.23,
+    "unseen_n": 12,
+    "unseen_pct": 100.0,
+    "core_ppl": 1.7774,
+    "core_drift_pct": -0.14
+  },
+  "verdict": "KEEP"
+}

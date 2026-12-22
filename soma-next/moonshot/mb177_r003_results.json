@@ -1,0 +1,74 @@
+{
+  "experiment": "MB177_r003",
+  "scope": "compression only",
+  "host": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "templates": [
+    "Fetch telemetry {}",
+    "Look up the reading for {}"
+  ],
+  "rows": 16384,
+  "bindings": 96,
+  "results": {
+    "r002_fp32": {
+      "correct_keys": 48,
+      "exact_values": 48,
+      "exact_per_batch": [
+        24,
+        24
+      ]
+    },
+    "packed_int4": {
+      "correct_keys": 48,
+      "exact_values": 48,
+      "exact_per_batch": [
+        24,
+        24
+      ]
+    }
+  },
+  "same_label_count": 48,
+  "chunk_rows": 128,
+  "persistent_bytes": {
+    "packed": 16777216,
+    "scales": 65536,
+    "signs": 2048,
+    "labels": 131072,
+    "codes": 49152,
+    "rls": 65536
+  },
+  "packed_total_bytes": 17090560,
+  "dense_total_bytes": 134463488,
+  "offline_dense_and_packed_coexist": true,
+  "cuda_fixture_peak_bytes_excluding_encoder": 543673856,
+  "cuda_conversion_peak_bytes": 164422144,
+  "cuda_from_embeddings": {
+    "dense": {
+      "batch_size": 48,
+      "repeats": 5,
+      "batch_ms": 0.3704832077026367,
+      "amortized_ms_per_query": 0.007718400160471598,
+      "baseline_allocated_bytes": 143383040,
+      "peak_allocated_bytes": 146529280,
+      "workspace_bytes": 3146240
+    },
+    "packed": {
+      "batch_size": 48,
+      "repeats": 5,
+      "batch_ms": 36.69811096191406,
+      "amortized_ms_per_query": 0.7645439783732096,
+      "baseline_allocated_bytes": 26012672,
+      "peak_allocated_bytes": 27718656,
+      "workspace_bytes": 1705984
+    },
+    "packed_single": {
+      "batch_size": 1,
+      "repeats": 5,
+      "batch_ms": 36.162969970703124,
+      "amortized_ms_per_query": 36.162969970703124,
+      "baseline_allocated_bytes": 26012672,
+      "peak_allocated_bytes": 27333632,
+      "workspace_bytes": 1320960
+    }
+  },
+  "verdict": "KEEP_COMPRESSION"
+}

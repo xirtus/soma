@@ -1,0 +1,103 @@
+{
+  "schema": "somac-cleanroom-v0.2-manifest",
+  "version": "0.2.0",
+  "generated_utc": "2026-12-21T14:11:29Z",
+  "status": "FROZEN v0.2 SEED; VALIDATION PASS (reference/oracle only; UBSan); NO CANDIDATE/MODEL/GPU RUN; NO CAPABILITY CLAIM; G0 STOP",
+  "seed": "1a55c796a68b158cebb6b81b67c4c9ec",
+  "task_count": 16,
+  "frozen_utc": "2026-12-21T14:11:13Z",
+  "files": {
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_tasks.json": {
+      "sha256": "2d034a7b1a23c2bda96e0690f7a114f9fcf691ed71ae7ce8c6f67d0300ac9957",
+      "bytes": 111499
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_freeze.json": {
+      "sha256": "bd1461bbcc5fc2b4cdad5dcd62be5cefe69b9ebb51e2ed0e17a70900e13171bf",
+      "bytes": 6707
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_validation_results.json": {
+      "sha256": "2cfa602d4666957d88502227da0292a0d9895bd745f6d5e4f202ee5fa9a91ee1",
+      "bytes": 6759
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/SOMACLEANROOM_V02_PROTOCOL.md": {
+      "sha256": "cb88f7b55373e9580e2d486df2696a8dfc35a0b3f24f1e533b681aeb45d16163",
+      "bytes": 11087
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_oracle_defect_log.md": {
+      "sha256": "3194ff59ec01e17e823eab838c4d3f16b7d981c1de28f6da24948bb5e30b93f1",
+      "bytes": 873
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_anchor_set.json": {
+      "sha256": "145a593da987e07c61f788ecce1c6194d32f746de62092ca8b852495378e574c",
+      "bytes": 12146
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/build_anchor_set_v02.py": {
+      "sha256": "a837d641813b1f8833579ae98b047bab3a919f89c347d06da1b18de02af8b299",
+      "bytes": 4466
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_anchor_validation_results.json": {
+      "sha256": "f11eb2dec3cdc5476311b6bb7827b38fa6324e2bfa30529a132ed5cf7c38049d",
+      "bytes": 1627
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_overlap_check.py": {
+      "sha256": "e2fb1ec5c99cacea4e41eece676d625e3394005e895386858ce08d280e17d929",
+      "bytes": 12024
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_overlap_check.json": {
+      "sha256": "fcc89367ca4266ebdd4c783f222a3838e1f6aa8df49ff78d65c52379192b5892",
+      "bytes": 24063
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/somac_v02_overlap_check.md": {
+      "sha256": "f499d8b346603266124050f07fb930d3cb580444b00a4e32c747ad425915cc6c",
+      "bytes": 3072
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/validate_somac_v02.py": {
+      "sha256": "084e431e11bf0549ffae2157d859659ce11bc453e29949bb25506b762b111992",
+      "bytes": 44095
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/build_somac_v02.py": {
+      "sha256": "fbf9ff704d5a4d738e1e7c131766d41373603a9247195834ed890afc58f6eba3",
+      "bytes": 14288
+    },
+    "soma-next/moonshot/somac_cleanroom_v0_2/freeze_somac_v02.py": {
+      "sha256": "0d321b35d31507b469a036d6e2c4abdfd5fbadefb380186b347002cdd5f64007",
+      "bytes": 2986
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_2_DESIGN_2026-12-21.md": {
+      "sha256": "4977eafd08a9c297d37a5259655c1ebbd551f243b92b6659f79e8557d2695413",
+      "bytes": 5338
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_2_AUDIT_RESPONSE_2026-12-21.md": {
+      "sha256": "58958de669a22dce5b93cfaec17fae8a6aa8ea13199c85ed9c34ab8f0753122b",
+      "bytes": 5628
+    }
+  },
+  "validation": {
+    "status": "PASS_SEED_VALIDATION_ONLY_NO_CAPABILITY_CLAIM",
+    "totals": {
+      "compile_units_passed": 16,
+      "tasks_passed": 16,
+      "exercised_boundary_cases": 136,
+      "seeded_property_cases": 3566,
+      "value_assertions": 10303,
+      "schema_value_assertions": 172
+    },
+    "run_started_utc": "2026-12-21T14:11:13Z",
+    "run_finished_utc": "2026-12-21T14:11:22Z"
+  },
+  "overlap_check": {
+    "hits": {
+      "exact_prompt_matches": 0,
+      "exact_entry_symbol_matches": 0,
+      "semantic_duplicate_tasks": 0,
+      "semantic_distinct_tasks": 16,
+      "all_16_compared": true
+    },
+    "records": 506,
+    "distinct_prompts": 391,
+    "cl02_records": 40
+  },
+  "freeze_sha256": "bd1461bbcc5fc2b4cdad5dcd62be5cefe69b9ebb51e2ed0e17a70900e13171bf",
+  "g0_state": "STOP",
+  "supersedes_v0_1_tasks_sha256": "f9146b70f5e560f9f2e61662b80abe8be68e8bd344358e88537ccfbf7b18b22d"
+}

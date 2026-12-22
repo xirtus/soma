@@ -1,0 +1,86 @@
+{
+  "schema": "soma.somasynth.v0_2.tasks/1",
+  "created_utc": "2026-12-21T10:15:00+00:00",
+  "note": "SomaSynth v0.2 REPAIR fresh set V01-V06. NL spec written first; contracts are relational/quantified characterisations and contain no direct `return_value == <answer expression>` ensures. New functions only; no v0.1 F01-F10 or W01-W05 contract is reused for this claim.",
+  "n_tasks": 6,
+  "tasks": [
+    {
+      "task_id": "V01",
+      "name": "align_up_8_u32",
+      "fn": "align_up_8_u32",
+      "backend": "sat",
+      "nl_spec": "Return the smallest multiple of 8 that is greater than or equal to x. The input is at most 2^32-8 so the answer fits uint32_t. No division formula is specified; only the ordering/minimality of the answer is.",
+      "contract_kind": "relational: order + divisibility + minimality",
+      "prefix": "#include <stdint.h>\n\nuint32_t align_up_8_u32(uint32_t x)\n__CPROVER_requires(x <= 4294967288u)\n__CPROVER_ensures(__CPROVER_return_value >= x)\n__CPROVER_ensures(__CPROVER_return_value % 8u == 0u)\n__CPROVER_ensures(__CPROVER_return_value - x < 8u)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "5dda79308b1aabf7b8f3c912a7518aa4d6a37d9ffc0fbbb4ce90076811af37d8",
+      "reference_body": "  return (x + 7u) & ~7u;\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "V02",
+      "name": "avg_ceil_u32",
+      "fn": "avg_ceil_u32",
+      "backend": "sat",
+      "nl_spec": "Return the ceiling of the average of the two uint32_t arguments, computed without overflow. The spec only says the result r satisfies 2r >= a+b and 2r < a+b+2 in 64-bit arithmetic (and is a uint32 value).",
+      "contract_kind": "relational inequalities in 64-bit arithmetic",
+      "prefix": "#include <stdint.h>\n\nuint32_t avg_ceil_u32(uint32_t a, uint32_t b)\n__CPROVER_ensures((uint64_t)__CPROVER_return_value * 2ULL >= (uint64_t)a + (uint64_t)b)\n__CPROVER_ensures((uint64_t)__CPROVER_return_value * 2ULL < (uint64_t)a + (uint64_t)b + 2ULL)\n__CPROVER_ensures((uint64_t)__CPROVER_return_value <= 4294967295ULL)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "ea4a0803f0e0f2783acc64e92a43173522617874b84a5747fb677356dfd07271",
+      "reference_body": "  return (a | b) - ((a ^ b) >> 1);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "V03",
+      "name": "is_pow2_u32",
+      "fn": "is_pow2_u32",
+      "backend": "smt2",
+      "nl_spec": "Return 1 if x is a power of two (x is nonzero and equals 2^k for some 0 <= k < 32), and 0 otherwise. The contract states this via a quantified existence condition, not a bit trick.",
+      "contract_kind": "quantified existence: x == 2^k for some k<32",
+      "prefix": "#include <stdint.h>\n\nint is_pow2_u32(uint32_t x)\n__CPROVER_ensures(__CPROVER_return_value == 0 || __CPROVER_return_value == 1)\n__CPROVER_ensures((__CPROVER_return_value == 1) == (x != 0u && __CPROVER_exists { uint32_t k; k < 32u && x == (1u << k) }))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "3d971d4a4e03d821ed016cc4db3951a968c9f99930f7513e6d03575397c41964",
+      "reference_body": "  return (x != 0u) && ((x & (x - 1u)) == 0u);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "V04",
+      "name": "sort3_i32",
+      "fn": "sort3_i32",
+      "backend": "sat",
+      "nl_spec": "Sort three distinct int32 objects in place: on return *a <= *b <= *c and the three final values are a permutation of the three old values. Pointers are fresh and pairwise distinct. No comparison network is described.",
+      "contract_kind": "pointer frame + sortedness + permutation-of-old values",
+      "prefix": "#include <stdint.h>\n\nvoid sort3_i32(int32_t *a, int32_t *b, int32_t *c)\n__CPROVER_requires(__CPROVER_is_fresh(a, sizeof(int32_t)))\n__CPROVER_requires(__CPROVER_is_fresh(b, sizeof(int32_t)))\n__CPROVER_requires(__CPROVER_is_fresh(c, sizeof(int32_t)))\n__CPROVER_requires(a != b && a != c && b != c)\n__CPROVER_assigns(*a, *b, *c)\n__CPROVER_ensures(*a <= *b && *b <= *c)\n__CPROVER_ensures((*a == __CPROVER_old(*a) && *b == __CPROVER_old(*b) && *c == __CPROVER_old(*c)) ||\n                  (*a == __CPROVER_old(*a) && *b == __CPROVER_old(*c) && *c == __CPROVER_old(*b)) ||\n                  (*a == __CPROVER_old(*b) && *b == __CPROVER_old(*a) && *c == __CPROVER_old(*c)) ||\n                  (*a == __CPROVER_old(*b) && *b == __CPROVER_old(*c) && *c == __CPROVER_old(*a)) ||\n                  (*a == __CPROVER_old(*c) && *b == __CPROVER_old(*a) && *c == __CPROVER_old(*b)) ||\n                  (*a == __CPROVER_old(*c) && *b == __CPROVER_old(*b) && *c == __CPROVER_old(*a)))\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "fba8383017f0b9d096aadc4345d22e716a3a55d2712bf4187fe966b72ed5d2ae",
+      "reference_body": "  int32_t x = *a, y = *b, z = *c, t;\n  if (x > y) { t = x; x = y; y = t; }\n  if (y > z) { t = y; y = z; z = t; }\n  if (x > y) { t = x; x = y; y = t; }\n  *a = x; *b = y; *c = z;\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "V05",
+      "name": "reverse_bytes_u32",
+      "fn": "reverse_bytes_u32",
+      "backend": "smt2",
+      "nl_spec": "Return the uint32 whose byte order is reversed: for every byte index i in 0..3, byte i of the result equals byte 3-i of x. The contract states this byte-wise relation.",
+      "contract_kind": "quantified byte-wise permutation relation",
+      "prefix": "#include <stdint.h>\n\nuint32_t reverse_bytes_u32(uint32_t x)\n__CPROVER_ensures(__CPROVER_forall { uint32_t i; (i < 4u) ==> (((__CPROVER_return_value >> (8u * i)) & 0xFFu) == ((x >> (8u * (3u - i))) & 0xFFu)) })\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "67ca5abe9361b528a5d68816ce0554b43e5cb1f09d1d2f7777da3e3d1a6a2c40",
+      "reference_body": "  return ((x & 0x000000FFu) << 24) | ((x & 0x0000FF00u) << 8) | ((x & 0x00FF0000u) >> 8) | ((x >> 24) & 0xFFu);\n",
+      "needs_loop_invariant": false
+    },
+    {
+      "task_id": "V06",
+      "name": "max3_u32",
+      "fn": "max3_u32",
+      "backend": "sat",
+      "nl_spec": "Return the maximum of three uint32_t values: the returned value is one of a,b,c and is at least each of them. The spec characterizes the answer by ordering, not by an expression for it.",
+      "contract_kind": "relational maximum characterisation (order + membership)",
+      "prefix": "#include <stdint.h>\n\nstatic uint32_t umax3(uint32_t p, uint32_t q) { return p > q ? p : q; }\nstatic uint32_t umin3(uint32_t p, uint32_t q) { return p < q ? p : q; }\n\nuint32_t max3_u32(uint32_t a, uint32_t b, uint32_t c)\n__CPROVER_ensures(__CPROVER_return_value >= a)\n__CPROVER_ensures(__CPROVER_return_value >= b)\n__CPROVER_ensures(__CPROVER_return_value >= c)\n__CPROVER_ensures(__CPROVER_return_value == a || __CPROVER_return_value == b || __CPROVER_return_value == c)\n{\n",
+      "suffix": "}\n",
+      "prefix_sha256": "4bbced6fb46c075f35f692caf61e0d87a916884132892430cc0b986cf5859258",
+      "reference_body": "  return umax3(umax3(a, b), c);\n",
+      "needs_loop_invariant": false
+    }
+  ]
+}

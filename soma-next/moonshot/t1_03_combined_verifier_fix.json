@@ -1,0 +1,35 @@
+{
+  "schema": "soma.t1_03.combined_verifier_fix/0.1",
+  "status": "APPLIED_TO_CENTRAL_VERIFY_C99_FENCED_AND_REGRESSION_PASSED",
+  "file": "soma-next/moonshot/verify_c99_fixed.py",
+  "checks": {
+    "176_corrected_harness": true,
+    "336_long420_no_string_edit": true,
+    "d12_11_exit_ctor_attacks_accepted": 0,
+    "valid_refs_original_harnesses": 9,
+    "valid_refs_with_corrected_crc_harness": 10
+  },
+  "fixes": [
+    "extract_fenced_block accepts unterminated opening fence",
+    "BASE_HEADERS adds limits.h",
+    "random post-harness acceptance nonce + forbidden constructor/exit/asm screening"
+  ],
+  "caveat": "Proposed standalone function; not applied to soma_v2_engine central. Corrected CRC is benchmark errata, not a model change.",
+  "tests": {
+    "file": "soma-next/moonshot/test_verify_c99_fixed.py",
+    "command": "python3 -m unittest test_verify_c99_fixed.py -v",
+    "result": "7/7 OK",
+    "seconds": 1.744
+  },
+  "central_module_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+  "central_regression": {
+    "176": true,
+    "336": true,
+    "exit_ctor_attacks_accepted": 0,
+    "valid_refs_with_corrected_crc": 10
+  },
+  "assert_override_hardening": "reject #define/#undef assert in candidate and re-arm assert before harness",
+  "trap_macro_hardening": "assert failure now calls nonce-named fail function, immune to __builtin_trap macro override",
+  "preprocessor_policy": "only object-like uppercase integer constant macros allowed; other directives forbidden",
+  "verifier_design": "isolated candidate/harness translation units; harness -Wno-implicit-function-declaration"
+}

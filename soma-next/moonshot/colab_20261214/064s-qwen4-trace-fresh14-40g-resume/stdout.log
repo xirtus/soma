@@ -1,0 +1,31 @@
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+W1215 15:58:35.031000 4878 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1215 15:58:35.067000 4878 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/content/qwen4unsloth/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).
+  from pandas.core import (
+Unsloth: xformers does not load with torch 2.14.1+cu130, using PyTorch attention (UNSLOTH_ENABLE_LOGGING=1 for the fix).
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.9: Fast Qwen4_MoE patching. Transformers: 5.28.0.dev0.
+   \\   /|    NVIDIA A100-SXM4-40GB. Num GPUs = 1. Max memory: 39.494 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 8.0. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = TRUE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+You are loading your model using eetq but no linear modules were found in your model. Please double check your model architecture, or submit an issue on github if you think this is a bug.
+Unsloth: offload_layers = 'auto': not needed, the model fits keeping 12.20 GiB free for training (LoRA rank 16 with adamw_8bit)
+You are loading your model using eetq but no linear modules were found in your model. Please double check your model architecture, or submit an issue on github if you think this is a bug.
+/content/qwen4deps/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+Unsloth: compiling each transformer block as one region (Qwen4MoeTextDecoderLayer).
+`torch_dtype` is deprecated! Use `dtype` instead!
+resume-ready 4 12 121.89 44.55 stable_fp 8ff21f22c7f3 offload_observed False
+`causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+`causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+5 repair ['eca37b811d926a5602c0f36b', '4f46f60764179a3430798cc2', '0e46d6681e2f3bbf06029217', '8497e59818c588f6490dd71b'] 524.64
+6 focus ['eca37b811d926a5602c0f36b', '4f46f60764179a3430798cc2', '0e46d6681e2f3bbf06029217', '8497e59818c588f6490dd71b'] 206.66
+7 focus ['32f335cc711a5f09999d7cb5', 'c9d5a386f917a106e7e3750c', 'bddeafda65c7ad2b76eb36c2', '39ac3f73939db75340024aa7'] 209.5
+8 repair ['32f335cc711a5f09999d7cb5', 'c9d5a386f917a106e7e3750c', 'bddeafda65c7ad2b76eb36c2', '39ac3f73939db75340024aa7'] 207.26
+9 repair ['fef84e6a901e0147f7d11726', 'f69e29ad8e5a4d2862317880', 'd263e137c5dbdb37ebdf05b9', '6ebf40d63ffd5facff3ee36d'] 206.86
+10 focus ['fef84e6a901e0147f7d11726', 'f69e29ad8e5a4d2862317880', 'd263e137c5dbdb37ebdf05b9', '6ebf40d63ffd5facff3ee36d'] 208.71
+11 focus ['7622c74bdbe4e4fe0c216948', 'cace6c7f8304391e9d3c61fb', '5ec43992c61a75a7cd71a100', '10ae3714319ebdc0b5188851'] 207.16
+12 repair ['7622c74bdbe4e4fe0c216948', 'cace6c7f8304391e9d3c61fb', '5ec43992c61a75a7cd71a100', '10ae3714319ebdc0b5188851'] 207.23

@@ -1,0 +1,36 @@
+{
+  "wave": "wave154_stiefel_ternary_c99",
+  "hardware": "Tesla T4",
+  "naive_total_60": 41,
+  "naive_by_arm": {
+    "c99": 10,
+    "proto": 7,
+    "num_c": 4,
+    "dsc": 10,
+    "bit_c99": 5,
+    "ringbuf_c99": 5
+  },
+  "naive_drift_pct": -0.262,
+  "stiefel_fp16_total_60": 42,
+  "stiefel_fp16_by_arm": {
+    "c99": 10,
+    "proto": 8,
+    "num_c": 4,
+    "dsc": 9,
+    "bit_c99": 6,
+    "ringbuf_c99": 5
+  },
+  "stiefel_fp16_drift_pct": -0.2284,
+  "stiefel_ternary_total_60": 39,
+  "stiefel_ternary_by_arm": {
+    "c99": 10,
+    "proto": 7,
+    "num_c": 4,
+    "dsc": 9,
+    "bit_c99": 5,
+    "ringbuf_c99": 4
+  },
+  "stiefel_ternary_drift_pct": -0.121,
+  "verdict": "KILL",
+  "elapsed_s": 589.9
+}

@@ -1,0 +1,24 @@
+{
+  "experiment": "MB-128_zero_prior_cross_language_transpiler",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 152.65,
+  "cartridge": {
+    "path": "/tmp/soma-game-to-ir-bridge-14b-r4.soma_cart",
+    "size_kb": 124.42,
+    "crc32": "0xF2F36F62"
+  },
+  "base_fence_stripped": 0,
+  "zeroshot_fused_ir_game": 0,
+  "bridge_solo": {
+    "passed": 3,
+    "drift_pct": 0.2987
+  },
+  "bridge_pushpull": {
+    "passed": 0,
+    "drift_pct": 0.1788
+  },
+  "best_mode": "Bridge_Solo",
+  "best_passed": 3,
+  "best_drift_pct": 0.2987,
+  "verdict": "KILL"
+}

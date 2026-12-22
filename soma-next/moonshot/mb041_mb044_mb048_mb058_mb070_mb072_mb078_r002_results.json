@@ -1,0 +1,91 @@
+{
+  "wave": "Wave17_Precision_7_Repair_Sweep",
+  "hardware": "NVIDIA A100-SXM4-40GB",
+  "elapsed_s": 485.25,
+  "mb058_r003": {
+    "disk_mb": 9.81,
+    "cold_ttft_ms": 172.5,
+    "full_ttft_ms": 131.24,
+    "disk_qa_12": 5,
+    "full_qa_12": 12,
+    "empirical_retrieval_layers": [
+      0,
+      5,
+      17,
+      19,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "verdict": "KILL"
+  },
+  "mb041_r002": {
+    "micro_kb": 20.8,
+    "fold_ms": 6.47,
+    "base_12": 0,
+    "active_12": 12,
+    "exit_drift_pct": 0.0,
+    "max_weight_diff": 0.0,
+    "verdict": "KEEP"
+  },
+  "mb070_r002": {
+    "blind_ok_12": 0,
+    "blind_conflicts_12": 12,
+    "evict_ok_12": 0,
+    "evict_conflicts_12": 12,
+    "conflict_reduction_pct": 0.0,
+    "drift_pct": 0.2047,
+    "verdict": "KILL"
+  },
+  "mb072_r002": {
+    "speedup_x": 1.5,
+    "step_unif": 12,
+    "step_surp": 8,
+    "unif_12": 10,
+    "surp_12": 11,
+    "rare_lift_pp": 8.33,
+    "drift_pct": 0.5812,
+    "verdict": "KILL"
+  },
+  "mb078_r002": {
+    "turn_100k_ram_gb": 1.568582,
+    "ram_growth_mb": -0.00307,
+    "turn_100k_recall_12": 0,
+    "drift_pct": 3072.1503,
+    "verdict": "KILL"
+  },
+  "mb048_r002": {
+    "self_harvested_12": 12,
+    "base_12": 0,
+    "cart_12": 11,
+    "lift_pp": 91.67,
+    "drift_pct": 0.0104,
+    "verdict": "KEEP"
+  },
+  "mb044_r002": {
+    "base_18": 0,
+    "base_by_lang": {
+      "rust": 0,
+      "python": 0,
+      "cpp": 0
+    },
+    "cart_18": 17,
+    "cart_by_lang": {
+      "rust": 5,
+      "python": 6,
+      "cpp": 6
+    },
+    "lift_pp": 94.44,
+    "drift_pct": -0.0858,
+    "verdict": "KEEP"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "schema": "soma.somawitness.v0_1.trial_protocol/1",
+  "trial_id": "somawitness-v0.1-dev-retry",
+  "version": "1.0.0",
+  "created_utc": "2026-12-21T09:25:00Z",
+  "status": "frozen; NOT RUN on GPU yet; no v0.1 model call",
+  "trial_kind": "dev_retry",
+  "dev_retry_of": "swt_6240b60b97f2e21f",
+  "why": "v0 trial scored 1/5 (W05 accepted; W01/W03 ANNOTATION_INCOMPLETE; W02/W04 COMPILE_ERROR from misplaced loop annotations). Repair the prompt/skeleton, rerun the SAME 5 tasks.",
+  "question": "With explicit annotation slots, a CBMC-verified worked loop-invariant example and a self-check list, does Qwen2.5-Coder-1.5B-Instruct in ONE greedy attempt supply annotations that CBMC 6.11.0 accepts, on the same 5 discharged-subset tasks that scored 1/5 under the v0 prompt?",
+  "scope": {
+    "name": "discharged_subset",
+    "task_ids": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05"
+    ],
+    "n_tasks": 5,
+    "fresh_tasks": false,
+    "label": "dev_retry_same_5_tasks",
+    "note": "NOT a fresh panel. Same 5 tasks, after inspecting v0 failures. Descriptive only; no >=4/10 gate claim, no generalisation claim."
+  },
+  "gate_claim_allowed": false,
+  "gate": {
+    "applied_here": false,
+    "full_panel_10_rule": {
+      "n_tasks": 10,
+      "GO": "accepted >= 4 / 10",
+      "KILL": "accepted < 4 / 10, or any accepted task needs a human-edited proof, or annotation burden removes most solves"
+    },
+    "descriptive_here": "accepted/5 and verdict histogram only"
+  },
+  "changes_from_v0": "v0.1-annotation-repair",
+  "prompt_changes": [
+    "system: explicit FROZEN SLOT / BODY SLOT / loop-invariant placement syntax",
+    "system: worked example sum_to (CBMC-verified: 12/12 properties, 0 failed; used only in the prompt)",
+    "system: self-check list",
+    "per-task task_hint: loop-free -> no loop annotations; W03 lowest-bit index semantics; W01 invariant required",
+    "skeleton: BODY SLOT comment before the __SOMAWITNESS_BODY__ marker"
+  ],
+  "unchanged": [
+    "task_prompt text",
+    "frozen signature/requires/ensures prefix (byte-identical to v0 tasks)",
+    "official contract splice",
+    "CBMC parse/check and verdict rules",
+    "model Qwen2.5-Coder-1.5B-Instruct",
+    "greedy do_sample=false, one attempt, max_new_tokens 800",
+    "CBMC timeout 120 s"
+  ],
+  "model": {
+    "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "0"
+    }
+  },
+  "decode": {
+    "do_sample": false,
+    "num_return_sequences": 1,
+    "max_new_tokens": 800,
+    "attempts_per_task": 1,
+    "feedback": null
+  },
+  "seed": 20261222,
+  "seed_rule": "gseed = seed*1000003 + task_index*97; torch.manual_seed(gseed); torch.cuda.manual_seed_all(gseed)",
+  "preregistration": {
+    "written_before_first_token": true,
+    "path": "<out-without-.json>.preregistration.json",
+    "refuse_overwrite": true,
+    "run_id": "swt01_<first16 of canonical sha256(prereg)>",
+    "contents": [
+      "trial_kind",
+      "dev_retry_of",
+      "prompt_revision",
+      "scope",
+      "gate_claim_allowed",
+      "tasks_file_sha256",
+      "tasks_canonical_sha256",
+      "v0_verdicts",
+      "model",
+      "decode",
+      "seed",
+      "attempts_per_task",
+      "prompt chat sha256 + token counts",
+      "scoring rules",
+      "environment",
+      "command_line",
+      "changes_from_v0"
+    ]
+  },
+  "scoring": {
+    "checker": "CBMC 6.11.0",
+    "code": "imported UNCHANGED from experiment_somawitness_v0_trial.py (score_generation / score_one)",
+    "accept": "VERIFICATION SUCCESSFUL and properties_failed == 0",
+    "annotation_rule": "candidate body must contain >=1 __CPROVER_loop_invariant(...) for every loop it contains; else ANNOTATION_INCOMPLETE",
+    "contract_rule": "official prefix frozen; candidate body spliced into official prefix when prefix is not verbatim",
+    "timeout_s": 120,
+    "timeout_policy": "TIMEOUT is counted separately (not a pass, not a proof of wrongness)",
+    "backend": {
+      "W01": "sat",
+      "W02": "smt2",
+      "W03": "sat",
+      "W04": "smt2",
+      "W05": "smt2"
+    }
+  },
+  "failure_analysis": {
+    "file": "somawitness_v0_1_failure_analysis.json",
+    "v0_result": {
+      "accepted": 1,
+      "n": 5,
+      "verdicts": {
+        "W01": "ANNOTATION_INCOMPLETE",
+        "W02": "COMPILE_ERROR",
+        "W03": "ANNOTATION_INCOMPLETE",
+        "W04": "COMPILE_ERROR",
+        "W05": "ACCEPTED"
+      }
+    },
+    "diagnostic_repairs_not_counted": [
+      "W01: add 3 invariants only -> ACCEPTED 14/14",
+      "W02: remove misplaced loop lines + int64 accumulation -> ACCEPTED 30/30"
+    ]
+  },
+  "attribution": {
+    "paired_prompt_only_contrast_possible": true,
+    "statement": "Same 5 tasks, same model, greedy decoding (deterministic), same scoring code: if accepted count changes it is attributable to the prompt/skeleton/task-hint bundle on these dev tasks.",
+    "limits": [
+      "prompt designed after seeing v0 failures -> dev retry; no generalisation claim",
+      "several prompt components changed together -> no component-level attribution without ablation",
+      "greedy single attempt -> no sampling-variance estimate",
+      "no gate claim"
+    ]
+  },
+  "staging": {
+    "flat_files": [
+      "experiment_somawitness_v0_1_trial.py",
+      "somawitness_v0_1_trial_tasks.json",
+      "experiment_somawitness_v0_trial.py",
+      "experiment_somawitness_v0.py",
+      "somawitness_v0_results.json",
+      "somawitness_v0_1_failure_analysis.json"
+    ],
+    "note": "experiment_somawitness_v0_trial.py is imported UNCHANGED for scoring; the v0 main script is needed only for --check-references",
+    "commands": [
+      "python3 experiment_somawitness_v0_1_trial.py --dry-run --flat-dir .",
+      "python3 experiment_somawitness_v0_1_trial.py --yes-run-gpu --out /content/somawitness_v01/somawitness_v0_1_trial_results.json",
+      "python3 experiment_somawitness_v0_1_trial.py --score-only --flat-dir . --generation <out>.generation.json --out <results>.json"
+    ]
+  },
+  "files": {
+    "experiment_somawitness_v0_1_trial.py": "f32cdc2b0d8bf402a894be77371923c41f95bc9a2eacb20f5371524224380ddf",
+    "somawitness_v0_1_trial_tasks.json": "59c9dc1dbea5995510420780022b2f98d099baf58f96111d2511e766d7bfa98c",
+    "somawitness_v0_1_trial_preflight.json": "60916d0e76a86699e6c353558d2430674cad855ecee4def71734a21a556b94de",
+    "somawitness_v0_1_failure_analysis.json": "e67f1dd0b515b5b4803874a37f5f87bb2ddda7748ed24fb593416d0c492771c9",
+    "experiment_somawitness_v0_trial.py": "5527ee79784b685a586c62a3b67dd8109dfbb972f85d95666a3ec83a74db141b",
+    "experiment_somawitness_v0.py": "d908f5a02bde80f86efbbd925c9f6d8a7f05f61039c97b43c33d9359ab7d3ca7",
+    "somawitness_v0_results.json": "2035aab0ded96ee332d20333c4428938e82211d349f86ab8d375f81f9daa99f9"
+  },
+  "not_claimed": [
+    "no gate claim",
+    "no capability claim",
+    "no fresh-panel generalisation",
+    "no 448 score"
+  ]
+}

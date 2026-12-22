@@ -1,0 +1,32 @@
+{
+  "experiment": "SF-50_r002_32domain_routed_soma_os_substudios",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 152.61,
+  "n_domains": 32,
+  "n_studios": 9,
+  "total_kb": 4105.6,
+  "fold_8a_ms": 165.3,
+  "fold_8b_ms": 56.4,
+  "mean_fold_ms": 110.8,
+  "base_ppl": 1.7799,
+  "drift_8a_pct": 0.0611,
+  "drift_8b_pct": -0.0608,
+  "mean_drift_pct": 0.0002,
+  "studio8_total": {
+    "passed": 47,
+    "total": 48,
+    "rate": 0.9792
+  },
+  "breakdown": {
+    "metal": 12,
+    "cuda_a100": 11,
+    "swiftui": 12,
+    "graphql": 12
+  },
+  "vs_sf50_static_4way": {
+    "prev_passed": 40,
+    "delta_tasks": 7,
+    "delta_pp": 14.58
+  },
+  "verdict": "KEEP"
+}

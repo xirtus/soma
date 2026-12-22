@@ -1,0 +1,102 @@
+{
+  "experiment": "MB-025",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 95.1,
+  "cart_kb": 46.88,
+  "mean_soma_drop_pct": 75.82,
+  "mean_rand_3x_drop_pct": 52.06,
+  "margin_pp": 23.76,
+  "targets": [
+    {
+      "target": "t01_2def_f2_tilt",
+      "n_defects": 2,
+      "init_err": 1.3864,
+      "soma_err": 0.3765,
+      "soma_drop_pct": 72.8,
+      "rand_err": 0.6789,
+      "rand_drop_pct": 51.0
+    },
+    {
+      "target": "t02_2def_pitch_breath",
+      "n_defects": 2,
+      "init_err": 1.2153,
+      "soma_err": 0.4071,
+      "soma_drop_pct": 66.5,
+      "rand_err": 0.5793,
+      "rand_drop_pct": 52.3
+    },
+    {
+      "target": "t03_2def_comb_nasal",
+      "n_defects": 2,
+      "init_err": 1.934,
+      "soma_err": 0.2471,
+      "soma_drop_pct": 87.2,
+      "rand_err": 1.3331,
+      "rand_drop_pct": 31.1
+    },
+    {
+      "target": "t04_3def_f2_breath_comb",
+      "n_defects": 3,
+      "init_err": 10.573,
+      "soma_err": 4.1457,
+      "soma_drop_pct": 60.8,
+      "rand_err": 1.9705,
+      "rand_drop_pct": 81.4
+    },
+    {
+      "target": "t05_3def_pitch_tilt_nasal",
+      "n_defects": 3,
+      "init_err": 1.8856,
+      "soma_err": 0.4639,
+      "soma_drop_pct": 75.4,
+      "rand_err": 0.5187,
+      "rand_drop_pct": 72.5
+    },
+    {
+      "target": "t06_3def_f2_pitch_nasal",
+      "n_defects": 3,
+      "init_err": 1.7859,
+      "soma_err": 0.4663,
+      "soma_drop_pct": 73.9,
+      "rand_err": 0.6161,
+      "rand_drop_pct": 65.5
+    },
+    {
+      "target": "t07_3def_tilt_breath_comb",
+      "n_defects": 3,
+      "init_err": 2.6861,
+      "soma_err": 0.471,
+      "soma_drop_pct": 82.5,
+      "rand_err": 2.4732,
+      "rand_drop_pct": 7.9
+    },
+    {
+      "target": "t08_4def_quad_a",
+      "n_defects": 4,
+      "init_err": 3.2835,
+      "soma_err": 0.219,
+      "soma_drop_pct": 93.3,
+      "rand_err": 0.5493,
+      "rand_drop_pct": 83.3
+    },
+    {
+      "target": "t09_4def_quad_b",
+      "n_defects": 4,
+      "init_err": 1.9652,
+      "soma_err": 0.537,
+      "soma_drop_pct": 72.7,
+      "rand_err": 1.4383,
+      "rand_drop_pct": 26.8
+    },
+    {
+      "target": "t10_4def_quad_c",
+      "n_defects": 4,
+      "init_err": 2.5866,
+      "soma_err": 0.6962,
+      "soma_drop_pct": 73.1,
+      "rand_err": 1.3238,
+      "rand_drop_pct": 48.8
+    }
+  ],
+  "verdict": "KEEP"
+}

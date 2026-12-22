@@ -1,0 +1,21 @@
+{
+  "job": "011-mb179-r004",
+  "pid": 399974,
+  "start": 1797276242.817536,
+  "timeout": false,
+  "elapsed": 315.07,
+  "tail": [
+    "retry 11 [2, 3, 5, 7] 3.945",
+    "11 3B.program 4.305",
+    "11 14B.compact 4.96",
+    "PASS frozen fixture, exact paired order, bounded rescoring and retry cost 480 rows",
+    "{'3B.compact': {'n': 96, 'valid': 95, 'hits': 3, 'arithmetic_hits': 0, 'truncated': 0, 'wall_s': 34.40792002399394, 'seconds_per_correct': 11.469306674664645, 'tokens': 3521, 'by_family': {'cutout': 0, 'determinant': 0, 'interval': 0, 'postfix': 1, 'quadratic': 0, 'shortest': 0, 'signed_floor': 1, 'tiered': 0, 'trimmed': 0, 'volume': 1, 'weekday': 0, 'weighted': 0}}, '3B.program': {'n': 96, 'valid': 68, 'hits': 9, 'arithmetic_hits': 9, 'truncated': 1, 'wall_s': 51.29537980997702, 'seconds_per_correct': 5.699486645553002, 'tokens': 4193, 'by_family': {'cutout': 8, 'determinant': 0, 'interval': 1, 'postfix': 0, 'quadratic': 0, 'shortest': 0, 'signed_floor': 0, 'tiered': 0, 'trimmed': 0, 'volume': 0, 'weekday': 0, 'weighted': 0}, 'vs_3B.compact': {'wins': 9, 'losses': 3, 'paired_one_sided_p': 0.072998046875, 'wall_fraction': 1.4908015298282147, 'median_batch_fraction': 1.4198631477780839}}, '14B.compact': {'n': 96, 'valid': 96, 'hits': 38, 'arithmetic_hits': 0, 'truncated': 0, 'wall_s': 68.32980178200523, 'seconds_per_correct': 1.798152678473822, 'tokens': 5320, 'by_family': {'cutout': 6, 'determinant': 3, 'interval': 8, 'postfix': 3, 'quadratic': 0, 'shortest': 8, 'signed_floor': 7, 'tiered': 0, 'trimmed': 0, 'volume': 2, 'weekday': 0, 'weighted': 1}}, '14B.program': {'n': 96, 'valid': 77, 'hits': 39, 'arithmetic_hits': 39, 'truncated': 0, 'wall_s': 90.91534097999102, 'seconds_per_correct': 2.331162589230539, 'tokens': 5708, 'by_family': {'cutout': 8, 'determinant': 4, 'interval': 1, 'postfix': 2, 'quadratic': 2, 'shortest': 3, 'signed_floor': 0, 'tiered': 3, 'trimmed': 0, 'volume': 8, 'weekday': 0, 'weighted': 8}, 'vs_14B.compact': {'wins': 22, 'losses': 21, 'paired_one_sided_p': 0.5, 'wall_fraction': 1.330537168394563, 'median_batch_fraction': 1.2283934545674293}}, 'cascade': {'n': 96, 'valid': 81, 'hits': 12, 'arithmetic_hits': 12, 'truncated': 0, 'wall_s': 100.7779442199826, 'seconds_per_correct': 8.398162018331883, 'tokens': 5731, 'by_family': {'cutout': 8, 'determinant': 0, 'interval': 1, 'postfix': 0, 'quadratic': 0, 'shortest': 0, 'signed_floor': 0, 'tiered': 3, 'trimmed': 0, 'volume': 0, 'weekday': 0, 'weighted': 0}, 'vs_3B.program': {'wins': 3, 'losses': 0, 'paired_one_sided_p': 0.125, 'wall_fraction': 1.9646592849748459, 'median_batch_fraction': 1.9227987263258632}, 'vs_14B.program': {'wins': 1, 'losses': 28, 'paired_one_sided_p': 0.9999999981373549, 'wall_fraction': 1.1084811774743515, 'median_batch_fraction': 1.1845565191675216}, 'retries': 28, 'wrong_accepted_small': 59}} {'3B': False, '14B': False, 'cascade': False}"
+  ],
+  "code": 0,
+  "errors": [],
+  "output_hashes": {
+    "result.json": "5dfb41e6d5bbb8a8086cf0a554286b4da6234ab6df702b6e429380aa51bc8b24"
+  },
+  "complete": true,
+  "finish": 1797276557.8856747
+}

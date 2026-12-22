@@ -1,0 +1,73 @@
+--- soma-next/moonshot/soma_v2_engine.py.pre_t1_03	2026-12-19 13:46:39
++++ soma-next/moonshot/soma_v2_engine.py	2026-12-19 13:46:10
+@@ -14,6 +14,8 @@
+ import hashlib
+ import io
+ import json
++import re
++import secrets
+ import shutil
+ import subprocess
+ import sys
+@@ -37,7 +39,7 @@
+     if "```" not in txt:
+         return txt
+     parts = txt.split("```")
+-    if len(parts) < 3:
++    if len(parts) < 2:
+         return txt
+     lines = parts[1].splitlines()
+     if lines and lines[0].strip().lower() in tuple(lang_tags):
+@@ -46,11 +48,21 @@
+ 
+ 
+ def verify_c99_fenced(raw: str, harness: str, extra_headers: Sequence[str] = ()) -> Tuple[bool, str]:
+-    """Deterministic `gcc -std=c99 -O2` verifier with fenced-block extraction and header hoisting."""
++    """Deterministic `gcc -std=c99 -O2` verifier with fenced-block extraction and header hoisting.
++
++    T1-03/D12-11 fixes: accept an unterminated opening fence, include
++    <limits.h> (candidate/harness #include lines are stripped), reject
++    constructor/exit/asm escapes, and require a random nonce printed only
++    after the harness's main returns 0.
++    """
+     cc = shutil.which("gcc") or shutil.which("cc")
+     if not cc:
+         return False, "no_c_compiler"
+     code = extract_fenced_block(raw, ("c", "c99", "cpp"))
++    if re.search(r"__attribute__|constructor|destructor|\b(?:exit|_Exit|_exit|quick_exit|abort)\s*\(", code):
++        return False, "forbidden_exit_or_constructor"
++    if re.search(r"__asm__|\basm\s*\(|syscall\s*\(", code):
++        return False, "forbidden_asm_or_syscall"
+     h_body = "\n".join(ln for ln in harness.splitlines() if not ln.strip().startswith("#include"))
+     r_body = "\n".join(ln for ln in code.splitlines() if not ln.strip().startswith("#include"))
+     base_hdrs = [
+@@ -60,9 +72,16 @@
+         "#include <stddef.h>",
+         "#include <stdint.h>",
+         "#include <stdio.h>",
++        "#include <stdlib.h>",
+         "#include <string.h>",
++        "#include <limits.h>",
+     ] + [f"#include {h}" for h in extra_headers]
+-    src = "\n".join(base_hdrs) + "\n\n" + r_body + "\n\n" + h_body + "\n"
++    nonce = "SOMA_ACCEPT_" + secrets.token_hex(12)
++    src = ("\n".join(base_hdrs) + "\n#define main __soma_harness_main\n\n" + r_body +
++           "\n\n" + h_body + "\n#undef main\n"
++           "int main(void){int rc=__soma_harness_main(); if(rc!=0)return rc; "
++           "if(fputs(\"" + nonce + "\\n\",stdout)<0)return 3; "
++           "return fflush(stdout)==0?0:3;}\n")
+     try:
+         with tempfile.TemporaryDirectory() as td:
+             c_p = Path(td) / "t.c"
+@@ -73,9 +92,9 @@
+                 lines = (comp.stderr or comp.stdout).strip().splitlines()
+                 return False, lines[0][:140] if lines else "gcc_compile_error"
+             runp = subprocess.run([str(b_p)], capture_output=True, text=True, timeout=4)
+-            if runp.returncode == 0:
++            if runp.returncode == 0 and nonce in (runp.stdout or ""):
+                 return True, ""
+-            return False, (runp.stderr or runp.stdout).strip()[:120] or "nonzero_exit"
++            return False, "missing_accept_nonce_or_nonzero_exit"
+     except Exception as exc:
+         return False, str(exc)[:120]
+ 

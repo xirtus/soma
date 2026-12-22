@@ -1,0 +1,30 @@
+{
+  "wave": "wave131_stiefel_osrm_6skill_merge",
+  "hardware": "Tesla T4",
+  "naive_avg": {
+    "total": 44,
+    "by_arm": {
+      "c99": 8,
+      "proto": 8,
+      "dsc": 9,
+      "py_alg": 4,
+      "graph_dp": 8,
+      "bash": 7
+    },
+    "drift_pct": -0.3168
+  },
+  "stiefel_osrm": {
+    "total": 47,
+    "by_arm": {
+      "c99": 9,
+      "proto": 8,
+      "dsc": 9,
+      "py_alg": 5,
+      "graph_dp": 9,
+      "bash": 7
+    },
+    "drift_pct": -0.3149
+  },
+  "verdict": "KEEP",
+  "elapsed_s": 364.79
+}

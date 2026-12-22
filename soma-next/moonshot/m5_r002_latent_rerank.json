@@ -1,0 +1,61 @@
+{
+  "moonshot": "M5_r002_32B_ZSexOS_Telepathic_Latent_Reranking",
+  "scout_family": "Qwen/Qwen2.5-Coder-1.5B",
+  "executor_family": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "hardware": "M5-Metal",
+  "wall_clock_s": 39.55,
+  "packet_bytes": 32,
+  "prose_tokens_sent": 0,
+  "bo8_ceiling": "3/4",
+  "cold_pass1": "2/4",
+  "hive_32b_pass1": "1/4",
+  "cold_rustc_calls_total": 15,
+  "hive_32b_rustc_calls_total": 19,
+  "rustc_calls_saved_pct": -26.7,
+  "rows": [
+    {
+      "task_id": "h1_align_up_4k",
+      "packet_bytes": 32,
+      "prose_tokens": 0,
+      "any_pass_in_bo8": true,
+      "num_passing_in_bo8": 2,
+      "cold_pass1": false,
+      "hive_32b_pass1": false,
+      "cold_rustc_calls": 5,
+      "hive_32b_rustc_calls": 5
+    },
+    {
+      "task_id": "h2_bloom64_check",
+      "packet_bytes": 32,
+      "prose_tokens": 0,
+      "any_pass_in_bo8": true,
+      "num_passing_in_bo8": 1,
+      "cold_pass1": true,
+      "hive_32b_pass1": false,
+      "cold_rustc_calls": 1,
+      "hive_32b_rustc_calls": 5
+    },
+    {
+      "task_id": "h3_dma_burst_len",
+      "packet_bytes": 32,
+      "prose_tokens": 0,
+      "any_pass_in_bo8": false,
+      "num_passing_in_bo8": 0,
+      "cold_pass1": false,
+      "hive_32b_pass1": false,
+      "cold_rustc_calls": 8,
+      "hive_32b_rustc_calls": 8
+    },
+    {
+      "task_id": "h4_xor_checksum",
+      "packet_bytes": 32,
+      "prose_tokens": 0,
+      "any_pass_in_bo8": true,
+      "num_passing_in_bo8": 8,
+      "cold_pass1": true,
+      "hive_32b_pass1": true,
+      "cold_rustc_calls": 1,
+      "hive_32b_rustc_calls": 1
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "soma.tier1.roster_v2_proposal/0.1",
+  "roster_id": "roster_v2_proposal",
+  "parent_roster_sha256": "19d84bb625e43b7514fe569364ab6c1f97477eb288802a767ba078e7aab52c90",
+  "drop_from_canary": [
+    164,
+    320,
+    350,
+    102,
+    294
+  ],
+  "replacements": {
+    "repo_edit": 158,
+    "simd_swar_c99": 319,
+    "parse_lex_c99": 348,
+    "awk": 98,
+    "interval_sched_c99": 288
+  },
+  "new_canary35": [
+    14,
+    19,
+    37,
+    41,
+    53,
+    69,
+    94,
+    98,
+    108,
+    137,
+    145,
+    154,
+    158,
+    173,
+    184,
+    190,
+    216,
+    220,
+    228,
+    244,
+    269,
+    288,
+    301,
+    314,
+    319,
+    335,
+    343,
+    348,
+    361,
+    373,
+    405,
+    415,
+    419,
+    435,
+    446
+  ],
+  "screen_evidence": [
+    ".soma/tier1/t1_02c_canary_screen_results.json",
+    ".soma/tier1/t1_02d_remaining_candidates_results.json"
+  ],
+  "rule": "same arm; only 4/4 in 4-fresh-seed screen; lowest task_id tie-break; holdout pending"
+}

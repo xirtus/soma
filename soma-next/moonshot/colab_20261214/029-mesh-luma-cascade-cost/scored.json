@@ -1,0 +1,158 @@
+{
+  "job": "029-mesh-luma-cascade-cost",
+  "inputs": "256fc3f9a924d48a1b18f9733aaee89816012d272d2a0e3a5bdfcb698aa087a8",
+  "outputs": {
+    "receipt.json": "491eb15b097afa9aea8a88b86387440f072e0f5f348769835bc3c65ee24c10f4",
+    "job.json": "6906b6f63e4e98ab0eeee751634bc8539b3e6d163e95c379b2df4f0191dcd50b",
+    "stdout.log": "7ce82cac5d35ee726343177f093a5b828d1af1b8b36be4774ad4f195fcdeb4e9",
+    "result.json": "fae98db49e9a266e68561fc8682496195a756200bf1f40766a1d41868b8b0336",
+    "cascade_images.npz": "49c231bfd734b802afea3c1506ceb76a1acded9c43d38d65dcedef59a9acf56a"
+  },
+  "verified": true,
+  "public_only": true,
+  "measurements": {
+    "full_serial": {
+      "delta": 0.0,
+      "deferrals": 13,
+      "resolutions": {
+        "96": 24
+      },
+      "first_s": 0.16863799199927598
+    },
+    "full_pool": {
+      "delta": 0.0,
+      "deferrals": 13,
+      "resolutions": {
+        "96": 24
+      },
+      "first_s": 0.08292128500033868
+    },
+    "full_cuda": {
+      "delta": 0.0,
+      "deferrals": 13,
+      "resolutions": {
+        "96": 24
+      },
+      "first_s": 0.07049037200340535
+    },
+    "low_serial": {
+      "delta": 0.0,
+      "deferrals": 7,
+      "resolutions": {
+        "48": 24
+      },
+      "first_s": 0.0720321580010932
+    },
+    "low_pool": {
+      "delta": 0.0,
+      "deferrals": 7,
+      "resolutions": {
+        "48": 24
+      },
+      "first_s": 0.035038282003370114
+    },
+    "low_cuda": {
+      "delta": 0.0,
+      "deferrals": 7,
+      "resolutions": {
+        "48": 24
+      },
+      "first_s": 0.026195168000413105
+    },
+    "cascade_serial": {
+      "delta": 0.0,
+      "deferrals": 12,
+      "resolutions": {
+        "48": 24,
+        "96": 9
+      },
+      "first_s": 0.1226772739973967
+    },
+    "cascade_pool": {
+      "delta": 0.0,
+      "deferrals": 12,
+      "resolutions": {
+        "48": 24,
+        "96": 9
+      },
+      "first_s": 0.060707593998813536
+    },
+    "cascade_cuda": {
+      "delta": 0.0,
+      "deferrals": 12,
+      "resolutions": {
+        "48": 24,
+        "96": 9
+      },
+      "first_s": 0.044172722002258524
+    }
+  },
+  "setup": {
+    "import_s": 0.1100864609979908,
+    "torch_s": 1.529301098002179,
+    "host_build_s": 0.8666701469992404,
+    "device_build_s": 2.4200010179993114,
+    "context_s": 0.35472415100230137,
+    "camera_s": 0.003992674995970447,
+    "upload_s": 0.0014388190029421821
+  },
+  "additive_cold": {
+    "serial": {
+      "setup_s": 0.9807492829932016,
+      "setup_plus_first_cascade_s": 1.1034265569905983
+    },
+    "pool": {
+      "setup_s": 0.9807492829932016,
+      "setup_plus_first_cascade_s": 1.0414568769920152
+    },
+    "cuda": {
+      "setup_s": 5.286214368999936,
+      "setup_plus_first_cascade_s": 5.330387091002194
+    }
+  },
+  "timing": {
+    "full": {
+      "median_s": {
+        "serial": 0.15629920650098938,
+        "pool": 0.08486559949960792,
+        "cuda": 0.06002454800182022
+      },
+      "wins": {
+        "serial": 6,
+        "pool": 6
+      },
+      "speedup": 1.4138482058546182,
+      "faster": true
+    },
+    "low": {
+      "median_s": {
+        "serial": 0.06904197000039858,
+        "pool": 0.03607421299966518,
+        "cuda": 0.02697452550273738
+      },
+      "wins": {
+        "serial": 6,
+        "pool": 6
+      },
+      "speedup": 1.3373437466399312,
+      "faster": true
+    },
+    "cascade": {
+      "median_s": {
+        "serial": 0.12472618999527185,
+        "pool": 0.062243348998890724,
+        "cuda": 0.044018282500474015
+      },
+      "wins": {
+        "serial": 6,
+        "pool": 6
+      },
+      "speedup": 1.414034020937106,
+      "faster": true
+    }
+  },
+  "worker_s": 11.90482178000093,
+  "peak_cuda_bytes": 46006784,
+  "screen_win": true,
+  "limit": "Public arithmetic costs only. Cold setup is additive from one worker. No native or cross-machine speed claim."
+}

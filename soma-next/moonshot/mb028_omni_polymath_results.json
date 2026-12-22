@@ -1,0 +1,52 @@
+{
+  "experiment": "MB-028",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 635.9,
+  "bc_cart_kb": 124.42,
+  "bc_cart_crc32": "0x66A052EE",
+  "results": [
+    {
+      "label": "Pristine_Omni_3B_Q4",
+      "vision": 4,
+      "audio": 2,
+      "vocal_n": 8,
+      "bc_unseen_n": 4,
+      "core_ppl": 2.2494,
+      "drift_pct": 0.0
+    },
+    {
+      "label": "Omni_Polymath_Voice+Rust",
+      "fold_ms": 20.34,
+      "vision": 4,
+      "audio": 2,
+      "vocal_n": 12,
+      "bc_unseen_n": 4,
+      "bc_lift_pp": 0.0,
+      "core_ppl": 2.2457,
+      "drift_pct": -0.16
+    },
+    {
+      "label": "Omni_Polymath_Voice+Rust+Vac1.5",
+      "fold_ms": 53.85,
+      "vision": 4,
+      "audio": 2,
+      "vocal_n": 12,
+      "bc_unseen_n": 5,
+      "bc_lift_pp": 12.5,
+      "core_ppl": 2.234,
+      "drift_pct": -0.69
+    }
+  ],
+  "best": {
+    "label": "Omni_Polymath_Voice+Rust+Vac1.5",
+    "fold_ms": 53.85,
+    "vision": 4,
+    "audio": 2,
+    "vocal_n": 12,
+    "bc_unseen_n": 5,
+    "bc_lift_pp": 12.5,
+    "core_ppl": 2.234,
+    "drift_pct": -0.69
+  },
+  "verdict": "KEEP"
+}

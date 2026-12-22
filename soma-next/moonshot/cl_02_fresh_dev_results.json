@@ -1,0 +1,524 @@
+{
+  "experiment": "CL_02_FRESH_CONFIRM",
+  "schema": "soma.cl02.fresh_confirm.v1",
+  "dry_run": false,
+  "status": "completed",
+  "created_utc": "2026-12-21T04:45:01Z",
+  "split": "dev",
+  "alpha": 0.65,
+  "design_doc": "docs/soma-journal/CL_02_FRESH_CONFIRM_DESIGN_2026-12-21.md",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "host_revision": {
+    "model_commit_hash": null,
+    "tokenizer_commit_hash": null,
+    "note": "from_pretrained without a pinned revision (same as CL-02)"
+  },
+  "seed": 20261218,
+  "task_seeds": {
+    "task_generation_seed": 20261221,
+    "oracle_case_seed": 20261221,
+    "greedy_decode_seed": 20261218,
+    "note": "Tasks and oracle expectations were authored deterministically from the prompt specifications; 20261221 is the committed authoring/oracle-check seed and 20261218 is the committed greedy-decode seed (same constant as CL-02, RNG is not consumed by greedy decoding)."
+  },
+  "tasks_sha256": "47bbe0507ae0a6264e24ce5dadbfe8b68f31ae148346d9ccaea5175411544381",
+  "tasks_file": "/tmp/soma-cl02f-fp1grvkq/cl02_fresh_tasks.json",
+  "manifest_sha256": "6c207d5407fb1ae80ff9ec5941cf5a147858e7b11ce09dc07ce922b53aa02ba7",
+  "split_sha256": "a02ebc50947fc1ae959b7c32872575f2d569da642a129518c0113b86bc1348ea",
+  "panel": {
+    "split": "dev",
+    "tasks_per_skill": 10,
+    "n_tasks": 20,
+    "task_ids": [
+      "cl02_fresh_dev_qs_01",
+      "cl02_fresh_dev_qs_02",
+      "cl02_fresh_dev_qs_03",
+      "cl02_fresh_dev_qs_04",
+      "cl02_fresh_dev_qs_05",
+      "cl02_fresh_dev_qs_06",
+      "cl02_fresh_dev_qs_07",
+      "cl02_fresh_dev_qs_08",
+      "cl02_fresh_dev_qs_09",
+      "cl02_fresh_dev_qs_10",
+      "cl02_fresh_dev_vec_01",
+      "cl02_fresh_dev_vec_02",
+      "cl02_fresh_dev_vec_03",
+      "cl02_fresh_dev_vec_04",
+      "cl02_fresh_dev_vec_05",
+      "cl02_fresh_dev_vec_06",
+      "cl02_fresh_dev_vec_07",
+      "cl02_fresh_dev_vec_08",
+      "cl02_fresh_dev_vec_09",
+      "cl02_fresh_dev_vec_10"
+    ],
+    "symbols": {
+      "queue_stack_c99": [
+        "ring_keep_last_i32",
+        "prev_smaller_index_i32",
+        "max_hist_rect_area_i64",
+        "rpn_eval_i32",
+        "min_stack_push",
+        "heap_build_max_i32",
+        "heap_extract_max_i32",
+        "longest_balanced_span_len",
+        "trapped_water_i64",
+        "daily_warmer_wait_i32"
+      ],
+      "vec_c99": [
+        "vec_dot_i64",
+        "mat_add_i32",
+        "mat_col_sum_i64",
+        "vec_scale_clamp_i32",
+        "vec_max_abs_i64",
+        "vec_diff_i32",
+        "vec_rotate_left_i32",
+        "mat_scale_i32",
+        "moving_avg_i32",
+        "vec_count_above_i32"
+      ]
+    }
+  },
+  "device": {
+    "name": "Tesla T4",
+    "capability": [
+      7,
+      5
+    ],
+    "dtype": "torch.float16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "cuda": "13.0",
+    "peak_gpu_mem_gb": 3.166
+  },
+  "protocol": {
+    "active_skills": [
+      "queue_stack_c99",
+      "vec_c99"
+    ],
+    "alphas": [
+      0.65
+    ],
+    "alpha_mode": "fixed 0.65 only (no sweep)",
+    "directions": [
+      [
+        "queue_stack_c99",
+        "vec_c99"
+      ],
+      [
+        "vec_c99",
+        "queue_stack_c99"
+      ]
+    ],
+    "self_cells": "not run (only the two cross directions are pre-registered)",
+    "tasks_per_cell": 10,
+    "n_baseline_cells_per_split": 2,
+    "n_baseline_task_evals_per_split": 20,
+    "n_directional_cells_per_split": 2,
+    "n_directional_task_evals_per_split": 20,
+    "total_task_evals_per_split": 40,
+    "total_task_evals_both_splits": 80,
+    "decoding": "greedy only (do_sample=False), max_new_tokens=220, no Bo4",
+    "dose_definition": "alpha=0.65 applied via apply_dora_weights after apply_svd_guarded_hive(host, base_weights, [prior_cart], orthogonal=True) from the bare host weight state; orth = mounted - base",
+    "gate_rule": "direction passes iff wins > losses AND losses == 0 (zero task-level losses); dev gate = both directions pass; confirm = both directions also pass on sealed",
+    "kill_shot": "either direction disappears/negative on dev closes the claim and sealed is not run; any task-level loss (or disappearance) on sealed closes the claim",
+    "seed_scope": "torch.manual_seed(20261218)/cuda.manual_seed_all at start and before each direction; greedy decoding consumes no RNG",
+    "verifier_mode": "current_hardened_verify_c99_fenced",
+    "verifier_routing": {
+      "queue_stack_c99": "verify_c99_fenced",
+      "vec_c99": "verify_c99_fenced"
+    },
+    "verifier_change_vs_cl02": "CL-02: queue_stack -> W300 pre-T1-03 snapshot, vec -> run_vec_c_test (gcc). CL-02-fresh: BOTH -> current hardened verify_c99_fenced (d89ac6e6\u2026). Documented verifier-era sensitivity difference.",
+    "task_system_prompts": {
+      "queue_stack_c99": "You are an expert C99 embedded data-structures and systems engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences).",
+      "vec_c99": "You are an expert C99 numerical & embedded vector/matrix engineer. Output ONLY valid, self-contained C99 functions (no main(), no markdown fences)."
+    },
+    "oracle_clean_scoring": "UNAVAILABLE (no SomaFuzz oracle coverage for fresh tasks)",
+    "scoring_mode": "harness_clean_only"
+  },
+  "verifiers": {
+    "current_c99_engine_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+    "current_c99_engine_expected_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+    "function": "verify_c99_fenced",
+    "used_for": [
+      "queue_stack_c99",
+      "vec_c99"
+    ],
+    "old_c99_snapshot_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+    "old_vec_verifier_sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+    "old_verifiers_used_for_scoring": false,
+    "note": "current hardened verify_c99_fenced for both skills; old W300 routing unused"
+  },
+  "cascade": {
+    "path": "/tmp/soma-cl02f-fp1grvkq/soma_v47_ternary_44skill.soma_cascade",
+    "source": "v47_repo_copy",
+    "present": true,
+    "bytes": 5743793,
+    "sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+    "pinned_v47_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+    "pinned_v47_match": true,
+    "active_members": {
+      "queue_stack_c99": {
+        "member": "1p5b_queue_stack_c99.tcart",
+        "loader": "ternary",
+        "bytes": 64237,
+        "sha256": "f71ee71c49db428b9a0d55e8b35f9f5925d95222e0af46cf8a4417fd8f70ca39"
+      },
+      "vec_c99": {
+        "member": "1p5b_vec_c99.tcart",
+        "loader": "ternary",
+        "bytes": 65261,
+        "sha256": "ef317b9e77ccbd236a1c7e32c03d036a77a854cae53119972774309c920f28c1"
+      }
+    },
+    "active_members_match_pinned": true
+  },
+  "host_state": {
+    "description": "bare Qwen2.5-Coder-1.5B-Instruct + Q4_1(g64) + O1MaskWrapper (sink=4, win=128; full layers excluded); NO cartridge until a prior is mounted",
+    "quantization": {
+      "function": "quantize_spine_asym_4bit_inplace",
+      "group_size": 64,
+      "matrices_quantized": 196
+    },
+    "o1_kv": {
+      "class": "O1MaskWrapper",
+      "sink": 4,
+      "win": 128,
+      "enabled_layers": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26
+      ],
+      "full_layers": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        27
+      ],
+      "n_layers": 28
+    },
+    "n_params": 1543714304,
+    "cartridge_keys_count": 18,
+    "base_state": "bare host (no cartridge)"
+  },
+  "preflight": {
+    "created_utc": "2026-12-21T04:44:02Z",
+    "python": "3.13.18",
+    "torch_installed_in_this_python": true,
+    "transformers_installed_in_this_python": true,
+    "c_compiler": "/usr/bin/gcc",
+    "host_model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "host_model_local_cache_found": true,
+    "tasks_file": "/tmp/soma-cl02f-fp1grvkq/cl02_fresh_tasks.json",
+    "tasks_sha256": "47bbe0507ae0a6264e24ce5dadbfe8b68f31ae148346d9ccaea5175411544381",
+    "expected_tasks_sha256": "47bbe0507ae0a6264e24ce5dadbfe8b68f31ae148346d9ccaea5175411544381",
+    "tasks_commitment_match": true,
+    "manifest_file": "/tmp/soma-cl02f-fp1grvkq/cl02_fresh_manifest.json",
+    "manifest_sha256": "6c207d5407fb1ae80ff9ec5941cf5a147858e7b11ce09dc07ce922b53aa02ba7",
+    "expected_manifest_sha256": "6c207d5407fb1ae80ff9ec5941cf5a147858e7b11ce09dc07ce922b53aa02ba7",
+    "manifest_commitment_match": true,
+    "split_sha256": {
+      "dev": "a02ebc50947fc1ae959b7c32872575f2d569da642a129518c0113b86bc1348ea",
+      "sealed": "e81dd8cf421224fc430aaf4c6f2153ed7a2b79f569655934437a0a9bb2af5fa4"
+    },
+    "expected_split_sha256": {
+      "dev": "a02ebc50947fc1ae959b7c32872575f2d569da642a129518c0113b86bc1348ea",
+      "sealed": "e81dd8cf421224fc430aaf4c6f2153ed7a2b79f569655934437a0a9bb2af5fa4"
+    },
+    "structure": {
+      "n_tasks": 40,
+      "per_split_skill": {
+        "dev/queue_stack_c99": 10,
+        "dev/vec_c99": 10,
+        "sealed/queue_stack_c99": 10,
+        "sealed/vec_c99": 10
+      },
+      "counts_ok": true,
+      "unique_task_ids": true,
+      "unique_symbols": true,
+      "symbol_collisions_with_old_panels": [],
+      "prompt_collisions_with_old_panels": [],
+      "harness_collisions_with_old_panels": [],
+      "distinct_new_symbols": true,
+      "distinct_new_prompts": true,
+      "distinct_new_harnesses": true,
+      "every_task_has_oracle_cases": true,
+      "oracle_case_count": 115,
+      "every_task_has_reference_solution": true,
+      "every_task_has_harness": true,
+      "seeds": {
+        "task_generation_seed": 20261221,
+        "oracle_case_seed": 20261221,
+        "greedy_decode_seed": 20261218,
+        "note": "Tasks and oracle expectations were authored deterministically from the prompt specifications; 20261221 is the committed authoring/oracle-check seed and 20261218 is the committed greedy-decode seed (same constant as CL-02, RNG is not consumed by greedy decoding)."
+      }
+    },
+    "verifiers": {
+      "current_c99_engine": {
+        "path": "/tmp/soma-cl02f-fp1grvkq/soma_v2_engine.py",
+        "present": true,
+        "sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "expected_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "matches_expected": true
+      },
+      "old_c99_snapshot": {
+        "path": "/tmp/soma-cl02f-fp1grvkq/soma_v2_engine.py.pre_t1_03",
+        "present": true,
+        "sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+        "expected_sha256": "2e6ead6bf3e99126d419635306bfb0719889edbf88011e1543bfcd615ee404f7",
+        "matches_expected": true,
+        "role": "provenance only (CL-02 era, NOT used for scoring)"
+      },
+      "old_vec_run_vec_c_test_file": {
+        "path": "/tmp/soma-cl02f-fp1grvkq/experiment_wave155_vec_c99_rsi.py",
+        "present": true,
+        "sha256": "60eb6ec2f75c9be4f591053223aeee90ad975f9f88c90340b69d5256da371671",
+        "matches_expected": true,
+        "role": "provenance only (CL-02 era vec branch, NOT used for scoring)"
+      },
+      "scoring_verifier": {
+        "function": "verify_c99_fenced",
+        "engine_path": "/tmp/soma-cl02f-fp1grvkq/soma_v2_engine.py",
+        "engine_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+        "used_for": [
+          "queue_stack_c99",
+          "vec_c99"
+        ],
+        "changed_vs_cl02": true,
+        "change_note": "CL-02 scored queue_stack with the W300 pre-T1-03 snapshot and vec_c99 with run_vec_c_test (gcc -std=c99 -O2). CL-02-fresh scores BOTH skills with the current hardened verify_c99_fenced (d89ac6e6\u2026). This is a deliberate verifier-era sensitivity difference, not a same-verifier replication."
+      }
+    },
+    "cascade": {
+      "path": "/tmp/soma-cl02f-fp1grvkq/soma_v47_ternary_44skill.soma_cascade",
+      "source": "v47_repo_copy",
+      "present": true,
+      "bytes": 5743793,
+      "sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+      "pinned_v47_sha256": "99efe3bce9874a657dc9e8410c1c292ffb3adbbfad3889c701950f52bec88b79",
+      "pinned_v47_match": true,
+      "active_members": {
+        "queue_stack_c99": {
+          "member": "1p5b_queue_stack_c99.tcart",
+          "loader": "ternary",
+          "bytes": 64237,
+          "sha256": "f71ee71c49db428b9a0d55e8b35f9f5925d95222e0af46cf8a4417fd8f70ca39"
+        },
+        "vec_c99": {
+          "member": "1p5b_vec_c99.tcart",
+          "loader": "ternary",
+          "bytes": 65261,
+          "sha256": "ef317b9e77ccbd236a1c7e32c03d036a77a854cae53119972774309c920f28c1"
+        }
+      },
+      "active_members_match_pinned": true
+    },
+    "soma_fuzz_oracle_coverage": {
+      "checked": true,
+      "oracle_covered_fresh_tasks": 0,
+      "oracle_clean_scoring_available": false,
+      "scoring_mode": "harness_clean_only",
+      "note": "SomaFuzz v0/gate oracle coverage is keyed to 63 SomaCross task ids; its vec_c99 coverage is ids 188-197 = the old VEC_UNSEEN_10 only, and queue_stack_c99 old ids are not among the fresh-task ids. None of the 40 new cl02_fresh_* tasks has a SomaFuzz oracle. Oracle-clean scoring is therefore UNAVAILABLE; we report harness-clean (verify_c99_fenced) separately and never label it oracle-clean.",
+      "gate_importable": false,
+      "error": "ModuleNotFoundError(\"No module named 'somafuzz_gate_v0'\")"
+    },
+    "cl02_protocol_module_sha256": "168aacd4b85fed31a17b9ac747e64880ac3bee300c095eefb37942856f4cee5e",
+    "cl02_reused_panel_result_sha256": "32c9c3c38a0cc9657b66fa2457b67eb50074b8222c0d4fcb66fc467b3ba30b6c",
+    "checks": {
+      "tasks_commitment_match": true,
+      "manifest_commitment_match": true,
+      "split_digests_match": true,
+      "counts_40": true,
+      "unique_ids_40": true,
+      "unique_symbols_40": true,
+      "symbols_distinct_from_old": true,
+      "prompts_distinct_from_old": true,
+      "harnesses_distinct_from_old": true,
+      "oracle_cases_present": true,
+      "references_present": true,
+      "current_engine_sha_ok": true,
+      "old_snapshot_sha_ok": true,
+      "v47_cascade_pinned_ok": true,
+      "gcc_or_cc_present": true,
+      "oracle_coverage_unavailable_recorded": true
+    },
+    "required_checks_all_pass": true
+  },
+  "baseline": {
+    "queue_stack_c99": {
+      "greedy": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 4,
+      "elapsed_s": 11.18
+    },
+    "vec_c99": {
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 9,
+      "elapsed_s": 10.76
+    }
+  },
+  "cells": [
+    {
+      "prior": "queue_stack_c99",
+      "target": "vec_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "greedy_total": 10,
+      "baseline_total": 9,
+      "delta": 1,
+      "gains": [
+        4
+      ],
+      "losses": [],
+      "mount_elapsed_s": 0.11,
+      "elapsed_s": 10.82
+    },
+    {
+      "prior": "vec_c99",
+      "target": "queue_stack_c99",
+      "alpha": 0.65,
+      "seed": 20261218,
+      "greedy": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "greedy_total": 2,
+      "baseline_total": 4,
+      "delta": -2,
+      "gains": [],
+      "losses": [
+        0,
+        4
+      ],
+      "mount_elapsed_s": 0.07,
+      "elapsed_s": 10.75
+    }
+  ],
+  "summary": {
+    "alpha": 0.65,
+    "alphas": [
+      0.65
+    ],
+    "tasks_per_skill": 10,
+    "baseline_totals": {
+      "queue_stack_c99": 4,
+      "vec_c99": 9
+    },
+    "directions": [
+      {
+        "prior": "queue_stack_c99",
+        "target": "vec_c99",
+        "alpha": 0.65,
+        "baseline_total": 9,
+        "mounted_total": 10,
+        "gains": 1,
+        "losses": 0,
+        "gain_task_indices": [
+          4
+        ],
+        "loss_task_indices": [],
+        "delta": 1,
+        "passes_direction": true,
+        "passes_rule": "wins > losses AND losses == 0 (zero task-level losses)"
+      },
+      {
+        "prior": "vec_c99",
+        "target": "queue_stack_c99",
+        "alpha": 0.65,
+        "baseline_total": 4,
+        "mounted_total": 2,
+        "gains": 0,
+        "losses": 2,
+        "gain_task_indices": [],
+        "loss_task_indices": [
+          0,
+          4
+        ],
+        "delta": -2,
+        "passes_direction": false,
+        "passes_rule": "wins > losses AND losses == 0 (zero task-level losses)"
+      }
+    ],
+    "split_gate_passed": false,
+    "kill_shot_triggered": true,
+    "kill_shot_reasons": [
+      "vec_c99->queue_stack_c99: task-level regression on task(s) [0, 4]",
+      "vec_c99->queue_stack_c99: direction disappeared or negative (delta=-2, wins=0, losses=2)"
+    ],
+    "verdict": "DEV_GATE_FAIL__CYCLE_CLAIM_CLOSED",
+    "split": "dev",
+    "harness_clean": true,
+    "oracle_clean": null,
+    "claim_scope": "harness_clean_only_no_somafuzz_oracle_coverage",
+    "cycle_claimed": false,
+    "fresh_cycle_confirmed_harness_clean": false,
+    "dev_gate_passed": false
+  },
+  "elapsed_s": 59.75,
+  "notes": [
+    "Fresh panels only: 2 splits x 2 skills x 10 tasks = 40 new tasks; no *_UNSEEN_10 prompt, symbol or harness was reused.",
+    "One fixed dose alpha=0.65, two cross directions, bare-host baseline per target. No other alpha or skill was run.",
+    "Verifier is the current hardened verify_c99_fenced for BOTH skills; this differs from CL-02's W300-era mixed verifier routing (documented sensitivity).",
+    "SomaFuzz oracle coverage does not cover the fresh tasks: oracle_clean is null; the claim is harness-clean only. Do not pool with CL-02.",
+    "Greedy only, one deterministic seed 20261218; no Bo4, no repeat seeds."
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "hardware": "Tesla T4",
+  "wall_clock_s": 48.0,
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "baseline_1x": {
+    "ppl_1024": 1.3072,
+    "ppl_2048": 1.1441
+  },
+  "sweep": [
+    {
+      "config": "7.0x_O1KV_fp16",
+      "total_kv_compression_x": 7.0,
+      "full_layers": [
+        8,
+        14,
+        19,
+        27
+      ],
+      "kv_bits": 16,
+      "ppl_1024": 1.4112,
+      "survival_1024_pct": 92.63,
+      "ppl_2048": 1.2496,
+      "survival_2048_pct": 91.56
+    },
+    {
+      "config": "28.0x_O1KV_Had4bKV",
+      "total_kv_compression_x": 28.0,
+      "full_layers": [
+        8,
+        14,
+        19,
+        27
+      ],
+      "kv_bits": 4,
+      "ppl_1024": 5745.6181,
+      "survival_1024_pct": 0.02,
+      "ppl_2048": 12823.8941,
+      "survival_2048_pct": 0.01
+    },
+    {
+      "config": "56.0x_O1KV_Had2bKV",
+      "total_kv_compression_x": 56.0,
+      "full_layers": [
+        8,
+        14,
+        19,
+        27
+      ],
+      "kv_bits": 2,
+      "ppl_1024": 15962.2274,
+      "survival_1024_pct": 0.01,
+      "ppl_2048": 19182.9897,
+      "survival_2048_pct": 0.01
+    },
+    {
+      "config": "14.0x_O1KV_fp16",
+      "total_kv_compression_x": 14.0,
+      "full_layers": [
+        8,
+        19
+      ],
+      "kv_bits": 16,
+      "ppl_1024": 1.5509,
+      "survival_1024_pct": 84.29,
+      "ppl_2048": 1.4564,
+      "survival_2048_pct": 78.56
+    },
+    {
+      "config": "56.0x_14x_Had4bKV",
+      "total_kv_compression_x": 56.0,
+      "full_layers": [
+        8,
+        19
+      ],
+      "kv_bits": 4,
+      "ppl_1024": 4880.4625,
+      "survival_1024_pct": 0.03,
+      "ppl_2048": 7780.9858,
+      "survival_2048_pct": 0.01
+    },
+    {
+      "config": "112.0x_14x_Had2bKV",
+      "total_kv_compression_x": 112.0,
+      "full_layers": [
+        8,
+        19
+      ],
+      "kv_bits": 2,
+      "ppl_1024": 14325.1328,
+      "survival_1024_pct": 0.01,
+      "ppl_2048": 20597.0924,
+      "survival_2048_pct": 0.01
+    }
+  ]
+}

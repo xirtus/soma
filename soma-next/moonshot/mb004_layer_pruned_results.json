@@ -1,0 +1,120 @@
+{
+  "experiment": "MB-004",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 161.9,
+  "ranked_layers": [
+    13,
+    32,
+    18,
+    8,
+    28,
+    23
+  ],
+  "results": [
+    {
+      "config": "Full_18L_r8",
+      "n_layers": 18,
+      "rank": 8,
+      "bytes": 254512,
+      "kb": 248.55,
+      "compression_vs_14b_x": 115908.0,
+      "fold_ms": 17.73,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "config": "Top50pct_9L_r8",
+      "n_layers": 9,
+      "rank": 8,
+      "bytes": 254512,
+      "kb": 248.55,
+      "compression_vs_14b_x": 115908.0,
+      "fold_ms": 17.56,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "config": "Top33pct_6L_r8",
+      "n_layers": 6,
+      "rank": 8,
+      "bytes": 254512,
+      "kb": 248.55,
+      "compression_vs_14b_x": 115908.0,
+      "fold_ms": 17.71,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7761,
+      "core_drift_pct": -0.21
+    },
+    {
+      "config": "Top25pct_4L_r8",
+      "n_layers": 4,
+      "rank": 8,
+      "bytes": 169680,
+      "kb": 165.7,
+      "compression_vs_14b_x": 173857.0,
+      "fold_ms": 11.77,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7806,
+      "core_drift_pct": 0.04
+    },
+    {
+      "config": "Top50pct_9L_r4",
+      "n_layers": 9,
+      "rank": 4,
+      "bytes": 127408,
+      "kb": 124.42,
+      "compression_vs_14b_x": 231540.0,
+      "fold_ms": 17.79,
+      "unseen_n": 12,
+      "unseen_pct": 100.0,
+      "core_ppl": 1.7721,
+      "core_drift_pct": -0.44
+    },
+    {
+      "config": "Top50pct_9L_r2",
+      "n_layers": 9,
+      "rank": 2,
+      "bytes": 63856,
+      "kb": 62.36,
+      "compression_vs_14b_x": 461977.0,
+      "fold_ms": 17.86,
+      "unseen_n": 10,
+      "unseen_pct": 83.33,
+      "core_ppl": 1.7738,
+      "core_drift_pct": -0.34
+    },
+    {
+      "config": "Top50pct_9L_r1_15KB",
+      "n_layers": 9,
+      "rank": 1,
+      "bytes": 32080,
+      "kb": 31.33,
+      "compression_vs_14b_x": 919576.0,
+      "fold_ms": 18.2,
+      "unseen_n": 9,
+      "unseen_pct": 75.0,
+      "core_ppl": 1.7783,
+      "core_drift_pct": -0.09
+    },
+    {
+      "config": "Top25pct_4L_r1_7KB",
+      "n_layers": 4,
+      "rank": 1,
+      "bytes": 21392,
+      "kb": 20.89,
+      "compression_vs_14b_x": 1379020.0,
+      "fold_ms": 12.5,
+      "unseen_n": 10,
+      "unseen_pct": 83.33,
+      "core_ppl": 1.7807,
+      "core_drift_pct": 0.04
+    }
+  ],
+  "verdict": "KILL"
+}

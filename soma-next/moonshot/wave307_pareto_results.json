@@ -1,0 +1,44 @@
+{
+  "wave": "wave307_100joule_scaling_pareto",
+  "gpu_tier": {
+    "name": "Tesla T4",
+    "vram_gb": 14.56,
+    "tier": "T4-16GB",
+    "max_q4_model": "Qwen/Qwen2.5-Coder-14B-Instruct"
+  },
+  "arms": {
+    "1.5B_Q4_1": {
+      "greedy_30": 16,
+      "bo4_30": 18,
+      "vram_gb": 3.15,
+      "joules": 4439.8,
+      "avg_w": 62.0,
+      "pass_per_100j": 0.405,
+      "dt_s": 71.6
+    },
+    "3B_Q4_1_PinkSR": {
+      "greedy_30": 13,
+      "bo4_30": 22,
+      "vram_gb": 6.39,
+      "joules": 5830.4,
+      "avg_w": 62.7,
+      "pass_per_100j": 0.377,
+      "dt_s": 93.1
+    },
+    "7B_4bit": {
+      "greedy_30": 23,
+      "bo4_30": 26,
+      "base_ppl": 0.0,
+      "n_target_layers": 7,
+      "vram_gb": 5.94,
+      "joules": 11609.3,
+      "avg_w": 64.5,
+      "pass_per_100j": 0.224,
+      "dt_s": 180.1
+    }
+  },
+  "3b_vs_7b_pass_per_100j_ratio": 1.68,
+  "3b_vs_7b_vram_ratio": 1.08,
+  "verdict": "KILL",
+  "elapsed_s": 491.16
+}

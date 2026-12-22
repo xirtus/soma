@@ -1,0 +1,72 @@
+{
+  "wave": "Wave24_LocalTarget_Fast_RSI_LLM",
+  "hardware": "Tesla T4",
+  "elapsed_s": 944.04,
+  "gen0_bo4_early_stop": {
+    "passed": 0,
+    "pass_pct": 0.0,
+    "wall_s": 137.62,
+    "calls": 64
+  },
+  "generations": [
+    {
+      "gen": 0,
+      "passed": 0,
+      "pass_pct": 0.0,
+      "wall_s": 33.22,
+      "ettca_s": 2076456.34,
+      "tokens": 723,
+      "core_drift_pct": 0.0,
+      "harvested_total": 0
+    },
+    {
+      "gen": 1,
+      "passed": 9,
+      "pass_pct": 56.25,
+      "wall_s": 37.38,
+      "ettca_s": 4.15,
+      "tokens": 675,
+      "core_drift_pct": 0.2396,
+      "harvested_total": 13,
+      "crc32": "0x8C53E90B"
+    },
+    {
+      "gen": 2,
+      "passed": 0,
+      "pass_pct": 0.0,
+      "wall_s": 35.01,
+      "ettca_s": 2188057.68,
+      "tokens": 728,
+      "core_drift_pct": 0.1348,
+      "harvested_total": 13,
+      "crc32": "0xAC7019EB"
+    },
+    {
+      "gen": 3,
+      "passed": 10,
+      "pass_pct": 62.5,
+      "wall_s": 40.11,
+      "ettca_s": 4.01,
+      "tokens": 722,
+      "core_drift_pct": 0.0434,
+      "harvested_total": 13,
+      "crc32": "0x6ECDD92C"
+    }
+  ],
+  "mb182_rsi_3gen": {
+    "gen0_1x_16": 0,
+    "gen0_bo4_16": 0,
+    "gen3_1x_16": 10,
+    "lift_pp": 62.5,
+    "gen3_core_drift_pct": 0.0434,
+    "verdict": "KEEP"
+  },
+  "mb183_rsi_block_verify": {
+    "bit_exact_16": 16,
+    "ar_forwards": 737,
+    "spec_forwards": 438,
+    "forward_cut_pct": 40.57,
+    "wall_cut_pct": 13.1,
+    "verdict": "KEEP"
+  }
+}

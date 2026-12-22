@@ -1,0 +1,47 @@
+{
+  "hardware": "NVIDIA L4",
+  "wall_clock_s": 248.21,
+  "teacher_7b_verified": 11,
+  "pristine": {
+    "train": {
+      "side_pct": 66.67,
+      "pert_pct": 91.67,
+      "joint_pct": 66.67,
+      "joint_n": 8,
+      "total": 12
+    },
+    "unseen": {
+      "side_pct": 66.67,
+      "pert_pct": 75.0,
+      "joint_pct": 58.33,
+      "joint_n": 7,
+      "total": 12
+    },
+    "core_ppl": 1.7801
+  },
+  "voice_physicist_cart": {
+    "path": "/tmp/voice-physicist.soma_cart",
+    "bytes": 254512,
+    "kb": 248.55,
+    "compression_vs_7b_x": 59840.0,
+    "crc32_hex": "0x94A4D9DD",
+    "algebraic_fold_ms": 25.4,
+    "train": {
+      "side_pct": 66.67,
+      "pert_pct": 91.67,
+      "joint_pct": 66.67,
+      "joint_n": 8,
+      "total": 12
+    },
+    "unseen": {
+      "side_pct": 66.67,
+      "pert_pct": 83.33,
+      "joint_pct": 66.67,
+      "joint_n": 8,
+      "total": 12
+    },
+    "unseen_lift_pp": 8.34,
+    "core_ppl": 1.7748,
+    "core_drift_pct": -0.3
+  }
+}

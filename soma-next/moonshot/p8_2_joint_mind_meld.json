@@ -1,0 +1,44 @@
+{
+  "hardware": "Tesla T4",
+  "wall_clock_s": 54.02,
+  "prefix_tokens": 1502,
+  "suffix_tokens": 119,
+  "cartridge_crc32": "0xF5B0BAB7",
+  "warm_expert_a": {
+    "prefill_ms": 250.89,
+    "full_kv_kb": 42056.0,
+    "expert_ppl": 3.5294
+  },
+  "joint_mind_meld": [
+    {
+      "config": "Joint_Cartridge_plus_KIVI4b_All28",
+      "cartridge_kb": 188.55,
+      "kv_wire_kb": 14501.4,
+      "total_wire_kb": 14689.9,
+      "wire_compression_vs_fp16_kv_x": 2.86,
+      "cartridge_fold_ms": 38.73,
+      "kv_mount_ms": 6.12,
+      "total_mind_meld_ms": 44.84,
+      "handoff_speedup_vs_prefill_x": 5.59,
+      "expert_ppl": 3.5294,
+      "cold_b_ppl": 3.681,
+      "survival_pct": 95.88,
+      "top1_agreement_pct": 95.76
+    },
+    {
+      "config": "Joint_Cartridge_plus_KIVI4b_Top14",
+      "cartridge_kb": 188.55,
+      "kv_wire_kb": 9098.7,
+      "total_wire_kb": 9287.2,
+      "wire_compression_vs_fp16_kv_x": 4.53,
+      "cartridge_fold_ms": 38.7,
+      "kv_mount_ms": 2.49,
+      "total_mind_meld_ms": 41.19,
+      "handoff_speedup_vs_prefill_x": 6.09,
+      "expert_ppl": 3.5294,
+      "cold_b_ppl": 4.289,
+      "survival_pct": 82.29,
+      "top1_agreement_pct": 88.98
+    }
+  ]
+}

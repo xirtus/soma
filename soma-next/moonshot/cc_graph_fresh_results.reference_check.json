@@ -1,0 +1,739 @@
+{
+  "schema": "soma.capability_compiler.graph_fresh.reference_check/1",
+  "created_utc": "2026-12-21T06:31:55Z",
+  "n_tasks": 40,
+  "verdict_counts": {
+    "CLEAN": 40
+  },
+  "all_clean": true,
+  "all_accepted": true,
+  "seconds": 61.14,
+  "modes": [
+    "clang_O2",
+    "gcc15_O2",
+    "clang_san"
+  ],
+  "rows": [
+    {
+      "task_id": "SXG-01/base",
+      "issue_id": "SXG-01",
+      "rung": "base",
+      "oracle_kind": "grid_components",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 89,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-01/invariant",
+      "issue_id": "SXG-01",
+      "rung": "invariant",
+      "oracle_kind": "grid_components",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 89,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-01/coverage",
+      "issue_id": "SXG-01",
+      "rung": "coverage",
+      "oracle_kind": "grid_components",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 89,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-01/silent_change",
+      "issue_id": "SXG-01",
+      "rung": "silent_change",
+      "oracle_kind": "grid_components",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 92,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-02/base",
+      "issue_id": "SXG-02",
+      "rung": "base",
+      "oracle_kind": "edge_count_upper",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-02/invariant",
+      "issue_id": "SXG-02",
+      "rung": "invariant",
+      "oracle_kind": "edge_count_upper",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-02/coverage",
+      "issue_id": "SXG-02",
+      "rung": "coverage",
+      "oracle_kind": "edge_count_upper",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 108,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-02/silent_change",
+      "issue_id": "SXG-02",
+      "rung": "silent_change",
+      "oracle_kind": "edge_count_upper",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-03/base",
+      "issue_id": "SXG-03",
+      "rung": "base",
+      "oracle_kind": "grid_path",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 100,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-03/invariant",
+      "issue_id": "SXG-03",
+      "rung": "invariant",
+      "oracle_kind": "grid_path",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 100,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-03/coverage",
+      "issue_id": "SXG-03",
+      "rung": "coverage",
+      "oracle_kind": "grid_path",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 100,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-03/silent_change",
+      "issue_id": "SXG-03",
+      "rung": "silent_change",
+      "oracle_kind": "grid_path",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 97,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-04/base",
+      "issue_id": "SXG-04",
+      "rung": "base",
+      "oracle_kind": "shortest_dist",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 158,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-04/invariant",
+      "issue_id": "SXG-04",
+      "rung": "invariant",
+      "oracle_kind": "shortest_dist",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 158,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-04/coverage",
+      "issue_id": "SXG-04",
+      "rung": "coverage",
+      "oracle_kind": "shortest_dist",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 158,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-04/silent_change",
+      "issue_id": "SXG-04",
+      "rung": "silent_change",
+      "oracle_kind": "shortest_dist",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 158,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-05/base",
+      "issue_id": "SXG-05",
+      "rung": "base",
+      "oracle_kind": "extreme_degree",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-05/invariant",
+      "issue_id": "SXG-05",
+      "rung": "invariant",
+      "oracle_kind": "extreme_degree",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-05/coverage",
+      "issue_id": "SXG-05",
+      "rung": "coverage",
+      "oracle_kind": "extreme_degree",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 109,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-05/silent_change",
+      "issue_id": "SXG-05",
+      "rung": "silent_change",
+      "oracle_kind": "extreme_degree",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-06/base",
+      "issue_id": "SXG-06",
+      "rung": "base",
+      "oracle_kind": "layer_size",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 255,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-06/invariant",
+      "issue_id": "SXG-06",
+      "rung": "invariant",
+      "oracle_kind": "layer_size",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 255,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-06/coverage",
+      "issue_id": "SXG-06",
+      "rung": "coverage",
+      "oracle_kind": "layer_size",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 255,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-06/silent_change",
+      "issue_id": "SXG-06",
+      "rung": "silent_change",
+      "oracle_kind": "layer_size",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 258,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-07/base",
+      "issue_id": "SXG-07",
+      "rung": "base",
+      "oracle_kind": "reachable_pairs",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 107,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-07/invariant",
+      "issue_id": "SXG-07",
+      "rung": "invariant",
+      "oracle_kind": "reachable_pairs",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 107,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-07/coverage",
+      "issue_id": "SXG-07",
+      "rung": "coverage",
+      "oracle_kind": "reachable_pairs",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 107,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-07/silent_change",
+      "issue_id": "SXG-07",
+      "rung": "silent_change",
+      "oracle_kind": "reachable_pairs",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 106,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-08/base",
+      "issue_id": "SXG-08",
+      "rung": "base",
+      "oracle_kind": "zero_degree_count",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-08/invariant",
+      "issue_id": "SXG-08",
+      "rung": "invariant",
+      "oracle_kind": "zero_degree_count",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-08/coverage",
+      "issue_id": "SXG-08",
+      "rung": "coverage",
+      "oracle_kind": "zero_degree_count",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-08/silent_change",
+      "issue_id": "SXG-08",
+      "rung": "silent_change",
+      "oracle_kind": "zero_degree_count",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 111,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-09/base",
+      "issue_id": "SXG-09",
+      "rung": "base",
+      "oracle_kind": "component_max",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 110,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-09/invariant",
+      "issue_id": "SXG-09",
+      "rung": "invariant",
+      "oracle_kind": "component_max",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 110,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-09/coverage",
+      "issue_id": "SXG-09",
+      "rung": "coverage",
+      "oracle_kind": "component_max",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 110,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-09/silent_change",
+      "issue_id": "SXG-09",
+      "rung": "silent_change",
+      "oracle_kind": "component_max",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 105,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-10/base",
+      "issue_id": "SXG-10",
+      "rung": "base",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 114,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-10/invariant",
+      "issue_id": "SXG-10",
+      "rung": "invariant",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 114,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-10/coverage",
+      "issue_id": "SXG-10",
+      "rung": "coverage",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "normal",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 114,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    },
+    {
+      "task_id": "SXG-10/silent_change",
+      "issue_id": "SXG-10",
+      "rung": "silent_change",
+      "oracle_kind": "bipartite_or_forest",
+      "variant": "silent",
+      "verify_c99_fenced_accepted": true,
+      "verify_error": "",
+      "verdict": "CLEAN",
+      "n_cases": 112,
+      "value_fail_count": 0,
+      "compiled_modes": [
+        "clang_O2",
+        "gcc15_O2",
+        "clang_san"
+      ],
+      "sanitizer_covered": true
+    }
+  ],
+  "note": "CPU-only oracle check of the fresh task reference_solution_c (not a candidate run; no model was called)."
+}

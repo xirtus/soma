@@ -1,0 +1,92 @@
+{
+  "schema": "soma.somasynth.v0_2.transcription_control/1",
+  "created_utc": "2026-12-21T10:22:42.850309+00:00",
+  "label": "MANDATORY ANTI-TRIVIALITY CONTROL - postcondition-transcription probe",
+  "description": "Harvest a candidate body purely syntactically from the frozen ensures text: for every top-level || disjunct of the form `__CPROVER_return_value == EXPR` emit `return (EXPR);`, and for every clause `COND ==> __CPROVER_return_value == EXPR` emit `if (COND) return (EXPR);`. Compile with the frozen prefix+suffix and send to the frozen CBMC scorer. No oracle, no search.",
+  "tasks_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somasynth_v0_2_tasks.json",
+  "tasks_sha256": "f9a3a7ec5a5ff748a7177230ac5a20401452ef3d082d0114894b4b77a10c2fb3",
+  "script_sha256": "9366a7ff06ba719e35d2f93b8f08bc90e843b091f9ee8cb3aecdb642df11b33b",
+  "records": [
+    {
+      "task_id": "V01",
+      "name": "align_up_8_u32",
+      "n_transcription_candidates": 0,
+      "candidates": [],
+      "accepted": 0
+    },
+    {
+      "task_id": "V02",
+      "name": "avg_ceil_u32",
+      "n_transcription_candidates": 0,
+      "candidates": [],
+      "accepted": 0
+    },
+    {
+      "task_id": "V03",
+      "name": "is_pow2_u32",
+      "n_transcription_candidates": 2,
+      "candidates": [
+        {
+          "body": "  return (0);",
+          "verdict": "REJECTED",
+          "properties_total": 3,
+          "properties_failed": 1
+        },
+        {
+          "body": "  return (1);",
+          "verdict": "REJECTED",
+          "properties_total": 3,
+          "properties_failed": 1
+        }
+      ],
+      "accepted": 0
+    },
+    {
+      "task_id": "V04",
+      "name": "sort3_i32",
+      "n_transcription_candidates": 0,
+      "candidates": [],
+      "accepted": 0
+    },
+    {
+      "task_id": "V05",
+      "name": "reverse_bytes_u32",
+      "n_transcription_candidates": 0,
+      "candidates": [],
+      "accepted": 0
+    },
+    {
+      "task_id": "V06",
+      "name": "max3_u32",
+      "n_transcription_candidates": 3,
+      "candidates": [
+        {
+          "body": "  return (a);",
+          "verdict": "REJECTED",
+          "properties_total": 4,
+          "properties_failed": 2
+        },
+        {
+          "body": "  return (b);",
+          "verdict": "REJECTED",
+          "properties_total": 4,
+          "properties_failed": 2
+        },
+        {
+          "body": "  return (c);",
+          "verdict": "REJECTED",
+          "properties_total": 4,
+          "properties_failed": 2
+        }
+      ],
+      "accepted": 0
+    }
+  ],
+  "summary": {
+    "total_candidates": 5,
+    "tasks_with_candidates": 2,
+    "accepted_total": 0,
+    "control_pass_zero_accepted": true,
+    "n_tasks": 6
+  }
+}

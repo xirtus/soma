@@ -1,0 +1,27 @@
+{
+  "hardware": "NVIDIA L4",
+  "vram_gb": 22.0,
+  "wall_clock_s": 813.19,
+  "giant_teacher": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "host": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "ablation": {
+    "naive_2bit_mlp_ppl": 5.2976,
+    "hadamard_2bit_mlp_ppl": 3.5841,
+    "hadamard_3bit_mlp_ppl": 2.0387
+  },
+  "chosen_mlp_bits": 3,
+  "avg_bpp": 3.618,
+  "est_weights_gb": 0.552,
+  "giant_harvest_count": 9,
+  "fold_steps": 42,
+  "final_loss": 0.0353,
+  "pre_train_greedy": 5,
+  "post_train_greedy": 6,
+  "pre_heldout_greedy": 3,
+  "post_heldout_greedy": 3,
+  "pre_heldout_bo4": 4,
+  "post_heldout_bo4": 5,
+  "pre_core_ppl": 2.0387,
+  "post_core_ppl": 2.0757,
+  "core_drift_pct": 1.81
+}

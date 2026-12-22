@@ -1,0 +1,227 @@
+{
+ "schema": "soma.somafuzz.v1.preflight/1",
+ "v1_version": "1.0.0-dev",
+ "v1_script": {
+  "path": "soma-next/moonshot/somafuzz_v1.py",
+  "sha256": "acecc0588733f32c80f713aaad375a2858f5bd5b9420376e47e2fb08236e295e"
+ },
+ "created_utc": "2026-12-21T12:22:10Z",
+ "status": "PASS",
+ "critical_failures": [],
+ "host": {
+  "platform": "darwin",
+  "machine": "arm64",
+  "python": "3.15.2",
+  "cpu_count": 10,
+  "uname": "Darwin xmacbookm5.local 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:02:59 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8142 arm64",
+  "hw_memsize": "17179869184"
+ },
+ "locale": "en_US.ISO8859-1",
+ "compiler_paths": {
+  "clang": "/usr/bin/clang",
+  "gcc15": "/opt/homebrew/bin/gcc-15"
+ },
+ "inputs": {
+  "soma-next/moonshot/somafuzz_gate_v0_rescore.json": {
+   "sha256": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b",
+   "expected": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b",
+   "match": true
+  },
+  "soma-next/moonshot/somafuzz_gate_v0.py": {
+   "sha256": "4d6f89ccff4a8ed617ad2569eeba29dfe26dbc43a792859e8342f8c4d13962e1",
+   "expected": "4d6f89ccff4a8ed617ad2569eeba29dfe26dbc43a792859e8342f8c4d13962e1",
+   "match": true
+  },
+  "soma-next/moonshot/somafuzz_v0_results.json": {
+   "sha256": "a79b15b051e00dbcd56c917797d8b8cd5da83b063062e2bbff2f5df43351c983",
+   "expected": "a79b15b051e00dbcd56c917797d8b8cd5da83b063062e2bbff2f5df43351c983",
+   "match": true
+  },
+  "soma-next/moonshot/n1_01_somacross_full448_results.json": {
+   "sha256": "e07fd96c3ce44fd36f236326d09f1f8cb38c413c69f2b7ec22070557cf84b164",
+   "expected": "e07fd96c3ce44fd36f236326d09f1f8cb38c413c69f2b7ec22070557cf84b164",
+   "match": true
+  },
+  "soma-next/moonshot/experiment_somafuzz_v0.py": {
+   "sha256": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab",
+   "expected": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab",
+   "match": true
+  },
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/truth_map.json": {
+   "sha256": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb",
+   "expected": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb",
+   "match": true
+  },
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part1.json": {
+   "sha256": "f9cb6870bd547eb80b0d2b6dcd64ded8e2f697f60617f16f3806e60c747e3f30",
+   "expected": "f9cb6870bd547eb80b0d2b6dcd64ded8e2f697f60617f16f3806e60c747e3f30",
+   "match": true
+  },
+  "docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part2.json": {
+   "sha256": "85eac19750266cc3fb2c6a114229eca2d0ec781ed3a383c973f62a162e3ba915",
+   "expected": "85eac19750266cc3fb2c6a114229eca2d0ec781ed3a383c973f62a162e3ba915",
+   "match": true
+  }
+ },
+ "checks": [
+  {
+   "id": "hash_protocol:soma-next/moonshot/somafuzz_gate_v0_rescore.json",
+   "ok": true,
+   "detail": "951b668af4727fead28147e3d57cbc8f50f0679c3f48ef0cd7756151f8b8db3b"
+  },
+  {
+   "id": "hash_protocol:soma-next/moonshot/somafuzz_gate_v0.py",
+   "ok": true,
+   "detail": "4d6f89ccff4a8ed617ad2569eeba29dfe26dbc43a792859e8342f8c4d13962e1"
+  },
+  {
+   "id": "hash_protocol:soma-next/moonshot/somafuzz_v0_results.json",
+   "ok": true,
+   "detail": "a79b15b051e00dbcd56c917797d8b8cd5da83b063062e2bbff2f5df43351c983"
+  },
+  {
+   "id": "hash_protocol:soma-next/moonshot/n1_01_somacross_full448_results.json",
+   "ok": true,
+   "detail": "e07fd96c3ce44fd36f236326d09f1f8cb38c413c69f2b7ec22070557cf84b164"
+  },
+  {
+   "id": "hash_protocol:soma-next/moonshot/experiment_somafuzz_v0.py",
+   "ok": true,
+   "detail": "eedc364fcf731deb0b4ac6955e54e451878f401f9c67b180ef980917a513e1ab"
+  },
+  {
+   "id": "hash_adjudication:docs/soma-journal/somafuzz_full_audit_2026-12-21/private/truth_map.json",
+   "ok": true,
+   "detail": "a00c1db22a66da70018ef8c0e6c81a995c67132e497931a6a7d2604255a92bbb"
+  },
+  {
+   "id": "hash_adjudication:docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part1.json",
+   "ok": true,
+   "detail": "f9cb6870bd547eb80b0d2b6dcd64ded8e2f697f60617f16f3806e60c747e3f30"
+  },
+  {
+   "id": "hash_adjudication:docs/soma-journal/somafuzz_full_audit_2026-12-21/private/adjudication_part2.json",
+   "ok": true,
+   "detail": "85eac19750266cc3fb2c6a114229eca2d0ec781ed3a383c973f62a162e3ba915"
+  },
+  {
+   "id": "frame_size_72",
+   "ok": true,
+   "detail": 72
+  },
+  {
+   "id": "frame_54_clean_18_oracle_fail",
+   "ok": true,
+   "detail": {
+    "ORACLE_FAIL": 18,
+    "CLEAN": 54
+   }
+  },
+  {
+   "id": "frame_dev_groups_22_32_18",
+   "ok": true,
+   "detail": {
+    "oracle_fail_18": 18,
+    "remaining_clean_label_32": 32,
+    "confirmed_false_clean_22": 22
+   }
+  },
+  {
+   "id": "unique_text_sha_72",
+   "ok": true,
+   "detail": 72
+  },
+  {
+   "id": "unique_case_ids_72",
+   "ok": true,
+   "detail": 72
+  },
+  {
+   "id": "v0_rescore_verdict_matches_truth_map",
+   "ok": true,
+   "detail": 72
+  },
+  {
+   "id": "adjudication_cases_26",
+   "ok": true,
+   "detail": 26
+  },
+  {
+   "id": "adjudication_confirmed_22",
+   "ok": true,
+   "detail": {
+    "REJECTED_CLAIM": 4,
+    "CONFIRMED_FALSE_CLEAN": 22
+   }
+  },
+  {
+   "id": "all_adjudicated_confirmed_are_gate_clean",
+   "ok": true,
+   "detail": "22"
+  },
+  {
+   "id": "recovery_exact_72",
+   "ok": true,
+   "detail": {
+    "bad": 0
+   }
+  },
+  {
+   "id": "clang_present",
+   "ok": true,
+   "detail": [
+    "Apple clang version 21.0.0 (clang-2100.5.3.3)"
+   ]
+  },
+  {
+   "id": "gcc15_present",
+   "ok": true,
+   "detail": [
+    "gcc-15 (Homebrew GCC 15.2.0_1) 15.2.0"
+   ]
+  },
+  {
+   "id": "ubsan_compile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "ubsan_detects_signed_overflow",
+   "ok": true,
+   "detail": [
+    "/var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/sf_v1_ub_mqg5byg7/ub.c:3:47: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+   ]
+  },
+  {
+   "id": "latin1_locale_available",
+   "ok": true,
+   "detail": "en_US.ISO8859-1"
+  },
+  {
+   "id": "latin1_unsigned_char_ctype_high_byte_alpha",
+   "ok": true,
+   "detail": "isalpha(0xE9)=1"
+  },
+  {
+   "id": "large_virtual_mmap_ok",
+   "ok": true,
+   "detail": "mmap_ok=1"
+  },
+  {
+   "id": "no_network_used_by_v1_code",
+   "ok": true,
+   "detail": "somafuzz_v1.py imports no network client and issues no URL requests"
+  },
+  {
+   "id": "cpu_only_no_gpu",
+   "ok": true,
+   "detail": "no torch/CUDA/MPS import; all probes are local subprocess compilers/runs"
+  }
+ ],
+ "dev_status": "DEV_REPAIR_FIT_ON_AUDIT_LABELS__NOT_HELD_OUT__NO_NEW_CLAIM",
+ "notes": [
+  "Preflight verifies frozen input hashes, the 72-row frame and adjudication counts, exact recovery of the 72 candidate texts/prompts, a working UBSan signed-overflow self-test, a latin-1 locale with -funsigned-char, and a large (2^31+1) virtual mmap.",
+  "The v0 baseline labels are the frozen somafuzz_gate_v0_rescore.json verdicts; v1 is an augmentation layer on top of them, not a re-run of v0.",
+  "No network and no GPU are used. The probe set was designed after seeing the 22 confirmed false-CLEAN labels: this is a DEV fit, not held-out evidence."
+ ]
+}

@@ -1,0 +1,302 @@
+{
+  "schema": "soma.somasynth.v0_1.reference_validation/1",
+  "created_utc": "2026-12-21T09:55:17.994278+00:00",
+  "tasks_path": "/Users/xmacbookm5/Projects/soma/soma-next/moonshot/somasynth_v0_1_fresh_tasks.json",
+  "tasks_sha256": "72d8da36c5e04e830a1c10a6af9fee2bebb3c9e35d7786bc4aab14e1643f97f0",
+  "script_sha256": "387e39e23a799834d992574aa183b3caa92c8b396e00ab2734d6a8705985d454",
+  "tool_versions": {
+    "python": "3.15.2",
+    "platform": "darwin",
+    "z3_python": "5.3.3",
+    "z3_import_error": null,
+    "cbmc": {
+      "path": "/opt/homebrew/bin/cbmc",
+      "version": "6.11.0 (cbmc-6.11.0)"
+    },
+    "goto-cc": {
+      "path": "/opt/homebrew/bin/goto-cc",
+      "version": "clang version 21.0.0 (goto-cc 6.11.0 (cbmc-6.11.0))"
+    },
+    "goto-instrument": {
+      "path": "/opt/homebrew/bin/goto-instrument",
+      "version": "6.11.0 (cbmc-6.11.0)"
+    },
+    "clang": {
+      "path": "/usr/bin/clang",
+      "version": "Apple clang version 21.0.0 (clang-2100.5.3.3)"
+    }
+  },
+  "records": [
+    {
+      "task_id": "F01",
+      "name": "clamp_i32",
+      "fn": "clamp_i32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 4,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.035,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 77,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 77 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 77,
+        "run_rc": 2,
+        "run_out": "FAIL F01 vec 1: got 0 want 3\n"
+      },
+      "oracle_satisfiable_witness_count": 77,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F02",
+      "name": "max3_i32",
+      "fn": "max3_i32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 8,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.022,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 74,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 74 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 74,
+        "run_rc": 2,
+        "run_out": "FAIL F02 vec 1: got 0 want 3\n"
+      },
+      "oracle_satisfiable_witness_count": 74,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F03",
+      "name": "median3_i32",
+      "fn": "median3_i32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 3,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.085,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 76,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 76,
+        "run_rc": 1,
+        "run_out": "FAIL F03 vec 0: got 0 want 2\n"
+      },
+      "oracle_satisfiable_witness_count": 76,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F04",
+      "name": "signum_i32",
+      "fn": "signum_i32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 4,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.011,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 75,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 75 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 75,
+        "run_rc": 2,
+        "run_out": "FAIL F04 vec 1: got 0 want 1\n"
+      },
+      "oracle_satisfiable_witness_count": 75,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F05",
+      "name": "sat_add_i32",
+      "fn": "sat_add_i32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 5,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.016,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 77,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 77 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 77,
+        "run_rc": 2,
+        "run_out": "FAIL F05 vec 1: got 0 want 3\n"
+      },
+      "oracle_satisfiable_witness_count": 77,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F06",
+      "name": "abs_diff_u32",
+      "fn": "abs_diff_u32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 1,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.034,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 76,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 76,
+        "run_rc": 2,
+        "run_out": "FAIL F06 vec 1: got 0 want 1\n"
+      },
+      "oracle_satisfiable_witness_count": 76,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F07",
+      "name": "avg_floor_u32",
+      "fn": "avg_floor_u32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 1,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.027,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 76,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 76,
+        "run_rc": 2,
+        "run_out": "FAIL F07 vec 1: got 0 want 1\n"
+      },
+      "oracle_satisfiable_witness_count": 76,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F08",
+      "name": "swap16_u32",
+      "fn": "swap16_u32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 1,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.008,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 75,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 75 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 75,
+        "run_rc": 2,
+        "run_out": "FAIL F08 vec 1: got 0 want 65536\n"
+      },
+      "oracle_satisfiable_witness_count": 75,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F09",
+      "name": "clamp_i32_to_i16",
+      "fn": "clamp_i32_to_i16",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 1,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.009,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 76,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 76 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 76,
+        "run_rc": 2,
+        "run_out": "FAIL F09 vec 1: got 0 want 1\n"
+      },
+      "oracle_satisfiable_witness_count": 76,
+      "precondition_ok_on_all_vectors": true
+    },
+    {
+      "task_id": "F10",
+      "name": "align_down_8_u32",
+      "fn": "align_down_8_u32",
+      "prefix_sha256_ok": true,
+      "reference_cbmc_verdict": "ACCEPTED",
+      "reference_cbmc_properties_total": 4,
+      "reference_cbmc_properties_failed": 0,
+      "reference_cbmc_wall_seconds": 0.01,
+      "reference_boundary": {
+        "status": "PASS",
+        "vectors": 80,
+        "compile_rc": 0,
+        "run_rc": 0,
+        "run_out": "PASS 80 vectors\n"
+      },
+      "known_bad_return0_cbmc_verdict": "REJECTED",
+      "known_bad_return0_boundary": {
+        "status": "FAIL",
+        "vectors": 80,
+        "run_rc": 4,
+        "run_out": "FAIL F10 vec 3: got 0 want 8\n"
+      },
+      "oracle_satisfiable_witness_count": 80,
+      "precondition_ok_on_all_vectors": true
+    }
+  ],
+  "summary": {
+    "n_tasks": 10,
+    "references_accepted": 10,
+    "oracle_boundary_pass": 10,
+    "known_bad_rejected": 10,
+    "all_reference_cbmc_ok": true,
+    "all_oracle_boundary_ok": true,
+    "all_known_bad_rejected": true,
+    "validation_ok": true
+  },
+  "note": "Reference bodies are used only for this oracle/spec validation; the synthesis run does not read reference_body."
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "somac-cleanroom-v0-freeze",
+  "frozen_utc": "2026-12-21T13:19:10Z",
+  "seed": {
+    "authoring_nonce_hex": "5b49ee0d255e62771e9e9ae3b3b468a1",
+    "test_rng_seed_hex": "25d1c77e6e66141ac864b012cfc89dd4",
+    "created_utc": "2026-12-21T12:55:52Z",
+    "task_order": "frozen list order, 1..16",
+    "test_rng_rule": "For each task id, seed = first 16 bytes of SHA-256(\"somac-v0|\" + test_rng_seed_hex + \"|\" + task_id); use Python random.Random(seed). Validation consumes the PRNG in listed task order. See validate_somac_v0.py."
+  },
+  "task_count": 16,
+  "task_record_sha256": {
+    "scr_floor_mod_i32": "885147785d6a9ff1c2ec00289f98607add11706a848e2f4d4dc38015f06e99b9",
+    "scr_digit_sum_base": "f03fde18b86f0444df15c4c96aa46712b1c866137faee894263768d0cf27e8c3",
+    "scr_count_primes_leq": "397f5c8358f16e1a74dc195de69a27cb77a01a4ad56efb87fb79748aac54e059",
+    "scr_merge_intervals": "9cb07b3c44c56ec2e0e3f684d6540d3fa1afedc855f10c8eddfecc4be53297f8",
+    "scr_count_subarray_sum": "db199d950978731369c8419bd57d1e76353fd2b1dcb5f2a3505e0f21d86d4de7",
+    "scr_select_kth_smallest": "62d817a5641744db50f6284f1aebf76b8fc117365b26df37f217786a2ff136d5",
+    "scr_longest_valid_parentheses": "5a0c1d278c5a4dd7ab275cff84a41d701e45513766c98b47bb63588c71f15a34",
+    "scr_next_greater_index": "62e96c45cc807210605382c600b7584c223f1b7131b69c852202fcb6a5889bbf",
+    "scr_rotate_left_bytes": "21b93fa59484b9adf544174c90f9dc58a6873a1a4c22b2e0c90263ccc3ff4217",
+    "scr_min_path_sum": "3a9131a8075ca31a391e0d7c8d1a3c5c9abb88217836f5856927238b3a6cbe25",
+    "scr_schedule_max_profit": "0ebdc4a5818b4bb310c2e84fdefd57588926eeef9a63acc26be649a5abdca15e",
+    "scr_edit_distance": "b7ddb6c85912bb9f6ba1e859f996c44c93e14db78bf4690b4aed6ddefe65d80e",
+    "scr_pow_mod_u64": "ae6aea4bec18cee19330176138f8780faa9a88c1a63a6554481b6011525527a6",
+    "scr_count_inversions": "41a8244f9e866cd9b66d12286d94389b3aec7ba521f088e3830843430a89338b",
+    "scr_lps_length": "e64f090a91fe8b6b2c7babdfe5ce40c1e37b668755b7dc5e5df767eb36e8aa5e",
+    "scr_coin_change_min": "0166f1eedcb04290682d675b2d1bebf0dfbe25227a076dcbed291ef6dd8fb204"
+  },
+  "files": {
+    "soma-next/moonshot/somac_cleanroom_v0/somac_v0_tasks.json": {
+      "sha256": "e52893245bd6d2e43bd54d77307e850c733d0a0d2754a3fa8c424cd8e4921a36",
+      "bytes": 88113
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/build_seed.py": {
+      "sha256": "80b4ea784ef4f8d7f1a550a10b5fb99bc1928751d0621caaa47dbfc603896567",
+      "bytes": 72045
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/validate_somac_v0.py": {
+      "sha256": "4536bf366cd38448bee30362eb25ff12e117033f193ce0b8440037bff840c055",
+      "bytes": 36435
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/SOMACLEANROOM_V0_PROTOCOL.md": {
+      "sha256": "886d85a237eb9c600d09bed8bf14870bad9f4764c36e8d683bdf7bcb5a8018d8",
+      "bytes": 10832
+    },
+    "soma-next/moonshot/somac_cleanroom_v0/somac_v0_oracle_defect_log.md": {
+      "sha256": "63275078d1f0a5e564cda043d8f7d159c5ac5147910beab55fcbf401f9cc4ee7",
+      "bytes": 764
+    },
+    "docs/soma-journal/SOMACLEANROOM_V0_DESIGN_2026-12-21.md": {
+      "sha256": "aaa59ebd80ec24563ef7be462b8ea30aa4f720360e0f19a81c9e72d25a1b0517",
+      "bytes": 8212
+    }
+  },
+  "author": {
+    "agent_role": "cleanroom-benchmark-builder",
+    "agent_id": "somac-cleanroom-v0-author",
+    "declared_model": "deepseek-flash",
+    "task_source": "standard textbook algorithms and data structures, freshly worded and freshly implemented for this seed",
+    "permitted_reads": [
+      "docs/soma-journal/SOMA_CLAIM_LEDGER_FROZEN_2026-12-21.md",
+      "docs/soma-journal/SOMA_CLOSEOUT_2026-12-21.md"
+    ],
+    "clean_room_attestation": "Authored in a fresh delegated context. The author read only the two permitted close-out files before writing and did not open any existing Soma task bank, prompt-spec generator, prior experiment result, or previous benchmark. No candidate model, GPU, or capability trial was run while creating this seed.",
+    "scoring_eligibility_rule": "The future measured agent/model must differ from the declared author provenance (agent_id and declared_model) and must not be the author agent instance. The lead must record that check before scoring; otherwise the seed cannot support a reopened claim."
+  },
+  "freeze_rule": "No authored prompt, reference, oracle, test, protocol, or design edit may follow this seal for the recorded validation run; any edit requires a new version and new freeze. This seal precedes the final CPU-only reference/oracle validation.",
+  "no_candidate_model_or_gpu_run": true,
+  "claim": "none; seed design only; does not reopen measurement by itself"
+}

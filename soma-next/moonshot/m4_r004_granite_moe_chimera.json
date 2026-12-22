@@ -1,0 +1,24 @@
+{
+  "moonshot": "M4_Frankenstein_CrossFamily_Layer_Splice",
+  "host_model": "Qwen/Qwen2.5-Coder-0.5B",
+  "donor_model": "ibm-granite/granite-3.1-1b-a400m-instruct",
+  "host_layer_idx": 12,
+  "donor_layer_idx": 14,
+  "hardware": "M5-Metal",
+  "wall_clock_s": 9.53,
+  "bridge_solve_ms": 44.61,
+  "host_intact_ppl": 1.8306,
+  "host_bypass_ppl": 1.9988,
+  "naive_random_splice_ppl": 2.0085,
+  "chimera_0step_ppl": 1.9846,
+  "chimera_polished_ppl": 1.9848,
+  "zero_step_survival_pct": 92.24,
+  "polished_survival_pct": 92.23,
+  "beats_layer_bypass": true,
+  "per_domain_polished": {
+    "tlv_packet_decode": 2.1308,
+    "fnv1a_64_hash": 1.8514,
+    "biquad_iir_filter": 2.0164,
+    "bloom_bitset": 1.9408
+  }
+}

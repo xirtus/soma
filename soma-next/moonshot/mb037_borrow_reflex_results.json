@@ -1,0 +1,59 @@
+{
+  "experiment": "MB-037",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 536.7,
+  "cart_kb": 124.42,
+  "cart_crc32": "0xEFC40D42",
+  "results": [
+    {
+      "label": "Pristine_Q4_1_3B",
+      "fold_ms": 0.0,
+      "train_n": 6,
+      "unseen_n": 3,
+      "unseen_pct": 37.5,
+      "core_ppl": 1.7799,
+      "core_drift_pct": 0.0
+    },
+    {
+      "label": "Pos_BorrowReflex_124KB",
+      "fold_ms": 21.01,
+      "train_n": 6,
+      "unseen_n": 4,
+      "unseen_pct": 50.0,
+      "lift_pp": 12.5,
+      "core_ppl": 1.779,
+      "core_drift_pct": -0.05
+    },
+    {
+      "label": "Compound_Pos+Neg_a1.0",
+      "fold_ms": 36.71,
+      "train_n": 5,
+      "unseen_n": 5,
+      "unseen_pct": 62.5,
+      "lift_pp": 25.0,
+      "core_ppl": 1.7867,
+      "core_drift_pct": 0.38
+    },
+    {
+      "label": "Compound_Pos+Neg_a1.5",
+      "fold_ms": 27.21,
+      "train_n": 6,
+      "unseen_n": 6,
+      "unseen_pct": 75.0,
+      "lift_pp": 37.5,
+      "core_ppl": 1.7792,
+      "core_drift_pct": -0.04
+    }
+  ],
+  "best": {
+    "label": "Compound_Pos+Neg_a1.5",
+    "fold_ms": 27.21,
+    "train_n": 6,
+    "unseen_n": 6,
+    "unseen_pct": 75.0,
+    "lift_pp": 37.5,
+    "core_ppl": 1.7792,
+    "core_drift_pct": -0.04
+  },
+  "verdict": "KEEP"
+}

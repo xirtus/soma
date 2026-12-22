@@ -1,0 +1,24 @@
+{
+  "experiment": "MB-125_r004_nano_250mb_zero_prior_homeostasis",
+  "hardware": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 69.41,
+  "nano_backbone": "Qwen/Qwen2.5-0.5B-Instruct",
+  "cartridge": {
+    "path": "/tmp/nano-05b-soma-geo-v1-r4.soma_cart",
+    "size_kb": 83.12,
+    "crc32": "0x4A570C9A"
+  },
+  "base_fence_stripped": 0,
+  "solo": {
+    "passed": 0,
+    "drift_pct": 0.3265
+  },
+  "pushpull_neg15": {
+    "passed": 0,
+    "drift_pct": 1.0016
+  },
+  "best_mode": "Solo_Pos",
+  "pure_zero_prior_lift_pp": 0.0,
+  "best_drift_pct": 0.3265,
+  "verdict": "KILL"
+}

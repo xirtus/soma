@@ -1,0 +1,59 @@
+{
+  "hardware": "NVIDIA L4",
+  "wall_clock_s": 1397.41,
+  "cartridge_a_kb": 187.1,
+  "cartridge_b_kb": 187.1,
+  "pristine": {
+    "slice_a": 0,
+    "slice_b": 3,
+    "train_sum": 3,
+    "heldout_bo4": 5,
+    "core_ppl": 1.8495
+  },
+  "stages": [
+    {
+      "label": "CartA_Only_187KB",
+      "fold_ms": 20.28,
+      "slice_a": 2,
+      "slice_b": 3,
+      "train_sum": 5,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.8612,
+      "drift_pct": 0.63
+    },
+    {
+      "label": "CartB_Only_187KB",
+      "fold_ms": 21.54,
+      "slice_a": 1,
+      "slice_b": 3,
+      "train_sum": 4,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.8694,
+      "drift_pct": 1.08
+    },
+    {
+      "label": "HiveFusion_Naive_374KB",
+      "fold_ms": 22.2,
+      "slice_a": 2,
+      "slice_b": 3,
+      "train_sum": 5,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.9014,
+      "drift_pct": 2.81
+    },
+    {
+      "label": "HiveFusion_Orth_374KB",
+      "fold_ms": 77.99,
+      "slice_a": 2,
+      "slice_b": 4,
+      "train_sum": 6,
+      "heldout_greedy": 4,
+      "heldout_bo4": 5,
+      "core_ppl": 1.8668,
+      "drift_pct": 0.94
+    }
+  ]
+}

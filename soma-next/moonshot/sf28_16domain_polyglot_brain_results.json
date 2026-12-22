@@ -1,0 +1,26 @@
+{
+  "experiment": "SF-28",
+  "hw": "NVIDIA A100-SXM4-80GB",
+  "elapsed_s": 153.8,
+  "n_fused_domains": 16,
+  "total_cart_kb": 2114.88,
+  "fold_ms": 425.02,
+  "base": {
+    "total": 0,
+    "pct": 0.0,
+    "ppl": 1.7799
+  },
+  "brain_16domain": {
+    "rust_game": 9,
+    "c11": 11,
+    "js_ts": 9,
+    "regex": 7,
+    "threejs": 12,
+    "total": 48,
+    "pct": 80.0,
+    "ppl": 1.7847,
+    "drift_pct": 0.268
+  },
+  "lift_pp": 80.0,
+  "verdict": "KEEP"
+}

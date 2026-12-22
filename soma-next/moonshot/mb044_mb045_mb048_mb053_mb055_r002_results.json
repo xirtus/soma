@@ -1,0 +1,54 @@
+{
+  "wave": "Wave14_Polyglot_Trace_BoN_And_KVTeleport_Repairs",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "elapsed_sec": 334.19,
+  "mb055_r002_encrypted_kv": {
+    "plaintext_12": 12,
+    "authorized_valid_key_12": 12,
+    "intercepted_no_key_12": 0,
+    "intercepted_no_key_ppl": 3269017.37,
+    "verdict": "KEEP"
+  },
+  "mb053_r002_delta_streaming_kv": {
+    "bandwidth_reduction_x": 36.96,
+    "full_prefill_12": 12,
+    "delta_stream_12": 12,
+    "verdict": "KEEP"
+  },
+  "mb044_polyglot_repair": {
+    "base_18": 15,
+    "base_by_lang": {
+      "rust": 5,
+      "python": 4,
+      "cpp": 6
+    },
+    "cart_18": 16,
+    "cart_by_lang": {
+      "rust": 5,
+      "python": 5,
+      "cpp": 6
+    },
+    "lift_pp": 5.56,
+    "drift_pct": -0.1622,
+    "crc32": "0xC3E6DD59",
+    "verdict": "KILL"
+  },
+  "mb045_trace_guided_repair": {
+    "static_no_trace_12": 1,
+    "base_with_trace_12": 7,
+    "cart_with_trace_12": 10,
+    "lift_pp": 75.0,
+    "drift_pct": -0.0208,
+    "crc32": "0x60ECB91A",
+    "verdict": "KEEP"
+  },
+  "mb048_zero_label_bon": {
+    "harvested_train_12": 12,
+    "base_unseen_12": 0,
+    "cart_unseen_12": 0,
+    "lift_pp": 0.0,
+    "drift_pct": 0.1481,
+    "crc32": "0xD4D33F29",
+    "verdict": "KILL"
+  }
+}

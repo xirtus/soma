@@ -1,0 +1,67 @@
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py:1794: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+doc 1 cutoff None test cases 0
+doc 2 cutoff None test cases 0
+doc 3 cutoff None test cases 0
+doc 4 cutoff None test cases 8
+doc 5 cutoff None test cases 16
+doc 6 cutoff None test cases 24
+doc 7 cutoff None test cases 32
+doc 8 cutoff None test cases 40
+doc 9 cutoff None test cases 48
+{
+  "n": 48,
+  "full": {
+    "total_ms": 1395.4204431246994,
+    "compute_ms": 291.3850831246994,
+    "wire_ms": 1104.03536,
+    "bytes": 6775221,
+    "round_trips": 1,
+    "correct": 48,
+    "paired_correct": 48,
+    "losses": 0,
+    "gains": 0,
+    "paired_full_ms": 1395.4204431246994,
+    "paired_arm_ms": 1395.4204431246994,
+    "paired_cut_pct": 0.0,
+    "all_cut_pct": 0
+  },
+  "cheap": {
+    "total_ms": 1133.66679431224,
+    "compute_ms": 290.99719431224,
+    "wire_ms": 842.6696,
+    "bytes": 5141685,
+    "round_trips": 1,
+    "correct": 48,
+    "paired_correct": 48,
+    "losses": 0,
+    "gains": 0,
+    "paired_full_ms": 1395.4204431246994,
+    "paired_arm_ms": 1133.66679431224,
+    "paired_cut_pct": 18.758048880689092,
+    "all_cut_pct": 18.758048880689092
+  },
+  "progressive": {
+    "total_ms": 1133.7823141661988,
+    "compute_ms": 291.1127141661988,
+    "wire_ms": 842.6696,
+    "bytes": 5141685,
+    "round_trips": 1,
+    "correct": 48,
+    "paired_correct": 48,
+    "losses": 0,
+    "gains": 0,
+    "paired_full_ms": 1395.4204431246994,
+    "paired_arm_ms": 1133.7823141661988,
+    "paired_cut_pct": 18.74977038265446,
+    "all_cut_pct": 18.74977038265446,
+    "eligible": 48,
+    "false_accepts": 0,
+    "replayed": 0,
+    "replay_mismatches": 0,
+    "preview_mismatches": 0,
+    "mean_preview_ms": 1133.7823141661988
+  },
+  "verdict": "KILL"
+}

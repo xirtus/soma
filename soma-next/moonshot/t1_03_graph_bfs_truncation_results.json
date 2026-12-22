@@ -1,0 +1,57 @@
+{
+  "task_id": 336,
+  "task_idx": 8,
+  "seed": 20261555,
+  "alpha": 0.78,
+  "baseline_280": {
+    "pass": false,
+    "err": "/tmp/tmptff0a2f5/t.c:9:1: error: stray \u2018`\u2019 in program",
+    "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define MAX_N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[MAX_N];\n    bool visited[MAX_N];\n\n    // Initialize distances to infinity except source\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n    dist[src] = 0;\n\n    // Priority queue to always pick the node with the smallest distance\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && (u == -1 || dist[j] < dist[u])) {\n                u = j;\n            }\n        }\n\n        if (u == -1) break; // No more unvisited nodes\n\n        visited[u] = true;\n\n        // Update distances of all adjacent nodes\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0) {\n                int new_dist = dist[u] + w[u * n + v];\n                if (new_dist <"
+  },
+  "long_cap_420_greedy": {
+    "pass": false,
+    "err": "/tmp/tmpthhqrxt7/t.c: In function \u2018dijkstra_shortest\u2019:",
+    "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define MAX_N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[MAX_N];\n    bool visited[MAX_N];\n\n    // Initialize distances to infinity except source\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n    dist[src] = 0;\n\n    // Priority queue to always pick the node with the smallest distance\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && (u == -1 || dist[j] < dist[u])) {\n                u = j;\n            }\n        }\n\n        if (u == -1) break; // No more unvisited nodes\n\n        visited[u] = true;\n\n        // Update distances of all adjacent nodes\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0) {\n                int new_dist = dist[u] + w[u * n + v];\n                if (new_dist < dist[v]) {\n                    dist[v] = new_dist;\n                }\n            }\n        }\n    }\n\n    return dist[dst] == INT_MAX ? -1 : dist[dst];\n}\n```\n\nThis function implements Dijkstra's algorithm to find the shortest path from a source node to a destination node in a weighted graph represented by a square matrix `w`. The graph is assumed to be undirected and connected. The function returns the shortest path cost if the destination is reachable, otherwise it returns `-1`."
+  },
+  "short_repair_280_samples": [
+    {
+      "index": 0,
+      "pass": false,
+      "err": "nonzero_exit",
+      "text": "```c\n#include <stdint.h>\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    uint8_t dist[n];\n    for (int i = 0; i < n; ++i) dist[i] = 0x7fffffff;\n    dist[src] = 0;\n\n    for (int i = 0; i < n - 1; ++i) {\n        int u = 0;\n        for (int j = 1; j < n; ++j)\n            if (!dist[j] && (u == 0 || dist[j] < dist[u]))\n                u = j;\n\n        for (int j = 0; j < n; ++j)\n            if (dist[j] > dist[u] + w[u * n + j])\n                dist[j] = dist[u] + w[u * n + j];\n    }\n\n    return dist[dst] >= 0x7fffffff ? -1 : dist[dst];\n}\n```"
+    },
+    {
+      "index": 1,
+      "pass": false,
+      "err": "/tmp/tmpnrjj7k60/t.c: In function \u2018dijkstra_shortest\u2019:",
+      "text": "```c\n#include <limits.h>\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[n], visited[n];\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = 0;\n    }\n    dist[src] = 0;\n\n    for (int i = 0; i < n - 1; ++i) {\n        int u = -1, min_dist = INT_MAX;\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && dist[j] < min_dist) {\n                u = j;\n                min_dist = dist[j];\n            }\n        }\n\n        if (u == -1)\n            break;\n\n        visited[u] = 1;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0 &&\n                dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u] + w[u * n + v];\n            }\n        }\n    }\n\n    return dist[dst] == INT_MAX ? -1 : dist[dst];\n}\n```"
+    },
+    {
+      "index": 2,
+      "pass": false,
+      "err": "nonzero_exit",
+      "text": "```c\n#include <stdio.h>\n#define INF 1e9\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[n], visited[n];\n    for (int i = 0; i < n; ++i)\n        dist[i] = INF, visited[i] = 0;\n    dist[src] = 0;\n\n    for (int i = 0; i < n; ++i) {\n        int u = -1;\n        for (int j = 0; j < n; ++j)\n            if (!visited[j] && (u == -1 || dist[j] < dist[u]))\n                u = j;\n\n        if (u == -1)\n            break;\n\n        visited[u] = 1;\n\n        for (int v = 0; v < n; ++v)\n            if (!visited[v] && w[u * n + v] != INF)\n                dist[v] = dist[u] + w[u * n + v];\n    }\n\n    return dist[dst] == INF ? -1 : dist[dst];\n}\n```\n\nThis function implements Dijkstra's algorithm to find the shortest path from vertex `src` to vertex `dst` in an `n x n` weighted adjacency matrix `w`. It uses a priority queue to efficiently select the"
+    },
+    {
+      "index": 3,
+      "pass": false,
+      "err": "/tmp/tmppw_4svjo/t.c: In function \u2018dijkstra_shortest\u2019:",
+      "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[N], visited[N];\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = 0;\n    }\n    dist[src] = 0;\n\n    while (1) {\n        int u = -1;\n        for (int i = 0; i < n; ++i)\n            if (!visited[i] && (u == -1 || dist[i] < dist[u]))\n                u = i;\n\n        if (u == -1 || u == dst)\n            break;\n\n        visited[u] = 1;\n\n        for (int v = 0; v < n; ++v)\n            if (!visited[v] && w[u * n + v] != 0 && dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u] + w[u * n + v];\n            }\n    }\n\n    return dist[dst] == INT_MAX ? -1 : dist[dst];\n}\n```"
+    }
+  ],
+  "error_feedback_short_280": [
+    {
+      "index": 0,
+      "pass": false,
+      "err": "/tmp/tmpc5g4ailm/t.c:9:1: error: stray \u2018`\u2019 in program",
+      "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define MAXN 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    int dist[MAXN][MAXN], prev[MAXN];\n    int visited[MAXN], queue[MAXN];\n    int front = 0, rear = 0;\n\n    // Initialize distances and predecessors\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j < n; ++j) {\n            dist[i][j] = INT_MAX;\n            prev[j] = -1;\n        }\n    }\n    dist[src][src] = 0;\n\n    // Queue initialization\n    for (int i = 0; i < n; ++i) {\n        visited[i] = 0;\n        queue[rear++] = i;\n    }\n\n    while (front < rear) {\n        int u = queue[front++];\n        visited[u] = 1;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] != 0) {\n                int alt = dist[u][u] + w[u * n + v];\n                if (alt < dist[u][v]) {\n                    dist[u][v] ="
+    },
+    {
+      "index": 1,
+      "pass": false,
+      "err": "/tmp/tmpazsc2e26/t.c:9:1: error: stray \u2018`\u2019 in program",
+      "text": "```c\n#include <stdio.h>\n#include <limits.h>\n\n#define MAX_N 32\n\nint dijkstra_shortest(const int *w, int n, int src, int dst) {\n    if (src >= n || dst >= n || w[src * n + dst] != 0) return -1;\n\n    int dist[MAX_N];\n    bool visited[MAX_N];\n\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INT_MAX;\n        visited[i] = false;\n    }\n\n    dist[src] = 0;\n\n    for (int i = 0; i < n - 1; ++i) {\n        int u = -1;\n        int min_dist = INT_MAX;\n\n        for (int j = 0; j < n; ++j) {\n            if (!visited[j] && dist[j] < min_dist) {\n                u = j;\n                min_dist = dist[j];\n            }\n        }\n\n        if (u == -1) break;\n\n        visited[u] = true;\n\n        for (int v = 0; v < n; ++v) {\n            if (!visited[v] && w[u * n + v] > 0 && dist[u] + w[u * n + v] < dist[v]) {\n                dist[v] = dist[u]"
+    }
+  ],
+  "elapsed_s": 51.9
+}

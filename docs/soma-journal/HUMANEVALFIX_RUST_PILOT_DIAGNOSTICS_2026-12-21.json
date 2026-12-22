@@ -1,0 +1,63 @@
+{
+  "schema": "soma.humanevalfix_rust.diagnostics.v1",
+  "at_utc": "2026-12-21T20:17:49Z",
+  "scorer_sha256": "6145684a844dc8a0642aa93e86d99db6e5f48fd07163f8dbc025899337c6089f",
+  "helper_omission_tasks": {
+    "Rust/137": {
+      "entry_point": "compare_one",
+      "upstream": {
+        "passed": false,
+        "status": "compile_error",
+        "compile_returncode": 1,
+        "run_returncode": null,
+        "error_excerpt_head": "ror[E0425]: cannot find function, tuple struct or tuple variant `Any_to_f64` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_28jy8xvh/main.rs:10:17\n   |\n10 |     let a_f64 = Any_to_f64(a);\n   |                 ^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function, tuple struct or tuple variant `Any_to_f64` in this scope\n  --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep_28jy8xvh/main.rs:11:17\n   |\n11 |     let b_f64 = Any_to_f64(b);\n   |                 ^^^^^^^^^^ not found in this scope\n\nerror[E0425]: cannot find function `original_t",
+        "helper_definition_present_in_program": false
+      },
+      "direct": {
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "error_excerpt_head": "",
+        "helper_definition_present_in_program": true
+      }
+    },
+    "Rust/145": {
+      "entry_point": "order_by_points",
+      "upstream": {
+        "passed": false,
+        "status": "compile_error",
+        "compile_returncode": 1,
+        "run_returncode": null,
+        "error_excerpt_head": "warning: unused imports: `HashMap`, `HashSet`, `ascii::AsciiExt`, `max`, `mem::replace`, `ops::Index`, `self`, and `slice::Iter`\n --> /var/folders/fx/0czznwbs2j73wwbmbgzxktx40000gn/T/soma_hep__z8f3oem/main.rs:3:11\n  |\n3 | use std::{slice::Iter, cmp::{max, self}, mem::replace, collections::{HashSet, HashMap}, ops::Index, ascii::AsciiExt};\n  |           ^^^^^^^^^^^        ^^^  ^^^^   ^^^^^^^^^^^^                ^^^^^^^  ^^^^^^^   ^^^^^^^^^^  ^^^^^^^^^^^^^^^\n  |\n  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused import: `rand::Rng`\n --> /var/folders/fx/",
+        "helper_definition_present_in_program": false
+      },
+      "direct": {
+        "passed": true,
+        "status": "passed",
+        "compile_returncode": 0,
+        "run_returncode": 0,
+        "error_excerpt_head": "",
+        "helper_definition_present_in_program": true
+      }
+    }
+  },
+  "rust32_stochastic_oracle": {
+    "compile_returncode": 0,
+    "trials": 20,
+    "probe_timeout_s": 2.0,
+    "outcomes": {
+      "passed": 8,
+      "test_failed": 0,
+      "timeout": 12,
+      "other": 0
+    },
+    "sample_failure_tail": "",
+    "note": "The official Rust/32 test draws random coefficients with rand::thread_rng() and applies Newton iteration.  With the official canonical solution, repeated runs can pass, assert-fail, or not terminate within the probe timeout.  This is an official-test/dataset stochasticity, not a scorer bug."
+  },
+  "conclusion": {
+    "Rust/137": "harness/support-helper omission by upstream remove_last_block; direct assembly passes",
+    "Rust/145": "harness/support-helper omission by upstream remove_last_block; direct assembly passes",
+    "Rust/32": "official randomized test is flaky even on canonical_solution; direct assembly does not fix it"
+  }
+}

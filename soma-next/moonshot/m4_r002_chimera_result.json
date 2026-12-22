@@ -1,0 +1,24 @@
+{
+  "moonshot": "M4_Frankenstein_CrossFamily_Layer_Splice",
+  "host_model": "Qwen/Qwen2.5-Coder-0.5B",
+  "donor_model": "Qwen/Qwen3-0.6B",
+  "host_layer_idx": 12,
+  "donor_layer_idx": 14,
+  "hardware": "M5-Metal",
+  "wall_clock_s": 19.13,
+  "bridge_solve_ms": 26.88,
+  "host_intact_ppl": 1.8306,
+  "host_bypass_ppl": 1.9988,
+  "naive_random_splice_ppl": 583.7159,
+  "chimera_0step_ppl": 1.9709,
+  "chimera_polished_ppl": 6.5125,
+  "zero_step_survival_pct": 92.88,
+  "polished_survival_pct": 28.11,
+  "beats_layer_bypass": false,
+  "per_domain_polished": {
+    "tlv_packet_decode": 9.7227,
+    "fnv1a_64_hash": 4.1615,
+    "biquad_iir_filter": 5.5097,
+    "bloom_bitset": 6.656
+  }
+}

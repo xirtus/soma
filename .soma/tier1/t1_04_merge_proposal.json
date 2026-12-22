@@ -1,0 +1,63 @@
+{
+  "schema": "soma.tier1.t1_04_merge_proposal/0.1",
+  "wave": "T1-04",
+  "candidate": "FOLS v1: fp32 orthogonal lobe superposition, pair sql + matrix_c99",
+  "mechanism_id": "fp32_orthogonal_lobe_superposition_v1",
+  "status": "DESIGNED, NEVER RUN ON GPU. Conditional on the live matched-verifier T1 reconstruction gate returning PASS; on FAIL the handoff goes to D12-08.",
+  "task_cluster": "cascade448",
+  "task_ids": [41, 44, 47, 238, 242, 243, 244],
+  "wiki_root": "blake3:1ae8d82408e96e45486ace1b38c86df70db44102ead929214b3006f3bcfc904d",
+  "cited_pattern_ids": [
+    "blake3:29d57f2943d5b58109578fa3a06433c38f98cb0bec2545215310ac3ce30d62b7",
+    "blake3:41026c341c1ed2652328c259a72e767d87a28ddc5597ea93ba3b314bdb4f2805",
+    "blake3:62db11a8c0e07252c4e57b8424faf592498c3cfa06d77242fce4ae9283f9f2c2",
+    "blake3:9c6fe0eef3e58d3ea247618d8ba16d4e2cfe5a24f7541935e8bd5e68278608cf"
+  ],
+  "knob_fingerprint": {
+    "mechanism": "fp32_orthogonal_lobe_superposition_v1",
+    "adapter_set": ["matrix_c99", "sql"],
+    "alpha_band": [1.0, 1.0],
+    "alpha_band_note": "Unit participation of the added orthogonal lobe: it is not an interpolation coefficient, is not swept, and the primary lobe is not rescaled. Per-arm DoRA alphas stay frozen at the v4.12 ALPHA_15_MAP values (sql 1.0, matrix_c99 1.05)."
+  },
+  "merge_pair": ["sql", "matrix_c99"],
+  "roster": {
+    "path": ".soma/tier1/roster_v2.json",
+    "roster_sha256": "b907e22b1292f959790d2a5e7ab72281df9017b82a6ebe3f131649ae2f85b8db",
+    "file_sha256": "cfc34ffccd06c9dffe29a31628179865d3e80dc2a4ad0c62a5f201645bed18a1",
+    "canary": 35,
+    "frontier": 85,
+    "note": "roster_sha256 is the canonical content hash excluding that field, as embedded in the roster and quoted by T1-02R; file_sha256 is the file bytes."
+  },
+  "bundle": {
+    "path": ".soma-colab-runtime/wave338-recovery/soma_v412_reconstructed_ternary_44skill.soma_cascade",
+    "sha256": "048ce0ea81baafda3239af165842a7dd6f97ce8fdc049cffe078897a66b632f7",
+    "n_arms": 44,
+    "n_distinct_payloads": 43,
+    "duplicate_arms": ["json", "math"]
+  },
+  "verifier": {
+    "engine_sha256": "d89ac6e63c33b85d065ea7b38839fcc0a138607e65e3d7d34d8afb285d99bba5",
+    "verify": "the current corrected benchmark's per-arm verify(): verify_c99_fenced for the 9 newer arms, verify_35 for the rest"
+  },
+  "affected_roster_tasks": {
+    "canary35": [41, 244],
+    "frontier85": [44, 47, 238, 242, 243],
+    "frontier_baseline_fail": [44, 47, 242, 243],
+    "frontier_baseline_pass": [238],
+    "note": "Champion pass states are the T1-02R null-control records (.soma/tier1/t1_02r_roster_v2_results.json), same checkpoint; all 85 were ties."
+  },
+  "preregistered_gate": {
+    "phase_order": ["proposal_verify", "determinism_checksum", "canary35", "frontier85", "one_full_448_only_on_PROMOTE"],
+    "proposal_verify": "failure_wiki.py verify --wiki .soma/failure_wiki --proposal .soma/tier1/t1_04_merge_proposal.json must return ok=true before any launch",
+    "determinism": "shadow_gate 5-prompt logit checksum, two passes, must match (compare_checksums ok)",
+    "canary": "canary35 lockset, 2-of-3 retry, require 0 confirmed regressions; abort before Stage 2 and before the frontier",
+    "frontier": "frontier85 paired champion/candidate, same per-task seed 20261219+task_id and same padding, feed shadow_gate.FrontierTracker with (task_id, champion_pass, candidate_pass, delta_lp)",
+    "delta_lp": "0.0 on every record: the current benchmark verifies outputs but has no calibrated pass/fail logprob readout. The continuous arm of the rule therefore cannot fire, exactly as in T1-02R. Do not invent a proxy after seeing outcomes.",
+    "early_abort": "(losses >= 4 and wins == 0) or (evaluated >= 25 and losses - wins >= 5)",
+    "promote": "wins > losses AND (exact one-sided McNemar p <= 0.10 OR mean_delta_lp >= +0.15 nats); with delta_lp=0.0 this is exactly the McNemar branch",
+    "on_kill": "no Stage 2, no full 448; publish the receipt and add the incident to the failure wiki",
+    "full448": "exactly one full-448 confirmation only after PROMOTE, same mechanism and code, no rerun and no threshold retune; report per-task records and stage-1/stage-2 counts regardless of the score"
+  },
+  "preflight_kill": "If the pair's affected frontier baseline failures are fewer than 4, a one-sided McNemar p<=0.10 is mathematically impossible (p>=2^-3=0.125); KILL before any GPU spend.",
+  "not_a_retry": "New mechanism id; no scalar interpolation of the primary lobe and no alpha sweep; per-block fp32 product-space (A@B) orthogonalization; two oriented unfused rank-4 lobes, pair-local and task-conditioned; dead-region match requires the same mechanism id, which differs here."
+}

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1240" viewBox="0 0 1400 1240" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Soma benchmark posture, 2026-12-21: no credible public-benchmark 1:1 comparison exists yet</title>
+<desc id="desc">Custom Soma task-set scores are verifier-defined and not capability claims; SomaFuzz-derived oracle-clean numbers are withdrawn; legacy HumanEval and MBPP wave runs are not 1:1. No credible public-benchmark 1:1 comparison exists yet.</desc>
+<defs>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0f172a; }
+  .eyebrow { font-size: 13px; letter-spacing: 2px; font-weight: 700; fill: #64748b; }
+  .h1 { font-size: 41px; font-weight: 800; letter-spacing: -0.5px; }
+  .sub { font-size: 17px; fill: #475569; }
+  .sechead { font-size: 15px; font-weight: 800; letter-spacing: 1.4px; }
+  .secsub { font-size: 13.5px; fill: #64748b; }
+  .rowlab { font-size: 19px; font-weight: 700; text-anchor: end; }
+  .rowsub { font-size: 12.5px; fill: #64748b; text-anchor: end; }
+  .val { font-size: 17px; font-weight: 800; }
+  .note { font-size: 12.5px; fill: #475569; }
+  .tick { font-size: 12px; fill: #64748b; text-anchor: middle; }
+  .withdrawn { font-size: 14.5px; fill: #7f1d1d; }
+  .cardtitle { font-size: 13px; font-weight: 800; fill: #92400e; letter-spacing: 0.6px; }
+  .cardbig { font-size: 25px; font-weight: 800; }
+  .cardsub { font-size: 12.5px; fill: #78350f; }
+  .small { font-size: 12px; fill: #64748b; }
+</style>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <rect width="8" height="8" fill="#fde68a"/>
+  <line x1="0" y1="0" x2="0" y2="8" stroke="#d97706" stroke-width="3"/>
+</pattern>
+<pattern id="hatchred" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <rect width="8" height="8" fill="#fecaca"/>
+  <line x1="0" y1="0" x2="0" y2="8" stroke="#b91c1c" stroke-width="3"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="1400" height="1240" fill="#fbfaf7"/>
+
+<text class="eyebrow" x="48" y="42">SOMA BENCHMARK POSTURE · 2026-12-21</text>
+<text class="h1" x="48" y="94">No credible public-benchmark 1:1 comparison exists yet.</text>
+<text class="sub" x="48" y="126">The colleague’s question, answered: what exists, what is withdrawn, and what a fair base-vs-Soma test would need.</text>
+<g>
+<rect x="1150" y="34" width="202" height="92" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="1251" y="58" text-anchor="middle" style="font-size:11px;letter-spacing:1.6px;font-weight:800;fill:#b91c1c">ANSWER</text>
+<text x="1251" y="88" text-anchor="middle" style="font-size:29px;font-weight:900;fill:#b91c1c">NO</text>
+<text x="1251" y="109" text-anchor="middle" style="font-size:10.5px;fill:#7f1d1d">0 credible 1:1 comparisons</text>
+</g>
+<text class="sechead" x="48" y="182" fill="#334155">A · CUSTOM SOMA TASK SETS — NOT PUBLIC BENCHMARKS</text>
+<text class="secsub" x="48" y="204">Raw verifier records: what may be quoted, and what it does not mean.</text>
+<line x1="400.0" y1="242" x2="400.0" y2="678" stroke="#e2e8f0" stroke-width="1"/>
+<text class="tick" x="400.0" y="237">0</text>
+<line x1="530.0" y1="242" x2="530.0" y2="678" stroke="#e2e8f0" stroke-width="1"/>
+<text class="tick" x="530.0" y="237">25</text>
+<line x1="660.0" y1="242" x2="660.0" y2="678" stroke="#e2e8f0" stroke-width="1"/>
+<text class="tick" x="660.0" y="237">50</text>
+<line x1="790.0" y1="242" x2="790.0" y2="678" stroke="#e2e8f0" stroke-width="1"/>
+<text class="tick" x="790.0" y="237">75</text>
+<line x1="920.0" y1="242" x2="920.0" y2="678" stroke="#e2e8f0" stroke-width="1"/>
+<text class="tick" x="920.0" y="237">100</text>
+<line x1="816.0" y1="240" x2="816.0" y2="678" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="816.0" y="223" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#475569">80% gate (Succession v0.2)</text>
+<rect x="400" y="252" width="367.1" height="30" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="1"/>
+<text class="rowlab" x="386" y="271">Succession v0.2</text>
+<text class="rowsub" x="386" y="288">34 issues x 4 rungs = 136 tasks · 8 families</text>
+<text class="val" x="777.1" y="273" text-anchor="start">24/34 = 70.6%</text>
+<text class="note" x="400" y="301">FreshScore (verifier-defined, NOT semantic) · 7 same-state runs 24–26/34 = 70.6–76.5% · below the 80% gate -> NOT_PROMOTED</text>
+<line x1="767.1" y1="245" x2="797.8" y2="245" stroke="#1e3a8a" stroke-width="2"/>
+<line x1="767.1" y1="240" x2="767.1" y2="250" stroke="#1e3a8a" stroke-width="2"/>
+<line x1="797.8" y1="240" x2="797.8" y2="250" stroke="#1e3a8a" stroke-width="2"/>
+<text x="805.8" y="249" style="font-size:11px;fill:#1e3a8a">7-run range</text>
+<rect x="400" y="344" width="368.2" height="30" rx="3" fill="#2563eb" stroke="#2563eb" stroke-width="1"/>
+<text class="rowlab" x="386" y="363">Succession v0.1</text>
+<text class="rowsub" x="386" y="380">24 issues x 4 rungs = 96 tasks</text>
+<text class="val" x="778.2" y="365" text-anchor="start">17/24 = 70.8%</text>
+<text class="note" x="400" y="393">Harness FreshScore only — same status class as R05 · oracle-clean withdrawn</text>
+<rect x="400" y="436" width="260.0" height="30" rx="3" fill="url(#hatch)" stroke="#b45309" stroke-width="0"/>
+<text class="rowlab" x="386" y="455">SomaCleanroom v0.2</text>
+<text class="rowsub" x="386" y="472">16 C99 tasks · audited PASS_WITH_CAVEATS</text>
+<text class="val" x="670.0" y="457" text-anchor="start">8/16 = 50.0%</text>
+<text class="note" x="400" y="485">7B 4-bit greedy · descriptive only, UNREPLICATED (cheap-kill 3/4 -> remaining 12 5/12) · replication screen 0/4 FAIL</text>
+<rect x="400" y="528" width="4" height="30" fill="#b91c1c"/>
+<text class="rowlab" x="386" y="547">SomaCleanroom v0.2</text>
+<text class="rowsub" x="386" y="564">pre-registered replication sample</text>
+<text class="val" x="410.0" y="549" text-anchor="start">0/4 = 0.0%</text>
+<text class="note" x="400" y="577">T=0.2, top_p=.95, seed 20261235 · all four screen tasks WRONG · remaining 12 not run · claim closed</text>
+<rect x="400" y="620" width="520.0" height="30" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+<text class="rowlab" x="386" y="639">Succession v0</text>
+<text class="rowsub" x="386" y="656">12 issues x 4 rungs = 48 tasks · easy, saturated</text>
+<text class="val" x="912.0" y="641" text-anchor="end">12/12 = 100%</text>
+<text class="note" x="400" y="669">Saturated ceiling, one pass, too easy/small to discriminate -> not evidence</text>
+<text class="small" x="48" y="705">Valid as a record of what the harness returned; NOT a semantic or capability result. Ledger R05 excludes Succession v0.2 from capability claims.</text>
+<rect x="40" y="724" width="1322" height="166" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+<text class="sechead" x="60" y="753" fill="#b91c1c">B · WITHDRAWN — DO NOT CITE AS EVIDENCE</text>
+<text class="withdrawn" x="60" y="783">SomaFuzz CLEAN gate: 22/54 gate-CLEAN labels false (72-text audit, 40.7%) · v1 holdout: 6/16 flags valid, 9/16 sampled v1-CLEAN texts WRONG (56%).</text>
+<text class="withdrawn" x="60" y="808">The 63/63 false-rejection control was same-author (not independent). Both gates are dead. ALL SomaFuzz-derived oracle-clean numbers are withdrawn —</text>
+<text class="withdrawn" x="60" y="833">incl. Succession v0.2 oracle-clean 16/34 (47.1%) and 19/34 (55.9%). Shown for withdrawal traceability only; never quote them as evidence.</text>
+<text class="small" x="60" y="862">Do not pool 22/54 (dev text census) with 9/16 (selected v1-CLEAN holdout sample): different samples, both denominated in texts here.</text>
+<text x="1330" y="770" text-anchor="end" style="font-size:52px;font-weight:900;fill:#fecaca">X</text>
+<text class="sechead" x="48" y="922" fill="#334155">C · PUBLIC BENCHMARKS — LEGACY WAVE LOGS ONLY, NOT 1:1, NOT CREDIBLE</text>
+<rect x="48" y="936" width="420" height="92" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5"/>
+<text class="cardtitle" x="64" y="959">HUMANEVAL · 164</text>
+<text class="cardbig" x="64" y="988">86 -> 150/164</text>
+<text class="cardsub" x="64" y="1012">base greedy 52.4% -> SOMA cascade 91.5% · wave188</text>
+<rect x="489" y="936" width="420" height="92" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5"/>
+<text class="cardtitle" x="505" y="959">MBPP-SANITIZED · 257</text>
+<text class="cardbig" x="505" y="988">144 -> 213/257</text>
+<text class="cardsub" x="505" y="1012">base greedy 56.0% -> SOMA cascade 82.9% · wave193</text>
+<rect x="930" y="936" width="420" height="92" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5"/>
+<text class="cardtitle" x="946" y="959">HUMANEVAL+ · 164</text>
+<text class="cardbig" x="946" y="988">72 -> 127/164</text>
+<text class="cardsub" x="946" y="1012">base greedy 43.9% -> SOMA cascade 77.4% · waves 233/243</text>
+<text class="note" x="48" y="1050" style="font-size:13.5px"><tspan font-weight="800" fill="#b45309">Why not 1:1:</tspan> the quoted SOMA arms use Bo4 retries plus a 1.5B->3B cascade (up to 3 extra 1.5B samples and up to 10 3B samples per failure) against ONE greedy base sample.</text>
+<text class="note" x="48" y="1072" style="font-size:13.5px">16 trajectory notes · 18 aggregate result JSONs · 0 per-task outputs · single run · no seeds · no pre-registration record · no independent audit · outside the frozen claim ledger.</text>
+<text class="note" x="48" y="1094" style="font-size:13.5px">Matched single-shot arms exist (HumanEval 86->92/164; MBPP 144->144/257; HumanEval+ 72->75/164) but are single-run and unaudited — not credible evidence.</text>
+<rect x="48" y="1110" width="1306" height="66" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+<text x="64" y="1136" style="font-size:14px;font-weight:800;fill:#15803d">What would change the answer -></text>
+<text x="64" y="1159" style="font-size:13.5px;fill:#166534">pre-register · same base model · same tasks · same prompt/harness/seeds · matched budget · executable tests · >=3 seeds · per-task pass report · no cherry-picking</text>
+<text class="small" x="48" y="1208">Source: docs/soma-journal/SOMA_BENCHMARK_POSTURE_2026-12-21.md  (+ .json data, .svg chart)</text>
+<text class="small" x="1352" y="1208" text-anchor="end">state: claim ledger frozen 12:52Z · capability measurement closed</text>
+</svg>

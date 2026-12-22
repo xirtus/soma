@@ -1,0 +1,65 @@
+{'experiment': 'MB019_020_022_r003', 'seed': 1902, 'model': 'Qwen/Qwen2.5-Coder-14B-Instruct', 'dependencies': {'experiment_mb019_r002_isolated_depth.py': '73be96d78c388a50466735425121608fb9e99cb23932142da31c25642a9cf8b7', 'experiment_mb179_r003_bounded.py': 'e227c0dfb22dcf2a834d44d3c67ddeef81a58ce2de7f245c11ecf2874c3fe4c3', 'experiment_mb179_r002_practical.py': '0e5a1ed12014fd6c1e214c55c3aae141ea5a57baeb1786d5ba95f0bc13b5bc3a', 'experiment_mb179_verified_math_code.py': 'c92e346bcad685758c9166e11b6b184b9458a15079f5d6057dbb88ae15af89c1'}, 'gpu': 'NVIDIA A100-SXM4-80GB', 'revision': None, 'torch': '2.14.1+cu130', 'transformers': '5.24.1', 'band': (14, 24), 'rank': 8, 'blend': 0.85, 'script_sha256': '099a9d554b7554bceec9a3f60dcb3c9a9fda6689f56b21c6ce470bbba5609a9e', 'simulated_q4': 'P7.1 group64, BF16 storage and execution. Orth and affine fit Q4, transfer fit BF16.', 'interface': 'MB179 r002 program messages and r003 bounded interpreter', 'cap': 192, 'batch_size': 6, 'route': 'affine for raw question length >=95, otherwise stock. Same 6 peers per batch for all arms.', 'timing': 'Live batch wall seconds include routing, rendering, tokenization, generation and verification. Row seconds are amortized batch/6, not single-item latency. Common offline scheduling excluded.', 'pilot_families': ['bits', 'crt'], 'pilot': 'stock >=8 valid and >=1 hit, 0 routed output mismatches. Stop on failure.', 'validation': 'Frozen r002 gates. Require >=48/60 stock valid and no routed output mismatch. Primary affine >=48 valid, >=6 net wins vs stock and paired one-sided p<0.05.', 'verdict': 'INCOMPLETE', 'rows': [], 'batches': []}
+A100 proof {'history_each': 19, 'steps': 4, 'extra_kv_bytes': 4669440, 'independent_kv_layers': 10, 'batch': 6, 'max_logit_error': 0.1875, 'top1_agreement': 24, 'comparisons': 24, 'unpadded_lengths': [14, 15, 16, 17, 18, 19]} {'affine': {'l2': 94.51445007324219, 'cos': 0.7574877738952637}, 'orth': {'l2': 149.10838317871094, 'cos': 0.7771891951560974}, 'transfer': {'l2': 97.22222900390625, 'cos': 0.7575048208236694}}
+0 pilot stock stock 6 2.635
+1 pilot orth orth 6 3.174
+2 pilot affine affine 6 3.183
+3 pilot transfer transfer 6 3.165
+4 pilot route stock 6 2.632
+5 pilot orth orth 4 0.907
+6 pilot affine affine 5 0.904
+7 pilot transfer transfer 5 2.787
+8 pilot route affine 5 0.906
+9 pilot stock stock 6 0.754
+pilot {'stock': {'n': 12, 'hits': 12, 'valid': 12, 'truncated': 0, 'seconds': 3.3883960129896877, 'seconds_per_correct': 0.28236633441580733, 'replays': 0}, 'orth': {'n': 12, 'hits': 10, 'valid': 12, 'truncated': 0, 'seconds': 4.080953037002473, 'seconds_per_correct': 0.4080953037002473, 'replays': 12}, 'affine': {'n': 12, 'hits': 11, 'valid': 12, 'truncated': 0, 'seconds': 4.087090374989202, 'seconds_per_correct': 0.37155367045356386, 'replays': 12}, 'transfer': {'n': 12, 'hits': 11, 'valid': 12, 'truncated': 0, 'seconds': 5.951832344013383, 'seconds_per_correct': 0.5410756676375802, 'replays': 12}, 'route': {'n': 12, 'hits': 11, 'valid': 12, 'truncated': 0, 'seconds': 3.5378258200071286, 'seconds_per_correct': 0.32162052909155714, 'replays': 6}, 'route_output_mismatch': 0, 'fixed_wins': 0, 'fixed_losses': 1, 'fixed_one_sided_p': 1.0}
+10 validation stock stock 4 3.939
+11 validation orth orth 4 4.775
+12 validation affine affine 4 4.787
+13 validation transfer transfer 4 4.72
+14 validation route stock 4 3.977
+15 validation orth orth 5 4.653
+16 validation affine affine 6 4.667
+17 validation transfer transfer 6 4.739
+18 validation route stock 5 5.746
+19 validation stock stock 5 5.828
+20 validation affine affine 5 4.801
+21 validation transfer transfer 5 4.843
+22 validation route stock 5 6.178
+23 validation stock stock 5 6.186
+24 validation orth orth 5 4.826
+25 validation transfer transfer 4 4.837
+26 validation route stock 4 6.598
+27 validation stock stock 4 6.584
+28 validation orth orth 4 4.83
+29 validation affine affine 4 4.802
+30 validation route affine 5 4.891
+31 validation stock stock 5 5.969
+32 validation orth orth 5 5.85
+33 validation affine affine 5 4.898
+34 validation transfer transfer 4 5.791
+35 validation stock stock 4 5.678
+36 validation orth orth 5 5.894
+37 validation affine affine 5 5.477
+38 validation transfer transfer 5 5.494
+39 validation route affine 5 5.453
+40 validation orth orth 3 5.958
+41 validation affine affine 2 5.163
+42 validation transfer transfer 2 5.186
+43 validation route affine 2 5.176
+44 validation stock stock 3 5.515
+45 validation affine affine 5 5.582
+46 validation transfer transfer 5 5.527
+47 validation route affine 5 5.62
+48 validation stock stock 3 5.81
+49 validation orth orth 5 5.065
+50 validation transfer transfer 6 4.531
+51 validation route affine 6 4.497
+52 validation stock stock 2 5.078
+53 validation orth orth 5 5.305
+54 validation affine affine 6 4.526
+55 validation route affine 4 4.527
+56 validation stock stock 3 5.134
+57 validation orth orth 4 6.144
+58 validation affine affine 4 4.528
+59 validation transfer transfer 4 4.557
+PASS paired order, bounded rescoring, gates and cache dimensions 360 rows
+KEEP_FIXED {'stock': {'n': 60, 'hits': 38, 'valid': 52, 'truncated': 0, 'seconds': 55.722703119012294, 'seconds_per_correct': 1.466386924184534, 'replays': 0}, 'orth': {'n': 60, 'hits': 45, 'valid': 57, 'truncated': 0, 'seconds': 53.29952396498993, 'seconds_per_correct': 1.184433865888665, 'replays': 60}, 'affine': {'n': 60, 'hits': 46, 'valid': 59, 'truncated': 0, 'seconds': 49.231488337012706, 'seconds_per_correct': 1.070249746456798, 'replays': 60}, 'transfer': {'n': 60, 'hits': 45, 'valid': 58, 'truncated': 0, 'seconds': 50.22516220402031, 'seconds_per_correct': 1.1161147156448956, 'replays': 60}, 'route': {'n': 60, 'hits': 45, 'valid': 59, 'truncated': 0, 'seconds': 52.662652004975826, 'seconds_per_correct': 1.1702811556661294, 'replays': 36}, 'route_output_mismatch': 0, 'fixed_wins': 9, 'fixed_losses': 1, 'fixed_one_sided_p': 0.0107421875}
