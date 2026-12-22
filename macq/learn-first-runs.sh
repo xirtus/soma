@@ -11,7 +11,7 @@
 #
 # `soma learn` on real MLX: the made-up Tarn Ridge handbook, each model as its own teacher, one model
 # process at a time (the run starts and stops its own mlx_lm.server). Models come from the HF cache
-# only (HF_HUB_OFFLINE=1); one that is not cached is skipped and said so. The cache keeps symlinks,
+# only (HF_HUB_OFFLINE=1); one that is not cached is skipped and said so, and the job fails if none ran. The cache keeps symlinks,
 # which the bundle's tree hash refuses, so each snapshot is copied into the scratch folder first.
 # Results: per model the run's report.json, both gate transcripts, the facts and the trainer log.
 set -uo pipefail
@@ -34,6 +34,7 @@ V="$WORK/venv/bin"
 
 DOC="$S/packages/soma-harness/examples/learn/tarn-ridge.md"
 status=0
+ran=0
 for MODEL in Qwen/Qwen3-0.6B Qwen/Qwen3-1.7B mlx-community/Llama-3.2-3B-Instruct-4bit; do
   TAG=$(echo "$MODEL" | tr '/A-Z' '-a-z')
   # Look in the cache by hand: an offline snapshot_download refuses a cache that lacks README and the like.
@@ -48,8 +49,9 @@ for MODEL in Qwen/Qwen3-0.6B Qwen/Qwen3-1.7B mlx-community/Llama-3.2-3B-Instruct
   T0=$(date +%s)
   "$V/soma" learn "$DOC" -C "$B" 2>&1 | tee "$OUT/run.log"
   rc=${PIPESTATUS[0]}
+  ran=$((ran + 1))
   echo "$MODEL: exit $rc (0 promoted, 3 discarded by the gate, 1 error) in $(( $(date +%s) - T0 )) s" | tee -a "$MACQ_OUT/summary.txt"
-  [ "$rc" = 1 ] && status=1
+  case "$rc" in 0|3) ;; *) status=1 ;; esac
   RUN=$(ls -d "$B"/learn/runs/* 2>/dev/null | tail -1)
   if [ -n "$RUN" ]; then
     for f in report.json report-baseline.json report-candidate.json transcript-baseline.jsonl transcript-candidate.jsonl facts.jsonl heldout.jsonl train.log; do
@@ -60,4 +62,5 @@ for MODEL in Qwen/Qwen3-0.6B Qwen/Qwen3-1.7B mlx-community/Llama-3.2-3B-Instruct
   "$V/soma" status -C "$B" > "$OUT/status.txt" 2>&1 || true
   rm -rf "$BASE" "$B"
 done
+if [ "$ran" = 0 ]; then echo "no model ran: none is in the HF cache" | tee -a "$MACQ_OUT/summary.txt"; exit 1; fi
 exit "$status"
