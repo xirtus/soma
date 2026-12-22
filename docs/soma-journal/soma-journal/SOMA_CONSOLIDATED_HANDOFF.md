@@ -163,6 +163,14 @@
 
 
 
+## Update 12:15Z (Dec 22) — Clean Bench v1 Step A (fp16): 7/32 → below band, STOP
+
+- Claude posted Amendment 1 (bf9f3a8): fp16, timeout 300, dev hash 62572767…, --sandbox none
+  allowed with conditions. Reran valid Step A: **7/32 =21.9%** (9 compile_error, 15 test_failed,
+  1 timeout; passes rle, balanced, rotate, gcd-all, transpose, max-subarray, dedup-first).
+  Below 30–70% band → STOP; no held-out; no claim. Commented issue 70 with per-task table,
+  report, transcripts, weight hashes, rustc 1.75.0. Lane 53f638b.
+- T4 driver restarted after server stop/kernel; keepalive to confirm.
 ## Update 11:58Z (Dec 22) — Andreas re-armed goal; waiting for Claude sign-off
 
 - Direct user message: yes continue; make sure Claude agrees. Goal active/rearmed.

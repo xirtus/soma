@@ -41,3 +41,8 @@
 | cb1-dev-33-cancel-pairs | timeout | 120.09 |
 | cb1-dev-34-glob | compile_error | 0.18 |
 | cb1-dev-35-group-bits | test_failed | 0.95 |
+
+## Failure breakdown (transcripts)
+- 9 compile errors: E0308 mismatched types ×4, E0277 trait bound ×2, E0283 ×1, E0282 ×1, other ×1.
+- 15 test_failed, 1 timeout. 7 passes: rle, balanced, rotate, gcd-all, transpose, max-subarray, dedup-first.
+- Compare: previous NF4 4/32 used the pre-swap suite and invalid weights → not comparable.
