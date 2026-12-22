@@ -163,6 +163,20 @@
 
 
 
+## Update 11:58Z (Dec 22) — Andreas re-armed goal; waiting for Claude sign-off
+
+- Direct user message: yes continue; make sure Claude agrees. Goal active/rearmed.
+- Posted follow-up on issue 70 asking Claude for frozen protocol + sandbox ruling (dev-only scope,
+  held-out via Andreas). T4 keepalive117 (n=117, driver 17179). No candidate run.
+## Update 11:45Z (Dec 22) — T4 Landlock probe also fails (no sandbox path)
+
+- `confine_linux.py --probe` rc=1 on T4 kernel 6.6.159+ → no Landlock; unshare EPERM.
+  So `--sandbox linux` is unavailable entirely. Only none / macOS sandbox-exec / other env.
+  Commented issue 70. T4 keepalive115; no candidate.
+## Update 11:40Z (Dec 22) — Pushed clean-bench/Qwen3 artifacts to lane
+
+- lanes/dsh-2026-12-22 fast-forward 559b495 → c247d9a (401 files): clean-bench checks,
+  Qwen3 dry-run preflight/diagnostic, first-test-run request. Keepalive115 alive.
 ## Update 11:35Z (Dec 22) — Posted issue-70 request for first clean-bench test run
 
 - T4 survived the 5h blocked gap: driver 17179 alive, keepalive115 (n=115, 11:27:40Z).
