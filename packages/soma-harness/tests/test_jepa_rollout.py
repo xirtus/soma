@@ -67,7 +67,7 @@ def _build_repair_trajectories() -> list[dict]:
 def test_jepa_rollout_latent_dimensions_and_speed() -> None:
     planner = JepaLatentPlanner(latent_dim=64, seed=42)
     trajectories = _build_repair_trajectories()
-    metrics = planner.train_transitions(trajectories, epochs=40, lr=1e-2)
+    metrics = planner.train_transitions(trajectories, epochs=40, lr=3e-3)
 
     assert metrics["final_loss"] < metrics["initial_loss"]
     assert metrics["num_steps"] == 7
@@ -95,7 +95,7 @@ def test_jepa_rollout_latent_dimensions_and_speed() -> None:
 def test_jepa_dense_process_rewards_and_plan_selection() -> None:
     planner = JepaLatentPlanner(latent_dim=64, cost_weight=0.5, seed=7)
     trajectories = _build_repair_trajectories()
-    planner.train_transitions(trajectories, epochs=50, lr=1e-2)
+    planner.train_transitions(trajectories, epochs=50, lr=3e-3)
 
     ctx = "raw kernel elf binary with unparsed pci bar0 mmio"
     goal = "verified mmio bar0 volatile driver passes cargo test"

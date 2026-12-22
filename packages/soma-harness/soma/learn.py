@@ -503,7 +503,9 @@ class Learn:
         data.mkdir(exist_ok=True)
         dump = lambda rs: "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs)
         (data / "train.jsonl").write_text(dump(rows))
-        (data / "valid.jsonl").write_text(dump(rows[:1]))
+        # mlx_lm lora evaluates validation before training and refuses fewer rows than one batch
+        n_valid = max(1, int(self.cfg.train.get("batch_size", 1) or 1))
+        (data / "valid.jsonl").write_text(dump((rows * n_valid)[:n_valid]))
         return {"train_rows": len(rows), "qa_rows": len(train), "passage_rows": n_pass, "anchor_rows": len(anchors)}
 
     # ---- gate

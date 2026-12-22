@@ -19,7 +19,10 @@ ap.add_argument("--data")
 ap.add_argument("--adapter-path")
 ap.add_argument("--iters", type=int)
 ap.add_argument("-c", dest="config")
+ap.add_argument("--batch-size", type=int, default=0)
 a = ap.parse_args()
+valid = (Path(a.data) / "valid.jsonl").read_text().splitlines()
+assert len(valid) >= max(1, a.batch_size), f"valid.jsonl has {len(valid)} rows, batch size {a.batch_size}"
 rows = [json.loads(line) for line in (Path(a.data) / "train.jsonl").read_text().splitlines()]
 mode = os.environ.get("FAKE_LEARN", "")
 questions = [norm(r["messages"][0]["content"]) for r in rows if not r["messages"][0]["content"].startswith("Recall the passage")]

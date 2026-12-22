@@ -1,0 +1,57 @@
+Loading configuration file /Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/mlx-community-llama-3.2-3b-instruct-4bit.soma/learn/runs/20261206T160532Z/lora.yaml
+Loading pretrained model
+Loading datasets
+Training
+[34m╭─[0m[34m [0m[1;35mmlx_lm.lora[0m[34m [0m[34m───────────────────────────────────────────────────────────────────────────────────────────────────────[0m[34m─╮[0m
+[34m│[0m    [39mmodel        [0m                                                                                                     [34m│[0m
+[34m│[0m  [1m/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/models/mlx-community-llama-3.2-3b-instruct-4bit[0m        [34m│[0m
+[34m│[0m    [39mtype         [0m   [1mlora · 8 layers · rank 8[0m                                                                          [34m│[0m
+[34m│[0m    [39mdataset      [0m                                                                                                     [34m│[0m
+[34m│[0m  [1m/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/mlx-community-llama-3.2-3b-instruct-4bit.soma/learn/r[0m  [34m│[0m
+[34m│[0m  [1muns/20261206T160532Z/data[0m                                                                                           [34m│[0m
+[34m│[0m    [39moptimizer    [0m   [1madam · lr 1.0e-04[0m                                                                                 [34m│[0m
+[34m│[0m    [39mbatch · iters[0m   [1m2 · 279[0m                                                                                           [34m│[0m
+[34m│[0m    [39mmax seq      [0m   [1m1,024[0m                                                                                             [34m│[0m
+[34m╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+Trainable parameters: 0.108% (3.473M/3212.750M)
+  [1miter   train_loss     tok/s     tokens[0m
+[1;34mtrain[0m [38;5;244m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m [1;34m  0%[0m [38;5;244m·[0m [1;34m    0[0m[38;5;244m/279[0m
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/__main__.py", line 6, in <module>
+    cli.main()
+    ~~~~~~~~^^
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/cli.py", line 40, in main
+    submodule.main()
+    ~~~~~~~~~~~~~~^^
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/lora.py", line 392, in main
+    run(types.SimpleNamespace(**args))
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/lora.py", line 364, in run
+    train_model(args, model, train_set, valid_set, training_callback)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/lora.py", line 306, in train_model
+    train(
+    ~~~~~^
+        model=model,
+        ^^^^^^^^^^^^
+    ...<4 lines>...
+        training_callback=training_callback,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/tuner/trainer.py", line 297, in train
+    val_loss = evaluate(
+        model=model,
+    ...<6 lines>...
+        progress_callback=advance_val,
+    )
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/tuner/trainer.py", line 205, in evaluate
+    for _, batch in batch_iter:
+                    ^^^^^^^^^^
+  File "/Users/xmacbookm5/Projects/soma/fnords-runs/learn-first-runs/venv/lib/python3.13/site-packages/mlx_lm/tuner/trainer.py", line 119, in iterate_batches
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Dataset must have at least batch_size=2 examples but only has 1.
