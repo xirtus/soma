@@ -20,6 +20,7 @@ use soma_core::bundle::hash_bytes;
 
 use crate::clamp::HandbookClamper;
 use crate::critic::{BestOfAutoRouter, FailureMode, LiveResidualTap, ResidualStreamTap};
+use crate::organism_engine::{OrganismEngine, OrganismRequest};
 use crate::pager::CraftPager;
 use crate::plasticity::{append_surprise_replay, RelationalGraph, SurpriseEvent};
 
@@ -184,13 +185,15 @@ impl Drop for ServerHandle {
     }
 }
 
-/// Zero-dependency multithreaded HTTP/1.1 + SSE server hosting all 4 Soma runtime tiers.
+/// Zero-dependency multithreaded HTTP/1.1 + SSE server hosting all 4 Soma runtime tiers
+/// plus the unified Megawave XXIX [`OrganismEngine`].
 pub struct SomaRuntimeServer {
     pub pager: Arc<CraftPager>,
     pub clamper: Arc<Mutex<HandbookClamper>>,
     pub tap: Arc<Mutex<LiveResidualTap>>,
     pub graph: Arc<Mutex<RelationalGraph>>,
     pub router: BestOfAutoRouter,
+    pub organism: Arc<Mutex<OrganismEngine>>,
     pub events: Arc<Mutex<Vec<RuntimeEvent>>>,
     pub generate_fn: GenerateFn,
     pub shutdown: Arc<AtomicBool>,
@@ -199,7 +202,8 @@ pub struct SomaRuntimeServer {
 }
 
 impl SomaRuntimeServer {
-    /// Construct a new [`SomaRuntimeServer`] wiring all four runtime tiers.
+    /// Construct a new [`SomaRuntimeServer`] wiring all four runtime tiers
+    /// and a default [`OrganismEngine`].
     pub fn new(
         pager: Arc<CraftPager>,
         clamper: Arc<Mutex<HandbookClamper>>,
@@ -214,12 +218,19 @@ impl SomaRuntimeServer {
             tap,
             graph,
             router,
+            organism: Arc::new(Mutex::new(OrganismEngine::default())),
             events: Arc::new(Mutex::new(Vec::new())),
             generate_fn,
             shutdown: Arc::new(AtomicBool::new(false)),
             next_seq: AtomicU64::new(1),
             trace_write_lock: Mutex::new(()),
         }
+    }
+
+    /// Replace the server's [`OrganismEngine`] instance before starting.
+    pub fn with_organism_engine(mut self, organism: Arc<Mutex<OrganismEngine>>) -> Self {
+        self.organism = organism;
+        self
     }
 
     /// Bind `bind_addr`, spawn the background accept loop, and return a [`ServerHandle`].
@@ -425,7 +436,9 @@ impl SomaRuntimeServer {
             ("GET", "/health") => self.handle_health(),
             ("GET", "/v1/models") => self.handle_models(),
             ("GET", "/v1/soma/state") => self.handle_state(),
+            ("GET", "/v1/soma/telemetry") => self.handle_organism_telemetry(),
             ("POST", "/v1/chat/completions") => self.handle_chat_completions(headers, body),
+            ("POST", "/v1/soma/batch") => self.handle_organism_batch(body),
             ("POST", "/v1/soma/verdict") => self.handle_verdict(headers, body),
             _ => Err(HttpError::NotFound(format!("unknown route: {method} {path}"))),
         }
@@ -600,6 +613,52 @@ impl SomaRuntimeServer {
             "graph_nodes": graph_nodes,
             "graph_edges": graph_edges,
         })))
+    }
+
+    fn handle_organism_batch(
+        &self,
+        body: &[u8],
+    ) -> std::result::Result<JsonRouteResponse, HttpError> {
+        #[derive(Deserialize)]
+        struct BatchPayload {
+            requests: Vec<OrganismRequest>,
+        }
+
+        let payload: BatchPayload = serde_json::from_slice(body)
+            .map_err(|e| HttpError::BadRequest(format!("malformed batch JSON body: {e}")))?;
+
+        let gen_ref = self.generate_fn.as_ref();
+        let batch_resp = {
+            let mut engine = self.organism.lock().unwrap_or_else(|p| p.into_inner());
+            engine.infer_batch(&payload.requests, gen_ref)
+        };
+
+        self.emit_event(
+            "organism_batch",
+            json!({
+                "batch_size": batch_resp.batch_telemetry.batch_size,
+                "spine_weight_reads": batch_resp.batch_telemetry.spine_weight_reads,
+                "queue_stall_pct": batch_resp.batch_telemetry.queue_stall_pct,
+                "radix_reuse_ratio": batch_resp.batch_telemetry.radix_reuse_ratio,
+                "hallucinations_prevented": batch_resp.batch_telemetry.hallucinations_prevented,
+                "active_lobes": batch_resp.batch_telemetry.active_lobes,
+            }),
+        );
+
+        let value = serde_json::to_value(&batch_resp)
+            .map_err(|e| HttpError::Internal(format!("failed to serialize batch response: {e}")))?;
+        Ok(JsonRouteResponse::ok(value))
+    }
+
+    fn handle_organism_telemetry(&self) -> std::result::Result<JsonRouteResponse, HttpError> {
+        let telemetry = {
+            let engine = self.organism.lock().unwrap_or_else(|p| p.into_inner());
+            engine.telemetry()
+        };
+        let value = serde_json::to_value(&telemetry).map_err(|e| {
+            HttpError::Internal(format!("failed to serialize organism telemetry: {e}"))
+        })?;
+        Ok(JsonRouteResponse::ok(value))
     }
 
     fn handle_chat_completions(
@@ -1442,5 +1501,134 @@ mod tests {
         let roundtrip: Vec<MessageBlock> =
             serde_json::from_value(serialized).expect("deserialize blocks");
         assert_eq!(roundtrip, blocks);
+    }
+
+    fn send_http_json(
+        addr: SocketAddr,
+        method: &str,
+        path: &str,
+        body: Option<&str>,
+    ) -> (u16, JsonValue) {
+        use std::io::Read;
+
+        let mut stream = TcpStream::connect(addr).expect("connect to server");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .expect("set timeout");
+        let payload = body.unwrap_or("");
+        let req = format!(
+            "{method} {path} HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{payload}",
+            payload.len()
+        );
+        stream.write_all(req.as_bytes()).expect("write request");
+        stream.flush().expect("flush request");
+
+        let mut raw = String::new();
+        stream.read_to_string(&mut raw).expect("read response");
+        let (head, body_str) = raw.split_once("\r\n\r\n").expect("http header/body split");
+        let status = head
+            .lines()
+            .next()
+            .and_then(|l| l.split_whitespace().nth(1))
+            .and_then(|s| s.parse::<u16>().ok())
+            .expect("parse http status");
+        let json: JsonValue = serde_json::from_str(body_str).expect("parse response json");
+        (status, json)
+    }
+
+    #[test]
+    fn organism_batch_and_telemetry_endpoints_work_end_to_end() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("epochs")).expect("epochs dir");
+        std::fs::create_dir_all(root.join("crafts/core.craft")).expect("craft dir");
+        std::fs::write(
+            root.join("epochs/epoch_0001.toml"),
+            "schema = \"soma.epoch/0.1\"\nepoch = 1\n\n[spine]\nmodel_id = \"soma/test-spine\"\nhash = \"blake3:0000000000000000000000000000000000000000000000000000000000000001\"\n\n[[crafts]]\nname = \"core\"\nversion = \"0.1.1\"\nhash = \"blake3:0000000000000000000000000000000000000000000000000000000000000002\"\n",
+        )
+        .expect("write epoch");
+        std::fs::write(
+            root.join("manifest.toml"),
+            "schema = \"soma.manifest/0.1\"\nbundle = \"server-test\"\nactive_epoch = 1\n",
+        )
+        .expect("write manifest");
+
+        let pager = Arc::new(CraftPager::open(root, 4).expect("open pager"));
+        let clamper = Arc::new(Mutex::new(HandbookClamper::from_rules(
+            Vec::new(),
+            Vec::new(),
+            b"server.test",
+        )));
+        let tap = Arc::new(Mutex::new(LiveResidualTap::new(
+            8,
+            crate::plasticity::TitansFastWeightCortex::new(DEFAULT_EMBED_DIM),
+            crate::critic::WorldModelCritic::new(DEFAULT_EMBED_DIM),
+        )));
+        let graph = Arc::new(Mutex::new(RelationalGraph::new()));
+        let router = BestOfAutoRouter::default();
+        let gen: GenerateFn = Arc::new(|prompt, idx| {
+            if prompt.contains("port") {
+                "8080".to_string() // Hallucinated trap port
+            } else {
+                format!("resp:{prompt}:{idx}")
+            }
+        });
+
+        let mut organism = OrganismEngine::default();
+        organism.register_handbook_fact("api.port", "8443", vec!["8080".to_string()]);
+        let server = Arc::new(
+            SomaRuntimeServer::new(pager, clamper, tap, graph, router, gen)
+                .with_organism_engine(Arc::new(Mutex::new(organism))),
+        );
+        let handle = server.start("127.0.0.1:0").expect("start server");
+
+        let shared_prefix: Vec<u32> = (1..=32u32).collect();
+        let batch_body = json!({
+            "requests": [
+                {
+                    "agent_id": "agent_a",
+                    "soul_tag": "sre",
+                    "lobe_ids": ["sre.lobe"],
+                    "prefix_tokens": shared_prefix,
+                    "prompt": "What is the api port?",
+                    "query_keys": ["api.port"],
+                    "max_steps": 2,
+                    "seed": 1
+                },
+                {
+                    "agent_id": "agent_b",
+                    "soul_tag": "coder",
+                    "lobe_ids": ["rust.lobe"],
+                    "prefix_tokens": shared_prefix,
+                    "prompt": "Optimize memory layout",
+                    "query_keys": [],
+                    "max_steps": 2,
+                    "seed": 2
+                }
+            ]
+        })
+        .to_string();
+
+        let (status, batch_json) =
+            send_http_json(handle.addr, "POST", "/v1/soma/batch", Some(&batch_body));
+        assert_eq!(status, 200, "unexpected batch response: {batch_json}");
+        assert_eq!(batch_json["responses"].as_array().unwrap().len(), 2);
+        assert_eq!(batch_json["responses"][0]["output"], "8443");
+        assert_eq!(batch_json["responses"][0]["hallucinations_prevented"], 1);
+        assert_eq!(batch_json["batch_telemetry"]["spine_weight_reads"], 1);
+        assert_eq!(batch_json["batch_telemetry"]["queue_stall_pct"], 0.0);
+        assert_eq!(batch_json["batch_telemetry"]["reused_radix_tokens"], 32);
+
+        let (tel_status, tel_json) =
+            send_http_json(handle.addr, "GET", "/v1/soma/telemetry", None);
+        assert_eq!(tel_status, 200);
+        assert_eq!(tel_json["total_requests"], 2);
+        assert_eq!(tel_json["total_batches"], 1);
+        assert_eq!(tel_json["grounded_metrics"]["hallucinations_prevented"], 1);
+        assert_eq!(tel_json["sgmv_queue_stall_pct"], 0.0);
+        assert_eq!(tel_json["active_lobe_count"], 2);
+        assert!(tel_json["radix_kv_hit_rate"].as_f64().unwrap() >= 0.49);
+
+        handle.stop();
     }
 }

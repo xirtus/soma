@@ -7,6 +7,16 @@ import time
 
 import pytest
 
+# This is an end-to-end suite for the Linux scheduler: it relies on /proc,
+# Linux memory accounting and the fake-memory test hooks in macq.  Keep the
+# tests running on Linux and skip the module on platforms where those
+# facilities do not exist instead of reporting platform failures as code
+# regressions.
+pytestmark = pytest.mark.skipif(
+    sys.platform != "linux",
+    reason="macq end-to-end suite requires Linux (/proc + Linux memory hooks)",
+)
+
 MACQ = os.path.join(os.path.dirname(__file__), "..", "macq")
 
 

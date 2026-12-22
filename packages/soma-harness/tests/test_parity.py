@@ -34,42 +34,33 @@ def test_router_matches_shared_cases():
         assert [c.name for c in got] == case["want"], case["prompt"]
 
 
-def _cargo():
+def _has_cli():
     """None lets the round-trip tests skip on a machine without Rust. CI sets SOMA_REQUIRE_CARGO=1,
     so there a missing cargo is a failure, never a quiet skip."""
-    return shutil.which("cargo") or os.environ.get("SOMA_REQUIRE_CARGO")
+    return os.environ.get("SOMA_CORE_CLI") or shutil.which("cargo") or os.environ.get("SOMA_REQUIRE_CARGO")
 
 
-@pytest.mark.skipif(_cargo() is None, reason="needs cargo")
+@pytest.mark.skipif(_has_cli() is None, reason="needs cargo or SOMA_CORE_CLI")
 def test_rust_rollback_is_read_by_python(tmp_path):
     """soma-core rolls the example bundle back; the Python harness reads the result and rolls forward."""
     root = tmp_path / "demo.soma"
     shutil.copytree(DEMO, root)
-    subprocess.run(
-        ["cargo", "run", "-q", "-p", "soma-core", "--features", "std", "--example", "soma-core-cli", "--", "rollback", str(root)],
-        cwd=REPO, check=True, capture_output=True,
-    )
+    _cli("rollback", root)
     b = Bundle(root)
     assert b.active()["epoch"] == 0
     assert b.manifest()["previous_epoch"] == 1
     assert b.journal()[-1]["action"] == "rollback" and b.journal()[-1]["to"] == 0
     assert b.rollback()["epoch"] == 1
-    out = subprocess.run(
-        ["cargo", "run", "-q", "-p", "soma-core", "--features", "std", "--example", "soma-core-cli", "--", "history", str(root)],
-        cwd=REPO, check=True, capture_output=True, text=True,
-    ).stdout
+    out = _cli("history", root)
     assert "live 1" in out and "journal 2" in out
 
 
-@pytest.mark.skipif(_cargo() is None, reason="needs cargo")
+@pytest.mark.skipif(_has_cli() is None, reason="needs cargo or SOMA_CORE_CLI")
 def test_python_experience_is_read_by_rust(tmp_path):
     log = ExperienceLog(tmp_path / "x.soma" / "experience")
     t = log.append("turn", {"prompt": "no_std"}, session="s", epoch=1, crafts=["blake3:aa"])
     log.append("verdict", {"passed": True}, session="s", ref=t)
-    out = subprocess.run(
-        ["cargo", "run", "-q", "-p", "soma-core", "--features", "std", "--example", "soma-core-cli", "--", "verified", str(tmp_path / "x.soma")],
-        cwd=REPO, check=True, capture_output=True, text=True,
-    ).stdout
+    out = _cli("verified", tmp_path / "x.soma")
     assert out.split() == ["verified", "1", t]
 
 
@@ -88,13 +79,18 @@ def test_python_still_answers_as_the_vectors_say(tmp_path, monkeypatch):
 
 
 def _cli(*args, **kw):
-    return subprocess.run(["cargo", "run", "-q", "-p", "soma-core", "--features", "std", "--example", "soma-core-cli", "--", *map(str, args)],
+    binary = os.environ.get("SOMA_CORE_CLI")
+    command = [binary] if binary else [
+        "cargo", "run", "--locked", "-q", "-p", "soma-core", "--features", "std", "--example", "soma-core-cli", "--",
+    ]
+    return subprocess.run([*command, *map(str, args)],
                           cwd=REPO, check=True, capture_output=True, text=True, **kw).stdout
 
 
 VERIFIER = """import json, sys
 endpoint, out, base = sys.argv[1:4]
 report = json.load(open(base))
+report["target"].pop("crafts", None)
 report["metrics"] = {"pass_rate": 0.75 if endpoint == "cand" else 0.5, "general_pass_rate": 0.81}
 report.pop("tasks", None)
 json.dump(report, open(out, "w"))
@@ -112,7 +108,7 @@ def _trial(tmp_path):
     return root, craft, template
 
 
-@pytest.mark.skipif(_cargo() is None, reason="needs cargo")
+@pytest.mark.skipif(_has_cli() is None, reason="needs cargo or SOMA_CORE_CLI")
 def test_rust_promotion_is_read_by_python(tmp_path):
     """soma-core stages a craft, runs the verifier command, and promotes; the harness verifies the result,
     and its own promotion of the same craft with the same verifier makes the same decision."""
@@ -155,7 +151,7 @@ def test_rust_promotion_is_read_by_python(tmp_path):
     assert Bundle(root).active()["epoch"] == 1 and not (root / "staging" / "python-typing@0.1.0.craft").exists()
 
 
-@pytest.mark.skipif(_cargo() is None, reason="needs cargo")
+@pytest.mark.skipif(_has_cli() is None, reason="needs cargo or SOMA_CORE_CLI")
 def test_signatures_cross(tmp_path):
     key = "11" * 32
     doc = json.loads((DEMO / "crafts" / "rust-nostd.craft" / "receipts" / "self.json").read_text())
