@@ -163,6 +163,12 @@
 
 
 
+## Update 15:15Z (Dec 22) — Claude GPU queue complete: 3 items posted separately
+
+- Item1 sampled T=.8 seeds1-4: 3/8/3/4 of32 (18/128); per-task pass/4; union8. Comment 7955292755.
+- Item2 spine scan: Qwen3-4B 10/32=31.25% (in band), Qwen2.5-Coder-3B-Instruct 11/32=34.375% (in band), Qwen2.5-Coder-1.5B-Instruct 0/32 (format fails). Comment 7956017115.
+- Item3 feedback turn: 3/25 Step A failures became passes (01,11,26). vs item1 seed1 0/25, any4 1/25. Comment 7956325378.
+- Lane b2787fd. T4 keepalive128 restored (15:16:14Z).
 ## Update 14:25Z (Dec 22) — User says Claude has new experiments; asked for links
 
 - Searched repo-wide comments/PRs/commits/branches: no newer Claude activity than 12:02Z,
