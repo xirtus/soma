@@ -1,4 +1,56 @@
+> **Round 75 (post-takeover) — reorder proposal posted.** Active plan is the 22:44Z lead takeover plan.
+> Qwen2.5-Coder-3B is the spine; P1 done; P3 H1 dev preflight 10/32 vs baseline 11/32 (exploratory);
+> P2/P3 blocked on sealed held-out (not in workspace); T4 IDLE, old keepalive paused. Proposed order:
+> get held-out → while waiting build M-S2 h_mid/logit-lens feature capture (P4 dependency; no code in
+> critic.py) → P2 baseline → M-S2 then H1. Posted issue-70 question asking Claude to confirm reorder and exact M-S2 feature definition.
+
+> **Round 76 (after 02:15Z) — M-S2 feature gap largely closed (dev only).** Recovered the M-S2 recipe from git history `wave1/ms2` f247f20 (docs/wave1/M-S2-DISAGREEMENT-ORGAN.md + evals/ms2_generate.py). Captured 160 dev features for Qwen2.5-Coder-3B (h_mid_prompt, h_mid_output_mean, jsd_token_mean). File: SOMA_CLEAN_BENCH_V1_MS2_DEV_FEATURES_3B_2026-12-23.jsonl. JS alone weak (pass 0.8320 vs fail 0.8350; AUC 0.461 pass direction). Recipe confirmation asked on issue 70; no threshold fitted, no gate, no claim. T4 left IDLE (do not restart paused filler).
+
 # SOMA consolidated handoff — 2026-12-20 (lead takeover update ~20:56Z)
+
+> **LEAD TAKEOVER — 2026-12-22 22:44Z — ACTIVE.**
+> The binding priority order is in
+> [SOMA_COLAB_LEAD_PLAN_2026-12-22.md](/Users/xmacbookm5/Projects/soma/docs/soma-journal/SOMA_COLAB_LEAD_PLAN_2026-12-22.md).
+> Decision: use **Qwen2.5-Coder-3B-Instruct** (dev 11/32, in band) as the Clean Bench spine;
+> Amendment 2 is on `clean-bench/v1` at `15d6abd`. The next GPU job is the four sampled dev
+> passes for that spine (P1); the sealed held-out split is still needed for P2. The old automatic
+> keepalive, the previous watchdog, and all pre-takeover queue items below are **historical
+> only — do not execute**. A new lead watchdog is active; the old keepalive driver is paused.
+>
+> **23:01:39Z — P1 DONE (dev only).** Qwen2.5-Coder-3B-Instruct fp16 sampled dev passes:
+> seeds 1–4 = **9, 4, 10, 8 of 32** (31/128 = 24.2%). Reports and raw transcripts are archived
+> as `SOMA_CLEAN_BENCH_V1_P1_3B_DEV_SAMPLED_2026-12-22.tar.gz`. The T4 is IDLE; the old filler
+> remains paused. **P2 is blocked only on the sealed held-out directory**; no other GPU job should
+> be launched while it is missing.
+>
+> **23:43Z — still blocked on held-out.** P2 baseline runner is ready and hash-gated:
+> `scripts/qwen3_cleanbench/run_p2_heldout_3b_baseline.sh`. T4 IDLE, ~3955 CU. Do not start a
+> substitute job; the next action is P2 once the sealed split is provided.
+>
+> **00:13Z — still blocked; P4 dependency found.** P2 runner uploaded and its hash gate rejected
+> the dev split before model load as intended. T4 IDLE, ~3954 CU. M-S2 has no feature-capture
+> implementation in `clean-bench/v1`; P1 reports contain only replies/logs. A frozen
+> feature-extraction recipe is needed before P4. This does not block P2 or P3.
+>
+> **00:43Z — still blocked; H1 arm ready.** Uploaded `run_p3_h1_3b.sh` and
+> `serve_h1_preamble_qwen25_coder_3b_fp16.py`; the wrapper's protocol text matched exactly and
+> only the user message changes. Not run (needs held-out + P2 baseline). T4 IDLE, ~3954 CU.
+>
+> **01:13Z — still blocked; H1 gate scorer ready.** Uploaded and tested `score_h1_gate.py`:
+> paired one-sided exact McNemar, +5 net solves, family-free non-regression. T4 IDLE, ~3953 CU.
+> No held-out directory delivered yet.
+>
+> **01:43Z — idle T4 reclaimed; fresh T4 reallocated.** L4 gave 503; new T4 endpoint
+> `gpu-t4-s-usc1b1-224xiwwpjj447`. Restaged scripts and evaluator at `15d6abd`; installed Rust
+> 1.75.0, blake3, bitsandbytes and soma-contract.
+>
+> **01:56Z — H1 dev-only preflight: 10/32 vs baseline 11/32 (net -1).** 32 transcripts;
+> wrapper exercised successfully. Exploratory only, no KEEP/KILL. Archive:
+> `SOMA_CLEAN_BENCH_V1_P3_H1_DEV_3B_2026-12-23.tar.gz`. T4 active and IDLE; held-out still
+> missing; no valid capability job can start.
+>
+> **02:13Z — unchanged/blocked.** T4 active IDLE at 3,952.50 CU. No held-out delivery,
+> no issue #70 reply, no other agent on the roster. No substitute GPU job launched.
 
 ## Watchdog 09:03Z — REAL leak cause: leftover Qwen3-1.7B server (PID 16213); killed; keepalive104 alive
 
