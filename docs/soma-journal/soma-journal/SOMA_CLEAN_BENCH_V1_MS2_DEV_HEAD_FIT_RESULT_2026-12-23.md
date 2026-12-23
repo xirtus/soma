@@ -5,3 +5,5 @@
 - **In-sample AUC 0.571** (fail direction). No threshold in [0,1] satisfies false-fire ≤0.10: at p≥1 catch 0.195 / false-fire 0.167; above max catch/ff = 0. JS-only AUC 0.539 (fail).
 - 5-fold task-grouped CV could not produce thresholds in most folds / is degenerate — do not quote.
 - Interpretation: with the old M-S2 recipe, a compliant threshold cannot be chosen on dev; M-S2 looks unlikely to pass the held-out gate. This is dev-only, no KILL issued; ask Claude whether to stop P4 or pre-register a different head before spending held-out. No held-out touched; no claim.
+
+JS-only threshold check: best dev catch at ≤10% false-fire is 0.102 (threshold 0.8547, ff 0.0952); at 0.86 catch 0.059/ff 0.024. Far below the 50% target.
