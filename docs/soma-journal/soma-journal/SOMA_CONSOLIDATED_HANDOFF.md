@@ -6,6 +6,8 @@
 
 > **Round 76 (after 02:15Z) — M-S2 feature gap largely closed (dev only).** Recovered the M-S2 recipe from git history `wave1/ms2` f247f20 (docs/wave1/M-S2-DISAGREEMENT-ORGAN.md + evals/ms2_generate.py). Captured 160 dev features for Qwen2.5-Coder-3B (h_mid_prompt, h_mid_output_mean, jsd_token_mean). File: SOMA_CLEAN_BENCH_V1_MS2_DEV_FEATURES_3B_2026-12-23.jsonl. JS alone weak (pass 0.8320 vs fail 0.8350; AUC 0.461 pass direction). Recipe confirmation asked on issue 70; no threshold fitted, no gate, no claim. T4 left IDLE (do not restart paused filler).
 
+> **Round 77 — M-S2 dev head fit warning (dev only).** TapFailureHead (PCA12 logistic, old f247f20 rule) on the 160 3B dev features: AUC fail 0.571; no threshold in [0,1] meets ff≤0.10 (p≥1 catch .195/ff .167; above max catch0). JS-only fail AUC .539. Dev-only, no KILL; asked Claude whether to stop P4 or pre-register alternative head. No held-out; T4 idle.
+
 # SOMA consolidated handoff — 2026-12-20 (lead takeover update ~20:56Z)
 
 > **LEAD TAKEOVER — 2026-12-22 22:44Z — ACTIVE.**
