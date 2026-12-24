@@ -428,6 +428,18 @@ fn bench_qwen4_mitigation_suite() -> Qwen4MitigationBenchResult {
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "-h" || a == "--help") {
+        println!(
+            "soma-bench — Post-monolith Soma runtime microbenchmark suite\n\n\
+             USAGE:\n\
+             \tsoma-bench [--json]\n\n\
+             OPTIONS:\n\
+             \t--json      Emit machine-readable JSON report\n\
+             \t-h, --help  Print this help message and exit"
+        );
+        return;
+    }
+
     let json_mode = std::env::args().any(|a| a == "--json");
 
     let (sgmv_multi_agent, lobes) = bench_sgmv_multi_agent();

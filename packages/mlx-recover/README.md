@@ -1,8 +1,8 @@
 # mlx-recover (Fnords)
 
-A headless, declarative model refinery for Apple Silicon. A YAML recipe drives a chain of stages
-that shrink an MLX model, win back the quality that was lost, prove it with gates, and emit an
-unfused adapter as a `.craft` bundle (see [`CONTRACT.md`](../../CONTRACT.md)).
+A headless, declarative model refinery targeting **Apple Silicon Metal** for fast local GPU runs (and **Linux CPU-only** for tests). A YAML recipe drives a chain of stages that shrink an MLX model, win back the quality that was lost, prove it with gates, and emit an unfused adapter as a `.craft` bundle (see [`CONTRACT.md`](../../CONTRACT.md)).
+
+For cross-platform recipe execution, gates, `.craft` packaging, receipts, and REAP pruning with zero Python dependency, see [`crates/fnords-rs`](../../crates/fnords-rs/README.md). For NVIDIA CUDA (A100-SXM4-80GB, L4, Tesla T4) large-model quantization sweeps (`Qwen2.5-Coder-3B` through `32B`), see the PyTorch/CUDA workflows in `colab-soma`.
 
 ```
 fnords plan   recipes/granite-1b-a400m-reap.yaml   # validate, show what each stage reads (no MLX needed)

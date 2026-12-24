@@ -260,9 +260,9 @@ the compiler scorer the same model gets 0 on every answer, so nothing is learned
 path): a reward job needs a base that sometimes gets partway. Not yet run on the Mac or on a model that can write a
 patch. Rewards are one number; a reward with several parts and weights that shift with the model's state is not built.
 
-## Running on a small machine plus cloud
+## Running across hardware targets (CPU, Apple Silicon, NVIDIA CUDA, cloud)
 
-The harness never loads weights itself, so it runs anywhere. What needs memory is the model server you point it at.
+The harness never loads weights itself, so it runs anywhere (Linux x86-64/ARM64, macOS Apple Silicon or Intel). What needs memory is the model server you point it at — whether local MLX on Apple Silicon, Zebra on CPU/Metal/CUDA, or PyTorch/vLLM endpoints on NVIDIA A100/L4/T4 GPUs (as used in `colab-soma` sweeps).
 
 - **Pick a small base as the spine.** Crafts are pinned to one base hash and only mount on a local server that holds that base, so choose a model that fits your RAM at 4-bit with room to spare. The bundle and every craft carry over unchanged to a bigger machine only if the base stays the same; a new base means new crafts.
 - **Use cloud endpoints for heavy roles.** Any OpenAI-compatible API works. Give it its own role (for example `plan` or `teacher`) and keep the key in an environment variable. Crafts are never sent to an endpoint of kind `openai`.

@@ -1,0 +1,58 @@
+# Maintainer: Soma Contributors <https://github.com/xirtus/soma>
+pkgname=soma
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Pure-Rust runtime, refinery CLI, and federated craft hub for Soma'
+arch=('x86_64' 'aarch64')
+url='https://github.com/xirtus/soma'
+license=('Apache-2.0')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+options=('!lto')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/xirtus/soma/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+_bins=(
+  soma-daemon
+  soma-distill
+  soma-solve
+  soma-review
+  soma-bench
+  soma-gauntlet
+  fnords
+  fnords-quant
+  soma-hub
+)
+
+prepare() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --workspace
+}
+
+check() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen -p soma-core --features std
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  for bin in "${_bins[@]}"; do
+    install -Dm755 "target/release/${bin}" "${pkgdir}/usr/bin/${bin}"
+  done
+  install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+  install -Dm644 CONTRACT.md "${pkgdir}/usr/share/doc/${pkgname}/CONTRACT.md"
+  install -Dm644 LICENSE.md "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.md"
+  install -Dm644 LICENSE-APACHE-2.0.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-APACHE-2.0.txt"
+  if [[ -f packaging/debian/soma-daemon.service ]]; then
+    install -Dm644 packaging/debian/soma-daemon.service "${pkgdir}/usr/lib/systemd/user/soma-daemon.service"
+  fi
+}

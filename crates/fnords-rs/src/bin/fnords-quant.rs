@@ -34,6 +34,18 @@ fn stage<T: serde::de::DeserializeOwned>(a: &[String]) -> Result<T> {
 
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().collect();
+    if matches!(a.get(1).map(String::as_str), Some("-h" | "--help" | "help")) {
+        println!(
+            "fnords-quant — Standalone mixed-bit quantization and sensitivity tools\n\n\
+             USAGE:\n\
+             \tfnords-quant quantize --model DIR --out DIR [--config stage.json] [--bit-plan bit_plan.json]\n\
+             \tfnords-quant plan     --model DIR --grads DIR --batches N --out bit_plan.json [--config stage.json]\n\
+             \tfnords-quant allocate --sensitivity bit_plan.json --out bit_plan.json [--config stage.json]\n\n\
+             OPTIONS:\n\
+             \t-h, --help  Print this help message and exit"
+        );
+        return Ok(());
+    }
     let out = |v: Value| println!("{}", serde_json::to_string_pretty(&v).unwrap());
     match a.get(1).map(String::as_str) {
         Some("quantize") => {

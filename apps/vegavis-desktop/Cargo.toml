@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+
+[package]
+name = "vegavis-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "Apache-2.0"
+description = "Cross-platform SwiftUI-styled desktop & mini tray companion for Vegavis, Zebra, Soma, and Fnords"
+
+[features]
+default = []
+# Optional OS system-tray icon support.
+# Linux requires: libgtk-3-dev libayatana-appindicator3-dev (Debian/Ubuntu)
+#              or gtk3 libayatana-appindicator (Arch).
+system-tray = ["dep:tray-icon"]
+
+[dependencies]
+eframe = { version = "0.36.2", default-features = false, features = ["accesskit", "default_fonts", "links", "glow", "x11", "wayland"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+soma-core = { path = "../../crates/soma-core", features = ["std"] }
+tray-icon = { version = "0.21", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = "symbols"
