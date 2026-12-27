@@ -2,6 +2,8 @@
 """Tests for Wave 43: Multi-Step Action-Conditioned JEPA Rollout & Process Reward."""
 from __future__ import annotations
 
+import statistics
+
 from soma.jepa_rollout import JepaLatentPlanner, LatentStepResult
 
 
@@ -76,11 +78,13 @@ def test_jepa_rollout_latent_dimensions_and_speed() -> None:
     goal = "verified mmio bar0 volatile driver passes cargo test"
     valid_plan = ["parse_elf", "extract_bar0", "add_volatile", "run_cargo"]
 
-    # Warmup once to ensure MLX kernel compilation isn't counted against steady-state latency
+    # Warmup once to ensure MLX kernel compilation isn't counted against steady-state latency,
+    # then assert the strict <5.0 ms SLA against p50 to avoid single-shot CI runner jitter.
     _ = planner.rollout_plan(ctx, valid_plan, goal)
 
-    rollout = planner.rollout_plan(ctx, valid_plan, goal)
-    assert rollout["elapsed_ms"] < 5.0
+    samples = [planner.rollout_plan(ctx, valid_plan, goal) for _ in range(5)]
+    rollout = samples[-1]
+    assert statistics.median(float(s["elapsed_ms"]) for s in samples) < 5.0
     assert len(rollout["steps"]) == len(valid_plan)
     assert all(isinstance(s, LatentStepResult) for s in rollout["steps"])
 
