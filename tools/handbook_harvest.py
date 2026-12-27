@@ -244,7 +244,7 @@ def mask_rust_comments_and_strings(src: str) -> str:
 
         # Char or byte-char literal (careful not to eat lifetimes like 'a / 'static)
         if c == "'" or (c == "b" and not prev_is_ident and i + 1 < n and src[i + 1] == "'"):
-            q = i + (2 if c == "b" else 1)
+            q = i + (1 if c == "b" else 0)
             if q + 1 < n:
                 if src[q + 1] == "\\":
                     # Escaped char literal: '\n', '\'', '\x41', '\u{1234}'
@@ -413,9 +413,13 @@ class _ConstExprParser:
             if op == "*":
                 v *= r
             elif op == "/":
-                v = int(v / r)
+                # Truncating integer division matching Rust semantics (exact for arbitrary-precision ints).
+                sign = -1 if (v < 0) ^ (r < 0) else 1
+                v = sign * (abs(v) // abs(r))
             else:
-                v %= r
+                # Truncating remainder matching Rust semantics (sign follows dividend).
+                rem = abs(v) % abs(r)
+                v = -rem if v < 0 else rem
         return v
 
     def _unary(self) -> int:
@@ -644,10 +648,17 @@ def _find_test_ranges(masked: str, line_starts: list[int], is_test_file: bool) -
 
 
 def _find_cfg_test_ranges(masked: str) -> list[tuple[int, int]]:
-    """Return (open_brace, close_brace) ranges for `#[cfg(test)] mod ... { ... }`."""
+    """Return (open_brace, close_brace) ranges for `#[cfg(test)]` and `#[cfg(all(test, ...))]` blocks."""
     out: list[tuple[int, int]] = []
-    for m in re.finditer(r"#\[cfg\(\s*test\s*\)\]", masked):
-        brace_open = masked.find("{", m.end(), min(len(masked), m.end() + 300))
+    for m in re.finditer(r"#\[\s*cfg\s*\(", masked):
+        paren_open = m.end() - 1
+        paren_close = _find_matching_delim(masked, paren_open, "(", ")")
+        if paren_close == -1:
+            continue
+        pred = masked[paren_open + 1 : paren_close]
+        if not re.search(r"\btest\b", pred):
+            continue
+        brace_open = masked.find("{", paren_close + 1, min(len(masked), paren_close + 300))
         if brace_open == -1:
             continue
         brace_close = _find_matching_delim(masked, brace_open, "{", "}")
@@ -977,8 +988,14 @@ def harvest_crate(
     entries: list[dict[str, Any]] = []
     files_scanned = 0
     if crate_dir.exists():
+        resolved_root = crate_dir.resolve()
         rs_files = sorted(
-            p for p in crate_dir.rglob("*") if p.is_file() and p.suffix in suffixes
+            p
+            for p in crate_dir.rglob("*")
+            if not p.is_symlink()
+            and p.is_file()
+            and p.suffix in suffixes
+            and p.resolve().is_relative_to(resolved_root)
         )
         for p in rs_files:
             files_scanned += 1
@@ -1022,11 +1039,19 @@ def verify_provenance(entries: list[dict[str, Any]], root_dir: Path) -> tuple[in
     cache: dict[str, list[str]] = {}
     ok = 0
     failures: list[dict[str, Any]] = []
+    resolved_root = root_dir.resolve()
     for e in entries:
         src_rel = e["source"]
         if src_rel not in cache:
             p = root_dir / src_rel
-            cache[src_rel] = p.read_text(encoding="utf-8", errors="replace").splitlines() if p.is_file() else []
+            if p.is_symlink() or not p.resolve().is_relative_to(resolved_root):
+                cache[src_rel] = []
+            else:
+                cache[src_rel] = (
+                    p.read_text(encoding="utf-8", errors="replace").splitlines()
+                    if p.is_file()
+                    else []
+                )
         lines = cache[src_rel]
         ln = e["line"]
         raw = e["raw_expr"]

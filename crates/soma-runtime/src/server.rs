@@ -1457,12 +1457,40 @@ struct HttpRequest {
     body: Vec<u8>,
 }
 
+const MAX_REQUEST_LINE_BYTES: usize = 16 * 1024;
+const MAX_REQUEST_HEADERS: usize = 256;
+
+fn read_bounded_request_line<R: BufRead>(reader: &mut R, max_len: usize) -> Result<Vec<u8>> {
+    let mut line = Vec::new();
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            return Ok(line);
+        }
+        if let Some(pos) = available.iter().position(|&b| b == b'\n') {
+            let take = pos + 1;
+            if line.len().saturating_add(take) > max_len {
+                return Err(anyhow!("HTTP request line exceeds {max_len} bytes"));
+            }
+            line.extend_from_slice(&available[..take]);
+            reader.consume(take);
+            return Ok(line);
+        }
+        let len = available.len();
+        if line.len().saturating_add(len) > max_len {
+            return Err(anyhow!("HTTP request line exceeds {max_len} bytes"));
+        }
+        line.extend_from_slice(available);
+        reader.consume(len);
+    }
+}
+
 fn read_http_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> {
-    let mut request_line = String::new();
-    let n = reader.read_line(&mut request_line)?;
-    if n == 0 {
+    let request_bytes = read_bounded_request_line(reader, MAX_REQUEST_LINE_BYTES)?;
+    if request_bytes.is_empty() {
         return Ok(None);
     }
+    let request_line = String::from_utf8_lossy(&request_bytes);
     let trimmed = request_line.trim_end_matches(['\r', '\n']);
     if trimmed.is_empty() {
         return Err(anyhow!("empty HTTP request line"));
@@ -1480,18 +1508,34 @@ fn read_http_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> 
     let version = parts.next().unwrap_or("HTTP/1.1").to_string();
 
     let mut headers = HashMap::new();
+    let mut header_count = 0usize;
+    let mut content_len_seen = false;
     loop {
-        let mut line = String::new();
-        let read = reader.read_line(&mut line)?;
-        if read == 0 {
+        let line_bytes = read_bounded_request_line(reader, MAX_REQUEST_LINE_BYTES)?;
+        if line_bytes.is_empty() {
             break;
         }
+        let line = String::from_utf8_lossy(&line_bytes);
         let line = line.trim_end_matches(['\r', '\n']);
         if line.is_empty() {
             break;
         }
+        header_count += 1;
+        if header_count > MAX_REQUEST_HEADERS {
+            return Err(anyhow!("HTTP request exceeds {MAX_REQUEST_HEADERS} headers"));
+        }
         if let Some((name, val)) = line.split_once(':') {
-            headers.insert(name.trim().to_ascii_lowercase(), val.trim().to_string());
+            let name_lc = name.trim().to_ascii_lowercase();
+            let val_str = val.trim().to_string();
+            if name_lc == "content-length" {
+                if content_len_seen {
+                    return Err(anyhow!("duplicate Content-Length header"));
+                }
+                content_len_seen = true;
+            } else if name_lc == "transfer-encoding" {
+                return Err(anyhow!("Transfer-Encoding is not supported on inbound requests"));
+            }
+            headers.insert(name_lc, val_str);
         }
     }
 

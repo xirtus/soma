@@ -98,9 +98,9 @@ _B_PUB_ITEM_RE = re.compile(
     re.A,
 )
 
-# Literal-anchored `impl` and `mod` block header finders for scope tagging.
+# Literal-anchored `impl` and `mod` block header finders (O(n) linear — bounded header length, no backtracking).
 _B_IMPL_HDR_RE = re.compile(
-    rb"\bimpl\b[^{;]*?\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>{;]*>)?\s*(?:where[^{;]*)?\{",
+    rb"\bimpl\b(?:<[^>{;\n]{0,120}>)?[ \t]+(?:[A-Za-z_][A-Za-z0-9_:]{0,64}[ \t]+for[ \t]+)?([A-Za-z_][A-Za-z0-9_]{0,64})[^{;\n]{0,120}\{",
     re.A,
 )
 _B_MOD_HDR_RE = re.compile(rb"\bmod\s+(?:r#)?([A-Za-z_][A-Za-z0-9_]*)\s*\{", re.A)
@@ -614,7 +614,7 @@ def _check_syntax_completeness_b(data: bytes) -> list[tuple[str, str]]:
 
 
 def _is_safe_rel_path(path: str) -> bool:
-    if not path or "\x00" in path:
+    if not path or "\x00" in path or "\\" in path:
         return False
     p = Path(path)
     if p.is_absolute() or ".." in p.parts:

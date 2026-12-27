@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Soma AMOK Review — Moonshot Bets M1–M5</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #111827; --border: #243044; --text: #e6edf7; --muted: #93a4bf;
+    --green: #34d399; --blue: #38bdf8; --purple: #a78bfa; --amber: #fbbf24; --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin: 22px 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .card .val { font-size: 26px; font-weight: 700; margin: 6px 0 2px; font-family: ui-monospace, Menlo, monospace; }
+  .card .note { font-size: 12px; color: var(--muted); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+  .keep { background: rgba(52,211,153,0.16); color: var(--green); border: 1px solid rgba(52,211,153,0.4); }
+  h2 { margin: 34px 0 12px; font-size: 19px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; background: #0f1623; }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #c4d7f5; }
+  .chart-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin: 16px 0; }
+  .caveat { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.35); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #fde68a; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Soma AMOK Review — Moonshot Bets M1–M5</h1>
+  <div class="sub">All 5 parallel disjoint bets falsified, built, merged cleanly with zero conflicts, audited by a fresh zero-history GAP_AUDITOR, and hardened with Kintsugi gold repairs (70/70 tests passing, zero new dependencies).</div>
+
+  <div class="kpis">
+    <div class="card"><div class="lbl">Bets Kept</div><div class="val" style="color:var(--green)">5 / 5</div><div class="note">Every bet cleared its numeric kill bar</div></div>
+    <div class="card"><div class="lbl">M1 Static Gate</div><div class="val" style="color:var(--blue)">98.61%</div><div class="note">568/576 caught · 0/48 false reject · 1.51 ms</div></div>
+    <div class="card"><div class="lbl">M2 Diff Logprob</div><div class="val" style="color:var(--purple)">0.9156</div><div class="note">AUC on 90% boilerplate (+0.258 vs mean)</div></div>
+    <div class="card"><div class="lbl">M3 Auto-Handbook</div><div class="val" style="color:var(--green)">97.9%</div><div class="note">47/48 crates · 3,880/3,880 exact provenance</div></div>
+    <div class="card"><div class="lbl">M4 n=K &amp; Keep-Alive</div><div class="val" style="color:var(--blue)">2.51×</div><div class="note">Prefix batching + 2.47× keep-alive + SSE</div></div>
+    <div class="card"><div class="lbl">M5 ReplayProof</div><div class="val" style="color:var(--amber)">162.7×</div><div class="note">1.43 ms vs 232.8 ms rustc · 7/7 cheats blocked</div></div>
+  </div>
+
+  <h2>Measured Speedup &amp; Accuracy Charts (Inline SVG)</h2>
+  <div class="chart-box">
+    <svg viewBox="0 0 920 264" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <text x="16" y="24" fill="#e6edf7" font-size="14" font-weight="700">M2: Within-Task AUC — mean_logprob vs. diff_mean_logprob (N=300, k=4)</text>
+      <text x="16" y="64" fill="#cbd5e1" font-size="12" font-family="ui-monospace,Menlo,monospace">boilerplate_trap (90% shared)</text>
+      <rect x="270" y="48" width="540" height="14" rx="7" fill="#1e293b"/>
+      <rect x="270" y="48" width="355" height="14" rx="7" fill="#64748b"/>
+      <text x="633" y="60" fill="#cbd5e1" font-size="11" font-family="ui-monospace,Menlo,monospace">mean 0.658</text>
+      <rect x="270" y="68" width="540" height="14" rx="7" fill="#1e293b"/>
+      <rect x="270" y="68" width="494" height="14" rx="7" fill="#34d399"/>
+      <text x="772" y="80" fill="#34d399" font-size="11" font-weight="700" font-family="ui-monospace,Menlo,monospace">diff 0.916</text>
+
+      <text x="16" y="128" fill="#cbd5e1" font-size="12" font-family="ui-monospace,Menlo,monospace">adversarial_length_bias</text>
+      <rect x="270" y="112" width="540" height="14" rx="7" fill="#1e293b"/>
+      <rect x="270" y="112" width="111" height="14" rx="7" fill="#64748b"/>
+      <text x="389" y="124" fill="#cbd5e1" font-size="11" font-family="ui-monospace,Menlo,monospace">mean 0.205</text>
+      <rect x="270" y="132" width="540" height="14" rx="7" fill="#1e293b"/>
+      <rect x="270" y="132" width="495" height="14" rx="7" fill="#38bdf8"/>
+      <text x="773" y="144" fill="#38bdf8" font-size="11" font-weight="700" font-family="ui-monospace,Menlo,monospace">diff 0.917</text>
+
+      <text x="16" y="192" fill="#e6edf7" font-size="14" font-weight="700">M5: Proof-Carrying Verification vs. Cold rustc --test -O (48 tasks)</text>
+      <text x="16" y="220" fill="#cbd5e1" font-size="12" font-family="ui-monospace,Menlo,monospace">cold rustc --test -O</text>
+      <rect x="270" y="207" width="540" height="14" rx="7" fill="#fb7185"/>
+      <text x="818" y="219" fill="#fb7185" font-size="11" font-family="ui-monospace,Menlo,monospace">232.79 ms</text>
+      <text x="16" y="244" fill="#cbd5e1" font-size="12" font-family="ui-monospace,Menlo,monospace">verify_replay_proof_against_bin</text>
+      <rect x="270" y="231" width="540" height="14" rx="7" fill="#1e293b"/>
+      <rect x="270" y="231" width="4" height="14" rx="2" fill="#fbbf24"/>
+      <text x="284" y="243" fill="#fbbf24" font-size="11" font-weight="700" font-family="ui-monospace,Menlo,monospace">1.43 ms (162.67× faster · 1,196.6× cached @ 194.5 µs)</text>
+    </svg>
+  </div>
+
+  <h2>Slice Matrix (Zero-Conflict Parallel Merges)</h2>
+  <table>
+    <thead><tr><th>Bet</th><th>Verdict</th><th>Owned Files</th><th>Measured Evidence</th><th>Caveat</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>M1</b><br/>Static Gate</td>
+        <td><span class="badge keep">KEEP</span></td>
+        <td><code>evals/soma_evals/static_gate.py</code><br/><code>evals/tests/test_static_gate.py</code><br/><code>tools/m1_static_gate_bench.py</code></td>
+        <td>568/576 broken caught (98.61%), 0/48 false rejects, p50 1.51 ms, zero deps, 24/24 tests. Kintsugi cut <code>impl</code> ReDoS 551.7 → 1.425 ms.</td>
+        <td>8/48 baselines already contain 1 <code>todo!()</code>.</td>
+      </tr>
+      <tr>
+        <td><b>M2</b><br/>Diff Logprob</td>
+        <td><span class="badge keep">KEEP</span></td>
+        <td><code>egm/jepa/diff_logprob.py</code><br/><code>egm/tests/test_diff_logprob.py</code></td>
+        <td><code>boilerplate_trap</code>: 0.6578 → 0.9156 (+0.2578, p=5.44e-25). Real <code>evals-run</code> overlap: 58.1% avg (74% max). 9/9 tests.</td>
+        <td>Saved <code>rows.jsonl</code> lack per-token logprobs; extend <code>collect.py</code> next.</td>
+      </tr>
+      <tr>
+        <td><b>M3</b><br/>Auto-Handbook</td>
+        <td><span class="badge keep">KEEP</span></td>
+        <td><code>tools/handbook_harvest.py</code><br/><code>tools/test_handbook_harvest.py</code></td>
+        <td>47/48 <code>solution/</code> crates (559 entries, 5.73 ms med), 48/48 hidden assertions (1,751 entries), 3,880/3,880 verbatim provenance, 7/7 tests.</td>
+        <td>Symlink, <code>../</code> traversal, <code>b'"'</code>, and <code>cfg(all(test))</code> bugs fixed in Kintsugi.</td>
+      </tr>
+      <tr>
+        <td><b>M4</b><br/>n=K + Keep-Alive + SSE</td>
+        <td><span class="badge keep">KEEP</span></td>
+        <td><code>crates/soma-runtime/src/{upstream,server,bin/soma-daemon}.rs</code><br/><code>tests/m4_streaming_batch.rs</code></td>
+        <td>n=4 batching 2.51× (19.78 vs 49.61 ms), keep-alive 2.47× (1 conn / 8 reqs), real SSE passthrough, zero new crates.</td>
+        <td>2K-prompt prefill simulated on loopback; benchmark on live Zebra GPU next.</td>
+      </tr>
+      <tr>
+        <td><b>M5</b><br/>ReplayProof</td>
+        <td><span class="badge keep">KEEP</span></td>
+        <td><code>crates/soma-hub/src/{lib,replay_proof}.rs</code><br/><code>tests/m5_replay_proof.rs</code></td>
+        <td>1.43 ms (162.67× vs cold rustc 232.79 ms), 194.5 µs cached (1,196.6×), 7/7 cheat vectors rejected, zero new crates.</td>
+        <td>Rejects tampered counts &amp; symlinks/FIFOs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Zero-Gap Audit &amp; Kintsugi Repairs</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Severity</th><th>Defect Found by Fresh GAP_AUDITOR</th><th>Gold Fix Verified</th></tr></thead>
+    <tbody>
+      <tr><td>G1</td><td>P1</td><td>Quadratic ReDoS in <code>_B_IMPL_HDR_RE</code> (551.7 ms)</td><td>Bounded O(n) regex → <b>1.425 ms</b> (387× faster)</td></tr>
+      <tr><td>G2</td><td>P1</td><td>Off-by-one in <code>handbook_harvest.py</code> swallowed <code>b'"'</code></td><td>Fixed offset + explicit regression assertion</td></tr>
+      <tr><td>G3</td><td>P1</td><td>Symlink &amp; <code>../</code> traversal in <code>handbook_harvest.py</code></td><td>Skip symlinks + <code>resolve().is_relative_to(root)</code></td></tr>
+      <tr><td>G4</td><td>P1</td><td><code>release_conn</code> pooled sockets with unread buffer bytes</td><td>Drop socket when <code>!reader.buffer().is_empty()</code></td></tr>
+      <tr><td>G5</td><td>P1</td><td>Inbound <code>server.rs</code> <code>read_http_request</code> lacked caps/dup-CL/TE rejection</td><td>16 KiB bounded line reader, 256 header cap, reject dup CL &amp; TE</td></tr>
+      <tr><td>G8–G13</td><td>P2</td><td><code>diff_vs_base</code> chance check (5-seed mean=0.5026), truncating div/rem, <code>cfg(all(test))</code>, dup choice index &amp; double chunked, <code>ReplayProof</code> count equality &amp; symlink check</td><td>All patched cleanly and re-verified green</td></tr>
+    </tbody>
+  </table>
+
+  <div class="caveat">
+    <b>Honest Caveats &amp; Parking Lot:</b> M2 synthetic gains await per-token logprob persistence in <code>egm/jepa/collect.py</code> on N ≥ 300 real tasks. M4 prefix-sharing speedup uses simulated prefill on loopback and should be re-measured on live Zebra GPU. No LLM weights were cached locally on this host.
+  </div>
+</div>
+</body>
+</html>

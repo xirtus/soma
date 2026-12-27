@@ -550,6 +550,10 @@ impl OpenAiUpstreamClient {
         if !self.keep_alive {
             return;
         }
+        // Never pool a socket that still has unconsumed buffered bytes (prevents response desync/smuggling).
+        if !conn.reader.buffer().is_empty() {
+            return;
+        }
         conn.last_used = Instant::now();
         let mut pool = self.pool.lock().unwrap_or_else(|p| p.into_inner());
         if pool.len() < MAX_IDLE_CONNS {
@@ -702,12 +706,21 @@ pub fn extract_assistant_contents(body: &[u8]) -> Result<Vec<String>> {
         .and_then(|c| c.as_array())
         .ok_or_else(|| anyhow!("upstream response missing choices array"))?;
     let mut indexed: Vec<(usize, String)> = Vec::with_capacity(arr.len());
+    let mut seen_indices = std::collections::HashSet::with_capacity(arr.len());
     for (pos, choice) in arr.iter().enumerate() {
-        let idx = choice
-            .get("index")
-            .and_then(|v| v.as_u64())
-            .map(|v| v as usize)
-            .unwrap_or(pos);
+        let idx = match choice.get("index") {
+            None => pos,
+            Some(v) => {
+                let raw = v
+                    .as_u64()
+                    .ok_or_else(|| anyhow!("upstream choices[{pos}].index must be non-negative int"))?;
+                usize::try_from(raw)
+                    .map_err(|_| anyhow!("upstream choices[{pos}].index overflows usize"))?
+            }
+        };
+        if !seen_indices.insert(idx) {
+            bail!("upstream response contains duplicate choice index {idx}");
+        }
         let content = choice
             .get("message")
             .and_then(|msg| msg.get("content"))
@@ -826,6 +839,11 @@ fn read_response_head<R: BufRead>(
                     for tok in val_trim.split(',') {
                         let t = tok.trim();
                         if t.eq_ignore_ascii_case("chunked") {
+                            if chunked {
+                                return Err(HeadReadError::Fatal(anyhow!(
+                                    "upstream sent duplicate 'chunked' Transfer-Encoding token"
+                                )));
+                            }
                             chunked = true;
                         } else if !t.is_empty() && !t.eq_ignore_ascii_case("identity") {
                             return Err(HeadReadError::Fatal(anyhow!(

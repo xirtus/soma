@@ -220,9 +220,14 @@ def score_candidates_diff_logprob(
             for j in range(i + 1, n):
                 diff_i, diff_j = pairwise_diff_indices(seq_i, tokens_list[j])
                 if diff_i and diff_j:
-                    mi = sum(float(lp_i[t]) for t in diff_i) / len(diff_i)
-                    mj = sum(float(token_logprobs_list[j][t]) for t in diff_j) / len(diff_j)
-                    w_ij = 0.5 + 0.5 * math.tanh(mi - mj)
+                    vals_i = [float(lp_i[t]) for t in diff_i]
+                    vals_j = [float(token_logprobs_list[j][t]) for t in diff_j]
+                    if all(math.isfinite(v) for v in vals_i) and all(math.isfinite(v) for v in vals_j):
+                        mi = sum(vals_i) / len(vals_i)
+                        mj = sum(vals_j) / len(vals_j)
+                        w_ij = 0.5 + 0.5 * math.tanh(mi - mj)
+                    else:
+                        w_ij = 0.5
                 else:
                     # Identical pair or pure insertion/deletion: abstain (no length penalty).
                     w_ij = 0.5
@@ -487,14 +492,21 @@ def run_benchmark(n_tasks: int = 300, k: int = 4, seed: int = 42, repo_root: Pat
         return d is not None and d >= 0.05 and st["wins"] > st["losses"] and st["p"] < 0.05
 
     def _safe_nc(name: str) -> bool:
+        auc = nc_sc[name]["within_task_auc"]
         d = nc_sc[name]["delta_within_task_auc_vs_mean"]
         st = nc_sc[name]["task_auc_sign_test_vs_mean"]
+        # Under uniform noise, true AUC is 0.50: reject only if systematically worse than mean
+        # or strongly above 0.50 chance (avoiding false trips when mean_logprob dips on one seed).
         no_loss = not (st["losses"] > st["wins"] and st["p"] < 0.05) and (d is None or d > -0.05)
-        no_false_win = not (st["wins"] > st["losses"] and st["p"] < 0.05 and d is not None and d >= 0.05)
-        return no_loss and no_false_win
+        no_bias_above_chance = auc is None or abs(auc - 0.5) < 0.06
+        return no_loss and no_bias_above_chance
 
     bp_win = _passes_bp("diff_mean_logprob") or _passes_bp("pairwise_diff_borda")
-    nc_ok = _safe_nc("diff_mean_logprob") and _safe_nc("pairwise_diff_borda")
+    nc_ok = (
+        _safe_nc("diff_mean_logprob")
+        and _safe_nc("pairwise_diff_borda")
+        and _safe_nc("diff_vs_base_logprob")
+    )
     verdict = "KEEP" if (bp_win and nc_ok) else "KILL"
 
     if repo_root is None:

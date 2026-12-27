@@ -154,7 +154,16 @@ pub fn hash_bytes_blake3(bytes: &[u8]) -> String {
 }
 
 /// Streams `path` in 64 KiB chunks and returns its `blake3:<64 lowercase hex>` digest.
+/// Rejects symlinks and non-regular files (FIFOs, devices, directories).
 pub fn hash_file_blake3(path: &Path) -> Result<String, ProofError> {
+    let meta = std::fs::symlink_metadata(path)
+        .map_err(|e| ProofError::Format(format!("{}: {e}", path.display())))?;
+    if meta.file_type().is_symlink() || !meta.file_type().is_file() {
+        return Err(ProofError::Format(format!(
+            "{}: verifier binary must be a regular non-symlink file",
+            path.display()
+        )));
+    }
     let mut file = std::fs::File::open(path).map_err(|e| ProofError::Format(format!("{}: {e}", path.display())))?;
     let mut hasher = Hasher::new();
     let mut buf = [0u8; 64 * 1024];
@@ -349,6 +358,22 @@ impl ReplayProof {
             tasks.push(TaskCommitment { task_id, input_hash, output_hash, passed, duration_us });
         }
         let signature = doc.get("signature").cloned();
+        let expected_passed = tasks.iter().filter(|t| t.passed).count() as i64;
+        if let Some(tc) = doc.get("task_count").and_then(|v| v.int()) {
+            if tc != tasks.len() as i64 {
+                return Err(ProofError::Format(format!(
+                    "task_count ({tc}) does not match tasks.len() ({})",
+                    tasks.len()
+                )));
+            }
+        }
+        if let Some(pc) = doc.get("passed_count").and_then(|v| v.int()) {
+            if pc != expected_passed {
+                return Err(ProofError::Format(format!(
+                    "passed_count ({pc}) does not match actual passed tasks ({expected_passed})"
+                )));
+            }
+        }
         Ok(Self { schema, craft_hash, base_hash, suite_hash, verifier_bin_hash, seed, tasks, merkle_root, signature })
     }
 
