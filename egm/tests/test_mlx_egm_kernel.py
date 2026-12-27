@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import os
 
 import numpy as np
 import pytest
@@ -33,7 +34,19 @@ def _make_problem(n_vars: int = 32, seed: int = 42):
     return W, b, clamp_mask, clamp_values
 
 
+def _has_metal_gpu() -> bool:
+    import mlx.core as mx  # type: ignore[import-not-found]
+
+    return bool(mx.metal.is_available())
+
+
+def _require_metal_gpu() -> bool:
+    return os.environ.get("EGM_REQUIRE_METAL") == "1" or _has_metal_gpu()
+
+
 def test_metal_gpu_device_active() -> None:
+    if not _require_metal_gpu():
+        pytest.skip("Metal GPU not available on this runner")
     kernel = MlxParallelEgmKernel()
     assert "gpu" in str(kernel.device).lower()
 
@@ -160,8 +173,10 @@ def test_reproducibility_and_validation() -> None:
 
 
 def test_benchmark_gpu_vs_cpu() -> None:
+    require_gpu = _require_metal_gpu()
     bench_64 = benchmark_gpu_vs_cpu(n_vars=64, n_restarts=128, steps=40, seed=0)
-    assert "gpu" in bench_64["device"].lower()
+    if require_gpu:
+        assert "gpu" in bench_64["device"].lower()
     assert bench_64["n_vars"] == 64
     assert bench_64["n_restarts"] == 128
     assert bench_64["steps"] == 40
@@ -175,4 +190,5 @@ def test_benchmark_gpu_vs_cpu() -> None:
 
     bench_256 = benchmark_gpu_vs_cpu(n_vars=256, n_restarts=256, steps=40, seed=0)
     assert bench_256["gpu_clamp_error"] < 1e-6
-    assert bench_256["speedup"] > 1.0
+    if require_gpu:
+        assert bench_256["speedup"] > 1.0
