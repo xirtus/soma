@@ -3,6 +3,7 @@
 
 use soma_hub::net::{search, summary, Source};
 use soma_hub::pull::{pull, revoked_in_bundle, Pull};
+use soma_hub::replay_proof::{verify_replay_proof, verify_replay_proof_against_bin, ReplayProof, VerifyExpectation};
 use soma_hub::store::{self, Hub};
 use soma_hub::{norm_hash, run, sign, str_at};
 use std::path::{Path, PathBuf};
@@ -17,6 +18,7 @@ Running a hub (a folder; no service needed):
   soma-hub init <hub-dir> [--id NAME]                template hub.toml + hub key
   soma-hub submit <hub-dir> <dir.craft> [--verify]   intake checks, then optionally measure
   soma-hub verify <hub-dir> <hash>                   sandboxed suites, hub receipts, publish to canary
+  soma-hub verify-proof <proof.json> [--verifier-bin <path>] [--trust ed25519:<hex>]... [--craft-hash <h>] [--base-hash <h>] [--suite-hash <h>]
   soma-hub status <hub-dir> [<hash>]                 every submission, or one in full
   soma-hub promote <hub-dir> <hash>                  canary -> beta -> stable, after the dwell time
   soma-hub revoke <hub-dir> <hash> --reason TEXT     signed revocation; clients refuse it
@@ -39,7 +41,22 @@ struct Args {
 
 impl Args {
     fn parse(v: &[String]) -> Args {
-        let with_value = ["--id", "--key", "--reason", "--listen", "--q", "--base", "--channel", "--trust", "--bundle", "--into"];
+        let with_value = [
+            "--id",
+            "--key",
+            "--reason",
+            "--listen",
+            "--q",
+            "--base",
+            "--channel",
+            "--trust",
+            "--bundle",
+            "--into",
+            "--verifier-bin",
+            "--craft-hash",
+            "--base-hash",
+            "--suite-hash",
+        ];
         let (mut pos, mut opts, mut flags) = (vec![], vec![], vec![]);
         let mut i = 0;
         while i < v.len() {
@@ -127,6 +144,57 @@ fn main_() -> Result<i32, String> {
             let o = run::verify(&hub, &norm_hash(a.need(1, "craft hash")?)?)?;
             print_outcome(&o);
             Ok(if o.verified { 0 } else { 1 })
+        }
+        "verify-proof" => {
+            if a.flag("--help") || argv[1..].iter().any(|x| x == "-h") {
+                println!(
+                    "usage: soma-hub verify-proof <proof.json> [--verifier-bin <path>] [--trust ed25519:<hex>]... [--craft-hash <h>] [--base-hash <h>] [--suite-hash <h>]\n\nVerifies a soma.replay_proof/0.1 deterministic replay receipt (Merkle root, pins, task status, optional verifier binary hash, and Ed25519 signature)."
+                );
+                return Ok(0);
+            }
+            let proof_path = Path::new(a.need(0, "proof json")?);
+            let proof = ReplayProof::load_json(proof_path).map_err(|e| e.to_string())?;
+            let craft_hash = match a.opt("--craft-hash") {
+                Some(h) => norm_hash(h)?,
+                None => proof.craft_hash.clone(),
+            };
+            let base_hash = match a.opt("--base-hash") {
+                Some(h) => norm_hash(h)?,
+                None => proof.base_hash.clone(),
+            };
+            let suite_hash = match a.opt("--suite-hash") {
+                Some(h) => norm_hash(h)?,
+                None => proof.suite_hash.clone(),
+            };
+            let trusted_owned = a.all("--trust");
+            let trusted_refs: Vec<&str> = trusted_owned.iter().map(|s| s.as_str()).collect();
+            let trusted = if trusted_refs.is_empty() {
+                eprintln!("(signature trust not pinned: pass --trust ed25519:<hex> to enforce signer)");
+                None
+            } else {
+                Some(trusted_refs.as_slice())
+            };
+            let verified = if let Some(bin) = a.opt("--verifier-bin") {
+                verify_replay_proof_against_bin(&proof, Path::new(bin), &craft_hash, &base_hash, &suite_hash, proof.seed, trusted, true)
+                    .map_err(|e| e.to_string())?
+            } else {
+                let expected = VerifyExpectation {
+                    craft_hash: &craft_hash,
+                    base_hash: &base_hash,
+                    suite_hash: &suite_hash,
+                    verifier_bin_hash: &proof.verifier_bin_hash,
+                    seed: proof.seed,
+                    trusted_keys: trusted,
+                    require_all_passed: true,
+                };
+                verify_replay_proof(&proof, &expected).map_err(|e| e.to_string())?
+            };
+            let signer = verified.signer.as_deref().unwrap_or("unsigned");
+            println!(
+                "VERIFIED proof {}/{} passed  root {}  signer {signer}  duration {}us",
+                verified.passed_count, verified.task_count, verified.merkle_root, verified.total_duration_us
+            );
+            Ok(0)
         }
         "status" => {
             let hub = Hub::open(Path::new(a.need(0, "hub folder")?))?;

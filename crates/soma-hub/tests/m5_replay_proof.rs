@@ -383,12 +383,8 @@ fn m5_benchmark_proof_verify_vs_real_rustc() {
     let speedup_vs_mem_verify = (rustc_p50_ms * 1_000.0) / verify_mem_p50_us.max(f64::MIN_POSITIVE);
     let verdict = if speedup_vs_bin_verify >= 5.0 && rejected == total_cheats { "KEEP" } else { "KILL" };
 
-    // Only write artifact JSON when running in release mode (or if it doesn't exist yet).
-    let artifact_path = Path::new("/Users/xmacbookm5/Projects/soma/amok-artifacts/m5_result.json");
+    // Only write benchmark artifact JSON when SOMA_BENCH_OUT is explicitly set.
     let build_mode = if cfg!(debug_assertions) { "debug" } else { "release" };
-    if let Some(parent) = artifact_path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
     let vectors_json: Vec<String> = cheat_results.iter().map(|(k, v)| format!(r#"    "{k}": {v}"#)).collect();
     let json = format!(
         r#"{{
@@ -419,8 +415,14 @@ fn m5_benchmark_proof_verify_vs_real_rustc() {
         rustc_ms[2],
         vectors_json.join(",\n")
     );
-    if !cfg!(debug_assertions) || !artifact_path.exists() {
-        std::fs::write(artifact_path, &json).expect("write m5_result.json");
+    if let Some(out) = std::env::var_os("SOMA_BENCH_OUT") {
+        let artifact_path = PathBuf::from(out);
+        if let Some(parent) = artifact_path.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent).expect("create SOMA_BENCH_OUT parent dir");
+            }
+        }
+        std::fs::write(&artifact_path, &json).expect("write SOMA_BENCH_OUT");
     }
 
     assert_eq!(rejected, total_cheats, "must reject 7/7 cheat vectors");
