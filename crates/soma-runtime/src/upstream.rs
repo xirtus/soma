@@ -5,9 +5,10 @@
 //! HTTP OpenAI-compatible endpoint with zero external crates (`std::net::TcpStream`).
 
 use std::fmt;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
 use serde_json::{json, Value as JsonValue};
@@ -20,6 +21,12 @@ pub const MAX_HTTP_LINE_BYTES: usize = 16 * 1024;
 const MAX_HTTP_HEADERS: usize = 256;
 /// Maximum consecutive `1xx` informational responses skipped before failing.
 const MAX_INFO_RESPONSES: usize = 8;
+/// Maximum idle keep-alive connections retained in the upstream pool.
+pub const MAX_IDLE_CONNS: usize = 8;
+/// Maximum idle age before a pooled keep-alive connection is discarded proactively.
+const MAX_IDLE_CONN_AGE: Duration = Duration::from_secs(60);
+/// Streaming slice size for raw SSE passthrough (zero full-response buffering).
+const SSE_COPY_BUF_BYTES: usize = 4096;
 
 /// How routed `.craft` hashes are forwarded to the upstream server.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -228,15 +235,72 @@ impl UpstreamConfig {
     }
 }
 
-/// Stateless, thread-safe client for an OpenAI-compatible HTTP endpoint.
-#[derive(Debug, Clone)]
+/// Result of [`OpenAiUpstreamClient::complete_batch_n`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BatchCompletionResult {
+    pub candidates: Vec<String>,
+    /// `true` when all `n` candidates were returned by a single batched HTTP request.
+    pub prefix_shared: bool,
+    /// Total number of HTTP requests issued to the upstream server.
+    pub upstream_requests: usize,
+}
+
+struct PooledConn {
+    reader: BufReader<TcpStream>,
+    last_used: Instant,
+}
+
+impl PooledConn {
+    fn new(stream: TcpStream) -> Self {
+        Self {
+            reader: BufReader::new(stream),
+            last_used: Instant::now(),
+        }
+    }
+
+    fn writer(&mut self) -> &mut TcpStream {
+        self.reader.get_mut()
+    }
+}
+
+/// Thread-safe HTTP/1.1 client for an OpenAI-compatible endpoint with a bounded
+/// keep-alive connection pool, `n=K` single-prefill batching, and raw SSE passthrough.
+#[derive(Clone)]
 pub struct OpenAiUpstreamClient {
     cfg: UpstreamConfig,
+    pool: Arc<Mutex<Vec<PooledConn>>>,
+    keep_alive: bool,
+}
+
+impl fmt::Debug for OpenAiUpstreamClient {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let idle_conns = self.pool.lock().map(|p| p.len()).unwrap_or(0);
+        f.debug_struct("OpenAiUpstreamClient")
+            .field("cfg", &self.cfg)
+            .field("keep_alive", &self.keep_alive)
+            .field("idle_conns", &idle_conns)
+            .finish()
+    }
 }
 
 impl OpenAiUpstreamClient {
     pub fn new(cfg: UpstreamConfig) -> Self {
-        Self { cfg }
+        Self {
+            cfg,
+            pool: Arc::new(Mutex::new(Vec::new())),
+            keep_alive: true,
+        }
+    }
+
+    /// Enable or disable HTTP/1.1 keep-alive connection pooling (enabled by default).
+    pub fn with_keep_alive(mut self, enabled: bool) -> Self {
+        self.keep_alive = enabled;
+        self
+    }
+
+    /// Current number of idle connections sitting in the pool.
+    pub fn pool_idle_count(&self) -> usize {
+        self.pool.lock().unwrap_or_else(|p| p.into_inner()).len()
     }
 
     pub fn endpoint_display(&self) -> String {
@@ -251,20 +315,32 @@ impl OpenAiUpstreamClient {
         &self.cfg.model
     }
 
-    /// Call `POST <base>/chat/completions` forwarding full conversation messages,
-    /// caller temperature/max_tokens, and optional Zebra craft hashes.
-    pub fn complete_request(&self, req: &UpstreamChatRequest<'_>) -> Result<String> {
-        let temperature = req
-            .temperature
-            .unwrap_or(if req.candidate_idx == 0 { 0.0 } else { 0.7 });
+    fn build_chat_payload(
+        &self,
+        req: &UpstreamChatRequest<'_>,
+        stream: bool,
+        n: Option<usize>,
+    ) -> JsonValue {
+        let default_temp = if n.is_some_and(|k| k > 1) || req.candidate_idx > 0 {
+            0.7
+        } else {
+            0.0
+        };
+        let temperature = req.temperature.unwrap_or(default_temp);
         let max_tokens = req.max_tokens.unwrap_or(self.cfg.max_tokens);
         let mut payload = json!({
             "model": self.cfg.model,
             "messages": req.messages,
             "temperature": temperature,
             "max_tokens": max_tokens,
-            "stream": false,
+            "stream": stream,
         });
+
+        if let Some(k) = n.filter(|&k| k > 1) {
+            if let Some(obj) = payload.as_object_mut() {
+                obj.insert("n".to_string(), JsonValue::from(k));
+            }
+        }
 
         if self.cfg.craft_mode == CraftForwardMode::Zebra && !req.craft_hashes.is_empty() {
             let crafts_json: Vec<JsonValue> = req
@@ -277,14 +353,128 @@ impl OpenAiUpstreamClient {
             }
         }
 
+        payload
+    }
+
+    /// Call `POST <base>/chat/completions` forwarding full conversation messages,
+    /// caller temperature/max_tokens, and optional Zebra craft hashes.
+    pub fn complete_request(&self, req: &UpstreamChatRequest<'_>) -> Result<String> {
+        let payload = self.build_chat_payload(req, false, None);
         let body = serde_json::to_vec(&payload).context("serialize upstream chat request")?;
-        let (status, resp_body) = self.post_json(&self.cfg.url.chat_completions_path(), &body)?;
+        let (status, resp_body) =
+            self.post_json(&self.cfg.url.chat_completions_path(), &body, true)?;
         if !(200..300).contains(&status) {
             let snippet = utf8_prefix_lossy(&resp_body, 512);
             bail!("upstream HTTP {status}: {snippet}");
         }
 
         extract_assistant_content(&resp_body)
+    }
+
+    /// Request `n` candidates in ONE OpenAI-compatible HTTP call (`"n": n`) so the
+    /// upstream shares prompt+system prefill KV across all candidates.
+    /// Falls back sequentially to `n=1` calls only if the upstream returns fewer than `n` choices.
+    pub fn complete_batch_n(
+        &self,
+        req: &UpstreamChatRequest<'_>,
+        n: usize,
+    ) -> Result<BatchCompletionResult> {
+        if n == 0 {
+            bail!("batch size n must be >= 1");
+        }
+        if n == 1 {
+            let text = self.complete_request(req)?;
+            return Ok(BatchCompletionResult {
+                candidates: vec![text],
+                prefix_shared: false,
+                upstream_requests: 1,
+            });
+        }
+
+        let payload = self.build_chat_payload(req, false, Some(n));
+        let body = serde_json::to_vec(&payload).context("serialize upstream batch chat request")?;
+        let (status, resp_body) =
+            self.post_json(&self.cfg.url.chat_completions_path(), &body, true)?;
+        if !(200..300).contains(&status) {
+            let snippet = utf8_prefix_lossy(&resp_body, 512);
+            bail!("upstream HTTP {status}: {snippet}");
+        }
+
+        let mut candidates = extract_assistant_contents(&resp_body)?;
+        if candidates.is_empty() {
+            bail!("upstream batch response returned zero choices");
+        }
+        if candidates.len() >= n {
+            candidates.truncate(n);
+            return Ok(BatchCompletionResult {
+                candidates,
+                prefix_shared: true,
+                upstream_requests: 1,
+            });
+        }
+
+        // Upstream ignored or capped `n`: fetch remaining candidates sequentially.
+        let mut upstream_requests = 1usize;
+        while candidates.len() < n {
+            let idx = candidates.len();
+            let single_req = UpstreamChatRequest {
+                messages: req.messages,
+                craft_hashes: req.craft_hashes,
+                candidate_idx: idx,
+                temperature: req.temperature,
+                max_tokens: req.max_tokens,
+            };
+            candidates.push(self.complete_request(&single_req)?);
+            upstream_requests += 1;
+        }
+
+        Ok(BatchCompletionResult {
+            candidates,
+            prefix_shared: false,
+            upstream_requests,
+        })
+    }
+
+    /// Forward `stream: true` to upstream and pass raw SSE bytes directly to `on_chunk`
+    /// with zero full-response buffering. Calls `on_start` strictly after upstream
+    /// commits an HTTP 2xx status so upstream 4xx/5xx errors can still return HTTP 502.
+    pub fn stream_request(
+        &self,
+        req: &UpstreamChatRequest<'_>,
+        on_start: &mut dyn FnMut() -> io::Result<()>,
+        on_chunk: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+    ) -> Result<()> {
+        let payload = self.build_chat_payload(req, true, None);
+        let body = serde_json::to_vec(&payload).context("serialize upstream stream request")?;
+        let path = self.cfg.url.chat_completions_path();
+
+        let (mut conn, head) = self.send_and_read_head(&path, &body, true, true)?;
+        if !(200..300).contains(&head.status) {
+            if let Ok(err_body) = read_http_body(&mut conn.reader, &head, MAX_UPSTREAM_BODY_BYTES) {
+                if !head.server_wants_close {
+                    self.release_conn(conn);
+                }
+                let snippet = utf8_prefix_lossy(&err_body, 512);
+                bail!("upstream HTTP {}: {snippet}", head.status);
+            }
+            bail!("upstream HTTP {}: <failed to read error body>", head.status);
+        }
+
+        on_start().context("write downstream SSE headers")?;
+
+        let stream_ok = if head.chunked {
+            stream_chunked_body(&mut conn.reader, on_chunk)
+        } else if let Some(len) = head.content_length {
+            stream_fixed_body(&mut conn.reader, len, on_chunk)
+        } else {
+            stream_eof_body(&mut conn.reader, on_chunk)
+        };
+
+        stream_ok?;
+        if !head.server_wants_close {
+            self.release_conn(conn);
+        }
+        Ok(())
     }
 
     /// Convenience single-turn wrapper around [`Self::complete_request`].
@@ -326,7 +516,16 @@ impl OpenAiUpstreamClient {
         let mut last_err = None;
         for addr in addrs {
             match TcpStream::connect_timeout(&addr, self.cfg.timeout) {
-                Ok(stream) => return Ok(stream),
+                Ok(stream) => {
+                    let _ = stream.set_nodelay(true);
+                    stream
+                        .set_read_timeout(Some(self.cfg.timeout))
+                        .context("set upstream read timeout")?;
+                    stream
+                        .set_write_timeout(Some(self.cfg.timeout))
+                        .context("set upstream write timeout")?;
+                    return Ok(stream);
+                }
                 Err(err) => last_err = Some((addr, err)),
             }
         }
@@ -334,22 +533,55 @@ impl OpenAiUpstreamClient {
         Err(err).with_context(|| format!("connect to upstream '{addr}'"))
     }
 
-    fn post_json(&self, path: &str, body: &[u8]) -> Result<(u16, Vec<u8>)> {
-        let mut stream = self.connect()?;
-        stream
-            .set_read_timeout(Some(self.cfg.timeout))
-            .context("set upstream read timeout")?;
-        stream
-            .set_write_timeout(Some(self.cfg.timeout))
-            .context("set upstream write timeout")?;
+    fn acquire_conn(&self) -> Result<(PooledConn, bool)> {
+        if self.keep_alive {
+            let mut pool = self.pool.lock().unwrap_or_else(|p| p.into_inner());
+            while let Some(conn) = pool.pop() {
+                if conn.last_used.elapsed() < MAX_IDLE_CONN_AGE {
+                    return Ok((conn, true));
+                }
+                // Drop expired idle socket.
+            }
+        }
+        Ok((PooledConn::new(self.connect()?), false))
+    }
 
+    fn release_conn(&self, mut conn: PooledConn) {
+        if !self.keep_alive {
+            return;
+        }
+        conn.last_used = Instant::now();
+        let mut pool = self.pool.lock().unwrap_or_else(|p| p.into_inner());
+        if pool.len() < MAX_IDLE_CONNS {
+            pool.push(conn);
+        }
+    }
+
+    fn write_http_request(
+        &self,
+        stream: &mut TcpStream,
+        path: &str,
+        body: &[u8],
+        sse: bool,
+    ) -> io::Result<()> {
+        let conn_hdr = if self.keep_alive {
+            "keep-alive"
+        } else {
+            "close"
+        };
+        let accept_hdr = if sse {
+            "Accept: text/event-stream\r\n"
+        } else {
+            "Accept: application/json\r\n"
+        };
         let mut req = format!(
             "POST {path} HTTP/1.1\r\n\
              Host: {}\r\n\
+             {accept_hdr}\
              Accept-Encoding: identity\r\n\
              Content-Type: application/json\r\n\
              Content-Length: {}\r\n\
-             Connection: close\r\n",
+             Connection: {conn_hdr}\r\n",
             self.cfg.url.host_header(),
             body.len()
         );
@@ -358,14 +590,75 @@ impl OpenAiUpstreamClient {
         }
         req.push_str("\r\n");
 
-        stream
-            .write_all(req.as_bytes())
-            .context("write upstream HTTP headers")?;
-        stream.write_all(body).context("write upstream HTTP body")?;
-        stream.flush().context("flush upstream request")?;
-
-        read_http_response(BufReader::new(stream), MAX_UPSTREAM_BODY_BYTES)
+        stream.write_all(req.as_bytes())?;
+        stream.write_all(body)?;
+        stream.flush()
     }
+
+    /// Send an HTTP POST and read only the response status line + headers.
+    /// If a pooled connection hits a stale EOF before a single response byte arrives
+    /// (and `retry_on_stale_eof` is true), transparently retries ONCE on a fresh TCP socket.
+    fn send_and_read_head(
+        &self,
+        path: &str,
+        body: &[u8],
+        sse: bool,
+        retry_on_stale_eof: bool,
+    ) -> Result<(PooledConn, ResponseHead)> {
+        let mut can_retry = retry_on_stale_eof;
+        let mut force_fresh = false;
+        loop {
+            let (mut conn, from_pool) = if force_fresh {
+                (PooledConn::new(self.connect()?), false)
+            } else {
+                self.acquire_conn()?
+            };
+
+            if let Err(err) = self.write_http_request(conn.writer(), path, body, sse) {
+                if from_pool && can_retry && is_stale_conn_io(&err) {
+                    can_retry = false;
+                    force_fresh = true;
+                    continue;
+                }
+                return Err(err).context("write upstream HTTP request");
+            }
+
+            match read_response_head(&mut conn.reader, MAX_UPSTREAM_BODY_BYTES) {
+                Ok(head) => return Ok((conn, head)),
+                Err(HeadReadError::StaleEof(_)) if from_pool && can_retry => {
+                    can_retry = false;
+                    force_fresh = true;
+                    continue;
+                }
+                Err(HeadReadError::StaleEof(e)) | Err(HeadReadError::Fatal(e)) => return Err(e),
+            }
+        }
+    }
+
+    fn post_json(
+        &self,
+        path: &str,
+        body: &[u8],
+        retry_on_stale_eof: bool,
+    ) -> Result<(u16, Vec<u8>)> {
+        let (mut conn, head) = self.send_and_read_head(path, body, false, retry_on_stale_eof)?;
+        let resp_body = read_http_body(&mut conn.reader, &head, MAX_UPSTREAM_BODY_BYTES)?;
+        if !head.server_wants_close {
+            self.release_conn(conn);
+        }
+        Ok((head.status, resp_body))
+    }
+}
+
+#[inline]
+fn is_stale_conn_io(err: &io::Error) -> bool {
+    matches!(
+        err.kind(),
+        io::ErrorKind::BrokenPipe
+            | io::ErrorKind::ConnectionReset
+            | io::ErrorKind::ConnectionAborted
+            | io::ErrorKind::UnexpectedEof
+    )
 }
 
 fn utf8_prefix_lossy(bytes: &[u8], max_bytes: usize) -> String {
@@ -400,51 +693,115 @@ fn read_bounded_line<R: BufRead>(reader: &mut R, max_len: usize) -> Result<Vec<u
     }
 }
 
-/// Extract `choices[0].message.content` (string) from an OpenAI chat completion JSON payload.
-pub fn extract_assistant_content(body: &[u8]) -> Result<String> {
+/// Extract all `choices[*].message.content` strings sorted by `choice.index`
+/// (falling back to array order if `index` is absent).
+pub fn extract_assistant_contents(body: &[u8]) -> Result<Vec<String>> {
     let val: JsonValue = serde_json::from_slice(body).context("parse upstream JSON response")?;
-    let content = val
+    let arr = val
         .get("choices")
         .and_then(|c| c.as_array())
-        .and_then(|arr| arr.first())
-        .and_then(|first| first.get("message"))
-        .and_then(|msg| msg.get("content"))
-        .and_then(|c| c.as_str())
-        .ok_or_else(|| anyhow!("upstream response missing choices[0].message.content string"))?;
-    Ok(content.to_string())
+        .ok_or_else(|| anyhow!("upstream response missing choices array"))?;
+    let mut indexed: Vec<(usize, String)> = Vec::with_capacity(arr.len());
+    for (pos, choice) in arr.iter().enumerate() {
+        let idx = choice
+            .get("index")
+            .and_then(|v| v.as_u64())
+            .map(|v| v as usize)
+            .unwrap_or(pos);
+        let content = choice
+            .get("message")
+            .and_then(|msg| msg.get("content"))
+            .and_then(|c| c.as_str())
+            .ok_or_else(|| {
+                anyhow!("upstream response missing choices[{pos}].message.content string")
+            })?;
+        indexed.push((idx, content.to_string()));
+    }
+    indexed.sort_by_key(|(idx, _)| *idx);
+    Ok(indexed.into_iter().map(|(_, text)| text).collect())
 }
 
-/// Read an HTTP/1.1 response strictly:
-/// - Skips `1xx` informational headers (e.g. `100 Continue`).
-/// - Bounds every status/header/chunk-size line to [`MAX_HTTP_LINE_BYTES`].
-/// - Rejects duplicate `Content-Length` headers and `Content-Length` + `Transfer-Encoding` combos.
-/// - Supports `Transfer-Encoding: chunked` (exact token match), `Content-Length`, and close-delimited bodies.
-pub fn read_http_response<R: BufRead>(mut reader: R, max_bytes: usize) -> Result<(u16, Vec<u8>)> {
+/// Extract `choices[0].message.content` (string) from an OpenAI chat completion JSON payload.
+pub fn extract_assistant_content(body: &[u8]) -> Result<String> {
+    extract_assistant_contents(body)?
+        .into_iter()
+        .next()
+        .ok_or_else(|| anyhow!("upstream response missing choices[0].message.content string"))
+}
+
+struct ResponseHead {
+    status: u16,
+    content_length: Option<usize>,
+    chunked: bool,
+    server_wants_close: bool,
+}
+
+enum HeadReadError {
+    StaleEof(anyhow::Error),
+    Fatal(anyhow::Error),
+}
+
+fn read_response_head<R: BufRead>(
+    reader: &mut R,
+    max_bytes: usize,
+) -> std::result::Result<ResponseHead, HeadReadError> {
     let mut info_seen = 0usize;
-    let (status, content_length, chunked) = loop {
-        let status_bytes = read_bounded_line(&mut reader, MAX_HTTP_LINE_BYTES)?;
+    loop {
+        let status_bytes = match read_bounded_line(reader, MAX_HTTP_LINE_BYTES) {
+            Ok(b) => b,
+            Err(err) => {
+                if info_seen == 0
+                    && err
+                        .downcast_ref::<io::Error>()
+                        .is_some_and(is_stale_conn_io)
+                {
+                    return Err(HeadReadError::StaleEof(err));
+                }
+                return Err(HeadReadError::Fatal(err));
+            }
+        };
         if status_bytes.is_empty() {
-            bail!("upstream closed connection before sending HTTP status line");
+            let err = anyhow!("upstream closed connection before sending HTTP status line");
+            if info_seen == 0 {
+                return Err(HeadReadError::StaleEof(err));
+            }
+            return Err(HeadReadError::Fatal(err));
         }
         let status_line = String::from_utf8_lossy(&status_bytes);
-        let status: u16 = status_line
-            .split_whitespace()
-            .nth(1)
-            .ok_or_else(|| anyhow!("malformed HTTP status line: '{}'", status_line.trim()))?
+        let mut status_parts = status_line.split_whitespace();
+        let version = status_parts.next().unwrap_or("");
+        let status: u16 = status_parts
+            .next()
+            .ok_or_else(|| {
+                HeadReadError::Fatal(anyhow!(
+                    "malformed HTTP status line: '{}'",
+                    status_line.trim()
+                ))
+            })?
             .parse()
-            .map_err(|e| anyhow!("invalid HTTP status code in '{}': {e}", status_line.trim()))?;
+            .map_err(|e| {
+                HeadReadError::Fatal(anyhow!(
+                    "invalid HTTP status code in '{}': {e}",
+                    status_line.trim()
+                ))
+            })?;
 
         let mut content_length: Option<usize> = None;
         let mut chunked = false;
+        let mut conn_close = false;
+        let mut conn_keep_alive = false;
         let mut header_count = 0usize;
         loop {
-            let line_bytes = read_bounded_line(&mut reader, MAX_HTTP_LINE_BYTES)?;
+            let line_bytes =
+                read_bounded_line(reader, MAX_HTTP_LINE_BYTES).map_err(HeadReadError::Fatal)?;
             if line_bytes.is_empty() || line_bytes == b"\r\n" || line_bytes == b"\n" {
                 break;
             }
             header_count += 1;
             if header_count > MAX_HTTP_HEADERS {
-                bail!("upstream sent more than {MAX_HTTP_HEADERS} HTTP headers");
+                return Err(HeadReadError::Fatal(anyhow!(
+                    "upstream sent more than {MAX_HTTP_HEADERS} HTTP headers"
+                )));
             }
             let line = String::from_utf8_lossy(&line_bytes);
             if let Some((name, val)) = line.split_once(':') {
@@ -452,13 +809,17 @@ pub fn read_http_response<R: BufRead>(mut reader: R, max_bytes: usize) -> Result
                 let val_trim = val.trim();
                 if name_lc == "content-length" {
                     if content_length.is_some() {
-                        bail!("upstream sent duplicate Content-Length headers");
+                        return Err(HeadReadError::Fatal(anyhow!(
+                            "upstream sent duplicate Content-Length headers"
+                        )));
                     }
-                    let len = val_trim
-                        .parse::<usize>()
-                        .map_err(|e| anyhow!("invalid Content-Length '{val_trim}': {e}"))?;
+                    let len = val_trim.parse::<usize>().map_err(|e| {
+                        HeadReadError::Fatal(anyhow!("invalid Content-Length '{val_trim}': {e}"))
+                    })?;
                     if len > max_bytes {
-                        bail!("upstream Content-Length {len} exceeds cap of {max_bytes} bytes");
+                        return Err(HeadReadError::Fatal(anyhow!(
+                            "upstream Content-Length {len} exceeds cap of {max_bytes} bytes"
+                        )));
                     }
                     content_length = Some(len);
                 } else if name_lc == "transfer-encoding" {
@@ -467,7 +828,18 @@ pub fn read_http_response<R: BufRead>(mut reader: R, max_bytes: usize) -> Result
                         if t.eq_ignore_ascii_case("chunked") {
                             chunked = true;
                         } else if !t.is_empty() && !t.eq_ignore_ascii_case("identity") {
-                            bail!("unsupported Transfer-Encoding token '{t}'");
+                            return Err(HeadReadError::Fatal(anyhow!(
+                                "unsupported Transfer-Encoding token '{t}'"
+                            )));
+                        }
+                    }
+                } else if name_lc == "connection" {
+                    for tok in val_trim.split(',') {
+                        let t = tok.trim();
+                        if t.eq_ignore_ascii_case("close") {
+                            conn_close = true;
+                        } else if t.eq_ignore_ascii_case("keep-alive") {
+                            conn_keep_alive = true;
                         }
                     }
                 }
@@ -477,38 +849,161 @@ pub fn read_http_response<R: BufRead>(mut reader: R, max_bytes: usize) -> Result
         if (100..200).contains(&status) && status != 101 {
             info_seen += 1;
             if info_seen > MAX_INFO_RESPONSES {
-                bail!("upstream sent too many 1xx informational responses");
+                return Err(HeadReadError::Fatal(anyhow!(
+                    "upstream sent too many 1xx informational responses"
+                )));
             }
             continue;
         }
-        break (status, content_length, chunked);
-    };
 
-    if chunked && content_length.is_some() {
-        bail!("upstream sent both Transfer-Encoding: chunked and Content-Length");
+        if chunked && content_length.is_some() {
+            return Err(HeadReadError::Fatal(anyhow!(
+                "upstream sent both Transfer-Encoding: chunked and Content-Length"
+            )));
+        }
+
+        let is_http_10 = version.eq_ignore_ascii_case("HTTP/1.0");
+        let close_delimited = !chunked && content_length.is_none();
+        let server_wants_close =
+            close_delimited || conn_close || (is_http_10 && !conn_keep_alive);
+
+        return Ok(ResponseHead {
+            status,
+            content_length,
+            chunked,
+            server_wants_close,
+        });
     }
+}
 
-    let body = if chunked {
-        read_chunked_body(&mut reader, max_bytes)?
-    } else if let Some(len) = content_length {
+fn read_http_body<R: BufRead>(
+    reader: &mut R,
+    head: &ResponseHead,
+    max_bytes: usize,
+) -> Result<Vec<u8>> {
+    if head.chunked {
+        read_chunked_body(reader, max_bytes)
+    } else if let Some(len) = head.content_length {
         let mut buf = vec![0u8; len];
         reader
             .read_exact(&mut buf)
             .context("read upstream Content-Length body")?;
-        buf
+        Ok(buf)
     } else {
         let mut buf = Vec::new();
-        let mut limited = (&mut reader).take((max_bytes as u64).saturating_add(1));
+        let mut limited = reader.take((max_bytes as u64).saturating_add(1));
         limited
             .read_to_end(&mut buf)
             .context("read upstream close-delimited body")?;
         if buf.len() > max_bytes {
             bail!("upstream response body exceeds cap of {max_bytes} bytes");
         }
-        buf
-    };
+        Ok(buf)
+    }
+}
 
-    Ok((status, body))
+/// Read an HTTP/1.1 response strictly:
+/// - Skips `1xx` informational headers (e.g. `100 Continue`).
+/// - Bounds every status/header/chunk-size line to [`MAX_HTTP_LINE_BYTES`].
+/// - Rejects duplicate `Content-Length` headers and `Content-Length` + `Transfer-Encoding` combos.
+/// - Supports `Transfer-Encoding: chunked` (exact token match), `Content-Length`, and close-delimited bodies.
+pub fn read_http_response<R: BufRead>(mut reader: R, max_bytes: usize) -> Result<(u16, Vec<u8>)> {
+    let head = match read_response_head(&mut reader, max_bytes) {
+        Ok(h) => h,
+        Err(HeadReadError::StaleEof(e)) | Err(HeadReadError::Fatal(e)) => return Err(e),
+    };
+    let body = read_http_body(&mut reader, &head, max_bytes)?;
+    Ok((head.status, body))
+}
+
+fn stream_chunked_body<R: BufRead>(
+    reader: &mut R,
+    on_chunk: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+) -> Result<()> {
+    let mut buf = [0u8; SSE_COPY_BUF_BYTES];
+    loop {
+        let size_bytes = read_bounded_line(reader, MAX_HTTP_LINE_BYTES)?;
+        if size_bytes.is_empty() {
+            bail!("unexpected EOF while reading chunked SSE response size");
+        }
+        let size_line = String::from_utf8_lossy(&size_bytes);
+        let hex_part = size_line
+            .trim()
+            .split(';')
+            .next()
+            .unwrap_or("")
+            .trim();
+        let chunk_len = usize::from_str_radix(hex_part, 16)
+            .map_err(|e| anyhow!("invalid chunk size '{hex_part}': {e}"))?;
+        if chunk_len == 0 {
+            let mut trailer_count = 0usize;
+            loop {
+                let trailer = read_bounded_line(reader, MAX_HTTP_LINE_BYTES)?;
+                if trailer.is_empty() || trailer == b"\r\n" || trailer == b"\n" {
+                    break;
+                }
+                trailer_count += 1;
+                if trailer_count > MAX_HTTP_HEADERS {
+                    bail!("chunked upstream SSE response exceeded trailer header cap");
+                }
+            }
+            break;
+        }
+        let mut remaining = chunk_len;
+        while remaining > 0 {
+            let to_read = remaining.min(buf.len());
+            let n = reader
+                .read(&mut buf[..to_read])
+                .context("read SSE chunk payload")?;
+            if n == 0 {
+                bail!("unexpected EOF inside SSE chunk payload");
+            }
+            on_chunk(&buf[..n]).context("write downstream SSE chunk")?;
+            remaining -= n;
+        }
+        let mut crlf = [0u8; 2];
+        reader
+            .read_exact(&mut crlf)
+            .context("read SSE chunk CRLF terminator")?;
+        if &crlf != b"\r\n" {
+            bail!("malformed chunk terminator: expected CRLF, got {crlf:?}");
+        }
+    }
+    Ok(())
+}
+
+fn stream_fixed_body<R: BufRead>(
+    reader: &mut R,
+    mut remaining: usize,
+    on_chunk: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+) -> Result<()> {
+    while remaining > 0 {
+        let slice = reader.fill_buf().context("read upstream SSE body")?;
+        if slice.is_empty() {
+            bail!("unexpected EOF while reading Content-Length SSE body");
+        }
+        let take = slice.len().min(remaining);
+        on_chunk(&slice[..take]).context("write downstream SSE chunk")?;
+        reader.consume(take);
+        remaining -= take;
+    }
+    Ok(())
+}
+
+fn stream_eof_body<R: BufRead>(
+    reader: &mut R,
+    on_chunk: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+) -> Result<()> {
+    loop {
+        let slice = reader.fill_buf().context("read upstream SSE stream")?;
+        if slice.is_empty() {
+            break;
+        }
+        let len = slice.len();
+        on_chunk(slice).context("write downstream SSE chunk")?;
+        reader.consume(len);
+    }
+    Ok(())
 }
 
 fn read_chunked_body<R: BufRead>(reader: &mut R, max_bytes: usize) -> Result<Vec<u8>> {

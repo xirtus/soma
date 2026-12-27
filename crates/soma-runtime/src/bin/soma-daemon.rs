@@ -169,7 +169,10 @@ fn run_daemon(cfg: CliConfig) -> anyhow::Result<()> {
     use soma_runtime::critic::{BestOfAutoRouter, LiveResidualTap};
     use soma_runtime::pager::CraftPager;
     use soma_runtime::plasticity::RelationalGraph;
-    use soma_runtime::server::{GenerateFn, GenerateResultFn, SomaRuntimeServer};
+    use soma_runtime::server::{
+        BatchGenerationResult, GenerateBatchFn, GenerateFn, GenerateResultFn, SomaRuntimeServer,
+        StreamResultFn,
+    };
     use soma_runtime::upstream::{
         CraftForwardMode, OpenAiUpstreamClient, UpstreamChatRequest, UpstreamConfig,
     };
@@ -209,8 +212,9 @@ fn run_daemon(cfg: CliConfig) -> anyhow::Result<()> {
         )?;
         let client = Arc::new(OpenAiUpstreamClient::new(ucfg));
         let label = format!("upstream={} model={} craft_mode={:?}", client.endpoint_display(), client.model(), craft_mode);
+        let c_single = Arc::clone(&client);
         let gen_res: GenerateResultFn = Arc::new(move |req| {
-            client.complete_request(&UpstreamChatRequest {
+            c_single.complete_request(&UpstreamChatRequest {
                 messages: &req.messages,
                 craft_hashes: &req.craft_hashes,
                 candidate_idx: req.candidate_idx,
@@ -218,7 +222,42 @@ fn run_daemon(cfg: CliConfig) -> anyhow::Result<()> {
                 max_tokens: req.max_tokens,
             })
         });
-        srv = srv.with_fallible_generator(gen_res);
+        let c_batch = Arc::clone(&client);
+        let gen_batch: GenerateBatchFn = Arc::new(move |req, n| {
+            let res = c_batch.complete_batch_n(
+                &UpstreamChatRequest {
+                    messages: &req.messages,
+                    craft_hashes: &req.craft_hashes,
+                    candidate_idx: req.candidate_idx,
+                    temperature: req.temperature,
+                    max_tokens: req.max_tokens,
+                },
+                n,
+            )?;
+            Ok(BatchGenerationResult {
+                candidates: res.candidates,
+                prefix_shared: res.prefix_shared,
+                upstream_requests: res.upstream_requests,
+            })
+        });
+        let c_stream = Arc::clone(&client);
+        let gen_stream: StreamResultFn = Arc::new(move |req, on_start, on_chunk| {
+            c_stream.stream_request(
+                &UpstreamChatRequest {
+                    messages: &req.messages,
+                    craft_hashes: &req.craft_hashes,
+                    candidate_idx: req.candidate_idx,
+                    temperature: req.temperature,
+                    max_tokens: req.max_tokens,
+                },
+                on_start,
+                on_chunk,
+            )
+        });
+        srv = srv
+            .with_fallible_generator(gen_res)
+            .with_batch_generator(gen_batch)
+            .with_streaming_generator(gen_stream);
         label
     } else {
         eprintln!(

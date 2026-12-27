@@ -49,6 +49,30 @@ pub struct ProxyChatRequest {
 /// (mapped to HTTP `502 Bad Gateway` instead of returning fake HTTP `200` text).
 pub type GenerateResultFn = Arc<dyn Fn(&ProxyChatRequest) -> Result<String> + Send + Sync>;
 
+/// Result of a batched `n=K` upstream generation call.
+#[derive(Debug, Clone)]
+pub struct BatchGenerationResult {
+    pub candidates: Vec<String>,
+    pub prefix_shared: bool,
+    pub upstream_requests: usize,
+}
+
+/// Fallible batched generation callback enabling single-prefill `n=K` upstream calls.
+pub type GenerateBatchFn =
+    Arc<dyn Fn(&ProxyChatRequest, usize) -> Result<BatchGenerationResult> + Send + Sync>;
+
+/// Fallible raw byte-level SSE streaming callback invoked when `stream: true` is requested.
+/// Calls `on_start` strictly once upstream commits HTTP 2xx, then `on_chunk` for each raw slice.
+pub type StreamResultFn = Arc<
+    dyn Fn(
+            &ProxyChatRequest,
+            &mut dyn FnMut() -> std::io::Result<()>,
+            &mut dyn FnMut(&[u8]) -> std::io::Result<()>,
+        ) -> Result<()>
+        + Send
+        + Sync,
+>;
+
 /// Structured MMSP-compatible content block for interleaved reasoning and tool use.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -212,6 +236,8 @@ pub struct SomaRuntimeServer {
     pub events: Arc<Mutex<Vec<RuntimeEvent>>>,
     pub generate_fn: GenerateFn,
     pub generate_result_fn: Option<GenerateResultFn>,
+    pub generate_batch_fn: Option<GenerateBatchFn>,
+    pub stream_result_fn: Option<StreamResultFn>,
     pub shutdown: Arc<AtomicBool>,
     next_seq: AtomicU64,
     trace_write_lock: Mutex<()>,
@@ -238,6 +264,8 @@ impl SomaRuntimeServer {
             events: Arc::new(Mutex::new(Vec::new())),
             generate_fn,
             generate_result_fn: None,
+            generate_batch_fn: None,
+            stream_result_fn: None,
             shutdown: Arc::new(AtomicBool::new(false)),
             next_seq: AtomicU64::new(1),
             trace_write_lock: Mutex::new(()),
@@ -253,6 +281,18 @@ impl SomaRuntimeServer {
     /// Attach a fallible upstream generation callback (errors return HTTP `502`).
     pub fn with_fallible_generator(mut self, gen: GenerateResultFn) -> Self {
         self.generate_result_fn = Some(gen);
+        self
+    }
+
+    /// Attach a batched `n=K` upstream generation callback for single-prefill sharing.
+    pub fn with_batch_generator(mut self, gen: GenerateBatchFn) -> Self {
+        self.generate_batch_fn = Some(gen);
+        self
+    }
+
+    /// Attach a raw byte-level SSE streaming callback for `stream: true` passthrough.
+    pub fn with_streaming_generator(mut self, gen: StreamResultFn) -> Self {
+        self.stream_result_fn = Some(gen);
         self
     }
 
@@ -387,6 +427,24 @@ impl SomaRuntimeServer {
             }
 
             let close = client_wants_close;
+            if req.method == "POST" && path == "/v1/chat/completions" {
+                if let Some(stream_fn) = self.stream_result_fn.as_ref() {
+                    if request_wants_stream(&req.body) {
+                        let should_close = self.handle_chat_completions_stream(
+                            &mut writer,
+                            &req.headers,
+                            &req.body,
+                            stream_fn,
+                            close,
+                        );
+                        if should_close {
+                            break;
+                        }
+                        continue;
+                    }
+                }
+            }
+
             let outcome = self.dispatch_json_route(&req.method, path, &req.headers, &req.body);
             match outcome {
                 Ok(resp) => {
@@ -701,6 +759,172 @@ impl SomaRuntimeServer {
         Ok(JsonRouteResponse::ok(value))
     }
 
+    fn handle_chat_completions_stream(
+        &self,
+        writer: &mut TcpStream,
+        headers: &HashMap<String, String>,
+        body: &[u8],
+        stream_fn: &StreamResultFn,
+        close_on_error: bool,
+    ) -> bool {
+        let write_err = |writer: &mut TcpStream, err: HttpError| -> bool {
+            let (status, reason, err_type, msg) = match err {
+                HttpError::BadRequest(m) => (400, "Bad Request", "invalid_request_error", m),
+                HttpError::NotFound(m) => (404, "Not Found", "not_found", m),
+                HttpError::BadGateway(m) => (502, "Bad Gateway", "bad_gateway", m),
+                HttpError::Internal(m) => (500, "Internal Server Error", "server_error", m),
+            };
+            let payload = json!({ "error": { "message": msg, "type": err_type } });
+            write_json_response(writer, status, reason, &payload, &[], close_on_error).is_err()
+                || close_on_error
+        };
+
+        let req: JsonValue = match serde_json::from_slice(body) {
+            Ok(v) => v,
+            Err(e) => {
+                return write_err(
+                    writer,
+                    HttpError::BadRequest(format!("malformed JSON body: {e}")),
+                );
+            }
+        };
+        let Some(obj) = req.as_object() else {
+            return write_err(
+                writer,
+                HttpError::BadRequest("JSON body must be an object".to_string()),
+            );
+        };
+
+        // Cannot rerank a live token stream mid-flight.
+        match obj.get("best_of") {
+            Some(JsonValue::Number(num)) => match num.as_u64() {
+                Some(0) | None => {
+                    return write_err(
+                        writer,
+                        HttpError::BadRequest(
+                            "`best_of` must be `'auto'` or a positive integer".into(),
+                        ),
+                    );
+                }
+                Some(n) if n > 1 => {
+                    return write_err(
+                        writer,
+                        HttpError::BadRequest(format!(
+                            "cannot combine `best_of: {n}` with `stream: true` (cannot rerank a live token stream mid-flight)"
+                        )),
+                    );
+                }
+                Some(_) => {}
+            },
+            Some(JsonValue::String(s)) if s.trim().eq_ignore_ascii_case("auto") => {}
+            Some(_) => {
+                return write_err(
+                    writer,
+                    HttpError::BadRequest(
+                        "`best_of` must be `'auto'` or a positive integer".into(),
+                    ),
+                );
+            }
+            None => {}
+        }
+
+        let prompt = match extract_prompt_from_chat_request(obj) {
+            Ok(p) => p,
+            Err(e) => return write_err(writer, e),
+        };
+        let raw_messages: Vec<JsonValue> = obj
+            .get("messages")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_else(|| vec![json!({"role": "user", "content": prompt})]);
+        let caller_temperature = obj.get("temperature").and_then(|v| v.as_f64());
+        let caller_max_tokens = obj
+            .get("max_tokens")
+            .and_then(|v| v.as_u64())
+            .and_then(|n| u32::try_from(n).ok());
+
+        if let Err(e) = self.reload_if_changed_with_event() {
+            return write_err(writer, HttpError::Internal(e.to_string()));
+        }
+        let epoch = self.pager.active_epoch();
+        let trace_id = match self.resolve_trace_id(obj, headers, &epoch.epoch_id) {
+            Ok(t) => t,
+            Err(e) => return write_err(writer, e),
+        };
+
+        let dim = {
+            let tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
+            if tap.critic.dim > 0 {
+                tap.critic.dim
+            } else {
+                DEFAULT_EMBED_DIM
+            }
+        };
+        let prompt_vec = deterministic_embed(&prompt, dim);
+        let routed = self.pager.route_prompt(&prompt_vec, 4);
+        let routed_hashes: Vec<String> = routed.iter().map(|(c, _)| c.craft_hash.clone()).collect();
+        let routed_crafts: Vec<String> = routed.into_iter().map(|(c, _)| c.name).collect();
+
+        let proxy_req = ProxyChatRequest {
+            messages: raw_messages,
+            craft_hashes: routed_hashes,
+            candidate_idx: 0,
+            temperature: caller_temperature,
+            max_tokens: caller_max_tokens,
+        };
+
+        let clean_trace: String = trace_id
+            .chars()
+            .filter(|&c| c != '\r' && c != '\n')
+            .collect();
+        let mut headers_sent = false;
+        let writer_cell = std::cell::RefCell::new(&mut *writer);
+        let result = stream_fn(
+            &proxy_req,
+            &mut || {
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\n\
+                     Content-Type: text/event-stream\r\n\
+                     Cache-Control: no-cache\r\n\
+                     Connection: close\r\n\
+                     Access-Control-Allow-Origin: *\r\n\
+                     X-Trace-Id: {clean_trace}\r\n\r\n"
+                );
+                let mut w = writer_cell.borrow_mut();
+                w.write_all(head.as_bytes())?;
+                w.flush()?;
+                headers_sent = true;
+                Ok(())
+            },
+            &mut |chunk| {
+                let mut w = writer_cell.borrow_mut();
+                w.write_all(chunk)?;
+                w.flush()
+            },
+        );
+
+        match result {
+            Ok(()) => {
+                self.emit_event(
+                    "chat_completion",
+                    json!({
+                        "trace_id": trace_id,
+                        "epoch_id": epoch.epoch_id,
+                        "budget_used": 1,
+                        "stream": true,
+                        "routed_crafts": routed_crafts,
+                    }),
+                );
+                true
+            }
+            Err(e) if !headers_sent => write_err(
+                writer,
+                HttpError::BadGateway(format!("upstream stream failed: {e}")),
+            ),
+            Err(_) => true,
+        }
+    }
+
     fn handle_chat_completions(
         &self,
         headers: &HashMap<String, String>,
@@ -719,6 +943,7 @@ impl SomaRuntimeServer {
             .cloned()
             .unwrap_or_else(|| vec![json!({"role": "user", "content": prompt})]);
         if self.generate_result_fn.is_some()
+            && self.stream_result_fn.is_none()
             && obj.get("stream").and_then(|v| v.as_bool()) == Some(true)
         {
             return Err(HttpError::BadRequest(
@@ -786,23 +1011,42 @@ impl SomaRuntimeServer {
         .max(1);
 
         // Execute candidate generation callbacks outside any locks.
-        let mut raw_candidates = Vec::with_capacity(budget);
-        for idx in 0..budget {
-            let text = if let Some(ref fgen) = self.generate_result_fn {
+        let (raw_candidates, prefix_shared, upstream_requests) =
+            if let Some(ref bgen) = self.generate_batch_fn {
                 let proxy_req = ProxyChatRequest {
-                    messages: raw_messages.clone(),
-                    craft_hashes: routed_hashes.clone(),
-                    candidate_idx: idx,
+                    messages: raw_messages,
+                    craft_hashes: routed_hashes,
+                    candidate_idx: 0,
                     temperature: caller_temperature,
                     max_tokens: caller_max_tokens,
                 };
-                fgen(&proxy_req)
-                    .map_err(|e| HttpError::BadGateway(format!("upstream generation failed: {e}")))?
+                let res = bgen(&proxy_req, budget).map_err(|e| {
+                    HttpError::BadGateway(format!("upstream generation failed: {e}"))
+                })?;
+                (res.candidates, res.prefix_shared, res.upstream_requests)
+            } else if let Some(ref fgen) = self.generate_result_fn {
+                let mut cands = Vec::with_capacity(budget);
+                for idx in 0..budget {
+                    let proxy_req = ProxyChatRequest {
+                        messages: raw_messages.clone(),
+                        craft_hashes: routed_hashes.clone(),
+                        candidate_idx: idx,
+                        temperature: caller_temperature,
+                        max_tokens: caller_max_tokens,
+                    };
+                    let text = fgen(&proxy_req).map_err(|e| {
+                        HttpError::BadGateway(format!("upstream generation failed: {e}"))
+                    })?;
+                    cands.push(text);
+                }
+                (cands, false, budget)
             } else {
-                (self.generate_fn)(&prompt, idx)
+                let mut cands = Vec::with_capacity(budget);
+                for idx in 0..budget {
+                    cands.push((self.generate_fn)(&prompt, idx));
+                }
+                (cands, false, 0)
             };
-            raw_candidates.push(text);
-        }
 
         // Compute candidate embeddings before acquiring the `tap` mutex (G12).
         let cand_vecs: Vec<(String, Vec<f32>)> = raw_candidates
@@ -894,6 +1138,8 @@ impl SomaRuntimeServer {
                     "epoch_id": epoch.epoch_id,
                     "manifest_hash": epoch.manifest_hash,
                     "budget_used": budget,
+                    "prefix_shared": prefix_shared,
+                    "upstream_requests": upstream_requests,
                     "pass_prob": best_pred.pass_prob,
                     "epistemic_surprise": best_pred.epistemic_surprise,
                     "failure_mode": best_pred.failure_mode,
@@ -1271,6 +1517,13 @@ fn read_http_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> 
         headers,
         body,
     }))
+}
+
+fn request_wants_stream(body: &[u8]) -> bool {
+    serde_json::from_slice::<JsonValue>(body)
+        .ok()
+        .and_then(|v| v.get("stream").and_then(|s| s.as_bool()))
+        == Some(true)
 }
 
 fn split_target(target: &str) -> (&str, &str) {
