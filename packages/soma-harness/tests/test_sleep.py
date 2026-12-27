@@ -56,6 +56,13 @@ def work(b, label, n=8):
 
 def test_a_night_that_learns_is_promoted_and_a_wasted_night_is_discarded(home, capsys):
     b = home
+    # Pin sleep/gate.secret (3 padded + 3 packed struct-layout tasks) so the
+    # held-out gate cannot randomly draw an all-packed suite and return discarded.
+    sleep_dir = b.root / "sleep"
+    sleep_dir.mkdir(exist_ok=True)
+    secret_path = sleep_dir / "gate.secret"
+    secret_path.write_text("01" * 32 + "\n")
+    secret_path.chmod(0o600)
     work(b, "day1")
     sl = Sleep(b, say=lambda *_: None)
     turns = list(sl.soma().log.verified_turns())
