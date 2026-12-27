@@ -20,7 +20,7 @@ This module aligns candidate token sequences with `difflib.SequenceMatcher`
 
 Usage:
     python3 egm/jepa/diff_logprob.py --bench \
-        --out /Users/xmacbookm5/Projects/soma/amok-artifacts/m2_result.json
+        --out "${SOMA_BENCH_OUT:-runs}/m2_result.json"
 """
 import argparse
 import difflib

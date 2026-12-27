@@ -43,13 +43,98 @@ def post(url, body, timeout=1800, tries=3):
             time.sleep(3 * (i + 1))
 
 
+def extract_token_logprobs(choice):
+    """Extract aligned `(tokens_list, token_logprobs)` from an OpenAI-compatible choice.
+
+    Supports both chat `logprobs.content` (`[{"token": ..., "logprob": ...}]`) and
+    legacy completions `logprobs.tokens` / `logprobs.token_logprobs`.
+    Returns `(None, None)` when per-token logprobs are absent or empty.
+    """
+    lp_obj = choice.get("logprobs") if isinstance(choice, dict) else None
+    if not isinstance(lp_obj, dict):
+        return None, None
+
+    content = lp_obj.get("content")
+    if isinstance(content, list):
+        toks, lps = [], []
+        for entry in content:
+            if not isinstance(entry, dict):
+                continue
+            lp = entry.get("logprob")
+            if lp is None:
+                continue
+            tok = entry.get("token")
+            toks.append("" if tok is None else str(tok))
+            lps.append(float(lp))
+        if lps:
+            return toks, lps
+
+    raw_toks = lp_obj.get("tokens")
+    raw_lps = lp_obj.get("token_logprobs")
+    if isinstance(raw_toks, list) and isinstance(raw_lps, list) and len(raw_toks) == len(raw_lps):
+        toks, lps = [], []
+        for tok, lp in zip(raw_toks, raw_lps):
+            if lp is None:
+                continue
+            toks.append("" if tok is None else str(tok))
+            lps.append(float(lp))
+        if lps:
+            return toks, lps
+
+    return None, None
+
+
+def chat_with_tokens(url, model, messages, temperature, seed, max_tokens):
+    """`(text, mean_logprob, n_tokens, tokens_list, token_logprobs)` from `/v1/chat/completions`."""
+    r = post(url.rstrip("/") + "/v1/chat/completions", dict(model=model, messages=messages, temperature=temperature,
+                                                            seed=seed, max_tokens=max_tokens, stream=False, logprobs=True))
+    ch = r["choices"][0]
+    toks, lps = extract_token_logprobs(ch)
+    text = (ch.get("message") or {}).get("content") or ""
+    mean_lp = float(np.mean(lps)) if lps else None
+    ntok = len(lps) if lps else 0
+    return text, mean_lp, ntok, toks, lps
+
+
 def chat(url, model, messages, temperature, seed, max_tokens):
     """(text, mean token log-probability, tokens). The log-probabilities are the model's own, before sampling."""
-    r = post(url + "/v1/chat/completions", dict(model=model, messages=messages, temperature=temperature, seed=seed,
-                                                max_tokens=max_tokens, stream=False, logprobs=True))
-    ch = r["choices"][0]
-    lps = [t["logprob"] for t in ((ch.get("logprobs") or {}).get("content") or []) if t.get("logprob") is not None]
-    return ch["message"].get("content") or "", (float(np.mean(lps)) if lps else None), len(lps)
+    text, mean_lp, ntok, _, _ = chat_with_tokens(url, model, messages, temperature, seed, max_tokens)
+    return text, mean_lp, ntok
+
+
+def score_base_token_logprobs(base_url, model, prompt_text, answer_text, expected_tokens=None):
+    """Score `answer_text` tokens under a bare base `/v1/completions` endpoint.
+
+    Returns a list of floats aligned to `expected_tokens` when available, or `None`
+    if the endpoint omits per-token logprobs or token boundaries cannot be aligned.
+    """
+    if expected_tokens is not None and len(expected_tokens) == 0:
+        return []
+    r = post(
+        base_url.rstrip("/") + "/v1/completions",
+        dict(
+            model=model,
+            prompt=prompt_text + answer_text,
+            max_tokens=0,
+            echo=True,
+            logprobs=1,
+            temperature=0.0,
+            stream=False,
+        ),
+    )
+    choices = r.get("choices") or []
+    if not choices:
+        return None
+    btoks, blps = extract_token_logprobs(choices[0])
+    if blps is None or btoks is None:
+        return None
+    if expected_tokens is None:
+        return blps
+    want = [str(t) for t in expected_tokens]
+    n = len(want)
+    if len(blps) < n or btoks[-n:] != want:
+        return None
+    return blps[-n:]
 
 
 def embed(url, model, text, pooling):
@@ -103,6 +188,7 @@ def main():
     ap.add_argument("source", choices=["struct", "evals"])
     ap.add_argument("--url", default="http://127.0.0.1:8080")
     ap.add_argument("--embed-url", help="server for /v1/embeddings when it is not --url")
+    ap.add_argument("--base-url", help="optional bare base server for /v1/completions token_logprobs scoring")
     ap.add_argument("--out", required=True)
     ap.add_argument("--k", type=int, default=4, help="answers per task")
     ap.add_argument("--temperature", type=float, default=0.8)
@@ -123,7 +209,10 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     eurl = a.embed_url or a.url
-    model = json.loads(urllib.request.urlopen(a.url + "/v1/models", timeout=30).read())["data"][0]["id"]
+    model = json.loads(urllib.request.urlopen(a.url.rstrip("/") + "/v1/models", timeout=30).read())["data"][0]["id"]
+    base_model = None
+    if a.base_url:
+        base_model = json.loads(urllib.request.urlopen(a.base_url.rstrip("/") + "/v1/models", timeout=30).read())["data"][0]["id"]
     rows_path = out / "rows.jsonl"
     rows = [json.loads(l) for l in rows_path.read_text().splitlines()] if rows_path.exists() else []
     done = {(r["task"], r["cand"]) for r in rows}
@@ -140,25 +229,36 @@ def main():
         if a.budget_min and time.time() - t0 > 60 * a.budget_min:
             print(f"time budget of {a.budget_min:g} min used up: stopping before {ep['id']}", flush=True)
             break
-        ptext = tail("\n\n".join(m["content"] for m in ep["messages"]), a.prompt_chars)
+        full_prompt = "\n\n".join(m["content"] for m in ep["messages"])
+        ptext = tail(full_prompt, a.prompt_chars)
         before = embed(eurl, model, ptext, "last")
-        levels, seen = [], {}
+        levels, seen, base_seen = [], {}, {}
         for c in range(a.k):
             if (ep["id"], c) in done:
                 continue
-            text, lp, ntok = chat(a.url, model, ep["messages"], a.temperature, 2 * (a.seed + 1000 * n + c) + 1, max_tokens)  # Zebra's sampler ors the seed with 1
+            text, lp, ntok, toks, tlps = chat_with_tokens(a.url, model, ep["messages"], a.temperature, 2 * (a.seed + 1000 * n + c) + 1, max_tokens)  # Zebra's sampler ors the seed with 1
             if text not in seen:  # the same answer again: same verdict, same states
                 level, msg = ep["grade"](text)
                 ans = tail(text, a.answer_chars) or "(empty)"
                 patched = ptext + "\n\n# Answer\n" + ans
                 seen[text] = (level, msg, embed(eurl, model, ans, "mean"), embed(eurl, model, patched, "last"),
                               embed(eurl, model, patched + "\n\n# Verifier\n" + tail(msg, 1000), "last"))
+            base_lps = None
+            if a.base_url and toks is not None:
+                bkey = (text, tuple(toks))
+                if bkey not in base_seen:
+                    base_seen[bkey] = score_base_token_logprobs(a.base_url, base_model, full_prompt, text, expected_tokens=toks)
+                base_lps = base_seen[bkey]
             level, msg = seen[text][:2]
             vecs["before"].append(before)
             for name, v in zip(("action", "patched", "outcome"), seen[text][2:]):
                 vecs[name].append(v)
-            rows.append(dict(source=a.source, task=ep["id"], group=ep["group"], cand=c, level=level, outcome=msg,
-                             logprob=lp, tokens=ntok, answer=text, model=model, temperature=a.temperature))
+            row = dict(source=a.source, task=ep["id"], group=ep["group"], cand=c, level=level, outcome=msg,
+                       logprob=lp, tokens=ntok, tokens_list=toks, token_logprobs=tlps,
+                       answer=text, model=model, temperature=a.temperature)
+            if a.base_url:
+                row["base_token_logprobs"] = base_lps
+            rows.append(row)
             levels.append(level)
             with open(rows_path, "a") as f:
                 f.write(json.dumps(rows[-1]) + "\n")
