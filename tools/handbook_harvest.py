@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import statistics
 import sys
@@ -1268,13 +1269,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("/Users/xmacbookm5/Projects/soma/amok-artifacts/m3_result.json"),
-        help="Output JSON path for --bench",
+        default=None,
+        help="Output JSON path for --bench (falls back to SOMA_BENCH_OUT if set)",
     )
     args = parser.parse_args(argv)
 
     if args.bench:
-        report = run_benchmark(args.tasks_root, args.out)
+        env_out = os.environ.get("SOMA_BENCH_OUT")
+        out_path = args.out if args.out is not None else (Path(env_out) if env_out else None)
+        report = run_benchmark(args.tasks_root, out_path)
         s = report["source_only_solution"]
         w = report["source_only_workspace"]
         h = report["test_assertions_hidden_readonly"]

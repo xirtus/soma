@@ -801,13 +801,15 @@ fn m4_microbench_batch_prefill_and_keepalive() {
         "verdict": if batch_speedup >= 2.0 { "KEEP" } else { "KILL" }
     });
 
-    let out_dir = Path::new("/Users/xmacbookm5/Projects/soma/amok-artifacts");
-    fs::create_dir_all(out_dir).expect("create artifacts dir");
-    fs::write(
-        out_dir.join("m4_result.json"),
-        serde_json::to_string_pretty(&result).expect("pretty json"),
-    )
-    .expect("write m4_result.json");
+    if let Some(out_dir) = std::env::var_os("SOMA_BENCH_OUT").filter(|v| !v.is_empty()) {
+        let out_dir = Path::new(&out_dir);
+        fs::create_dir_all(out_dir).expect("create artifacts dir");
+        fs::write(
+            out_dir.join("m4_result.json"),
+            serde_json::to_string_pretty(&result).expect("pretty json"),
+        )
+        .expect("write m4_result.json");
+    }
 
     assert!(
         batch_speedup >= 2.0,
