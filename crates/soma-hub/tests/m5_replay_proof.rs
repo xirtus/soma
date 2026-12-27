@@ -415,7 +415,7 @@ fn m5_benchmark_proof_verify_vs_real_rustc() {
         rustc_ms[2],
         vectors_json.join(",\n")
     );
-    if let Some(out) = std::env::var_os("SOMA_BENCH_OUT") {
+    if let Some(out) = std::env::var_os("SOMA_BENCH_OUT").filter(|v| !v.is_empty()) {
         let artifact_path = PathBuf::from(out);
         if let Some(parent) = artifact_path.parent() {
             if !parent.as_os_str().is_empty() {

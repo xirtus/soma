@@ -25,6 +25,8 @@ on:
       - 'crates/soma-runtime/src/bin/**'
       - 'tools/docs_check.py'
       - '.github/workflows/docs-check.yml'
+permissions:
+  contents: read
 jobs:
   docs:
     runs-on: ubuntu-24.04

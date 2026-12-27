@@ -50,6 +50,17 @@ def extract_token_logprobs(choice):
     legacy completions `logprobs.tokens` / `logprobs.token_logprobs`.
     Returns `(None, None)` when per-token logprobs are absent or empty.
     """
+    import math
+
+    def _safe_float_lp(val):
+        if val is None or isinstance(val, bool):
+            return None
+        try:
+            f = float(val)
+        except (TypeError, ValueError):
+            return None
+        return f if math.isfinite(f) else None
+
     lp_obj = choice.get("logprobs") if isinstance(choice, dict) else None
     if not isinstance(lp_obj, dict):
         return None, None
@@ -60,12 +71,12 @@ def extract_token_logprobs(choice):
         for entry in content:
             if not isinstance(entry, dict):
                 continue
-            lp = entry.get("logprob")
-            if lp is None:
+            f = _safe_float_lp(entry.get("logprob"))
+            if f is None:
                 continue
             tok = entry.get("token")
             toks.append("" if tok is None else str(tok))
-            lps.append(float(lp))
+            lps.append(f)
         if lps:
             return toks, lps
 
@@ -74,10 +85,11 @@ def extract_token_logprobs(choice):
     if isinstance(raw_toks, list) and isinstance(raw_lps, list) and len(raw_toks) == len(raw_lps):
         toks, lps = [], []
         for tok, lp in zip(raw_toks, raw_lps):
-            if lp is None:
+            f = _safe_float_lp(lp)
+            if f is None:
                 continue
             toks.append("" if tok is None else str(tok))
-            lps.append(float(lp))
+            lps.append(f)
         if lps:
             return toks, lps
 
@@ -205,14 +217,29 @@ def main():
     ap.add_argument("--sandbox", default="auto")
     ap.add_argument("--budget-min", type=float, default=0, help="start no new task after this many minutes (0 = no limit)")
     a = ap.parse_args()
+    from urllib.parse import urlparse
+
+    def _validate_http_url(u, label):
+        parsed = urlparse(u)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc or any(c.isspace() for c in u):
+            ap.error(f"{label} must be a valid http(s):// URL (got {u!r})")
+
+    _validate_http_url(a.url, "--url")
+    if a.embed_url:
+        _validate_http_url(a.embed_url, "--embed-url")
+    if a.base_url:
+        _validate_http_url(a.base_url, "--base-url")
+
     max_tokens = a.max_tokens or (160 if a.source == "struct" else 4096)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     eurl = a.embed_url or a.url
-    model = json.loads(urllib.request.urlopen(a.url.rstrip("/") + "/v1/models", timeout=30).read())["data"][0]["id"]
+    with urllib.request.urlopen(a.url.rstrip("/") + "/v1/models", timeout=30) as resp:
+        model = json.loads(resp.read())["data"][0]["id"]
     base_model = None
     if a.base_url:
-        base_model = json.loads(urllib.request.urlopen(a.base_url.rstrip("/") + "/v1/models", timeout=30).read())["data"][0]["id"]
+        with urllib.request.urlopen(a.base_url.rstrip("/") + "/v1/models", timeout=30) as resp:
+            base_model = json.loads(resp.read())["data"][0]["id"]
     rows_path = out / "rows.jsonl"
     rows = [json.loads(l) for l in rows_path.read_text().splitlines()] if rows_path.exists() else []
     done = {(r["task"], r["cand"]) for r in rows}

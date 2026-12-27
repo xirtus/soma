@@ -40,7 +40,7 @@ struct Args {
 }
 
 impl Args {
-    fn parse(v: &[String]) -> Args {
+    fn parse(v: &[String]) -> Result<Args, String> {
         let with_value = [
             "--id",
             "--key",
@@ -61,7 +61,10 @@ impl Args {
         let mut i = 0;
         while i < v.len() {
             let a = &v[i];
-            if with_value.contains(&a.as_str()) && i + 1 < v.len() {
+            if with_value.contains(&a.as_str()) {
+                if i + 1 >= v.len() || v[i + 1].starts_with("--") {
+                    return Err(format!("flag {a} requires a value"));
+                }
                 opts.push((a.clone(), v[i + 1].clone()));
                 i += 2;
                 continue;
@@ -72,7 +75,7 @@ impl Args {
             }
             i += 1;
         }
-        Args { pos, opts, flags }
+        Ok(Args { pos, opts, flags })
     }
     fn opt(&self, k: &str) -> Option<&str> {
         self.opts.iter().rev().find(|(n, _)| n == k).map(|(_, v)| v.as_str())
@@ -107,7 +110,7 @@ fn main_() -> Result<i32, String> {
         print!("{USAGE}");
         return Ok(2);
     };
-    let a = Args::parse(&argv[1..]);
+    let a = Args::parse(&argv[1..])?;
     match cmd.as_str() {
         "sandbox-job" => Ok(run::sandbox_job(Path::new(a.need(0, "job file")?), a.flag("--lo-up"))),
         "keygen" => {
@@ -152,7 +155,19 @@ fn main_() -> Result<i32, String> {
                 );
                 return Ok(0);
             }
-            let proof_path = Path::new(a.need(0, "proof json")?);
+            // Fail closed on unknown flags or extra positional args so typos never bypass --trust / pins.
+            for f in &a.flags {
+                if f != "--help" {
+                    return Err(format!("unknown flag for verify-proof: {f}"));
+                }
+            }
+            if a.pos.len() != 1 {
+                return Err(format!(
+                    "verify-proof expects exactly 1 proof path, got {}",
+                    a.pos.len()
+                ));
+            }
+            let proof_path = Path::new(&a.pos[0]);
             let proof = ReplayProof::load_json(proof_path).map_err(|e| e.to_string())?;
             let craft_hash = match a.opt("--craft-hash") {
                 Some(h) => norm_hash(h)?,
