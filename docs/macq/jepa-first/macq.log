@@ -1,8 +1,8 @@
-   Compiling zebra-cli v0.1.0 (/Users/xmacbookm5/Projects/soma/fnords-runs/jepa-first/zebra/crates/zebra-cli)
+   Compiling zebra-cli v0.1.0 (<repo>/fnords-runs/jepa-first/zebra/crates/zebra-cli)
     Finished `release` profile [optimized + debuginfo] target(s) in 17.96s
 [notice] A new release of pip is available: 26.1 -> 26.3
-[notice] To update, run: /Users/xmacbookm5/Projects/soma/fnords-runs/jepa-first/venv/bin/python3.13 -m pip install --upgrade pip
-[zebra] imported 255 tensors, 1724 MiB of weights, into /Users/xmacbookm5/Projects/soma/fnords-runs/jepa-first/llama32-3b-mlx4.gguf
+[notice] To update, run: <repo>/fnords-runs/jepa-first/venv/bin/python3.13 -m pip install --upgrade pip
+[zebra] imported 255 tensors, 1724 MiB of weights, into <repo>/fnords-runs/jepa-first/llama32-3b-mlx4.gguf
 [53] struct1-0-0052 levels=[1, 1, 1, 1] 4884s
 time budget of 80 min used up: stopping before struct1-0-0053
 212 rows, 53 tasks; level counts [1, 149, 14, 48]
@@ -49,4 +49,4 @@ Collecting took 81 min.
 - rank 256: jepa 12.5%, probe 12.5%, logprob 37.5% (no difference the sign test can see)
 Collecting took 116 min.
 
-/Users/xmacbookm5/.macq/queue/20261206-082531-jepa-first.sh: line 30:  9533 Terminated: 15          "$Z" serve "$MODEL" --port $PORT -c 8192 --timeout 1800 > "$MACQ_OUT/zebra-serve.log" 2>&1  (wd: ~/Projects/soma/soma-repo)
+<macq>/queue/20261206-082531-jepa-first.sh: line 30:  9533 Terminated: 15          "$Z" serve "$MODEL" --port $PORT -c 8192 --timeout 1800 > "$MACQ_OUT/zebra-serve.log" 2>&1  (wd: ~/Projects/soma/soma-repo)
