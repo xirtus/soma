@@ -133,3 +133,27 @@ def test_scale_benchmark_1500_triples() -> None:
         assert bench["mlx_recall"] >= 0.97
         assert bench["mlx_queries_per_sec"] is not None
         assert bench["mlx_queries_per_sec"] > 0.0
+
+
+def test_auto_backend_uses_numpy_for_small_batches(monkeypatch: pytest.MonkeyPatch) -> None:
+    mem = HierarchicalHolographicEGM(dim=256, n_buckets=4, storage_dtype="float16")
+    mem.store_batch([("sym_a", "defined_in", "file:a.rs")])
+
+    calls: list[str] = []
+    orig_np = mem._query_batch_numpy
+    orig_mx = mem._query_batch_mlx
+
+    def spy_np(*args, **kwargs):
+        calls.append("numpy")
+        return orig_np(*args, **kwargs)
+
+    def spy_mx(*args, **kwargs):
+        calls.append("mlx")
+        return orig_mx(*args, **kwargs)
+
+    monkeypatch.setattr(mem, "_query_batch_numpy", spy_np)
+    monkeypatch.setattr(mem, "_query_batch_mlx", spy_mx)
+
+    res = mem.query_batch_settled([("sym_a", "defined_in")], backend="auto")
+    assert res[0][0] == "file:a.rs"
+    assert calls == ["numpy"]

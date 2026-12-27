@@ -416,6 +416,11 @@ class HierarchicalHolographicEGM:
         resolved = _resolve_backend(backend)
         if not queries:
             return []
+        # For small online batches, Metal/MLX dispatch + eval sync (~6-7 ms on macOS)
+        # dominates the tiny matmul; route backend="auto" to NumPy CPU (<0.1 ms) while
+        # preserving explicit backend="mlx" and batched GPU execution.
+        if backend == "auto" and resolved == "mlx" and len(queries) < 64:
+            resolved = "numpy"
 
         buckets, K_fft = self._prepare_query_batch(queries)
         if resolved == "mlx":
