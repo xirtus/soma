@@ -1,8 +1,9 @@
 # mlx-recover (Fnords)
 
-A headless, declarative model refinery for Apple Silicon. A YAML recipe drives a chain of stages
-that shrink an MLX model, win back the quality that was lost, prove it with gates, and emit an
-unfused adapter as a `.craft` bundle (see [`CONTRACT.md`](../../CONTRACT.md)).
+A headless, declarative model refinery built on MLX (GPU-accelerated on Metal; CPU backend available
+on Linux for automated tests and small runs). A YAML recipe drives a chain of stages that shrink an
+MLX model, win back the quality that was lost, prove it with gates, and emit an unfused adapter as a
+`.craft` bundle (see [`CONTRACT.md`](../../CONTRACT.md)).
 
 ```
 fnords plan   recipes/granite-1b-a400m-reap.yaml   # validate, show what each stage reads (no MLX needed)

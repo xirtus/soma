@@ -152,15 +152,15 @@ def main(argv: list[str] | None = None) -> int:
     sub_organs = p_organs.add_subparsers(dest="organs_cmd", required=True)
     common(sub_organs.add_parser("list"))
 
-    p_demo = sub.add_parser("demo", help="run the 4-tier living organism end-to-end demo")
+    p_demo = sub.add_parser("demo", help="run the end-to-end bundle demo")
     p_demo.add_argument("--dir", default=None, help="directory in which to create the demo bundle")
 
     p_serve = common(sub.add_parser("serve", help="launch the live Soma HTTP server"))
     p_serve.add_argument("--host", default="127.0.0.1", help="bind host (default: 127.0.0.1)")
     p_serve.add_argument("--port", type=int, default=8088, help="bind port (default: 8088)")
 
-    p_daemon = common(sub.add_parser("daemon", help="run the autonomous homeostatic curiosity daemon"))
-    p_daemon.add_argument("--max-cycles", type=int, default=None, help="maximum curiosity cycles to run")
+    p_daemon = common(sub.add_parser("daemon", help="run the background verification and discovery daemon"))
+    p_daemon.add_argument("--max-cycles", type=int, default=None, help="maximum cycles to run")
 
     p_report = common(sub.add_parser("report", help="generate the ApexLM-style Markdown R&D report (REPORT.md)"))
     p_report.add_argument("--out", default=None, help="output path (default: <bundle>/rsi/REPORT.md)")
@@ -173,13 +173,13 @@ def main(argv: list[str] | None = None) -> int:
     p_burnin.add_argument("--best-of", type=int, default=2, help="Best-of-N candidate count (default: 2)")
     p_burnin.add_argument("--max-tokens", type=int, default=48, help="max generation tokens (default: 48)")
 
-    p_bench = sub.add_parser("benchmark", help="run the live 40-wave Apple Silicon Grand Benchmark & RSI Scorecard")
+    p_bench = sub.add_parser("benchmark", help="run the subsystem benchmark suite and scorecard")
     p_bench.add_argument("--out-dir", default=None, help="optional directory for grand_benchmark.json & GRAND_SCORECARD.md")
 
     p_audit = common(sub.add_parser("audit", help="run the adversarial red-team & safety audit on a bundle"))
     p_audit.add_argument("--craft", default=None, help="optional candidate craft directory to audit")
 
-    p_lineage = common(sub.add_parser("lineage", help="verify phylogenetic lineage and export Merkle provenance"))
+    p_lineage = common(sub.add_parser("lineage", help="verify epoch lineage and export Merkle provenance"))
     p_lineage.add_argument("--out", default=None, help="optional path to write merkle provenance JSON")
 
     p_snap = sub.add_parser("snapshot", help="export or import a portable BLAKE3-verified .soma-pack archive")

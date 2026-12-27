@@ -6,9 +6,9 @@
 
 ---
 
-## 1. Architectural Synthesis: Why These Two Ideas Complete `.soma`
+## 1. Architectural Synthesis: Why These Two Ideas Fit `.soma`
 
-`.soma` already separates a living AI organism into four unified-memory tiers on Apple Silicon (`manifest.toml` epoch pointer + 1ms atomic rollback):
+`.soma` separates a model deployment into four memory tiers across any CPU or GPU host (`manifest.toml` epoch pointer + atomic rollback):
 
 ```mermaid
 flowchart TB

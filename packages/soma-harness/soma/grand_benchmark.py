@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Wave 39: Live Grand 40-Wave Benchmark & Scorecard.
+"""Subsystem Benchmark & Scorecard.
 
-Runs a fast (<5s), real, live Apple Silicon benchmark exercising the headline
-subsystems across Megawaves I-VIII:
+Runs a fast (<5s) local benchmark across CPU (and optional GPU/MLX when available)
+exercising key experimental subsystems:
   1. Holographic EGM Density & Multi-Hop Reasoning (`egm.holographic_scale`,
      `egm.holographic_multihop`)
-  2. Damped Symplectic Settling & Native Metal/MLX Parallel EGM
-     (`egm.symplectic_egm`, `egm.mlx_egm_kernel`)
+  2. Damped Symplectic Settling & Parallel EGM (`egm.symplectic_egm`,
+     `egm.mlx_egm_kernel`)
   3. Dual-Loop Verifier-Synthesizing RSI (`egm.co_decode`)
   4. Quality-Diversity Pareto Archive & ZPD Adaptive Curriculum
      (`soma.pareto_archive`, `soma.curriculum`)
-  5. 4-Pillar Vals-Style `SomaRsiIndex` Composite Scorecard (`soma.rsi_index`)
+  5. Composite Scorecard (`soma.rsi_index`)
 """
 from __future__ import annotations
 

@@ -1,112 +1,97 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# SOMA Master Roadmap: From Static Monoliths to Living, Relativity-First AI Organisms
+# Soma Roadmap
 
-> **Core Thesis:** Frontier LLMs burn 80–90% of their weights acting as a lossy encyclopedia and burn quadratic compute attending over flat 1D token histories. **Soma** replaces the dead binary monolith with a **4-Tier Microkernel Living AI** (~24 GB active RAM, unlimited SSD `.craft` library) where **facts live in exact `.handbook` tables**, **intuition lives in hot-swappable `.craft` deltas**, **reasoning settles bidirectionally in Relativity-First Equilibrium Graph Machines (EGM)**, **consequences are simulated in a Tier 1 World-Model Critic (RSI-JEPA)**, **mid-session experience adapts a Tier 3 Fast-Weight Cortex**, and **overnight `soma sleep` compounds capability through verifier-grounded recursive self-improvement (RSI)** with 1 ms atomic epoch rollbacks.
+> **Core Idea:** Standard local model setups bake reference facts into dense weights, rely on flat token windows for state, and overwrite checkpoints in place. **Soma** separates a model deployment into four layers that run on any hardware (Linux, macOS, Windows, SexOS; CPU or GPU): an **immutable base model**, **hot-swappable `.craft` adapters and exact `.handbook` lookup tables**, **optional constraint solvers (`egm/`) and candidate critics**, and **verifier-gated offline training (`soma sleep`, `soma learn`, `soma tune`)** with atomic epoch rollback.
 
 ---
 
-## 0. Where We Stand Today (Verified Baseline)
+## 0. Verified Baseline
 
-The microkernel plumbing in this repository is already real, tested, and cross-verified in Python and `no_std` Rust:
+The core bundle plumbing in this repository is implemented, tested, and cross-verified between Python and `#![no_std]` Rust:
 
 - **Contract & Core (`CONTRACT.md` v0.1/v0.2, `packages/soma-contract`, `crates/soma-core`):** BLAKE3 content-addressed bundles, Ed25519 signatures, atomic `manifest.toml` flips, immutable `epochs/epoch_NNNN.toml`, receipt gates, and cross-language parity vectors.
-- **Fnord's Model Agency (`packages/mlx-recover`, `crates/fnords-rs`):** Mixed-precision MLX quantization, REAP MoE expert pruning, disk-backed top-k teacher dumps, DWQ, unfused Recover-LoRA (`1.002×` float perplexity on Qwen3-1.7B at <1/3 size), and Distillery.
-- **Nightly Loop (`packages/soma-harness`):** `soma work` + `soma sleep` proven end-to-end on real weights (`0/24 → 10/24 → 14/24` held-out Rust tasks across two nights).
-- **Deterministic Verifiers & Hub (`evals/`, `crates/soma-hub`):** 48 sandboxed compiler-verified Rust/SexOS tasks, hidden-split rotation, and a local craft hub with canary → beta → stable channels.
-- **EGM Prototype (`egm/`):** 9 falsifiable rounds proving that tiny typed factor graphs crush transformers on size/depth generalization (85% vs 42% BiGRU on unseen nesting depth), run backwards by settling (96.7% vs 28.5% inverse BiGRU), transfer flatly across board sizes with order-statistic pooling (`top-2`), and solve 82.8% single-pass / 94.4% (16 restarts) of Sudoku-hard with 81k parameters on CPU.
+- **Fnords Model Refinery (`packages/mlx-recover`, `crates/fnords-rs`):** Mixed-precision quantization, REAP MoE expert pruning, disk-backed top-k teacher dumps, DWQ, unfused recovery LoRA (`1.004×` float perplexity on `Qwen3-1.7B` at <1/3 size), and Distillery.
+- **Nightly Loop (`packages/soma-harness`):** `soma work` + `soma sleep` verified end-to-end on real weights (`0/24 → 10/24 → 14/24` held-out Rust tasks across two cycles).
+- **Deterministic Verifiers & Hub (`evals/`, `crates/soma-hub`):** 48 sandboxed compiler-verified Rust/SexOS tasks, hidden-split rotation, and a static-file craft hub with `canary → beta → stable` channels.
+- **EGM Prototype (`egm/`):** 9 falsifiable rounds showing that small typed factor graphs generalize better than sequence models on unseen nesting depth (`85%` vs `42%` BiGRU), run backwards by energy settling (`96.7%` vs `28.5%` inverse BiGRU), transfer across board sizes with `top-2` order-statistic pooling, and solve `82.8%` single-pass / `94.4%` (16 restarts) of Sudoku-hard with 81k parameters on CPU.
 
-**What was missing:** EGM was quarantined from the runtime, Tier 1 (RSI-JEPA World-Model Critic) and Tier 3 (Live Plasticity / Fast-Weights) were deferred, `.handbook` tables were injected only as prompt text instead of clamped as hard energy constraints, and `soma sleep` relied on reference solutions instead of curiosity-driven self-play.
-
-**This roadmap closes every one of those gaps and pushes Soma into a genuinely post-LLM architecture.**
+**Gaps targeted by this roadmap:** integrating `egm/` with the runtime, testing a pre-execution candidate critic and session-level memory outside base weights, using `.handbook` tables as hard constraints rather than prompt text alone, and moving `soma sleep` beyond static reference solutions toward verifier-guided self-play.
 
 ---
 
-## 1. The Five Pillars of Living, Relativity-First AI
+## 1. Architecture Tracks
 
-### Pillar I — Relativity-First Equilibrium Graph Machines (EGM)
-*Replacing flat weights and flat KV caches with relational energy landscapes.*
+### Track I — Equilibrium Graph Machines (`egm/`)
+*Typed factor graphs and hard constraint clamping alongside dense LLMs.*
 
-Static transformers store memorized answers inside frozen matrices and store context as a linear sequence of token vectors. An EGM stores **local relational laws** (typed factors with ports) and instantiates a **live factor graph** for the current world state:
+Instead of storing every exact rule inside dense weights or a long prompt, an EGM defines typed factors with ports and settles a factor graph for the current problem:
 
-1. **Zero-Weight Exact Truth via `.handbook` Hard Clamping:**
-   ABI layouts, hardware MMIO register offsets, C/Rust type invariants, and formal specs never enter neural weights or bloat the KV cache. They are loaded from `.handbook` and **clamped directly onto EGM variable nodes as infinite-energy boundary conditions** ($E_{\text{hard}} = \infty$ on violation). Changing a spec updates the organism's behavior instantaneously at zero retrain cost.
-2. **Contrastive Energy Calibration (Energy as Self-Verifier):**
-   Standard cross-entropy training teaches an EGM *where to go*, not *how to recognize when it failed*. Adding a **contrastive negative-sample energy margin** pushes invalid settled states up in energy so that residual settling energy $E^*(x)$ becomes a reliable, calibrated confidence & anomaly detector—even without an external verifier.
+1. **Exact Constraints via `.handbook` Hard Clamping:**
+   ABI layouts, MMIO register offsets, struct alignment rules, and protocol specs live in `.handbook` files and clamp EGM variable nodes directly as hard boundary conditions. Updating a spec changes solver behavior immediately without retraining.
+2. **Contrastive Energy Calibration:**
+   Adding a contrastive negative-sample energy margin pushes invalid states to higher energy so residual settling energy $E^*(x)$ acts as a calibrated confidence and anomaly signal even before running an external verifier.
 3. **Order-Statistic & Attention-Normalized Factor Pooling:**
-   Building on Round 7–8's `top-2` breakthrough, all variable-arity factors use scale-free order-statistic / attention pooling so relational laws generalize zero-shot from 10-node toys to 10,000-node codebases.
-4. **Relational Context Graph (Post-KV Working Memory):**
-   Instead of stuffing 100k tokens of a repository or debugging history into a flat KV cache, Soma maintains a **persistent typed graph** of active entities (files, structs, functions, registers, hypotheses, verifier verdicts) with typed edges (`depends_on`, `mutates`, `violates_invariant`, `verified_by`). The EGM relaxes over this graph; the LLM spine only attends to the **highest-tension (unresolved/high-energy) subgraph**.
-5. **Hybrid Training Rule (Pragmatic Plasticity):**
-   Use fast truncated backprop / PC-ALM + spectral norm capping offline during `soma sleep` to train factor potentials, and use **local energy clamping + low-rank fast-weight factor deltas** online during inference.
-6. **First-Class `soma.craft/0.2` Organs (`kind = "organ"`):**
-   Every EGM solver ships as a signed, content-addressed `.craft` organ (GGUF weights + `craft.toml` + `router_trigger.vec` + verifier receipt), hot-mounted alongside LoRA crafts in `soma-harness`.
+   Building on Round 7–8's `top-2` pooling, variable-arity factors use scale-free pooling so local relational rules transfer across larger problem graphs.
+4. **Structured Working Graph:**
+   Maintain a typed graph of active entities (files, structs, functions, registers, hypotheses, verifier verdicts) with typed edges (`depends_on`, `mutates`, `violates_invariant`, `verified_by`) so the base LLM only needs to inspect unresolved nodes rather than re-reading an entire repository.
+5. **Hybrid Training:**
+   Train factor potentials offline (truncated backprop / PC-ALM + spectral norm capping) and apply hard clamps online during inference.
+6. **Packaging as `soma.craft/0.2` (`kind = "organ"`):**
+   Ship EGM solvers as signed, content-addressed `.craft` directories (GGUF/safetensors weights + `craft.toml` + `router_trigger.vec` + verifier receipt) mounted alongside LoRA crafts.
 
 ---
 
-### Pillar II — Tier 1: Resident World-Model Critic (RSI-JEPA)
-*The mental wind tunnel: simulating consequences in latent space before touching slow reality.*
+### Track II — Candidate Critic (`RSI-JEPA` / Latent Scoring)
+*Filtering bad candidates before paying for slow compiler or VM runs.*
 
-Running `cargo test`, Ghidra, or QEMU takes seconds to minutes. A living mind simulates consequences in milliseconds before acting:
+Running `cargo test`, Ghidra, or QEMU takes seconds to minutes. A small resident critic attempts to score candidates in milliseconds before execution:
 
-1. **Latent Action-Consequence Prediction (`<15 ms`):**
-   A compact resident critic (~50M–2B, scaling from laptop to M5 Ultra) maps `(context_state, proposed_action_or_patch, handbook_constraints)` into a latent outcome embedding and predicts:
-   - `pass_probability` (will the deterministic verifier accept this?),
-   - `failure_mode` (`compile_error`, `test_failed`, `timeout`, `invariant_violation`, `clean`),
-   - `epistemic_surprise` (how far outside the critic's calibrated world model is this state?).
-2. **Best-of-N Pre-Execution Filtering & Tree Search:**
-   When the Spine generates $N$ candidate patches or plans, the Tier 1 Critic + EGM energy scorer prunes doomed candidates in milliseconds before paying for a single compiler or VM invocation.
-3. **Counterfactual Dreaming During `soma sleep`:**
-   Overnight, the critic replays the day's high-surprise failures and generates *perturbed counterfactuals* (altering a constraint, register width, or alignment rule) to sharpen decision boundaries rather than memorizing one happy-path fix.
-4. **Continuous Calibration from Reality:**
-   Every real deterministic verdict (`record_verdict`) updates the critic's calibration buffer; during `soma sleep`, the critic is retrained on `(predicted_outcome, actual_verdict)` pairs so its intuition tracks reality as the organism evolves.
+1. **Pre-Execution Outcome Prediction:**
+   Maps `(context, candidate_patch, handbook_constraints)` to predicted `pass_probability`, `failure_mode` (`compile_error`, `test_failed`, `timeout`, `invariant_violation`, `clean`), and uncertainty/surprise.
+2. **Best-of-N Filtering & Search Pruning:**
+   When generating $N$ candidate patches or plans, the critic + EGM energy scorer prunes low-probability candidates before invoking the compiler or VM.
+3. **Counterfactual Replay During `soma sleep`:**
+   Overnight runs replay high-surprise failures with perturbed constraints (register width, alignment, edge cases) to sharpen decision boundaries.
+4. **Continuous Calibration from Real Verdicts:**
+   Every deterministic verdict (`record_verdict`) feeds a calibration buffer so the critic stays aligned with actual verifier outcomes.
 
 ---
 
-### Pillar III — Tier 3: Live Plasticity & Fast-Weight Cortex
-*Never making the same mistake twice inside a session.*
+### Track III — Session Memory & Bounded Plasticity
+*Keeping live session facts exact without mutating base weights.*
 
-Inspired by **Titans (test-time neural memory with surprise + momentum + decay)** and **Test-Time Training (TTT)**:
-
-1. **Surprise-Gated Fast-Weight Scratchpad (`plasticity/fast_weights.*`):**
-   When a verifier returns an unexpected failure (high surprise = $|y_{\text{actual}} - \hat{y}_{\text{critic}}|$ or high residual EGM energy), Tier 3 immediately updates an ephemeral fast-weight associative memory using momentum + decay—biasing retrieval, craft selection, and prompt/constraint injection for the rest of the session without touching Tier 0.
-2. **Live Relational Working Graph:**
-   Tracks active entities, proven facts, disproven hypotheses, and unresolved constraint tensions across turns. Solved constraints drop to zero energy; broken invariants glow at high energy until resolved.
+1. **Ephemeral Fast-Weight / Associative Scratchpad (`plasticity/`):**
+   Unexpected verifier failures update an ephemeral session-scoped memory buffer to bias retrieval and craft selection within the current session without modifying base weights.
+2. **Live Working Graph:**
+   Tracks active entities, verified facts, disproven hypotheses, and unresolved constraint violations across turns.
 3. **Append-Only Surprise Replay (`plasticity/surprise_replay.jsonl`):**
-   High-surprise turns, failed hypotheses, and eventual breakthroughs are appended to `surprise_replay.jsonl`. Ephemeral fast-weights dissolve cleanly when a session ends, while high-value insights graduate into permanent Tier 2 `.craft` updates during `soma sleep`.
+   Records high-surprise turns and eventual fixes. Session buffers reset cleanly at session end; validated improvements only become permanent after passing a `soma sleep` gate.
 
 ---
 
-### Pillar IV — Verifier-Grounded Self-Play RSI (`soma sleep` v2)
-*Compounding intelligence without model collapse.*
+### Track IV — Verifier-Grounded Training (`soma sleep` v2)
+*Iterative improvement anchored to external verifiers.*
 
-Unbounded self-training without ground truth collapses into sycophantic mush. Soma achieves safe, compounding RSI by anchoring every permanent weight change to **hard deterministic verifiers** and **atomic epoch gates**:
+Self-training without external ground truth degrades quickly. Soma requires every permanent weight update to clear a deterministic verifier and an atomic epoch gate:
 
-1. **Epistemic Curiosity (Residual-Energy Targeting):**
-   Instead of passively waiting for failures or cloning generator reference solutions, `soma sleep` ranks domains and failure families by **epistemic surprise + residual EGM energy**—allocating practice compute to the exact frontier where the organism's world model is most uncertain.
-2. **Self-Play + Compiler/Verifier Feedback Loops:**
-   For each targeted frontier task, the organism runs multi-attempt **Critic-guided Best-of-N + EGM constraint settling + compiler error repair**. Verified self-discovered solutions (`self`) are prioritized over reference solutions (`reference`), with replay mixing to prevent catastrophic forgetting.
-3. **Multi-Tier Consolidation in One Atomic Epoch Flip:**
-   A single `soma sleep` cycle can propose coordinated updates across:
-   - Tier 1 World-Model Critic calibration weights,
-   - Tier 2 SLoRA `.craft` adapters and EGM `.organ` factor weights,
-   - Tier 2 `.handbook` newly verified deterministic facts (from Distillery).
-   Everything trains in `staging/`, passes held-out + regression gates, and promotes via **one atomic `manifest.toml` flip** (1 ms rollback on any regression).
+1. **Uncertainty-Targeted Practice:**
+   Rank failure families by surprise and residual error so overnight training focuses on tasks the model currently misses.
+2. **Compiler/Verifier Feedback Loops:**
+   Run multi-attempt generation with compiler error feedback and record verified self-discovered fixes (`source = "self"`) alongside replay anchors to prevent regression.
+3. **Atomic Multi-Artifact Promotion:**
+   Candidate critic updates, LoRA `.craft` adapters, EGM `.organ` weights, and `.handbook` updates train in `staging/`, run held-out + regression gates, and promote together via one atomic `manifest.toml` flip (with instant rollback).
 
 ---
 
-### Pillar V — Virtual Memory Paging, Fnord's Model Agency & Federated Craft Guilds
-*Intelligence per gigabyte locally; N+1 sovereignty globally.*
+### Track V — Adapter Paging, Fnords & Federated Hubs
+*Running efficiently across consumer laptops, workstations, servers, and OS targets.*
 
-1. **Virtual Memory Paging for Crafts (`~24 GB` Active RAM, Infinite SSD Library):**
-   - Replace keyword-only routing with **hybrid semantic (`router_trigger.vec` cosine similarity) + domain/keyword routing**.
-   - Support **multi-craft composition**: mount 1 Spine + active SLoRA(s) + N EGM Organs + Mamba/SSM memory modules + clamped `.handbook` tables simultaneously, LRU-evicting cold cartridges to NVMe SSD.
-2. **Fnord's Model Agency (`fnords-rs` + Guided Refinery UI):**
-   - Headless Rust forge (`quantize_mixed`, `plan_bits`, `reap_prune`, `teacher_dump`, `recover_dwq`, `recover_lora`, `validate_gate`, `package`) streaming structured JSON telemetry.
-   - Zero-jargon 4-step Refinery UI (memory simulator, plain-English strategy comparison, before/after recovery sandbox, one-click `.craft` + `recipe.yaml` + `reproduce.json` publisher).
-3. **Federated Craft Guilds (`soma-hub` + Tapestry N+1 Sovereignty):**
-   - Private repos, binaries, QEMU traces, and proprietary `.handbook` tables **never leave the local machine**.
-   - Only tiny, signed `.craft` deltas (5 MB–2 GB) and verified open `.handbook` tables travel.
-   - Independent hubs verify claims in networkless sandboxes against **rotating hidden eval splits**, issuing Ed25519 hub receipts (`canary → beta → stable`). Local gates always have final veto.
+1. **Demand-Paged Adapter Loading:**
+   Extend keyword/domain routing with optional embedding triggers (`router_trigger.vec`) and LRU adapter eviction so disk-backed libraries of `.craft` adapters stay within any host RAM budget.
+2. **Fnords Model Refinery (`fnords-rs` + `packages/mlx-recover`):**
+   Declarative YAML pipeline (`quantize_mixed`, `plan_bits`, `reap_prune`, `teacher_dump`, `recover_dwq`, `recover_lora`, `validate_gate`, `package`) with structured telemetry and reproducible recipes.
+3. **Federated Craft Hubs (`soma-hub`):**
+   Private repos, binaries, and proprietary `.handbook` files stay local. Only signed `.craft` deltas and open `.handbook` tables are shared. Independent hubs re-verify claims in networkless sandboxes against rotating hidden splits and issue Ed25519 receipts (`canary → beta → stable`), while local gates always keep final veto.
 
 ---
 
@@ -114,22 +99,22 @@ Unbounded self-training without ground truth collapses into sycophantic mush. So
 
 | Phase | Target | Key Deliverables | Verification Gate |
 |---|---|---|---|
-| **Phase 0** | **Canonical Consolidation** | Unify `macq-src` as the single source of truth; keep `soma-core`, `fnords-rs`, `soma-hub`, `soma-contract`, `soma-harness`, `evals`, and `egm` green under CI. | `cargo test` + `pytest` 100% green. |
-| **Phase 1** | **EGM Organ + `.handbook` Clamping** *(Building Now)* | Contrastive energy calibration in `egm/`; `egm/handbook_clamp.py` loading Soma `.handbook` tables as hard boundary constraints; `egm/organ.py` packaging trained solvers into verified `soma.craft/0.2` (`kind = "organ"`) bundles + live settling runtime. | `soma-contract verify-craft` passes on emitted organ; clamped settling beats unclamped & calibrated energy separates valid vs invalid states. |
-| **Phase 2** | **Tier 1 World-Model Critic** *(Building Now)* | `packages/soma-harness/soma/critic.py`: latent trajectory & outcome critic (`predict`, `rerank`, `calibrate`) scoring `(prompt, candidate, handbook)` in `<15 ms`, integrated into `soma-harness` and `soma sleep`. | Critic AUC/accuracy improves after calibration; best-of-N reranking beats random selection on synthetic & real traces. |
-| **Phase 3** | **Tier 3 Live Plasticity & Relational Context** *(Building Now)* | `packages/soma-harness/soma/plasticity.py`: Titans-style `FastWeightScratchpad` (surprise + momentum + decay), `RelationalGraph` (typed entity/invariant/tension working memory), and `plasticity/surprise_replay.jsonl`. | High-surprise verdicts update fast-weights & replay log; relational graph surfaces highest-tension subgraph; session state persists and resets cleanly. |
-| **Phase 4** | **Unified Harness, Embedding Router & `soma sleep` v2** *(Building Now)* | Upgrade `crafts.py` (`router_trigger.vec` cosine routing + multi-craft selection), `orchestrator.py` (wire Tier 1 Critic, Tier 2 EGM Organ settling, Tier 3 Plasticity), and `sleep.py` (ingest `surprise_replay.jsonl`, curiosity-ranked practice, overnight critic calibration). | All existing `soma-harness` + parity tests remain 100% green; new end-to-end tests verify full 4-tier wake/sleep cycle. |
-| **Phase 5** | **Hardware Scale-Up & QEMU Verifier** | Implement `verify.type = "qemu"` in `evals/`; run M5 Ultra (256 GB) bring-up recipe for Kimi K3.1 REAP80 (~185 GiB mixed + unfused Recover-LoRA); wire Lugosi/Fnord's Refinery UI to `fnords-rs` telemetry. | Full 48-task + QEMU boot verification passes; zero-touch M5 Ultra forge completes within 230 GiB wired ceiling. |
-| **Phase 6** | **Far-Horizon v2.0–v3.0 (Post-LLM)** | Native Metal/MLX continuous EGM relaxation kernels; block-diffusion Tier 0 spines; multi-agent `.soma` swarms sharing one zero-copy BLAKE3 spine in unified RAM; **Meta-EGM** (organisms synthesizing new factor-graph topologies during sleep for unseen domains). | Autonomous multi-domain mastery compounding across weeks of sleep cycles with zero regression on hidden rotating evals. |
+| **Phase 0** | **Canonical Consolidation** | Keep `soma-core`, `soma-runtime`, `fnords-rs`, `soma-hub`, `soma-contract`, `soma-harness`, `evals`, and `egm` green under CI across Linux and macOS. | `cargo test` + `pytest` green. |
+| **Phase 1** | **EGM Organ + `.handbook` Clamping** | Contrastive energy calibration in `egm/`; `egm/handbook_clamp.py` loading `.handbook` tables as hard constraints; `egm/organ.py` packaging solvers into verified `soma.craft/0.2` (`kind = "organ"`) bundles. | `soma-contract verify-craft` passes; clamped settling beats unclamped and calibrated energy separates valid vs. invalid states. |
+| **Phase 2** | **Candidate Critic** | `packages/soma-harness/soma/critic.py`: outcome critic (`predict`, `rerank`, `calibrate`) scoring `(prompt, candidate, handbook)`, integrated into `soma-harness` and `soma sleep`. | Critic accuracy/AUC improves after calibration; best-of-N reranking beats random selection. |
+| **Phase 3** | **Session Memory & Working Graph** | `packages/soma-harness/soma/plasticity.py`: ephemeral `FastWeightScratchpad`, `RelationalGraph` working memory, and `plasticity/surprise_replay.jsonl`. | High-surprise verdicts update session state and replay log; state persists and resets cleanly. |
+| **Phase 4** | **Unified Harness & `soma sleep` v2** | Embedding trigger routing + multi-craft selection in `crafts.py`, orchestrator wiring, and `sleep.py` ingesting `surprise_replay.jsonl` and calibrating the critic. | All existing `soma-harness` and parity tests stay green alongside end-to-end wake/sleep tests. |
+| **Phase 5** | **QEMU Verifier & Large-Model Scale-Up** | `verify.type = "qemu"` in `evals/`; large-model quantization/pruning recipes across high-RAM workstations and GPU servers; connecting Fnords UI to `fnords-rs` telemetry. | Full 48-task + QEMU verification passes; large-model recipes stay within target memory budgets. |
+| **Phase 6** | **Long-Term Research** | Hardware-accelerated EGM relaxation kernels (CPU SIMD, CUDA, Metal), block-diffusion co-decoding, shared-base multi-agent bundles, and automated factor-graph synthesis. | Measurable gains on hidden rotating evals with zero regression on baseline suites. |
 
 ---
 
-## 3. Guiding Principles (Non-Negotiable Invariants)
+## 3. Guiding Principles
 
-1. **Falsifiability over Hype:** Every new tier or algorithm must beat a clean baseline on a deterministic verifier or held-out split. Negative results stay documented.
-2. **Data Only in Crafts:** `.craft` bundles never ship executable code—only verified tensors, GGUF/safetensors weights, manifests, and receipts.
-3. **Fail Closed, Roll Back in 1 ms:** No promotion without a passing receipt on the exact base hash. Any regression reverts via a single atomic pointer flip.
-4. **Sovereignty by Construction:** Local data stays local. External hubs advise; the local gate decides.
+1. **Falsifiability over Hype:** Every new subsystem must beat a clean baseline on a deterministic verifier or held-out split. Negative results stay documented.
+2. **Data Only in Crafts:** `.craft` bundles never ship executable code — only verified tensors, weights, manifests, and receipts.
+3. **Fail Closed, Roll Back Atomically:** No promotion without a passing receipt on the exact base hash. Any regression reverts via a single atomic `manifest.toml` flip.
+4. **Local Control by Default:** Private data stays local. External hubs advise; the local verifier gate decides.
 
 
 ---

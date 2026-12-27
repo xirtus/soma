@@ -1,20 +1,116 @@
-# Quickstart on a 16 GB Mac
+# Soma Quickstart
 
-From a clone to a compressed model, a verified `.craft`, and a chat with it. Written for an Apple
-Silicon Mac with 16 GB of memory; everything here uses open weights and public data.
+Soma runs on Linux, macOS, and Windows (x86_64 and ARM64) on any CPU or GPU. Pick the track that matches what you want to do:
 
-You need Python 3.11 or newer, about 6 GB of free disk, and for the Zebra steps a Rust toolchain
-(`curl https://sh.rustup.rs -sSf | sh`).
+1. **[Pure-Rust core & CLI tools (any OS, no Python)](#1-pure-rust-core--cli-tools-any-os-no-python)** — build `soma-core`, `soma-runtime`, `fnords`, and `soma-hub`.
+2. **[Create and verify a `.soma` bundle (any OS, any model server)](#2-create-and-verify-a-soma-bundle-any-os-any-model-server)** — manage epochs, run deterministic evals, and serve bundles against Zebra, llama.cpp, vLLM, Ollama, or any OpenAI-compatible server.
+3. **[Optional: Compress and recover a model with Fnords (`mlx-recover`)](#3-optional-compress-and-recover-a-model-with-fnords-mlx-recover)** — quantize a model, run DWQ + unfused recovery LoRA, verify the `.craft`, and export it.
 
-## 1. Install
+---
+
+## 1. Pure-Rust core & CLI tools (any OS, no Python)
+
+The Rust workspace (`soma-core`, `soma-runtime`, `fnords-rs`, `soma-hub`) builds on Linux, macOS, and Windows with no Python runtime dependency. `soma-core` is `#![no_std]` with no default dependencies so it can be linked directly into applications and OS kernels.
+
+You need Rust 1.89+ (`curl https://sh.rustup.rs -sSf | sh`).
 
 ```sh
 git clone https://github.com/xirtus/soma && cd soma
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e packages/soma-contract -e "packages/mlx-recover[mlx,hf,soma]" -e packages/soma-harness
+cargo build --release --workspace
 ```
 
-## 2. Compress a model and win the quality back
+This builds the following binaries in `target/release/`:
+
+| Binary | Crate | Purpose |
+|---|---|---|
+| `soma-daemon` | `soma-runtime` | HTTP/SSE runtime server for a `.soma` bundle (currently uses a placeholder text generator until wired to an inference backend) |
+| `soma-distill` | `soma-runtime` | Harvest verified traces into a compact 16 KB EGM memory file |
+| `soma-solve` | `soma-runtime` | Candidate search with verifier-guided pruning |
+| `soma-review` | `soma-runtime` | Inspect, approve, or drop staged candidates in a bundle |
+| `soma-bench` | `soma-runtime` | Runtime microbenchmark suite |
+| `soma-gauntlet` | `soma-runtime` | Deterministic verification checks emitting a `soma.eval_report/0.1` JSON report |
+| `fnords` | `fnords-rs` | Declarative recipe runner, quality gates, `.craft` packager, receipts, and REAP MoE pruning |
+| `fnords-quant` | `fnords-rs` | Standalone quantization sensitivity planner |
+| `soma-hub` | `soma-hub` | Local/static community hub (`keygen`, `sign-craft`, `init`, `submit`, `serve`, `list`, `pull`) |
+
+Quick verification:
+
+```sh
+cargo test -p soma-core --features std
+./target/release/soma-bench --json | head -n 20
+./target/release/fnords --help
+./target/release/soma-hub --help
+```
+
+---
+
+## 2. Create and verify a `.soma` bundle (any OS, any model server)
+
+The Python contract library (`packages/soma-contract`) and bundle harness (`packages/soma-harness`) never load model weights themselves. They run on any CPU and talk to whatever OpenAI-compatible model server you point them at (`zebra`, `llama.cpp`, `vLLM`, `Ollama`, `mlx_lm.server`, or a remote API).
+
+Requires Python 3.11+:
+
+```sh
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e packages/soma-contract -e packages/soma-harness
+```
+
+### 2.1 Verify an existing craft and initialize a bundle
+
+```sh
+# Recompute every file hash in the example craft and validate against CONTRACT.md
+soma-contract verify-craft packages/soma-contract/examples/demo.soma/crafts/example@0.1.0.craft
+
+# Initialize a new bundle pointing at any local base model directory
+soma init my.soma --name my --base-id local/my-model --base-path /path/to/base-model-dir
+soma status -C my.soma
+```
+
+A `.soma` bundle tracks immutable snapshots (`epochs/epoch_NNNN.toml`) behind one atomic pointer (`manifest.toml`). Promoting a craft writes a new epoch after comparing baseline vs. candidate against an external verifier; `soma rollback -C my.soma` flips `manifest.toml` back to the previous epoch without modifying any files in place.
+
+See [`packages/soma-harness/README.md`](../packages/soma-harness/README.md) for configuring `models.toml`, running `soma promote`, `soma learn`, `soma tune`, and the nightly `soma work` / `soma sleep` loop.
+
+### 2.2 Run the deterministic Rust coding evals
+
+```sh
+# Validate that every task fails on its broken baseline and passes on its reference fix
+evals/soma-eval validate
+
+# Score any OpenAI-compatible model endpoint
+evals/soma-eval run --endpoint http://127.0.0.1:8080/v1 --model my-model --out report.json
+```
+
+See [`evals/README.md`](../evals/README.md) for details.
+
+### 2.3 Sign and share a `.craft` with `soma-hub`
+
+[`soma-hub`](../crates/soma-hub/README.md) is a single binary over a plain directory, not a hosted service. It takes a signed craft, re-measures it in a networkless sandbox, signs what it measured, and serves static files that clients verify before staging.
+
+```sh
+cargo build --release -p soma-hub
+./target/release/soma-hub keygen ~/.soma/author.key
+./target/release/soma-hub sign-craft path/to/my.craft --key ~/.soma/author.key
+```
+
+---
+
+## 3. Optional: Compress and recover a model with Fnords (`mlx-recover`)
+
+`packages/mlx-recover` runs declarative YAML compression and recovery recipes on top of MLX. GPU acceleration uses Metal on macOS; Linux supports the MLX CPU backend (`mlx[cpu]`) for tests and small runs. For NVIDIA CUDA / PyTorch workflows, produce a standard `safetensors` adapter directory and package/verify it with `soma-contract` or `fnords-rs`.
+
+You need Python 3.11+ and about 6 GB of free disk for the `Qwen3-0.6B` release recipe.
+
+### 3.1 Install
+
+```sh
+# macOS (Metal GPU):
+pip install -e packages/soma-contract -e "packages/mlx-recover[mlx,hf,soma]" -e packages/soma-harness
+
+# Linux (CPU-only, for tests and small models):
+pip install "mlx[cpu]" mlx-lm && pip install -e packages/soma-contract -e "packages/mlx-recover[soma,dev]" -e packages/soma-harness
+```
+
+### 3.2 Run a compression + recovery recipe
 
 ```sh
 cd packages/mlx-recover
@@ -23,39 +119,26 @@ fnords run     recipes/release-qwen3-0.6b.yaml     # downloads Qwen/Qwen3-0.6B (
 fnords compare recipes/release-qwen3-0.6b.yaml     # size against quality, one row per gate
 ```
 
-The recipe is the one the measurements point to: uniform 4-bit, then DWQ (tunes the quantization
-scales against the float model's outputs), then a small LoRA that is kept beside the weights and
-never merged into them. Calibration text is the first rows of a public dataset
-(`allenai/tulu-3-sft-mixture`), fetched once. A stage that makes things worse is thrown away by
-itself, and a finished stage is skipped when you run again.
+The default recipe runs uniform 4-bit quantization, then DWQ (tunes quantization scales against the float model's outputs), then a small LoRA kept separate from the base weights. Calibration text comes from the first rows of `allenai/tulu-3-sft-mixture`. Any stage that regresses quality is discarded automatically, and finished stages are skipped on re-run.
 
-When it ends you have, under `runs/release-qwen3-0.6b/`:
+Outputs under `runs/release-qwen3-0.6b/`:
 
 | Path | What it is |
 |---|---|
-| `stages/u4_dwq/model/` | The 4-bit model, a plain MLX folder. |
-| `qwen3-0.6b-recover.craft/` | The adapter as a `.craft`: its manifest names the exact hash of that 4-bit model, every file's hash, the recipe and each gate's numbers. |
+| `stages/u4_dwq/model/` | The 4-bit quantized base model folder. |
+| `qwen3-0.6b-recover.craft/` | The unfused adapter as a `.craft`: manifest pins the base model's exact BLAKE3 hash, every file hash, recipe metadata, and gate metrics. |
 | `base.json` | The 4-bit model's tree hash, which the craft is pinned to. |
 
-For a better model on the same machine, use `recipes/release-qwen3-1.7b.yaml` (a 3.4 GB download;
-close other large apps first, scoring the float model needs about 12 GB for a few minutes).
+For a larger model, use `recipes/release-qwen3-1.7b.yaml` (3.4 GB download; scoring the float model peaks around 12.7 GB RAM).
 
-## 3. Talk to it
+### 3.3 Serve and test the result
 
-With stock mlx-lm, straight from the run folder:
-
-```sh
-RUN=runs/release-qwen3-0.6b
-mlx_lm.generate --model $RUN/stages/u4_dwq/model --adapter-path $RUN/qwen3-0.6b-recover.craft/adapters \
-  --prompt "Explain what a mutex is in two sentences."
-```
-
-Or with [Zebra](https://github.com/xirtus/Zebra), which keeps the craft separate and lets each
-request choose whether to use it:
+With [Zebra](https://github.com/xirtus/Zebra) (cross-platform Rust inference server that keeps the craft separate and lets each request choose whether to apply it):
 
 ```sh
 git clone https://github.com/xirtus/Zebra ~/src/Zebra && (cd ~/src/Zebra && cargo build --release)
 ZEBRA=~/src/Zebra/target/release/zebra
+RUN=runs/release-qwen3-0.6b
 
 $ZEBRA import $RUN/stages/u4_dwq/model qwen3-0.6b.gguf
 $ZEBRA serve qwen3-0.6b.gguf --port 8080 --no-think --craft recover=$RUN/qwen3-0.6b-recover.craft
@@ -65,75 +148,37 @@ curl -s http://127.0.0.1:8080/v1/chat/completions -H 'content-type: application/
   "crafts": ["recover"], "max_tokens": 120}'
 ```
 
-Leave `"crafts"` out and the same server answers with the bare 4-bit model.
+Omit `"crafts"` and the same server answers with the bare 4-bit model.
 
-## 4. Check the craft like a stranger would
+Or directly with `mlx-lm`:
+
+```sh
+mlx_lm.generate --model $RUN/stages/u4_dwq/model --adapter-path $RUN/qwen3-0.6b-recover.craft/adapters \
+  --prompt "Explain what a mutex is in two sentences."
+```
+
+### 3.4 Verify, bundle, and export
 
 ```sh
 soma-contract verify-craft $RUN/qwen3-0.6b-recover.craft
-```
 
-This recomputes every hash from the files. Anyone who receives the craft can run the same check,
-and the craft will only mount on the base whose hash it names.
-
-## 5. Put it in a bundle that can roll back
-
-```sh
 soma init my.soma --name my --base-id local/qwen3-0.6b-4bit --base-path $RUN/stages/u4_dwq/model
 soma status -C my.soma
-```
 
-A `.soma` bundle is a base plus the crafts that passed its gate, with an epoch history: promoting
-a craft flips to a new epoch, `soma rollback` flips back, and nothing is edited in place. A craft
-enters only through `soma promote`, which serves the base with and without the craft, runs a
-verifier on both, and writes a receipt. See the [harness README](../packages/soma-harness/README.md)
-for the gate and for `soma sleep`, the nightly loop that trains and gates a craft from a day of
-verified work.
-
-One honest limit: the gate that ships here is the Rust coding suite in [`evals/`](../evals/README.md),
-and a 0.6B or 1.7B model solves almost none of it, so a recovery craft for a model this small
-cannot be promoted on that suite. The nightly loop's first real run used Llama 3.2 3B and its own
-generated tasks.
-
-## 6. Share
-
-The [hub](../crates/soma-hub/README.md) is a folder and a small program, not a service: it takes
-a signed craft, measures it again in a sandbox with no network, signs what it measured, and
-serves the result as static files that a client verifies before staging.
-
-```sh
-cargo build --release -p soma-hub
-./target/release/soma-hub keygen ~/.soma/author.key
-./target/release/soma-hub sign-craft $RUN/qwen3-0.6b-recover.craft --key ~/.soma/author.key
-```
-
-## 7. Publish a build
-
-`fnords export` turns a finished run into two folders ready for Hugging Face: the 4-bit model with
-a model card that carries the measured table, and the craft pinned to that model as published.
-
-```sh
 fnords export recipes/release-qwen3-0.6b.yaml --repo-id YOU/Qwen3-0.6B-4bit-fnords --out publish
-hf upload YOU/Qwen3-0.6B-4bit-fnords       publish/Qwen3-0.6B-4bit-fnords
-hf upload YOU/Qwen3-0.6B-4bit-fnords-craft publish/Qwen3-0.6B-4bit-fnords-craft
 ```
 
-A craft names its base by a hash over every file of the base folder, the model card included.
-That is why export writes the card first and only then pins the craft; a craft copied straight out
-of the run folder would not match the model once a README is added to it.
+`fnords export` writes the quantized base with its model card first, then recomputes the base hash and re-pins the craft so the published model card is covered by `[base].hash`.
+
+One honest limit: the coding gate in [`evals/`](../evals/README.md) is too hard for 0.6B or 1.7B models to pass reliably, so a recovery craft for models that small cannot be promoted on that suite. The nightly loop's first real run used Llama 3.2 3B with generated tasks.
+
+---
 
 ## What was actually run
 
-- Steps 1 to 3 with mlx-lm on a 16 GB M5 MacBook: by the job in `macq/release-qwen3-0.6b.sh`.
-  Its output lands in `docs/macq/release-qwen3-0.6b/`.
-- `zebra import` and a chat with the result, and `soma init` / `soma status`: on Linux, CPU only,
-  with `mlx-community/Qwen3-0.6B-4bit`.
-- `fnords export`: in the test suite, on the tiny model.
-- `zebra serve --craft` with an adapter trained by this recipe's stages on a short run (Linux, CPU):
-  the server lists the craft and answers with and without it. An adapter that also covers the
-  embedding table is refused by Zebra, which is why the release recipes train the layer projections only.
-- The hub's `keygen` and `sign-craft`: on the example craft in `packages/soma-contract/examples`, and
-  the signed craft still verifies. The hub signs and takes in `soma.craft/0.1` documents (what
-  Fnords writes) and does not yet accept the 0.2 crafts the nightly loop writes.
-- Not yet: a hub measuring a craft with a real model behind it, and a craft from this recipe
-  passing `soma promote`.
+- **Pure-Rust workspace (`cargo build --release --workspace`, `soma-core` tests):** verified on Linux (`x86_64`, `aarch64`) and macOS (`arm64`) with zero Python runtime dependency.
+- **`zebra import`, `zebra serve --craft`, `soma init` / `soma status`:** verified on Linux CPU-only with `mlx-community/Qwen3-0.6B-4bit`. (Adapters covering the embedding table are refused by Zebra, which is why the release recipes train layer projections only.)
+- **Fnords `release-qwen3-0.6b` & `compare-qwen3-1.7b` recipes:** run with MLX on a 16 GB M5 laptop (raw outputs in `docs/macq/release-qwen3-0.6b/` and `docs/macq/fnords-compare-qwen3-1.7b-clean/`).
+- **`fnords export`:** verified in the test suite on a tiny model.
+- **`soma-hub` `keygen` and `sign-craft`:** verified on `packages/soma-contract/examples`. `soma-hub` currently accepts `soma.craft/0.1` documents (what Fnords writes) and does not yet accept `0.2` crafts written by the nightly loop.
+- **Not yet run end-to-end:** a hub re-measuring a craft against a real model behind it, and a 0.6B/1.7B recovery craft passing `soma promote` on the full Rust eval suite.
