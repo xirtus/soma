@@ -8,11 +8,14 @@ Measures:
     (kill: < 50%)
   - Per-patch latency min/p50/p95/p99/max in microseconds (kill: p50 >= 2000 us)
 
-Writes JSON report to /Users/xmacbookm5/Projects/soma/amok-artifacts/m1_result.json.
+Optional JSON report path via ``--out`` or ``SOMA_BENCH_OUT`` env var
+(default: print JSON to stdout only, writing no file).
 """
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -29,7 +32,6 @@ from soma_evals.task import load_suite
 from soma_evals.verify import solution_files
 
 TASKS_DIR = EVALS_ROOT / "tasks" / "public"
-ARTIFACT_PATH = Path("/Users/xmacbookm5/Projects/soma/amok-artifacts/m1_result.json")
 
 # Kill thresholds
 MAX_FALSE_REJECT_RATE = 0.05
@@ -160,7 +162,16 @@ def _wrap_fence(path: str, body: str) -> str:
     return f"```rust path={path}\n{body}\n```\n"
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Benchmark M1 static Rust pre-filter gate.")
+    parser.add_argument(
+        "--out",
+        default=os.environ.get("SOMA_BENCH_OUT") or None,
+        help="Optional path to write JSON report (env: SOMA_BENCH_OUT). Default: stdout only.",
+    )
+    args = parser.parse_args(argv)
+    out_path = Path(args.out) if args.out else None
+
     tasks = load_suite(TASKS_DIR)
     n_tasks = len(tasks)
 
@@ -304,8 +315,9 @@ def main() -> int:
         },
     }
 
-    ARTIFACT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    ARTIFACT_PATH.write_text(json.dumps(result, indent=2) + "\n")
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(result, indent=2) + "\n")
 
     # Print clean summary table + JSON
     print(f"=== M1 Static Gate Benchmark ({verdict}) ===")
@@ -333,7 +345,8 @@ def main() -> int:
         print("\nFalse rejects:")
         for fr in false_rejects:
             print(f"  {fr['task_id']}: {fr['checks_failed']} — {fr['reason']}")
-    print(f"\nSaved: {ARTIFACT_PATH}")
+    if out_path is not None:
+        print(f"\nSaved: {out_path}")
     print(json.dumps(result, indent=2))
     return 0
 

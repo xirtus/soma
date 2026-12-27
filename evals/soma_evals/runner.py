@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import client, patch, prompt, report, verify
+from . import client, patch, prompt, report, static_gate, verify
 from .task import suite_digest
 
 
@@ -38,9 +38,18 @@ def run_task(task, opts, transcript_dir=None):
             model_name = resp["model"]
             rec["reply"] = resp["content"]
             new_files = patch.parse_reply(resp["content"], files)
-            v = verify.verify(task, new_files, sandbox_cmd=opts["sandbox"]["cmd"])
-            rec.update({"pass": v["pass"], "failure": v["failure"], "log": v["log"]})
-            dur += v["duration_s"]
+            sg = (
+                static_gate.check_patch(files, new_files, editable=task.editable)
+                if opts.get("static_gate")
+                else None
+            )
+            if sg is not None and not sg.ok:
+                rec.update(failure="static_gate", log=sg.reason, static_gate=sg.to_dict())
+                dur += sg.elapsed_us / 1_000_000.0
+            else:
+                v = verify.verify(task, new_files, sandbox_cmd=opts["sandbox"]["cmd"])
+                rec.update({"pass": v["pass"], "failure": v["failure"], "log": v["log"]})
+                dur += v["duration_s"]
         except client.EndpointError as e:
             rec.update(failure="endpoint_error", log=str(e))
         except patch.PatchError as e:
