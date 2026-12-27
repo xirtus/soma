@@ -21,6 +21,7 @@
 pub mod config;
 pub mod net;
 pub mod pull;
+pub mod replay_proof;
 pub mod run;
 pub mod sign;
 pub mod store;
