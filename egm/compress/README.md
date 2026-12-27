@@ -5,7 +5,7 @@ in the relations of a graph". GPL-3.0-or-later like the rest of `egm/`.
 Public data only (Qwen/Qwen3-0.6B from Hugging Face, WikiText-2). Everything
 ran on 4 CPU cores in the cloud; no Mac job was needed.
 
-Full write-up: project file `reports/egm-graph-compression-study.md`.
+Full write-up (planned, not yet landed in this interim PR): `reports/egm-graph-compression-study.md`.
 
 | Script | Question | Output |
 | --- | --- | --- |
