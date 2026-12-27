@@ -1,0 +1,225 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for tools/handbook_harvest.py (deterministic Rust -> .handbook compiler)."""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import handbook_harvest as hh  # noqa: E402
+
+TASKS_ROOT = TOOLS_DIR.parent / "evals" / "tasks" / "public"
+
+
+def test_mask_ignores_comments_nested_blocks_and_strings() -> None:
+    src = '''\
+// const FAKE_LINE: u32 = 1;
+/* outer /* const FAKE_NESTED: u32 = 2; */ const FAKE_OUTER: u32 = 3; */
+pub const REAL_STR: &str = "const FAKE_STR: u32 = 4; // not a comment";
+pub const REAL_RAW: &str = r#"const FAKE_RAW: u32 = 5;"#;
+pub fn with_lifetime<'a>(s: &'a str) -> char {
+    let _c = 'x';
+    let _e = '\\n';
+    let _b = b'Z';
+    let _ = s;
+    'a'
+}
+'''
+    masked = hh.mask_rust_comments_and_strings(src)
+    assert len(masked) == len(src)
+    assert masked.count("\n") == src.count("\n")
+    for fake in ("FAKE_LINE", "FAKE_NESTED", "FAKE_OUTER", "FAKE_STR", "FAKE_RAW"):
+        assert fake not in masked
+    assert "REAL_STR" in masked
+    assert "REAL_RAW" in masked
+    # Lifetimes must remain intact
+    assert "<'a>" in masked
+    assert "&'a str" in masked
+
+
+def test_comments_and_strings_produce_zero_false_entries(tmp_path: Path) -> None:
+    rs = tmp_path / "src" / "lib.rs"
+    rs.parent.mkdir(parents=True)
+    rs.write_text(
+        '''\
+// pub const FAKE_HEX: u32 = 0xDEAD;
+/*
+#[repr(C)]
+pub struct FakeStruct { pub x: u32 }
+*/
+/// Doc comment with buf[0..8] and buf[0] != 0x54
+pub const MSG: &str = "pub const FAKE_IN_STR: u64 = 0x1234; buf[0..4]";
+pub const RAW: &str = r#"const FAKE_IN_RAW: u32 = 1 << 7;"#;
+#[test]
+fn not_real() {
+    // assert_eq!(1, 2);
+    let _s = "assert_eq!(3, 4);";
+}
+''',
+        encoding="utf-8",
+    )
+    b = hh.harvest_crate(tmp_path, include_source=True, include_tests=True)
+    entries = b["handbook"]["entries"]
+    keys = {e["key"] for e in entries}
+    assert keys == {"MSG", "RAW"}
+    by_key = {e["key"]: e for e in entries}
+    assert by_key["MSG"]["value"]["expr"] == '"pub const FAKE_IN_STR: u64 = 0x1234; buf[0..4]"'
+    assert by_key["RAW"]["value"]["expr"] == 'r#"const FAKE_IN_RAW: u32 = 1 << 7;"#'
+    ok, tot, fails = hh.verify_provenance(entries, tmp_path)
+    assert ok == tot and not fails
+
+
+def test_extracts_repr_c_and_align_and_packed_and_enum(tmp_path: Path) -> None:
+    rs = tmp_path / "src" / "abi.rs"
+    rs.parent.mkdir(parents=True)
+    rs.write_text(
+        '''\
+#[repr(C, align(64))]
+pub struct Cursor {
+    pub value: u32,
+}
+
+#[repr(packed)]
+#[derive(Clone, Copy)]
+pub struct WireHdr {
+    pub magic: u16,
+    pub len: u16,
+}
+
+#[repr(u8)]
+pub enum Op {
+    Ping = 0x01,
+    Pong = 1 << 2,
+}
+''',
+        encoding="utf-8",
+    )
+    b = hh.harvest_crate(tmp_path, include_source=True, include_tests=False)
+    by_key = {(e["kind"], e["key"]): e for e in b["handbook"]["entries"]}
+    assert ("repr_struct", "Cursor") in by_key
+    assert by_key[("repr_struct", "Cursor")]["value"]["repr"] == "C, align(64)"
+    assert by_key[("repr_struct", "Cursor")]["value"]["fields"] == [{"name": "value", "type": "u32"}]
+
+    assert ("repr_struct", "WireHdr") in by_key
+    assert by_key[("repr_struct", "WireHdr")]["value"]["repr"] == "packed"
+    assert [f["name"] for f in by_key[("repr_struct", "WireHdr")]["value"]["fields"]] == ["magic", "len"]
+
+    assert ("repr_enum", "Op") in by_key
+    assert by_key[("repr_enum", "Op")]["value"]["variants"] == [
+        {"name": "Ping", "expr": "0x01", "value": 1},
+        {"name": "Pong", "expr": "1 << 2", "value": 4},
+    ]
+
+
+def test_extracts_hex_consts_bitflags_offsets_magic_match_and_assert_eq(tmp_path: Path) -> None:
+    rs = tmp_path / "src" / "proto.rs"
+    rs.parent.mkdir(parents=True)
+    rs.write_text(
+        '''\
+pub const MAGIC: u64 = 0xdc3a_ae21_371a_60b3;
+pub const FW_VERSION: &str = "535.113.01";
+const FLAG_ENABLE: u32 = 1 << 10;
+pub fn decode(buf: &[u8], reg: u32) -> u8 {
+    if buf[0] != 0x54 || buf[1] != 0x9b {
+        return 0;
+    }
+    let _mode = (reg >> 8) & 3;
+    wr64(buf, 16, MAGIC);
+    buf[2..6][0]
+}
+pub fn vendor(id: u16) -> &'static str {
+    match id {
+        0x8086 => "Intel", // PCI vendor
+        0x10de => "NVIDIA",
+        _ => "Unknown",
+    }
+}
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn checks_magic() {
+        assert_eq!(MAGIC, 0xdc3a_ae21_371a_60b3);
+        assert_eq!(vendor(0x8086), "Intel");
+    }
+}
+''',
+        encoding="utf-8",
+    )
+    src_only = hh.harvest_crate(tmp_path, include_source=True, include_tests=False)
+    assert all(e["origin"] == "source" for e in src_only["handbook"]["entries"])
+    assert not any(e["kind"] == "test_assert_eq" for e in src_only["handbook"]["entries"])
+
+    both = hh.harvest_crate(tmp_path, include_source=True, include_tests=True)
+    by_key = {(e["kind"], e["key"]): e for e in both["handbook"]["entries"]}
+    assert by_key[("const", "MAGIC")]["value"]["eval"] == 0xDC3AAE21371A60B3
+    assert by_key[("const", "FW_VERSION")]["value"]["expr"] == '"535.113.01"'
+    assert by_key[("bitflag_shift", "FLAG_ENABLE")]["value"]["eval"] == 1024
+    assert by_key[("bitflag_shift", "reg>>8&3")]["value"] == {"var": "reg", "op": ">>", "shift": 8, "mask": 3}
+    assert by_key[("protocol_offset", "buf[0]!=0x54")]["value"]["magic_int"] == 0x54
+    assert by_key[("protocol_offset", "buf[2..6]")]["value"]["width"] == 4
+    assert by_key[("protocol_offset", "wr64:buf@16")]["value"]["offset"] == 16
+    assert by_key[("magic_match", "0x8086")]["value"]["rhs"] == '"Intel"'
+    assert by_key[("test_assert_eq", "checks_magic:MAGIC")]["origin"] == "test"
+    assert by_key[("test_assert_eq", "checks_magic:vendor(0x8086)")]["value"]["rhs"] == '"Intel"'
+
+    ok, tot, fails = hh.verify_provenance(both["handbook"]["entries"], tmp_path)
+    assert ok == tot and not fails
+
+
+def test_eval_pure_int_expr_safety() -> None:
+    assert hh.eval_pure_int_expr("(20 << 20) + (8 << 20)") == (28 << 20)
+    assert hh.eval_pure_int_expr("0x10_0000") == 0x100000
+    assert hh.eval_pure_int_expr("0b1010_0101u8") == 0xA5
+    assert hh.eval_pure_int_expr("0o755") == 0o755
+    assert hh.eval_pure_int_expr("1 << 200") is None
+    assert hh.eval_pure_int_expr("foo() + 1") is None
+
+
+def test_determinism_and_manifest_bundle(tmp_path: Path) -> None:
+    task = TASKS_ROOT / "sex-vmd-05137a72"
+    b1 = hh.harvest_crate(task / "solution", root_for_rel=task)
+    b2 = hh.harvest_crate(task / "solution", root_for_rel=task)
+    assert b1["handbook_bytes"] == b2["handbook_bytes"]
+    assert b1["manifest"]["tree_hash"] == b2["manifest"]["tree_hash"]
+    assert b1["manifest"]["tree_hash"].startswith(f"{hh.HASH_ALG}:")
+
+    out_dir = tmp_path / "vmd.handbook"
+    hh.write_bundle(b1, out_dir)
+    assert (out_dir / "handbook.json").is_file()
+    assert (out_dir / "HANDBOOK_MANIFEST.json").is_file()
+    manifest = json.loads((out_dir / "HANDBOOK_MANIFEST.json").read_text(encoding="utf-8"))
+    hb_bytes = (out_dir / "handbook.json").read_bytes()
+    assert manifest["files"][0]["hash"] == hh.hash_bytes(hb_bytes)
+    assert manifest["files"][0]["size"] == len(hb_bytes)
+
+
+def test_real_corpus_provenance_100pct_and_latency_budget() -> None:
+    assert TASKS_ROOT.is_dir()
+    # Warm pass + benchmark across all 48 real tasks
+    report = hh.run_benchmark(TASKS_ROOT, out_path=None)
+    assert report["crates_scanned"] == 48
+    assert report["verdict"] == "KEEP"
+    assert report["provenance"]["match_pct"] == 100.0
+    assert report["provenance"]["verified"] == report["provenance"]["total"] > 0
+    assert report["determinism"]["byte_identical_crates"] == 48
+    assert report["source_only_solution"]["coverage_pct"] >= 90.0
+    assert report["source_only_solution"]["median_ms"] < 100.0
+    assert report["source_only_workspace"]["counts_by_kind"].get("repr_struct", 0) >= 5
+    # Verify FW_VERSION and PCI vendor match strings are extracted intact (no truncation)
+    gpu = hh.harvest_crate(TASKS_ROOT / "sex-gpu-nv-64cbf039" / "solution", root_for_rel=TASKS_ROOT / "sex-gpu-nv-64cbf039")
+    fw = [e for e in gpu["handbook"]["entries"] if e["key"] == "FW_VERSION"]
+    assert len(fw) == 1 and fw[0]["value"]["expr"] == '"535.113.01"'
+    hwdb = hh.harvest_crate(TASKS_ROOT / "sex-hwdb-19ddf35a" / "solution", root_for_rel=TASKS_ROOT / "sex-hwdb-19ddf35a")
+    intel = [e for e in hwdb["handbook"]["entries"] if e["kind"] == "magic_match" and e["key"] == "0x8086"]
+    assert intel and intel[0]["value"]["rhs"] == '"Intel"'
+    # Sanity latency check on a single crate
+    t0 = time.perf_counter()
+    hh.harvest_crate(TASKS_ROOT / "struct-layout-00000065" / "solution")
+    assert (time.perf_counter() - t0) * 1000.0 < 100.0
