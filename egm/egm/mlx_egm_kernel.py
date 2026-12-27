@@ -26,6 +26,7 @@ are projected onto the ``.handbook`` hard-clamp manifold:
 from __future__ import annotations
 
 import math
+import os
 import time
 from typing import Any, Callable
 
@@ -217,7 +218,14 @@ class MlxParallelEgmKernel:
         self.l4_reg = float(l4_reg)
         self.init_scale = float(init_scale)
 
-        if prefer_gpu and mx.metal.is_available():
+        env_device = os.environ.get("EGM_MLX_DEVICE", "").strip().lower()
+        if env_device:
+            if env_device not in ("cpu", "gpu"):
+                raise ValueError(
+                    f"EGM_MLX_DEVICE must be 'cpu' or 'gpu', got {env_device!r}"
+                )
+            mx.set_default_device(mx.cpu if env_device == "cpu" else mx.gpu)
+        elif prefer_gpu and mx.metal.is_available():
             mx.set_default_device(mx.gpu)
         self.device = mx.default_device()
 

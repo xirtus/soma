@@ -41,14 +41,30 @@ def _has_metal_gpu() -> bool:
 
 
 def _require_metal_gpu() -> bool:
-    return os.environ.get("EGM_REQUIRE_METAL") == "1" or _has_metal_gpu()
+    if os.environ.get("EGM_REQUIRE_METAL") == "1":
+        return True
+    if os.environ.get("EGM_MLX_DEVICE", "").strip().lower() == "cpu":
+        return False
+    return _has_metal_gpu()
 
 
 def test_metal_gpu_device_active() -> None:
     if not _require_metal_gpu():
-        pytest.skip("Metal GPU not available on this runner")
+        pytest.skip("Metal GPU not requested/available on this runner")
     kernel = MlxParallelEgmKernel()
     assert "gpu" in str(kernel.device).lower()
+
+
+def test_respects_egm_mlx_device_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    import mlx.core as mx  # type: ignore[import-not-found]
+
+    prev_device = mx.default_device()
+    try:
+        monkeypatch.setenv("EGM_MLX_DEVICE", "cpu")
+        kernel = MlxParallelEgmKernel(prefer_gpu=True)
+        assert "cpu" in str(kernel.device).lower()
+    finally:
+        mx.set_default_device(prev_device)
 
 
 def test_hard_clamps_strictly_satisfied() -> None:
