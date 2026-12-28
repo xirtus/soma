@@ -50,6 +50,19 @@ HANDBOOK_SCHEMA = "soma.handbook/0.1-draft"
 MANIFEST_SCHEMA = "soma.handbook_manifest/0.1-draft"
 
 _INT_SUFFIX_RE = re.compile(r"(?:u|i)(?:8|16|32|64|128|size)$")
+_INT_TYPE_MAP: dict[str, tuple[bool, int]] = {
+    "u8": (False, 8),
+    "u16": (False, 16),
+    "u32": (False, 32),
+    "u64": (False, 64),
+    "u128": (False, 128),
+    "i8": (True, 8),
+    "i16": (True, 16),
+    "i32": (True, 32),
+    "i64": (True, 64),
+    "i128": (True, 128),
+}
+_UNKNOWN_WIDTH = (-1,)
 _IDENT_CHAR_RE = re.compile(r"[A-Za-z0-9_]")
 
 _REPR_ATTR_RE = re.compile(r"#\[repr\(((?:[^()]+|\([^()]*\))+)\)\]")
@@ -275,26 +288,38 @@ def mask_rust_comments_and_strings(src: str) -> str:
 # ---------------------------------------------------------------- safe const evaluator
 
 
-def _parse_int_literal(tok: str) -> int | None:
+def _parse_int_literal_with_type(
+    tok: str,
+) -> tuple[int, tuple[bool, int] | tuple[int] | None] | None:
     t = tok.strip()
     if len(t) == 4 and t.startswith("b'") and t.endswith("'"):
-        return ord(t[2])
+        return ord(t[2]), (False, 8)
     t = t.replace("_", "")
-    t = _INT_SUFFIX_RE.sub("", t)
+    sm = _INT_SUFFIX_RE.search(t)
+    ty: tuple[bool, int] | tuple[int] | None = None
+    if sm:
+        suf = sm.group(0)
+        ty = _INT_TYPE_MAP.get(suf, _UNKNOWN_WIDTH)
+        t = t[: sm.start()]
     if not t:
         return None
     try:
         if t.startswith(("0x", "0X")):
-            return int(t, 16)
+            return int(t, 16), ty
         if t.startswith(("0b", "0B")):
-            return int(t, 2)
+            return int(t, 2), ty
         if t.startswith(("0o", "0O")):
-            return int(t, 8)
+            return int(t, 8), ty
         if t.isdigit():
-            return int(t, 10)
+            return int(t, 10), ty
     except ValueError:
         return None
     return None
+
+
+def _parse_int_literal(tok: str) -> int | None:
+    parsed = _parse_int_literal_with_type(tok)
+    return parsed[0] if parsed is not None else None
 
 
 def _strip_trailing_line_comment(s: str) -> str:
@@ -330,8 +355,11 @@ class _ConstExprParser:
         r"<<|>>|[()+\-*/%|&^!])"
     )
 
-    def __init__(self, expr: str) -> None:
+    def __init__(self, expr: str, default_type: str | None = None) -> None:
         self.tokens: list[str] = []
+        self.default_type: tuple[bool, int] | None = (
+            _INT_TYPE_MAP.get(default_type.strip()) if default_type else None
+        )
         pos = 0
         n = len(expr)
         while pos < n:
@@ -346,11 +374,24 @@ class _ConstExprParser:
             pos = m.end()
         self.i = 0
 
+    @staticmethod
+    def _merge_types(
+        lt: tuple[bool, int] | tuple[int] | None,
+        rt: tuple[bool, int] | tuple[int] | None,
+    ) -> tuple[bool, int] | tuple[int] | None:
+        if lt is _UNKNOWN_WIDTH or rt is _UNKNOWN_WIDTH:
+            return _UNKNOWN_WIDTH
+        if lt is None:
+            return rt
+        if rt is None:
+            return lt
+        return lt if lt == rt else _UNKNOWN_WIDTH
+
     def parse(self) -> int | None:
         if not self.tokens:
             return None
         try:
-            val = self._bitor()
+            val, _ = self._bitor()
             if self.i != len(self.tokens):
                 return None
             if abs(val) > (1 << 128):
@@ -367,96 +408,119 @@ class _ConstExprParser:
         self.i += 1
         return t
 
-    def _bitor(self) -> int:
-        v = self._bitxor()
+    def _bitor(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        v, ty = self._bitxor()
         while self._peek() == "|":
             self._take()
-            v |= self._bitxor()
-        return v
+            rv, rt = self._bitxor()
+            v |= rv
+            ty = self._merge_types(ty, rt)
+        return v, ty
 
-    def _bitxor(self) -> int:
-        v = self._bitand()
+    def _bitxor(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        v, ty = self._bitand()
         while self._peek() == "^":
             self._take()
-            v ^= self._bitand()
-        return v
+            rv, rt = self._bitand()
+            v ^= rv
+            ty = self._merge_types(ty, rt)
+        return v, ty
 
-    def _bitand(self) -> int:
-        v = self._shift()
+    def _bitand(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        v, ty = self._shift()
         while self._peek() == "&":
             self._take()
-            v &= self._shift()
-        return v
+            rv, rt = self._shift()
+            v &= rv
+            ty = self._merge_types(ty, rt)
+        return v, ty
 
-    def _shift(self) -> int:
-        v = self._add()
+    def _shift(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        v, ty = self._add()
         while self._peek() in ("<<", ">>"):
             op = self._take()
-            r = self._add()
+            r, _ = self._add()
             if r < 0 or r > 128:
                 raise ValueError("shift out of bounds")
             v = (v << r) if op == "<<" else (v >> r)
-        return v
+        return v, ty
 
-    def _add(self) -> int:
-        v = self._mul()
+    def _add(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        v, ty = self._mul()
         while self._peek() in ("+", "-"):
             op = self._take()
-            r = self._mul()
-            v = (v + r) if op == "+" else (v - r)
-        return v
+            rv, rt = self._mul()
+            v = (v + rv) if op == "+" else (v - rv)
+            ty = self._merge_types(ty, rt)
+        return v, ty
 
-    def _mul(self) -> int:
-        v = self._unary()
+    def _mul(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        v, ty = self._unary()
         while self._peek() in ("*", "/", "%"):
             op = self._take()
-            r = self._unary()
+            rv, rt = self._unary()
             if op == "*":
-                v *= r
+                v *= rv
             elif op == "/":
                 # Truncating integer division matching Rust semantics (exact for arbitrary-precision ints).
-                sign = -1 if (v < 0) ^ (r < 0) else 1
-                v = sign * (abs(v) // abs(r))
+                sign = -1 if (v < 0) ^ (rv < 0) else 1
+                v = sign * (abs(v) // abs(rv))
             else:
                 # Truncating remainder matching Rust semantics (sign follows dividend).
-                rem = abs(v) % abs(r)
+                rem = abs(v) % abs(rv)
                 v = -rem if v < 0 else rem
-        return v
+            ty = self._merge_types(ty, rt)
+        return v, ty
 
-    def _unary(self) -> int:
+    def _unary(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
         t = self._peek()
         if t == "+":
             self._take()
             return self._unary()
         if t == "-":
             self._take()
-            return -self._unary()
+            v, ty = self._unary()
+            return -v, ty
         if t == "!":
             self._take()
-            return ~self._unary()
+            v, ty = self._unary()
+            eff = self.default_type if ty is None else ty
+            if eff is None or eff is _UNKNOWN_WIDTH:
+                raise ValueError("bitwise complement requires known integer width")
+            signed, bits = eff
+            if signed:
+                lo = -(1 << (bits - 1))
+                hi = (1 << (bits - 1)) - 1
+                if v < lo or v > hi:
+                    raise ValueError("signed integer out of range")
+                return ~v, eff
+            mask = (1 << bits) - 1
+            if v < 0 or v > mask:
+                raise ValueError("unsigned integer out of range")
+            return mask ^ v, eff
         return self._atom()
 
-    def _atom(self) -> int:
+    def _atom(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
         t = self._peek()
         if t is None:
             raise ValueError("unexpected eof")
         if t == "(":
             self._take()
-            v = self._bitor()
+            v, ty = self._bitor()
             if self._peek() != ")":
                 raise ValueError("missing )")
             self._take()
-            return v
+            return v, ty
         self._take()
-        val = _parse_int_literal(t)
-        if val is None:
+        parsed = _parse_int_literal_with_type(t)
+        if parsed is None:
             raise ValueError("non-integer token")
-        return val
+        return parsed
 
 
-def eval_pure_int_expr(expr: str) -> int | None:
+def eval_pure_int_expr(expr: str, int_type: str | None = None) -> int | None:
     """Evaluate a pure Rust integer expression, or return None if symbolic/complex."""
-    return _ConstExprParser(expr).parse()
+    return _ConstExprParser(expr, default_type=int_type).parse()
 
 
 # ---------------------------------------------------------------- helpers
@@ -690,11 +754,15 @@ def harvest_file(
     entries: list[dict[str, Any]] = []
 
     cfg_test_spans = _find_cfg_test_ranges(masked)
+    test_ranges = _find_test_ranges(masked, line_starts, force_test_origin)
+    test_fn_spans = [(b_open, b_close) for _, b_open, b_close in test_ranges]
 
     def in_test_region(offset: int) -> bool:
         if force_test_origin:
             return True
-        return any(s <= offset <= e for s, e in cfg_test_spans)
+        return any(s <= offset <= e for s, e in cfg_test_spans) or any(
+            s <= offset <= e for s, e in test_fn_spans
+        )
 
     if include_source and not force_test_origin:
         # 1. #[repr(...)] structs + fields
@@ -745,6 +813,8 @@ def harvest_file(
             raw_vars = _split_assert_args(masked, src, brace_open + 1, brace_close)
             raw_vars = [rv for rv in raw_vars if rv]
             variants: list[dict[str, Any]] = []
+            enum_int_m = re.search(r"\b([ui](?:8|16|32|64|128))\b", repr_spec)
+            enum_int_type = enum_int_m.group(1) if enum_int_m else None
             for rv in raw_vars:
                 rv_clean = re.sub(r"(?s)#\[[^\]]*\]\s*", "", rv).strip()
                 rv_clean = re.sub(r"(?m)^\s*//[^\n]*\n?", "", rv_clean).strip()
@@ -754,7 +824,7 @@ def harvest_file(
                     v_entry: dict[str, Any] = {"name": vm.group(1)}
                     if v_expr is not None:
                         v_entry["expr"] = v_expr
-                        v_val = eval_pure_int_expr(v_expr)
+                        v_val = eval_pure_int_expr(v_expr, int_type=enum_int_type)
                         if v_val is not None:
                             v_entry["value"] = v_val
                     variants.append(v_entry)
@@ -795,7 +865,7 @@ def harvest_file(
                     )
                 )
                 continue
-            eval_val = eval_pure_int_expr(rhs)
+            eval_val = eval_pure_int_expr(rhs, int_type=ty)
             rhs_masked = masked[m.start(3) : m.end(3)]
             is_bitflag = bool(re.search(r"<<|>>|\b0b[01_]+", rhs_masked))
             kind = "bitflag_shift" if is_bitflag else "const"
@@ -927,7 +997,6 @@ def harvest_file(
 
     # 7. assert_eq! pairs inside #[test] functions
     if include_tests:
-        test_ranges = _find_test_ranges(masked, line_starts, force_test_origin)
         for fn_name, b_open, b_close in test_ranges:
             for m in _ASSERT_EQ_RE.finditer(masked, b_open, b_close):
                 paren_open = m.end() - 1
@@ -1001,13 +1070,14 @@ def harvest_crate(
         for p in rs_files:
             files_scanned += 1
             rel = p.relative_to(base).as_posix()
+            is_integration_test = "tests" in p.relative_to(crate_dir).parts[:-1]
             entries.extend(
                 harvest_file(
                     p,
                     rel,
                     include_source=include_source,
                     include_tests=include_tests,
-                    force_test_origin=force_test_origin,
+                    force_test_origin=force_test_origin or is_integration_test,
                 )
             )
     entries = _sort_and_dedup(entries)

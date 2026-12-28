@@ -180,6 +180,105 @@ def test_eval_pure_int_expr_safety() -> None:
     assert hh.eval_pure_int_expr("0o755") == 0o755
     assert hh.eval_pure_int_expr("1 << 200") is None
     assert hh.eval_pure_int_expr("foo() + 1") is None
+    # Width-preserving bitwise complements (Codex P2 regression)
+    assert hh.eval_pure_int_expr("!0u8") == 255
+    assert hh.eval_pure_int_expr("!0u16") == 0xFFFF
+    assert hh.eval_pure_int_expr("!0u32") == 4294967295
+    assert hh.eval_pure_int_expr("!0u64") == (1 << 64) - 1
+    assert hh.eval_pure_int_expr("!0u128") == (1 << 128) - 1
+    assert hh.eval_pure_int_expr("!0i8") == -1
+    assert hh.eval_pure_int_expr("!1i32") == -2
+    assert hh.eval_pure_int_expr("!0", int_type="u8") == 255
+    assert hh.eval_pure_int_expr("!(1u8 << 3)") == 247
+    assert hh.eval_pure_int_expr("!!0u32") == 0
+    assert hh.eval_pure_int_expr("!0") is None
+    assert hh.eval_pure_int_expr("!0usize") is None
+    assert hh.eval_pure_int_expr("!0isize") is None
+    assert hh.eval_pure_int_expr("!(1 << 2)") is None
+    assert hh.eval_pure_int_expr("!0u8 & 0x0f") == 0x0F
+
+
+def test_bitwise_complement_consts_preserve_width(tmp_path: Path) -> None:
+    rs = tmp_path / "src" / "masks.rs"
+    rs.parent.mkdir(parents=True)
+    rs.write_text(
+        """\
+pub const MASK_U8: u8 = !0u8;
+pub const MASK_U32: u32 = !0u32;
+pub const MASK_TYPED_ONLY: u16 = !0;
+pub const MASK_I8: i8 = !0i8;
+pub const MASK_USIZE: usize = !0usize;
+#[repr(u8)]
+pub enum Bits {
+    All = !0,
+}
+""",
+        encoding="utf-8",
+    )
+    hb = hh.harvest_crate(tmp_path, include_source=True, include_tests=False)["handbook"]
+    by_key = {(e["kind"], e["key"]): e for e in hb["entries"]}
+    assert by_key[("const", "MASK_U8")]["value"]["eval"] == 255
+    assert by_key[("const", "MASK_U32")]["value"]["eval"] == 4294967295
+    assert by_key[("const", "MASK_TYPED_ONLY")]["value"]["eval"] == 65535
+    assert by_key[("const", "MASK_I8")]["value"]["eval"] == -1
+    assert by_key[("const", "MASK_USIZE")]["value"]["eval"] is None
+    assert by_key[("repr_enum", "Bits")]["value"]["variants"] == [
+        {"name": "All", "expr": "!0", "value": 255}
+    ]
+
+
+def test_excludes_standalone_and_integration_tests_from_source(tmp_path: Path) -> None:
+    lib = tmp_path / "src" / "lib.rs"
+    lib.parent.mkdir(parents=True)
+    lib.write_text(
+        """\
+pub const REAL_CONST: u32 = 42;
+
+#[test]
+fn standalone_test() {
+    const TEST_ONLY_CONST: u32 = 99;
+    let buf = [0u8; 8];
+    assert_eq!(buf[0..4].len(), 4);
+    assert_eq!(TEST_ONLY_CONST, 99);
+}
+
+#[tokio::test]
+async fn standalone_async_test() {
+    const ASYNC_TEST_CONST: u32 = 7;
+    assert_eq!(ASYNC_TEST_CONST, 7);
+}
+""",
+        encoding="utf-8",
+    )
+    integ = tmp_path / "tests" / "integ.rs"
+    integ.parent.mkdir(parents=True)
+    integ.write_text(
+        """\
+const INTEG_CONST: u32 = 123;
+#[test]
+fn integ_check() {
+    assert_eq!(INTEG_CONST, 123);
+}
+""",
+        encoding="utf-8",
+    )
+    src_only = hh.harvest_crate(tmp_path, include_source=True, include_tests=False)["handbook"]
+    assert {(e["kind"], e["key"]) for e in src_only["entries"]} == {("const", "REAL_CONST")}
+
+    both = hh.harvest_crate(tmp_path, include_source=True, include_tests=True)["handbook"]
+    assert all(e["origin"] == "source" for e in both["entries"] if e["key"] == "REAL_CONST")
+    assert not any(
+        e["key"] in {"TEST_ONLY_CONST", "ASYNC_TEST_CONST", "INTEG_CONST", "buf[0..4]"}
+        for e in both["entries"]
+    )
+    assert any(
+        e["origin"] == "test" and e["kind"] == "test_assert_eq" and e["key"] == "standalone_test:TEST_ONLY_CONST"
+        for e in both["entries"]
+    )
+    assert any(
+        e["origin"] == "test" and e["kind"] == "test_assert_eq" and e["key"] == "integ_check:INTEG_CONST"
+        for e in both["entries"]
+    )
 
 
 def test_determinism_and_manifest_bundle(tmp_path: Path) -> None:

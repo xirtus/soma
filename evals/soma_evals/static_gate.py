@@ -562,8 +562,15 @@ def _check_syntax_completeness_b(data: bytes) -> list[tuple[str, str]]:
     if b"return" in data:
         idx = find(b"return")
         while idx >= 0:
-            if (idx == 0 or not _is_ident_byte(data[idx - 1])) and (
-                idx + 6 >= n or not _is_ident_byte(data[idx + 6])
+            is_raw_ident = (
+                idx >= 2
+                and data[idx - 2 : idx] == b"r#"
+                and (idx == 2 or not _is_ident_byte(data[idx - 3]))
+            )
+            if (
+                not is_raw_ident
+                and (idx == 0 or not _is_ident_byte(data[idx - 1]))
+                and (idx + 6 >= n or not _is_ident_byte(data[idx + 6]))
             ):
                 j = _skip_ws_b(data, idx + 6)
                 if j < n and data[j] == 61 and (j + 1 >= n or data[j + 1] not in (61, 62)):

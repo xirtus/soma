@@ -312,6 +312,18 @@ class TestDefectDetection(unittest.TestCase):
         r = check_rust_source(src)
         self.assertTrue(r.ok, r.reason)
 
+    def test_raw_identifier_return_assignment_allowed(self):
+        valid = "pub fn f() -> i32 { let r#return = 1; r#return }\n"
+        r = check_rust_source(valid)
+        self.assertTrue(r.ok, r.reason)
+        valid_reassign = "pub fn f() -> i32 { let mut r#return = 1; r#return = 2; r#return }\n"
+        self.assertTrue(check_rust_source(valid_reassign).ok)
+        # Actual `return =` syntax remains rejected.
+        invalid = "pub fn f() -> i32 { return = 1; }\n"
+        ri = check_rust_source(invalid)
+        self.assertFalse(ri.ok)
+        self.assertIn("invalid 'return =' syntax", ri.reason)
+
 
 # ---------------------------------------------------------------------------
 # Opt-in runner integration (disabled by default)
