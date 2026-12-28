@@ -196,6 +196,27 @@ def test_eval_pure_int_expr_safety() -> None:
     assert hh.eval_pure_int_expr("!0isize") is None
     assert hh.eval_pure_int_expr("!(1 << 2)") is None
     assert hh.eval_pure_int_expr("!0u8 & 0x0f") == 0x0F
+    # Shift-count types stay independent of the enclosing constant type (matches rustc).
+    assert hh.eval_pure_int_expr("1 << ((!0 >> 8) & 1)", int_type="u8") == 2
+    assert hh.eval_pure_int_expr("1 << ((!0 >> 8) & 1)", int_type="i8") == 2
+    assert hh.eval_pure_int_expr("1 << ((!0 >> 8) & 1)", int_type="u128") == 2
+    assert hh.eval_pure_int_expr("1 << ((!0 >> 8) & 1)", int_type="usize") == 2
+    assert hh.eval_pure_int_expr("1 << ((!0 & 0xff) >> 8)", int_type="u8") == 1
+    assert hh.eval_pure_int_expr("1 << (!0 + 1)", int_type="u8") == 1
+    assert hh.eval_pure_int_expr("1 << ((!0u16 >> 8) & 1)", int_type="u8") == 2
+    assert hh.eval_pure_int_expr("1 << (!0u8 >> 7)", int_type="u8") == 2
+    assert hh.eval_pure_int_expr("1 << (!0u8 >> 8)", int_type="u8") is None
+    assert hh.eval_pure_int_expr("1 << !0u8", int_type="u8") is None
+    assert hh.eval_pure_int_expr("1 << ((!0 >> 8) & 1u8)", int_type="u8") is None
+    assert hh.eval_pure_int_expr("1 << (0u8 + (!0 >> 8))", int_type="u8") is None
+    assert hh.eval_pure_int_expr("(!0 >> 8) & 1", int_type="u8") is None
+    assert hh.eval_pure_int_expr("1 << 8", int_type="u8") is None
+    assert hh.eval_pure_int_expr("1 << 32", int_type="u32") is None
+    assert hh.eval_pure_int_expr("1 << 31", int_type="u32") == 2147483648
+    assert hh.eval_pure_int_expr("1u8 << (!0 >> 8)") is None
+    assert hh.eval_pure_int_expr("!(1 << 3u8)") is None
+    assert hh.eval_pure_int_expr("(!0) + 0u16") == 65535
+    assert hh.eval_pure_int_expr("1 << (0u8 + (1u16 >> 1))", int_type="u8") is None
 
 
 def test_bitwise_complement_consts_preserve_width(tmp_path: Path) -> None:
@@ -208,9 +229,14 @@ pub const MASK_U32: u32 = !0u32;
 pub const MASK_TYPED_ONLY: u16 = !0;
 pub const MASK_I8: i8 = !0i8;
 pub const MASK_USIZE: usize = !0usize;
+pub const SHIFT_INDEP: u8 = 1 << ((!0 >> 8) & 1);
+pub const SHIFT_NEG_ONE: u8 = 1 << (!0 + 1);
+pub const SHIFT_OVERFLOW_U8: u8 = 1 << !0u8;
+pub const COMPL_U8: u8 = !0;
 #[repr(u8)]
 pub enum Bits {
     All = !0,
+    IndepShift = 1 << ((!0 >> 8) & 1),
 }
 """,
         encoding="utf-8",
@@ -222,8 +248,13 @@ pub enum Bits {
     assert by_key[("const", "MASK_TYPED_ONLY")]["value"]["eval"] == 65535
     assert by_key[("const", "MASK_I8")]["value"]["eval"] == -1
     assert by_key[("const", "MASK_USIZE")]["value"]["eval"] is None
+    assert by_key[("const", "COMPL_U8")]["value"]["eval"] == 255
+    assert by_key[("bitflag_shift", "SHIFT_INDEP")]["value"]["eval"] == 2
+    assert by_key[("bitflag_shift", "SHIFT_NEG_ONE")]["value"]["eval"] == 1
+    assert by_key[("bitflag_shift", "SHIFT_OVERFLOW_U8")]["value"]["eval"] is None
     assert by_key[("repr_enum", "Bits")]["value"]["variants"] == [
-        {"name": "All", "expr": "!0", "value": 255}
+        {"name": "All", "expr": "!0", "value": 255},
+        {"name": "IndepShift", "expr": "1 << ((!0 >> 8) & 1)", "value": 2},
     ]
 
 

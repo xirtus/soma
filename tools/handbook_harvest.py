@@ -63,6 +63,7 @@ _INT_TYPE_MAP: dict[str, tuple[bool, int]] = {
     "i128": (True, 128),
 }
 _UNKNOWN_WIDTH = (-1,)
+_TYPE_ERROR = (-2,)
 _IDENT_CHAR_RE = re.compile(r"[A-Za-z0-9_]")
 
 _REPR_ATTR_RE = re.compile(r"#\[repr\(((?:[^()]+|\([^()]*\))+)\)\]")
@@ -344,8 +345,21 @@ def _strip_trailing_line_comment(s: str) -> str:
     return s.rstrip()
 
 
+_I32_TYPE: tuple[bool, int] = (True, 32)
+
+
 class _ConstExprParser:
-    """Tiny safe recursive-descent evaluator for pure Rust integer constant expressions."""
+    """Tiny safe recursive-descent evaluator for pure Rust integer constant expressions.
+
+    Parses into a lightweight AST first so integer type propagation matches Rust:
+      - Non-shift binary ops (`|`, `^`, `&`, `+`, `-`, `*`, `/`, `%`) unify operand types
+        bidirectionally (e.g. `(!0) + 0u16` infers `u16` for `!0`).
+      - Shift RHS (`<<`, `>>`) is typed independently from the LHS and enclosing constant
+        type, defaulting unconstrained `{integer}` expressions to `i32` (matching `rustc`,
+        so `const X: u8 = 1 << ((!0 >> 8) & 1);` evaluates to `2`, not `1`).
+      - Standalone unsuffixed expressions with no enclosing type keep unknown width
+        (so `eval_pure_int_expr("!0")` still returns `None`).
+    """
 
     _TOK_RE = re.compile(
         r"\s*(0[xX][0-9a-fA-F_]+(?:[ui](?:8|16|32|64|128|size))?|"
@@ -379,21 +393,130 @@ class _ConstExprParser:
         lt: tuple[bool, int] | tuple[int] | None,
         rt: tuple[bool, int] | tuple[int] | None,
     ) -> tuple[bool, int] | tuple[int] | None:
-        if lt is _UNKNOWN_WIDTH or rt is _UNKNOWN_WIDTH:
-            return _UNKNOWN_WIDTH
+        if lt is _TYPE_ERROR or rt is _TYPE_ERROR:
+            return _TYPE_ERROR
         if lt is None:
             return rt
         if rt is None:
             return lt
-        return lt if lt == rt else _UNKNOWN_WIDTH
+        return lt if lt == rt else _TYPE_ERROR
+
+    @classmethod
+    def _infer_ty(cls, node: tuple[Any, ...]) -> tuple[bool, int] | tuple[int] | None:
+        tag = node[0]
+        if tag == "lit":
+            return node[2]
+        if tag == "unary":
+            return cls._infer_ty(node[2])
+        op, lhs, rhs = node[1], node[2], node[3]
+        if op in ("<<", ">>"):
+            # Shift result type depends solely on LHS; RHS has its own independent type.
+            return cls._infer_ty(lhs)
+        return cls._merge_types(cls._infer_ty(lhs), cls._infer_ty(rhs))
+
+    def _eval(
+        self,
+        node: tuple[Any, ...],
+        expected_ty: tuple[bool, int] | tuple[int] | None,
+    ) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+        tag = node[0]
+        if tag == "lit":
+            val, ty = node[1], node[2]
+            eff = ty if ty is not None else expected_ty
+            return val, eff
+        if tag == "unary":
+            op, sub = node[1], node[2]
+            if op == "+":
+                return self._eval(sub, expected_ty)
+            if op == "-":
+                v, ty = self._eval(sub, expected_ty)
+                return -v, ty
+            v, ty = self._eval(sub, expected_ty)
+            eff = ty if ty is not None else expected_ty
+            if eff is None or eff is _UNKNOWN_WIDTH:
+                raise ValueError("bitwise complement requires known integer width")
+            signed, bits = eff
+            if signed:
+                lo = -(1 << (bits - 1))
+                hi = (1 << (bits - 1)) - 1
+                if v < lo or v > hi:
+                    raise ValueError("signed integer out of range")
+                return ~v, eff
+            mask = (1 << bits) - 1
+            if v < 0 or v > mask:
+                raise ValueError("unsigned integer out of range")
+            return mask ^ v, eff
+
+        op, lhs, rhs = node[1], node[2], node[3]
+        if op in ("<<", ">>"):
+            lv, lt = self._eval(lhs, expected_ty)
+            # RHS must NOT inherit enclosing default_type or LHS type.
+            rhs_inner = self._infer_ty(rhs)
+            if rhs_inner is _TYPE_ERROR:
+                raise ValueError("mismatched integer types in shift count")
+            rhs_ty: tuple[bool, int] | tuple[int] = (
+                _I32_TYPE if rhs_inner is None else rhs_inner
+            )
+            rv, rt = self._eval(rhs, rhs_ty)
+            if rt is _TYPE_ERROR:
+                raise ValueError("mismatched integer types in shift count")
+            if lt is not None and lt is not _UNKNOWN_WIDTH:
+                _, bits = lt
+                if rv < 0 or rv >= bits:
+                    raise ValueError("shift out of bounds for integer width")
+            elif rv < 0 or rv > 128:
+                raise ValueError("shift out of bounds")
+            return ((lv << rv) if op == "<<" else (lv >> rv)), lt
+
+        local_ty = self._merge_types(self._infer_ty(lhs), self._infer_ty(rhs))
+        if expected_ty is None:
+            sub_ty = local_ty
+        elif local_ty is None:
+            sub_ty = expected_ty
+        else:
+            sub_ty = self._merge_types(expected_ty, local_ty)
+        if sub_ty is _TYPE_ERROR:
+            raise ValueError("mismatched integer types")
+        lv, lt = self._eval(lhs, sub_ty)
+        rv, rt = self._eval(rhs, sub_ty)
+        res_ty = self._merge_types(lt, rt)
+        if op == "|":
+            return lv | rv, res_ty
+        if op == "^":
+            return lv ^ rv, res_ty
+        if op == "&":
+            return lv & rv, res_ty
+        if op == "+":
+            return lv + rv, res_ty
+        if op == "-":
+            return lv - rv, res_ty
+        if op == "*":
+            return lv * rv, res_ty
+        if op == "/":
+            # Truncating integer division matching Rust semantics (exact for arbitrary-precision ints).
+            sign = -1 if (lv < 0) ^ (rv < 0) else 1
+            return sign * (abs(lv) // abs(rv)), res_ty
+        # Truncating remainder matching Rust semantics (sign follows dividend).
+        rem = abs(lv) % abs(rv)
+        return (-rem if lv < 0 else rem), res_ty
 
     def parse(self) -> int | None:
         if not self.tokens:
             return None
         try:
-            val, _ = self._bitor()
+            ast = self._bitor()
             if self.i != len(self.tokens):
                 return None
+            inner_ty = self._infer_ty(ast)
+            if self.default_type is None:
+                top_ty = inner_ty
+            elif inner_ty is None:
+                top_ty = self.default_type
+            else:
+                top_ty = self._merge_types(self.default_type, inner_ty)
+            if top_ty is _TYPE_ERROR:
+                return None
+            val, _ = self._eval(ast, top_ty)
             if abs(val) > (1 << 128):
                 return None
             return val
@@ -408,114 +531,71 @@ class _ConstExprParser:
         self.i += 1
         return t
 
-    def _bitor(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
-        v, ty = self._bitxor()
+    def _bitor(self) -> tuple[Any, ...]:
+        node = self._bitxor()
         while self._peek() == "|":
             self._take()
-            rv, rt = self._bitxor()
-            v |= rv
-            ty = self._merge_types(ty, rt)
-        return v, ty
+            node = ("bin", "|", node, self._bitxor())
+        return node
 
-    def _bitxor(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
-        v, ty = self._bitand()
+    def _bitxor(self) -> tuple[Any, ...]:
+        node = self._bitand()
         while self._peek() == "^":
             self._take()
-            rv, rt = self._bitand()
-            v ^= rv
-            ty = self._merge_types(ty, rt)
-        return v, ty
+            node = ("bin", "^", node, self._bitand())
+        return node
 
-    def _bitand(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
-        v, ty = self._shift()
+    def _bitand(self) -> tuple[Any, ...]:
+        node = self._shift()
         while self._peek() == "&":
             self._take()
-            rv, rt = self._shift()
-            v &= rv
-            ty = self._merge_types(ty, rt)
-        return v, ty
+            node = ("bin", "&", node, self._shift())
+        return node
 
-    def _shift(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
-        v, ty = self._add()
+    def _shift(self) -> tuple[Any, ...]:
+        node = self._add()
         while self._peek() in ("<<", ">>"):
             op = self._take()
-            r, _ = self._add()
-            if r < 0 or r > 128:
-                raise ValueError("shift out of bounds")
-            v = (v << r) if op == "<<" else (v >> r)
-        return v, ty
+            node = ("bin", op, node, self._add())
+        return node
 
-    def _add(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
-        v, ty = self._mul()
+    def _add(self) -> tuple[Any, ...]:
+        node = self._mul()
         while self._peek() in ("+", "-"):
             op = self._take()
-            rv, rt = self._mul()
-            v = (v + rv) if op == "+" else (v - rv)
-            ty = self._merge_types(ty, rt)
-        return v, ty
+            node = ("bin", op, node, self._mul())
+        return node
 
-    def _mul(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
-        v, ty = self._unary()
+    def _mul(self) -> tuple[Any, ...]:
+        node = self._unary()
         while self._peek() in ("*", "/", "%"):
             op = self._take()
-            rv, rt = self._unary()
-            if op == "*":
-                v *= rv
-            elif op == "/":
-                # Truncating integer division matching Rust semantics (exact for arbitrary-precision ints).
-                sign = -1 if (v < 0) ^ (rv < 0) else 1
-                v = sign * (abs(v) // abs(rv))
-            else:
-                # Truncating remainder matching Rust semantics (sign follows dividend).
-                rem = abs(v) % abs(rv)
-                v = -rem if v < 0 else rem
-            ty = self._merge_types(ty, rt)
-        return v, ty
+            node = ("bin", op, node, self._unary())
+        return node
 
-    def _unary(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+    def _unary(self) -> tuple[Any, ...]:
         t = self._peek()
-        if t == "+":
+        if t in ("+", "-", "!"):
             self._take()
-            return self._unary()
-        if t == "-":
-            self._take()
-            v, ty = self._unary()
-            return -v, ty
-        if t == "!":
-            self._take()
-            v, ty = self._unary()
-            eff = self.default_type if ty is None else ty
-            if eff is None or eff is _UNKNOWN_WIDTH:
-                raise ValueError("bitwise complement requires known integer width")
-            signed, bits = eff
-            if signed:
-                lo = -(1 << (bits - 1))
-                hi = (1 << (bits - 1)) - 1
-                if v < lo or v > hi:
-                    raise ValueError("signed integer out of range")
-                return ~v, eff
-            mask = (1 << bits) - 1
-            if v < 0 or v > mask:
-                raise ValueError("unsigned integer out of range")
-            return mask ^ v, eff
+            return ("unary", t, self._unary())
         return self._atom()
 
-    def _atom(self) -> tuple[int, tuple[bool, int] | tuple[int] | None]:
+    def _atom(self) -> tuple[Any, ...]:
         t = self._peek()
         if t is None:
             raise ValueError("unexpected eof")
         if t == "(":
             self._take()
-            v, ty = self._bitor()
+            node = self._bitor()
             if self._peek() != ")":
                 raise ValueError("missing )")
             self._take()
-            return v, ty
+            return node
         self._take()
         parsed = _parse_int_literal_with_type(t)
         if parsed is None:
             raise ValueError("non-integer token")
-        return parsed
+        return ("lit", parsed[0], parsed[1])
 
 
 def eval_pure_int_expr(expr: str, int_type: str | None = None) -> int | None:

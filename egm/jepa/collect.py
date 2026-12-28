@@ -114,27 +114,12 @@ def chat(url, model, messages, temperature, seed, max_tokens):
     return text, mean_lp, ntok
 
 
-def score_base_token_logprobs(base_url, model, prompt_text, answer_text, expected_tokens=None):
-    """Score `answer_text` tokens under a bare base `/v1/completions` endpoint.
+_UNSUPPORTED_HTTP_STATUS = frozenset({400, 404, 405, 422, 501})
+_UNSET = object()
 
-    Returns a list of floats aligned to `expected_tokens` when available, or `None`
-    if the endpoint omits per-token logprobs or token boundaries cannot be aligned.
-    """
-    if expected_tokens is not None and len(expected_tokens) == 0:
-        return []
-    r = post(
-        base_url.rstrip("/") + "/v1/completions",
-        dict(
-            model=model,
-            prompt=prompt_text + answer_text,
-            max_tokens=0,
-            echo=True,
-            logprobs=1,
-            temperature=0.0,
-            stream=False,
-        ),
-    )
-    choices = r.get("choices") or []
+
+def _extract_aligned_logprobs(resp, expected_tokens):
+    choices = (resp or {}).get("choices") or []
     if not choices:
         return None
     btoks, blps = extract_token_logprobs(choices[0])
@@ -147,6 +132,136 @@ def score_base_token_logprobs(base_url, model, prompt_text, answer_text, expecte
     if len(blps) < n or btoks[-n:] != want:
         return None
     return blps[-n:]
+
+
+def render_chat_prompt(url, model, messages, *, timeout=60):
+    """Render `messages` via server `/apply-template` with generation prompt.
+
+    Returns the exact formatted prompt string (including role delimiters and
+    assistant generation prefix), or `None` when unsupported by the server.
+    """
+    endpoint = url.rstrip("/") + "/apply-template"
+    try:
+        r = post(
+            endpoint,
+            dict(model=model, messages=messages, add_generation_prompt=True),
+            timeout=timeout,
+            tries=1,
+        )
+    except urllib.error.HTTPError as e:
+        if e.code in _UNSUPPORTED_HTTP_STATUS:
+            return None
+        raise
+    if isinstance(r, dict) and isinstance(r.get("prompt"), str):
+        if r["prompt"] or not messages:
+            return r["prompt"]
+    return None
+
+
+def score_base_token_logprobs(
+    base_url,
+    model,
+    prompt_text=None,
+    answer_text="",
+    expected_tokens=None,
+    *,
+    messages=None,
+    chat_template_url=None,
+    chat_template_model=None,
+    conditioning="auto",
+):
+    """Score `answer_text` tokens under `base_url` with matching prompt conditioning.
+
+    When `messages` is provided and `conditioning != "raw"`:
+      - `"chat"` / `"auto"`: sends `messages + [{"role": "assistant", "content": answer_text}]`
+        to `/v1/chat/completions` with `echo=True`, `max_tokens=0`, `logprobs=True`,
+        `continue_final_message=True`, `add_generation_prompt=False` so role delimiters
+        and the assistant-generation prefix match craft scoring.
+      - `"template"` (or `"auto"` fallback when chat echo is unsupported): uses an
+        explicitly pre-rendered `prompt_text`, or calls `/apply-template` on
+        `chat_template_url` (preferring craft's template) then `base_url`, and scores
+        `rendered_prompt + answer_text` via `/v1/completions`.
+      - If chat conditioning cannot be preserved, raises `RuntimeError` instead of
+        silently falling back to concatenated message contents.
+
+    When `messages` is `None` (or `conditioning == "raw"`), scores `prompt_text +
+    answer_text` directly via `/v1/completions`.
+    """
+    if conditioning not in ("auto", "chat", "template", "raw"):
+        raise ValueError(f"invalid conditioning mode: {conditioning!r}")
+    if expected_tokens is not None and len(expected_tokens) == 0:
+        return []
+
+    base_root = base_url.rstrip("/")
+    if messages is not None and conditioning != "raw":
+        if conditioning in ("auto", "chat"):
+            chat_body = dict(
+                model=model,
+                messages=[*messages, {"role": "assistant", "content": answer_text}],
+                max_tokens=0,
+                echo=True,
+                logprobs=True,
+                continue_final_message=True,
+                add_generation_prompt=False,
+                temperature=0.0,
+                stream=False,
+            )
+            try:
+                r = post(base_root + "/v1/chat/completions", chat_body, tries=1)
+            except urllib.error.HTTPError as e:
+                if e.code not in _UNSUPPORTED_HTTP_STATUS:
+                    raise
+                if conditioning == "chat":
+                    raise RuntimeError(
+                        f"base /v1/chat/completions echo failed with HTTP {e.code}; "
+                        "chat conditioning cannot be preserved"
+                    ) from e
+            else:
+                usage = r.get("usage") if isinstance(r, dict) else None
+                comp_toks = usage.get("completion_tokens") if isinstance(usage, dict) else None
+                if isinstance(comp_toks, int) and not isinstance(comp_toks, bool) and comp_toks > 0:
+                    if conditioning == "chat":
+                        raise RuntimeError(
+                            "base /v1/chat/completions ignored max_tokens=0/echo=True "
+                            f"(generated {comp_toks} tokens)"
+                        )
+                else:
+                    return _extract_aligned_logprobs(r, expected_tokens)
+
+        rendered = prompt_text
+        if rendered is None:
+            candidates = []
+            if chat_template_url:
+                candidates.append((chat_template_url, chat_template_model or model))
+            if not chat_template_url or chat_template_url.rstrip("/") != base_root:
+                candidates.append((base_url, model))
+            for turl, tmodel in candidates:
+                rendered = render_chat_prompt(turl, tmodel, messages)
+                if rendered is not None:
+                    break
+        if rendered is None:
+            raise RuntimeError(
+                "Cannot preserve chat conditioning for base logprob scoring: "
+                "base /v1/chat/completions echo and /apply-template are unavailable "
+                "(pass --base-conditioning raw only if unconditioned scoring is intended)."
+            )
+        prompt_text = rendered
+    elif prompt_text is None:
+        raise ValueError("prompt_text is required when messages is None or conditioning == 'raw'")
+
+    r = post(
+        base_root + "/v1/completions",
+        dict(
+            model=model,
+            prompt=prompt_text + answer_text,
+            max_tokens=0,
+            echo=True,
+            logprobs=1,
+            temperature=0.0,
+            stream=False,
+        ),
+    )
+    return _extract_aligned_logprobs(r, expected_tokens)
 
 
 def embed(url, model, text, pooling):
@@ -200,7 +315,13 @@ def main():
     ap.add_argument("source", choices=["struct", "evals"])
     ap.add_argument("--url", default="http://127.0.0.1:8080")
     ap.add_argument("--embed-url", help="server for /v1/embeddings when it is not --url")
-    ap.add_argument("--base-url", help="optional bare base server for /v1/completions token_logprobs scoring")
+    ap.add_argument("--base-url", help="optional base server for diff_vs_base_logprob scoring")
+    ap.add_argument(
+        "--base-conditioning",
+        choices=["auto", "chat", "template", "raw"],
+        default="auto",
+        help="how to condition --base-url logprob scoring (default: auto preserves chat conditioning)",
+    )
     ap.add_argument("--out", required=True)
     ap.add_argument("--k", type=int, default=4, help="answers per task")
     ap.add_argument("--temperature", type=float, default=0.8)
@@ -260,6 +381,7 @@ def main():
         ptext = tail(full_prompt, a.prompt_chars)
         before = embed(eurl, model, ptext, "last")
         levels, seen, base_seen = [], {}, {}
+        rendered_base_prompt = _UNSET
         for c in range(a.k):
             if (ep["id"], c) in done:
                 continue
@@ -274,7 +396,31 @@ def main():
             if a.base_url and toks is not None:
                 bkey = (text, tuple(toks))
                 if bkey not in base_seen:
-                    base_seen[bkey] = score_base_token_logprobs(a.base_url, base_model, full_prompt, text, expected_tokens=toks)
+                    base_prompt = None
+                    if a.base_conditioning == "raw":
+                        base_prompt = full_prompt
+                    elif a.base_conditioning == "template":
+                        if rendered_base_prompt is _UNSET:
+                            rendered_base_prompt = render_chat_prompt(a.url, model, ep["messages"])
+                            if rendered_base_prompt is None and a.base_url.rstrip("/") != a.url.rstrip("/"):
+                                rendered_base_prompt = render_chat_prompt(a.base_url, base_model, ep["messages"])
+                        if rendered_base_prompt is None:
+                            raise RuntimeError(
+                                "Cannot preserve chat conditioning in template mode: "
+                                "/apply-template returned no prompt."
+                            )
+                        base_prompt = rendered_base_prompt
+                    base_seen[bkey] = score_base_token_logprobs(
+                        a.base_url,
+                        base_model,
+                        base_prompt,
+                        text,
+                        expected_tokens=toks,
+                        messages=ep["messages"],
+                        chat_template_url=a.url,
+                        chat_template_model=model,
+                        conditioning=a.base_conditioning,
+                    )
                 base_lps = base_seen[bkey]
             level, msg = seen[text][:2]
             vecs["before"].append(before)

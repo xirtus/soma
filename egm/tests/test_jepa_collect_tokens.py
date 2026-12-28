@@ -3,10 +3,12 @@
 import json
 import math
 import sys
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "jepa"))
 import collect  # noqa: E402
@@ -184,23 +186,33 @@ def test_collected_rows_feed_directly_into_diff_logprob(tmp_path):
 
     def fake_post(url, body, timeout=1800, tries=3):
         nonlocal chat_idx
-        if url.endswith("/v1/chat/completions"):
+        if url == "http://craft:8080/v1/chat/completions":
             out = cand_payloads[chat_idx]
             chat_idx += 1
             return out
+        if url == "http://base:8081/v1/chat/completions":
+            assert body["messages"] == [
+                {"role": "system", "content": "sys"},
+                {"role": "user", "content": "p"},
+                {"role": "assistant", "content": body["messages"][-1]["content"]},
+            ]
+            assert body["echo"] is True
+            assert body["max_tokens"] == 0
+            assert body["logprobs"] is True
+            assert body["continue_final_message"] is True
+            assert body["add_generation_prompt"] is False
+            key = "good" if "good" in body["messages"][-1]["content"] else "bad"
+            toks, lps = base_map[key]
+            return {"choices": [{"logprobs": {"tokens": toks, "token_logprobs": lps}}], "usage": {"completion_tokens": 0}}
         if url.endswith("/v1/embeddings"):
             return {"data": [{"embedding": np.ones(4, dtype=np.float32).tolist()}]}
-        if url.endswith("/v1/completions"):
-            key = "good" if "good" in body["prompt"] else "bad"
-            toks, lps = base_map[key]
-            return {"choices": [{"logprobs": {"tokens": toks, "token_logprobs": lps}}]}
         raise AssertionError(f"unexpected url: {url}")
 
     fake_ep = [
         dict(
             id="t0",
             group="test",
-            messages=[{"role": "user", "content": "p"}],
+            messages=[{"role": "system", "content": "sys"}, {"role": "user", "content": "p"}],
             grade=lambda text: (3, "PASS") if "good" in text else (1, "FAIL"),
         )
     ]
@@ -246,3 +258,265 @@ def test_collected_rows_feed_directly_into_diff_logprob(tmp_path):
     assert math.isclose(scores["diff_vs_base_logprob"][1], -0.2)
     assert scores["diff_vs_base_logprob"][0] > scores["diff_vs_base_logprob"][1]
     assert scores["mean_logprob"][0] < scores["mean_logprob"][1]
+
+
+def _http_err(url, code):
+    return urllib.error.HTTPError(url, code, f"HTTP {code}", hdrs=None, fp=None)
+
+
+def test_score_base_preserves_chat_conditioning_identical_model():
+    messages = [
+        {"role": "system", "content": "Be terse."},
+        {"role": "user", "content": "Return 2."},
+    ]
+    orig_msgs = [dict(m) for m in messages]
+    ans = "fn f() -> u8 { 2 }"
+    ans_toks = ["fn", " f()", " -> u8", " { 2 }"]
+    ans_lps = [-0.1, -0.2, -0.05, -0.15]
+
+    def render(msgs, add_gen=True):
+        out = "".join(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>\n" for m in msgs)
+        return out + "<|im_start|>assistant\n" if add_gen else out
+
+    seen = []
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        seen.append((url, body))
+        assert url == "http://same:8080/v1/chat/completions"
+        if body.get("echo"):
+            assert body["continue_final_message"] is True
+            assert body["add_generation_prompt"] is False
+            prefix = render(body["messages"][:-1], add_gen=True)
+            assert prefix == render(messages, add_gen=True)
+            return {
+                "choices": [
+                    {
+                        "logprobs": {
+                            "content": (
+                                [{"token": "<p>", "logprob": -1.0}]
+                                + [{"token": t, "logprob": lp} for t, lp in zip(ans_toks, ans_lps)]
+                            )
+                        }
+                    }
+                ],
+                "usage": {"completion_tokens": 0},
+            }
+        return {
+            "choices": [
+                {
+                    "message": {"content": ans},
+                    "logprobs": {
+                        "content": [{"token": t, "logprob": lp} for t, lp in zip(ans_toks, ans_lps)]
+                    },
+                }
+            ]
+        }
+
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        _, _, _, craft_toks, craft_lps = collect.chat_with_tokens(
+            "http://same:8080", "m", messages, 0.0, 1, 32
+        )
+        base_lps = collect.score_base_token_logprobs(
+            "http://same:8080", "m", answer_text=ans, expected_tokens=craft_toks, messages=messages
+        )
+
+    assert messages == orig_msgs
+    assert base_lps == craft_lps
+    assert [u for u, _ in seen] == [
+        "http://same:8080/v1/chat/completions",
+        "http://same:8080/v1/chat/completions",
+    ]
+    scores = dl.score_candidates_diff_logprob([craft_toks, craft_toks], [craft_lps, craft_lps], [base_lps, base_lps])
+    assert scores["diff_vs_base_logprob"] == [0.0, 0.0]
+
+
+def test_score_base_auto_falls_back_to_apply_template_not_raw_concat():
+    messages = [{"role": "system", "content": "sys"}, {"role": "user", "content": "hi"}]
+    rendered = "<|im_start|>system\nsys<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n"
+    calls = []
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        calls.append((url, body))
+        if url == "http://base:8081/v1/chat/completions":
+            raise _http_err(url, 404)
+        if url == "http://craft:8080/apply-template":
+            assert body["messages"] == messages
+            assert body["add_generation_prompt"] is True
+            return {"prompt": rendered}
+        if url == "http://base:8081/v1/completions":
+            assert body["prompt"] == rendered + "ok"
+            assert body["prompt"] != "sys\n\nhiok"
+            return {"choices": [{"logprobs": {"tokens": ["<bos>", "ok"], "token_logprobs": [None, -0.3]}}]}
+        raise AssertionError(f"unexpected url: {url}")
+
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        lps = collect.score_base_token_logprobs(
+            "http://base:8081",
+            "base-m",
+            answer_text="ok",
+            expected_tokens=["ok"],
+            messages=messages,
+            chat_template_url="http://craft:8080",
+            chat_template_model="craft-m",
+        )
+    assert lps == [-0.3]
+    assert [u for u, _ in calls] == [
+        "http://base:8081/v1/chat/completions",
+        "http://craft:8080/apply-template",
+        "http://base:8081/v1/completions",
+    ]
+
+
+def test_score_base_auto_falls_back_when_chat_echo_generates_tokens():
+    messages = [{"role": "user", "content": "hi"}]
+    rendered = "<|user|>hi<|assistant|>"
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        if url.endswith("/v1/chat/completions"):
+            return {
+                "choices": [{"logprobs": {"content": [{"token": "ok", "logprob": -9.9}]}}],
+                "usage": {"completion_tokens": 1},
+            }
+        if url.endswith("/apply-template"):
+            return {"prompt": rendered}
+        if url.endswith("/v1/completions"):
+            assert body["prompt"] == rendered + "ok"
+            return {"choices": [{"logprobs": {"tokens": ["p", "ok"], "token_logprobs": [-1.0, -0.2]}}]}
+        raise AssertionError(f"unexpected url: {url}")
+
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        assert (
+            collect.score_base_token_logprobs(
+                "http://base:8081",
+                "base-m",
+                answer_text="ok",
+                expected_tokens=["ok"],
+                messages=messages,
+                chat_template_url="http://craft:8080",
+            )
+            == [-0.2]
+        )
+
+
+def test_score_base_fails_explicitly_when_chat_conditioning_unavailable():
+    messages = [{"role": "user", "content": "hi"}]
+
+    def no_support(url, body, timeout=1800, tries=3):
+        raise _http_err(url, 404)
+
+    with mock.patch.object(collect, "post", side_effect=no_support):
+        for mode in ("auto", "chat", "template"):
+            with pytest.raises(RuntimeError, match="chat conditioning"):
+                collect.score_base_token_logprobs(
+                    "http://base:8081",
+                    "base-m",
+                    answer_text="ok",
+                    expected_tokens=["ok"],
+                    messages=messages,
+                    chat_template_url="http://craft:8080",
+                    conditioning=mode,
+                )
+
+    with mock.patch.object(
+        collect,
+        "post",
+        return_value={"choices": [{"logprobs": {"content": [{"token": "ok", "logprob": -0.5}]}}], "usage": {"completion_tokens": 2}},
+    ):
+        with pytest.raises(RuntimeError, match="ignored max_tokens=0"):
+            collect.score_base_token_logprobs(
+                "http://base:8081",
+                "base-m",
+                answer_text="ok",
+                expected_tokens=["ok"],
+                messages=messages,
+                conditioning="chat",
+            )
+
+    with mock.patch.object(
+        collect,
+        "post",
+        return_value={"choices": [{"logprobs": {"tokens": ["p", "ok"], "token_logprobs": [-1.0, -0.4]}}]},
+    ) as m_post:
+        got = collect.score_base_token_logprobs(
+            "http://base:8081",
+            "base-m",
+            prompt_text="hi",
+            answer_text="ok",
+            expected_tokens=["ok"],
+            messages=messages,
+            conditioning="raw",
+        )
+        assert got == [-0.4]
+        assert m_post.call_args.args[0] == "http://base:8081/v1/completions"
+
+
+def test_main_template_mode_caches_apply_template_per_episode(tmp_path):
+    class _FakeResp:
+        def __init__(self, payload):
+            self._data = json.dumps(payload).encode()
+
+        def read(self):
+            return self._data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    rendered = "<|sys|>s<|usr|>u<|asst|>"
+    tpl_calls = 0
+    cand_texts = ["ans0", "ans1"]
+    chat_i = 0
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        nonlocal tpl_calls, chat_i
+        if url.endswith("/v1/chat/completions"):
+            t = cand_texts[chat_i]
+            chat_i += 1
+            return {"choices": [{"message": {"content": t}, "logprobs": {"content": [{"token": t, "logprob": -0.2}]}}]}
+        if url.endswith("/apply-template"):
+            tpl_calls += 1
+            return {"prompt": rendered}
+        if url.endswith("/v1/embeddings"):
+            return {"data": [{"embedding": np.ones(4, dtype=np.float32).tolist()}]}
+        if url.endswith("/v1/completions"):
+            assert body["prompt"].startswith(rendered)
+            tok = body["prompt"][len(rendered):]
+            return {"choices": [{"logprobs": {"tokens": ["<p>", tok], "token_logprobs": [-1.0, -0.5]}}]}
+        raise AssertionError(f"unexpected url: {url}")
+
+    fake_ep = [
+        dict(
+            id="t0",
+            group="test",
+            messages=[{"role": "system", "content": "s"}, {"role": "user", "content": "u"}],
+            grade=lambda text: (3, "PASS"),
+        )
+    ]
+    out_dir = tmp_path / "tpl_run"
+    argv = [
+        "collect.py",
+        "struct",
+        "--url",
+        "http://craft:8080",
+        "--base-url",
+        "http://base:8081",
+        "--base-conditioning",
+        "template",
+        "--k",
+        "2",
+        "--out",
+        str(out_dir),
+    ]
+    with (
+        mock.patch.object(sys, "argv", argv),
+        mock.patch.object(collect.urllib.request, "urlopen", side_effect=lambda *a, **kw: _FakeResp({"data": [{"id": "m"}]})),
+        mock.patch.object(collect, "post", side_effect=fake_post),
+        mock.patch.object(collect, "struct_episodes", return_value=iter(fake_ep)),
+    ):
+        collect.main()
+
+    assert tpl_calls == 1
+    rows = [json.loads(line) for line in (out_dir / "rows.jsonl").read_text().splitlines()]
+    assert [r["base_token_logprobs"] for r in rows] == [[-0.5], [-0.5]]
