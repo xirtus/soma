@@ -136,8 +136,8 @@ def test_collected_rows_feed_directly_into_diff_logprob(tmp_path):
         def __init__(self, payload):
             self._data = json.dumps(payload).encode()
 
-        def read(self):
-            return self._data
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
 
         def __enter__(self):
             return self
@@ -455,8 +455,8 @@ def test_main_template_mode_caches_apply_template_per_episode(tmp_path):
         def __init__(self, payload):
             self._data = json.dumps(payload).encode()
 
-        def read(self):
-            return self._data
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
 
         def __enter__(self):
             return self
@@ -520,3 +520,187 @@ def test_main_template_mode_caches_apply_template_per_episode(tmp_path):
     assert tpl_calls == 1
     rows = [json.loads(line) for line in (out_dir / "rows.jsonl").read_text().splitlines()]
     assert [r["base_token_logprobs"] for r in rows] == [[-0.5], [-0.5]]
+
+
+@pytest.mark.parametrize(
+    "chat_resp",
+    [
+        {"choices": [{"message": {"content": "ok"}}], "usage": {"completion_tokens": 0}},
+        {"choices": [], "usage": {"completion_tokens": 0}},
+        {
+            "choices": [
+                {
+                    "logprobs": {
+                        "content": [{"token": "wrong", "logprob": -9.9}],
+                    }
+                }
+            ],
+            "usage": {"completion_tokens": 0},
+        },
+    ],
+    ids=["missing_logprobs", "empty_choices", "misaligned_tokens"],
+)
+def test_g4_auto_falls_through_on_http200_unusable_chat_echo(chat_resp):
+    messages = [{"role": "user", "content": "hi"}]
+    rendered = "<|user|>hi<|assistant|>"
+    calls = []
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        calls.append(url)
+        if url.endswith("/v1/chat/completions"):
+            return chat_resp
+        if url.endswith("/apply-template"):
+            return {"prompt": rendered}
+        if url.endswith("/v1/completions"):
+            assert body["prompt"] == rendered + "ok"
+            return {"choices": [{"logprobs": {"tokens": ["<p>", "ok"], "token_logprobs": [-1.0, -0.25]}}]}
+        raise AssertionError(f"unexpected url: {url}")
+
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        lps = collect.score_base_token_logprobs(
+            "http://base:8081",
+            "base-m",
+            answer_text="ok",
+            expected_tokens=["ok"],
+            messages=messages,
+            chat_template_url="http://craft:8080",
+            conditioning="auto",
+        )
+    assert lps == [-0.25]
+    assert calls == [
+        "http://base:8081/v1/chat/completions",
+        "http://craft:8080/apply-template",
+        "http://base:8081/v1/completions",
+    ]
+
+
+def test_g9_post_caps_response_bytes_and_skips_4xx_retries():
+    class _OversizedResp:
+        def __init__(self, data):
+            self._data = data
+
+        def read(self, n=-1):
+            return self._data if n < 0 else self._data[:n]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    big = b'"' + (b"a" * 64) + b'"'
+    with mock.patch.object(collect.urllib.request, "urlopen", return_value=_OversizedResp(big)):
+        with pytest.raises(ValueError, match="exceeded"):
+            collect.post("http://127.0.0.1:8080/v1/completions", {}, max_bytes=32, tries=3)
+
+    calls = 0
+
+    def fail_400(req, timeout=None):
+        nonlocal calls
+        calls += 1
+        raise _http_err(req.full_url, 400)
+
+    with (
+        mock.patch.object(collect.urllib.request, "urlopen", side_effect=fail_400),
+        mock.patch.object(collect.time, "sleep") as m_sleep,
+    ):
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            collect.post("http://127.0.0.1:8080/v1/completions", {}, tries=3)
+    assert exc.value.code == 400
+    assert calls == 1
+    m_sleep.assert_not_called()
+
+
+def test_g9_bounded_echo_timeout_and_url_validation_and_guards():
+    messages = [{"role": "user", "content": "hi"}]
+    timeouts = []
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        timeouts.append((url, timeout))
+        if url.endswith("/v1/completions"):
+            return {"choices": [{"logprobs": {"tokens": ["p", "ok"], "token_logprobs": [-1.0, -0.2]}}]}
+        return {
+            "choices": [{"logprobs": {"content": [{"token": "ok", "logprob": -0.2}]}}],
+            "usage": {"completion_tokens": 0},
+        }
+
+    # Bounded default timeout (not 1800s) and explicit prompt_text honored in auto mode
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        lps = collect.score_base_token_logprobs(
+            "http://base:8081",
+            "base-m",
+            prompt_text="<|pre|>",
+            answer_text="ok",
+            expected_tokens=["ok"],
+            messages=messages,
+            conditioning="auto",
+        )
+    assert lps == [-0.2]
+    assert timeouts == [("http://base:8081/v1/completions", collect.DEFAULT_ECHO_TIMEOUT)]
+    assert collect.DEFAULT_ECHO_TIMEOUT < 1800
+
+    # Custom echo_timeout forwarded to /v1/chat/completions
+    timeouts.clear()
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        lps = collect.score_base_token_logprobs(
+            "http://base:8081",
+            "base-m",
+            answer_text="ok",
+            expected_tokens=["ok"],
+            messages=messages,
+            conditioning="chat",
+            echo_timeout=45,
+        )
+    assert lps == [-0.2]
+    assert timeouts == [("http://base:8081/v1/chat/completions", 45)]
+
+    # Library entrypoint URL validation
+    for bad_url in ("file:///etc/passwd", "ftp://host/x", "http://bad host/x", "not-a-url"):
+        with pytest.raises(ValueError, match="http"):
+            collect.render_chat_prompt(bad_url, "m", messages)
+        with pytest.raises(ValueError, match="http"):
+            collect.score_base_token_logprobs(bad_url, "m", prompt_text="p", answer_text="a")
+    with pytest.raises(ValueError, match="chat_template_url"):
+        collect.score_base_token_logprobs(
+            "http://base:8081", "m", answer_text="a", messages=messages, chat_template_url="file:///x"
+        )
+
+    # Reject trailing role: "assistant" in multi-turn chat conditioning
+    bad_msgs = [{"role": "user", "content": "q"}, {"role": "assistant", "content": "partial"}]
+    for mode in ("auto", "chat", "template"):
+        with pytest.raises(ValueError, match="assistant"):
+            collect.score_base_token_logprobs(
+                "http://base:8081", "m", answer_text="a", messages=bad_msgs, conditioning=mode
+            )
+
+
+def test_g9_does_not_silently_mix_chat_templates_when_craft_template_fails():
+    messages = [{"role": "user", "content": "hi"}]
+    calls = []
+
+    def fake_post(url, body, timeout=1800, tries=3):
+        calls.append(url)
+        if url == "http://base:8081/v1/chat/completions":
+            raise _http_err(url, 404)
+        if url == "http://craft:8080/apply-template":
+            raise _http_err(url, 404)
+        if url == "http://base:8081/apply-template":
+            return {"prompt": "<INCOMPATIBLE_BASE_TEMPLATE>"}
+        raise AssertionError(f"unexpected url: {url}")
+
+    with mock.patch.object(collect, "post", side_effect=fake_post):
+        with pytest.raises(RuntimeError, match="chat_template_url"):
+            collect.score_base_token_logprobs(
+                "http://base:8081",
+                "base-m",
+                answer_text="ok",
+                expected_tokens=["ok"],
+                messages=messages,
+                chat_template_url="http://craft:8080",
+                conditioning="auto",
+            )
+    assert "http://base:8081/apply-template" not in calls
+    assert calls == [
+        "http://base:8081/v1/chat/completions",
+        "http://craft:8080/apply-template",
+    ]

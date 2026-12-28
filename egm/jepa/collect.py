@@ -22,6 +22,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 import numpy as np
 
@@ -29,13 +30,38 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tasks as struct_tasks  # noqa: E402
 
+MAX_RESPONSE_BYTES = 16 * 1024 * 1024
+DEFAULT_ECHO_TIMEOUT = 120
 
-def post(url, body, timeout=1800, tries=3):
+
+def _validate_http_url(u, label="url"):
+    if not isinstance(u, str):
+        raise ValueError(f"{label} must be a valid http(s):// URL (got {u!r})")
+    parsed = urlparse(u)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or any(c.isspace() for c in u):
+        raise ValueError(f"{label} must be a valid http(s):// URL (got {u!r})")
+
+
+def _read_json_capped(resp, url, max_bytes=MAX_RESPONSE_BYTES):
+    raw = resp.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"response from {url} exceeded {max_bytes} bytes")
+    return json.loads(raw)
+
+
+def post(url, body, timeout=1800, tries=3, max_bytes=MAX_RESPONSE_BYTES):
     for i in range(tries):
         try:
             req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read())
+                return _read_json_capped(r, url, max_bytes=max_bytes)
+        except urllib.error.HTTPError as e:
+            if 400 <= e.code < 500 and e.code not in (408, 429):
+                raise
+            if i == tries - 1:
+                raise
+            print(f"retry after: {e}", file=sys.stderr)
+            time.sleep(3 * (i + 1))
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             if i == tries - 1:
                 raise
@@ -119,8 +145,8 @@ _UNSET = object()
 
 
 def _extract_aligned_logprobs(resp, expected_tokens):
-    choices = (resp or {}).get("choices") or []
-    if not choices:
+    choices = resp.get("choices") if isinstance(resp, dict) else None
+    if not isinstance(choices, list) or not choices:
         return None
     btoks, blps = extract_token_logprobs(choices[0])
     if blps is None or btoks is None:
@@ -140,6 +166,7 @@ def render_chat_prompt(url, model, messages, *, timeout=60):
     Returns the exact formatted prompt string (including role delimiters and
     assistant generation prefix), or `None` when unsupported by the server.
     """
+    _validate_http_url(url, "url")
     endpoint = url.rstrip("/") + "/apply-template"
     try:
         r = post(
@@ -169,24 +196,33 @@ def score_base_token_logprobs(
     chat_template_url=None,
     chat_template_model=None,
     conditioning="auto",
+    echo_timeout=DEFAULT_ECHO_TIMEOUT,
 ):
     """Score `answer_text` tokens under `base_url` with matching prompt conditioning.
 
     When `messages` is provided and `conditioning != "raw"`:
-      - `"chat"` / `"auto"`: sends `messages + [{"role": "assistant", "content": answer_text}]`
-        to `/v1/chat/completions` with `echo=True`, `max_tokens=0`, `logprobs=True`,
+      - `messages` must not end with `role == "assistant"`.
+      - `"auto"` with an explicit `prompt_text`: honors `prompt_text` directly via
+        `/v1/completions` without re-rendering or calling `/v1/chat/completions`.
+      - `"chat"` / `"auto"` (when `prompt_text is None`): sends
+        `messages + [{"role": "assistant", "content": answer_text}]` to
+        `/v1/chat/completions` with `echo=True`, `max_tokens=0`, `logprobs=True`,
         `continue_final_message=True`, `add_generation_prompt=False` so role delimiters
         and the assistant-generation prefix match craft scoring.
-      - `"template"` (or `"auto"` fallback when chat echo is unsupported): uses an
-        explicitly pre-rendered `prompt_text`, or calls `/apply-template` on
-        `chat_template_url` (preferring craft's template) then `base_url`, and scores
-        `rendered_prompt + answer_text` via `/v1/completions`.
+      - `"template"` (or `"auto"` fallback when chat echo is unsupported or returns
+        HTTP 200 without usable aligned logprobs): uses an explicitly pre-rendered
+        `prompt_text`, or calls `/apply-template` on `chat_template_url` (or `base_url`
+        only when `chat_template_url` is not set) and scores `rendered_prompt + answer_text`
+        via `/v1/completions`. Never silently falls back to a different server's template.
       - If chat conditioning cannot be preserved, raises `RuntimeError` instead of
         silently falling back to concatenated message contents.
 
     When `messages` is `None` (or `conditioning == "raw"`), scores `prompt_text +
     answer_text` directly via `/v1/completions`.
     """
+    _validate_http_url(base_url, "base_url")
+    if chat_template_url is not None:
+        _validate_http_url(chat_template_url, "chat_template_url")
     if conditioning not in ("auto", "chat", "template", "raw"):
         raise ValueError(f"invalid conditioning mode: {conditioning!r}")
     if expected_tokens is not None and len(expected_tokens) == 0:
@@ -194,7 +230,11 @@ def score_base_token_logprobs(
 
     base_root = base_url.rstrip("/")
     if messages is not None and conditioning != "raw":
-        if conditioning in ("auto", "chat"):
+        if messages and isinstance(messages[-1], dict) and messages[-1].get("role") == "assistant":
+            raise ValueError(
+                "messages must not end with role 'assistant' for chat conditioning"
+            )
+        if conditioning == "chat" or (conditioning == "auto" and prompt_text is None):
             chat_body = dict(
                 model=model,
                 messages=[*messages, {"role": "assistant", "content": answer_text}],
@@ -207,7 +247,7 @@ def score_base_token_logprobs(
                 stream=False,
             )
             try:
-                r = post(base_root + "/v1/chat/completions", chat_body, tries=1)
+                r = post(base_root + "/v1/chat/completions", chat_body, timeout=echo_timeout, tries=1)
             except urllib.error.HTTPError as e:
                 if e.code not in _UNSUPPORTED_HTTP_STATUS:
                     raise
@@ -226,19 +266,34 @@ def score_base_token_logprobs(
                             f"(generated {comp_toks} tokens)"
                         )
                 else:
-                    return _extract_aligned_logprobs(r, expected_tokens)
+                    lps = _extract_aligned_logprobs(r, expected_tokens)
+                    if lps is not None:
+                        return lps
+                    if conditioning == "chat":
+                        return None
 
         rendered = prompt_text
         if rendered is None:
-            candidates = []
-            if chat_template_url:
-                candidates.append((chat_template_url, chat_template_model or model))
-            if not chat_template_url or chat_template_url.rstrip("/") != base_root:
-                candidates.append((base_url, model))
-            for turl, tmodel in candidates:
-                rendered = render_chat_prompt(turl, tmodel, messages)
-                if rendered is not None:
-                    break
+            if chat_template_url is not None:
+                rendered = render_chat_prompt(
+                    chat_template_url,
+                    chat_template_model or model,
+                    messages,
+                    timeout=min(echo_timeout, 60),
+                )
+                if rendered is None:
+                    raise RuntimeError(
+                        "Cannot preserve chat conditioning: chat_template_url "
+                        f"({chat_template_url}) /apply-template is unavailable; "
+                        "refusing to mix an incompatible chat template from base_url."
+                    )
+            else:
+                rendered = render_chat_prompt(
+                    base_url,
+                    model,
+                    messages,
+                    timeout=min(echo_timeout, 60),
+                )
         if rendered is None:
             raise RuntimeError(
                 "Cannot preserve chat conditioning for base logprob scoring: "
@@ -260,6 +315,7 @@ def score_base_token_logprobs(
             temperature=0.0,
             stream=False,
         ),
+        timeout=echo_timeout,
     )
     return _extract_aligned_logprobs(r, expected_tokens)
 
@@ -322,6 +378,12 @@ def main():
         default="auto",
         help="how to condition --base-url logprob scoring (default: auto preserves chat conditioning)",
     )
+    ap.add_argument(
+        "--base-timeout",
+        type=float,
+        default=DEFAULT_ECHO_TIMEOUT,
+        help="timeout in seconds for --base-url echo/completions requests (default: %(default)s)",
+    )
     ap.add_argument("--out", required=True)
     ap.add_argument("--k", type=int, default=4, help="answers per task")
     ap.add_argument("--temperature", type=float, default=0.8)
@@ -338,29 +400,29 @@ def main():
     ap.add_argument("--sandbox", default="auto")
     ap.add_argument("--budget-min", type=float, default=0, help="start no new task after this many minutes (0 = no limit)")
     a = ap.parse_args()
-    from urllib.parse import urlparse
-
-    def _validate_http_url(u, label):
-        parsed = urlparse(u)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc or any(c.isspace() for c in u):
-            ap.error(f"{label} must be a valid http(s):// URL (got {u!r})")
-
-    _validate_http_url(a.url, "--url")
-    if a.embed_url:
-        _validate_http_url(a.embed_url, "--embed-url")
-    if a.base_url:
-        _validate_http_url(a.base_url, "--base-url")
+    try:
+        _validate_http_url(a.url, "--url")
+        if a.embed_url:
+            _validate_http_url(a.embed_url, "--embed-url")
+        if a.base_url:
+            _validate_http_url(a.base_url, "--base-url")
+    except ValueError as e:
+        ap.error(str(e))
+    if a.base_timeout <= 0:
+        ap.error("--base-timeout must be positive")
 
     max_tokens = a.max_tokens or (160 if a.source == "struct" else 4096)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     eurl = a.embed_url or a.url
-    with urllib.request.urlopen(a.url.rstrip("/") + "/v1/models", timeout=30) as resp:
-        model = json.loads(resp.read())["data"][0]["id"]
+    models_url = a.url.rstrip("/") + "/v1/models"
+    with urllib.request.urlopen(models_url, timeout=30) as resp:
+        model = _read_json_capped(resp, models_url)["data"][0]["id"]
     base_model = None
     if a.base_url:
-        with urllib.request.urlopen(a.base_url.rstrip("/") + "/v1/models", timeout=30) as resp:
-            base_model = json.loads(resp.read())["data"][0]["id"]
+        base_models_url = a.base_url.rstrip("/") + "/v1/models"
+        with urllib.request.urlopen(base_models_url, timeout=30) as resp:
+            base_model = _read_json_capped(resp, base_models_url)["data"][0]["id"]
     rows_path = out / "rows.jsonl"
     rows = [json.loads(l) for l in rows_path.read_text().splitlines()] if rows_path.exists() else []
     done = {(r["task"], r["cand"]) for r in rows}
@@ -401,9 +463,9 @@ def main():
                         base_prompt = full_prompt
                     elif a.base_conditioning == "template":
                         if rendered_base_prompt is _UNSET:
-                            rendered_base_prompt = render_chat_prompt(a.url, model, ep["messages"])
-                            if rendered_base_prompt is None and a.base_url.rstrip("/") != a.url.rstrip("/"):
-                                rendered_base_prompt = render_chat_prompt(a.base_url, base_model, ep["messages"])
+                            rendered_base_prompt = render_chat_prompt(
+                                a.url, model, ep["messages"], timeout=min(a.base_timeout, 60)
+                            )
                         if rendered_base_prompt is None:
                             raise RuntimeError(
                                 "Cannot preserve chat conditioning in template mode: "
@@ -420,6 +482,7 @@ def main():
                         chat_template_url=a.url,
                         chat_template_model=model,
                         conditioning=a.base_conditioning,
+                        echo_timeout=a.base_timeout,
                     )
                 base_lps = base_seen[bkey]
             level, msg = seen[text][:2]

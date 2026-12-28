@@ -353,3 +353,187 @@ def test_real_corpus_provenance_100pct_and_latency_budget() -> None:
     t0 = time.perf_counter()
     hh.harvest_crate(TASKS_ROOT / "struct-layout-00000065" / "solution")
     assert (time.perf_counter() - t0) * 1000.0 < 100.0
+
+
+def _rustc_eval_batch(cases: list[tuple[str, str]]) -> dict[int, tuple[bool, int | None]]:
+    """Compile and evaluate `(int_type, expr)` pairs with real `rustc`.
+
+    Returns `{idx: (ok, value_or_None)}`. Fast path compiles valid candidates
+    in a single `rustc` binary; falls back to per-case checks for rejected ones.
+    """
+    import concurrent.futures
+    import shutil
+    import subprocess
+    import tempfile
+
+    assert shutil.which("rustc") is not None, "rustc is required for differential tests"
+    results: dict[int, tuple[bool, int | None]] = {}
+
+    def check_one(idx: int, ty: str, expr: str, tmp: str) -> tuple[int, bool, int | None]:
+        src_path = Path(tmp) / f"c_{idx}.rs"
+        bin_path = Path(tmp) / f"c_{idx}"
+        code_strict = (
+            "#![allow(dead_code, unused_parens)]\n"
+            f"const X: {ty} = {expr};\n"
+            'fn main() { println!("{}", X); }\n'
+        )
+        src_path.write_text(code_strict, encoding="utf-8")
+        comp = subprocess.run(
+            ["rustc", "--edition", "2021", str(src_path), "-o", str(bin_path)],
+            capture_output=True,
+            text=True,
+        )
+        if comp.returncode != 0:
+            return idx, False, None
+        run = subprocess.run([str(bin_path)], capture_output=True, text=True, check=True)
+        return idx, True, int(run.stdout.strip())
+
+    with tempfile.TemporaryDirectory() as tmp:
+        # First try a single combined binary for all cases expected to succeed by our evaluator
+        py_vals = {i: hh.eval_pure_int_expr(expr, int_type=ty) for i, (ty, expr) in enumerate(cases)}
+        likely_ok = [i for i, v in py_vals.items() if v is not None]
+        need_individual = [i for i, v in py_vals.items() if v is None]
+
+        if likely_ok:
+            lines = ["#![allow(dead_code, unused_parens)]"]
+            for i in likely_ok:
+                ty, expr = cases[i]
+                lines.append(f"const C_{i}: {ty} = {expr};")
+            lines.append("fn main() {")
+            for i in likely_ok:
+                lines.append(f'    println!("{i}:{{}}", C_{i});')
+            lines.append("}")
+            batch_rs = Path(tmp) / "batch.rs"
+            batch_bin = Path(tmp) / "batch"
+            batch_rs.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            comp = subprocess.run(
+                ["rustc", "--edition", "2021", str(batch_rs), "-o", str(batch_bin)],
+                capture_output=True,
+                text=True,
+            )
+            if comp.returncode == 0:
+                run = subprocess.run([str(batch_bin)], capture_output=True, text=True, check=True)
+                for line in run.stdout.splitlines():
+                    k, v = line.split(":", 1)
+                    results[int(k)] = (True, int(v))
+            else:
+                need_individual.extend(likely_ok)
+
+        if need_individual:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                futs = [
+                    ex.submit(check_one, i, cases[i][0], cases[i][1], tmp)
+                    for i in need_individual
+                ]
+                for f in concurrent.futures.as_completed(futs):
+                    i, ok, val = f.result()
+                    results[i] = (ok, val)
+
+    return results
+
+
+def test_g1_g2_shift_wrapping_and_overflow_differential_vs_rustc() -> None:
+    cases: list[tuple[str, str, int | None]] = [
+        # G1: shift width truncation / sign-extension
+        ("u8", "(!0) << 1", 254),
+        ("u16", "(!0) << 1", 65534),
+        ("u8", "!0u8 << 1", 254),
+        ("u8", "(!0u8 << 4) >> 4", 15),
+        ("u8", "((!0) << 4) >> 4", 15),
+        ("i8", "1 << 7", -128),
+        ("i16", "1 << 15", -32768),
+        ("i32", "1 << 31", -2147483648),
+        ("i64", "1 << 63", -(1 << 63)),
+        ("i128", "1 << 127", -(1 << 127)),
+        # G1: invalid negative shifts rejected
+        ("u8", "1 << ((1i32 << 31) >> 31)", None),
+        ("u8", "1 << ((1i8 << 7) >> 7)", None),
+        ("u8", "1 << ((1 << 31) >> 31)", None),
+        # G2: unary +, unary - on unsigned, literal range, arithmetic overflow
+        ("i32", "+1", None),
+        ("u8", "+1", None),
+        ("u8", "-0", None),
+        ("u8", "-1", None),
+        ("u16", "-(1u16)", None),
+        ("i8", "-128", -128),
+        ("i8", "-128i8", -128),
+        ("i8", "-(128)", -128),
+        ("i8", "-(-128i8)", None),
+        ("i8", "-128 / -1", None),
+        ("i8", "-128 % -1", None),
+        ("u8", "255 + 1", None),
+        ("u8", "0 - 1", None),
+        ("i8", "127 + 1", None),
+        ("i8", "-128 - 1", None),
+        ("u8", "16 * 16", None),
+        ("i8", "16 * 8", None),
+        ("u8", "256", None),
+        ("i8", "128", None),
+        ("i8", "-129", None),
+        ("u8", "1 << (0x8000_0000 - 0x8000_0000)", None),
+        ("u8", "1 << (0 - 1)", None),
+        ("i8", "127 / -1", -127),
+        ("i8", "-127 % 4", -3),
+        ("i8", "(-128i8) + 0", -128),
+    ]
+    rustc_res = _rustc_eval_batch([(ty, expr) for ty, expr, _ in cases])
+    for idx, (ty, expr, expected) in enumerate(cases):
+        got = hh.eval_pure_int_expr(expr, int_type=ty)
+        ok, rval = rustc_res[idx]
+        assert got == expected, f"python mismatch for {ty}: {expr}: got={got} expected={expected}"
+        if expected is None:
+            assert not ok, f"rustc unexpectedly accepted {ty}: {expr} -> {rval}"
+        else:
+            assert ok and rval == expected, f"rustc mismatch for {ty}: {expr}: ok={ok} rval={rval} expected={expected}"
+
+
+def test_g2_differential_fuzz_vs_rustc() -> None:
+    import random
+
+    rng = random.Random(20261228)
+    types = ["u8", "i8", "u16", "i16", "u32", "i32"]
+    bin_ops = ["+", "-", "*", "/", "%", "&", "|", "^"]
+    shift_ops = ["<<", ">>"]
+
+    def gen_atom(ty: str) -> str:
+        choice = rng.randrange(6)
+        if choice == 0:
+            return str(rng.choice([0, 1, 2, 3, 4, 7, 8, 15, 16, 127, 128, 255, 256, 32767, 32768, 65535]))
+        if choice == 1:
+            return f"0x{rng.choice([0, 1, 0x0F, 0x7F, 0x80, 0xFF, 0x7FFF, 0x8000, 0xFFFF, 0x7FFFFFFF, 0x80000000]):x}"
+        if choice == 2:
+            return "!0"
+        if choice == 3:
+            return f"-{rng.choice([0, 1, 2, 7, 127, 128, 129, 32768])}"
+        if choice == 4:
+            return f"+{rng.choice([0, 1])}"
+        return f"({rng.choice([0, 1, 2, 3, 127, 255])} {rng.choice(bin_ops)} {rng.choice([0, 1, 2, 4, 7, 128])})"
+
+    def gen_expr(ty: str) -> str:
+        kind = rng.randrange(4)
+        if kind == 0:
+            return f"({gen_atom(ty)}) {rng.choice(bin_ops)} ({gen_atom(ty)})"
+        if kind == 1:
+            rhs = rng.choice(["0", "1", "3", "7", "8", "15", "16", "31", "32", "-1", "(!0 >> 8) & 1", "((1i32 << 31) >> 31)", "((1 << 31) >> 31)", "0x8000_0000 - 0x8000_0000"])
+            return f"({gen_atom(ty)}) {rng.choice(shift_ops)} ({rhs})"
+        if kind == 2:
+            return f"({gen_atom(ty)} << {rng.choice([0, 1, 4, 7])}) >> {rng.choice([0, 1, 4, 7])}"
+        return f"!({gen_atom(ty)})"
+
+    cases = []
+    for _ in range(48):
+        ty = rng.choice(types)
+        cases.append((ty, gen_expr(ty)))
+
+    rustc_res = _rustc_eval_batch(cases)
+    mismatches = []
+    for idx, (ty, expr) in enumerate(cases):
+        got = hh.eval_pure_int_expr(expr, int_type=ty)
+        ok, rval = rustc_res[idx]
+        if ok:
+            if got != rval:
+                mismatches.append(f"{ty}: {expr} => py={got!r}, rustc={rval!r}")
+        else:
+            if got is not None:
+                mismatches.append(f"{ty}: {expr} => py={got!r}, rustc=ERR")
+    assert not mismatches, "differential mismatches vs rustc:\n" + "\n".join(mismatches)

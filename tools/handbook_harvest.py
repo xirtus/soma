@@ -348,15 +348,42 @@ def _strip_trailing_line_comment(s: str) -> str:
 _I32_TYPE: tuple[bool, int] = (True, 32)
 
 
+def _int_bounds(ty: tuple[bool, int]) -> tuple[int, int]:
+    signed, bits = ty
+    if signed:
+        return -(1 << (bits - 1)), (1 << (bits - 1)) - 1
+    return 0, (1 << bits) - 1
+
+
+def _check_int_range(val: int, ty: tuple[bool, int] | tuple[int] | None) -> int:
+    if ty is not None and ty is not _UNKNOWN_WIDTH and ty is not _TYPE_ERROR:
+        lo, hi = _int_bounds(ty)
+        if val < lo or val > hi:
+            raise ValueError("integer out of range for type")
+    return val
+
+
+def _wrap_to_int_type(val: int, ty: tuple[bool, int]) -> int:
+    signed, bits = ty
+    mask = (1 << bits) - 1
+    u = val & mask
+    if signed and (u & (1 << (bits - 1))):
+        return u - (1 << bits)
+    return u
+
+
 class _ConstExprParser:
     """Tiny safe recursive-descent evaluator for pure Rust integer constant expressions.
 
     Parses into a lightweight AST first so integer type propagation matches Rust:
       - Non-shift binary ops (`|`, `^`, `&`, `+`, `-`, `*`, `/`, `%`) unify operand types
-        bidirectionally (e.g. `(!0) + 0u16` infers `u16` for `!0`).
+        bidirectionally (e.g. `(!0) + 0u16` infers `u16` for `!0`) and reject overflow.
       - Shift RHS (`<<`, `>>`) is typed independently from the LHS and enclosing constant
         type, defaulting unconstrained `{integer}` expressions to `i32` (matching `rustc`,
         so `const X: u8 = 1 << ((!0 >> 8) & 1);` evaluates to `2`, not `1`).
+      - Shift results wrap/sign-extend to the LHS integer width when known (matching `rustc`).
+      - Unary `+` is rejected; unary `-` is rejected on unsigned types; literals are
+        range-checked against their inferred `(signed, bits)` width.
       - Standalone unsuffixed expressions with no enclosing type keep unknown width
         (so `eval_pure_int_expr("!0")` still returns `None`).
     """
@@ -423,28 +450,37 @@ class _ConstExprParser:
         if tag == "lit":
             val, ty = node[1], node[2]
             eff = ty if ty is not None else expected_ty
-            return val, eff
+            return _check_int_range(val, eff), eff
         if tag == "unary":
             op, sub = node[1], node[2]
             if op == "+":
-                return self._eval(sub, expected_ty)
+                raise ValueError("unary '+' is not supported in Rust")
             if op == "-":
+                if sub[0] == "lit":
+                    val, ty = sub[1], sub[2]
+                    eff = ty if ty is not None else expected_ty
+                    if eff is not None and eff is not _UNKNOWN_WIDTH:
+                        signed, _ = eff
+                        if not signed:
+                            raise ValueError("cannot apply unary '-' to unsigned type")
+                    res = -val
+                    return _check_int_range(res, eff), eff
                 v, ty = self._eval(sub, expected_ty)
-                return -v, ty
+                eff = ty if ty is not None else expected_ty
+                if eff is not None and eff is not _UNKNOWN_WIDTH:
+                    signed, _ = eff
+                    if not signed:
+                        raise ValueError("cannot apply unary '-' to unsigned type")
+                return _check_int_range(-v, eff), eff
             v, ty = self._eval(sub, expected_ty)
             eff = ty if ty is not None else expected_ty
             if eff is None or eff is _UNKNOWN_WIDTH:
                 raise ValueError("bitwise complement requires known integer width")
+            _check_int_range(v, eff)
             signed, bits = eff
             if signed:
-                lo = -(1 << (bits - 1))
-                hi = (1 << (bits - 1)) - 1
-                if v < lo or v > hi:
-                    raise ValueError("signed integer out of range")
                 return ~v, eff
             mask = (1 << bits) - 1
-            if v < 0 or v > mask:
-                raise ValueError("unsigned integer out of range")
             return mask ^ v, eff
 
         op, lhs, rhs = node[1], node[2], node[3]
@@ -464,7 +500,9 @@ class _ConstExprParser:
                 _, bits = lt
                 if rv < 0 or rv >= bits:
                     raise ValueError("shift out of bounds for integer width")
-            elif rv < 0 or rv > 128:
+                raw = (lv << rv) if op == "<<" else (lv >> rv)
+                return _wrap_to_int_type(raw, lt), lt
+            if rv < 0 or rv > 128:
                 raise ValueError("shift out of bounds")
             return ((lv << rv) if op == "<<" else (lv >> rv)), lt
 
@@ -487,16 +525,21 @@ class _ConstExprParser:
         if op == "&":
             return lv & rv, res_ty
         if op == "+":
-            return lv + rv, res_ty
+            return _check_int_range(lv + rv, res_ty), res_ty
         if op == "-":
-            return lv - rv, res_ty
+            return _check_int_range(lv - rv, res_ty), res_ty
         if op == "*":
-            return lv * rv, res_ty
+            return _check_int_range(lv * rv, res_ty), res_ty
         if op == "/":
             # Truncating integer division matching Rust semantics (exact for arbitrary-precision ints).
             sign = -1 if (lv < 0) ^ (rv < 0) else 1
-            return sign * (abs(lv) // abs(rv)), res_ty
+            res = sign * (abs(lv) // abs(rv))
+            return _check_int_range(res, res_ty), res_ty
         # Truncating remainder matching Rust semantics (sign follows dividend).
+        if res_ty is not None and res_ty is not _UNKNOWN_WIDTH:
+            signed, bits = res_ty
+            if signed and lv == -(1 << (bits - 1)) and rv == -1:
+                raise ValueError("remainder overflow on MIN % -1")
         rem = abs(lv) % abs(rv)
         return (-rem if lv < 0 else rem), res_ty
 
@@ -575,7 +618,9 @@ class _ConstExprParser:
 
     def _unary(self) -> tuple[Any, ...]:
         t = self._peek()
-        if t in ("+", "-", "!"):
+        if t == "+":
+            raise ValueError("unary '+' is not supported in Rust")
+        if t in ("-", "!"):
             self._take()
             return ("unary", t, self._unary())
         return self._atom()
