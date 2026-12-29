@@ -186,7 +186,7 @@ impl O1HybridKvHead {
     /// with ZERO heap allocations on the hot path!
     pub fn step(&mut self, q: &[f32], k: &[f32], v: &[f32], out: &mut [f32]) -> Result<()> {
         let d = self.head_dim;
-        if q.len() != d || k.len() != d || v.len() != d || out.len() != d || d > 128 {
+        if d == 0 || d > 128 || q.len() != d || k.len() != d || v.len() != d || out.len() != d {
             bail!("O1HybridKvHead dimension mismatch");
         }
 

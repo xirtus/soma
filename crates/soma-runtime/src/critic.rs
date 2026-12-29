@@ -176,14 +176,24 @@ impl WorldModelCritic {
         let start = Instant::now();
         let dim = self.dim;
 
-        if dim == 0
-            || h_mid.len() != dim
-            || self.w_pass.len() != dim
-            || self.w_mode.len() != NUM_FAILURE_MODES * dim
-            || self.centroid.len() != dim
-        {
+        let valid_state = dim > 0
+            && h_mid.len() == dim
+            && self.w_pass.len() == dim
+            && self.w_mode.len() == NUM_FAILURE_MODES * dim
+            && self.centroid.len() == dim
+            && self.b_pass.is_finite()
+            && self.b_mode.iter().all(|v| v.is_finite())
+            && h_mid.iter().all(|v| v.is_finite())
+            && self.w_pass.iter().all(|v| v.is_finite())
+            && self.w_mode.iter().all(|v| v.is_finite())
+            && self.centroid.iter().all(|v| v.is_finite());
+        if !valid_state {
             return CriticPrediction {
-                pass_prob: sigmoid(self.b_pass),
+                pass_prob: if self.b_pass.is_finite() {
+                    sigmoid(self.b_pass).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                },
                 failure_mode: FailureMode::Clean,
                 epistemic_surprise: 1.0,
                 latency_us: start.elapsed().as_micros() as u64,
@@ -226,6 +236,18 @@ impl WorldModelCritic {
         };
 
         let latency_us = start.elapsed().as_micros() as u64;
+        let pass_prob = if pass_prob.is_finite() {
+            pass_prob.clamp(0.0, 1.0)
+        } else if self.b_pass.is_finite() {
+            sigmoid(self.b_pass).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let epistemic_surprise = if epistemic_surprise.is_finite() {
+            epistemic_surprise.clamp(0.0, 2.0)
+        } else {
+            1.0
+        };
 
         CriticPrediction {
             pass_prob,
@@ -245,9 +267,23 @@ impl WorldModelCritic {
             || self.w_pass.len() != dim
             || self.w_mode.len() != NUM_FAILURE_MODES * dim
             || self.centroid.len() != dim
+            || h_mid.iter().any(|v| !v.is_finite())
+            || !self.b_pass.is_finite()
+            || !self.b_mode.iter().all(|v| v.is_finite())
+            || !self.w_pass.iter().all(|v| v.is_finite())
+            || !self.w_mode.iter().all(|v| v.is_finite())
+            || !self.centroid.iter().all(|v| v.is_finite())
         {
             return;
         }
+
+        // Snapshot for clean rollback if any update overflows or becomes non-finite.
+        let snap_w_pass = self.w_pass.clone();
+        let snap_b_pass = self.b_pass;
+        let snap_w_mode = self.w_mode.clone();
+        let snap_b_mode = self.b_mode;
+        let snap_centroid = self.centroid.clone();
+        let snap_seen_count = self.seen_count;
 
         // 1. Binary logistic regression update for pass_prob.
         let pass_prob = sigmoid(self.b_pass + dot(&self.w_pass, h_mid));
@@ -296,6 +332,35 @@ impl WorldModelCritic {
         let inv_n = 1.0_f32 / (self.seen_count as f32);
         for (c, &x) in self.centroid.iter_mut().zip(h_mid.iter()) {
             *c += (x - *c) * inv_n;
+        }
+
+        // Validate post-update state; rollback atomically on any divergence.
+        const MAX_ABS_WEIGHT: f32 = 1.0e9;
+        let valid_post = self.b_pass.is_finite()
+            && self.b_pass.abs() <= MAX_ABS_WEIGHT
+            && self
+                .b_mode
+                .iter()
+                .all(|v| v.is_finite() && v.abs() <= MAX_ABS_WEIGHT)
+            && self
+                .w_pass
+                .iter()
+                .all(|v| v.is_finite() && v.abs() <= MAX_ABS_WEIGHT)
+            && self
+                .w_mode
+                .iter()
+                .all(|v| v.is_finite() && v.abs() <= MAX_ABS_WEIGHT)
+            && self
+                .centroid
+                .iter()
+                .all(|v| v.is_finite() && v.abs() <= MAX_ABS_WEIGHT);
+        if !valid_post {
+            self.w_pass = snap_w_pass;
+            self.b_pass = snap_b_pass;
+            self.w_mode = snap_w_mode;
+            self.b_mode = snap_b_mode;
+            self.centroid = snap_centroid;
+            self.seen_count = snap_seen_count;
         }
     }
 }
@@ -548,23 +613,58 @@ impl EpistemicAbstentionGate {
             return AbstentionDecision::Allow;
         }
 
-        let fused_surprise = logit_lens_surprise.max(critic_pred.epistemic_surprise);
+        // Fail closed on non-finite surprise or pass probability: NaN must never
+        // bypass the epistemic abstention comparisons.
+        let logit_surprise = if logit_lens_surprise.is_finite() {
+            logit_lens_surprise.max(0.0)
+        } else {
+            f32::INFINITY
+        };
+        let critic_surprise = if critic_pred.epistemic_surprise.is_finite() {
+            critic_pred.epistemic_surprise.max(0.0)
+        } else {
+            f32::INFINITY
+        };
+        let critic_pass_prob = if critic_pred.pass_prob.is_finite() {
+            critic_pred.pass_prob.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let fused_surprise = if critic_pred.pass_prob.is_finite() {
+            logit_surprise.max(critic_surprise)
+        } else {
+            f32::INFINITY
+        };
+        let abstain_threshold = if self.abstain_threshold.is_finite() {
+            self.abstain_threshold
+        } else {
+            0.0
+        };
+        let tool_escalate_threshold = if self.tool_escalate_threshold.is_finite() {
+            self.tool_escalate_threshold
+        } else {
+            0.0
+        };
+        let min_pass_prob = if self.min_pass_prob.is_finite() {
+            self.min_pass_prob
+        } else {
+            1.0
+        };
 
-        if fused_surprise >= self.abstain_threshold
-            || (fused_surprise >= self.tool_escalate_threshold
-                && critic_pred.pass_prob < self.min_pass_prob)
+        if fused_surprise >= abstain_threshold
+            || (fused_surprise >= tool_escalate_threshold
+                && critic_pass_prob < min_pass_prob)
         {
             self.telemetry.abstained += 1;
             return AbstentionDecision::Abstain {
                 surprise: fused_surprise,
                 reason: format!(
-                    "ungrounded high epistemic surprise ({fused_surprise:.3}, pass_prob={:.3}); abstaining to prevent confabulation",
-                    critic_pred.pass_prob
+                    "ungrounded high epistemic surprise ({fused_surprise:.3}, pass_prob={critic_pass_prob:.3}); abstaining to prevent confabulation"
                 ),
             };
         }
 
-        if fused_surprise >= self.tool_escalate_threshold {
+        if fused_surprise >= tool_escalate_threshold {
             self.telemetry.escalated_to_tool += 1;
             return AbstentionDecision::EscalateToTool {
                 surprise: fused_surprise,
@@ -906,6 +1006,30 @@ mod tests {
         assert_eq!(json, "\"invariant_violation\"");
         let parsed: FailureMode = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(parsed, FailureMode::InvariantViolation);
+    }
+
+    #[test]
+    fn critic_and_abstention_fail_closed_on_non_finite_inputs() {
+        let mut critic = WorldModelCritic::new(4);
+        critic.observe_outcome(&[f32::NAN, 0.0, 0.0, 0.0], true, FailureMode::Clean, 0.1);
+        assert_eq!(critic.seen_count, 0);
+        assert!(critic.w_pass.iter().all(|v| v.is_finite()));
+        let pred = critic.predict(&[f32::NAN, 0.0, 0.0, 0.0]);
+        assert_eq!(pred.epistemic_surprise, 1.0);
+
+        let before = critic.clone();
+        critic.observe_outcome(&[2.0, 2.0, 0.0, 0.0], true, FailureMode::Clean, f32::MAX);
+        assert_eq!(critic, before, "exploding update must roll back cleanly");
+
+        let mut gate = EpistemicAbstentionGate::new();
+        let bad = CriticPrediction {
+            pass_prob: f32::NAN,
+            failure_mode: FailureMode::Clean,
+            epistemic_surprise: f32::NAN,
+            latency_us: 0,
+        };
+        let decision = gate.evaluate(f32::NAN, &bad, false, None);
+        assert!(matches!(decision, AbstentionDecision::Abstain { .. }));
     }
 
     #[test]

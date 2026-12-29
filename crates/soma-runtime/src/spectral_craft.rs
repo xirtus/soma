@@ -609,30 +609,146 @@ impl SpectralCraftBank {
         let st = SafeTensors::deserialize(&mmap)?;
 
         let dims_v = st.tensor("dims")?;
-        let d = |i: usize| {
-            u32::from_le_bytes(dims_v.data()[i * 4..(i + 1) * 4].try_into().unwrap()) as usize
+        if dims_v.dtype() != Dtype::U32
+            || dims_v.shape().len() != 1
+            || dims_v.shape()[0] != 3
+            || dims_v.data().len() < 12
+        {
+            bail!(
+                "invalid spectral bank dims tensor: dtype={:?} shape={:?} bytes={}",
+                dims_v.dtype(),
+                dims_v.shape(),
+                dims_v.data().len()
+            );
+        }
+        let dims_data = dims_v.data();
+        let d = |i: usize| -> usize {
+            u32::from_le_bytes([
+                dims_data[i * 4],
+                dims_data[i * 4 + 1],
+                dims_data[i * 4 + 2],
+                dims_data[i * 4 + 3],
+            ]) as usize
         };
         let (out_dim, in_dim, m_atoms) = (d(0), d(1), d(2));
+        if out_dim == 0 || in_dim == 0 || m_atoms == 0 {
+            bail!(
+                "invalid spectral bank dims: out_dim={out_dim} in_dim={in_dim} m_atoms={m_atoms}"
+            );
+        }
+        let mat_len = out_dim
+            .checked_mul(in_dim)
+            .ok_or_else(|| anyhow::anyhow!("spectral bank matrix shape overflow"))?;
+        let expected_atom_bytes = mat_len.div_ceil(4);
+        let expected_nib_stride = m_atoms.div_ceil(2);
 
         let pk_v = st.tensor("packed_atoms")?;
+        if pk_v.dtype() != Dtype::U8 || pk_v.shape().len() != 2 {
+            bail!(
+                "invalid packed_atoms tensor: dtype={:?} shape={:?}",
+                pk_v.dtype(),
+                pk_v.shape()
+            );
+        }
         let bytes_per_atom = pk_v.shape()[1];
-        let packed_atoms = pk_v.data().to_vec();
+        if pk_v.shape()[0] != m_atoms || bytes_per_atom != expected_atom_bytes {
+            bail!(
+                "packed_atoms shape {:?} != expected [{}, {}]",
+                pk_v.shape(),
+                m_atoms,
+                expected_atom_bytes
+            );
+        }
+        let atom_bytes_expected = m_atoms
+            .checked_mul(bytes_per_atom)
+            .ok_or_else(|| anyhow::anyhow!("packed_atoms byte length overflow"))?;
+        if pk_v.data().len() < atom_bytes_expected {
+            bail!(
+                "packed_atoms truncated: {} bytes < {}",
+                pk_v.data().len(),
+                atom_bytes_expected
+            );
+        }
+        let packed_atoms = pk_v.data()[..atom_bytes_expected].to_vec();
 
         let gm_v = st.tensor("atom_gammas")?;
-        let atom_gammas: Vec<f32> = gm_v
-            .data()
+        if gm_v.dtype() != Dtype::F32
+            || gm_v.shape().len() != 1
+            || gm_v.shape()[0] != m_atoms
+            || gm_v.data().len() < m_atoms.saturating_mul(4)
+        {
+            bail!(
+                "invalid atom_gammas tensor: dtype={:?} shape={:?} bytes={}",
+                gm_v.dtype(),
+                gm_v.shape(),
+                gm_v.data().len()
+            );
+        }
+        let gamma_needed = m_atoms.saturating_mul(4);
+        let atom_gammas: Vec<f32> = gm_v.data()[..gamma_needed]
             .chunks_exact(4)
-            .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+            .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
             .collect();
 
         let sc_v = st.tensor("skill_scales")?;
         let nb_v = st.tensor("skill_nibbles")?;
+        if sc_v.dtype() != Dtype::F32 || sc_v.shape().len() != 1 {
+            bail!(
+                "invalid skill_scales tensor: dtype={:?} shape={:?}",
+                sc_v.dtype(),
+                sc_v.shape()
+            );
+        }
         let n_skills = sc_v.shape()[0];
+        let scale_bytes_needed = n_skills
+            .checked_mul(4)
+            .ok_or_else(|| anyhow::anyhow!("skill_scales byte length overflow"))?;
+        if sc_v.data().len() < scale_bytes_needed {
+            bail!(
+                "skill_scales truncated: {} bytes < {}",
+                sc_v.data().len(),
+                scale_bytes_needed
+            );
+        }
+        if nb_v.dtype() != Dtype::U8 || nb_v.shape().len() != 2 {
+            bail!(
+                "invalid skill_nibbles tensor: dtype={:?} shape={:?}",
+                nb_v.dtype(),
+                nb_v.shape()
+            );
+        }
+        if nb_v.shape()[0] != n_skills || nb_v.shape()[1] != expected_nib_stride {
+            bail!(
+                "skill_nibbles shape {:?} != expected [{}, {}]",
+                nb_v.shape(),
+                n_skills,
+                expected_nib_stride
+            );
+        }
         let nib_stride = nb_v.shape()[1];
+        let nib_bytes_needed = n_skills
+            .checked_mul(nib_stride)
+            .ok_or_else(|| anyhow::anyhow!("skill_nibbles byte length overflow"))?;
+        if nb_v.data().len() < nib_bytes_needed {
+            bail!(
+                "skill_nibbles truncated: {} bytes < {}",
+                nb_v.data().len(),
+                nib_bytes_needed
+            );
+        }
+        let sc_data = sc_v.data();
+        let nb_data = nb_v.data();
         let mut skills = Vec::with_capacity(n_skills);
         for i in 0..n_skills {
-            let scale = f32::from_le_bytes(sc_v.data()[i * 4..(i + 1) * 4].try_into().unwrap());
-            let nibs = nb_v.data()[i * nib_stride..(i + 1) * nib_stride].to_vec();
+            let s_off = i * 4;
+            let scale = f32::from_le_bytes([
+                sc_data[s_off],
+                sc_data[s_off + 1],
+                sc_data[s_off + 2],
+                sc_data[s_off + 3],
+            ]);
+            let n_off = i * nib_stride;
+            let nibs = nb_data[n_off..n_off + nib_stride].to_vec();
             skills.push(SkillCode {
                 name: format!("skill_{i}"),
                 scale,

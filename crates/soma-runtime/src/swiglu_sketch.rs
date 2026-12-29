@@ -15,7 +15,7 @@
 //!   skipping 50% of both `W_up` AND `W_down` rows for a real wall-clock speedup on Apple M5!
 
 use crate::spectral_craft::quantize_absmean_ternary;
-use crate::zero_copy_weights::{dot_f32_simd, MmapModelDir};
+use crate::zero_copy_weights::{dot_f32_simd, validate_affine_inputs, MmapModelDir};
 use anyhow::{bail, Result};
 
 #[cfg(target_arch = "aarch64")]
@@ -113,16 +113,30 @@ impl TernarySwiGLUSketch {
         x: &[f32],
         k_keep: usize,
     ) -> (Vec<f32>, Vec<usize>) {
+        let mut out = vec![0.0f32; self.hidden];
+        let expected_rows = self.inter.saturating_mul(self.hidden);
+        if self.inter == 0
+            || self.hidden == 0
+            || gate_act.len() < self.inter
+            || w_up.len() < expected_rows
+            || x.len() != self.hidden
+            || self.down_col_norms.len() < self.inter
+            || self.w_down_col_major.len() < expected_rows
+        {
+            return (out, Vec::new());
+        }
+        let k_keep = k_keep.min(self.inter);
         let mut idx: Vec<usize> = (0..self.inter).collect();
         let mut scores = vec![0.0f32; self.inter];
         for j in 0..self.inter {
             scores[j] = gate_act[j].abs() * self.down_col_norms[j];
         }
-        idx.select_nth_unstable_by(k_keep, |&a, &b| scores[b].total_cmp(&scores[a]));
+        if k_keep < self.inter {
+            idx.select_nth_unstable_by(k_keep, |&a, &b| scores[b].total_cmp(&scores[a]));
+        }
         idx.truncate(k_keep);
         idx.sort_unstable(); // sequential forward DRAM prefetching!
 
-        let mut out = vec![0.0f32; self.hidden];
         for &j in &idx {
             let u = dot_f32_simd(&w_up[j * self.hidden..(j + 1) * self.hidden], x);
             let h = gate_act[j] * u;
@@ -144,17 +158,41 @@ impl TernarySwiGLUSketch {
         x: &[f32],
         k_keep: usize,
     ) -> Result<(Vec<f32>, Vec<usize>)> {
+        let expected_rows = self
+            .inter
+            .checked_mul(self.hidden)
+            .ok_or_else(|| anyhow::anyhow!("TernarySwiGLUSketch shape overflow"))?;
+        if gate_act.len() != self.inter
+            || w_up.len() != expected_rows
+            || x.len() != self.hidden
+            || self.down_col_norms.len() != self.inter
+            || self.up_row_scales.len() != self.inter
+            || self.w_down_col_major.len() != expected_rows
+            || self.packed_up_ternary.len() < self.inter.saturating_mul(self.hidden / 4)
+        {
+            bail!(
+                "TernarySwiGLUSketch shape mismatch: gate_act={}, w_up={}/{}, x={}/{}",
+                gate_act.len(),
+                w_up.len(),
+                expected_rows,
+                x.len(),
+                self.hidden
+            );
+        }
+        let k_keep = k_keep.min(self.inter);
         let mut cand_idx: Vec<usize> = (0..self.inter).collect();
         let pre_k = ((k_keep * 135) / 100).min(self.inter);
         let mut stage1_scores = vec![0.0f32; self.inter];
         for j in 0..self.inter {
             stage1_scores[j] = gate_act[j].abs() * self.down_col_norms[j];
         }
-        if pre_k < self.inter {
+        if pre_k > 0 && pre_k < self.inter {
             cand_idx.select_nth_unstable_by(pre_k, |&a, &b| {
                 stage1_scores[b].total_cmp(&stage1_scores[a])
             });
             cand_idx.truncate(pre_k);
+        } else if pre_k == 0 {
+            cand_idx.clear();
         }
 
         // Precompute T-MAC 256-entry LUT ONCE for x, then evaluate ONLY the `pre_k` candidate rows!
@@ -186,11 +224,17 @@ impl TernarySwiGLUSketch {
                 acc1 += lut[(q + 1) * 256 + row_pk[q + 1] as usize];
                 q += 2;
             }
+            // Handle a trailing odd quad instead of silently dropping it.
+            if q < n_quads {
+                acc0 += lut[q * 256 + row_pk[q] as usize];
+            }
             let u_hat = (acc0 + acc1) * self.up_row_scales[j];
             let sc = (gate_act[j] * u_hat).abs() * self.down_col_norms[j];
             scored.push((sc, j));
         }
-        scored.select_nth_unstable_by(k_keep, |a, b| b.0.total_cmp(&a.0));
+        if k_keep > 0 && k_keep < scored.len() {
+            scored.select_nth_unstable_by(k_keep, |a, b| b.0.total_cmp(&a.0));
+        }
         scored.truncate(k_keep);
 
         let mut out = vec![0.0f32; self.hidden];
@@ -211,31 +255,69 @@ pub fn dequantize_layer_dense(store: &MmapModelDir, layer_prefix: &str) -> Resul
     let spec = store
         .quant_spec(layer_prefix)
         .ok_or_else(|| anyhow::anyhow!("no quant spec for {layer_prefix}"))?;
+    if spec.bits == 0 || spec.bits > 8 {
+        bail!("invalid quantization spec for {layer_prefix}: bits={}", spec.bits);
+    }
     let w_name = format!("{layer_prefix}.weight");
     let s_name = format!("{layer_prefix}.scales");
     let b_name = format!("{layer_prefix}.biases");
 
-    store.with_tensor(&w_name, |_wdt, wshape, wdata| {
+    store.with_tensor(&w_name, |wdt, wshape, wdata| {
+        if wdt != safetensors::Dtype::U32 || wshape.len() != 2 {
+            bail!(
+                "expected 2D U32 packed weight for `{w_name}`, got {:?} {:?}",
+                wdt,
+                wshape
+            );
+        }
         let rows = wshape[0];
         let words = wshape[1];
-        let cols = words * 32 / spec.bits as usize;
-        let groups = cols / spec.group_size;
+        let row_bits = words
+            .checked_mul(32)
+            .ok_or_else(|| anyhow::anyhow!("packed weight word count overflow for {w_name}"))?;
+        if row_bits % spec.bits as usize != 0 {
+            bail!(
+                "packed weight words {words} incompatible with bits={} for {w_name}",
+                spec.bits
+            );
+        }
+        let cols = row_bits / spec.bits as usize;
+        let groups = cols / spec.group_size.max(1);
         let mask = (1u64 << spec.bits) - 1;
         let bits = spec.bits as usize;
         store.with_tensor(&s_name, |sdt, _ss, sdata| {
-            store.with_tensor(&b_name, |_bdt, _bs, bdata| {
-                let mut dense = vec![0.0f32; rows * cols];
+            store.with_tensor(&b_name, |bdt, _bs, bdata| {
+                if bdt != sdt {
+                    bail!("scale dtype {sdt:?} != bias dtype {bdt:?}");
+                }
+                if sdt != safetensors::Dtype::BF16 && sdt != safetensors::Dtype::F32 {
+                    bail!("unsupported dequant scale dtype {sdt:?}");
+                }
+                validate_affine_inputs(
+                    wdata, sdata, bdata, sdt, rows, cols, spec,
+                )?;
+                let cells = rows
+                    .checked_mul(cols)
+                    .ok_or_else(|| anyhow::anyhow!("dense matrix shape overflow"))?;
+                let mut dense = vec![0.0f32; cells];
                 let read_s = |bytes: &[u8], idx: usize| -> f32 {
                     match sdt {
                         safetensors::Dtype::BF16 => {
-                            f32::from_bits((u16::from_le_bytes([bytes[idx * 2], bytes[idx * 2 + 1]]) as u32) << 16)
+                            let off = idx * 2;
+                            let bits = bytes
+                                .get(off..off + 2)
+                                .map(|s| u16::from_le_bytes([s[0], s[1]]))
+                                .unwrap_or(0);
+                            f32::from_bits((bits as u32) << 16)
                         }
-                        safetensors::Dtype::F32 => f32::from_le_bytes([
-                            bytes[idx * 4],
-                            bytes[idx * 4 + 1],
-                            bytes[idx * 4 + 2],
-                            bytes[idx * 4 + 3],
-                        ]),
+                        safetensors::Dtype::F32 => {
+                            let off = idx * 4;
+                            let bits = bytes
+                                .get(off..off + 4)
+                                .map(|s| u32::from_le_bytes([s[0], s[1], s[2], s[3]]))
+                                .unwrap_or(0);
+                            f32::from_bits(bits)
+                        }
                         _ => 0.0,
                     }
                 };
@@ -244,19 +326,21 @@ pub fn dequantize_layer_dense(store: &MmapModelDir, layer_prefix: &str) -> Resul
                         let bp = c * bits;
                         let wi = r * words + bp / 32;
                         let off = bp % 32;
+                        let w0_off = wi * 4;
                         let w0 = u32::from_le_bytes([
-                            wdata[wi * 4],
-                            wdata[wi * 4 + 1],
-                            wdata[wi * 4 + 2],
-                            wdata[wi * 4 + 3],
+                            wdata[w0_off],
+                            wdata[w0_off + 1],
+                            wdata[w0_off + 2],
+                            wdata[w0_off + 3],
                         ]);
                         let mut raw = (w0 as u64) >> off;
                         if off + bits > 32 {
+                            let w1_off = (wi + 1) * 4;
                             let w1 = u32::from_le_bytes([
-                                wdata[(wi + 1) * 4],
-                                wdata[(wi + 1) * 4 + 1],
-                                wdata[(wi + 1) * 4 + 2],
-                                wdata[(wi + 1) * 4 + 3],
+                                wdata[w1_off],
+                                wdata[w1_off + 1],
+                                wdata[w1_off + 2],
+                                wdata[w1_off + 3],
                             ]);
                             raw |= (w1 as u64) << (32 - off);
                         }

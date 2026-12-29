@@ -56,69 +56,145 @@ pub fn encode_unified_diff_request_rs(
     let src_lines: Vec<&str> = source_text.lines().collect();
     let diff_lines: Vec<&str> = unified_diff.lines().collect();
 
-    let mut hunk_count = 0usize;
-    let mut first_hunk: Option<(usize, usize)> = None;
+    // Parse ALL hunks; the analytical organ can only encode 4 anchor lines, so
+    // anything larger is validated here and rejected fail-closed below.
+    let mut hunks: Vec<(usize, usize, usize)> = Vec::new();
+    let mut malformed_hunk = false;
     for (idx, ln) in diff_lines.iter().enumerate() {
         if let Some(rest) = ln.strip_prefix("@@ -") {
             if let Some(end) = rest.find(" @@") {
                 let header = &rest[..end];
                 let old_part = header.split_whitespace().next().unwrap_or("1");
-                let old_start_1based: usize = old_part
-                    .split(',')
+                let mut old_iter = old_part.split(',');
+                let old_start_1based: usize = old_iter
                     .next()
                     .and_then(|s| s.parse().ok())
                     .unwrap_or(1);
-                if first_hunk.is_none() {
-                    first_hunk = Some((idx, old_start_1based.saturating_sub(1)));
-                }
-                hunk_count += 1;
+                let old_count: usize = old_iter
+                    .next()
+                    .and_then(|s| s.parse().ok())
+                    .unwrap_or(1);
+                hunks.push((
+                    idx,
+                    old_start_1based.saturating_sub(1),
+                    old_count,
+                ));
+            } else {
+                malformed_hunk = true;
             }
         }
     }
+    let hunk_count = hunks.len();
 
     let mut patch_anchors = [0i32; 4];
     let mut file_anchors = [0i32; 4];
     let mut diag: Option<String> = None;
+    let mut total_anchor_lines = 0usize;
+    let mut fail_closed = false;
 
-    if let Some((hdr_idx, old_start)) = first_hunk {
-        let mut cur_src = old_start;
-        let mut slot = 0usize;
-        for ln in &diff_lines[hdr_idx + 1..] {
-            if ln.starts_with("@@ ") {
-                break;
-            }
-            if ln.starts_with('+') && !ln.starts_with("+++") {
-                continue;
-            }
-            if ln.starts_with(' ') || (ln.starts_with('-') && !ln.starts_with("---")) {
-                let patch_line = &ln[1..];
-                if slot < 4 {
+    if !hunks.is_empty() {
+        for &(hdr_idx, old_start, old_count) in &hunks {
+            let mut cur_src = old_start;
+            let mut seen_old = 0usize;
+            for ln in &diff_lines[hdr_idx + 1..] {
+                if ln.starts_with("@@ ") {
+                    break;
+                }
+                if ln.starts_with("--- ") || ln.starts_with("+++ ") {
+                    break;
+                }
+                if ln.starts_with('+') && !ln.starts_with("+++") {
+                    continue;
+                }
+                if ln.starts_with("\\ No newline") {
+                    continue;
+                }
+                if ln.starts_with(' ') || (ln.starts_with('-') && !ln.starts_with("---")) {
+                    let patch_line = &ln[1..];
                     let pa = blake3_line_anchor(patch_line);
-                    patch_anchors[slot] = pa;
-                    if cur_src < src_lines.len() {
-                        let fa = blake3_line_anchor(src_lines[cur_src]);
-                        file_anchors[slot] = fa;
-                        if pa != fa && diag.is_none() {
-                            diag = Some(format!(
-                                "apply_failed at line {}: expected `{}`, patch had `{}`",
-                                cur_src + 1,
-                                src_lines[cur_src].trim(),
-                                patch_line.trim()
-                            ));
+                    let fa = src_lines.get(cur_src).map(|line| {
+                        let value = blake3_line_anchor(line);
+                        (value, line.trim().to_string())
+                    });
+                    match fa {
+                        Some((fa, src_trimmed)) => {
+                            if pa != fa && diag.is_none() {
+                                diag = Some(format!(
+                                    "apply_failed at line {}: expected `{}`, patch had `{}`",
+                                    cur_src + 1,
+                                    src_trimmed,
+                                    patch_line.trim()
+                                ));
+                            }
+                            if total_anchor_lines < 4 {
+                                patch_anchors[total_anchor_lines] = pa;
+                                file_anchors[total_anchor_lines] = fa;
+                            } else {
+                                // Exceeds the 4-anchor analytical request capacity.
+                                fail_closed = true;
+                                if pa != fa {
+                                    // Keep a mismatch marker even if all 4 recorded slots match.
+                                    patch_anchors[0] = (patch_anchors[0] + 1) % 65536;
+                                }
+                            }
                         }
-                    } else {
-                        file_anchors[slot] = (pa + 1) % 65536;
-                        if diag.is_none() {
-                            diag = Some(format!(
-                                "apply_failed at line {}: out of bounds (file has {} lines)",
-                                cur_src + 1,
-                                src_lines.len()
-                            ));
+                        None => {
+                            if diag.is_none() {
+                                diag = Some(format!(
+                                    "apply_failed at line {}: out of bounds (file has {} lines)",
+                                    cur_src + 1,
+                                    src_lines.len()
+                                ));
+                            }
+                            if total_anchor_lines < 4 {
+                                patch_anchors[total_anchor_lines] = pa;
+                                file_anchors[total_anchor_lines] = (pa + 1) % 65536;
+                            } else {
+                                fail_closed = true;
+                                patch_anchors[0] = (patch_anchors[0] + 1) % 65536;
+                            }
                         }
                     }
-                    slot += 1;
+                    total_anchor_lines += 1;
+                    seen_old += 1;
+                    cur_src += 1;
                 }
-                cur_src += 1;
+            }
+            if seen_old != old_count {
+                fail_closed = true;
+                if diag.is_none() {
+                    diag = Some(format!(
+                        "apply_failed: hunk at line {} is truncated/malformed (expected {} old lines, saw {})",
+                        old_start + 1,
+                        old_count,
+                        seen_old
+                    ));
+                }
+            }
+        }
+        if hunks.len() > 1 {
+            fail_closed = true;
+            if diag.is_none() {
+                diag = Some(format!(
+                    "apply_failed: multi-hunk patch ({} hunks) exceeds single-hunk analytical anchor capacity",
+                    hunks.len()
+                ));
+            }
+        }
+        if malformed_hunk {
+            fail_closed = true;
+            if diag.is_none() {
+                diag = Some("apply_failed: malformed unified diff hunk header".to_string());
+            }
+        }
+        if fail_closed {
+            // Guarantee rejection by the analytical gate if no recorded anchor
+            // slot already encodes a mismatch.
+            if patch_anchors == file_anchors {
+                patch_anchors[0] = (patch_anchors[0] + 1) % 65536;
+            }
+            if diag.is_none() {
+                diag = Some("apply_failed: patch exceeds analytical anchor capacity".to_string());
             }
         }
     } else {
@@ -220,6 +296,12 @@ impl SexOSMicrokernelRuntime {
         let t0 = Instant::now();
         let verdict = self.gate.forward(request_vec)?;
         let gate_ns = t0.elapsed().as_nanos() as u64;
+        if verdict.len() < 10 {
+            bail!(
+                "analytical gate returned short verdict ({} elements, need at least 10)",
+                verdict.len()
+            );
+        }
 
         self.telemetry.total_requests += 1;
         self.telemetry.total_gate_ns += gate_ns;

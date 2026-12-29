@@ -870,7 +870,10 @@ impl<B: SpineBackend<Tensor = Vec<f32>>> SwarmBatcher<B> {
             .trust_region
             .bounded_update(key, value, surprise);
         if report.applied {
-            slot.fast_weights.bounded_update(key, value, surprise);
+            // The verified update is committed to the canonical SharedTier3
+            // state only; do NOT apply the same delta a second time to the
+            // per-agent slot (double-application). The agent slot retains
+            // whatever isolated adaptation it already had.
             self.shared_tier3.committed_updates += 1;
             true
         } else {

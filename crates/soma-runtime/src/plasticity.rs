@@ -21,6 +21,8 @@ pub const DEFAULT_ETA: f32 = 0.85;
 pub const DEFAULT_THETA: f32 = 0.15;
 /// Default weight decay factor (`alpha_decay`).
 pub const DEFAULT_ALPHA_DECAY: f32 = 0.02;
+/// Maximum Frobenius norm of the momentum buffer after any update.
+pub const MAX_MOMENTUM_FROB_NORM: f32 = 64.0;
 
 /// Titans-style surprise-gated associative fast-weight cortex for residual-stream modulation.
 ///
@@ -96,14 +98,33 @@ impl TitansFastWeightCortex {
         {
             return false;
         }
+        if !self.surprise_threshold.is_finite()
+            || !self.eta.is_finite()
+            || !self.theta.is_finite()
+            || self.theta < 0.0
+            || !self.alpha_decay.is_finite()
+            || !(0.0..=1.0).contains(&self.alpha_decay)
+        {
+            return false;
+        }
 
         let dim = self.dim;
         let expected_len = dim.saturating_mul(dim);
         if self.fast_weights.len() != expected_len || self.momentum.len() != expected_len {
             return false;
         }
+        if key.iter().any(|v| !v.is_finite())
+            || value.iter().any(|v| !v.is_finite())
+            || self.fast_weights.iter().any(|v| !v.is_finite())
+            || self.momentum.iter().any(|v| !v.is_finite())
+        {
+            return false;
+        }
 
         let retain = 1.0_f32 - self.alpha_decay;
+        // Atomic update: compute the new momentum/weights into scratch buffers and
+        // commit only if every value stays finite (clean rollback on divergence).
+        let mut new_s = self.momentum.clone();
         for (i, &v_i) in value.iter().enumerate() {
             let row_start = i * dim;
             let row_end = row_start + dim;
@@ -113,17 +134,49 @@ impl TitansFastWeightCortex {
                 mk_i += m_ij * k_j;
             }
             let err_i = mk_i - v_i;
-
-            let m_row = &mut self.fast_weights[row_start..row_end];
-            let s_row = &mut self.momentum[row_start..row_end];
-            for ((m_ij, s_ij), &k_j) in m_row.iter_mut().zip(s_row.iter_mut()).zip(key.iter()) {
+            if !err_i.is_finite() {
+                return false;
+            }
+            for (j, &k_j) in key.iter().enumerate() {
                 let grad_ij = err_i * k_j;
-                let s_new = self.eta * *s_ij - self.theta * grad_ij;
-                *s_ij = s_new;
-                *m_ij = retain * *m_ij + s_new;
+                let s_new = self.eta * self.momentum[row_start + j] - self.theta * grad_ij;
+                if !s_new.is_finite() {
+                    return false;
+                }
+                new_s[row_start + j] = s_new;
             }
         }
 
+        // Bound the momentum Frobenius norm to prevent runaway divergence.
+        let mut norm_sq = 0.0_f64;
+        for &v in &new_s {
+            norm_sq += (v as f64) * (v as f64);
+        }
+        let norm = norm_sq.sqrt();
+        if !norm.is_finite() {
+            return false;
+        }
+        if norm > MAX_MOMENTUM_FROB_NORM as f64 {
+            let scale = (MAX_MOMENTUM_FROB_NORM as f64 / norm) as f32;
+            for v in &mut new_s {
+                *v *= scale;
+                if !v.is_finite() {
+                    return false;
+                }
+            }
+        }
+
+        let mut new_w = Vec::with_capacity(expected_len);
+        for i in 0..expected_len {
+            let w_new = retain * self.fast_weights[i] + new_s[i];
+            if !w_new.is_finite() {
+                return false;
+            }
+            new_w.push(w_new);
+        }
+
+        self.momentum.copy_from_slice(&new_s);
+        self.fast_weights.copy_from_slice(&new_w);
         self.updates_applied = self.updates_applied.saturating_add(1);
         true
     }
@@ -318,18 +371,54 @@ pub fn append_surprise_replay(path: &Path, event: &SurpriseEvent) -> anyhow::Res
         .append(true)
         .open(&target)
         .with_context(|| format!("failed to open surprise replay file {}", target.display()))?;
-    file.write_all(line.as_bytes())
-        .with_context(|| format!("failed to append surprise event to {}", target.display()))?;
-    file.flush()
-        .with_context(|| format!("failed to flush surprise replay file {}", target.display()))?;
-
-    Ok(())
+    let locked = match file.lock() {
+        Ok(()) => true,
+        Err(e) if e.kind() == std::io::ErrorKind::Unsupported => false,
+        Err(e) => {
+            return Err(e).with_context(|| {
+                format!("failed to lock surprise replay file {}", target.display())
+            })
+        }
+    };
+    let result = (|| -> anyhow::Result<()> {
+        file.write_all(line.as_bytes())
+            .with_context(|| format!("failed to append surprise event to {}", target.display()))?;
+        file.flush()
+            .with_context(|| format!("failed to flush surprise replay file {}", target.display()))?;
+        Ok(())
+    })();
+    if locked {
+        let _ = file.unlock();
+    }
+    result
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::io::{BufRead, BufReader};
+
+    #[test]
+    fn titans_update_rejects_non_finite_and_bounds_momentum() {
+        let mut cortex = TitansFastWeightCortex::new(2);
+        assert!(!cortex.update_from_surprise(&[f32::NAN, 0.0], &[1.0, 0.0], 0.9));
+        assert_eq!(cortex.updates_applied, 0);
+        assert_eq!(cortex.norm_frob(), 0.0);
+
+        let mut cortex = TitansFastWeightCortex::new(2);
+        cortex.theta = 1.0e30;
+        let applied = cortex.update_from_surprise(&[1.0, 0.0], &[1.0, 1.0], 0.9);
+        assert!(applied);
+        assert!(cortex.fast_weights.iter().all(|v| v.is_finite()));
+        assert!(cortex.momentum.iter().all(|v| v.is_finite()));
+        let momentum_norm: f32 = cortex
+            .momentum
+            .iter()
+            .map(|v| v * v)
+            .sum::<f32>()
+            .sqrt();
+        assert!(momentum_norm <= MAX_MOMENTUM_FROB_NORM + 1e-2);
+    }
 
     #[test]
     fn titans_surprise_gating_respects_threshold() {

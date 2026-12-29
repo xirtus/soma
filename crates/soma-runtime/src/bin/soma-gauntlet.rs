@@ -242,7 +242,11 @@ pub struct MacPrefillRadixResult {
     pub expert_loads_coalesced: usize,
     pub expert_load_coalesce_x: f64,
     pub cow_isolation_verified: bool,
+    /// Synthetic-workload projection from `8200.0 / effective_prefill_speedup`;
+    /// this is **not** a hardware/end-to-end measured prefill latency.
     pub projected_mac_prefill_ms: f64,
+    pub hardware_measured: bool,
+    pub measurement_kind: String,
     pub passed: bool,
 }
 
@@ -357,6 +361,9 @@ pub struct ScorecardRow {
 #[derive(Debug, Clone, Serialize)]
 pub struct GauntletSummary {
     pub seed: u64,
+    pub simulation_only: bool,
+    pub hardware_measured: bool,
+    pub measurement_disclaimer: String,
     pub suites_passed: usize,
     pub suites_total: usize,
     pub all_passed: bool,
@@ -1096,6 +1103,8 @@ pub fn bench_prefill_and_multiagent_queue(seed: u64) -> Result<PrefillAndMultiAg
         expert_load_coalesce_x,
         cow_isolation_verified,
         projected_mac_prefill_ms,
+        hardware_measured: false,
+        measurement_kind: "projected_formula_not_hardware_measured".to_string(),
         passed: prefill_passed,
     };
 
@@ -1494,6 +1503,7 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
         &None,
         &spine_path,
     )?;
+    let spine_file_hash = blake3_prefixed(&fs::read(&spine_path)?);
 
     // Tier 1 Host RAM Offload: 512 KiB (PLE n-gram table + Q8_ROW SVD residual)
     let mut ram_file = File::create(root.join("ram_offload/ram_tables.bin"))?;
@@ -1518,6 +1528,7 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
     }
     let (q8_off, q8_al, q8_hash) = write_aligned_block(&mut ram_file, &mut ram_cur, &q8_bytes)?;
     drop(ram_file);
+    let ram_backing_hash = blake3_prefixed(&fs::read(root.join("ram_offload/ram_tables.bin"))?);
 
     let ram_payload_bytes = (ple_bytes.len() + q8_bytes.len()) as u64;
     let ram_idx = OffloadShardIndex {
@@ -1527,7 +1538,7 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
         page_bytes: PAGE_BYTES,
         total_payload_bytes: ram_payload_bytes,
         total_file_bytes: ram_cur,
-        backing_blake3: "blake3:0".to_string(),
+        backing_blake3: ram_backing_hash.clone(),
         entries: vec![
             OffloadBlockEntry {
                 name: "model.layers.0.per_layer_embed.ngram.weight".to_string(),
@@ -1579,6 +1590,8 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
         });
     }
     drop(nvme_file);
+    let nvme_backing_hash =
+        blake3_prefixed(&fs::read(root.join("nvme_lobes/layer_000.lobe/blocks.bin"))?);
 
     let nvme_payload_bytes = (4 * chunk_size) as u64;
     let nvme_idx = OffloadShardIndex {
@@ -1588,7 +1601,7 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
         page_bytes: PAGE_BYTES,
         total_payload_bytes: nvme_payload_bytes,
         total_file_bytes: nvme_cur,
-        backing_blake3: "blake3:0".to_string(),
+        backing_blake3: nvme_backing_hash.clone(),
         entries: nvme_entries,
     };
     fs::write(
@@ -1604,17 +1617,17 @@ pub fn bench_resource_envelope(seed: u64) -> Result<ResourceEnvelopeResult> {
         ram_offload_bytes: ram_payload_bytes,
         nvme_lobe_bytes: nvme_payload_bytes,
         vram_spine_file: "vram_spine/spine.safetensors".to_string(),
-        vram_spine_blake3: "blake3:0".to_string(),
+        vram_spine_blake3: spine_file_hash,
         ram_index_file: Some("ram_offload/ram_index.json".to_string()),
         ram_backing_file: Some("ram_offload/ram_tables.bin".to_string()),
-        ram_backing_blake3: Some("blake3:0".to_string()),
+        ram_backing_blake3: Some(ram_backing_hash),
         nvme_lobes: vec![LobeRef {
             name: "layer_000".to_string(),
             layer_index: Some(0),
             lobe_dir: "nvme_lobes/layer_000.lobe".to_string(),
             offsets_file: "nvme_lobes/layer_000.lobe/offsets.json".to_string(),
             backing_file: "nvme_lobes/layer_000.lobe/blocks.bin".to_string(),
-            backing_blake3: "blake3:0".to_string(),
+            backing_blake3: nvme_backing_hash,
             payload_bytes: nvme_payload_bytes,
             block_count: 4,
         }],
@@ -2160,7 +2173,7 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
         },
         ScorecardRow {
             suite_id: "mac_prefill_radix_kv".to_string(),
-            target_flaw: "8.2s Mac Prefill Latency".to_string(),
+            target_flaw: "8.2s Mac Prefill Latency (projected)".to_string(),
             baseline: format!(
                 "0% reuse | {} B f16",
                 prefill_and_queue.prefill.naive_f16_kv_bytes
@@ -2171,7 +2184,7 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
                 prefill_and_queue.prefill.ram_reduction_x
             ),
             delta: format!(
-                "~{:.0}ms Mac ({})",
+                "~{:.0}ms projected, not measured ({})",
                 prefill_and_queue.prefill.projected_mac_prefill_ms,
                 pass_label(prefill_and_queue.prefill.passed)
             ),
@@ -2260,6 +2273,9 @@ pub fn run_gauntlet(seed: u64) -> Result<GauntletRun> {
 
     let summary = GauntletSummary {
         seed,
+        simulation_only: true,
+        hardware_measured: false,
+        measurement_disclaimer: "Deterministic synthetic CPU simulation: hallucination suites use synthetic logits, and projected_mac_prefill_ms is a formula projection rather than hardware/end-to-end measurement.".to_string(),
         suites_passed,
         suites_total,
         all_passed,
@@ -2387,6 +2403,9 @@ pub fn build_eval_report_json(summary: &GauntletSummary) -> Result<(String, Stri
         "ext": {
             "seed": summary.seed,
             "all_passed": summary.all_passed,
+            "simulation_only": summary.simulation_only,
+            "hardware_measured": summary.hardware_measured,
+            "measurement_disclaimer": summary.measurement_disclaimer,
             "gauntlet": summary
         }
     });
@@ -2466,6 +2485,7 @@ pub fn format_ascii_scorecard(run: &GauntletRun) -> String {
         "Gates Passed: {}/{} | Report BLAKE3: {} | Wall Time: {:.2} ms\n",
         s.suites_passed, s.suites_total, run.report_blake3, t.total_wall_ms
     ));
+    out.push_str(&format!("Note: {}\n", s.measurement_disclaimer));
     out.push_str(&format!(
         "Live Timings: Cold/Warm Radix-KV={:.1}/{:.1} us | Naive/SGMV={:.1}/{:.1} us | LoopGuard={:.0} ns/tok | Symbolic={:.2} us/call\n",
         t.cold_prefill_us,
@@ -2495,6 +2515,10 @@ pub fn format_markdown_scorecard(run: &GauntletRun) -> String {
     md.push_str(&format!(
         "- **Schema:** `soma.eval_report/0.1` (`{}`)\n",
         run.report_blake3
+    ));
+    md.push_str(&format!(
+        "- **Scope:** simulation_only={} | hardware_measured={} — {}\n",
+        s.simulation_only, s.hardware_measured, s.measurement_disclaimer
     ));
     md.push_str(&format!("- **Wall Time:** `{:.2} ms`\n\n", t.total_wall_ms));
     md.push_str("| Suite | Flaw / Local-LLM Weakness | Monolith / Local Baseline | Soma Measured | Delta / Gate |\n");

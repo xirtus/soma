@@ -24,6 +24,9 @@ pub struct SuffixSpecConfig {
     pub adaptive_k: bool,
 }
 
+/// Default maximum corpus tokens retained in memory by [`SpanSuffixSpeculator`].
+pub const DEFAULT_MAX_CORPUS_TOKENS: usize = 65_536;
+
 impl Default for SuffixSpecConfig {
     fn default() -> Self {
         Self {
@@ -76,6 +79,8 @@ pub struct SuffixDraft {
 pub struct SpanSuffixSpeculator {
     cfg: SuffixSpecConfig,
     corpus: Vec<u32>,
+    /// Maximum corpus tokens retained in memory (`0` disables the cap).
+    max_corpus_tokens: usize,
     /// Keyed by `(match_len, fnv1a_64_hash)` -> bounded ring of ending indices in `corpus`.
     index: HashMap<(u8, u64), Vec<usize>>,
     metrics: SuffixSpecMetrics,
@@ -96,6 +101,7 @@ impl SpanSuffixSpeculator {
         Self {
             cfg,
             corpus: Vec::new(),
+            max_corpus_tokens: DEFAULT_MAX_CORPUS_TOKENS,
             index: HashMap::new(),
             metrics: SuffixSpecMetrics::default(),
         }
@@ -105,8 +111,40 @@ impl SpanSuffixSpeculator {
         Self::new(SuffixSpecConfig::default())
     }
 
+    /// Configure the maximum number of corpus tokens retained (`0` disables the cap).
+    pub fn with_max_corpus_tokens(mut self, max_corpus_tokens: usize) -> Self {
+        self.max_corpus_tokens = max_corpus_tokens;
+        self
+    }
+
     /// Ingest a block of tokens (e.g., from `SpanArchive` repo files, `.handbook`, or prompt).
     pub fn ingest_tokens(&mut self, toks: &[u32]) {
+        let cap = self.max_corpus_tokens;
+        if cap > 0 && self.corpus.len().saturating_add(toks.len()) > cap {
+            let keep_old = cap.saturating_sub(toks.len()).min(self.corpus.len());
+            let mut new_corpus =
+                Vec::with_capacity(cap.min(self.corpus.len().saturating_add(toks.len())));
+            if keep_old > 0 {
+                new_corpus.extend_from_slice(&self.corpus[self.corpus.len() - keep_old..]);
+            }
+            if toks.len() >= cap {
+                new_corpus.clear();
+                new_corpus.extend_from_slice(&toks[toks.len() - cap..]);
+            } else {
+                new_corpus.extend_from_slice(toks);
+            }
+            self.corpus = new_corpus;
+            self.index.clear();
+            let start = self.cfg.min_match;
+            let n = self.corpus.len();
+            if start <= n {
+                for end in start..=n {
+                    self.index_ending_at(end);
+                }
+            }
+            self.metrics.indexed_tokens = self.corpus.len();
+            return;
+        }
         let start = self.corpus.len();
         self.corpus.extend_from_slice(toks);
         let n = self.corpus.len();
@@ -114,17 +152,39 @@ impl SpanSuffixSpeculator {
         for end in first_end..=n {
             self.index_ending_at(end);
         }
+        self.enforce_corpus_cap();
         self.metrics.indexed_tokens = self.corpus.len();
     }
 
     /// Append a single newly generated token to the live suffix index.
     pub fn append_token(&mut self, tok: u32) {
         self.corpus.push(tok);
-        let end = self.corpus.len();
-        if end >= self.cfg.min_match {
-            self.index_ending_at(end);
+        if self.max_corpus_tokens > 0 && self.corpus.len() > self.max_corpus_tokens {
+            self.enforce_corpus_cap();
+        } else {
+            let end = self.corpus.len();
+            if end >= self.cfg.min_match {
+                self.index_ending_at(end);
+            }
         }
         self.metrics.indexed_tokens = self.corpus.len();
+    }
+
+    fn enforce_corpus_cap(&mut self) {
+        let cap = self.max_corpus_tokens;
+        if cap == 0 || self.corpus.len() <= cap {
+            return;
+        }
+        let drop_n = self.corpus.len() - cap;
+        self.corpus.drain(..drop_n);
+        self.index.clear();
+        let start = self.cfg.min_match;
+        let n = self.corpus.len();
+        if start <= n {
+            for end in start..=n {
+                self.index_ending_at(end);
+            }
+        }
     }
 
     #[inline]
@@ -191,7 +251,6 @@ impl SpanSuffixSpeculator {
     /// Verify drafted tokens against target model's greedy output `target_toks` (len = draft.len() + 1).
     /// Returns `(committed_tokens, n_accepted, kv_trim_count)` for 100% lossless decoding.
     pub fn verify_greedy(&mut self, draft: &[u32], target_toks: &[u32]) -> (Vec<u32>, usize, usize) {
-        debug_assert!(target_toks.len() >= draft.len() + 1);
         let mut n_match = 0usize;
         for (&dt, &vt) in draft.iter().zip(target_toks.iter()) {
             if dt == vt {
@@ -201,8 +260,15 @@ impl SpanSuffixSpeculator {
             }
         }
         self.metrics.tokens_accepted += n_match as u64;
-        let committed = target_toks[..=n_match].to_vec();
-        let kv_trim = draft.len() - n_match;
+        // Normally `target_toks.len() == draft.len() + 1`, so the bonus token at
+        // index `n_match` is always present. Clamp defensively for truncated or
+        // empty targets instead of panicking in release builds.
+        let committed = if n_match < target_toks.len() {
+            target_toks[..=n_match].to_vec()
+        } else {
+            target_toks[..n_match.min(target_toks.len())].to_vec()
+        };
+        let kv_trim = draft.len().saturating_sub(n_match);
         (committed, n_match, kv_trim)
     }
 
@@ -248,6 +314,35 @@ mod tests {
         let d = spec.draft(&[1, 2, 3, 4], 4).expect("should match earlier span");
         assert_eq!(d.match_len, 4);
         assert_eq!(d.tokens, vec![5, 6, 7, 8]);
+    }
+
+    #[test]
+    fn verify_greedy_handles_truncated_or_empty_targets_without_panic() {
+        let mut spec = SpanSuffixSpeculator::with_default_config();
+        let (committed, accepted, trimmed) = spec.verify_greedy(&[1, 2, 3], &[]);
+        assert!(committed.is_empty());
+        assert_eq!(accepted, 0);
+        assert_eq!(trimmed, 3);
+
+        let (committed, accepted, trimmed) = spec.verify_greedy(&[1, 2, 3], &[1, 2]);
+        assert_eq!(accepted, 2);
+        assert_eq!(committed, vec![1, 2]);
+        assert_eq!(trimmed, 1);
+
+        let (committed, accepted, trimmed) = spec.verify_greedy(&[], &[]);
+        assert!(committed.is_empty());
+        assert_eq!((accepted, trimmed), (0, 0));
+    }
+
+    #[test]
+    fn corpus_capacity_cap_bounds_retained_tokens() {
+        let mut spec = SpanSuffixSpeculator::with_default_config().with_max_corpus_tokens(16);
+        for tok in 0..100u32 {
+            spec.append_token(tok);
+        }
+        assert_eq!(spec.metrics().indexed_tokens, 16);
+        spec.ingest_tokens(&[1, 2, 3, 4]);
+        assert_eq!(spec.metrics().indexed_tokens, 16);
     }
 
     #[test]

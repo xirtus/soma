@@ -11,6 +11,7 @@
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{anyhow, bail, Context, Result};
 use memmap2::Mmap;
@@ -398,12 +399,14 @@ impl PageableCurvatureState {
         let serialized = safetensors::serialize(views, &Some(metadata))
             .context("failed to serialize curvature state to safetensors")?;
 
+        static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
         let tmp_name = format!(
-            ".{}.tmp.{}",
+            ".{}.tmp.{}.{}",
             path.file_name()
                 .and_then(|s| s.to_str())
                 .unwrap_or("curvature"),
-            std::process::id()
+            std::process::id(),
+            TMP_SEQ.fetch_add(1, Ordering::Relaxed)
         );
         let tmp_path = path.with_file_name(tmp_name);
         fs::write(&tmp_path, &serialized)
