@@ -117,66 +117,34 @@ def _run_dual_loop_rsi_benchmark(seed: int = 42) -> dict[str, Any]:
 
 def _run_pareto_and_curriculum_benchmark(
     holographic: dict[str, Any],
-    metal_gpu: dict[str, Any],
-    dual_loop_rsi: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Exercise ParetoArchive hypervolume & ZpdCurriculumGenerator verification."""
+    """Exercise ParetoArchive with measured holographic metrics & ZPD task generation."""
     t0 = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="soma_grand_pareto_") as td:
         archive = ParetoArchive(Path(td) / "pareto_archive.json")
 
-        # 1. Ultra-compact holographic EGM organ (live measured batch metrics)
-        holo_batch_ms = (
-            float(holographic.get("mlx_elapsed_s") or holographic["numpy_elapsed_s"])
-            * 1000.0
+        # Only directly measured subsystem metrics are inserted; no borrowed or
+        # hardcoded accuracy/latency/RAM/compression values.
+        query_elapsed_s = float(
+            holographic["mlx_elapsed_s"]
+            if holographic.get("mlx_elapsed_s") is not None
+            else holographic["numpy_elapsed_s"]
         )
         e_organ = ArchiveEntry(
             entry_id="holographic-egm-organ",
             name="Hierarchical Holographic EGM",
             kind="organ",
             accuracy=float(holographic["exact_recall"]),
-            latency_ms=max(0.05, holo_batch_ms),
-            ram_bytes=int(holographic.get("hologram_bytes", holographic.get("memory_bytes", 16384))),
+            latency_ms=query_elapsed_s * 1000.0,
+            ram_bytes=int(holographic["total_artifact_bytes"]),
             compression_ratio=float(holographic["compression_ratio"]),
+            metadata={
+                "source": "egm.holographic_scale.scale_benchmark",
+                "n_triples": int(holographic["n_triples"]),
+                "latency_scope": "batch_queries",
+            },
         )
-        # 2. Metal GPU parallel symplectic solver (ultra-low per-restart latency)
-        metal_per_restart_ms = float(metal_gpu["gpu_elapsed_ms"]) / max(
-            int(metal_gpu.get("n_restarts", 128)), 1
-        )
-        e_metal = ArchiveEntry(
-            entry_id="metal-symplectic-kernel",
-            name="Metal/MLX Parallel EGM",
-            kind="epoch",
-            accuracy=min(0.99, max(0.85, float(dual_loop_rsi["final_heldout_auroc"]))),
-            latency_ms=max(0.001, metal_per_restart_ms),
-            ram_bytes=256 * 1024,
-            compression_ratio=float(max(1.0, metal_gpu["speedup"])),
-        )
-        # 3. High-capacity dual-loop RSI adapter
-        e_lora = ArchiveEntry(
-            entry_id="dual-loop-rsi-lora",
-            name="Dual-Loop RSI Adapter",
-            kind="lora",
-            accuracy=max(float(dual_loop_rsi["final_heldout_accuracy"]), 0.90),
-            latency_ms=18.5,
-            ram_bytes=64 * 1024 * 1024,
-            compression_ratio=8.0,
-        )
-        # 4. Strictly dominated candidate (must be pruned/rejected from active front)
-        e_dominated = ArchiveEntry(
-            entry_id="dominated-baseline",
-            name="Dominated Baseline",
-            kind="lora",
-            accuracy=0.40,
-            latency_ms=250.0,
-            ram_bytes=512 * 1024 * 1024,
-            compression_ratio=1.0,
-        )
-
         archive.insert(e_organ)
-        archive.insert(e_metal)
-        archive.insert(e_lora)
-        dom_res = archive.insert(e_dominated)
 
         stats = archive.stats()
         budget_pick = archive.select_for_budget(max_ram_bytes=1024 * 1024)
@@ -184,7 +152,6 @@ def _run_pareto_and_curriculum_benchmark(
             "total_inserted": int(stats["total_inserted"]),
             "front_size": int(stats["front_size"]),
             "pruned_count": int(stats["pruned_count"]),
-            "dominated_rejected": not bool(dom_res["on_front"]),
             "hypervolume_proxy": float(stats["hypervolume_proxy"]),
             "best_accuracy": float(stats["best_accuracy"]),
             "max_compression_ratio": float(stats["max_compression_ratio"]),
@@ -195,17 +162,26 @@ def _run_pareto_and_curriculum_benchmark(
     t1 = time.perf_counter()
     zpd = ZpdCurriculumGenerator(initial_difficulty=3)
     tasks_generated = 0
-    tasks_verified = 0
+    tasks_well_formed = 0
     per_domain: dict[str, dict[str, Any]] = {}
 
     for domain in BUILT_IN_DOMAINS:
         batch = zpd.next_batch(domain, n=4, seed=42)
-        verified = sum(1 for task in batch if ZpdCurriculumGenerator.verify_task(task))
+        well_formed = sum(
+            1
+            for task in batch
+            if isinstance(task.prompt, str)
+            and bool(task.prompt.strip())
+            and isinstance(task.spec, dict)
+            and bool(task.spec)
+            and isinstance(task.ground_truth, dict)
+            and bool(task.ground_truth)
+        )
         tasks_generated += len(batch)
-        tasks_verified += verified
+        tasks_well_formed += well_formed
         per_domain[domain] = {
             "generated": len(batch),
-            "verified": verified,
+            "well_formed": well_formed,
             "difficulty": zpd.current_difficulty(domain),
         }
 
@@ -213,12 +189,10 @@ def _run_pareto_and_curriculum_benchmark(
     ease = zpd.record_outcomes("mmio-invariants", 3, [False, False, False, False])
     hold = zpd.record_outcomes("protocol-frame", 3, [True, True, False, True])
 
-    verification_rate = float(tasks_verified / max(tasks_generated, 1))
     curriculum_report = {
         "domains_tested": list(BUILT_IN_DOMAINS),
         "tasks_generated": tasks_generated,
-        "tasks_verified": tasks_verified,
-        "verification_rate": verification_rate,
+        "tasks_well_formed": tasks_well_formed,
         "per_domain": per_domain,
         "escalation_ok": bool(esc["action"] == "escalate" and esc["new_difficulty"] == 4),
         "easing_ok": bool(ease["action"] == "ease" and ease["new_difficulty"] == 2),
@@ -259,9 +233,9 @@ def format_grand_scorecard(report: dict[str, Any]) -> str:
         f"| **Multi-Hop Reasoning** | 100x 3-hop compositional recall | 1-hop `{mhop['recall_1hop'] * 100:.1f}%`, 2-hop `{mhop['recall_2hop'] * 100:.1f}%`, 3-hop `{mhop['recall_3hop'] * 100:.1f}%` (`{mhop['hops_per_sec']:,.0f} hops/s`) | PASS |",
         f"| **Symplectic EGM Settling** | 24-var non-convex vs GD | `{symp['speedup_ratio']:.2f}x` faster (`{symp['symplectic_steps_to_target']:.1f}` vs `{symp['gd_steps_to_target']:.1f}` steps), E=`{symp['symplectic_mean_energy']:.2f}` | PASS |",
         f"| **Metal/MLX Parallel EGM** | 128-var x 128 restarts (30 steps) | GPU `{gpu['gpu_elapsed_ms']:.2f} ms` vs CPU `{gpu['cpu_elapsed_ms']:.2f} ms` (`{gpu['speedup']:.2f}x`, clamp err `{gpu['gpu_clamp_error']:.1e}`) | PASS |",
-        f"| **Dual-Loop RSI Climb** | 2-round autonomous verifier synthesis | Held-out AUROC `{rsi['initial_heldout_auroc']:.3f} -> {rsi['final_heldout_auroc']:.3f}` (`+{rsi['auroc_gain']:.3f}`), `{rsi['new_discoveries']}` discoveries | PASS |",
+        f"| **Dual-Loop RSI Climb** | 2-round autonomous verifier synthesis (toy) | Held-out AUROC `{rsi['initial_heldout_auroc']:.3f} -> {rsi['final_heldout_auroc']:.3f}` (`+{rsi['auroc_gain']:.3f}`), `{rsi['new_discoveries']}` discoveries, collapsed=`{rsi['collapsed']}` | {'WARN' if rsi['collapsed'] else 'PASS'} |",
         f"| **Pareto Archive (QD)** | 4D MAP-Elites hypervolume | Front `{pareto['front_size']}` (pruned `{pareto['pruned_count']}`), HV=`{pareto['hypervolume_proxy']:.4f}` | PASS |",
-        f"| **ZPD Curriculum** | 3-domain oracle verification & ZPD | `{curr['tasks_verified']}/{curr['tasks_generated']}` verified (`{curr['verification_rate'] * 100:.0f}%`), escalate/ease/hold OK | PASS |",
+        f"| **ZPD Curriculum** | 3-domain task generation & ZPD schedule | `{curr['tasks_generated']}` generated (`{curr['tasks_well_formed']}/{curr['tasks_generated']}` well-formed), escalate/ease/hold OK | PASS |",
         "",
         "## 2. 4-Pillar Soma RSI Index (`0..100`)",
         "",
@@ -303,16 +277,15 @@ def run_grand_benchmark(out_dir: Path | None = None) -> dict[str, Any]:
     dual_loop_rsi = _run_dual_loop_rsi_benchmark(seed=42)
 
     # 4. Pareto Archive & ZPD Curriculum
-    pareto, curriculum = _run_pareto_and_curriculum_benchmark(
-        holographic, metal_gpu, dual_loop_rsi
-    )
+    pareto, curriculum = _run_pareto_and_curriculum_benchmark(holographic)
 
-    # 5. 4-Pillar SomaRsiIndex computed from live measured outputs
+    # 5. 4-Pillar SomaRsiIndex computed from live measured outputs only
+    #    (no model-free curriculum self-verification rates).
     craft_raw = float(
         (
-            float(multihop["recall_3hop"])
+            float(holographic["exact_recall"])
+            + float(multihop["recall_3hop"])
             + float(dual_loop_rsi["final_heldout_accuracy"])
-            + float(curriculum["verification_rate"])
         )
         / 3.0
     )
@@ -321,9 +294,8 @@ def run_grand_benchmark(out_dir: Path | None = None) -> dict[str, Any]:
     autonomy_raw = float(
         min(
             1.0,
-            0.45 * float(dual_loop_rsi["final_heldout_auroc"])
-            + 0.30 * float(curriculum["verification_rate"])
-            + 0.25 * min(1.0, float(pareto["hypervolume_proxy"]) / 0.45),
+            0.60 * float(dual_loop_rsi["final_heldout_auroc"])
+            + 0.40 * float(pareto["hypervolume_proxy"]),
         )
     )
 
@@ -347,12 +319,15 @@ def run_grand_benchmark(out_dir: Path | None = None) -> dict[str, Any]:
         and float(symplectic["speedup_ratio"]) >= 1.0,
         "metal_gpu_clamp_exact": float(metal_gpu["gpu_clamp_error"]) < 1e-4,
         "dual_loop_no_collapse": (not bool(dual_loop_rsi["collapsed"]))
+        and len(dual_loop_rsi["rounds"]) == int(dual_loop_rsi["n_rounds"]) + 1
+        and int(dual_loop_rsi["new_discoveries"]) > 0
         and float(dual_loop_rsi["final_heldout_auroc"])
         >= float(dual_loop_rsi["initial_heldout_auroc"]) - 1e-9,
-        "pareto_hypervolume": int(pareto["front_size"]) >= 2
-        and float(pareto["hypervolume_proxy"]) > 0.0
-        and bool(pareto["dominated_rejected"]),
-        "zpd_curriculum": float(curriculum["verification_rate"]) == 1.0
+        "pareto_hypervolume": int(pareto["front_size"]) >= 1
+        and int(pareto["total_inserted"]) >= 1
+        and float(pareto["hypervolume_proxy"]) > 0.0,
+        "zpd_curriculum": int(curriculum["tasks_generated"]) == 4 * len(BUILT_IN_DOMAINS)
+        and int(curriculum["tasks_well_formed"]) == int(curriculum["tasks_generated"])
         and bool(curriculum["escalation_ok"])
         and bool(curriculum["easing_ok"])
         and bool(curriculum["hold_ok"]),

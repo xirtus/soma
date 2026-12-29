@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from soma.pareto_archive import ArchiveEntry, ParetoArchive, dominates
+from soma.pareto_archive import (
+    ArchiveEntry,
+    ParetoArchive,
+    _normalize_objectives,
+    dominates,
+)
 
 
 def _make_entry(
@@ -103,6 +108,16 @@ class TestDominance:
             _make_entry("bad_ram", ram_bytes=-1)
         with pytest.raises(ValueError, match="compression_ratio"):
             _make_entry("bad_comp", compression_ratio=-0.5)
+
+
+def test_compression_normalization_zero_at_or_below_one_and_monotone_above() -> None:
+    def comp(ratio: float) -> float:
+        return _normalize_objectives(_make_entry("x", compression_ratio=ratio))[3]
+
+    assert comp(0.0) == 0.0
+    assert comp(0.5) == 0.0
+    assert comp(1.0) == 0.0
+    assert 0.0 < comp(1.01) < comp(2.0) < comp(10.0) < comp(100.0) < 1.0
 
 
 class TestParetoArchive:

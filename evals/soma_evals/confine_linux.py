@@ -3,7 +3,7 @@
 """Run a command that can write only below one directory (Linux, Landlock, no privileges needed).
 
     confine_linux.py RW_DIR -- cmd args...     confine, then exec cmd
-    confine_linux.py --probe                   exit 0 if this kernel can do it
+    confine_linux.py --probe                   exit 0 if this kernel can confine fully (Landlock ABI >= 3)
 
 Reads and execution stay unrestricted: the toolchain needs them. Every way of changing the
 filesystem (write, truncate, create, remove, rename or link across directories) is denied outside
@@ -60,11 +60,9 @@ def confine(rw_dir):
     version = abi()
     if version < 1:
         raise OSError("Landlock is not available on this kernel")
-    handled = WRITE_FILE | REMOVE_DIR | REMOVE_FILE | MAKE_ALL
-    if version >= 2:
-        handled |= REFER  # ABI 1 already denies renames and links across directories
-    if version >= 3:
-        handled |= TRUNCATE
+    if version < 3:
+        raise OSError(f"Landlock ABI {version} lacks TRUNCATE confinement (need ABI >= 3)")
+    handled = WRITE_FILE | REMOVE_DIR | REMOVE_FILE | MAKE_ALL | REFER | TRUNCATE
     attr = _RulesetAttr(handled)
     ruleset = _syscall(ctypes.c_long(_SYS_CREATE_RULESET), ctypes.byref(attr),
                        ctypes.c_size_t(ctypes.sizeof(attr)), ctypes.c_uint32(0))
@@ -90,7 +88,7 @@ def confine(rw_dir):
 
 def main(argv):
     if argv == ["--probe"]:
-        return 0 if abi() >= 1 else 1
+        return 0 if abi() >= 3 else 1
     if len(argv) < 3 or argv[1] != "--":
         print(__doc__, file=sys.stderr)
         return 2

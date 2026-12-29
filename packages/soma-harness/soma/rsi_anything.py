@@ -54,24 +54,60 @@ def _default_critic(seed: int = 0) -> Any:
         return WorldModelCritic(seed=seed)
 
 
-def _extract_rank_entry(item: Any, fallback_idx: int) -> tuple[int, float, Any]:
-    """Normalize diverse ranker outputs into ``(candidate_index, score, raw_item)``."""
-    if isinstance(item, tuple) and len(item) >= 2 and isinstance(item[0], int):
-        idx = item[0]
+def _extract_rank_entry(
+    item: Any,
+    *,
+    candidates: list[str] | None = None,
+) -> tuple[int, float, Any] | None:
+    """Normalize diverse ranker outputs into ``(candidate_index, score, raw_item)``.
+
+    The index must be explicit (carried by the ranker output) or recoverable by
+    unique candidate identity. A ranker's post-sort list position is never
+    treated as an original candidate index: unresolved entries return ``None``
+    and are dropped fail-closed by the caller.
+    """
+    explicit_idx: int | None = None
+    raw: Any = item
+
+    if isinstance(item, tuple) and len(item) >= 2 and isinstance(item[0], int) and not isinstance(item[0], bool):
+        explicit_idx = int(item[0])
         pred = item[1]
-        score = float(getattr(pred, "score", getattr(pred, "pass_prob", 0.0)))
         if isinstance(pred, dict):
             score = float(pred.get("score", pred.get("pass_prob", 0.0)))
-        return idx, score, pred
-
-    if isinstance(item, dict):
-        idx = int(item.get("index", item.get("candidate_index", fallback_idx)))
+        else:
+            score = float(getattr(pred, "score", getattr(pred, "pass_prob", 0.0)))
+        raw = pred
+    elif isinstance(item, dict):
+        if item.get("index") is not None:
+            explicit_idx = int(item["index"])
+        elif item.get("candidate_index") is not None:
+            explicit_idx = int(item["candidate_index"])
         score = float(item.get("score", item.get("pass_prob", 0.0)))
-        return idx, score, item
+        raw = item
+        if explicit_idx is None and candidates is not None:
+            cand = item.get("candidate")
+            if isinstance(cand, str):
+                matches = [idx for idx, value in enumerate(candidates) if value == cand]
+                if len(matches) == 1:
+                    explicit_idx = matches[0]
+    else:
+        idx_attr = getattr(item, "index", None)
+        if idx_attr is None:
+            idx_attr = getattr(item, "candidate_index", None)
+        if idx_attr is not None:
+            explicit_idx = int(idx_attr)
+        score = float(getattr(item, "score", getattr(item, "pass_prob", 0.0)))
+        raw = item
+        if explicit_idx is None and candidates is not None:
+            cand = getattr(item, "candidate", None)
+            if isinstance(cand, str):
+                matches = [idx for idx, value in enumerate(candidates) if value == cand]
+                if len(matches) == 1:
+                    explicit_idx = matches[0]
 
-    idx = int(getattr(item, "index", getattr(item, "candidate_index", fallback_idx)))
-    score = float(getattr(item, "score", getattr(item, "pass_prob", 0.0)))
-    return idx, score, item
+    if explicit_idx is None:
+        return None
+    return explicit_idx, score, raw
 
 
 class RsiAnythingLoop:
@@ -105,6 +141,26 @@ class RsiAnythingLoop:
 
     # ------------------------------------------------------------ Stage 2: Predict
 
+    @staticmethod
+    def _normalize_ranked(
+        raw_ranked: list[Any],
+        candidates: list[str],
+    ) -> list[tuple[int, float, Any]]:
+        """Bind ranker entries to original candidate indices; fail closed when ambiguous."""
+        ranked: list[tuple[int, float, Any]] = []
+        seen: set[int] = set()
+        for item in raw_ranked:
+            entry = _extract_rank_entry(item, candidates=candidates)
+            if entry is None:
+                continue
+            idx, score, raw = entry
+            if idx < 0 or idx >= len(candidates) or idx in seen:
+                continue
+            seen.add(idx)
+            ranked.append((idx, score, raw))
+        ranked.sort(key=lambda x: (-x[1], x[0]))
+        return ranked
+
     def _predict_and_rank(
         self,
         prompt: str,
@@ -122,19 +178,10 @@ class RsiAnythingLoop:
                 raw_ranked = self.critic.predict_and_rank(prompt, candidates, goal=goal)
             except TypeError:
                 raw_ranked = self.critic.predict_and_rank(prompt, candidates)
-            ranked = [
-                _extract_rank_entry(item, i)
-                for i, item in enumerate(raw_ranked)
-            ]
-            # Ensure valid indices and descending score order
-            ranked = [entry for entry in ranked if 0 <= entry[0] < len(candidates)]
-            ranked.sort(key=lambda x: (-x[1], x[0]))
+            ranked = self._normalize_ranked(raw_ranked, candidates)
         elif hasattr(self.critic, "rerank"):
             raw_ranked = self.critic.rerank(prompt, candidates)
-            ranked = [
-                _extract_rank_entry(item, i)
-                for i, item in enumerate(raw_ranked)
-            ]
+            ranked = self._normalize_ranked(raw_ranked, candidates)
         elif hasattr(self.critic, "predict"):
             ranked = []
             for idx, cand in enumerate(candidates):

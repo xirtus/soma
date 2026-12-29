@@ -119,6 +119,22 @@ def test_cli_promote_with_saved_baseline(bundle, craft, tmp_path, capsys):
     assert (bundle.root / "staging" / "reports" / "rust-nostd@0.1.0.baseline.json").is_file()
 
 
+def test_record_verdict_unknown_turn_uses_index_without_full_scan(bundle, monkeypatch):
+    s = Soma(bundle, ModelRouter([]))
+    turn_id = s.log.append("turn", {"prompt": "p", "response": "r"}, epoch=0)
+    assert s.log.get(turn_id)["data"]["prompt"] == "p"
+    assert s.log.get("unknown-id") is None
+
+    def _boom(*_args, **_kwargs):
+        raise AssertionError("full experience scan should not run for indexed lookup")
+
+    monkeypatch.setattr(s.log, "read", _boom)
+    verdict_id = s.record_verdict("unknown-turn-id", False, verifier="cargo", detail="failed")
+    assert verdict_id
+    verdict_id2 = s.record_verdict(turn_id, True, verifier="cargo")
+    assert verdict_id2
+
+
 def test_serving_on_zebra_mounts_the_craft_by_hash(bundle, craft, llm):
     from conftest import LOADED_CRAFTS
 

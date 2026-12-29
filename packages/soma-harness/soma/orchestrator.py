@@ -211,15 +211,14 @@ class Soma:
             ref=turn_id,
         )
         if not prompt and not response and turn_id:
-            for rec in self.log.read(kind="turn"):
-                if rec.get("id") == turn_id:
-                    d = rec.get("data", {})
-                    prompt = str(d.get("prompt") or "")
-                    response = str(d.get("response") or "")
-                    if not category:
-                        tag = d.get("task") or {}
-                        category = str(tag.get("family") or tag.get("kind") or "")
-                    break
+            rec = self.log.get(turn_id)
+            if rec is not None and rec.get("kind") == "turn":
+                d = rec.get("data", {})
+                prompt = str(d.get("prompt") or "")
+                response = str(d.get("response") or "")
+                if not category:
+                    tag = d.get("task") or {}
+                    category = str(tag.get("family") or tag.get("kind") or "")
         if prompt or response:
             surprise = self.critic.observe(prompt, response, bool(passed), failure_mode=failure_mode)
             if prompt:

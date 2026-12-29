@@ -46,30 +46,49 @@ and the reference solution passes it. A task that cannot show both does not belo
    strict and mechanical (`soma_evals/patch.py`). Only files the task lists as editable can change, so a
    reply cannot touch `Cargo.toml`, add a build script or replace the tests.
 3. The crate is rebuilt in a fresh temporary directory, the hidden tests are put in place, and
-   `cargo test --offline` runs under a time limit.
-4. Pass means: it compiled, every test passed, and every test the task expects by name actually ran.
-   The last rule stops a patch that compiles the tests away from scoring as a pass.
+   `cargo test --offline` builds the test binaries under a time limit. Each expected test is then
+   run by exact name and must print a real libtest passing summary; forged stdout lines and early
+   `process::exit(0)` do not count.
+4. Pass means: it compiled, every test in every test binary passed, and every test the task expects
+   by name actually ran. The last rule stops a patch that compiles the tests away from scoring as a
+   pass.
+
+Task verifiers are `cargo_test` (build and run hidden tests), `cargo_check` (compile only) and
+`qemu` (run `build_cmd` if given, boot a QEMU image and check guest serial stdout for expected and
+forbidden markers). QEMU stderr is kept separate from guest serial. A QEMU run that times out after
+printing the expected markers passes only when the task explicitly sets
+`allow_timeout_after_expect = true` and `require_exit_zero = false`. A missing QEMU binary, missing
+sandbox tooling or a sandbox that cannot start is classified `infra_error`.
 
 Failures are classified: `no_patch`, `bad_path`, `apply_failed`, `compile_error`, `test_failed`,
-`timeout`. With `--samples N` a task passes only if all N answers pass. Flaky counts as failing.
+`timeout`, `infra_error`. With `--samples N` a task passes only if all N answers pass. Flaky counts
+as failing.
 
-If the endpoint does not answer, the run exits non-zero and writes no report. A dead server is not a
-0% model.
+If the endpoint does not answer, or any task hits an infrastructure error, the run exits non-zero
+and writes no report. A dead server or broken harness is not a 0% model.
 
 Model-written code is executed by `cargo test`. By default (`--sandbox auto`) it runs with no network
 and can write only inside its own verification directory (the copied crate, the cargo target
 directory and a private `TMPDIR`):
 
-- macOS: `sandbox-exec` with `soma_evals/confine.sb`.
-- Linux: `unshare -rn` for the network and Landlock (`soma_evals/confine_linux.py`) for writes. On a
-  kernel without Landlock only the network is cut, and the sandbox kind says so (`unshare-net`).
+- macOS: `sandbox-exec` with `soma_evals/confine.sb`. Host `$HOME` reads outside the Rust toolchain
+  homes, reads of the task's hidden directory, Mach/SysV/POSIX IPC and signals are denied. The
+  preset is probed first; inside a nested sandbox where `sandbox-exec` cannot start, `auto` falls
+  back instead of misclassifying every task as a compile failure.
+- Linux: PID, IPC, network and mount namespaces (`unshare`) plus Landlock
+  (`soma_evals/confine_linux.py`) for writes, including `TRUNCATE` (Landlock ABI >= 3). An explicit
+  `--sandbox linux` without Landlock ABI >= 3 fails closed. With `--sandbox auto` a kernel without
+  Landlock only cuts the network, and the sandbox kind says so (`unshare-net`).
 
-The report records the sandbox kind and `ext.soma_evals.sandbox_writes` (`workdir` or `anywhere`).
-Reads are not confined: the toolchain needs them, so do not keep secrets readable by the user that
-runs the suite. `tests/test_sandbox.py` checks all of this on both systems in CI with an answer that
-tries to write outside, tamper with existing files and connect out. This stops exfiltration and
-damage by a careless or hostile answer, not a determined attacker: a hub that scores strangers'
-weights should run the whole runner inside a throwaway VM or container.
+The report records the sandbox kind, `ext.soma_evals.sandbox_writes` (`workdir` or `anywhere`) and
+`ext.soma_evals.runner_code_hash` (verifier, prompt, patch and runner code) so reports are
+comparable only with the same scoring code. On Linux reads are not confined (the toolchain needs
+them); on macOS reads outside the toolchain homes and hidden directory are denied. Do not keep
+secrets readable by the user that runs the suite. `tests/test_sandbox.py` checks all of this on
+both systems in CI with an answer that tries to write outside, tamper with existing files, use
+symlinks/hardlinks, truncate and connect out. This stops exfiltration and damage by a careless or
+hostile answer, not a determined attacker: a hub that scores strangers' weights should run the whole
+runner inside a throwaway VM or container.
 
 ## Small machines and small models
 
@@ -99,8 +118,10 @@ The command template the harness expects:
 evals/soma-eval run --endpoint {endpoint} --model {model} --out {out} --seed {seed}
 ```
 
-`suite.hash` is a BLAKE3 hash over every task's content. Two reports are comparable only if their
-suite hashes match. Running a subset (`--task`) changes the hash and the suite id, on purpose.
+`suite.hash` is a BLAKE3 hash over every task's content (dotfiles and build caches are ignored and
+paths are sorted by canonical UTF-8 bytes). Two reports are comparable only if their suite hashes
+match; the runner code hash in `ext.soma_evals` records the verifier implementation too. Running a
+subset (`--task`) changes the hash and the suite id, on purpose.
 
 ## Public and hidden splits
 
@@ -117,7 +138,8 @@ SOMA_EVALS_HIDDEN_DIR=/secure/rot-2027-01 evals/soma-eval run --split hidden --r
 ```
 
 A hidden report carries the aggregate metrics and the suite hash but no per-task rows, so a score
-cannot be used to probe individual tasks.
+cannot be used to probe individual tasks. A custom `--suite-dir` requires an explicit `--split`
+(or `--rotation`, which implies hidden); `--rotation` is rejected on the public split.
 
 **Rotation.** A hidden set is used for one period, then retired and published:
 
@@ -165,8 +187,6 @@ After adding tasks, run `evals/soma-eval validate` and regenerate `data/eval_hol
 
 ## Not built yet
 
-- A QEMU verifier (boot a kernel image, read the serial log). `verify.type = "qemu"` is reserved in the
-  task format and reports `unsupported_verifier` today.
 - Tasks in crates with dependencies. The harvester only takes crates that build alone and offline.
 - Agentic tasks (many turns, tool use). One prompt, one reply for now.
 

@@ -7,6 +7,8 @@ attributed to the exact weights that produced them.
 """
 from __future__ import annotations
 
+import json
+import threading
 import uuid
 from pathlib import Path
 from typing import Iterator
@@ -20,6 +22,9 @@ class ExperienceLog:
     def __init__(self, root: str | Path):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+        self._index: dict[str, dict] = {}
+        self._offsets: dict[Path, tuple[int, int]] = {}
+        self._index_lock = threading.Lock()
 
     def append(self, kind: str, data: dict, *, session: str = "", epoch: int | None = None, crafts: list[str] = (),
                ref: str | None = None) -> str:
@@ -35,7 +40,61 @@ class ExperienceLog:
         if ref:
             rec["ref"] = ref
         append_jsonl(self.root / f"{ts[:10]}.jsonl", rec)
+        with self._index_lock:
+            self._index[str(rec["id"])] = rec
         return rec["id"]
+
+    def _refresh_index(self) -> None:
+        """Incrementally index experience records by id from bytes not yet scanned."""
+        with self._index_lock:
+            for p in sorted(self.root.glob("*.jsonl")):
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                ino, offset = self._offsets.get(p, (st.st_ino, 0))
+                if ino != st.st_ino or st.st_size < offset:
+                    ino, offset = st.st_ino, 0
+                if st.st_size == offset:
+                    self._offsets[p] = (ino, offset)
+                    continue
+                try:
+                    with open(p, "rb") as f:
+                        f.seek(offset)
+                        data = f.read()
+                except OSError:
+                    continue
+                start = 0
+                consumed = 0
+                while True:
+                    idx = data.find(b"\n", start)
+                    if idx < 0:
+                        break
+                    line = data[start:idx].strip()
+                    start = idx + 1
+                    consumed = start
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError):
+                        continue
+                    if isinstance(rec, dict) and rec.get("id"):
+                        self._index[str(rec["id"])] = rec
+                self._offsets[p] = (ino, offset + consumed)
+
+    def get(self, record_id: str) -> dict | None:
+        """Fast id lookup using the incremental index; unknown ids only scan new bytes."""
+        rid = str(record_id or "")
+        if not rid:
+            return None
+        with self._index_lock:
+            cached = self._index.get(rid)
+        if cached is not None:
+            return cached
+        self._refresh_index()
+        with self._index_lock:
+            return self._index.get(rid)
 
     def read(self, *, kind: str | None = None, session: str | None = None, since: str | None = None) -> Iterator[dict]:
         for p in sorted(self.root.glob("*.jsonl")):

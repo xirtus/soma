@@ -1,5 +1,6 @@
 (version 1)
-; Profile for code a model wrote, run by cargo. Reads stay open (the toolchain needs them).
+; Profile for code a model wrote, run by cargo. The toolchain needs the system and its homes,
+; but host secrets ($HOME outside the toolchains), hidden task files, IPC and signals are denied.
 ; No network at all, and writes only below RW (the verification directory) and to a few devices.
 (allow default)
 (deny network*)
@@ -10,3 +11,16 @@
        (literal "/dev/zero")
        (literal "/dev/tty")
        (literal "/dev/dtracehelper"))
+; Reads: allow the verification directory and the Rust toolchain homes, deny the rest of HOME
+; and the task's hidden test/solution directory.
+(deny file-read* (subpath (param "HOME")))
+(deny file-read* (subpath (param "HIDDEN")))
+(allow file-read* (subpath (param "RW")))
+(allow file-read* (subpath (param "CARGO_HOME")))
+(allow file-read* (subpath (param "RUSTUP_HOME")))
+; Block IPC/shared-memory services and signaling other host processes.
+(deny ipc-posix*)
+(deny ipc-sysv*)
+(deny mach-lookup)
+(deny mach-register)
+(deny signal)

@@ -33,21 +33,51 @@ def _norm_path(p):
     return p[2:] if p.startswith("./") else p
 
 
-def _path_before(text, idx, editable):
-    """Nearest preceding non-blank, non-fence line that names an editable file."""
-    lines = text[:idx].splitlines()
-    for line in reversed(lines[-4:]):
+def _tokens_in(line):
+    return [_norm_path(m.group(0)) for m in _PATHISH.finditer(line)]
+
+
+def _path_before(text, idx, editable, start=0):
+    """Nearest preceding non-blank, non-fence line that names a file (editable preferred)."""
+    lines = text[start:idx].splitlines()
+    for line in reversed(lines[-8:]):
         s = line.strip()
         if not s or s.startswith("```"):
             continue
-        for m in _PATHISH.finditer(s):
-            if _norm_path(m.group(0)) in editable:
-                return _norm_path(m.group(0))
+        if s.startswith("<<<<<<<") or s.startswith("=======") or s.startswith(">>>>>>>"):
+            continue
+        toks = _tokens_in(s)
+        if toks:
+            for t in toks:
+                if t in editable:
+                    return t
+            return toks[0]
         cand = _norm_path(s)
         if _PATHISH.fullmatch(cand):
             return cand
         break
     return None
+
+
+def _rstrip_lines_map(s):
+    """Return (content with trailing spaces/tabs stripped per line, map from new index to old)."""
+    out, idx = [], []
+    i, n = 0, len(s)
+    while i < n:
+        j = s.find("\n", i)
+        end = n if j < 0 else j
+        k = end
+        while k > i and s[k - 1] in " \t":
+            k -= 1
+        out.append(s[i:k])
+        idx.extend(range(i, k))
+        if j >= 0:
+            out.append("\n")
+            idx.append(j)
+            i = j + 1
+        else:
+            break
+    return "".join(out), idx
 
 
 def _replace_once(content, search, repl, path):
@@ -58,11 +88,14 @@ def _replace_once(content, search, repl, path):
         return content.replace(search, repl, 1)
     if n > 1:
         raise PatchError("apply_failed", f"{path}: SEARCH block matches {n} places")
-    # tolerate trailing-whitespace differences only
-    strip = lambda s: "\n".join(l.rstrip() for l in s.split("\n"))
-    c2, s2 = strip(content), strip(search)
-    if s2 and c2.count(s2) == 1:
-        return c2.replace(s2, strip(repl), 1)
+    # Tolerate trailing-whitespace differences without changing unrelated lines or repl.
+    c_norm, cmap = _rstrip_lines_map(content)
+    s_norm, _ = _rstrip_lines_map(search)
+    if s_norm and c_norm.count(s_norm) == 1:
+        pos = c_norm.index(s_norm)
+        start = cmap[pos]
+        end = cmap[pos + len(s_norm) - 1] + 1
+        return content[:start] + repl + content[end:]
     raise PatchError("apply_failed", f"{path}: SEARCH block not found")
 
 
@@ -77,8 +110,14 @@ def parse_reply(reply, files):
 
     srs = list(_SR.finditer(text))
     if srs:
+        active = None
+        prev_end = 0
         for m in srs:
-            path = _path_before(text, m.start(), editable)
+            path = _path_before(text, m.start(), editable, prev_end)
+            if path is None:
+                path = active
+            if path is None:
+                path = _path_before(text, m.start(), editable, 0)
             if path is None and len(editable) == 1:
                 path = next(iter(editable))
             if path is None:
@@ -87,6 +126,8 @@ def parse_reply(reply, files):
                 raise PatchError("bad_path", f"{path} is not editable")
             out[path] = _replace_once(out[path], m.group(1), m.group(2), path)
             touched.add(path)
+            active = path
+            prev_end = m.end()
         return {p: out[p] for p in touched}
 
     blocks = []
@@ -97,9 +138,9 @@ def parse_reply(reply, files):
         if pm:
             path = _norm_path(pm.group(1))
         else:
-            for tok in re.split(r"[\s:,]+", info):
-                if _norm_path(tok) in editable:
-                    path = _norm_path(tok)
+            toks = _tokens_in(info)
+            if toks:
+                path = next((t for t in toks if t in editable), toks[0])
             if path is None:
                 first = body.split("\n", 1)[0]
                 fm = re.match(r"\s*//\s*(?:path|file)\s*[:=]\s*(\S+)\s*$", first)
@@ -107,8 +148,6 @@ def parse_reply(reply, files):
                     path, body = _norm_path(fm.group(1)), body.split("\n", 1)[1] if "\n" in body else ""
             if path is None:
                 path = _path_before(text, m.start(), editable)
-                if path is not None and path not in editable:
-                    path = None
         blocks.append((path, info, body))
 
     named = [(p, b) for p, _, b in blocks if p]

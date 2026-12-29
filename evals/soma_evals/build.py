@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 from . import TASK_SCHEMA
+from .task import safe_rel
 
 
 def _s(x):
@@ -42,15 +43,19 @@ def task_toml(spec):
         lines.append(f"forbid_serial = {_arr(v['forbid_serial'])}")
     if "require_exit_zero" in v:
         lines.append(f"require_exit_zero = {'true' if v['require_exit_zero'] else 'false'}")
+    if "allow_timeout_after_expect" in v:
+        lines.append(f"allow_timeout_after_expect = {'true' if v['allow_timeout_after_expect'] else 'false'}")
     if v.get("append"):
         lines += ["", "[verify.append]"] + [f"{_s(k)} = {_s(x)}" for k, x in sorted(v["append"].items())]
     if spec.get("source"):
-        lines += ["", "[source]"] + [f"{k} = {_s(x)}" for k, x in spec["source"].items()]
+        lines += ["", "[source]"] + [f"{k} = {_s(x)}" for k, x in sorted(spec["source"].items())]
     return "\n".join(lines) + "\n"
 
 
 def _write_tree(root: Path, files):
     for rel, content in files.items():
+        if not safe_rel(rel):
+            raise ValueError(f"unsafe path {rel!r}")
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(content, bytes):
@@ -61,7 +66,10 @@ def _write_tree(root: Path, files):
 
 def write_task(root: Path, spec, overwrite=False):
     """spec: id, kind, title, prompt, editable, verify, workspace{}, hidden{}, solution{}, [context, domains, source]."""
-    d = Path(root) / spec["id"]
+    tid = spec.get("id")
+    if not isinstance(tid, str) or not safe_rel(tid) or Path(tid).name != tid or tid in (".", ".."):
+        raise ValueError(f"unsafe task id {tid!r}")
+    d = Path(root) / tid
     if d.exists():
         if not overwrite:
             raise FileExistsError(d)

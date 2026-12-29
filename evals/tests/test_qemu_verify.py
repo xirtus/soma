@@ -48,8 +48,13 @@ elif mode == "isa_exit":
 elif mode == "panic":
     print("BOOTING SOMA KERNEL", flush=True)
     print("SERIAL_TEST_PASS", flush=True)
-    print("KERNEL PANIC: page fault at 0x0", file=sys.stderr, flush=True)
+    print("KERNEL PANIC: page fault at 0x0", flush=True)
     sys.exit(1)
+elif mode == "stderr_diag":
+    print("BOOTING SOMA KERNEL", flush=True)
+    print("SERIAL_TEST_PASS", flush=True)
+    print("qemu: KERNEL PANIC diagnostic on stderr", file=sys.stderr, flush=True)
+    sys.exit(0)
 elif mode == "missing":
     print("BOOTING SOMA KERNEL", flush=True)
     print("NOTHING INTERESTING HERE", flush=True)
@@ -192,6 +197,8 @@ class QemuVerifier(unittest.TestCase):
                 "qemu_bin": str(self.mock_qemu),
                 "qemu_args": ["--mode", "hang_after_pass"],
                 "expect_serial": ["BOOTING SOMA KERNEL", "SERIAL_TEST_PASS"],
+                "allow_timeout_after_expect": True,
+                "require_exit_zero": False,
                 "timeout_s": 0.6,
             },
         )
@@ -208,6 +215,7 @@ class QemuVerifier(unittest.TestCase):
                 "qemu_bin": str(self.mock_qemu),
                 "qemu_args": ["--mode", "hang_after_pass"],
                 "expect_serial": ["SERIAL_TEST_PASS"],
+                "allow_timeout_after_expect": True,
                 "require_exit_zero": True,
                 "timeout_s": 0.6,
             },
@@ -240,6 +248,7 @@ class QemuVerifier(unittest.TestCase):
                 "qemu_bin": str(self.mock_qemu),
                 "qemu_args": ["--mode", "isa_exit"],
                 "expect_serial": ["SERIAL_TEST_PASS"],
+                "require_exit_zero": False,
                 "timeout_s": 10,
             },
         )
@@ -250,6 +259,62 @@ class QemuVerifier(unittest.TestCase):
         res_strict = verify.verify(task)
         self.assertFalse(res_strict["pass"])
         self.assertEqual(res_strict["failure"], "test_failed")
+
+    def test_qemu_stderr_is_not_guest_serial(self):
+        task = self._make_task(
+            "qemu-stderr-diag",
+            {
+                "type": "qemu",
+                "qemu_bin": str(self.mock_qemu),
+                "qemu_args": ["-nographic", "--mode", "stderr_diag"],
+                "expect_serial": ["SERIAL_TEST_PASS"],
+                "forbid_serial": ["KERNEL PANIC"],
+                "timeout_s": 10,
+            },
+        )
+        res = verify.verify(task)
+        self.assertTrue(res["pass"], res["log"])
+        self.assertIn("=== qemu stderr ===", res["log"])
+
+    def test_build_exhausting_timeout_does_not_launch_qemu(self):
+        marker = self.tmp / "qemu-ran.txt"
+        qemu = self.tmp / "marker-qemu"
+        qemu.write_text(f"#!{sys.executable}\nfrom pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n")
+        os.chmod(qemu, 0o755)
+        task = self._make_task(
+            "qemu-build-timeout",
+            {
+                "type": "qemu",
+                "build_cmd": [sys.executable, "-c", "import time; time.sleep(2)"],
+                "qemu_bin": str(qemu),
+                "qemu_args": ["--mode", "pass"],
+                "expect_serial": ["SERIAL_TEST_PASS"],
+                "timeout_s": 0.3,
+            },
+        )
+        res = verify.verify(task)
+        self.assertFalse(res["pass"])
+        self.assertEqual(res["failure"], "timeout")
+        self.assertFalse(marker.exists())
+
+    def test_sandboxed_qemu_boot(self):
+        sb = verify.sandbox("auto")
+        if sb["network"] or sb["writes"] != "workdir":
+            if os.environ.get("SOMA_EVAL_REQUIRE_SANDBOX") == "1":
+                self.fail(f"no full sandbox on this host: {sb}")
+            self.skipTest(f"no full sandbox on this host: {sb}")
+        task = self._make_task(
+            "qemu-sandboxed",
+            {
+                "type": "qemu",
+                "qemu_bin": str(self.mock_qemu),
+                "qemu_args": ["-nographic", "--mode", "pass"],
+                "expect_serial": ["BOOTING SOMA KERNEL", "SERIAL_TEST_PASS"],
+                "timeout_s": 10,
+            },
+        )
+        res = verify.verify(task, sandbox_cmd=sb["cmd"])
+        self.assertTrue(res["pass"], res["log"])
 
     def test_missing_qemu_bin_returns_infra_error(self):
         task = self._make_task(

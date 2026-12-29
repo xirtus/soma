@@ -2,11 +2,16 @@
 """Tests for the Tier 1 Resident World-Model Critic (soma.critic)."""
 from __future__ import annotations
 
+import hashlib
+import io
 import math
 import time
+import tomllib
 from pathlib import Path
 
+import numpy as np
 import pytest
+import tomli_w
 
 from soma.critic import FAILURE_MODES, CriticPrediction, WorldModelCritic
 
@@ -317,3 +322,87 @@ def test_calibrate_empty_examples_is_noop():
     critic = WorldModelCritic(seed=0)
     res = critic.calibrate([])
     assert res == {"loss_before": 0.0, "loss_after": 0.0, "accuracy": 0.0, "n_samples": 0}
+
+
+def test_load_rejects_untrusted_weights_paths_and_missing_hash(tmp_path: Path):
+    critic = WorldModelCritic(seed=1)
+    wm = tmp_path / "wm"
+    critic.save(wm)
+    meta = tomllib.loads((wm / "world.toml").read_text("utf-8"))
+
+    missing_sha = dict(meta)
+    missing_sha.pop("weights_sha256", None)
+    (wm / "world.toml").write_text(tomli_w.dumps(missing_sha), encoding="utf-8")
+    with pytest.raises(ValueError, match="weights_sha256"):
+        WorldModelCritic.load(wm)
+
+    traversal = dict(meta)
+    traversal["weights_file"] = "../escape.npz"
+    (wm / "world.toml").write_text(tomli_w.dumps(traversal), encoding="utf-8")
+    with pytest.raises(ValueError, match="plain relative path|escapes"):
+        WorldModelCritic.load(wm)
+
+    outside = tmp_path / "outside.npz"
+    outside.write_bytes((wm / "critic.npz").read_bytes())
+    link = wm / "link.npz"
+    link.symlink_to(outside)
+    symlinked = dict(meta)
+    symlinked["weights_file"] = "link.npz"
+    (wm / "world.toml").write_text(tomli_w.dumps(symlinked), encoding="utf-8")
+    with pytest.raises(ValueError, match="symlink"):
+        WorldModelCritic.load(wm)
+
+
+def test_load_rejects_nonfinite_and_shape_mismatched_weights(tmp_path: Path):
+    critic = WorldModelCritic(seed=2)
+    wm = tmp_path / "wm"
+    critic.save(wm)
+    meta = tomllib.loads((wm / "world.toml").read_text("utf-8"))
+
+    def _rewrite(tensors: dict) -> None:
+        buf = io.BytesIO()
+        np.savez(buf, **tensors)
+        raw = buf.getvalue()
+        (wm / "critic.npz").write_bytes(raw)
+        updated = dict(meta)
+        updated["weights_sha256"] = hashlib.sha256(raw).hexdigest()
+        (wm / "world.toml").write_text(tomli_w.dumps(updated), encoding="utf-8")
+
+    with np.load(wm / "critic.npz", allow_pickle=False) as data:
+        arrays = {k: np.asarray(data[k]) for k in data.files}
+
+    nonfinite = {k: v.copy() for k, v in arrays.items()}
+    nonfinite["W_ctx"][0, 0] = np.nan
+    _rewrite(nonfinite)
+    with pytest.raises(ValueError, match="non-finite"):
+        WorldModelCritic.load(wm)
+
+    wrong_shape = {k: v.copy() for k, v in arrays.items()}
+    wrong_shape["W_ctx"] = np.zeros((3, 3), dtype=np.float64)
+    _rewrite(wrong_shape)
+    with pytest.raises(ValueError, match="shape"):
+        WorldModelCritic.load(wm)
+
+
+def test_calibrate_preserves_online_latent_stats_and_reports_validation():
+    critic = WorldModelCritic(seed=3)
+    for _ in range(3):
+        critic.observe("write a rust function", "pub fn f() -> i32 { 1 }", True)
+    before_count = critic.latent_count
+    assert before_count == 3
+
+    examples = [
+        {
+            "prompt": f"Implement rust helper {i}",
+            "candidate": "pub fn f(x: i32) -> i32 { x + 1 }" if i % 2 == 0 else "pub fn f(x: i32) -> i32 { ??? }",
+            "passed": i % 2 == 0,
+            "failure_mode": "clean" if i % 2 == 0 else "compile_error",
+        }
+        for i in range(12)
+    ]
+    metrics = critic.calibrate(examples, epochs=3, seed=3)
+    assert metrics["n_samples"] == 12
+    assert metrics["n_val"] >= 1
+    assert metrics["n_train"] + metrics["n_val"] == 12
+    assert math.isfinite(metrics["val_loss"])
+    assert critic.latent_count >= before_count

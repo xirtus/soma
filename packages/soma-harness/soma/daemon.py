@@ -12,6 +12,8 @@ and returns to rest once homeostasis is restored.
 """
 from __future__ import annotations
 
+import json
+import math
 import re
 import time
 import tomllib
@@ -20,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from .orchestrator import Soma
-from .util import append_jsonl, now
+from .util import append_jsonl, atomic_write, now
 
 DEFAULT_ALLOWED_DOMAINS: tuple[str, ...] = ("struct-layout", "mmio", "protocol")
 
@@ -28,30 +30,34 @@ _TOML_FENCE_RE = re.compile(r"```(?:toml)\s*\n(.*?)```", re.DOTALL | re.IGNORECA
 _KV_LINE_RE = re.compile(r"^\s*(?:[-*]\s*)?([A-Za-z_][A-Za-z0-9_-]*)\s*[:=]\s*(.+?)\s*$")
 
 
-def _parse_bool(raw: Any, default: bool) -> bool:
+def _parse_bool(raw: Any, default: bool | None = None) -> bool:
     if isinstance(raw, bool):
         return raw
-    if isinstance(raw, (int, float)):
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
         return bool(raw)
     text = str(raw).strip().lower()
     if text in ("true", "yes", "on", "1"):
         return True
     if text in ("false", "no", "off", "0"):
         return False
-    return default
+    if default is not None:
+        return default
+    raise ValueError(f"invalid boolean policy value: {raw!r}")
 
 
 def _parse_str_list(raw: Any, default: list[str]) -> list[str]:
     if isinstance(raw, (list, tuple)):
-        vals = [str(x).strip().strip("\"'") for x in raw if str(x).strip()]
-        return vals or list(default)
+        return [str(x).strip().strip("\"'") for x in raw if str(x).strip()]
+    if raw is None:
+        return list(default)
     text = str(raw).strip()
     if not text:
         return list(default)
     if text.startswith("[") and text.endswith("]"):
         text = text[1:-1]
-    vals = [part.strip().strip("\"'") for part in text.split(",") if part.strip().strip("\"'")]
-    return vals or list(default)
+    if not text.strip():
+        return []
+    return [part.strip().strip("\"'") for part in text.split(",") if part.strip().strip("\"'")]
 
 
 @dataclass
@@ -79,13 +85,13 @@ class HeartbeatPolicy:
         text = p.read_text("utf-8")
         raw: dict[str, Any] = {}
 
-        # 1. Prefer fenced ```toml ... ``` blocks if present
+        # 1. Prefer fenced ```toml ... ``` blocks if present; malformed policy fails closed.
         for match in _TOML_FENCE_RE.finditer(text):
             block = match.group(1)
             try:
                 parsed = tomllib.loads(block)
-            except tomllib.TOMLDecodeError:
-                continue
+            except tomllib.TOMLDecodeError as e:
+                raise ValueError(f"{p}: malformed HEARTBEAT.md TOML policy block: {e}") from e
             if isinstance(parsed, dict):
                 for section in ("heartbeat", "policy", "daemon"):
                     if isinstance(parsed.get(section), dict):
@@ -123,26 +129,42 @@ class HeartbeatPolicy:
         def _int(key: str, default: int, minimum: int = 0) -> int:
             if key not in raw:
                 return default
+            if isinstance(raw[key], bool):
+                raise ValueError(f"{p}: {key} must be an integer, got {raw[key]!r}")
             try:
-                return max(minimum, int(raw[key]))
-            except (TypeError, ValueError):
-                return default
+                value = int(raw[key])
+            except (TypeError, ValueError) as e:
+                raise ValueError(f"{p}: {key} must be an integer, got {raw[key]!r}") from e
+            if value < minimum:
+                raise ValueError(f"{p}: {key} must be >= {minimum}, got {value!r}")
+            return value
 
         def _float(key: str, default: float, minimum: float = 0.0) -> float:
             if key not in raw:
                 return default
             try:
-                return max(minimum, float(raw[key]))
-            except (TypeError, ValueError):
-                return default
+                value = float(raw[key])
+            except (TypeError, ValueError) as e:
+                raise ValueError(f"{p}: {key} must be a number, got {raw[key]!r}") from e
+            if not math.isfinite(value) or value < minimum:
+                raise ValueError(f"{p}: {key} must be finite and >= {minimum}, got {raw[key]!r}")
+            return value
 
+        if "allowed_domains" in raw:
+            allowed_domains = _parse_str_list(raw["allowed_domains"], default=[])
+        else:
+            allowed_domains = list(defaults.allowed_domains)
         return cls(
             max_cycles=_int("max_cycles", defaults.max_cycles, minimum=0),
             max_wall_s=_float("max_wall_s", defaults.max_wall_s, minimum=0.01),
             tension_threshold=_float("tension_threshold", defaults.tension_threshold, minimum=0.0),
             tasks_per_cycle=_int("tasks_per_cycle", defaults.tasks_per_cycle, minimum=1),
-            sandbox_only=_parse_bool(raw.get("sandbox_only", defaults.sandbox_only), defaults.sandbox_only),
-            allowed_domains=_parse_str_list(raw.get("allowed_domains", defaults.allowed_domains), defaults.allowed_domains),
+            sandbox_only=(
+                _parse_bool(raw["sandbox_only"])
+                if "sandbox_only" in raw
+                else defaults.sandbox_only
+            ),
+            allowed_domains=allowed_domains,
         )
 
 
@@ -291,14 +313,17 @@ def _domain_spec(domain: str) -> dict[str, Any]:
 
 
 def _infer_node_domain(node: Mapping[str, Any], allowed_domains: Sequence[str]) -> str | None:
-    """Resolve a relational graph node's target domain, respecting ``allowed_domains``."""
+    """Resolve a relational graph node's target domain, respecting ``allowed_domains``.
+
+    An empty allowlist denies every domain (it never means "allow all").
+    """
     attrs = node.get("attrs") or {}
     explicit = attrs.get("domain") or attrs.get("category")
     allowed_set = {d.strip().lower() for d in allowed_domains if d.strip()}
 
     if explicit:
         dom = str(explicit).strip().lower()
-        if allowed_set and dom not in allowed_set:
+        if dom not in allowed_set:
             return None
         return dom
 
@@ -312,25 +337,55 @@ def _infer_node_domain(node: Mapping[str, Any], allowed_domains: Sequence[str]) 
         inferred = "protocol"
 
     if inferred is not None:
-        if not allowed_set or inferred in allowed_set:
-            return inferred
-        return None
+        return inferred if inferred in allowed_set else None
 
-    return allowed_domains[0] if allowed_domains else "struct-layout"
+    return allowed_domains[0].strip().lower() if allowed_set else None
 
 
 class HomeostaticDaemon:
     """Autonomous idle-time curiosity loop driven by epistemic tension."""
 
-    def __init__(self, soma: Soma, *, policy: HeartbeatPolicy | None = None) -> None:
+    def __init__(
+        self,
+        soma: Soma,
+        *,
+        policy: HeartbeatPolicy | None = None,
+        sandbox_runner: Callable[[Callable[[dict[str, Any]], Mapping[str, Any]], dict[str, Any]], Mapping[str, Any]] | None = None,
+    ) -> None:
         self.soma = soma
         if policy is None:
             hb_path = self.soma.bundle.root / "identity" / "HEARTBEAT.md"
             self.policy = HeartbeatPolicy.from_file(hb_path)
         else:
             self.policy = policy
+        self.sandbox_runner = sandbox_runner
         self.heartbeat_log_path = self.soma.bundle.root / "plasticity" / "heartbeat_log.jsonl"
-        self._resolved_curiosity_categories: set[str] = set()
+        self._state_path = self.soma.bundle.root / "plasticity" / "daemon_state.json"
+        self._resolved_curiosity_categories: set[str] = self._load_resolved_categories()
+
+    def _load_resolved_categories(self) -> set[str]:
+        if not self._state_path.is_file():
+            return set()
+        try:
+            raw = json.loads(self._state_path.read_text("utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            raise ValueError(f"corrupt daemon state {self._state_path}: {e}") from e
+        vals = raw.get("resolved_curiosity_categories", []) if isinstance(raw, dict) else []
+        if not isinstance(vals, list):
+            raise ValueError(f"{self._state_path}: resolved_curiosity_categories must be a list")
+        return {str(v).strip().lower() for v in vals if str(v).strip()}
+
+    def _save_resolved_categories(self) -> None:
+        self._state_path.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write(
+            self._state_path,
+            json.dumps(
+                {"resolved_curiosity_categories": sorted(self._resolved_curiosity_categories)},
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+        )
 
     # ------------------------------------------------------------ tension scan
 
@@ -356,7 +411,7 @@ class HomeostaticDaemon:
             cat_l = cat.strip().lower()
             if cat_l in self._resolved_curiosity_categories:
                 continue
-            if allowed_set and cat_l not in allowed_set:
+            if cat_l not in allowed_set:
                 continue
             mass = non_daemon_mass.get(cat_l, 0.0)
             if mass >= self.policy.tension_threshold:
@@ -457,7 +512,8 @@ class HomeostaticDaemon:
             "verifier_pass_rate": verifier_pass_rate,
             "heldout_auroc": float(res["final_heldout_auroc"]),
             "verified": verified,
-            "resolved": verified,
+            "domain_verified": False,
+            "resolved": False,
             "summary": (
                 f"Synthesized & verified {len(discoveries)} frontier probes in {spec['domain']} "
                 f"(heldout_acc={verifier_pass_rate:.2f}, auroc={res['final_heldout_auroc']:.2f})."
@@ -491,7 +547,22 @@ class HomeostaticDaemon:
             }
 
         target = dict(scan["target"])
-        raw_probe = dict(probe_fn(target)) if probe_fn is not None else self._run_builtin_probe(target, seed=seed)
+        probe_sandboxed = True
+        if probe_fn is None:
+            raw_probe = self._run_builtin_probe(target, seed=seed)
+        elif self.policy.sandbox_only:
+            if self.sandbox_runner is not None:
+                raw_probe = dict(self.sandbox_runner(probe_fn, target))
+            elif bool(getattr(probe_fn, "sandboxed", False)):
+                raw_probe = dict(probe_fn(target))
+            else:
+                raise PermissionError(
+                    "sandbox_only=True refuses an unsandboxed custom probe_fn; "
+                    "pass a sandbox_runner, mark probe_fn.sandboxed = True, or set sandbox_only=False"
+                )
+        else:
+            raw_probe = dict(probe_fn(target))
+            probe_sandboxed = False
 
         raw_discoveries = raw_probe.get("discoveries") or []
         discoveries: list[Any] = list(raw_discoveries)
@@ -508,12 +579,17 @@ class HomeostaticDaemon:
         else:
             verifier_pass_rate = 1.0 if raw_probe.get("verified") else 0.0
 
-        if "resolved" in raw_probe and raw_probe["resolved"] is not None:
-            should_resolve = bool(raw_probe["resolved"])
-        elif "verified" in raw_probe and raw_probe["verified"] is not None:
-            should_resolve = bool(raw_probe["verified"])
+        if "domain_verified" in raw_probe and raw_probe["domain_verified"] is not None:
+            domain_verified = bool(raw_probe["domain_verified"])
         else:
-            should_resolve = bool(discoveries) and verifier_pass_rate >= 0.5
+            domain_verified = probe_fn is not None
+
+        if "resolved" in raw_probe and raw_probe["resolved"] is not None:
+            should_resolve = bool(raw_probe["resolved"]) and domain_verified
+        elif "verified" in raw_probe and raw_probe["verified"] is not None:
+            should_resolve = bool(raw_probe["verified"]) and domain_verified
+        else:
+            should_resolve = domain_verified and bool(discoveries) and verifier_pass_rate >= 0.5
 
         node_id = target.get("node_id")
         domain = str(target.get("domain") or "uncategorized")
@@ -521,9 +597,14 @@ class HomeostaticDaemon:
         if should_resolve:
             if node_id and node_id in self.soma.plasticity.graph.nodes:
                 self.soma.plasticity.graph.resolve_node(node_id)
-                self.soma.plasticity.graph.nodes[node_id]["attrs"]["resolved_by"] = "homeostatic_daemon"
+                attrs = self.soma.plasticity.graph.nodes[node_id]["attrs"]
+                attrs["resolved_by"] = "homeostatic_daemon"
+                attrs["resolution_domain"] = domain
+                attrs["domain_verified"] = bool(domain_verified)
+                attrs["probe_sandboxed"] = bool(probe_sandboxed)
             if target.get("kind") == "curiosity":
                 self._resolved_curiosity_categories.add(domain.lower())
+                self._save_resolved_categories()
             status = "resolved"
         else:
             status = "explored"
@@ -568,6 +649,8 @@ class HomeostaticDaemon:
                 "discoveries": discoveries,
                 "verifier_pass_rate": verifier_pass_rate,
                 "sandbox_only": self.policy.sandbox_only,
+                "probe_sandboxed": probe_sandboxed,
+                "domain_verified": bool(domain_verified),
             },
             session="daemon",
             epoch=self.soma.epoch["epoch"],
@@ -580,6 +663,8 @@ class HomeostaticDaemon:
                 "detail": summary_text,
                 "verifier_pass_rate": verifier_pass_rate,
                 "discoveries_count": len(discoveries),
+                "probe_sandboxed": probe_sandboxed,
+                "domain_verified": bool(domain_verified),
             },
             session="daemon",
             epoch=self.soma.epoch["epoch"],
@@ -598,6 +683,7 @@ class HomeostaticDaemon:
             "verifier_pass_rate": verifier_pass_rate,
             "seed": seed,
             "sandbox_only": self.policy.sandbox_only,
+            "probe_sandboxed": probe_sandboxed,
         }
 
     # ------------------------------------------------------------ bounded loop

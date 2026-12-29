@@ -1,0 +1,58 @@
+name: soma-runtime
+# Pure-Rust runtime (crates/soma-runtime): release library tests, all CLI binaries, and integration
+# tests on Linux and macOS. Tests requiring optional sibling fixtures under ../soma-next are skipped
+# when that directory is absent.
+on:
+  pull_request:
+    paths:
+      - 'crates/soma-runtime/**'
+      - 'crates/soma-core/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/soma-runtime.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'crates/soma-runtime/**'
+      - 'crates/soma-core/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/soma-runtime.yml'
+  workflow_dispatch:
+concurrency:
+  group: soma-runtime-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release unit tests (soma-runtime lib)
+        shell: bash
+        run: |
+          if [ -d ../soma-next ]; then
+            cargo test --release -p soma-runtime --lib -- \
+              --skip steering::tests::fast_weight_snapshot_mmap_roundtrip_and_sub_200us_cortex_swap
+          else
+            cargo test --release -p soma-runtime --lib -- \
+              --skip test_p7_1_verify_and_fold_real_colab_forged_soma_cart_on_m5 \
+              --skip test_verify_all_new_rank4_and_omni_soma_carts_on_m5 \
+              --skip test_verify_2384_byte_qr_code_soma_carts_on_m5 \
+              --skip steering::tests::fast_weight_snapshot_mmap_roundtrip_and_sub_200us_cortex_swap
+          fi
+      - name: Latency-sensitive snapshot swap test (isolated)
+        run: |
+          cargo test --release -p soma-runtime --lib -- --exact \
+            steering::tests::fast_weight_snapshot_mmap_roundtrip_and_sub_200us_cortex_swap
+      - name: CLI binaries and integration tests
+        run: |
+          cargo test --release -p soma-runtime --bins \
+            --test foraging_e2e \
+            --test integration_gates \
+            --test m4_streaming_batch \
+            --test upstream_proxy

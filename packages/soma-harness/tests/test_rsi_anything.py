@@ -247,3 +247,59 @@ def test_rsi_anything_edge_cases() -> None:
     assert ep_empty["proposals_count"] == 0
     assert ep_empty["executed_count"] == 0
     assert ep_empty["solved"] is False
+
+
+def test_rsi_anything_preserves_original_indices_from_sorted_rankers() -> None:
+    candidates = ["best_at_end", "candidate_b", "candidate_c", "winner_here"]
+
+    class _UnindexedRanker:
+        def predict_and_rank(self, prompt: str, cands: list[str], *, goal: str = "") -> list[dict[str, Any]]:
+            # Sorted output without an "index" field: identity must map back to index 3.
+            return [
+                {"candidate": cands[3], "score": 0.99},
+                {"candidate": cands[0], "score": 0.20},
+                {"candidate": cands[1], "score": 0.10},
+                {"candidate": cands[2], "score": 0.05},
+            ]
+
+    executed: list[str] = []
+    loop = RsiAnythingLoop(critic=_UnindexedRanker())
+
+    def verify(cand: str) -> tuple[bool, str]:
+        executed.append(cand)
+        return cand == "winner_here", "ok"
+
+    ep = loop.run_episode(
+        "pick the winner",
+        propose_fn=lambda _p, _k: candidates,
+        verify_fn=verify,
+        k_propose=4,
+        m_select=1,
+        task_id="identity",
+    )
+    assert executed == ["winner_here"]
+    assert ep["solved"] is True
+    assert ep["best_candidate"] == "winner_here"
+    rec = ep["executed_outcomes"][0]
+    assert rec["candidate"] == "winner_here"
+    assert rec["candidate_index"] == 3
+    assert rec["predicted_score"] == pytest.approx(0.99)
+
+
+def test_rsi_anything_drops_unresolvable_ranker_entries_fail_closed() -> None:
+    class _AmbiguousRanker:
+        def predict_and_rank(self, prompt: str, cands: list[str], *, goal: str = "") -> list[dict[str, Any]]:
+            return [{"candidate": c, "score": 0.9} for c in cands]
+
+    executed: list[str] = []
+    loop = RsiAnythingLoop(critic=_AmbiguousRanker())
+    ep = loop.run_episode(
+        "ambiguous candidates",
+        propose_fn=lambda _p, _k: ["same", "same"],
+        verify_fn=lambda c: (executed.append(c) or True, "ok"),
+        k_propose=2,
+        m_select=1,
+    )
+    assert executed == []
+    assert ep["executed_count"] == 0
+    assert ep["solved"] is False

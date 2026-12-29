@@ -104,7 +104,13 @@ def reference_anchored_log_score(
     if abs(c) < 1e-12:
         score = 100.0 * t
     else:
-        score = 100.0 * math.log1p(c * t) / math.log1p(c)
+        # Evaluate log1p(c * t) / log1p(c) via exact factored identities so
+        # that c -> -1 (t_ref -> 1) cannot suffer catastrophic cancellation:
+        #   1 + c     = (1 - t_ref)^2 / t_ref^2
+        #   1 + c * t = ((t_ref - t)^2 + t*(1 - t)) / t_ref^2
+        log_num = math.log((t_ref - t) ** 2 + t * (1.0 - t)) - 2.0 * math.log(t_ref)
+        log_den = 2.0 * (math.log1p(-t_ref) - math.log(t_ref))
+        score = 100.0 * log_num / log_den
 
     if score < 0.0:
         return 0.0
@@ -143,7 +149,14 @@ class SomaRsiIndex:
         *,
         anchors: dict[str, dict[str, float]] | None = None,
     ) -> dict[str, Any]:
-        """Compute per-pillar log-anchored scores and weighted composite index."""
+        """Compute per-pillar log-anchored scores and weighted composite index.
+
+        Raises ``ValueError`` when no measurements are supplied or the weights
+        of the measured pillars sum to a non-positive value.
+        """
+        if not measurements:
+            raise ValueError("measurements must contain at least one pillar")
+
         effective_anchors: dict[str, dict[str, float]] = {
             name: dict(spec) for name, spec in self.anchors.items()
         }
@@ -185,7 +198,12 @@ class SomaRsiIndex:
             weighted_sum += w * idx_score
             total_weight += w
 
-        composite = weighted_sum / total_weight if total_weight > 0.0 else 0.0
+        if total_weight <= 0.0:
+            raise ValueError(
+                "total pillar weight must be positive (all measured pillars have zero weight)"
+            )
+
+        composite = weighted_sum / total_weight
         return {
             "composite_index": float(composite),
             "pillars": pillars,

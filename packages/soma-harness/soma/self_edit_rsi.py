@@ -104,11 +104,22 @@ def _ensure_str_list(value: Any, name: str) -> list[str]:
     return out
 
 
+def _fingerprint_hasher(context: str | None) -> Any:
+    hasher = blake3.blake3()
+    if context is not None:
+        hasher.update(b"ctx:")
+        hasher.update(str(context).encode("utf-8"))
+        hasher.update(b":")
+    return hasher
+
+
 def fingerprint_candidate(
     candidate: SurgicalDelta | np.ndarray | Sequence[SurgicalDelta],
+    *,
+    context: str | None = None,
 ) -> str:
     """Compute a deterministic BLAKE3 fingerprint for a candidate weight edit."""
-    hasher = blake3.blake3()
+    hasher = _fingerprint_hasher(context)
     if isinstance(candidate, SurgicalDelta):
         items: Sequence[SurgicalDelta] = (candidate,)
     elif isinstance(candidate, np.ndarray):
@@ -749,6 +760,7 @@ class HiddenGateOracle:
         self.name = str(name)
         self._consumed_fingerprints: set[str] = set()
         self._baseline_evaluated = False
+        self._baseline_score: float | None = None
         self._history: list[tuple[str, float]] = []
 
     @property
@@ -765,15 +777,22 @@ class HiddenGateOracle:
     def seen_fingerprints(self) -> frozenset[str]:
         return frozenset(self._consumed_fingerprints)
 
+    @property
+    def baseline_score(self) -> float | None:
+        """Score returned by :meth:`evaluate_baseline`, or ``None`` if not measured."""
+        return self._baseline_score
+
     def has_evaluated(
         self,
         candidate_or_fingerprint: SurgicalDelta | np.ndarray | Sequence[SurgicalDelta] | str,
+        *,
+        context: str | None = None,
     ) -> bool:
         """Return whether a candidate fingerprint has already been scored."""
         fp = (
             candidate_or_fingerprint
             if isinstance(candidate_or_fingerprint, str)
-            else fingerprint_candidate(candidate_or_fingerprint)
+            else fingerprint_candidate(candidate_or_fingerprint, context=context)
         )
         return fp in self._consumed_fingerprints
 
@@ -787,6 +806,7 @@ class HiddenGateOracle:
         score = float(self._eval_fn(target))
         if not math.isfinite(score):
             raise ValueError(f"{self.name}: non-finite baseline score {score!r}")
+        self._baseline_score = score
         return score
 
     def evaluate(
@@ -795,8 +815,13 @@ class HiddenGateOracle:
         candidate: SurgicalDelta | np.ndarray | Sequence[SurgicalDelta] | None = None,
         *,
         fingerprint: str | None = None,
+        context: str | None = None,
     ) -> float:
-        """Score a candidate once; raise ``GateBudgetExceededError`` on reuse or cap."""
+        """Score a candidate once; raise ``GateBudgetExceededError`` on reuse or cap.
+
+        ``fingerprint`` is validated against the canonical candidate/state hash and
+        can never override it; forged or stale fingerprints are rejected.
+        """
         if candidate is None:
             cand_obj = target_or_candidate
             eval_arg = target_or_candidate
@@ -804,7 +829,13 @@ class HiddenGateOracle:
             cand_obj = candidate
             eval_arg = target_or_candidate
 
-        fp = fingerprint if fingerprint is not None else fingerprint_candidate(cand_obj)
+        canonical_fp = fingerprint_candidate(cand_obj, context=context)
+        if fingerprint is not None and fingerprint != canonical_fp:
+            raise ValueError(
+                f"{self.name}: supplied fingerprint {fingerprint!r} does not match "
+                f"canonical candidate fingerprint {canonical_fp!r}"
+            )
+        fp = canonical_fp
         if fp in self._consumed_fingerprints:
             raise GateBudgetExceededError(
                 f"{self.name}: candidate fingerprint {fp} already evaluated (single-shot enforced)"
@@ -915,6 +946,7 @@ class RecursiveSelfWriteEngine:
         planner: SealSelfEditPlanner | None = None,
         policy_updater: RestEmPolicyUpdater | None = None,
         seed: int = 0,
+        allow_unprotected: bool = False,
     ) -> None:
         self.layer_idx = _ensure_strict_int(layer_idx, "layer_idx", minimum=0)
         if not isinstance(target_param, str) or not target_param.strip():
@@ -939,6 +971,7 @@ class RecursiveSelfWriteEngine:
             default_sft_steps=self.sft_steps,
         )
         self.policy_updater = policy_updater or RestEmPolicyUpdater(min_reward=self.min_reward)
+        self.allow_unprotected = bool(allow_unprotected)
         self._rng = np.random.default_rng(int(seed))
 
     def _build_mask(
@@ -952,6 +985,10 @@ class RecursiveSelfWriteEngine:
             return fisher_mask
         if protected_activations is not None:
             arr = np.asarray(protected_activations, dtype=np.float64)
+            if arr.size == 0:
+                raise ValueError("protected_activations must be non-empty")
+            if not np.all(np.isfinite(arr)):
+                raise ValueError("protected_activations must contain only finite values")
             if arr.ndim == 1:
                 arr = arr[np.newaxis, :]
             return FisherSensitivityMask.from_activations(
@@ -959,7 +996,12 @@ class RecursiveSelfWriteEngine:
                 top_k_protected=self.top_k_protected,
                 damping=self.damping,
             )
-        # Zero protected subspace when none provided: still enforces UFO compressibility gate.
+        if not self.allow_unprotected:
+            raise ValueError(
+                "protected_activations or fisher_mask is required to protect the collateral "
+                "subspace; pass allow_unprotected=True to opt out explicitly"
+            )
+        # Explicit opt-out: zero protected subspace, still enforces UFO compressibility gate.
         return FisherSensitivityMask.from_activations(
             np.zeros((1, in_dim), dtype=np.float64),
             top_k_protected=0,
@@ -1009,10 +1051,24 @@ class RecursiveSelfWriteEngine:
         overlay = ReversibleWeightOverlay(target, spine_path=spine_path)
         tier0_hash_before = overlay.tier0_fingerprint()
 
-        if baseline_score is None:
-            root_score = float(oracle.evaluate_baseline(target))
+        if oracle.baseline_score is None:
+            recorded_baseline = float(oracle.evaluate_baseline(target))
         else:
-            root_score = float(baseline_score)
+            recorded_baseline = float(oracle.baseline_score)
+        if not math.isfinite(recorded_baseline):
+            raise ValueError("hidden gate baseline score must be finite")
+        if baseline_score is None:
+            root_score = recorded_baseline
+        else:
+            supplied_baseline = float(baseline_score)
+            if not math.isfinite(supplied_baseline):
+                raise ValueError(f"baseline_score must be finite, got {baseline_score!r}")
+            if not math.isclose(supplied_baseline, recorded_baseline, rel_tol=1e-9, abs_tol=1e-9):
+                raise ValueError(
+                    f"baseline_score {supplied_baseline!r} does not match the hidden gate "
+                    f"baseline {recorded_baseline!r}; call oracle.evaluate_baseline(target) instead"
+                )
+            root_score = recorded_baseline
 
         root_id = "gen0_root"
         lineage: dict[str, LineageNode] = {
@@ -1044,7 +1100,6 @@ class RecursiveSelfWriteEngine:
                 rng=self._rng,
             )
             parent_node = lineage[parent_id]
-            parent_node.children_count += 1
 
             # Restore clean Tier-0 before re-mounting parent's chained overlays
             self._restore_tier0_and_verify(overlay, tier0_hash_before)
@@ -1131,8 +1186,9 @@ class RecursiveSelfWriteEngine:
                         "sft_steps": int(cand_dir.sft_steps),
                     },
                 )
-                fp = fingerprint_candidate(projected_delta)
-                if oracle.has_evaluated(fp):
+                composed_deltas = [*parent_node.deltas, projected_delta]
+                fp = fingerprint_candidate(composed_deltas, context=tier0_hash_before)
+                if oracle.has_evaluated(composed_deltas, context=tier0_hash_before):
                     continue
 
                 chosen_directive = cand_dir
@@ -1191,11 +1247,20 @@ class RecursiveSelfWriteEngine:
                 )
                 continue
 
-            # 4. Evaluate once against HiddenGateOracle
+            # 4. Evaluate once against HiddenGateOracle (full composed edit state)
             overlay.apply(chosen_delta)
-            patched_score = float(oracle.evaluate(target, chosen_delta, fingerprint=chosen_fp))
+            composed_deltas = [*parent_node.deltas, chosen_delta]
+            patched_score = float(
+                oracle.evaluate(
+                    target,
+                    composed_deltas,
+                    fingerprint=chosen_fp,
+                    context=tier0_hash_before,
+                )
+            )
             reward = patched_score - parent_node.score
-            improved = patched_score > parent_node.score
+            effective_min_reward = max(float(self.min_reward), 1e-12)
+            improved = reward >= effective_min_reward
 
             evaluated_directives.append(
                 EvaluatedDirective(
@@ -1243,6 +1308,7 @@ class RecursiveSelfWriteEngine:
                     craft_paths=child_crafts,
                     directive=chosen_directive,
                 )
+                parent_node.children_count += 1
                 if patched_score > best_score:
                     best_score = patched_score
                     best_node_id = child_id
@@ -1308,7 +1374,7 @@ class RecursiveSelfWriteEngine:
 
         rest_em_summary = self.policy_updater.update(
             evaluated_directives,
-            min_reward=self.min_reward,
+            min_reward=max(float(self.min_reward), 1e-12),
             output_path=sft_out_path,
         )
 

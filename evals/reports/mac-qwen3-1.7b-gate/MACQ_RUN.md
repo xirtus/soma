@@ -1,3 +1,6 @@
+> **SUPERSEDED** by `evals/reports/mac-qwen3-1.7b-gate-clean/`.
+> This run's calibration was contaminated with eval sources (1.002× result); see `SUPERSEDED.md`.
+
 # macq run: e2-gate-qwen3-1.7b
 
 - Result: **ok**

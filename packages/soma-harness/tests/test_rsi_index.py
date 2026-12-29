@@ -74,6 +74,25 @@ def test_reference_anchored_log_score_lower_is_better() -> None:
         assert b > a
 
 
+def test_reference_anchored_log_score_near_optimum_reference() -> None:
+    # Stress t_ref -> 1 (c -> -1) where directly forming 1 + c underflows.
+    for eps in (1e-9, 1e-12):
+        reference = 1.0 - eps
+        at_ref = reference_anchored_log_score(
+            reference, baseline=0.0, reference=reference, optimum=1.0
+        )
+        below = reference_anchored_log_score(
+            1.0 - 2.0 * eps, baseline=0.0, reference=reference, optimum=1.0
+        )
+        above = reference_anchored_log_score(
+            1.0 - 0.5 * eps, baseline=0.0, reference=reference, optimum=1.0
+        )
+        assert at_ref == 50.0
+        assert 0.0 < below < 50.0
+        assert 50.0 < above < 100.0
+        assert reference_anchored_log_score(1.0, baseline=0.0, reference=reference, optimum=1.0) == 100.0
+
+
 def test_reference_anchored_log_score_invalid_inputs() -> None:
     with pytest.raises(ValueError):
         reference_anchored_log_score(0.5, baseline=1.0, reference=1.0, optimum=1.0)
@@ -133,6 +152,23 @@ def test_soma_rsi_index_four_pillars_and_composite() -> None:
     ]
     assert math.isclose(report["composite_index"], sum(expected_scores) / 4.0, abs_tol=1e-9)
     assert 50.0 < report["composite_index"] < 100.0
+
+
+def test_soma_rsi_index_rejects_empty_measurements_and_zero_total_weight() -> None:
+    idx = SomaRsiIndex()
+    with pytest.raises(ValueError):
+        idx.score_all({})
+
+    zero_weights = {name: 0.0 for name in PILLAR_NAMES}
+    idx_zero = SomaRsiIndex(weights=zero_weights)
+    with pytest.raises(ValueError):
+        idx_zero.score_all(
+            {name: DEFAULT_ANCHORS[name]["reference"] for name in PILLAR_NAMES}
+        )
+
+    idx_partial_zero = SomaRsiIndex(weights={"post_training_craft": 0.0})
+    with pytest.raises(ValueError):
+        idx_partial_zero.score_all({"post_training_craft": 0.5})
 
 
 def test_soma_rsi_index_anchor_override_and_unknown_pillar() -> None:

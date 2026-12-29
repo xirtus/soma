@@ -12,7 +12,11 @@ import pytest
 from soma.critic import WorldModelCritic
 from soma.epistemic_stream import AdaptiveComputeGovernor, EpistemicLedger
 from soma.orchestrator import Soma
-from soma.server_sse import AdaptiveLivingController, EpistemicEventBus
+from soma.server_sse import (
+    AdaptiveLivingController,
+    EpistemicEventBus,
+    SubscriberLimitError,
+)
 
 
 def _build_calibrated_critic() -> WorldModelCritic:
@@ -139,14 +143,71 @@ def test_event_bus_ring_buffer_replay_and_sse_wire_format() -> None:
     assert decoded.endswith("\n\n")
 
     lines = decoded[:-2].split("\n")
-    assert len(lines) == 2
+    assert len(lines) == 3
     assert lines[0] == "event: tick"
-    assert lines[1].startswith("data: ")
-
-    parsed = json.loads(lines[1][len("data: ") :])
+    assert lines[1] == f"id: {sample['id']}"
+    assert lines[2].startswith("data: ")
+    parsed = json.loads(lines[2][len("data: ") :])
     assert parsed["type"] == "tick"
     assert parsed["payload"] == {"index": 11}
     assert parsed["id"] == sample["id"]
+
+
+def test_event_bus_redacts_prompts_and_deep_copies_payloads() -> None:
+    bus = EpistemicEventBus()
+    sub = bus.subscribe()
+    payload = {"turn_id": "t1", "prompt": "TOP SECRET PROMPT", "response": "TOP SECRET RESPONSE", "nested": {"x": 1}}
+    event = bus.publish("generation", payload)
+    payload["nested"]["x"] = 999
+    assert event["payload"]["nested"]["x"] == 1
+    assert event["payload"]["prompt"] == "[redacted]"
+    assert event["payload"]["response"] == "[redacted]"
+    stored = bus.recent(1)[0]
+    assert stored["payload"]["prompt"] == "[redacted]"
+    assert stored["payload"]["response"] == "[redacted]"
+    assert stored["payload"]["nested"]["x"] == 1
+    live = sub.get_nowait()
+    assert live["payload"]["prompt"] == "[redacted]"
+    assert live["payload"]["response"] == "[redacted]"
+    # Mutating a returned copy does not corrupt the ring buffer.
+    stored["payload"]["nested"]["x"] = 42
+    assert bus.recent(1)[0]["payload"]["nested"]["x"] == 1
+    # Nested generation payloads are redacted too.
+    bus.publish("verdict", {"turn_id": "t2", "detail": "ok", "nested": {"prompt": "secret", "response": "secret2"}})
+    nested = bus.recent(1)[0]["payload"]["nested"]
+    assert nested["prompt"] == "[redacted]" and nested["response"] == "[redacted]"
+
+
+def test_event_bus_order_last_event_id_and_subscriber_limit() -> None:
+    bus = EpistemicEventBus(max_history=5, max_subscribers=1)
+    for i in range(5):
+        bus.publish("tick", {"index": i})
+    q = bus.subscribe(after_id=2)
+    assert [q.get_nowait()["id"] for _ in range(3)] == [3, 4, 5]
+    with pytest.raises(SubscriberLimitError):
+        bus.subscribe()
+    bus.unsubscribe(q)
+    q2 = bus.subscribe(replay=999)
+    assert [q2.get_nowait()["payload"]["index"] for _ in range(5)] == [0, 1, 2, 3, 4]
+
+    # Concurrent publishers deliver strictly increasing ids to a live subscriber.
+    bus2 = EpistemicEventBus(max_history=500, max_queue_size=1000)
+    live = bus2.subscribe()
+    threads = [threading.Thread(target=lambda w=w: [bus2.publish("probe", {"w": w, "i": i}) for i in range(20)]) for w in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=10.0)
+        assert not t.is_alive()
+    ids = []
+    while True:
+        try:
+            ids.append(live.get_nowait()["id"])
+        except queue.Empty:
+            break
+    assert len(ids) == 100
+    assert ids == sorted(ids)
+    assert len(set(ids)) == 100
 
 
 # ---------------------------------------------------------------------------
@@ -208,11 +269,55 @@ def test_adaptive_controller_early_exit_emits_generation_event(bundle) -> None:
     assert ev["payload"]["early_exited"] is True
     assert ev["payload"]["candidates_generated"] == 1
     assert ev["payload"]["escalation_reasons"] == []
+    assert ev["payload"]["prompt"] == "[redacted]"
+    assert ev["payload"]["response"] == "[redacted]"
 
     # Wire-format check on the emitted generation event
     wire = bus.format_sse(ev).decode("utf-8")
-    assert wire.startswith("event: generation\ndata: ")
+    assert wire.startswith("event: generation\nid: ")
+    assert "\ndata: " in wire
     assert wire.endswith("\n\n")
+
+
+def test_adaptive_controller_records_full_provenance_for_chat_adaptive(bundle) -> None:
+    soma = Soma(bundle)
+    soma.critic = _build_calibrated_critic()
+    bus = EpistemicEventBus()
+    controller = AdaptiveLivingController(soma, bus=bus)
+    prompt = "Write a safe Rust function parse_u32(s: &str) -> Result<u32, String>"
+    clean_cand = (
+        "pub fn parse_u32(s: &str) -> Result<u32, String> {\n"
+        "    s.trim().parse::<u32>().map_err(|e| e.to_string())\n"
+        "}\n"
+        "#[test]\n"
+        "fn test_parse_u32() {\n"
+        "    assert_eq!(parse_u32(\"42\").unwrap_or(0), 42);\n"
+        "}\n"
+    )
+    result = controller.handle_chat_adaptive(
+        prompt,
+        generate_fn=lambda p, idx: clean_cand,
+        max_n=2,
+        crafts=["craft-hash"],
+        routed=["rust-nostd"],
+        organs=[],
+        organs_routed=["egm-layout"],
+        skills=["panic-handler"],
+        endpoint="local/upstream",
+        model="upstream-model",
+        usage_by_candidate={clean_cand: {"total_tokens": 9}},
+        combined_system="system prompt",
+    )
+    turn = next(r for r in soma.log.read(kind="turn") if r["id"] == result["turn_id"])
+    assert turn["crafts"] == ["craft-hash"]
+    data = turn["data"]
+    assert data["endpoint"] == "local/upstream"
+    assert data["model"] == "upstream-model"
+    assert data["routed"] == ["rust-nostd"]
+    assert data["organs"] == []
+    assert data["organs_routed"] == ["egm-layout"]
+    assert data["skills"] == ["panic-handler"]
+    assert data["usage"] == {"total_tokens": 9}
 
 
 def test_adaptive_controller_verdict_stream_mines_e0308_and_triggers_sleep(bundle) -> None:

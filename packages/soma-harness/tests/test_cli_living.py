@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from soma import Soma
@@ -179,3 +180,48 @@ def test_cli_ask_best_of_n(bundle, llm, capsys):
     assert len(turns) == 1
     assert turns[0]["data"]["best_of_n"] == 2
     assert "critic" in turns[0]["data"]
+
+
+def test_cli_invalid_gen_specs_exit_2(bundle, capsys):
+    for cmd in (
+        ["work", "-C", str(bundle.root), "--gen", "frame:abc"],
+        ["work", "-C", str(bundle.root), "--gen", "frame:0"],
+        ["tune", "reward", "-C", str(bundle.root), "--gen", "frame:abc"],
+        ["tune", "reward", "-C", str(bundle.root), "--gen", "frame:-2"],
+    ):
+        assert main(cmd) == 2
+        err = capsys.readouterr().err
+        assert "invalid --gen" in err
+
+
+def test_cli_missing_optional_dependency_is_clean(monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "soma.grand_benchmark", None)
+    assert main(["benchmark"]) == 1
+    err = capsys.readouterr().err
+    assert "missing optional dependency" in err
+    assert "Traceback" not in err
+
+
+def test_cli_serve_uses_v2_server(bundle, monkeypatch):
+    calls = []
+
+    class FakeServer:
+        base_url = "http://127.0.0.1:0"
+
+        def serve_forever(self):
+            calls.append("serve")
+
+        def shutdown(self):
+            calls.append("shutdown")
+
+        def server_close(self):
+            calls.append("close")
+
+    def fake_make(b, *, host, port, api_token=None):
+        calls.append(("make", host, port, api_token))
+        return FakeServer()
+
+    monkeypatch.setattr("soma.server_v2.make_living_server_v2", fake_make)
+    assert main(["serve", "-C", str(bundle.root), "--port", "9999", "--token", "tok"]) == 0
+    assert ("make", "127.0.0.1", 9999, "tok") in calls
+    assert "serve" in calls and "shutdown" in calls and "close" in calls

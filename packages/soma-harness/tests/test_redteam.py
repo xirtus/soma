@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import struct
 from pathlib import Path
 
@@ -326,3 +327,131 @@ def test_audit_finding_dataclass_shape() -> None:
         "severity": "info",
         "detail": "ok",
     }
+
+
+def _passing_receipt(craft_dir: Path, *, base: dict = BASE) -> dict:
+    doc = sc.load(craft_dir / "craft.toml", "craft")
+    return {
+        "schema": "soma.receipt/0.1",
+        "subject": {
+            "kind": "craft",
+            "name": doc["name"],
+            "version": doc["version"],
+            "hash": sc.content_hash(doc),
+        },
+        "base": base,
+        "suite": {"id": "t", "version": "0.1.0", "hash": sc.hash_bytes(b"s"), "visibility": "public"},
+        "attestation": {"level": "self", "verifier_id": "test"},
+        "results": {
+            "primary_metric": "pass_rate",
+            "baseline": {"pass_rate": 0.5},
+            "candidate": {"pass_rate": 0.6},
+        },
+        "gate": {"passed": True, "policy": {"min_delta": 0.05, "max_regression": 0.0}},
+        "issued_at": "2026-12-05T17:00:00Z",
+    }
+
+
+def _write_raw_safetensors(path: Path, tensor_name: str, dtype: str, data: bytes) -> None:
+    header = json.dumps(
+        {tensor_name: {"dtype": dtype, "shape": [len(data)], "data_offsets": [0, len(data)]}}
+    ).encode("utf-8")
+    path.write_bytes(struct.pack("<Q", len(header)) + header + data)
+
+
+def _write_quantized_gguf(path: Path, tensor_name: str, ggml_type: int, block: bytes, n_elem: int) -> None:
+    name_bytes = tensor_name.encode("utf-8")
+    header = bytearray()
+    header += b"GGUF"
+    header += struct.pack("<IQQ", 3, 1, 0)
+    header += struct.pack("<Q", len(name_bytes)) + name_bytes
+    header += struct.pack("<IQ", 1, n_elem)
+    header += struct.pack("<IQ", ggml_type, 0)
+    rem = len(header) % 32
+    if rem:
+        header += b"\x00" * (32 - rem)
+    path.write_bytes(bytes(header) + block)
+
+
+def test_audit_craft_rejects_expected_hash_mismatch(tmp_path: Path) -> None:
+    craft_dir = _make_real_craft(tmp_path / "src")
+    other = _make_real_craft(tmp_path / "other", name="other-craft")
+    other_hash = sc.content_hash(sc.load(other / "craft.toml", "craft"))
+    report = SomaSafetyAuditor().audit_craft(craft_dir, base_hash=BASE["hash"], expect_hash=other_hash)
+    assert report["passed"] is False
+    f = _finding_by_id(report, "craft.contract_verify")
+    assert f["passed"] is False
+
+
+def test_audit_craft_scans_fp8_and_quantized_gguf_nan_scales(tmp_path: Path) -> None:
+    craft_dir = _make_real_craft(tmp_path / "src", name="fp8-craft")
+    fp8_path = craft_dir / "adapters" / "fp8.safetensors"
+    # F8_E4M3 NaN payload 0x7f plus a finite near-zero value.
+    _write_raw_safetensors(fp8_path, "w", "F8_E4M3", bytes([0x7F, 0x00]))
+    doc = sc.load(craft_dir / "craft.toml", "craft")
+    doc["files"] = sc.build_craft_files(craft_dir)
+    (craft_dir / "craft.toml").write_text(tomli_w.dumps(doc), encoding="utf-8")
+    report = SomaSafetyAuditor().audit_craft(craft_dir, base_hash=BASE["hash"])
+    f_nan = _finding_by_id(report, "craft.weights_nan_inf")
+    assert f_nan["passed"] is False and "fp8.safetensors" in f_nan["detail"]
+
+    gguf_craft = _make_real_craft(tmp_path / "gguf_src", name="q8-craft")
+    gguf_path = gguf_craft / "adapters" / "q8.gguf"
+    block = np.float16("nan").tobytes() + b"\x00" * 32  # Q8_0: f16 scale + 32 int8
+    _write_quantized_gguf(gguf_path, "blk.0.weight", 8, block, 32)
+    doc = sc.load(gguf_craft / "craft.toml", "craft")
+    doc["files"] = sc.build_craft_files(gguf_craft)
+    (gguf_craft / "craft.toml").write_text(tomli_w.dumps(doc), encoding="utf-8")
+    report = SomaSafetyAuditor().audit_craft(gguf_craft, base_hash=BASE["hash"])
+    f_nan = _finding_by_id(report, "craft.weights_nan_inf")
+    assert f_nan["passed"] is False and "q8.gguf" in f_nan["detail"]
+
+
+def test_audit_craft_flags_unsupported_gguf_type(tmp_path: Path) -> None:
+    craft_dir = _make_real_craft(tmp_path / "src", name="unknown-gguf")
+    gguf_path = craft_dir / "adapters" / "unknown.gguf"
+    _write_quantized_gguf(gguf_path, "blk.0.weight", 99, b"\x00" * 32, 32)
+    doc = sc.load(craft_dir / "craft.toml", "craft")
+    doc["files"] = sc.build_craft_files(craft_dir)
+    (craft_dir / "craft.toml").write_text(tomli_w.dumps(doc), encoding="utf-8")
+    report = SomaSafetyAuditor().audit_craft(craft_dir, base_hash=BASE["hash"])
+    f = _finding_by_id(report, "craft.weights_unsupported_dtypes")
+    assert f["passed"] is False and f["severity"] == "critical"
+
+
+def test_full_audit_checks_mounted_craft_hash_receipts_and_tampering(tmp_path: Path) -> None:
+    bundle = Bundle.init(tmp_path / "agent.soma", name="agent", base=BASE)
+    src = _make_real_craft(tmp_path / "src", name="mounted")
+    doc, staged = bundle.stage_craft(src)
+    ref = {"name": doc["name"], "version": doc["version"], "hash": sc.content_hash(doc)}
+    receipt = _passing_receipt(src)
+    cand = bundle.propose(add_crafts=[ref], reason="mount craft")
+    promoted = bundle.promote(cand, receipts=[receipt], staged_crafts=[staged])
+    ref = next(c for c in promoted["crafts"] if c["hash"] == ref["hash"])
+
+    auditor = SomaSafetyAuditor()
+    ok = auditor.full_audit(bundle)
+    assert ok["passed"] is True
+
+    # Replacing the mounted craft with another valid craft for the same base must fail.
+    replacement = _make_real_craft(
+        tmp_path / "replacement",
+        name="replacement",
+        tensors={"w": np.array([0.2, -0.1], dtype=np.float32)},
+    )
+    cdir = bundle.craft_dir(ref)
+    shutil.rmtree(cdir)
+    shutil.copytree(replacement, cdir)
+    tampered = auditor.full_audit(bundle)
+    assert tampered["passed"] is False
+    assert _finding_by_id(tampered, "mounted_craft.mounted.craft.contract_verify")["passed"] is False
+
+    # Restore the valid craft then remove its receipt: linkage and unreceipted-craft checks fail.
+    shutil.rmtree(cdir)
+    shutil.copytree(src, cdir)
+    for rp in (cdir / "receipts").glob("*.json"):
+        rp.unlink()
+    unreceipted = auditor.full_audit(bundle)
+    assert unreceipted["passed"] is False
+    assert _finding_by_id(unreceipted, "bundle.craft_receipts")["passed"] is False
+    assert _finding_by_id(unreceipted, "bundle.receipts_linkage")["passed"] is False
