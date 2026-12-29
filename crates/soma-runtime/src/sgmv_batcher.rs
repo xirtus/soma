@@ -952,11 +952,16 @@ impl RadixKvCache {
         );
 
         if ref_count <= 1 {
-            // Unshared private block: update in place.
+            // Unshared private block: update in place, then evict its stale
+            // content-addressed prefix_index entry so a future agent attaching
+            // the original token prefix cannot reuse the mutated KV payload.
             let (q, scale) = quantize_f32_to_q8(new_kv_values);
             if let Some(blk) = self.blocks.get_mut(&old_id) {
                 blk.data_q8 = q;
                 blk.scale = scale;
+            }
+            if self.prefix_index.get(&old_hash).copied() == Some(old_id) {
+                self.prefix_index.remove(&old_hash);
             }
             return true;
         }

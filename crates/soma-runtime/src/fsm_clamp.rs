@@ -157,7 +157,9 @@ impl HandbookFsm {
         // Phase 1: Insert all trigger prefixes into the unconstrained root trie.
         for (rule_idx, rule) in rules.iter().enumerate() {
             let has_valid_cont = rule.continuations.iter().any(|seq| !seq.is_empty());
-            if !has_valid_cont {
+            // Empty triggers would compile to a constrained root state `0`,
+            // locking every subsequent decode step. Reject them outright.
+            if rule.trigger.is_empty() || !has_valid_cont {
                 continue;
             }
             let mut curr = 0usize;
@@ -220,7 +222,8 @@ impl HandbookFsm {
         for (trigger_end, rule_idx) in trigger_ends {
             let rule = &rules[rule_idx];
             // A triggered rule state enforces its continuation trie strictly.
-            nodes[trigger_end].transitions.clear();
+            // Preserve pre-existing outgoing transitions from longer triggers
+            // that share this prefix instead of wiping their trie edges.
             nodes[trigger_end].is_constrained = true;
 
             for seq in &rule.continuations {
@@ -239,8 +242,10 @@ impl HandbookFsm {
                             next_state: next_id,
                             completes_rule: false,
                         });
-                        cont_nodes.push(next_id);
                         curr = next_id;
+                    }
+                    if curr != trigger_end {
+                        cont_nodes.push(curr);
                     }
                 }
                 nodes[curr].is_terminal = true;
@@ -254,7 +259,9 @@ impl HandbookFsm {
         for &cid in &cont_nodes {
             if nodes[cid].is_terminal && nodes[cid].transitions.is_empty() {
                 leaf_nodes[cid] = true;
-            } else if !nodes[cid].is_terminal && !nodes[cid].transitions.is_empty() {
+            } else if !nodes[cid].transitions.is_empty() {
+                // Terminal continuation nodes that also continue into longer
+                // continuations must stay constrained on outgoing edges.
                 nodes[cid].is_constrained = true;
             }
         }
@@ -736,6 +743,37 @@ mod tests {
     fn l2_norm(v: &[f32]) -> f32 {
         let sq: f64 = v.iter().map(|&x| (x as f64) * (x as f64)).sum();
         sq.sqrt() as f32
+    }
+
+    #[test]
+    fn handbook_fsm_ignores_empty_triggers_and_preserves_longer_overlaps() {
+        let vocab_size = 8;
+        let rules = vec![
+            HandbookRule::exact("empty", vec![], vec![1]),
+            HandbookRule::exact("short", vec![1], vec![2]),
+            HandbookRule::exact("long", vec![1, 3], vec![4]),
+        ];
+        let mut fsm = HandbookFsm::from_rules(&rules, vocab_size);
+        assert!(!fsm.nodes[0].is_constrained);
+        let mut root_logits = vec![0.0f32; vocab_size];
+        assert!(!fsm.apply_fsm_mask(&mut root_logits));
+        assert!(root_logits.iter().all(|v| v.is_finite()));
+
+        fsm.advance(1);
+        let mut logits = vec![0.0f32; vocab_size];
+        assert!(fsm.apply_fsm_mask(&mut logits));
+        assert!(logits[2].is_finite());
+        assert!(logits[3].is_finite(), "longer overlapping trigger must stay reachable");
+        assert_eq!(logits[0], f32::NEG_INFINITY);
+
+        fsm.advance(3);
+        let mut long_logits = vec![0.0f32; vocab_size];
+        assert!(fsm.apply_fsm_mask(&mut long_logits));
+        assert!(long_logits[4].is_finite());
+        assert_eq!(long_logits[2], f32::NEG_INFINITY);
+        fsm.advance(4);
+        assert_eq!(fsm.current_state(), 0);
+        assert_eq!(fsm.telemetry().rule_completions, 1);
     }
 
     #[test]

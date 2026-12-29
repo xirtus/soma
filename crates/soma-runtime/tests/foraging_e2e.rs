@@ -260,16 +260,19 @@ fn foraging_policy_review_queue_and_tamper_fail_closed_e2e() {
         2
     );
 
-    // Verify < 1 ms rollback on CraftPager remains preserved.
+    // Rollback must persist atomically to manifest.toml (surviving reload/restart).
     let rb_t0 = Instant::now();
     let rolled = pager.rollback_epoch().expect("rollback to epoch_0001");
     let rb_elapsed = rb_t0.elapsed();
     assert_eq!(rolled.epoch_id, "epoch_0001");
     assert!(
-        rb_elapsed.as_micros() < 1_000,
-        "rollback took {:?} (expected < 1 ms)",
+        rb_elapsed.as_millis() < 100,
+        "persisted rollback took {:?}",
         rb_elapsed
     );
+    assert_eq!(read_active_epoch_num(root), 1);
+    assert!(!pager.reload_if_changed().expect("post-rollback reload check"));
+    assert_eq!(pager.active_epoch().epoch_id, "epoch_0001");
 
     // -------------------------------------------------------------------------
     // 3. Ticket #3: Parked -> reject_staged() writes sim_refutations.jsonl
@@ -424,8 +427,8 @@ fn foraging_policy_review_queue_and_tamper_fail_closed_e2e() {
     );
     assert_eq!(
         read_active_epoch_num(root),
-        2,
-        "manifest.toml must remain unchanged at epoch 2"
+        1,
+        "manifest.toml must remain unchanged at the rolled-back epoch 1"
     );
     assert!(
         !root.join("epochs/epoch_0003.toml").exists(),

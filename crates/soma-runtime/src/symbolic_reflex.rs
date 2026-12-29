@@ -710,8 +710,11 @@ fn eval_div(lhs: MathValue, rhs: MathValue) -> Result<MathValue, String> {
         if b == 0 {
             return Err("division by zero".to_string());
         }
-        if a % b == 0 {
-            if let Some(q) = a.checked_div(b) {
+        // Guard `i128::MIN / -1` before computing the remainder: `%` itself
+        // overflows for that pair, so only take the exact-integer path when
+        // both remainder and quotient are representable.
+        if let (Some(r), Some(q)) = (a.checked_rem(b), a.checked_div(b)) {
+            if r == 0 {
                 return Ok(MathValue::make_int(q, hex));
             }
         }
@@ -753,7 +756,10 @@ fn eval_rem(lhs: MathValue, rhs: MathValue) -> Result<MathValue, String> {
         if b == 0 {
             return Err("modulo by zero".to_string());
         }
-        return Ok(MathValue::make_int(a % b, hex));
+        if let Some(r) = a.checked_rem(b) {
+            return Ok(MathValue::make_int(r, hex));
+        }
+        return Ok(MathValue::Float((a as f64) % (b as f64)));
     }
     let b = rhs.as_f64();
     if b == 0.0 {

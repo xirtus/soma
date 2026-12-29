@@ -279,9 +279,20 @@ mod tests {
     use soma_core::blake3::hash;
     use soma_core::bundle::hash_string;
     use soma_core::capsule::{CAPSULE_SCHEMA, TENSION_TICKET_SCHEMA, TraceProof};
+    use soma_core::sig;
 
     fn digest(label: &[u8]) -> String {
         hash_string(&hash(label))
+    }
+
+    fn fixture_key(label: &str) -> [u8; 32] {
+        hash(format!("stigmergy-test-key-{label}").as_bytes())
+    }
+
+    fn fixture_public_key_id(label: &str) -> (String, [u8; 32]) {
+        let private = fixture_key(label);
+        let public = sig::public_key(&private);
+        (format!("ed25519:{}", sig::hex(&public)), private)
     }
 
     fn make_ticket(
@@ -304,7 +315,8 @@ mod tests {
     }
 
     fn make_capsule(id: &str) -> VerifiedKnowledgeCapsule {
-        VerifiedKnowledgeCapsule {
+        let (publisher_key, private) = fixture_public_key_id("publisher-m5-ultra");
+        let mut capsule = VerifiedKnowledgeCapsule {
             schema: CAPSULE_SCHEMA.into(),
             capsule_id: id.into(),
             source_arch: "apple-m5-ultra".into(),
@@ -316,21 +328,29 @@ mod tests {
                 verdict_passed: true,
                 suite_id: "mmio_deterministic_v1".into(),
             }],
-            publisher_key: "ed25519:pub_m5_ultra".into(),
-            signature_hex: "aa".repeat(64),
-        }
+            publisher_key,
+            signature_hex: String::new(),
+        };
+        capsule.signature_hex = sig::hex(&sig::sign(
+            &private,
+            capsule.content_hash().as_bytes(),
+        ));
+        capsule
     }
 
-    fn make_witness(capsule_hash: &str, auditor_id: &str, pass_bps: u32) -> ReplayWitness {
-        ReplayWitness {
+    fn make_witness(capsule_hash: &str, auditor_label: &str, pass_bps: u32) -> ReplayWitness {
+        let (auditor_id, private) = fixture_public_key_id(&format!("auditor-{auditor_label}"));
+        let mut witness = ReplayWitness {
             capsule_hash: capsule_hash.into(),
-            auditor_id: auditor_id.into(),
+            auditor_id,
             hardware_profile: "nvidia-rtx-2080-8gb".into(),
             sandbox_kind: "wasm".into(),
             reproduced_pass_bps: pass_bps,
-            receipt_hash: digest(format!("receipt-{auditor_id}-{pass_bps}").as_bytes()),
-            signature_hex: "bb".repeat(64),
-        }
+            receipt_hash: digest(format!("receipt-{auditor_label}-{pass_bps}").as_bytes()),
+            signature_hex: String::new(),
+        };
+        witness.signature_hex = sig::hex(&sig::sign(&private, witness.witness_hash().as_bytes()));
+        witness
     }
 
     #[test]

@@ -136,6 +136,7 @@ struct PromotionContext<'a> {
     blast_radius: &'a str,
     approval_mode: &'a str,
     reason: &'a str,
+    staged_dir: Option<&'a Path>,
 }
 
 /// Manages `.soma/staging/` queues, atomic epoch promotion, and refutation logging.
@@ -199,6 +200,7 @@ impl ReviewQueue {
                     blast_radius: &provenance.blast_radius,
                     approval_mode: "AutoPromote",
                     reason: &decision.reason,
+                    staged_dir: None,
                 };
                 let epoch_id = self.promote_epoch_atomic(&ctx)?;
                 Ok(RouteOutcome {
@@ -396,6 +398,7 @@ impl ReviewQueue {
             blast_radius: &prov.blast_radius,
             approval_mode: "HumanApproved",
             reason: &loc.verdict.reason,
+            staged_dir: Some(&loc.dir_path),
         };
 
         let epoch_id = self.promote_epoch_atomic(&ctx)?;
@@ -660,11 +663,16 @@ impl ReviewQueue {
                 );
             }
 
+            // Persist the verified capsule payload into the bundle before the epoch
+            // references it (and before approve_staged deletes the staging dir).
+            let capsule_rel_path = self.install_capsule_artifact(ctx)?;
+
             let epoch_toml = build_epoch_toml(
                 next_num,
                 parent_info.as_ref(),
                 &ts,
                 ctx,
+                &capsule_rel_path,
             )?;
 
             let epoch_hash = compute_epoch_doc_hash(&epoch_toml);
@@ -700,6 +708,68 @@ impl ReviewQueue {
 
             Ok(epoch_id)
         })
+    }
+
+    /// Copy the approved capsule payload (plus staged verdict metadata if present)
+    /// into `<bundle_root>/capsules/<sanitized_hash>/`, verifying the capsule
+    /// digest fail-closed. Returns the bundle-relative directory path.
+    fn install_capsule_artifact(&self, ctx: &PromotionContext<'_>) -> Result<String> {
+        let dir_name = sanitized_dir_name(ctx.capsule_hash)?;
+        let rel_path = format!("capsules/{dir_name}");
+        let target_dir = self.bundle_root.join(&rel_path);
+        if target_dir.exists() {
+            let existing = fs::read(target_dir.join("capsule.json")).with_context(|| {
+                format!(
+                    "capsule artifact {} exists but capsule.json is unreadable",
+                    target_dir.display()
+                )
+            })?;
+            verify_capsule_digest(ctx.capsule_hash, &existing)?;
+            return Ok(rel_path);
+        }
+
+        let capsules_root = self.bundle_root.join("capsules");
+        fs::create_dir_all(&capsules_root).with_context(|| {
+            format!("failed to create capsule store {}", capsules_root.display())
+        })?;
+        let tmp_dir = capsules_root.join(format!(
+            ".tmp_{dir_name}_{}",
+            soma_core::host::new_id()
+        ));
+        fs::create_dir_all(&tmp_dir)
+            .with_context(|| format!("failed to create {}", tmp_dir.display()))?;
+
+        let install_result = (|| -> Result<()> {
+            write_synced_file(&tmp_dir.join("capsule.json"), ctx.capsule_bytes)?;
+            if let Some(staged_dir) = ctx.staged_dir {
+                for name in ["sim_verdict.json", "provenance.json", "diff_summary.md"] {
+                    let src = staged_dir.join(name);
+                    if !src.is_file() {
+                        continue;
+                    }
+                    let meta = fs::metadata(&src)?;
+                    if meta.len() > 16 * 1024 * 1024 {
+                        bail!("staged file {} exceeds 16 MiB", src.display());
+                    }
+                    let bytes = fs::read(&src)
+                        .with_context(|| format!("failed to read {}", src.display()))?;
+                    write_synced_file(&tmp_dir.join(name), &bytes)?;
+                }
+            }
+            fs::rename(&tmp_dir, &target_dir).with_context(|| {
+                format!(
+                    "failed to atomically install capsule artifact {} -> {}",
+                    tmp_dir.display(),
+                    target_dir.display()
+                )
+            })?;
+            Ok(())
+        })();
+        if let Err(err) = install_result {
+            let _ = fs::remove_dir_all(&tmp_dir);
+            return Err(err);
+        }
+        Ok(rel_path)
     }
 
     fn append_report_entry(
@@ -789,6 +859,8 @@ struct ParentEpochInfo {
     crafts: Option<TomlValue>,
     handbooks: Option<TomlValue>,
     scores: Option<TomlValue>,
+    capsules: Option<TomlValue>,
+    ext: Option<TomlValue>,
 }
 
 fn extract_active_epoch_num(manifest: &TomlValue) -> Option<u64> {
@@ -850,6 +922,8 @@ fn load_parent_epoch_info(
     let mut crafts = None;
     let mut handbooks = None;
     let mut scores = None;
+    let mut capsules = None;
+    let mut ext = None;
     let mut epoch_hash = manifest_doc
         .and_then(|d| d.get("active_epoch_hash"))
         .and_then(|v| v.as_str())
@@ -877,6 +951,12 @@ fn load_parent_epoch_info(
             crafts = doc.get("crafts").cloned();
             handbooks = doc.get("handbooks").cloned();
             scores = doc.get("scores").cloned();
+            ext = doc.get("ext").cloned();
+            capsules = doc
+                .get("ext")
+                .and_then(|e| e.get("capsules"))
+                .cloned()
+                .or_else(|| doc.get("capsules").cloned());
         }
     }
 
@@ -889,6 +969,8 @@ fn load_parent_epoch_info(
         crafts,
         handbooks,
         scores,
+        capsules,
+        ext,
     })
 }
 
@@ -906,6 +988,7 @@ fn build_epoch_toml(
     parent: Option<&ParentEpochInfo>,
     ts: &str,
     ctx: &PromotionContext<'_>,
+    capsule_rel_path: &str,
 ) -> Result<String> {
     let mut root = toml::map::Map::new();
     root.insert(
@@ -967,6 +1050,46 @@ fn build_epoch_toml(
         );
     }
     root.insert("spine".into(), TomlValue::Table(spine));
+
+    // Carry forward installed capsule references and register the newly promoted
+    // capsule payload under the schema-allowed `ext` table so epochs are
+    // self-describing and contract-valid.
+    let mut ext_table = parent
+        .and_then(|p| p.ext.as_ref())
+        .and_then(|v| v.as_table())
+        .cloned()
+        .unwrap_or_default();
+    let mut capsules: Vec<TomlValue> = parent
+        .and_then(|p| p.capsules.as_ref())
+        .or_else(|| ext_table.get("capsules"))
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let already_registered = capsules.iter().any(|entry| {
+        entry.get("hash").and_then(|v| v.as_str()) == Some(ctx.capsule_hash)
+    });
+    if !already_registered {
+        let mut capsule_entry = toml::map::Map::new();
+        capsule_entry.insert(
+            "hash".into(),
+            TomlValue::String(ctx.capsule_hash.to_string()),
+        );
+        capsule_entry.insert(
+            "path".into(),
+            TomlValue::String(capsule_rel_path.to_string()),
+        );
+        capsule_entry.insert(
+            "artifact".into(),
+            TomlValue::String("capsule.json".to_string()),
+        );
+        capsule_entry.insert(
+            "mutation_scope".into(),
+            TomlValue::String(ctx.mutation_scope.to_string()),
+        );
+        capsules.push(TomlValue::Table(capsule_entry));
+    }
+    ext_table.insert("capsules".into(), TomlValue::Array(capsules));
+    root.insert("ext".into(), TomlValue::Table(ext_table));
 
     toml::to_string_pretty(&TomlValue::Table(root)).context("failed to serialize epoch TOML")
 }

@@ -46,7 +46,11 @@ impl TropicalAttentionOrgan {
     }
 
     pub fn len(&self) -> usize {
-        self.keys.len() / self.dim
+        if self.dim == 0 {
+            0
+        } else {
+            self.keys.len() / self.dim
+        }
     }
 
     pub fn is_empty(&self) -> bool {
@@ -129,6 +133,16 @@ pub fn tropical_all_pairs_shortest_paths(adj: &[f32], n: usize) -> Vec<f32> {
 mod tests {
     use super::*;
     use std::time::Instant;
+
+    #[test]
+    fn zero_dim_organ_is_empty_and_errors_instead_of_panicking() {
+        let mut org = TropicalAttentionOrgan::new(0, 4);
+        assert_eq!(org.len(), 0);
+        assert!(org.is_empty());
+        assert!(org.attend_exact(&[]).is_err());
+        assert!(org.insert(&[], &[0.0; 4]).is_ok());
+        assert_eq!(org.len(), 0);
+    }
 
     #[test]
     fn test_tropical_attention_exact_retrieval_1024_keys_zero_blur() {

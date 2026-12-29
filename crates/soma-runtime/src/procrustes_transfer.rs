@@ -757,6 +757,11 @@ impl CartridgeQuarantineGate {
         core_basis_rows: &[Vec<f32>],
     ) -> Result<(f32, f32)> {
         let (frob, leak) = cart.frobenius_and_core_leak(core_basis_rows);
+        if !frob.is_finite() || !leak.is_finite() {
+            bail!(
+                "QUARANTINED: non-finite cartridge telemetry (frob={frob}, leak={leak})"
+            );
+        }
         if frob > self.max_frob_norm {
             bail!("QUARANTINED: norm bomb ({frob:.4} > {:.4})", self.max_frob_norm);
         }
@@ -857,6 +862,14 @@ impl SomaCartridgeFile {
         };
 
         let num_entries = read_u32(&mut cur)? as usize;
+        // Each entry needs at least its 16-byte fixed header; reject impossible
+        // entry counts before pre-allocating from untrusted wire metadata.
+        if num_entries > payload.len().saturating_sub(cur) / 16 {
+            bail!(
+                "SOMA4BC1 entry count {num_entries} exceeds payload capacity {} bytes",
+                payload.len().saturating_sub(cur)
+            );
+        }
         let mut entries = Vec::with_capacity(num_entries);
         for _ in 0..num_entries {
             if cur + 4 > payload.len() {
@@ -869,31 +882,62 @@ impl SomaCartridgeFile {
             let d_in = read_u32(&mut cur)? as usize;
             let rank = read_u32(&mut cur)? as usize;
 
+            // A and B each store `rank` `(lo, scale)` f32 pairs = 8 bytes per rank.
+            let meta_bytes = rank
+                .checked_mul(8)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 metadata length overflow"))?;
+            if meta_bytes > payload.len().saturating_sub(cur) {
+                bail!("SOMA4BC1 truncated rank metadata (rank={rank})");
+            }
             let mut a_meta = Vec::with_capacity(rank);
             for _ in 0..rank {
                 let lo = read_f32(&mut cur)?;
                 let sc = read_f32(&mut cur)?;
                 a_meta.push((lo, sc));
             }
-            let a_bytes = rank * ((d_out + 1) / 2);
-            if cur + a_bytes > payload.len() {
+            let a_row_bytes = d_out
+                .checked_add(1)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 d_out overflow"))?
+                / 2;
+            let a_bytes = rank
+                .checked_mul(a_row_bytes)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 a_packed length overflow"))?;
+            let a_end = cur
+                .checked_add(a_bytes)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 a_packed offset overflow"))?;
+            if a_end > payload.len() {
                 bail!("SOMA4BC1 unexpected EOF reading a_packed");
             }
-            let a_packed = payload[cur..cur + a_bytes].to_vec();
-            cur += a_bytes;
+            let a_packed = payload[cur..a_end].to_vec();
+            cur = a_end;
 
+            let b_meta_bytes = rank
+                .checked_mul(8)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 metadata length overflow"))?;
+            if b_meta_bytes > payload.len().saturating_sub(cur) {
+                bail!("SOMA4BC1 truncated rank metadata (rank={rank})");
+            }
             let mut b_meta = Vec::with_capacity(rank);
             for _ in 0..rank {
                 let lo = read_f32(&mut cur)?;
                 let sc = read_f32(&mut cur)?;
                 b_meta.push((lo, sc));
             }
-            let b_bytes = rank * ((d_in + 1) / 2);
-            if cur + b_bytes > payload.len() {
+            let b_row_bytes = d_in
+                .checked_add(1)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 d_in overflow"))?
+                / 2;
+            let b_bytes = rank
+                .checked_mul(b_row_bytes)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 b_packed length overflow"))?;
+            let b_end = cur
+                .checked_add(b_bytes)
+                .ok_or_else(|| anyhow::anyhow!("SOMA4BC1 b_packed offset overflow"))?;
+            if b_end > payload.len() {
                 bail!("SOMA4BC1 unexpected EOF reading b_packed");
             }
-            let b_packed = payload[cur..cur + b_bytes].to_vec();
-            cur += b_bytes;
+            let b_packed = payload[cur..b_end].to_vec();
+            cur = b_end;
 
             entries.push(SomaCartridgeEntry {
                 layer_id,
@@ -1497,6 +1541,29 @@ mod tests {
     use std::time::Instant;
 
     #[test]
+    fn quarantine_gate_rejects_non_finite_cartridge_and_truncated_from_bytes() {
+        let cart = KungFuCartridge4Bit {
+            d_out: 1,
+            d_in: 1,
+            rank: 1,
+            a_packed: vec![0],
+            a_meta: vec![(f32::NAN, 1.0)],
+            b_packed: vec![0],
+            b_meta: vec![(0.0, 1.0)],
+        };
+        let gate = CartridgeQuarantineGate::new(5.0, 0.20);
+        assert!(gate.verify_cartridge(&cart, &[]).is_err());
+
+        // CRC-valid header with impossible entry count must error before allocating.
+        let mut payload = Vec::new();
+        payload.extend_from_slice(SomaCartridgeFile::MAGIC);
+        payload.extend_from_slice(&u32::MAX.to_le_bytes());
+        let crc = soma_crc32(&payload);
+        payload.extend_from_slice(&crc.to_le_bytes());
+        assert!(SomaCartridgeFile::from_bytes(&payload).is_err());
+    }
+
+    #[test]
     fn test_p7_1_soma_cart_binary_roundtrip_and_crc32_tamper_reject() {
         assert_eq!(soma_crc32(b"123456789"), 0xCBF4_3926);
         let d_out = 128usize;
@@ -1528,7 +1595,9 @@ mod tests {
     fn test_p7_1_verify_and_fold_real_colab_forged_soma_cart_on_m5() {
         let cart_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../../soma-next/moonshot/p7_1_rustc_r8.soma_cart");
-        if !cart_path.exists() {
+        let fixture_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../soma-next/moonshot");
+        if !fixture_root.exists() || !cart_path.exists() {
             // Skip cleanly in environments without the Colab artifact checked out
             return;
         }
@@ -2037,6 +2106,10 @@ mod tests {
     #[test]
     fn test_verify_all_new_rank4_and_omni_soma_carts_on_m5() {
         let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../soma-next/moonshot");
+        if !base.exists() {
+            // Optional sibling-repo fixtures are not vendored; skip cleanly.
+            return;
+        }
         let suite: &[(&str, u32)] = &[
             ("math-physicist-14b-r4.soma_cart", 0x4FB4_D9BD),
             ("rust-borrow-reflex-14b-r4.soma_cart", 0xEFC4_0D42),
@@ -2187,6 +2260,10 @@ mod tests {
     #[test]
     fn test_verify_2384_byte_qr_code_soma_carts_on_m5() {
         let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../soma-next/moonshot");
+        if !base.exists() {
+            // Optional sibling-repo fixtures are not vendored; skip cleanly.
+            return;
+        }
         let qr_suite: &[&str] = &[
             "qr-wallet-soma-ir.soma_cart",
             "qr-wallet-soma-game.soma_cart",
@@ -2196,6 +2273,10 @@ mod tests {
             "qr-gpu-cuda_a100.soma_cart",
         ];
         let mut verified = 0usize;
+        if !base.join(qr_suite[0]).exists() {
+            // Optional sibling-repo fixtures are not vendored; skip cleanly.
+            return;
+        }
         for &fname in qr_suite {
             let p = base.join(fname);
             assert!(p.exists(), "expected QR cartridge at {}", p.display());

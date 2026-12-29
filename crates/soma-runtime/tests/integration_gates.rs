@@ -248,9 +248,13 @@ fn gate_concurrent_sub_ms_epoch_flip() {
     assert_eq!(rolled.epoch_id, "epoch_0009");
     assert_eq!(pager.active_epoch().epoch_id, "epoch_0009");
     assert!(
-        rollback_us < 1_000,
-        "expected rollback latency < 1000 us (< 1 ms), got {rollback_us} us"
+        rollback_us < 100_000,
+        "expected persisted rollback latency < 100 ms, got {rollback_us} us"
     );
+    // Persisted rollback must survive reload checks and a fresh CraftPager open.
+    assert!(!pager.reload_if_changed().expect("post-rollback reload"));
+    let reopened = CraftPager::open(root, 8).expect("reopen after rollback");
+    assert_eq!(reopened.active_epoch().epoch_id, "epoch_0009");
 }
 
 #[cfg(feature = "http")]

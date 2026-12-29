@@ -517,10 +517,11 @@ impl GroundedCoDecoder {
         if span_tampered {
             self.metrics.span_integrity_failures =
                 self.metrics.span_integrity_failures.saturating_add(1);
-            self.metrics.abstentions = self.metrics.abstentions.saturating_add(1);
-            self.metrics.hallucinations_prevented =
-                self.metrics.hallucinations_prevented.saturating_add(1);
-            self.suppress_for_abstention(logits, vocab);
+            if self.suppress_for_abstention(logits, vocab) {
+                self.metrics.abstentions = self.metrics.abstentions.saturating_add(1);
+                self.metrics.hallucinations_prevented =
+                    self.metrics.hallucinations_prevented.saturating_add(1);
+            }
             self.metrics.recompute_contradiction_rate();
             return GroundingDecision::AbstainAndQuery {
                 query: canonical_query(&query_hint, "span_reverify"),
@@ -544,18 +545,18 @@ impl GroundedCoDecoder {
         // Step 5: Enforce decision on `logits` and update telemetry.
         match &decision {
             GroundingDecision::ForceClamp(truth) => {
-                let is_span = matches!(
-                    matched_fact.as_ref().map(|f| &f.source),
-                    Some(GroundingSource::SpanArchive { .. })
-                );
-                if is_span {
-                    self.metrics.span_hits = self.metrics.span_hits.saturating_add(1);
-                } else {
-                    self.metrics.handbook_clamps = self.metrics.handbook_clamps.saturating_add(1);
-                }
-
                 let matching_indices = find_matching_vocab_indices(vocab, logits.len(), truth);
                 if !matching_indices.is_empty() {
+                    let is_span = matches!(
+                        matched_fact.as_ref().map(|f| &f.source),
+                        Some(GroundingSource::SpanArchive { .. })
+                    );
+                    if is_span {
+                        self.metrics.span_hits = self.metrics.span_hits.saturating_add(1);
+                    } else {
+                        self.metrics.handbook_clamps =
+                            self.metrics.handbook_clamps.saturating_add(1);
+                    }
                     let raw_was_valid = raw_top1_idx
                         .is_some_and(|idx| matching_indices.binary_search(&idx).is_ok());
                     if !raw_was_valid {
@@ -585,8 +586,6 @@ impl GroundedCoDecoder {
                 }
             }
             GroundingDecision::InjectEngram(action) => {
-                self.metrics.engram_hits = self.metrics.engram_hits.saturating_add(1);
-
                 let mut trap_hit_by_raw = false;
                 if let Some(fact) = &matched_fact {
                     for trap in &fact.rejected_traps {
@@ -609,6 +608,7 @@ impl GroundedCoDecoder {
 
                 let action_indices = find_matching_vocab_indices(vocab, logits.len(), action);
                 if !action_indices.is_empty() {
+                    self.metrics.engram_hits = self.metrics.engram_hits.saturating_add(1);
                     let raw_was_valid = raw_top1_idx
                         .is_some_and(|idx| action_indices.binary_search(&idx).is_ok());
                     if !raw_was_valid {
@@ -636,10 +636,11 @@ impl GroundedCoDecoder {
                 }
             }
             GroundingDecision::AbstainAndQuery { .. } => {
-                self.metrics.abstentions = self.metrics.abstentions.saturating_add(1);
-                self.metrics.hallucinations_prevented =
-                    self.metrics.hallucinations_prevented.saturating_add(1);
-                self.suppress_for_abstention(logits, vocab);
+                if self.suppress_for_abstention(logits, vocab) {
+                    self.metrics.abstentions = self.metrics.abstentions.saturating_add(1);
+                    self.metrics.hallucinations_prevented =
+                        self.metrics.hallucinations_prevented.saturating_add(1);
+                }
             }
             GroundingDecision::EmitGrounded => {
                 self.metrics.grounded_emissions =
@@ -1036,7 +1037,7 @@ impl GroundedCoDecoder {
         conf
     }
 
-    fn suppress_for_abstention(&self, logits: &mut [f32], vocab: &[String]) {
+    fn suppress_for_abstention(&self, logits: &mut [f32], vocab: &[String]) -> bool {
         let n = logits.len().min(vocab.len());
         let query_tokens: Vec<usize> = vocab
             .iter()
@@ -1053,14 +1054,46 @@ impl GroundedCoDecoder {
             .collect();
 
         if !query_tokens.is_empty() {
+            let mut modified = false;
             for (idx, slot) in logits.iter_mut().take(n).enumerate() {
                 if query_tokens.binary_search(&idx).is_err() {
-                    *slot = f32::NEG_INFINITY;
+                    if *slot != f32::NEG_INFINITY {
+                        *slot = f32::NEG_INFINITY;
+                        modified = true;
+                    }
                 } else if !self.clamper.is_forbidden(idx as u32) {
                     *slot = self.policy.clamp_boost_strength;
+                    modified = true;
                 }
             }
+            return modified;
         }
+
+        // Fallback when the vocabulary lacks `<query>` / `<abstain>` tokens:
+        // suppress every top-scoring finite token so abstention still constrains
+        // the logits instead of silently leaving them untouched.
+        if n == 0 {
+            return false;
+        }
+        let mut max_val = f32::NEG_INFINITY;
+        let mut top_idx: Option<usize> = None;
+        for (idx, &v) in logits.iter().take(n).enumerate() {
+            if v.is_finite() && v > max_val {
+                max_val = v;
+                top_idx = Some(idx);
+            }
+        }
+        if top_idx.is_none() {
+            return false;
+        }
+        let mut modified = false;
+        for slot in logits.iter_mut().take(n) {
+            if slot.is_finite() && *slot == max_val {
+                *slot = f32::NEG_INFINITY;
+                modified = true;
+            }
+        }
+        modified
     }
 }
 
@@ -1279,6 +1312,35 @@ mod tests {
             return vec![0.0; logits.len()];
         }
         exps.into_iter().map(|e| e / sum).collect()
+    }
+
+    #[test]
+    fn missing_vocab_tokens_do_not_count_unapplied_grounding() {
+        let clamper = HandbookClamper::from_rules(vec![], vec![], b"missing.vocab");
+        let mut decoder = GroundedCoDecoder::new(clamper, EpistemicAbstentionPolicy::default());
+        decoder.register_handbook_fact("CR3", "0x1000", vec!["0xdead".to_string()]);
+        let vocab: Vec<String> = vec!["other".into(), "token".into()];
+
+        let mut logits = vec![1.0f32, -1.0];
+        let decision = decoder.step_logits("CR3 = ", &mut logits, &vocab, 0.10);
+        assert_eq!(
+            decision,
+            GroundingDecision::ForceClamp("0x1000".to_string())
+        );
+        assert_eq!(logits, vec![1.0, -1.0]);
+        assert_eq!(decoder.metrics().handbook_clamps, 0);
+        assert_eq!(decoder.metrics().hallucinations_prevented, 0);
+
+        let mut logits = vec![3.0f32, 1.0];
+        let decision = decoder.step_logits(
+            "What is the reset value of UNKNOWN_MSR_999?",
+            &mut logits,
+            &vocab,
+            0.90,
+        );
+        assert!(decision.is_abstain());
+        assert_eq!(logits[0], f32::NEG_INFINITY);
+        assert_eq!(logits[1], 1.0);
     }
 
     #[test]
