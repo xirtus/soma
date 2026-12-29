@@ -96,6 +96,11 @@ class HierarchicalHolographicEGM:
         self._target_list: list[str] = []
         self._target_index: dict[str, int] = {}
         self._n_triples: int = 0
+        # Per-bucket retained triples so incremental refinement can replay
+        # earlier batches instead of overwriting them.
+        self._bucket_history: list[list[tuple[str, str, str]]] = [
+            [] for _ in range(self.n_buckets)
+        ]
 
         # Cached device matrices (invalidated on store_batch)
         self._codebook_np: np.ndarray | None = None
@@ -247,7 +252,14 @@ class HierarchicalHolographicEGM:
         *,
         refine: bool = True,
     ) -> None:
-        """Bind and superpose a batch of `(entity, relation, target)` triples."""
+        """Bind and superpose a batch of `(entity, relation, target)` triples.
+
+        With ``refine=True`` (default for backward compatibility), buckets above
+        the cross-talk threshold are optimized by the supervised Adam solver
+        over all retained triples in that bucket, replaying earlier batches so
+        incremental stores do not overwrite prior memory. Use ``refine=False``
+        for pure additive HRR superposition without supervised optimization.
+        """
         if not triples:
             return
 
@@ -287,9 +299,28 @@ class HierarchicalHolographicEGM:
             self._H_accum[b] += np.fft.irfft(superposed_f, n=self.sub_dim).astype(
                 np.float32
             )
-            if refine and len(idx) > refine_threshold:
+            # Retain raw triples per bucket for supervised refinement replay.
+            for i in idx:
+                entity, relation, target = triples[int(i)]
+                self._bucket_history[b].append(
+                    (str(entity), str(relation), str(target))
+                )
+
+        if refine:
+            for b in range(self.n_buckets):
+                history = self._bucket_history[b]
+                if len(history) <= refine_threshold:
+                    continue
+                # Replay every retained triple in the bucket so incremental
+                # refine=True calls cannot overwrite earlier batches.
+                n_bucket = len(history)
+                K_b = np.empty((n_bucket, n_freq), dtype=np.complex64)
+                y_b = np.empty(n_bucket, dtype=np.int32)
+                for j, (entity, relation, target) in enumerate(history):
+                    K_b[j] = self._vector_fft(entity) * self._vector_fft(relation)
+                    y_b[j] = self._target_index[target]
                 self._H_accum[b] = self._refine_bucket(
-                    self._H_accum[b], K_fft[idx], y_idx[idx], C_np
+                    self._H_accum[b], K_b, y_b, C_np
                 )
 
         self.H = self._H_accum.astype(self.storage_dtype)
@@ -395,6 +426,32 @@ class HierarchicalHolographicEGM:
             (symbols[int(best_np[i])], float(confs_np[i]), float(energies_np[i]))
             for i in range(len(buckets))
         ]
+
+    def query_batch_raw(
+        self,
+        queries: Sequence[tuple[str, str]],
+        *,
+        backend: str = "auto",
+        clamps: set[str] | None = None,
+    ) -> list[tuple[str, float, float]]:
+        """Unsettled Fourier unbinding argmax with cosine confidence.
+
+        This is raw HRR retrieval with zero Hopfield/EGM clean-up steps, useful
+        for separating raw superposition accuracy from settling gains.
+        """
+        resolved = _resolve_backend(backend)
+        if not queries:
+            return []
+        if backend == "auto" and resolved == "mlx" and len(queries) < 64:
+            resolved = "numpy"
+        buckets, K_fft = self._prepare_query_batch(queries)
+        if resolved == "mlx":
+            return self._query_batch_mlx(
+                buckets, K_fft, steps=0, beta=1.0, clamps=clamps
+            )
+        return self._query_batch_numpy(
+            buckets, K_fft, steps=0, beta=1.0, clamps=clamps
+        )
 
     def query_batch_settled(
         self,
@@ -512,6 +569,55 @@ class HierarchicalHolographicEGM:
             "vs_gzip_triples_ratio": vs_gzip_triples_ratio,
         }
 
+    @staticmethod
+    def _recall_for(
+        preds: Sequence[str], expected: Sequence[str]
+    ) -> float:
+        return float(
+            sum(p == e for p, e in zip(preds, expected)) / max(len(expected), 1)
+        )
+
+    def _evaluate_refine_mode(
+        self,
+        triples: list[tuple[str, str, str]],
+        *,
+        refine: bool,
+        steps: int,
+        beta: float,
+    ) -> dict[str, Any]:
+        mem = HierarchicalHolographicEGM(
+            dim=self.dim,
+            n_buckets=self.n_buckets,
+            sub_dim=self.sub_dim,
+            storage_dtype="float16" if self.storage_dtype == np.float16 else "float32",
+            refine_steps=self.refine_steps,
+            refine_beta=self.refine_beta,
+        )
+        queries = [(e, r) for e, r, _ in triples]
+        expected = [t for _, _, t in triples]
+        t0 = time.perf_counter()
+        mem.store_batch(triples, refine=refine)
+        store_elapsed_s = time.perf_counter() - t0
+        raw_preds = [
+            sym
+            for sym, _, _ in mem.query_batch_raw(queries, backend="numpy")
+        ]
+        settled_preds = [
+            sym
+            for sym, _, _ in mem.query_batch_settled(
+                queries, steps=steps, beta=beta, backend="numpy"
+            )
+        ]
+        raw_recall = self._recall_for(raw_preds, expected)
+        settled_recall = self._recall_for(settled_preds, expected)
+        return {
+            "refine": bool(refine),
+            "store_elapsed_s": store_elapsed_s,
+            "raw_recall": raw_recall,
+            "settled_recall": settled_recall,
+            "settled_delta": float(settled_recall - raw_recall),
+        }
+
     def scale_benchmark(
         self,
         n_triples: int = 1500,
@@ -524,6 +630,10 @@ class HierarchicalHolographicEGM:
     ) -> dict[str, Any]:
         """Store `n_triples` synthetic structured relations and benchmark recall,
         compression ratio, and NumPy vs MLX GPU query throughput.
+
+        Reports both pure additive HRR (`refine=False`) and supervised
+        cross-talk-refined (`refine=True`) recall, raw vs Hopfield-settled
+        deltas, and a sequential multi-batch `store_batch` retention metric.
         """
         target_mem = (
             self
@@ -572,6 +682,12 @@ class HierarchicalHolographicEGM:
         numpy_recall = float(
             sum(p == e for p, e in zip(numpy_preds, expected)) / max(n_triples, 1)
         )
+        raw_results = target_mem.query_batch_raw(queries, backend="numpy")
+        raw_preds = [sym for sym, _, _ in raw_results]
+        raw_recall = float(
+            sum(p == e for p, e in zip(raw_preds, expected)) / max(n_triples, 1)
+        )
+        raw_delta = float(numpy_recall - raw_recall)
 
         mlx_elapsed_s: float | None = None
         mlx_qps: float | None = None
@@ -599,12 +715,70 @@ class HierarchicalHolographicEGM:
             if mlx_elapsed_s > 0:
                 mlx_speedup = float(numpy_elapsed_s / mlx_elapsed_s)
 
+        # Pure additive HRR (zero supervised refinement).
+        refine_false = self._evaluate_refine_mode(
+            triples, refine=False, steps=steps, beta=beta
+        )
+        refine_true = {
+            "refine": True,
+            "store_elapsed_s": float(store_elapsed_s),
+            "raw_recall": raw_recall,
+            "settled_recall": numpy_recall,
+            "settled_delta": raw_delta,
+            "numpy_recall": numpy_recall,
+            "mlx_recall": mlx_recall,
+        }
+
+        # Sequential multi-batch retention (two store_batch calls).
+        split = max(1, n_triples // 2)
+        batch1 = triples[:split]
+        batch2 = triples[split:]
+        multi_mem = HierarchicalHolographicEGM(
+            dim=self.dim,
+            n_buckets=self.n_buckets,
+            sub_dim=self.sub_dim,
+            storage_dtype="float16" if self.storage_dtype == np.float16 else "float32",
+            refine_steps=self.refine_steps,
+            refine_beta=self.refine_beta,
+        )
+        multi_mem.store_batch(batch1, refine=True)
+        if batch2:
+            multi_mem.store_batch(batch2, refine=True)
+        all_queries = [(e, r) for e, r, _ in batch1 + batch2]
+        all_expected = [t for _, _, t in batch1 + batch2]
+        settled_all = [
+            sym
+            for sym, _, _ in multi_mem.query_batch_settled(
+                all_queries, steps=steps, beta=beta, backend="numpy"
+            )
+        ]
+        batch1_recall = self._recall_for(settled_all[: len(batch1)], expected[: len(batch1)])
+        batch2_recall = self._recall_for(
+            settled_all[len(batch1) :], expected[len(batch1) :]
+        )
+        combined_recall = self._recall_for(settled_all, all_expected)
+        multi_batch = {
+            "refine": True,
+            "batch_size": len(batch1),
+            "batch1_recall": batch1_recall,
+            "batch2_recall": batch2_recall,
+            "combined_recall": combined_recall,
+        }
+
         return {
             **report,
             "store_elapsed_s": store_elapsed_s,
             "exact_recall": mlx_recall if mlx_recall is not None else numpy_recall,
             "numpy_recall": numpy_recall,
             "mlx_recall": mlx_recall,
+            "raw_recall": raw_recall,
+            "settled_recall": numpy_recall,
+            "settled_delta": raw_delta,
+            "refine_true": refine_true,
+            "refine_false": refine_false,
+            "refine_true_recall": numpy_recall,
+            "refine_false_recall": refine_false["settled_recall"],
+            "multi_batch_retention": multi_batch,
             "backends_match": backends_match,
             "numpy_elapsed_s": numpy_elapsed_s,
             "numpy_queries_per_sec": numpy_qps,

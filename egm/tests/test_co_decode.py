@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from egm.co_decode import BlockDiffusionEgmDecoder, DualLoopVerifierSynthesizer
 from egm.handbook_clamp import HandbookClamp, clamp_struct_constraints
@@ -209,8 +210,8 @@ def test_synthesize_frontier_tasks_prioritizes_blind_spots() -> None:
     )
 
 
-def test_dual_loop_verifier_synthesizing_rsi_expands_frontier_without_collapse() -> None:
-    """Autonomous 3-round dual-loop RSI improves held-out AUROC/accuracy to >= 0.85 without collapse."""
+def test_dual_loop_verifier_uses_strictly_disjoint_heldout_edges() -> None:
+    """Held-out eval edges exclude training/frontier pools; chance-level models collapse."""
     domain_nodes = ["kernel", "driver", "sandbox", "mmio_reg", "dma_buf", "user_mem"]
     domain_rels = ["reads", "writes", "maps"]
 
@@ -247,12 +248,47 @@ def test_dual_loop_verifier_synthesizing_rsi_expands_frontier_without_collapse()
     )
 
     assert len(report["rounds"]) == 4  # Round 0 + 3 autonomous rounds
-    assert report["collapsed"] is False
     assert report["total_observations"] > len(initial_obs)
     assert len(report["discovered_observations"]) > 0
 
-    # Held-out performance must improve from sparse Round 0 and finish >= 0.85
-    assert report["final_heldout_auroc"] > report["initial_heldout_auroc"]
-    assert report["final_heldout_accuracy"] > report["initial_heldout_accuracy"]
-    assert report["final_heldout_auroc"] >= 0.85
-    assert report["final_heldout_accuracy"] >= 0.85
+    # Held-out edges are strictly disjoint from initial/training/frontier edges.
+    initial_edges = {(s, r, d) for s, r, d, _ in initial_obs}
+    discovered_edges = {
+        (s, r, d) for s, r, d, _ in report["discovered_observations"]
+    }
+    heldout_edges = set(report["heldout_edges"])
+    assert report["train_eval_overlap"] == 0
+    assert heldout_edges
+    assert heldout_edges.isdisjoint(initial_edges)
+    assert heldout_edges.isdisjoint(discovered_edges)
+
+    # Random-acquisition baseline is measured on the same held-out split.
+    baseline = report["random_acquisition_baseline"]
+    assert 0.0 <= baseline["accuracy"] <= 1.0
+    assert 0.0 <= baseline["auroc"] <= 1.0
+    assert baseline["n_edges"] == len(report["discovered_observations"])
+
+    # With factor_table memorization unable to see held-out edges, accuracy is
+    # honest chance-level and the collapse guard fires.
+    assert report["final_heldout_accuracy"] <= 0.5
+    assert report["collapsed"] is True
+
+
+def test_dual_loop_rejects_overlapping_explicit_eval_graphs() -> None:
+    domain_nodes = ["kernel", "driver", "sandbox", "mmio_reg", "dma_buf", "user_mem"]
+    domain_rels = ["reads", "writes", "maps"]
+    initial_obs = [
+        ("kernel", "reads", "mmio_reg", True),
+        ("mmio_reg", "reads", "kernel", False),
+    ]
+    synth = DualLoopVerifierSynthesizer(steps=20)
+    with pytest.raises(ValueError, match="strictly disjoint"):
+        synth.run_dual_loop(
+            initial_obs,
+            domain_nodes,
+            domain_rels,
+            _mmio_capability_rule,
+            rounds=0,
+            eval_graphs=[([("kernel", "reads", "mmio_reg")], True)],
+            seed=0,
+        )

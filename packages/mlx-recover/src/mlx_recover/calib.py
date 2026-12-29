@@ -29,6 +29,9 @@ PROSE = {".md", ".txt", ".rst"}
 CONFIG = {".toml", ".yaml", ".yml", ".ld", ".cmake", ".mk"}
 SKIP_DIRS = {"node_modules", "target", "build", "dist", "venv", "__pycache__", "runs", "vendor", "third_party", "site-packages"}
 SKIP_NAMES = {"Cargo.lock", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "uv.lock", "poetry.lock"}
+# Eval answers and dataset candidate staging must never leak into calibration
+# unless the caller explicitly opts in.
+DEFAULT_SKIP_GLOBS: tuple[str, ...] = ("evals/tasks/*", "data/candidates/*")
 
 
 def _usable(f: Path, root: Path, max_bytes: int) -> bool:
@@ -56,9 +59,21 @@ def _chunks(text: str, chunk_chars: int):
         yield "".join(buf)
 
 
-def _repo_docs(sources: list[str], max_file_bytes: int, skip: list[str]):
+def _repo_docs(
+    sources: list[str],
+    max_file_bytes: int,
+    skip: list[str],
+    include_eval_sources: bool = False,
+):
     """(kind, text) per usable file under `sources`, in a fixed order. `skip`: fnmatch globs on the
-    path relative to its source root, e.g. ``evals/tasks/*``."""
+    path relative to its source root, e.g. ``evals/tasks/*``. Eval and candidate
+    paths are excluded by default unless ``include_eval_sources`` is set."""
+    effective_skip = list(skip)
+    if not include_eval_sources:
+        for glob in DEFAULT_SKIP_GLOBS:
+            for pattern in (glob, f"*/{glob}"):
+                if pattern not in effective_skip:
+                    effective_skip.append(pattern)
     for src in sources:
         root = Path(src)
         if not root.is_dir():
@@ -67,7 +82,7 @@ def _repo_docs(sources: list[str], max_file_bytes: int, skip: list[str]):
             if not _usable(f, root, max_file_bytes):
                 continue
             rel = f.relative_to(root).as_posix()
-            if any(fnmatch.fnmatchcase(rel, g) for g in skip):
+            if any(fnmatch.fnmatchcase(rel, g) for g in effective_skip):
                 continue
             ext = f.suffix.lower()
             yield ("code" if ext in CODE else "prose" if ext in PROSE else "config"), f.read_text("utf-8", errors="replace")
@@ -110,10 +125,15 @@ def _write(rows: list[dict], out: str) -> str:
 
 def build(sources: list[str], out: str, max_rows: int = 2000, chunk_chars: int = 1500, seed: int = 0,
           max_file_bytes: int = 400_000, chat: str | None = None, chat_share: float = 0.25,
-          skip: list[str] | None = None) -> dict:
+          skip: list[str] | None = None, include_eval_sources: bool = False) -> dict:
     """Write `{"text": ...}` rows (and `{"messages": ...}` rows from `chat`, if given) to `out`."""
     kinds: Counter = Counter()
-    per_file = _chunk_docs(_repo_docs(sources, max_file_bytes, skip or []), chunk_chars, set(), kinds)
+    per_file = _chunk_docs(
+        _repo_docs(sources, max_file_bytes, skip or [], include_eval_sources),
+        chunk_chars,
+        set(),
+        kinds,
+    )
     rng = random.Random(seed)
     rng.shuffle(per_file)
     for chunks in per_file:
@@ -164,7 +184,7 @@ def code_docs(exclude_suite: str = "smoke", synth_per_family: int = 100, data_di
 
 def build_code(out: str, docs: list[dict], repos: list[str] = (), mix: dict | None = None, max_rows: int = 1500,
                chunk_chars: int = 1500, seed: int = 0, max_file_bytes: int = 400_000,
-               skip: list[str] | None = None) -> dict:
+               skip: list[str] | None = None, include_eval_sources: bool = False) -> dict:
     """Code calibration: chunks of harvester documents (`synth`, `task`) and optional repo text,
     mixed by `mix` shares (default all code, half synth half task). Groups that run short leave
     their rows to the others, in the order synth, task, repo."""
@@ -177,7 +197,12 @@ def build_code(out: str, docs: list[dict], repos: list[str] = (), mix: dict | No
     groups = {}
     for g in ("synth", "task"):
         groups[g] = _chunk_docs([(g, d["text"]) for d in docs if d.get("source") == g], chunk_chars, seen, kinds)
-    groups["repo"] = _chunk_docs(_repo_docs(list(repos), max_file_bytes, skip or []), chunk_chars, seen, kinds) if repos and mix.get("repo") else []
+    groups["repo"] = _chunk_docs(
+        _repo_docs(list(repos), max_file_bytes, skip or [], include_eval_sources),
+        chunk_chars,
+        seen,
+        kinds,
+    ) if repos and mix.get("repo") else []
     rng = random.Random(seed)
     ordered = {}
     for g in order:
@@ -205,10 +230,17 @@ def build_code(out: str, docs: list[dict], repos: list[str] = (), mix: dict | No
 
 def build_from_config(cfg, out: str) -> dict:
     """Build `out` from a recipe's `data.calib` (CalibConfig)."""
+    include = bool(getattr(cfg, "include_eval_sources", False))
     if cfg.kind == "repos":
-        return build(cfg.repos, out, cfg.max_rows, cfg.chunk_chars, cfg.seed, skip=cfg.skip)
+        return build(
+            cfg.repos, out, cfg.max_rows, cfg.chunk_chars, cfg.seed,
+            skip=cfg.skip, include_eval_sources=include,
+        )
     docs, summary = code_docs(cfg.exclude_suite, cfg.synth_per_family, cfg.data_dir) if not cfg.docs else (
         [json.loads(l) for l in Path(cfg.docs).read_text().splitlines() if l.strip()], {"docs": cfg.docs})
-    res = build_code(out, docs, cfg.repos, cfg.mix, cfg.max_rows, cfg.chunk_chars, cfg.seed, skip=cfg.skip)
+    res = build_code(
+        out, docs, cfg.repos, cfg.mix, cfg.max_rows, cfg.chunk_chars, cfg.seed,
+        skip=cfg.skip, include_eval_sources=include,
+    )
     res["harvester"] = summary
     return res

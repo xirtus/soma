@@ -81,9 +81,9 @@ stages:
     max_bits: 2
     match: ["*switch_mlp*", "*experts*"]
     rank: 16
-    scale: 10.0
+    scale: 2.0
     epochs: 1
-    learning_rate: 1.0e-4
+    learning_rate: 2.0e-5
     temperature: 2.0
 
   - stage: validate_gate

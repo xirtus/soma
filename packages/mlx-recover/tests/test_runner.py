@@ -172,6 +172,81 @@ def test_suite_needs_cmd_or_evals_and_builds_the_runner_command(monkeypatch, tmp
         suite_cmd(s)
 
 
+def test_suite_model_name_uses_default_model_for_mlx_lm_custom_cmd(monkeypatch):
+    from mlx_recover.recipe import SuiteConfig
+    from mlx_recover.stages.validate_gate import suite_model_name
+
+    monkeypatch.delenv("FNORDS_SERVER", raising=False)
+    custom = SuiteConfig(cmd=["eval", "{endpoint}", "{model}", "{out}", "{seed}"])
+    evals = SuiteConfig(evals="smoke")
+    assert suite_model_name(custom, "/models/x") == "default_model"
+    assert suite_model_name(evals, "/models/x") == "default_model"
+    assert suite_model_name(SuiteConfig(evals="smoke", server="zebra"), "/models/x") == "/models/x"
+    assert suite_model_name(SuiteConfig(evals="smoke", server=["srv", "{model}"]), "/models/x") == "/models/x"
+    monkeypatch.setenv("FNORDS_SERVER", "custom-srv {port}")
+    assert suite_model_name(custom, "/models/x") == "/models/x"
+
+
+def test_heldout_and_local_base_changes_invalidate_plan_digests(tmp_path):
+    from mlx_recover import runner
+    from mlx_recover.recipe import Recipe
+
+    heldout = tmp_path / "held.jsonl"
+    heldout.write_text('{"text": "alpha"}\n')
+    base_dir = tmp_path / "base-model"
+    base_dir.mkdir()
+    weights = base_dir / "model.safetensors"
+    weights.write_bytes(b"weights-v1")
+
+    r = Recipe.model_validate(
+        {
+            "name": "t",
+            "base": str(base_dir),
+            "data": {"path": str(tmp_path / "calib.jsonl"), "heldout": str(heldout)},
+            "stages": [{"stage": "teacher_dump"}],
+        }
+    )
+    d0 = {p.id: p.digest for p in runner.plan(r)}
+
+    heldout.write_text('{"text": "beta"}\n')
+    d1 = {p.id: p.digest for p in runner.plan(r)}
+    assert d1["teacher_dump"] != d0["teacher_dump"]
+
+    heldout.write_text('{"text": "beta"}\n')
+    weights.write_bytes(b"weights-v2-updated")
+    d2 = {p.id: p.digest for p in runner.plan(r)}
+    assert d2["teacher_dump"] != d1["teacher_dump"]
+
+
+def test_plan_does_not_walk_calib_repos_and_keeps_fnords_rs_base_digest(tmp_path):
+    from mlx_recover import runner
+    from mlx_recover.recipe import Recipe, _digest
+
+    repo_dir = tmp_path / "huge-repo"
+    repo_dir.mkdir()
+    (repo_dir / "a.py").write_text("x = 1\n")
+    r = Recipe.model_validate(
+        {
+            "name": "t",
+            "base": "Qwen/Qwen3-0.6B",
+            "data": {
+                "path": str(tmp_path / "calib.jsonl"),
+                "calib": {"kind": "repos", "repos": [str(repo_dir)]},
+            },
+            "stages": [{"stage": "teacher_dump"}],
+        }
+    )
+    d_before = {p.id: p.digest for p in runner.plan(r)}
+    (repo_dir / "b.py").write_text("y = 2\n")
+    d_after = {p.id: p.digest for p in runner.plan(r)}
+    # Changing files under calib.repos must not trigger recursive walking in plan().
+    assert d_before == d_after
+    # And the base digest matches the 3-element format used by fnords-rs `runner::plan()`.
+    expected_base = _digest([r.base, r.seed, r.data.model_dump(mode="json")])
+    dump_plan = runner.plan(r)[0]
+    assert dump_plan.digest == _digest([dump_plan.stage.model_dump(mode="json"), [expected_base]])
+
+
 def test_suite_signal_is_false_only_when_everything_scored_zero():
     from mlx_recover.stages.validate_gate import has_signal
 

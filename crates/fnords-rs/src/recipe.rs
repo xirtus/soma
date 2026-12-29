@@ -39,7 +39,6 @@ fn d_0_25() -> f64 { 0.25 }
 fn d_1e6() -> f64 { 1e-6 }
 fn d_1e4() -> f64 { 1e-4 }
 fn d_2() -> f64 { 2.0 }
-fn d_10() -> f64 { 10.0 }
 fn d_0_05() -> f64 { 0.05 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -104,6 +103,8 @@ pub struct CalibConfig {
     pub chunk_chars: u32,
     #[serde(default)]
     pub seed: i64,
+    #[serde(default)]
+    pub include_eval_sources: bool,
 }
 
 impl CalibConfig {
@@ -411,7 +412,7 @@ pub struct RecoverLora {
     pub match_: Vec<String>,
     #[serde(default = "d_16")]
     pub rank: u32,
-    #[serde(default = "d_10")]
+    #[serde(default = "d_2")]
     pub scale: f64,
     #[serde(default)]
     pub dropout: f64,

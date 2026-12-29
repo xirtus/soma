@@ -844,15 +844,37 @@ class DualLoopVerifierSynthesizer:
         return {"accuracy": acc, "auroc": auroc}
 
     @staticmethod
+    def _edges_in_graphs(
+        graphs: Sequence[tuple[Sequence[tuple[str, str, str]], bool]],
+    ) -> set[tuple[str, str, str]]:
+        return {
+            (str(s), str(r), str(d))
+            for edges, _ in graphs
+            for s, r, d in edges
+        }
+
+    @staticmethod
     def _build_heldout_graphs(
         nodes: Sequence[str],
         rels: Sequence[str],
         rule_fn: Callable[[Sequence[tuple[str, str, str]]], bool],
         rng: np.random.Generator,
         n_per_class: int = 20,
+        exclude_edges: set[tuple[str, str, str]] | None = None,
     ) -> list[tuple[list[tuple[str, str, str]], bool]]:
-        """Construct a balanced held-out set of compositional 2-3 edge relational graphs."""
-        all_triples = list(itertools.product(nodes, rels, nodes))
+        """Construct a balanced held-out set of compositional 2-3 edge relational graphs.
+
+        `exclude_edges` is removed from the candidate edge universe so held-out
+        evaluation edges cannot overlap training observations or frontier pools.
+        """
+        excluded = {
+            (str(s), str(r), str(d)) for s, r, d in (exclude_edges or set())
+        }
+        all_triples = [
+            (str(s), str(r), str(d))
+            for s, r, d in itertools.product(nodes, rels, nodes)
+            if (str(s), str(r), str(d)) not in excluded
+        ]
         pos_edges = [t for t in all_triples if bool(rule_fn([t]))]
         neg_edges = [t for t in all_triples if not bool(rule_fn([t]))]
 
@@ -909,11 +931,34 @@ class DualLoopVerifierSynthesizer:
             (str(s), str(r), str(d), bool(v)) for s, r, d, v in initial_observations
         ]
         seen_edges: set[tuple[str, str, str]] = {(s, r, d) for s, r, d, _ in train_pool}
+        initial_edges = set(seen_edges)
+        initial_pool = list(train_pool)
 
         if eval_graphs is not None:
-            eval_set = [(list(edges), bool(v)) for edges, v in eval_graphs]
+            eval_set = [
+                ([(str(s), str(r), str(d)) for s, r, d in edges], bool(v))
+                for edges, v in eval_graphs
+            ]
+            heldout_edges = self._edges_in_graphs(eval_set)
+            overlap = seen_edges & heldout_edges
+            if overlap:
+                raise ValueError(
+                    "eval_graphs overlap initial_observations on "
+                    f"{len(overlap)} edge(s); held-out edges must be strictly disjoint"
+                )
         else:
-            eval_set = self._build_heldout_graphs(nodes, rels, rule_fn, rng, n_per_class=20)
+            eval_set = self._build_heldout_graphs(
+                nodes,
+                rels,
+                rule_fn,
+                rng,
+                n_per_class=20,
+                exclude_edges=initial_edges,
+            )
+            heldout_edges = self._edges_in_graphs(eval_set)
+            # Defensive: the excluded constructor guarantees disjointness.
+            if seen_edges & heldout_edges:
+                raise RuntimeError("held-out split leaked initial observation edges")
 
         # Round 0: train on initial sparse observations
         model = self._build_model(seed=seed)
@@ -941,7 +986,7 @@ class DualLoopVerifierSynthesizer:
                 rels,
                 n_tasks=tasks_per_round,
                 seed=seed + r_idx * 97,
-                exclude_edges=seen_edges,
+                exclude_edges=seen_edges | heldout_edges,
             )
             mean_unc = (
                 float(np.mean([t["uncertainty"] for t in tasks])) if tasks else 0.0
@@ -989,7 +1034,68 @@ class DualLoopVerifierSynthesizer:
         final_auroc = float(round_logs[-1]["heldout_auroc"])
         init_acc = float(round_logs[0]["heldout_accuracy"])
         final_acc = float(round_logs[-1]["heldout_accuracy"])
-        collapsed = (final_auroc + 1e-9 < init_auroc) or (final_acc < 0.5)
+
+        # Verify the training/discovery pool stayed disjoint from held-out edges.
+        train_eval_overlap = len(seen_edges & heldout_edges)
+        if train_eval_overlap:
+            leaked = sorted(seen_edges & heldout_edges)[:5]
+            raise RuntimeError(
+                f"training/frontier edges leaked into held-out set: {leaked}"
+            )
+
+        # Random-acquisition baseline: same edge budget sampled uniformly from
+        # non-held-out, previously-unobserved domain edges.
+        n_extra = max(0, len(train_pool) - len(initial_pool))
+        all_domain = [
+            (str(s), str(r), str(d)) for s, r, d in itertools.product(nodes, rels, nodes)
+        ]
+        random_pool = [
+            t
+            for t in all_domain
+            if t not in initial_edges and t not in heldout_edges
+        ]
+        if n_extra > 0 and random_pool:
+            base_rng = np.random.default_rng(seed + 104729)
+            take = min(n_extra, len(random_pool))
+            idx = base_rng.choice(len(random_pool), size=take, replace=False)
+            random_obs = list(initial_pool) + [
+                (*random_pool[int(i)], bool(rule_fn([random_pool[int(i)]])))
+                for i in idx
+            ]
+            random_model = self._build_model(seed=seed)
+            random_model.fit(random_obs)
+            random_metrics = self._evaluate_model_graphs(random_model, eval_set)
+            random_baseline = {
+                "accuracy": float(random_metrics["accuracy"]),
+                "auroc": float(random_metrics["auroc"]),
+                "n_edges": int(take),
+            }
+        else:
+            random_baseline = {
+                "accuracy": float(init_acc),
+                "auroc": float(init_auroc),
+                "n_edges": 0,
+            }
+
+        eps = 1e-9
+        chance_baseline = 0.5
+        collapsed = bool(
+            # Stuck at or below chance / regressed into chance.
+            final_acc <= chance_baseline + eps
+            or final_auroc <= chance_baseline + eps
+            # Regressed or failed to improve at all over Round 0.
+            or final_auroc + eps < init_auroc
+            or final_acc + eps < init_acc
+            or (
+                final_acc <= init_acc + eps
+                and final_auroc <= init_auroc + eps
+            )
+            # Frontier synthesis failed to beat random acquisition on both metrics.
+            or (
+                final_acc <= random_baseline["accuracy"] + eps
+                and final_auroc <= random_baseline["auroc"] + eps
+            )
+        )
 
         return {
             "model": model,
@@ -998,7 +1104,11 @@ class DualLoopVerifierSynthesizer:
             "final_heldout_auroc": final_auroc,
             "initial_heldout_accuracy": init_acc,
             "final_heldout_accuracy": final_acc,
+            "random_acquisition_baseline": random_baseline,
             "total_observations": len(train_pool),
             "discovered_observations": discovered_observations,
-            "collapsed": bool(collapsed),
+            "heldout_edges": sorted(heldout_edges),
+            "heldout_edge_count": len(heldout_edges),
+            "train_eval_overlap": int(train_eval_overlap),
+            "collapsed": collapsed,
         }

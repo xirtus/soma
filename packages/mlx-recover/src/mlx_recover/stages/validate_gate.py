@@ -190,6 +190,17 @@ def serve(argv: list[str], port: int, startup_seconds: int, log: Path):
             proc.kill()
 
 
+def suite_model_name(suite, model_path: str) -> str:
+    """The model name passed to a suite command.
+
+    mlx_lm.server applies ``--adapter-path`` only to the name ``default_model``;
+    any other name (including a custom suite.cmd) reloads the unadapted base.
+    """
+    if suite.server == "mlx_lm" and not os.environ.get("FNORDS_SERVER"):
+        return "default_model"
+    return model_path
+
+
 def run_suite(suite, model_path: str, adapter: str | None, out: Path, seed: int) -> dict:
     """Run the suite against the served model. Returns {'suite/<metric>': value, ...}, the suite's id
     and hash, and `eval_report_hash`: the report's content hash, the one a receipt names.
@@ -201,10 +212,9 @@ def run_suite(suite, model_path: str, adapter: str | None, out: Path, seed: int)
     out.unlink(missing_ok=True)
     argv = server_argv(suite.server, model_path, adapter, suite.port, suite.think)
     # mlx_lm.server loads whatever model a request names, and applies --adapter-path only to the
-    # name "default_model": the model path would be scored without its adapter. (A custom `cmd`
-    # still gets the path in {model}.)
-    preset = suite.server == "mlx_lm" and suite.evals is not None and not os.environ.get("FNORDS_SERVER")
-    name = "default_model" if preset else model_path
+    # name "default_model": the model path would be scored without its adapter. Custom suite.cmd
+    # runs still get "default_model" when the server is mlx_lm.
+    name = suite_model_name(suite, model_path)
     with serve(argv, suite.port, suite.startup_seconds, out.with_suffix(".server.log")) as endpoint:
         subs = {"endpoint": endpoint, "model": name, "out": str(out), "seed": str(seed)}
         cmd = [a.format(**subs) for a in suite_cmd(suite)]

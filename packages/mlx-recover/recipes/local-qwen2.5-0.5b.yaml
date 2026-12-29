@@ -24,6 +24,6 @@ stages:
   - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, learning_rate: 1.0e-6}
   - {stage: validate_gate, id: gate_dwq, baseline: gate_base, on_fail: warn}
-  - {stage: recover_lora, max_bits: 3, rank: 8, learning_rate: 1.0e-4}
+  - {stage: recover_lora, max_bits: 3, rank: 8, scale: 2.0, learning_rate: 2.0e-5}
   - {stage: validate_gate, id: gate_final, baseline: gate_base, on_fail: warn}
-  - {stage: package, name: local-qwen2.5-0.5b-recover, license: Apache-2.0, allow_failed_gates: true}
+  - {stage: package, name: local-qwen2.5-0.5b-recover, license: Apache-2.0}

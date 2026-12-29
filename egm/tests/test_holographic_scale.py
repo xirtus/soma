@@ -128,11 +128,50 @@ def test_scale_benchmark_1500_triples() -> None:
     assert bench["numpy_queries_per_sec"] > 0.0
     assert bench["backends_match"] is True
 
+    # Both pure additive HRR and supervised refinement are reported separately.
+    assert bench["refine_true"]["refine"] is True
+    assert bench["refine_false"]["refine"] is False
+    assert bench["refine_true"]["settled_recall"] >= 0.97
+    assert bench["refine_false"]["settled_recall"] < bench["refine_true"]["settled_recall"]
+    assert bench["refine_false"]["raw_recall"] == pytest.approx(
+        bench["refine_false"]["settled_recall"], abs=0.01
+    )
+    assert "raw_recall" in bench and "settled_delta" in bench
+    assert bench["settled_delta"] == pytest.approx(
+        bench["settled_recall"] - bench["raw_recall"]
+    )
+
+    # Sequential store_batch calls retain earlier batches instead of overwriting.
+    retention = bench["multi_batch_retention"]
+    assert retention["refine"] is True
+    assert retention["batch_size"] == 750
+    assert retention["batch1_recall"] >= 0.9
+    assert retention["batch2_recall"] >= 0.9
+    assert retention["combined_recall"] >= 0.97
+
     if HAS_MLX:
         assert bench["mlx_available"] is True
         assert bench["mlx_recall"] >= 0.97
         assert bench["mlx_queries_per_sec"] is not None
         assert bench["mlx_queries_per_sec"] > 0.0
+
+
+def test_multi_batch_store_batch_preserves_prior_batches() -> None:
+    mem = HierarchicalHolographicEGM(dim=1024, n_buckets=16, sub_dim=512)
+    triples, _ = _make_1500_triples(600)
+    first, second = triples[:300], triples[300:]
+    mem.store_batch(first, refine=True)
+    mem.store_batch(second, refine=True)
+
+    queries = [(e, r) for e, r, _ in triples]
+    expected = [t for _, _, t in triples]
+    preds = [
+        sym for sym, _, _ in mem.query_batch_settled(queries, backend="numpy")
+    ]
+    first_recall = sum(p == e for p, e in zip(preds[:300], expected[:300])) / 300
+    combined_recall = sum(p == e for p, e in zip(preds, expected)) / 600
+    assert first_recall >= 0.9
+    assert combined_recall >= 0.9
 
 
 def test_auto_backend_uses_numpy_for_small_batches(monkeypatch: pytest.MonkeyPatch) -> None:

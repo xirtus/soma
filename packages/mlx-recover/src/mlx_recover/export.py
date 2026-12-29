@@ -19,7 +19,7 @@ import shutil
 from pathlib import Path
 
 from . import runner
-from .recipe import Recipe
+from .recipe import Recipe, load_recipe
 
 
 def _link_or_copy(src: Path, dst: Path) -> None:
@@ -31,6 +31,108 @@ def _link_or_copy(src: Path, dst: Path) -> None:
 
 def _fmt(v, spec):
     return "" if v is None else format(v, spec)
+
+
+def _recipe_repo_path(recipe: Recipe, recipe_path: str | Path | None = None) -> tuple[str, str]:
+    """(repo-relative recipe path, path relative to packages/mlx-recover)."""
+    chosen: Path | None = None
+    if recipe_path and Path(recipe_path).is_file():
+        chosen = Path(recipe_path)
+    else:
+        dirs = [
+            Path(__file__).resolve().parents[2] / "recipes",
+            Path.cwd() / "recipes",
+        ]
+        for directory in dirs:
+            if not directory.is_dir():
+                continue
+            files = sorted(directory.rglob("*.yaml"))
+            for f in files:
+                if f.stem == recipe.name:
+                    chosen = f
+                    break
+            if chosen is None:
+                for f in files:
+                    try:
+                        if load_recipe(f).digest() == recipe.digest():
+                            chosen = f
+                            break
+                    except Exception:
+                        continue
+            if chosen is not None:
+                break
+    if chosen is None:
+        return (
+            f"packages/mlx-recover/recipes/{recipe.name}.yaml",
+            f"recipes/{recipe.name}.yaml",
+        )
+    resolved = chosen.resolve()
+    repo_rel: str | None = None
+    for parent in [resolved, *resolved.parents]:
+        if (parent / "packages" / "mlx-recover").is_dir():
+            repo_rel = resolved.relative_to(parent).as_posix()
+            break
+    if repo_rel is None:
+        parts = resolved.parts
+        for idx in range(len(parts) - 1):
+            if parts[idx] == "packages" and parts[idx + 1] == "mlx-recover":
+                repo_rel = "/".join(parts[idx:])
+                break
+    if repo_rel is None:
+        repo_rel = f"packages/mlx-recover/recipes/{resolved.name}"
+    run_rel = (
+        repo_rel[len("packages/mlx-recover/"):]
+        if repo_rel.startswith("packages/mlx-recover/")
+        else repo_rel
+    )
+    return repo_rel, run_rel
+
+
+def _measured_bpw(plans, stages) -> float | None:
+    for p in reversed(plans):
+        if p.stage.stage == "quantize_mixed" and p.id in stages:
+            result = stages[p.id].get("result") or {}
+            bpw = result.get("bits_per_weight")
+            if isinstance(bpw, (int, float)):
+                return float(bpw)
+    for p in reversed(plans):
+        if p.stage.stage == "validate_gate" and p.id in stages:
+            result = stages[p.id].get("result") or {}
+            bpw = (result.get("metrics") or {}).get("bits_per_weight")
+            if isinstance(bpw, (int, float)):
+                return float(bpw)
+    return None
+
+
+def _covering_metrics(plans, stages, pkg) -> dict:
+    """Metrics from the final gate that covers the packaged model+adapter."""
+    packaged_adapter = None
+    if pkg.adapter and pkg.adapter in stages:
+        packaged_adapter = (stages[pkg.adapter].get("result") or {}).get("adapter")
+    gates = [p for p in plans if p.stage.stage == "validate_gate"]
+    covering = []
+    for p in gates:
+        result = stages.get(p.id, {}).get("result") or {}
+        if (
+            p.model == pkg.model
+            and result.get("adapter")
+            and result.get("adapter") == packaged_adapter
+        ):
+            covering.append(p)
+    if covering:
+        passed = [
+            p for p in covering if (stages[p.id].get("result") or {}).get("passed")
+        ]
+        chosen = (passed or covering)[-1]
+        return (stages[chosen.id].get("result") or {}).get("metrics", {})
+    with_adapter = []
+    for p in gates:
+        result = stages.get(p.id, {}).get("result") or {}
+        if result.get("adapter"):
+            with_adapter.append(p)
+    if with_adapter:
+        return (stages[with_adapter[-1].id].get("result") or {}).get("metrics", {})
+    return {}
 
 
 def _gate_rows(plans, stages, craft_repo: str | None) -> list[str]:
@@ -64,13 +166,23 @@ def _front_matter(license_: str, upstream: str, relation: str, extra_tags=()) ->
 
 
 def export(recipe: Recipe, workdir: Path, out: Path, repo_id: str, craft_repo_id: str | None = None,
-           source_url: str = "https://github.com/xirtus/soma") -> dict:
+           source_url: str = "https://github.com/xirtus/soma",
+           recipe_path: str | Path | None = None) -> dict:
     import soma_contract as sc
     import tomli_w
     import tomllib
 
     plans = runner.plan(recipe)
-    stages = runner._load_state(workdir)["stages"]
+    state_doc = runner._load_state(workdir)
+    stages = state_doc["stages"]
+    recipe_file, recipe_run_path = _recipe_repo_path(recipe, recipe_path)
+    measured_bpw = _measured_bpw(plans, stages)
+    if measured_bpw is not None:
+        bits_phrase = f"at {measured_bpw:.2f} bits per weight"
+        quant_label = f"{measured_bpw:.2f}-bit"
+    else:
+        bits_phrase = "with mixed precision"
+        quant_label = "quantized"
     pkg = next((p for p in plans if p.stage.stage == "package"), None)
     if pkg is None or stages.get(pkg.id, {}).get("status") != "done":
         raise ValueError("export: the recipe needs a finished `package` stage (run `fnords run` first)")
@@ -94,10 +206,9 @@ def export(recipe: Recipe, workdir: Path, out: Path, repo_id: str, craft_repo_id
             _link_or_copy(f, model_out / f.name)
     gate = "\n".join(_gate_rows(plans, stages, craft_repo_id if has_craft else None))
     data = recipe.data.hf or "local calibration text (not published)"
-    recipe_file = f"packages/mlx-recover/recipes/{recipe.name}.yaml"
     card = _front_matter(pkg.stage.license, recipe.base, "quantized") + f"""# {name}
 
-[{recipe.base}](https://huggingface.co/{recipe.base}) at 4 bits per weight for Apple's MLX, with the
+[{recipe.base}](https://huggingface.co/{recipe.base}) {bits_phrase} for Apple's MLX, with the
 quantization scales tuned against the float model's outputs (DWQ). Built with
 [Fnords]({source_url}/tree/main/packages/mlx-recover), from open weights and public data only.
 
@@ -123,10 +234,10 @@ Perplexity ratio measures closeness to the float model on text, not task quality
 ```sh
 git clone {source_url} && cd soma
 pip install -e packages/soma-contract -e "packages/mlx-recover[mlx,hf,soma]"
-cd packages/mlx-recover && fnords run recipes/{recipe.name}.yaml
+cd packages/mlx-recover && fnords run {recipe_run_path}
 ```
 
-The recipe is [`{recipe_file}`]({source_url}/blob/main/{recipe_file}) (digest `{runner._load_state(workdir).get("recipe_digest", "")}`).
+The recipe is [`{recipe_file}`]({source_url}/blob/main/{recipe_file}) (digest `{state_doc.get("recipe_digest", "")}`).
 Quantized weights differ in a few low bits between machines, so a rebuild matches these numbers,
 not necessarily these bytes.
 
@@ -157,15 +268,14 @@ Licence: {pkg.stage.license}, the same as the upstream model.
         (inner / "craft.toml").write_text(tomli_w.dumps(doc))
         sc.verify_craft_dir(inner, base_hash=base_hash)
         craft_hash = sc.craft_hash(inner)
-        with_craft = next((stages[p.id]["result"]["metrics"] for p in plans
-                           if p.stage.stage == "validate_gate" and stages.get(p.id, {}).get("result", {}).get("adapter")), {})
+        with_craft = _covering_metrics(plans, stages, pkg)
         lora = doc["adapter"]
         (craft_out / "README.md").write_text(
             _front_matter(doc["license"], repo_id, "adapter", ("lora", "craft")) + f"""# {name}-craft
 
 A recovery adapter for [{repo_id}](https://huggingface.co/{repo_id}): a rank-{lora["rank"]} LoRA trained
 to match the float [{recipe.base}](https://huggingface.co/{recipe.base}) on the layers that were
-quantized. It is not merged into the weights. With it, the 4-bit model's perplexity ratio to the float
+quantized. It is not merged into the weights. With it, the {quant_label} model's perplexity ratio to the float
 model is {_fmt(with_craft.get("ppl_ratio"), ".3f")} (see the model's card for the full table).
 
 The folder `{craft_src.name}/` is a Soma `.craft` ([format]({source_url}/blob/main/CONTRACT.md)):

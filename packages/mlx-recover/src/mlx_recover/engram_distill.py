@@ -49,12 +49,11 @@ LOBE_FORMAT = "soma.lobe/1.0"
 
 
 def _compute_digests(data: bytes) -> dict[str, str]:
-    """Compute SHA-256 and BLAKE3 (or BLAKE2b fallback) hex digests."""
+    """Compute SHA-256 and BLAKE3 hex digests (fails closed if ``blake3`` is missing)."""
+    if _blake3 is None:
+        raise RuntimeError("the 'blake3' package is required to compute blake3 digests")
     sha256_hex = hashlib.sha256(data).hexdigest()
-    if _blake3 is not None:
-        blake3_hex = _blake3.blake3(data).hexdigest()
-    else:
-        blake3_hex = hashlib.blake2b(data, digest_size=32).hexdigest()
+    blake3_hex = _blake3.blake3(data).hexdigest()
     return {"sha256": sha256_hex, "blake3": blake3_hex}
 
 
@@ -770,25 +769,23 @@ class CompositionalEngramDreamer:
         *,
         candidate_fn: Optional[Callable[[str, Sequence[DualKeyEngram]], str]] = None,
     ) -> str:
-        """Generate a compositional candidate anchored by frozen teacher immutability."""
+        """Generate a compositional candidate anchored by frozen teacher immutability.
+
+        Requires an explicit ``candidate_fn`` (real model decoding/scoring);
+        template-string fallback is rejected so placeholder candidates cannot
+        pass verification.
+        """
         if self.teacher_anchor is not None:
             self.teacher_anchor.assert_immutable()
 
-        if candidate_fn is not None:
-            candidate = str(candidate_fn(prompt, engrams))
-        else:
-            actions = [f"{e.cue_key}: {e.winning_action}" for e in engrams]
-            invariants = [e.invariant for e in engrams]
-            candidate = (
-                "Verified compositional plan: "
-                + " AND ".join(actions)
-                + " | Satisfies: "
-                + "; ".join(invariants)
+        if candidate_fn is None:
+            raise ValueError(
+                "CompositionalEngramDreamer.generate_candidate requires an explicit "
+                "candidate_fn (model decoding/scoring); refusing to emit a template placeholder"
             )
-            if self.teacher_anchor is not None:
-                raw_bytes = [((b % 125) + 1) for b in candidate.encode("utf-8")[:32]] or [1, 2]
-                qry = mx.array([raw_bytes], dtype=mx.int32)
-                _ = self.teacher_anchor.context_logits(None, qry)
+        candidate = str(candidate_fn(prompt, engrams))
+        if not candidate.strip():
+            raise ValueError("candidate_fn returned an empty candidate")
 
         if self.teacher_anchor is not None:
             self.teacher_anchor.assert_immutable()

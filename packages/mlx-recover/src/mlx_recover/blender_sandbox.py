@@ -13,6 +13,7 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from typing import Any, Sequence
@@ -85,6 +86,20 @@ DISALLOWED_BUILTINS: frozenset[str] = frozenset(
         "open",
         "input",
         "breakpoint",
+        "globals",
+        "locals",
+        "vars",
+        "getattr",
+        "setattr",
+        "delattr",
+        "dir",
+        "type",
+        "object",
+        "super",
+        "memoryview",
+        "help",
+        "exit",
+        "quit",
     }
 )
 
@@ -98,6 +113,17 @@ DISALLOWED_DUNDER_ATTRS: frozenset[str] = frozenset(
         "__import__",
         "__loader__",
         "__spec__",
+        "__class__",
+        "__bases__",
+        "__base__",
+        "__mro__",
+        "__dict__",
+        "__getattribute__",
+        "__reduce__",
+        "__reduce_ex__",
+        "__init_subclass__",
+        "__setattr__",
+        "__delattr__",
     }
 )
 
@@ -122,6 +148,13 @@ DISALLOWED_CALL_PATHS: frozenset[str] = frozenset(
         "importlib.import_module",
         "builtins.eval",
         "builtins.exec",
+        "builtins.globals",
+        "builtins.locals",
+        "builtins.vars",
+        "builtins.getattr",
+        "builtins.setattr",
+        "builtins.delattr",
+        "builtins.__import__",
     }
 )
 
@@ -184,6 +217,11 @@ class _ScriptScreener(ast.NodeVisitor):
             self.violations.append(
                 f"Disallowed builtin call '{node.func.id}' at line {node.lineno}"
             )
+        # `str.format` can reach arbitrary attributes via "{0.__class__}".
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "format":
+            self.violations.append(
+                f"Disallowed format() call at line {node.lineno}"
+            )
         dotted = _dotted_name(node.func)
         if dotted:
             root = dotted.split(".", 1)[0]
@@ -194,21 +232,35 @@ class _ScriptScreener(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        if node.attr in DISALLOWED_DUNDER_ATTRS:
+        if node.attr in DISALLOWED_DUNDER_ATTRS or (
+            node.attr.startswith("__") and node.attr.endswith("__")
+        ):
             self.violations.append(
                 f"Disallowed attribute '{node.attr}' at line {node.lineno}"
             )
         dotted = _dotted_name(node)
-        if dotted and dotted in DISALLOWED_CALL_PATHS:
-            self.violations.append(
-                f"Disallowed reference '{dotted}' at line {node.lineno}"
-            )
+        if dotted:
+            root = dotted.split(".", 1)[0]
+            if dotted in DISALLOWED_CALL_PATHS or root in DISALLOWED_MODULES:
+                self.violations.append(
+                    f"Disallowed reference '{dotted}' at line {node.lineno}"
+                )
         self.generic_visit(node)
 
     def visit_Name(self, node: ast.Name) -> None:
-        if node.id in DISALLOWED_DUNDER_ATTRS:
+        if node.id in DISALLOWED_DUNDER_ATTRS or node.id in DISALLOWED_BUILTINS:
             self.violations.append(
                 f"Disallowed identifier '{node.id}' at line {node.lineno}"
+            )
+        self.generic_visit(node)
+
+    def visit_Constant(self, node: ast.Constant) -> None:
+        # Catch obfuscated reflection payloads such as "__cl" + "ass__".
+        if isinstance(node.value, str) and any(
+            marker in node.value for marker in ("__class__", "__globals__", "__subclasses__", "__builtins__")
+        ):
+            self.violations.append(
+                f"Disallowed reflection string literal at line {node.lineno}"
             )
         self.generic_visit(node)
 
@@ -850,11 +902,13 @@ def compute_scene_graph_reward(
     scene_graph: SceneGraphSnapshot | None,
     target_objects: Sequence[str] = (),
 ) -> float:
-    """Compute [0.0, 1.0] object-recall reward against target object names/types."""
-    if scene_graph is None:
+    """Compute [0.0, 1.0] object-recall reward against target object names/types.
+
+    With no target objects there is nothing to score: return 0.0 rather than a
+    vacuous perfect reward.
+    """
+    if scene_graph is None or not target_objects:
         return 0.0
-    if not target_objects:
-        return 1.0 if scene_graph.objects else 0.0
 
     used_indices: set[int] = set()
     matched = 0
@@ -945,16 +999,11 @@ def compute_bbox_reward(
         return 0.0
 
     if target_bbox_bounds is None:
-        all_valid = all(
-            all(math.isfinite(v) for v in (*obj.bbox_min, *obj.bbox_max))
-            and all(obj.bbox_min[i] <= obj.bbox_max[i] for i in range(3))
-            for obj in scene_graph.objects
-        )
-        return 1.0 if all_valid else 0.0
+        return 0.0
 
     if isinstance(target_bbox_bounds, dict):
         if not target_bbox_bounds:
-            return 1.0
+            return 0.0
         scores: list[float] = []
         for target_key, raw_box in target_bbox_bounds.items():
             norm_target = _normalize_box(raw_box)
@@ -986,41 +1035,55 @@ def compute_bbox_reward(
     return _box_similarity(union[0], union[1], norm_box[0], norm_box[1])
 
 
+def _decode_rgba_pixels(path: Path):
+    """Decode an image to a flat RGBA byte sequence, or None if unavailable/invalid."""
+    try:
+        from PIL import Image  # type: ignore[import-not-found]
+    except ImportError:
+        return None
+    try:
+        with Image.open(path) as img:
+            return img.convert("RGBA")
+    except (OSError, ValueError):
+        return None
+
+
 def compute_visual_diff_reward(
     scene_graph: SceneGraphSnapshot | None,
     reference_render_path: Path | None = None,
 ) -> tuple[float, bool]:
     """Compute [0.0, 1.0] visual reward when render evidence is available.
 
-    Returns (score, is_active) where is_active indicates whether render artifacts
-    were available for comparison.
+    Returns (score, is_active). Missing reference renders and undecodable
+    images are inactive (0.0, False) instead of vacuously scoring 1.0, and
+    comparisons operate on decoded RGBA pixels rather than compressed bytes.
     """
     if scene_graph is None or scene_graph.render_path is None:
         return 0.0, False
     if not scene_graph.render_path.is_file():
         return 0.0, False
     if reference_render_path is None or not reference_render_path.is_file():
-        return (1.0 if scene_graph.render_path.stat().st_size > 0 else 0.0), True
+        return 0.0, False
 
     if _sha256_file(scene_graph.render_path) == _sha256_file(reference_render_path):
         return 1.0, True
 
-    cur_bytes = scene_graph.render_path.read_bytes()
-    ref_bytes = reference_render_path.read_bytes()
-    if not cur_bytes or not ref_bytes:
-        return 0.0, True
-
-    # Byte-level histogram similarity works even without PIL/Pillow installed.
-    cur_hist = [0] * 256
-    ref_hist = [0] * 256
-    for b in cur_bytes:
-        cur_hist[b] += 1
-    for b in ref_bytes:
-        ref_hist[b] += 1
-    cur_total = float(len(cur_bytes))
-    ref_total = float(len(ref_bytes))
-    l1 = sum(abs(cur_hist[i] / cur_total - ref_hist[i] / ref_total) for i in range(256))
-    return max(0.0, min(1.0, 1.0 - 0.5 * l1)), True
+    cur_img = _decode_rgba_pixels(scene_graph.render_path)
+    ref_img = _decode_rgba_pixels(reference_render_path)
+    if cur_img is None or ref_img is None:
+        return 0.0, False
+    try:
+        if cur_img.size != ref_img.size:
+            cur_img = cur_img.resize(ref_img.size)
+        cur_pixels = cur_img.tobytes()
+        ref_pixels = ref_img.tobytes()
+    except (OSError, ValueError):
+        return 0.0, False
+    if not cur_pixels or len(cur_pixels) != len(ref_pixels):
+        return 0.0, False
+    total_abs = sum(abs(a - b) for a, b in zip(cur_pixels, ref_pixels))
+    max_diff = 255.0 * len(ref_pixels)
+    return max(0.0, min(1.0, 1.0 - total_abs / max_diff)), True
 
 
 def _combine_rewards(
@@ -1235,18 +1298,46 @@ class HeadlessBlenderSandbox:
             )
             wrapped_path.write_text(wrapped_src, encoding="utf-8")
 
+            cmd = [
+                str(self.blender_bin),
+                "--background",
+                "--factory-startup",
+                "--disable-autoexec",
+                "--python-exit-code",
+                "1",
+                "--python",
+                str(wrapped_path),
+            ]
+            if sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file():
+                def _profile_path(p: Path) -> str:
+                    return str(p).replace("\\", "\\\\").replace('"', '\\"')
+
+                write_roots = [workdir]
+                if render_path is not None:
+                    write_roots.append(render_path.parent)
+                allow_writes = " ".join(
+                    f'(subpath "{_profile_path(root)}")' for root in write_roots
+                )
+                profile = (
+                    "(version 1)\n"
+                    "(allow default)\n"
+                    "(deny network*)\n"
+                    "(deny file-write*)\n"
+                    f"(allow file-write* {allow_writes})\n"
+                )
+                cmd = ["/usr/bin/sandbox-exec", "-p", profile, *cmd]
+            clean_env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(workdir),
+                "TMPDIR": str(workdir),
+                "PYTHONNOUSERSITE": "1",
+                "PYTHONDONTWRITEBYTECODE": "1",
+            }
             try:
                 proc = subprocess.run(
-                    [
-                        str(self.blender_bin),
-                        "--background",
-                        "--factory-startup",
-                        "--python-exit-code",
-                        "1",
-                        "--python",
-                        str(wrapped_path),
-                    ],
+                    cmd,
                     cwd=workdir,
+                    env=clean_env,
                     capture_output=True,
                     text=True,
                     timeout=timeout_s,

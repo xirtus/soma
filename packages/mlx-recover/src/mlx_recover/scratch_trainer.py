@@ -26,20 +26,400 @@ from mlx_recover.mlx_muon import MuonAdamWHybrid, WsdScheduler
 from mlx_recover.scratch_arch import FineGrainedMoE, SomaScratchModel
 
 
+_DENSE_ATTENTION_MASK_MAX_ELEMENTS = 1 << 18
+
+
+def _dense_block_mask_from_doc_ids(doc_ids: mx.array) -> mx.array:
+    """Materialize the causal block-diagonal additive mask from ``doc_ids``."""
+    batch, block_size = doc_ids.shape
+    if batch == 0:
+        return mx.zeros((0, 1, block_size, block_size), dtype=mx.float32)
+    q_doc = doc_ids[:, None, :, None]
+    k_doc = doc_ids[:, None, None, :]
+    pos = mx.arange(block_size, dtype=mx.int32)
+    causal = pos[None, None, :, None] >= pos[None, None, None, :]
+    diag = pos[None, None, :, None] == pos[None, None, None, :]
+    allowed = ((q_doc > 0) & (q_doc == k_doc) & causal) | ((q_doc == 0) & diag)
+    return mx.where(
+        allowed,
+        mx.array(0.0, dtype=mx.float32),
+        mx.array(-mx.inf, dtype=mx.float32),
+    )
+
+
+class PackedBlockDiagonalMask:
+    """Compact causal block-diagonal attention mask for packed sequences.
+
+    Stores document segment lengths per row (plus ``doc_ids`` for dense
+    materialization) instead of a dense ``(B, 1, S, S)`` float tensor.
+    ``apply_attention`` runs causal SDPA per document segment, so attention
+    never materializes a dense ``S x S`` mask. Supports the batch/prefix-time
+    slicing patterns used by ``SomaSpineTrainer``.
+    """
+
+    def __init__(
+        self,
+        doc_ids: mx.array,
+        doc_lengths: Sequence[Sequence[int]],
+        seq_len: int,
+    ) -> None:
+        self.doc_ids = doc_ids
+        self.doc_lengths: list[list[int]] = [list(row) for row in doc_lengths]
+        self.seq_len = int(seq_len)
+        self._group_cache: dict[int, list[tuple[int, mx.array]]] = {}
+
+    @property
+    def shape(self) -> tuple[int, int, int, int]:
+        return (
+            int(self.doc_ids.shape[0]),
+            1,
+            self.seq_len,
+            self.seq_len,
+        )
+
+    @property
+    def ndim(self) -> int:
+        return 4
+
+    @property
+    def dtype(self) -> mx.Dtype:
+        return mx.float32
+
+    @property
+    def size(self) -> int:
+        batch = int(self.doc_ids.shape[0])
+        return batch * self.seq_len * self.seq_len
+
+    @property
+    def nbytes(self) -> int:
+        """Compact storage footprint (doc ids + Python segment lengths)."""
+        doc_bytes = int(self.doc_ids.nbytes)
+        # Segment lengths are Python ints; report conservative pointer-sized
+        # metadata so callers see this is O(B*T + segments), not O(B*T^2).
+        n_segments = sum(len(row) for row in self.doc_lengths)
+        return doc_bytes + n_segments * 8
+
+    def __len__(self) -> int:
+        return int(self.doc_ids.shape[0])
+
+    def to_dense(self) -> mx.array:
+        """Materialize the dense additive mask (use only for small batches)."""
+        return _dense_block_mask_from_doc_ids(self.doc_ids)
+
+    materialize = to_dense
+
+    def _row_lengths(self, batch: int) -> list[list[int]]:
+        if len(self.doc_lengths) == batch:
+            return self.doc_lengths
+        if len(self.doc_lengths) == 1:
+            return [self.doc_lengths[0] for _ in range(batch)]
+        raise ValueError(
+            f"mask batch ({len(self.doc_lengths)}) does not match attention batch ({batch})"
+        )
+
+    def _attention_groups(self, batch: int) -> list[tuple[int, mx.array]]:
+        cached = self._group_cache.get(batch)
+        if cached is not None:
+            return cached
+        seq_len = self.seq_len
+        starts_by_len: dict[int, list[int]] = {}
+        pad_ranges: list[tuple[int, int]] = []
+        for row_idx, lengths in enumerate(self._row_lengths(batch)):
+            base = row_idx * seq_len
+            pos = 0
+            for length in lengths:
+                if length <= 0:
+                    continue
+                starts_by_len.setdefault(int(length), []).append(base + pos)
+                pos += int(length)
+            if pos < seq_len:
+                pad_ranges.append((base + pos, base + seq_len))
+        groups: list[tuple[int, mx.array]] = []
+        for length, starts in starts_by_len.items():
+            starts_mx = mx.array(starts, dtype=mx.int32)
+            offsets = mx.arange(length, dtype=mx.int32)[None, :]
+            groups.append((length, starts_mx[:, None] + offsets))
+        if pad_ranges:
+            pad_indices = [
+                mx.arange(start, stop, dtype=mx.int32)
+                for start, stop in pad_ranges
+                if stop > start
+            ]
+            if pad_indices:
+                pad_idx = mx.concatenate(pad_indices, axis=0)[:, None]
+                groups.append((1, pad_idx))
+        self._group_cache[batch] = groups
+        return groups
+
+    def apply_attention(
+        self,
+        q: mx.array,
+        k: mx.array,
+        v: mx.array,
+        *,
+        scale: float,
+    ) -> mx.array:
+        """Causal per-document SDPA without materializing a dense mask."""
+        batch, n_heads, q_len, head_dim = q.shape
+        n_kv_heads = k.shape[1]
+        if q_len != self.seq_len:
+            raise ValueError(
+                f"mask seq_len ({self.seq_len}) does not match query length ({q_len})"
+            )
+        groups = self._attention_groups(batch)
+        if not groups:
+            return mx.zeros((batch, n_heads, q_len, head_dim), dtype=q.dtype)
+        total = batch * q_len
+        q_flat = q.transpose(0, 2, 1, 3).reshape(total, n_heads, head_dim)
+        k_flat = k.transpose(0, 2, 1, 3).reshape(total, n_kv_heads, head_dim)
+        v_flat = v.transpose(0, 2, 1, 3).reshape(total, n_kv_heads, head_dim)
+        outs: list[mx.array] = []
+        index_blocks: list[mx.array] = []
+        for length, indices in groups:
+            n_seg = int(indices.shape[0])
+            flat_idx = indices.reshape(-1)
+            qg = (
+                mx.take(q_flat, flat_idx, axis=0)
+                .reshape(n_seg, length, n_heads, head_dim)
+                .transpose(0, 2, 1, 3)
+            )
+            kg = (
+                mx.take(k_flat, flat_idx, axis=0)
+                .reshape(n_seg, length, n_kv_heads, head_dim)
+                .transpose(0, 2, 1, 3)
+            )
+            vg = (
+                mx.take(v_flat, flat_idx, axis=0)
+                .reshape(n_seg, length, n_kv_heads, head_dim)
+                .transpose(0, 2, 1, 3)
+            )
+            out_g = mx.fast.scaled_dot_product_attention(
+                qg,
+                kg,
+                vg,
+                scale=scale,
+                mask="causal" if length > 1 else None,
+            )
+            outs.append(
+                out_g.transpose(0, 2, 1, 3).reshape(n_seg * length, n_heads, head_dim)
+            )
+            index_blocks.append(flat_idx)
+        all_indices = mx.concatenate(index_blocks, axis=0)
+        all_out = mx.concatenate(outs, axis=0)
+        inverse = mx.argsort(all_indices, axis=0)
+        out_flat = mx.take(all_out, inverse, axis=0)
+        return out_flat.reshape(batch, q_len, n_heads, head_dim).transpose(0, 2, 1, 3)
+
+    def _batch_indices(self, key, batch: int) -> list[int] | None:
+        if isinstance(key, slice):
+            return list(range(*key.indices(batch)))
+        if isinstance(key, int):
+            idx = key + batch if key < 0 else key
+            return [idx] if 0 <= idx < batch else None
+        if isinstance(key, mx.array):
+            return [int(v) for v in key.tolist()]
+        if isinstance(key, (list, tuple, range)):
+            return [int(v) for v in key]
+        return None
+
+    def _select_rows(self, indices: Sequence[int]) -> "PackedBlockDiagonalMask":
+        idx_list = list(indices)
+        batch = int(self.doc_ids.shape[0])
+        normalized = [i + batch if i < 0 else i for i in idx_list]
+        idx_arr = mx.array(normalized, dtype=mx.int32)
+        new_doc_ids = mx.take(self.doc_ids, idx_arr, axis=0)
+        new_lengths = [
+            list(self.doc_lengths[i]) if len(self.doc_lengths) == batch else list(self.doc_lengths[0])
+            for i in normalized
+        ]
+        return PackedBlockDiagonalMask(new_doc_ids, new_lengths, self.seq_len)
+
+    def _truncate_time(self, new_len: int) -> "PackedBlockDiagonalMask":
+        new_lengths: list[list[int]] = []
+        for lengths in self.doc_lengths:
+            remaining = new_len
+            row: list[int] = []
+            for length in lengths:
+                if remaining <= 0:
+                    break
+                take = int(length) if int(length) <= remaining else remaining
+                if take > 0:
+                    row.append(take)
+                remaining -= take
+            new_lengths.append(row)
+        return PackedBlockDiagonalMask(
+            self.doc_ids[:, :new_len], new_lengths, new_len
+        )
+
+    @staticmethod
+    def _prefix_stop(sel, length: int) -> int | None:
+        if not isinstance(sel, slice):
+            return None
+        start, stop, step = sel.indices(length)
+        if step != 1 or start != 0:
+            return None
+        return stop
+
+    def __getitem__(self, key):
+        batch = int(self.doc_ids.shape[0])
+        if not isinstance(key, tuple):
+            indices = self._batch_indices(key, batch)
+            if indices is None:
+                return self.to_dense()[key]
+            return self._select_rows(indices)
+        if len(key) == 2 and isinstance(key[0], int) and isinstance(key[1], int):
+            row, head = key
+            row = row + batch if row < 0 else row
+            if not (0 <= row < batch):
+                raise IndexError("mask batch index out of range")
+            dense_row = _dense_block_mask_from_doc_ids(self.doc_ids[row : row + 1])
+            return dense_row[0, head]
+        if len(key) == 4 and all(isinstance(k, int) for k in key):
+            row, head, q_idx, k_idx = key
+            row = row + batch if row < 0 else row
+            if not (0 <= row < batch):
+                raise IndexError("mask batch index out of range")
+            if head not in (0, -1):
+                raise IndexError("mask head index out of range")
+            q_idx = q_idx + self.seq_len if q_idx < 0 else q_idx
+            k_idx = k_idx + self.seq_len if k_idx < 0 else k_idx
+            if not (
+                0 <= q_idx < self.seq_len and 0 <= k_idx < self.seq_len
+            ):
+                raise IndexError("mask position index out of range")
+            q_doc = int(self.doc_ids[row, q_idx].item())
+            k_doc = int(self.doc_ids[row, k_idx].item())
+            allowed = (
+                (q_doc > 0 and q_doc == k_doc and k_idx <= q_idx)
+                or (q_doc == 0 and q_idx == k_idx)
+            )
+            value = 0.0 if allowed else -mx.inf
+            return mx.array(value, dtype=mx.float32)
+        if len(key) == 4 and isinstance(key[0], int):
+            # Integer batch keys drop the batch axis in dense indexing.
+            row = key[0] + batch if key[0] < 0 else key[0]
+            if not (0 <= row < batch):
+                raise IndexError("mask batch index out of range")
+            dense_row = _dense_block_mask_from_doc_ids(self.doc_ids[row : row + 1])
+            sliced = dense_row[:, key[1], key[2], key[3]]
+            return sliced[0]
+        if len(key) != 4:
+            return self.to_dense()[key]
+        b_key, h_key, q_key, k_key = key
+        indices = self._batch_indices(b_key, batch)
+        if indices is None:
+            return self.to_dense()[key]
+        head_full = (
+            isinstance(h_key, slice)
+            and h_key.start is None
+            and h_key.stop is None
+            and h_key.step is None
+        )
+        head_one = isinstance(h_key, int) and h_key in (0, -1)
+        if not (head_full or head_one):
+            return self.to_dense()[key]
+        q_stop = self._prefix_stop(q_key, self.seq_len)
+        k_stop = self._prefix_stop(k_key, self.seq_len)
+        if q_stop is None or k_stop is None or q_stop != k_stop:
+            return self.to_dense()[key]
+        if q_stop > self.seq_len:
+            return self.to_dense()[key]
+        mask = self._select_rows(indices)
+        if q_stop != self.seq_len:
+            mask = mask._truncate_time(q_stop)
+        if isinstance(b_key, int):
+            # Dense indexing removes the batch dimension for integer batch keys.
+            dense = self.to_dense()[key]
+            return dense
+        return mask
+
+
+def _first_fit_pack(
+    chunks: list[list[int]], block_size: int
+) -> tuple[list[list[int]], list[list[int]], list[list[int]]]:
+    """First-fit pack chunks into blocks in O(C log C) (preserves input order)."""
+    n_chunks = len(chunks)
+    tree_size = 1
+    while tree_size < max(1, n_chunks):
+        tree_size <<= 1
+    tree = [-1] * (2 * tree_size)
+
+    def update(pos: int, value: int) -> None:
+        i = tree_size + pos
+        tree[i] = value
+        i >>= 1
+        while i:
+            left = tree[2 * i]
+            right = tree[2 * i + 1]
+            tree[i] = left if left >= right else right
+            i >>= 1
+
+    def find_first(need: int) -> int:
+        if tree[1] < need:
+            return -1
+        i = 1
+        while i < tree_size:
+            left = 2 * i
+            if tree[left] >= need:
+                i = left
+            else:
+                i = left + 1
+        return i - tree_size
+
+    block_toks: list[list[int]] = []
+    block_docs: list[list[int]] = []
+    block_lengths: list[list[int]] = []
+    block_next_doc: list[int] = []
+    partial_ids: list[int] = []
+
+    for chunk in chunks:
+        c_len = len(chunk)
+        b_idx = -1
+        tree_pos = -1
+        if c_len < block_size:
+            tree_pos = find_first(c_len)
+            if tree_pos >= 0:
+                b_idx = partial_ids[tree_pos]
+        if b_idx < 0:
+            b_idx = len(block_toks)
+            block_toks.append(list(chunk))
+            block_docs.append([1] * c_len)
+            block_lengths.append([c_len])
+            block_next_doc.append(2)
+            if c_len < block_size:
+                partial_pos = len(partial_ids)
+                partial_ids.append(b_idx)
+                update(partial_pos, block_size - c_len)
+            continue
+        doc_id = block_next_doc[b_idx]
+        block_next_doc[b_idx] = doc_id + 1
+        block_toks[b_idx].extend(chunk)
+        block_docs[b_idx].extend([doc_id] * c_len)
+        block_lengths[b_idx].append(c_len)
+        new_remaining = block_size - len(block_toks[b_idx])
+        update(tree_pos, new_remaining)
+
+    return block_toks, block_docs, block_lengths
+
+
 def pack_sequences_block_diagonal(
     sequences: list[list[int]],
     block_size: int,
     pad_id: int = 0,
-) -> tuple[mx.array, mx.array, mx.array]:
+) -> tuple[mx.array, mx.array | PackedBlockDiagonalMask, mx.array]:
     """Pack variable-length token sequences into ``(batch, block_size)`` blocks.
 
     Returns ``(tokens, attn_mask, loss_mask)``:
     - ``tokens``: ``int32`` tensor of shape ``(batch, block_size)``.
-    - ``attn_mask``: ``float32`` causal block-diagonal additive mask of shape
+    - ``attn_mask``: causal block-diagonal attention mask. For small masks
+      (``batch * block_size ** 2 <= _DENSE_ATTENTION_MASK_MAX_ELEMENTS``) this
+      is a ``float32`` additive tensor of shape
       ``(batch, 1, block_size, block_size)`` with ``0.0`` for allowed positions
-      and ``-inf`` for all cross-document, future, and cross-pad entries.
-      Padding positions attend strictly to themselves (``i == j``) so softmax
-      remains numerically finite.
+      and ``-inf`` for cross-document/future/cross-pad entries; padding
+      positions attend strictly to themselves. Larger masks are returned as a
+      compact :class:`PackedBlockDiagonalMask` that stores only document
+      segment metadata and performs per-document causal attention without ever
+      allocating a quadratic mask tensor.
     - ``loss_mask``: ``float32`` tensor of shape ``(batch, block_size)`` where
       ``loss_mask[:, t] == 1.0`` iff ``t > 0`` and position ``t`` belongs to the
       same non-pad document as ``t - 1``.
@@ -61,26 +441,7 @@ def pack_sequences_block_diagonal(
             mx.zeros((0, block_size), dtype=mx.float32),
         )
 
-    # First-fit bin packing into fixed block_size rows to minimize pad waste.
-    block_toks: list[list[int]] = []
-    block_docs: list[list[int]] = []
-    block_next_doc: list[int] = []
-
-    for chunk in chunks:
-        c_len = len(chunk)
-        placed = False
-        for b_idx in range(len(block_toks)):
-            if len(block_toks[b_idx]) + c_len <= block_size:
-                doc_id = block_next_doc[b_idx]
-                block_next_doc[b_idx] = doc_id + 1
-                block_toks[b_idx].extend(chunk)
-                block_docs[b_idx].extend([doc_id] * c_len)
-                placed = True
-                break
-        if not placed:
-            block_toks.append(list(chunk))
-            block_docs.append([1] * c_len)
-            block_next_doc.append(2)
+    block_toks, block_docs, block_lengths = _first_fit_pack(chunks, block_size)
 
     for b_idx in range(len(block_toks)):
         pad_len = block_size - len(block_toks[b_idx])
@@ -91,21 +452,6 @@ def pack_sequences_block_diagonal(
     tokens = mx.array(block_toks, dtype=mx.int32)
     doc_ids = mx.array(block_docs, dtype=mx.int32)
 
-    q_doc = doc_ids[:, None, :, None]
-    k_doc = doc_ids[:, None, None, :]
-    pos = mx.arange(block_size, dtype=mx.int32)
-    causal = pos[None, None, :, None] >= pos[None, None, None, :]
-    diag = pos[None, None, :, None] == pos[None, None, None, :]
-
-    same_doc_causal = (q_doc > 0) & (q_doc == k_doc) & causal
-    pad_self = (q_doc == 0) & diag
-    allowed = same_doc_causal | pad_self
-    attn_mask = mx.where(
-        allowed,
-        mx.array(0.0, dtype=mx.float32),
-        mx.array(-mx.inf, dtype=mx.float32),
-    )
-
     if block_size == 1:
         loss_mask = mx.zeros_like(doc_ids, dtype=mx.float32)
     else:
@@ -114,6 +460,11 @@ def pack_sequences_block_diagonal(
         loss_mask = mx.concatenate(
             [first_col, valid_next.astype(mx.float32)], axis=1
         )
+
+    if len(block_toks) * block_size * block_size <= _DENSE_ATTENTION_MASK_MAX_ELEMENTS:
+        attn_mask: object = _dense_block_mask_from_doc_ids(doc_ids)
+    else:
+        attn_mask = PackedBlockDiagonalMask(doc_ids, block_lengths, block_size)
 
     return tokens, attn_mask, loss_mask
 
@@ -283,13 +634,7 @@ class SomaSpineTrainer:
                 )
                 expert_counts[idx] = balancer.compute_expert_counts(top_idx)
 
-                routed_out = mx.zeros_like(x_flat)
-                for e_idx, expert in enumerate(moe.experts):
-                    gate_mask = top_idx == e_idx
-                    weight_e = mx.sum(
-                        mx.where(gate_mask, top_weights, 0.0), axis=-1, keepdims=True
-                    )
-                    routed_out = routed_out + expert(x_flat) * weight_e
+                routed_out = moe.dispatch(x_flat, top_idx, top_weights)
                 for shared in moe.shared_experts:
                     routed_out = routed_out + shared(x_flat)
                 h = h_attn + routed_out.reshape(bsz, seqlen, hid)

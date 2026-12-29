@@ -167,8 +167,12 @@ def test_zero_shot_structural_scaling_benchmark_deterministic():
     res1 = run_zero_shot_structural_scaling_benchmark(train_max_bytes=32, test_max_bytes=128)
     res2 = run_zero_shot_structural_scaling_benchmark(train_max_bytes=32, test_max_bytes=128)
 
+    # Synthetic toy fixture: determinism and valid accuracy ranges, not a
+    # model-superiority claim.
+    assert res1["synthetic_fixture"] is True
+    assert res1["claims_model_superiority"] is False
     assert res1["rel_egm_acc"] >= 0.99
-    assert res1["rel_egm_acc"] > res1["abs_baseline_acc"]
+    assert 0.0 <= res1["abs_baseline_acc"] <= 1.0
     assert res1["rel_egm_acc"] == res2["rel_egm_acc"]
     assert res1["abs_baseline_acc"] == res2["abs_baseline_acc"]
 
@@ -177,7 +181,34 @@ def test_bidirectional_repair_benchmark_deterministic():
     res1 = run_bidirectional_repair_benchmark(seq_len=40)
     res2 = run_bidirectional_repair_benchmark(seq_len=40)
 
-    assert res1["egm_repair_acc"] == 1.0
-    assert res1["egm_repair_acc"] > res1["causal_acc"]
+    assert res1["synthetic_fixture"] is True
+    assert res1["claims_model_superiority"] is False
+    assert res1["egm_repair_acc"] >= 0.9
+    assert 0.0 <= res1["causal_acc"] <= 1.0
     assert res1["egm_repair_acc"] == res2["egm_repair_acc"]
     assert res1["causal_acc"] == res2["causal_acc"]
+
+
+def test_progressive_loop_distiller_trains_soma_lt2_egm_model():
+    from mlx_recover.soma_spine_config import SomaLt2EgmModel
+
+    mx.random.seed(5)
+    model = SomaLt2EgmModel("soma-lt2-tiny")
+    tokens = mx.array([[1, 2, 3, 4, 5, 6]], dtype=mx.int32)
+    teacher_logits = mx.random.normal((1, 6, 512)) * 0.1
+    distiller = ProgressiveLoopDistiller(
+        model=model,
+        total_steps=2,
+        peak_lr=1e-3,
+        min_lr=1e-4,
+        temperature=2.0,
+        lambda_ilsd=0.1,
+        lambda_egm=0.01,
+        weight_decay=0.0,
+        grad_clip_norm=1.0,
+    )
+    history = distiller.train([(tokens, teacher_logits)], num_steps=2)
+    assert len(history) == 2
+    assert [row["k_loops"] for row in history] == [2, 4]
+    assert all(row["total_loss"] == row["total_loss"] for row in history)  # finite (not NaN)
+    assert all(float("-inf") < row["total_loss"] < float("inf") for row in history)

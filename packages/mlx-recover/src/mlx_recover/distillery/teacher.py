@@ -21,6 +21,37 @@ class PolicyError(RuntimeError):
     pass
 
 
+def resolve_cached_tokenizer_path(hf_repo: str, revision: str = "") -> str:
+    """Locate an offline-cached tokenizer for ``hf_repo`` without downloading.
+
+    Returns a tokenizer.json file path or cached model directory, or "" when
+    neither the Hugging Face cache nor an existing local snapshot can be found.
+    """
+    if not hf_repo:
+        return ""
+    try:
+        from huggingface_hub import try_to_load_from_cache
+
+        cached = try_to_load_from_cache(
+            hf_repo, "tokenizer.json", revision=revision or None
+        )
+        if isinstance(cached, str):
+            return cached
+    except Exception:
+        pass
+    try:
+        from mlx_lm.utils import hf_repo_to_path
+
+        resolved = Path(hf_repo_to_path(hf_repo))
+        if resolved.is_dir():
+            return str(resolved)
+        if resolved.is_file():
+            return str(resolved)
+    except Exception:
+        pass
+    return ""
+
+
 # Licences with no restriction on what you do with a model's outputs.
 PERMISSIVE = {"apache-2.0", "mit", "bsd-3-clause", "bsd-2-clause", "cc-by-4.0", "cc0-1.0", "unlicense"}
 
@@ -55,7 +86,9 @@ class TeacherSpec:
 
     @property
     def tokenizer(self) -> str:
-        return self.local_path
+        if self.local_path:
+            return self.local_path
+        return resolve_cached_tokenizer_path(self.hf_repo, self.revision)
 
     def require_trainable(self, override: bool = False) -> None:
         if override or self.outputs_trainable == "yes":

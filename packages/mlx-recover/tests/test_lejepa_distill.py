@@ -216,29 +216,17 @@ def test_live_qwen3_h_mid_lejepa_no_ema_training() -> None:
 
     def _capture_h_mid_batch(texts: list[str]) -> mx.array:
         pooled: list[mx.array] = []
-        try:
-            from soma.mlx_hooks import ResidualStreamTap
-
-            with ResidualStreamTap(model) as tap:
-                for text in texts:
-                    toks = mx.array([tokenizer.encode(text)], dtype=mx.int32)
-                    _ = model(toks)
-                    assert tap.last_hidden is not None
-                    h_mean = mx.mean(tap.last_hidden.astype(mx.float32), axis=1)[0]
-                    mx.eval(h_mean)
-                    pooled.append(h_mean)
-        except ImportError:
-            layers = model.model.layers
-            mid_idx = len(layers) // 2
-            for text in texts:
-                toks = mx.array([tokenizer.encode(text)], dtype=mx.int32)
-                h = model.model.embed_tokens(toks)
-                for layer in layers[: mid_idx + 1]:
-                    out = layer(h, mask=None, cache=None)
-                    h = out[0] if isinstance(out, tuple) else out
-                h_mean = mx.mean(h.astype(mx.float32), axis=1)[0]
-                mx.eval(h_mean)
-                pooled.append(h_mean)
+        layers = model.model.layers
+        mid_idx = len(layers) // 2
+        for text in texts:
+            toks = mx.array([tokenizer.encode(text)], dtype=mx.int32)
+            h = model.model.embed_tokens(toks)
+            for layer in layers[: mid_idx + 1]:
+                out = layer(h, mask=None, cache=None)
+                h = out[0] if isinstance(out, tuple) else out
+            h_mean = mx.mean(h.astype(mx.float32), axis=1)[0]
+            mx.eval(h_mean)
+            pooled.append(h_mean)
         return mx.stack(pooled, axis=0)
 
     h_before = _capture_h_mid_batch(prompts_before)

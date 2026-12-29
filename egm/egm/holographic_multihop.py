@@ -272,6 +272,44 @@ class HolographicMultiHopReasoner:
 
     # ---------------------------------------------------- Multi-hop Benchmark
 
+    @staticmethod
+    def _hop_recall_metrics(
+        results: Sequence[dict[str, Any]],
+        expected_chains: Sequence[Sequence[str]],
+        hops: int,
+    ) -> dict[int, float]:
+        hop_recalls: dict[int, float] = {}
+        for k in range(1, hops + 1):
+            exact_k = 0
+            for res, exp in zip(results, expected_chains):
+                preds_k = [ent for ent, _, _ in res["path"][:k]]
+                if preds_k == list(exp[:k]):
+                    exact_k += 1
+            hop_recalls[k] = float(exact_k / max(len(expected_chains), 1))
+        return hop_recalls
+
+    @staticmethod
+    def _raw_path_results(
+        memory: HierarchicalHolographicEGM,
+        starts: Sequence[str],
+        relations: Sequence[str],
+        *,
+        backend: str,
+    ) -> list[dict[str, Any]]:
+        n = len(starts)
+        current = list(starts)
+        paths: list[list[tuple[str, float, float]]] = [[] for _ in range(n)]
+        for rel in relations:
+            hop_results = memory.query_batch_raw(
+                [(ent, rel) for ent in current], backend=backend
+            )
+            next_entities: list[str] = []
+            for i, (next_ent, conf, energy) in enumerate(hop_results):
+                paths[i].append((next_ent, float(conf), float(energy)))
+                next_entities.append(next_ent)
+            current = next_entities
+        return [{"path": p} for p in paths]
+
     def benchmark_multihop(
         self,
         n_chains: int = 200,
@@ -338,14 +376,66 @@ class HolographicMultiHopReasoner:
         chains_per_sec = float(n_chains / query_elapsed_s) if query_elapsed_s > 0 else 0.0
         hops_per_sec = float((n_chains * hops) / query_elapsed_s) if query_elapsed_s > 0 else 0.0
 
-        hop_recalls: dict[int, float] = {}
-        for k in range(1, hops + 1):
-            exact_k = 0
-            for res, exp in zip(results, expected_chains):
-                preds_k = [ent for ent, _, _ in res["path"][:k]]
-                if preds_k == exp[:k]:
-                    exact_k += 1
-            hop_recalls[k] = float(exact_k / n_chains)
+        hop_recalls = self._hop_recall_metrics(results, expected_chains, hops)
+        raw_paths = self._raw_path_results(
+            target_reasoner.memory, starts, relations, backend=resolved_backend
+        )
+        raw_hop_recalls = self._hop_recall_metrics(raw_paths, expected_chains, hops)
+
+        def _fresh_mode(refine: bool) -> tuple[dict[int, float], dict[int, float]]:
+            mem = HierarchicalHolographicEGM(
+                dim=self.memory.dim,
+                n_buckets=self.memory.n_buckets,
+                sub_dim=self.memory.sub_dim,
+                storage_dtype=(
+                    "float16" if self.memory.storage_dtype == np.float16 else "float32"
+                ),
+                refine_steps=self.memory.refine_steps,
+                refine_beta=self.memory.refine_beta,
+            )
+            reasoner = HolographicMultiHopReasoner(mem, backend=resolved_backend)
+            reasoner.store_batch(triples, refine=refine)
+            settled_results = reasoner.query_paths_batch(
+                starts, relations, steps=steps, beta=beta, backend=resolved_backend
+            )
+            settled = self._hop_recall_metrics(settled_results, expected_chains, hops)
+            raw_results = self._raw_path_results(
+                mem, starts, relations, backend=resolved_backend
+            )
+            raw = self._hop_recall_metrics(raw_results, expected_chains, hops)
+            return settled, raw
+
+        # Pure additive HRR (no supervised cross-talk refinement).
+        pure_settled, pure_raw = _fresh_mode(refine=False)
+
+        # Sequential multi-batch retention (split chains across two store_batch calls).
+        split = max(1, n_chains // 2)
+        batch1_triples = triples[: split * hops]
+        batch2_triples = triples[split * hops :]
+        batch_starts_1 = starts[:split]
+        batch_starts_2 = starts[split:]
+        batch_exp_1 = expected_chains[:split]
+        batch_exp_2 = expected_chains[split:]
+        multi_mem = HierarchicalHolographicEGM(
+            dim=self.memory.dim,
+            n_buckets=self.memory.n_buckets,
+            sub_dim=self.memory.sub_dim,
+            storage_dtype=(
+                "float16" if self.memory.storage_dtype == np.float16 else "float32"
+            ),
+            refine_steps=self.memory.refine_steps,
+            refine_beta=self.memory.refine_beta,
+        )
+        multi_reasoner = HolographicMultiHopReasoner(multi_mem, backend=resolved_backend)
+        multi_reasoner.store_batch(batch1_triples, refine=True)
+        if batch2_triples:
+            multi_reasoner.store_batch(batch2_triples, refine=True)
+        multi_results = multi_reasoner.query_paths_batch(
+            starts, relations, steps=steps, beta=beta, backend=resolved_backend
+        )
+        combined_metrics = self._hop_recall_metrics(multi_results, expected_chains, hops)
+        batch1_metrics = self._hop_recall_metrics(multi_results[:split], batch_exp_1, hops)
+        batch2_metrics = self._hop_recall_metrics(multi_results[split:], batch_exp_2, hops)
 
         report = target_reasoner.density_report()
         out: dict[str, Any] = {
@@ -358,16 +448,49 @@ class HolographicMultiHopReasoner:
             "hops_per_sec": hops_per_sec,
             "hop_recalls": hop_recalls,
             "end_to_end_recall": hop_recalls[hops],
+            "raw_hop_recalls": raw_hop_recalls,
+            "settled_delta": float(hop_recalls[hops] - raw_hop_recalls[hops]),
+            "refine_true": {
+                "refine": True,
+                "hop_recalls": {str(k): v for k, v in hop_recalls.items()},
+                "raw_hop_recalls": {str(k): v for k, v in raw_hop_recalls.items()},
+                "end_to_end_recall": hop_recalls[hops],
+                "raw_end_to_end_recall": raw_hop_recalls[hops],
+                "settled_delta": float(hop_recalls[hops] - raw_hop_recalls[hops]),
+            },
+            "refine_false": {
+                "refine": False,
+                "hop_recalls": {str(k): v for k, v in pure_settled.items()},
+                "raw_hop_recalls": {str(k): v for k, v in pure_raw.items()},
+                "end_to_end_recall": pure_settled[hops],
+                "raw_end_to_end_recall": pure_raw[hops],
+                "settled_delta": float(pure_settled[hops] - pure_raw[hops]),
+            },
+            "refine_true_recall": hop_recalls[hops],
+            "refine_false_recall": pure_settled[hops],
+            "multi_batch_retention": {
+                "refine": True,
+                "batch_size": split,
+                "batch1_recall": batch1_metrics[hops],
+                "batch2_recall": batch2_metrics[hops],
+                "combined_recall": combined_metrics[hops],
+            },
             "mean_min_confidence": float(
                 np.mean([res["min_confidence"] for res in results])
             ),
         }
         if 1 in hop_recalls:
             out["recall_1hop"] = hop_recalls[1]
+            out["raw_recall_1hop"] = raw_hop_recalls[1]
+            out["refine_false_recall_1hop"] = pure_settled[1]
         if 2 in hop_recalls:
             out["recall_2hop"] = hop_recalls[2]
+            out["raw_recall_2hop"] = raw_hop_recalls[2]
+            out["refine_false_recall_2hop"] = pure_settled[2]
         if 3 in hop_recalls:
             out["recall_3hop"] = hop_recalls[3]
+            out["raw_recall_3hop"] = raw_hop_recalls[3]
+            out["refine_false_recall_3hop"] = pure_settled[3]
         return out
 
 

@@ -181,16 +181,57 @@ class FineGrainedMoE(nn.Module):
             top_weights = top_weights / (mx.sum(top_weights, axis=-1, keepdims=True) + 1e-9)
         top_weights = top_weights.astype(x.dtype)
 
-        routed_out = mx.zeros_like(x_flat)
-        for e_idx, expert in enumerate(self.experts):
-            gate_mask = top_idx == e_idx
-            weight_e = mx.sum(mx.where(gate_mask, top_weights, 0.0), axis=-1, keepdims=True)
-            routed_out = routed_out + expert(x_flat) * weight_e
+        routed_out = self.dispatch(x_flat, top_idx, top_weights)
 
         for shared in self.shared_experts:
             routed_out = routed_out + shared(x_flat)
 
         return routed_out.reshape(batch, seq_len, hidden)
+
+    def dispatch(
+        self, x_flat: mx.array, top_idx: mx.array, top_weights: mx.array
+    ) -> mx.array:
+        """Run only the experts/tokens selected by ``top_idx``.
+
+        ``x_flat`` has shape ``(N, D)``, ``top_idx``/``top_weights`` shape
+        ``(N, K)``. Tokens are grouped by expert, each expert is evaluated only
+        on its routed token subset, and weighted contributions are scattered
+        back in a differentiable permutation. FLOPs and temporary activations
+        scale with ``N * K`` selected assignments rather than ``N * E``.
+        """
+        n_tokens, hidden = x_flat.shape
+        if n_tokens == 0:
+            return mx.zeros_like(x_flat)
+        k = top_idx.shape[-1]
+        flat_idx = top_idx.reshape(-1)
+        flat_weights = top_weights.reshape(-1)
+        token_ids = mx.repeat(
+            mx.arange(n_tokens, dtype=mx.int32), k, axis=0
+        )
+        order = mx.argsort(flat_idx, axis=0)
+        sorted_tokens = mx.take(token_ids, order, axis=0)
+        sorted_weights = mx.take(flat_weights, order, axis=0)
+        x_sorted = mx.take(x_flat, sorted_tokens, axis=0)
+
+        expert_ids = mx.arange(self.num_experts, dtype=flat_idx.dtype)
+        counts = mx.sum(
+            flat_idx[:, None] == expert_ids[None, :], axis=0
+        )
+        boundaries = mx.cumsum(counts, axis=0)
+        x_parts = mx.split(x_sorted, boundaries[:-1], axis=0)
+        w_parts = mx.split(sorted_weights[:, None], boundaries[:-1], axis=0)
+
+        routed_parts: list[mx.array] = []
+        for e_idx, expert in enumerate(self.experts):
+            if x_parts[e_idx].shape[0] == 0:
+                continue
+            routed_parts.append(expert(x_parts[e_idx]) * w_parts[e_idx])
+        if not routed_parts:
+            return mx.zeros_like(x_flat)
+        sorted_out = mx.concatenate(routed_parts, axis=0)
+        inverse_order = mx.argsort(order, axis=0)
+        unsorted_out = mx.take(sorted_out, inverse_order, axis=0)
+        return mx.sum(unsorted_out.reshape(n_tokens, k, hidden), axis=1)
 
 
 class GroupedQueryAttention(nn.Module):
@@ -218,8 +259,9 @@ class GroupedQueryAttention(nn.Module):
         self.rope = nn.RoPE(self.head_dim, traditional=False, base=config.rope_theta)
 
     def __call__(
-        self, x: mx.array, mask: mx.array | str | None = None
+        self, x: mx.array, mask: object = None
     ) -> mx.array:
+        """Run GQA; accepts dense/symbolic masks or compact packed masks."""
         batch, seq_len, _ = x.shape
 
         q = self.q_proj(x).reshape(batch, seq_len, self.n_heads, self.head_dim)
@@ -238,10 +280,13 @@ class GroupedQueryAttention(nn.Module):
         q = self.rope(q)
         k = self.rope(k)
 
-        attn_mask = "causal" if (mask is None and seq_len > 1) else mask
-        out = mx.fast.scaled_dot_product_attention(
-            q, k, v, scale=self.scale, mask=attn_mask
-        )
+        if mask is not None and hasattr(mask, "apply_attention"):
+            out = mask.apply_attention(q, k, v, scale=self.scale)
+        else:
+            attn_mask = "causal" if (mask is None and seq_len > 1) else mask
+            out = mx.fast.scaled_dot_product_attention(
+                q, k, v, scale=self.scale, mask=attn_mask
+            )
         out = out.transpose(0, 2, 1, 3).reshape(batch, seq_len, self.n_heads * self.head_dim)
         return self.o_proj(out)
 
@@ -261,7 +306,7 @@ class SomaTransformerBlock(nn.Module):
         )
 
     def __call__(
-        self, x: mx.array, mask: mx.array | str | None = None
+        self, x: mx.array, mask: object = None
     ) -> mx.array:
         h = x + self.attn(self.attn_norm(x), mask=mask)
         return h + self.mlp(self.ffn_norm(h))
@@ -283,7 +328,7 @@ class SomaScratchModel(nn.Module):
         )
 
     def forward_with_h_mid(
-        self, tokens: mx.array, mask: mx.array | str | None = None
+        self, tokens: mx.array, mask: object = None
     ) -> tuple[mx.array, mx.array]:
         """Run forward pass and return ``(logits, h_mid)`` at layer ``L // 2``."""
         h = self.tok_embeddings(tokens)
@@ -303,7 +348,7 @@ class SomaScratchModel(nn.Module):
         return logits, h_mid
 
     def __call__(
-        self, tokens: mx.array, mask: mx.array | str | None = None
+        self, tokens: mx.array, mask: object = None
     ) -> mx.array:
         logits, _ = self.forward_with_h_mid(tokens, mask=mask)
         return logits

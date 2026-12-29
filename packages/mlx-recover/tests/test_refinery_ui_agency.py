@@ -16,9 +16,17 @@ from mlx_recover.refinery_ui import make_server
 from mlx_recover.scratch_arch import PRESETS, SomaScratchModel, estimate_config_params
 
 
-def _http_request(url: str, *, method: str = "GET", payload: dict | None = None) -> tuple[int, str, dict]:
+def _http_request(
+    url: str,
+    *,
+    method: str = "GET",
+    payload: dict | None = None,
+    token: str | None = "test-token",
+) -> tuple[int, str, dict]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if payload is not None else {}
+    if token:
+        headers["X-Fnords-Token"] = token
     req = Request(url, data=data, headers=headers, method=method)
     try:
         with urlopen(req, timeout=10) as resp:
@@ -37,7 +45,10 @@ def agency_server(tmp_path: Path):
     runs_dir = tmp_path / "runs"
     runs_dir.mkdir(parents=True)
 
-    server = make_server("127.0.0.1", 0, recipes_dir=recipes_dir, runs_dir=runs_dir)
+    server = make_server(
+        "127.0.0.1", 0, recipes_dir=recipes_dir, runs_dir=runs_dir,
+        crafts_dir=tmp_path, auth_token="test-token",
+    )
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -170,6 +181,7 @@ def test_api_agency_blender_eval(agency_server: str) -> None:
         payload={
             "script": script,
             "target_objects": ["Cube", "Camera", "LIGHT"],
+            "target_bbox_bounds": [[0.0, -6.0, -0.5], [6.0, 3.0, 5.0]],
             "force_dry_run": True,
         },
     )
@@ -199,3 +211,11 @@ def test_api_agency_blender_eval(agency_server: str) -> None:
         payload={},
     )
     assert missing_status == 400
+
+    # Live Blender execution is opt-in only from the HTTP API.
+    live_status, _, live_data = _http_request(
+        f"{agency_server}/api/agency/blender/eval",
+        method="POST",
+        payload={"script": "import bpy\n", "force_dry_run": False},
+    )
+    assert live_status == 403 and "disabled" in live_data["error"]

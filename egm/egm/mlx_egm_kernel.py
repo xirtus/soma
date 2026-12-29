@@ -204,9 +204,24 @@ class MlxParallelEgmKernel:
         prefer_gpu: bool = True,
     ) -> None:
         if not HAS_MLX:
-            raise RuntimeError(
-                "MlxParallelEgmKernel requires Apple Silicon `mlx.core`, which is not installed."
-            )
+            if prefer_gpu:
+                raise RuntimeError(
+                    "MlxParallelEgmKernel requires Apple Silicon `mlx.core`, which is not installed."
+                )
+            if l2_reg < 0.0:
+                raise ValueError(f"l2_reg must be >= 0, got {l2_reg}")
+            if l4_reg < 0.0:
+                raise ValueError(f"l4_reg must be >= 0, got {l4_reg}")
+            if init_scale < 0.0:
+                raise ValueError(f"init_scale must be >= 0, got {init_scale}")
+            self.l2_reg = float(l2_reg)
+            self.l4_reg = float(l4_reg)
+            self.init_scale = float(init_scale)
+            self.device = "cpu(numpy)"
+            self._full_cache = {}
+            self._chunk_cache = {}
+            self._select_fn = None
+            return
         if l2_reg < 0.0:
             raise ValueError(f"l2_reg must be >= 0, got {l2_reg}")
         if l4_reg < 0.0:
@@ -474,6 +489,16 @@ class MlxParallelEgmKernel:
             raise ValueError(f"n_vars must be >= 2, got {n_vars}")
         if repeats < 1:
             raise ValueError(f"repeats must be >= 1, got {repeats}")
+        if not HAS_MLX:
+            return self._benchmark_cpu_only(
+                n_vars=n_vars,
+                n_restarts=n_restarts,
+                steps=steps,
+                dt=dt,
+                gamma=gamma,
+                seed=seed,
+                repeats=repeats,
+            )
 
         rng = np.random.default_rng(int(seed))
         W_raw = rng.standard_normal((n_vars, n_vars)).astype(np.float32) / np.float32(
@@ -568,6 +593,61 @@ class MlxParallelEgmKernel:
             "cpu_clamp_error": float(cpu_last["clamp_error"]),
         }
 
+    def _benchmark_cpu_only(
+        self,
+        *,
+        n_vars: int,
+        n_restarts: int,
+        steps: int,
+        dt: float,
+        gamma: float,
+        seed: int,
+        repeats: int,
+    ) -> dict[str, Any]:
+        """Honest CPU-only benchmark used when MLX/Metal is unavailable."""
+        rng = np.random.default_rng(int(seed))
+        W_raw = rng.standard_normal((n_vars, n_vars)).astype(np.float32) / np.float32(
+            math.sqrt(n_vars)
+        )
+        W_coupling = np.float32(0.5) * (W_raw + W_raw.T)
+        b_bias = rng.standard_normal(n_vars).astype(np.float32) * np.float32(0.25)
+        n_clamped = max(1, n_vars // 8)
+        clamp_mask = np.zeros(n_vars, dtype=np.float32)
+        clamp_mask[:n_clamped] = 1.0
+        clamp_values = np.zeros(n_vars, dtype=np.float32)
+        clamp_values[:n_clamped] = rng.uniform(-1.0, 1.0, size=n_clamped).astype(np.float32)
+
+        self.relax_parallel_cpu(
+            W_coupling, b_bias, clamp_mask, clamp_values,
+            n_restarts=n_restarts, steps=steps, dt=dt, gamma=gamma, seed=seed,
+        )
+        cpu_times: list[float] = []
+        cpu_last: dict[str, Any] = {}
+        for r in range(repeats):
+            cpu_last = self.relax_parallel_cpu(
+                W_coupling, b_bias, clamp_mask, clamp_values,
+                n_restarts=n_restarts, steps=steps, dt=dt, gamma=gamma,
+                seed=seed + 100 + r,
+            )
+            cpu_times.append(cpu_last["elapsed_ms"])
+        cpu_ms = float(np.median(cpu_times))
+        cpu_rps = float(n_restarts / max(cpu_ms / 1000.0, 1e-9))
+        return {
+            "n_vars": int(n_vars),
+            "n_restarts": int(n_restarts),
+            "steps": int(steps),
+            "device": "cpu(numpy)",
+            "gpu_elapsed_ms": cpu_ms,
+            "cpu_elapsed_ms": cpu_ms,
+            "gpu_restarts_per_sec": cpu_rps,
+            "cpu_restarts_per_sec": cpu_rps,
+            "speedup": 1.0,
+            "gpu_best_energy": float(cpu_last["best_energy"]),
+            "cpu_best_energy": float(cpu_last["best_energy"]),
+            "gpu_clamp_error": float(cpu_last["clamp_error"]),
+            "cpu_clamp_error": float(cpu_last["clamp_error"]),
+            "mlx_available": False,
+        }
 
 def benchmark_gpu_vs_cpu(
     n_vars: int = 64,
@@ -580,7 +660,7 @@ def benchmark_gpu_vs_cpu(
     repeats: int = 5,
 ) -> dict[str, Any]:
     """Module-level convenience wrapper for ``MlxParallelEgmKernel.benchmark_gpu_vs_cpu``."""
-    kernel = MlxParallelEgmKernel()
+    kernel = MlxParallelEgmKernel(prefer_gpu=HAS_MLX)
     return kernel.benchmark_gpu_vs_cpu(
         n_vars=n_vars,
         n_restarts=n_restarts,

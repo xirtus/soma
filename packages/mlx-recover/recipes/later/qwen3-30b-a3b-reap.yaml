@@ -51,8 +51,9 @@ stages:
   - stage: recover_lora
     max_bits: 3
     rank: 16
+    scale: 2.0
     epochs: 1
-    learning_rate: 1.0e-4
+    learning_rate: 2.0e-5
 
   - stage: validate_gate
     id: gate_final

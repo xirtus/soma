@@ -7,13 +7,13 @@ Composes directly with ``SomaScratchModel.forward_with_h_mid`` from
 3. Verifier outcome prediction (``L_outcome``)
 4. SIGReg isotropic Gaussian anti-collapse regularization (``L_sigreg``)
 
-Exports trained Tier 1 predictor weights as a ``soma.craft/0.3`` bundle
-(``predictor.safetensors`` + ``craft.toml`` with SHA-256 digest).
+Exports trained Tier 1 predictor weights as a ``soma.craft/0.2`` bundle
+(``predictor.safetensors`` + ``craft.toml`` with BLAKE3 digests).
 """
 
 from __future__ import annotations
 
-import hashlib
+import re
 import tomllib
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -31,11 +31,23 @@ from safetensors.numpy import save_file as save_safetensors
 
 from .scratch_arch import SomaScratchModel
 
-CRAFT_FORMAT = "soma.craft/0.3"
-CRAFT_KIND = "predictor"
+try:
+    import blake3 as _blake3  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover - fallback when blake3 is absent
+    _blake3 = None
+
+CRAFT_SCHEMA = "soma.craft/0.2"
+CRAFT_KIND = "other"
+_BLAKE3_HEX_RE = re.compile(r"^blake3:[0-9a-f]{64}$")
 VALID_DOMAINS: frozenset[str] = frozenset(
     {"code_exec", "blender_3d", "os_action", "math"}
 )
+
+
+def _blake3_digest(data: bytes) -> str:
+    if _blake3 is None:
+        raise RuntimeError("the 'blake3' package is required to compute blake3: digests")
+    return f"blake3:{_blake3.blake3(data).hexdigest()}"
 
 
 def _utc_now_rfc3339() -> str:
@@ -464,14 +476,18 @@ class JointLlmJepaTrainer:
         self.last_metrics = metrics
         return metrics
 
-    def export_tier1_predictor_craft(self, out_dir: Path, spine_hash: str) -> Path:
+    def export_tier1_predictor_craft(
+        self, out_dir: Path, spine_hash: str, *, license: str = "Apache-2.0"
+    ) -> Path:
         """Export trained Tier 1 predictor weights to ``predictor.safetensors`` + ``craft.toml``.
 
-        Writes a ``soma.craft/0.3`` (``kind = "predictor"``) bundle with a
-        SHA-256 digest of ``predictor.safetensors`` ready for Tier 1 mounting.
+        Writes a contract-valid ``soma.craft/0.2`` bundle (``kind = "other"``,
+        ``runtime = soma-tier1-jepa``) with BLAKE3 digests of the weights file.
         """
         if not spine_hash:
             raise ValueError("spine_hash must be non-empty")
+        if not license:
+            raise ValueError("license must be non-empty")
 
         out_path = Path(out_dir)
         out_path.mkdir(parents=True, exist_ok=True)
@@ -496,27 +512,43 @@ class JointLlmJepaTrainer:
         save_safetensors(tensors, str(weights_path))
 
         raw_bytes = weights_path.read_bytes()
-        sha256_digest = f"sha256:{hashlib.sha256(raw_bytes).hexdigest()}"
+        weights_blake3 = _blake3_digest(raw_bytes)
 
         craft_name = out_path.name[:-6] if out_path.name.endswith(".craft") else out_path.name
         if not craft_name:
             craft_name = "tier1-jepa-predictor"
 
-        craft_doc: dict[str, Any] = {
-            "format": CRAFT_FORMAT,
-            "kind": CRAFT_KIND,
-            "name": craft_name,
-            "version": "0.1.0",
-            "created_at": _utc_now_rfc3339(),
+        if _BLAKE3_HEX_RE.match(str(spine_hash)):
+            base_hash = str(spine_hash)
+        else:
+            base_hash = _blake3_digest(str(spine_hash).encode("utf-8"))
+
+        ext: dict[str, Any] = {
             "spine_hash": str(spine_hash),
             "weights_file": "predictor.safetensors",
-            "predictor_sha256": sha256_digest,
+            "predictor_blake3": weights_blake3,
             "spine_hidden_size": int(self.spine_dim),
             "latent_dim": int(self.latent_dim),
             "predictor_hidden_dim": int(self.predictor_hidden_dim),
             "ema_tau": float(self.ema_tau),
             "train_steps": int(self.step_count),
             "domains": sorted(VALID_DOMAINS),
+        }
+        if self.last_metrics:
+            ext["metrics"] = {k: float(v) for k, v in self.last_metrics.items()}
+
+        craft_doc: dict[str, Any] = {
+            "schema": CRAFT_SCHEMA,
+            "kind": CRAFT_KIND,
+            "name": craft_name,
+            "version": "0.1.0",
+            "license": license,
+            "created_at": _utc_now_rfc3339(),
+            "base": {
+                "model_id": f"spine:{spine_hash}",
+                "hash": base_hash,
+                "quantization": "none",
+            },
             "runtime": {
                 "id": "soma-tier1-jepa",
                 "version": "1",
@@ -525,15 +557,12 @@ class JointLlmJepaTrainer:
                 {
                     "path": "predictor.safetensors",
                     "size": len(raw_bytes),
-                    "sha256": sha256_digest,
+                    "hash": weights_blake3,
                     "role": "weights",
                 }
             ],
+            "ext": {"jepa": ext},
         }
-        if self.last_metrics:
-            craft_doc["metrics"] = {
-                k: float(v) for k, v in self.last_metrics.items()
-            }
 
         craft_toml_path = out_path / "craft.toml"
         craft_toml_path.write_text(tomli_w.dumps(craft_doc), encoding="utf-8")
@@ -543,36 +572,44 @@ class JointLlmJepaTrainer:
 def verify_tier1_predictor_craft(
     craft_dir: Path, expected_spine_hash: str | None = None
 ) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
-    """Verify ``craft.toml`` metadata and SHA-256 digest, and load ``predictor.safetensors``."""
+    """Verify ``craft.toml`` metadata and BLAKE3 digest, and load ``predictor.safetensors``."""
     bundle_dir = Path(craft_dir)
     craft_toml = bundle_dir / "craft.toml"
     if not craft_toml.is_file():
         raise FileNotFoundError(f"missing craft.toml in {bundle_dir}")
 
     doc = tomllib.loads(craft_toml.read_text(encoding="utf-8"))
-    if doc.get("format") != CRAFT_FORMAT:
+    if doc.get("schema") != CRAFT_SCHEMA:
         raise ValueError(
-            f"unexpected craft format {doc.get('format')!r}, expected {CRAFT_FORMAT!r}"
+            f"unexpected craft schema {doc.get('schema')!r}, expected {CRAFT_SCHEMA!r}"
         )
     if doc.get("kind") != CRAFT_KIND:
         raise ValueError(
             f"unexpected craft kind {doc.get('kind')!r}, expected {CRAFT_KIND!r}"
         )
-    if expected_spine_hash is not None and doc.get("spine_hash") != expected_spine_hash:
+    ext = doc.get("ext", {}).get("jepa") if isinstance(doc.get("ext"), dict) else None
+    if not isinstance(ext, dict):
+        raise ValueError("craft.toml is missing ext.jepa metadata")
+    if expected_spine_hash is not None and ext.get("spine_hash") != expected_spine_hash:
         raise ValueError(
-            f"spine_hash mismatch: expected {expected_spine_hash!r}, got {doc.get('spine_hash')!r}"
+            f"spine_hash mismatch: expected {expected_spine_hash!r}, got {ext.get('spine_hash')!r}"
         )
 
-    weights_rel = doc.get("weights_file", "predictor.safetensors")
+    files = {f["path"]: f for f in doc.get("files", []) if isinstance(f, dict) and "path" in f}
+    weights_rel = ext.get("weights_file", "predictor.safetensors")
     weights_path = bundle_dir / weights_rel
     if not weights_path.is_file():
         raise FileNotFoundError(f"missing weights file {weights_path}")
+    declared = files.get(weights_rel)
+    if declared is None:
+        raise ValueError(f"{weights_rel!r} is not listed in craft.toml files")
 
-    actual_sha256 = f"sha256:{hashlib.sha256(weights_path.read_bytes()).hexdigest()}"
-    if doc.get("predictor_sha256") != actual_sha256:
+    actual_blake3 = _blake3_digest(weights_path.read_bytes())
+    expected_blake3 = ext.get("predictor_blake3") or declared.get("hash")
+    if expected_blake3 != actual_blake3 or declared.get("hash") != actual_blake3:
         raise ValueError(
-            f"SHA-256 mismatch for {weights_rel}: manifest has {doc.get('predictor_sha256')!r}, "
-            f"actual is {actual_sha256!r}"
+            f"BLAKE3 mismatch for {weights_rel}: manifest has {expected_blake3!r}, "
+            f"actual is {actual_blake3!r}"
         )
 
     weights = load_safetensors(str(weights_path))

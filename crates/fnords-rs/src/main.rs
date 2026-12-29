@@ -339,6 +339,7 @@ fn real_main() -> Result<u8> {
                     max_rows,
                     chunk_chars,
                     seed: seed as i64,
+                    include_eval_sources: false,
                 };
                 cfg.check()?;
                 fnords::calib::build_from_config(&cfg, &out)?
