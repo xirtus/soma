@@ -10,6 +10,7 @@
 
 use crate::pattern::Pattern;
 use crate::value::{parse_json, Value};
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -142,10 +143,11 @@ fn is_type(v: &Value, t: &str) -> Result<bool, String> {
         "string" => matches!(v, Value::Str(_)),
         "boolean" => matches!(v, Value::Bool(_)),
         "null" => matches!(v, Value::Null),
-        "number" => matches!(v, Value::Int(_) | Value::Float(_)),
+        "number" => matches!(v, Value::Int(_)) || matches!(v, Value::Float(f) if f.is_finite()),
         "integer" => match v {
             Value::Int(_) => true,
-            Value::Float(f) => f.is_finite() && *f == (*f as i64) as f64,
+            // i64::MAX rounds up to 2^63 in f64; require strict `<` so 2^63 does not saturate.
+            Value::Float(f) => f.is_finite() && *f >= i64::MIN as f64 && *f < i64::MAX as f64 && *f == (*f as i64) as f64,
             _ => false,
         },
         t => return Err(format!("schema: unknown type {t}")),
@@ -209,14 +211,18 @@ fn validate_schema(schema: &Value, v: &Value, path: &str, out: &mut Vec<Issue>) 
             }
             "minimum" | "maximum" | "exclusiveMinimum" | "exclusiveMaximum" => {
                 if let (Some(x), Some(lim)) = (if matches!(v, Value::Bool(_)) { None } else { v.num() }, num(k)?) {
-                    let bad = match k.as_str() {
-                        "minimum" => x < lim,
-                        "maximum" => x > lim,
-                        "exclusiveMinimum" => x <= lim,
-                        _ => x >= lim,
-                    };
-                    if bad {
-                        out.push(issue("schema", path, &format!("breaks {k} {lim}")));
+                    if !x.is_finite() {
+                        out.push(issue("schema", path, "is not a finite number"));
+                    } else {
+                        let bad = match k.as_str() {
+                            "minimum" => x < lim,
+                            "maximum" => x > lim,
+                            "exclusiveMinimum" => x <= lim,
+                            _ => x >= lim,
+                        };
+                        if bad {
+                            out.push(issue("schema", path, &format!("breaks {k} {lim}")));
+                        }
                     }
                 }
             }
@@ -315,8 +321,17 @@ pub fn speed_metric(name: &str) -> bool {
 
 /// P(X >= wins) for X ~ Binomial(wins + losses, 1/2), computed exactly as the
 /// Python side does (terms scaled so the middle one is 1, summed in order).
+/// Largest paired-task count the exact sign test is evaluated for. Larger
+/// inputs yield NaN and the paired-pvalue rule rejects them, bounding work and
+/// memory for untrusted receipts.
+pub const MAX_SIGN_TEST_N: u64 = 1_000_000;
+
 pub fn sign_test_p(wins: u64, losses: u64) -> f64 {
-    let n = (wins + losses) as usize;
+    let Some(n) = wins.checked_add(losses) else { return f64::NAN };
+    if n > MAX_SIGN_TEST_N {
+        return f64::NAN;
+    }
+    let n = n as usize;
     if n == 0 {
         return 1.0;
     }
@@ -341,8 +356,26 @@ pub fn sign_test_p(wins: u64, losses: u64) -> f64 {
 
 /// `tol == max(k * sqrt(p (1 - p) / n), 1 / n)`, compared squared (no square root in `core`).
 pub fn tolerance_ok(tol: f64, p: f64, n: u64, k: f64) -> bool {
-    let want = (k * k * p * (1.0 - p) / n as f64).max(1.0 / (n * n) as f64);
-    (tol * tol - want).abs() <= 1e-9 * want
+    if n == 0 || !tol.is_finite() || !p.is_finite() || !k.is_finite() {
+        return false;
+    }
+    if tol < 0.0 || k < 0.0 || !(0.0..=1.0).contains(&p) {
+        return false;
+    }
+    let nf = n as f64;
+    let kk = k * k;
+    if !kk.is_finite() {
+        return false;
+    }
+    let want = (kk * p * (1.0 - p) / nf).max(1.0 / (nf * nf));
+    if !want.is_finite() || want <= 0.0 {
+        return false;
+    }
+    let tol2 = tol * tol;
+    if !tol2.is_finite() {
+        return false;
+    }
+    (tol2 - want).abs() <= 1e-9 * want
 }
 
 fn s<'v>(v: &'v Value, keys: &[&str]) -> &'v str {
@@ -357,6 +390,22 @@ fn n(v: &Value, keys: &[&str]) -> f64 {
     v.at(keys).and_then(|x| x.num()).unwrap_or(0.0)
 }
 
+fn int_at(v: &Value, keys: &[&str]) -> Option<i128> {
+    match v.at(keys) {
+        Some(Value::Int(i)) => Some(*i as i128),
+        Some(Value::Float(f)) if f.is_finite() && *f >= i64::MIN as f64 && *f < i64::MAX as f64 && *f == (*f as i64) as f64 => Some(*f as i128),
+        _ => None,
+    }
+}
+
+fn uint_at(v: &Value, keys: &[&str]) -> Option<u64> {
+    match v.at(keys) {
+        Some(Value::Int(i)) if *i >= 0 => Some(*i as u64),
+        Some(Value::Float(f)) if f.is_finite() && *f >= 0.0 && *f < u64::MAX as f64 && *f == (*f as u64) as f64 => Some(*f as u64),
+        _ => None,
+    }
+}
+
 fn rules(d: &Value, kind: &str) -> Vec<Issue> {
     let mut out = Vec::new();
     match kind {
@@ -365,8 +414,8 @@ fn rules(d: &Value, kind: &str) -> Vec<Issue> {
             if d.get("parent").is_some() && s(d, &["parent", "hash"]) == s(d, &["hash"]) {
                 out.push(issue("base-parent", "parent/hash", "a base is not its own parent"));
             }
-            let hs: Vec<&str> = arr(d, &["absorbed"]).iter().map(|a| s(a, &["hash"])).collect();
-            if hs.iter().enumerate().any(|(i, h)| hs[..i].contains(h)) {
+            let mut seen = BTreeSet::new();
+            if arr(d, &["absorbed"]).iter().any(|a| !seen.insert(s(a, &["hash"]))) {
                 out.push(issue("absorbed-unique", "absorbed", "a craft is absorbed at most once"));
             }
         }
@@ -376,10 +425,26 @@ fn rules(d: &Value, kind: &str) -> Vec<Issue> {
                     out.push(issue("spine-path", "spine/path", "must be a relative path inside the bundle"));
                 }
             }
-            let listed: Vec<&str> = arr(d, &["receipts"]).iter().map(|r| s(r, &["hash"])).collect();
+            for key in ["crafts", "handbooks"] {
+                for (i, item) in arr(d, &[key]).iter().enumerate() {
+                    if let Some(p) = item.get("path").and_then(|p| p.str()) {
+                        if bad_relative_path(p) {
+                            out.push(issue("spine-path", &format!("{key}/{i}/path"), "must be a relative path inside the bundle"));
+                        }
+                    }
+                }
+            }
+            for (i, r) in arr(d, &["receipts"]).iter().enumerate() {
+                if let Some(p) = r.get("path").and_then(|p| p.str()) {
+                    if bad_relative_path(p) {
+                        out.push(issue("spine-path", &format!("receipts/{i}/path"), "must be a relative path inside the bundle"));
+                    }
+                }
+            }
+            let listed: BTreeSet<&str> = arr(d, &["receipts"]).iter().map(|r| s(r, &["hash"])).collect();
             for (i, c) in arr(d, &["crafts"]).iter().enumerate() {
                 if let Some(r) = c.get("receipt").and_then(|r| r.str()) {
-                    if !listed.contains(&r) {
+                    if !listed.contains(r) {
                         out.push(issue("epoch-receipt-listed", &format!("crafts/{i}/receipt"), "the receipt is not listed under receipts"));
                     }
                 }
@@ -404,20 +469,21 @@ pub fn bad_relative_path(p: &str) -> bool {
 
 /// Rule egm-ports (0.3 draft): the graph is closed over its own node types and names each tensor once.
 fn egm_rules(d: &Value, out: &mut Vec<Issue>) {
-    let nodes: Vec<&str> = arr(d, &["nodes"]).iter().map(|n| s(n, &["type"])).collect();
-    if nodes.iter().enumerate().any(|(i, n)| nodes[..i].contains(n)) {
+    let nodes: BTreeSet<&str> = arr(d, &["nodes"]).iter().map(|n| s(n, &["type"])).collect();
+    let node_count = arr(d, &["nodes"]).len();
+    if nodes.len() != node_count {
         out.push(issue("egm-ports", "nodes", "a node type is declared twice"));
     }
     let factors = arr(d, &["factors"]);
-    let types: Vec<&str> = factors.iter().map(|f| s(f, &["type"])).collect();
-    if types.iter().enumerate().any(|(i, t)| types[..i].contains(t)) {
+    let types: BTreeSet<&str> = factors.iter().map(|f| s(f, &["type"])).collect();
+    if types.len() != factors.len() {
         out.push(issue("egm-ports", "factors", "a factor type is declared twice"));
     }
-    let mut tensors: Vec<&str> = Vec::new();
+    let mut tensors: BTreeSet<&str> = BTreeSet::new();
     for (i, f) in factors.iter().enumerate() {
         for (j, port) in arr(f, &["ports"]).iter().enumerate() {
             let at = format!("factors/{i}/ports/{j}");
-            if !nodes.contains(&s(port, &["node"])) {
+            if !nodes.contains(s(port, &["node"])) {
                 out.push(issue("egm-ports", &at, "the port's node is not a declared node type"));
             }
             let (w, b) = (port.get("weight").and_then(|x| x.str()), port.get("bias").and_then(|x| x.str()));
@@ -429,10 +495,9 @@ fn egm_rules(d: &Value, out: &mut Vec<Issue>) {
             }
             for (k, t) in [("weight", w), ("bias", b)] {
                 if let Some(t) = t {
-                    if tensors.contains(&t) {
+                    if !tensors.insert(t) {
                         out.push(issue("egm-ports", &format!("{at}/{k}"), "the tensor is named twice"));
                     }
-                    tensors.push(t);
                 }
             }
         }
@@ -442,18 +507,26 @@ fn egm_rules(d: &Value, out: &mut Vec<Issue>) {
 /// Rules weights-unique and weights-ranges (0.3 draft).
 fn weights_rules(d: &Value, out: &mut Vec<Issue>) {
     let ts = arr(d, &["tensors"]);
-    let names: Vec<&str> = ts.iter().map(|t| s(t, &["name"])).collect();
-    if names.iter().enumerate().any(|(i, n)| names[..i].contains(n)) {
+    let mut names = BTreeSet::new();
+    if ts.iter().any(|t| !names.insert(s(t, &["name"]))) {
         out.push(issue("weights-unique", "tensors", "a tensor name appears twice"));
     }
     // (shard, start, stop, index), sorted: a tensor overlaps if it starts before the furthest end so far in its shard.
-    let mut rows: Vec<(&str, f64, f64, usize)> = ts.iter().enumerate().map(|(i, t)| (s(t, &["shard"]), n(t, &["offset"]), n(t, &["offset"]) + n(t, &["size"]), i)).collect();
-    rows.sort_by(|a, b| a.0.cmp(b.0).then(a.1.total_cmp(&b.1)).then(a.2.total_cmp(&b.2)).then(a.3.cmp(&b.3)));
+    let mut rows: Vec<(&str, i128, i128, usize)> = ts
+        .iter()
+        .enumerate()
+        .map(|(i, t)| {
+            let start = int_at(t, &["offset"]).unwrap_or(0);
+            let stop = start.saturating_add(int_at(t, &["size"]).unwrap_or(0));
+            (s(t, &["shard"]), start, stop, i)
+        })
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(b.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)).then(a.3.cmp(&b.3)));
     let mut bad: Vec<usize> = Vec::new();
-    let (mut shard, mut end) = ("", 0.0);
+    let (mut shard, mut end) = ("", 0i128);
     for (sh, start, stop, i) in rows {
         if sh != shard {
-            (shard, end) = (sh, 0.0);
+            (shard, end) = (sh, 0);
         }
         if start < end {
             bad.push(i);
@@ -476,7 +549,11 @@ fn metrics(m: Option<&Value>, path: &str, out: &mut Vec<Issue>) {
 
 fn shard(d: &Value, out: &mut Vec<Issue>) {
     if let Some(sh) = d.at(&["suite", "shard"]) {
-        if n(sh, &["index"]) >= n(sh, &["count"]) {
+        if let (Some(index), Some(count)) = (int_at(sh, &["index"]), int_at(sh, &["count"])) {
+            if index >= count {
+                out.push(issue("shard-range", "suite/shard", "index must be below count"));
+            }
+        } else if n(sh, &["index"]) >= n(sh, &["count"]) {
             out.push(issue("shard-range", "suite/shard", "index must be below count"));
         }
     }
@@ -493,7 +570,17 @@ fn craft_rules(d: &Value, out: &mut Vec<Issue>) {
         }
     }
     let files = arr(d, &["files"]);
-    let file = |p: &str| files.iter().find(|f| s(f, &["path"]) == p);
+    let mut file_map: BTreeMap<&str, &Value> = BTreeMap::new();
+    let mut duplicated = false;
+    for f in files {
+        if file_map.insert(s(f, &["path"]), f).is_some() {
+            duplicated = true;
+        }
+    }
+    if duplicated {
+        out.push(issue("files-unique", "files", "a file path appears twice"));
+    }
+    let file = |p: &str| file_map.get(p).copied();
     if let Some(organ) = d.get("organ") {
         if s(d, &["kind"]) != "organ" {
             out.push(issue("organ-kind", "organ", "only kind = 'organ' crafts have an [organ] table"));
@@ -506,13 +593,13 @@ fn craft_rules(d: &Value, out: &mut Vec<Issue>) {
             out.push(issue("organ-weights", "organ/weights", &format!("{w:?} must be a {ext} file listed in files with role weights")));
         }
     }
-    let mut seen: Vec<&str> = alloc::vec![s(d, &["base", "hash"])];
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
+    seen.insert(s(d, &["base", "hash"]));
     for (i, c) in arr(d, &["compatible"]).iter().enumerate() {
         let h = s(c, &["hash"]);
-        if seen.contains(&h) {
+        if !seen.insert(h) {
             out.push(issue("compatible-distinct", &format!("compatible/{i}"), "repeats base.hash or another compatible base"));
         }
-        seen.push(h);
     }
     if let Some(tv) = d.at(&["router", "trigger_vec"]).and_then(|x| x.str()) {
         if file(tv).is_none() {
@@ -538,22 +625,43 @@ fn receipt_rules(d: &Value, out: &mut Vec<Issue>) {
     metrics(res.get("baseline"), "results/baseline", out);
     metrics(res.get("candidate"), "results/candidate", out);
     let passed = d.at(&["gate", "passed"]).and_then(|p| p.bool()).unwrap_or(false);
-    let ok = crate::gate::evaluate_gate(res.get("baseline").unwrap_or(&Value::Null), res.get("candidate").unwrap_or(&Value::Null), s(&res, &["primary_metric"]), n(d, &["gate", "policy", "min_delta"]), n(d, &["gate", "policy", "max_regression"])).0;
+    let min_delta = n(d, &["gate", "policy", "min_delta"]);
+    let max_regression = n(d, &["gate", "policy", "max_regression"]);
+    if !min_delta.is_finite() || min_delta < 0.0 {
+        out.push(issue("gate-consistent", "gate/policy/min_delta", "min_delta must be a finite non-negative number"));
+    }
+    if !max_regression.is_finite() || max_regression < 0.0 {
+        out.push(issue("gate-consistent", "gate/policy/max_regression", "max_regression must be a finite non-negative number"));
+    }
+    let ok = crate::gate::evaluate_gate(res.get("baseline").unwrap_or(&Value::Null), res.get("candidate").unwrap_or(&Value::Null), s(&res, &["primary_metric"]), min_delta, max_regression).0;
     if passed && !ok {
         out.push(issue("gate-consistent", "gate/passed", "the gate says passed but its own numbers do not satisfy its policy"));
     }
     if let Some(pt) = d.at(&["gate", "paired"]) {
-        let (w, l, t) = (n(pt, &["wins"]) as u64, n(pt, &["losses"]) as u64, n(pt, &["ties"]) as u64);
+        let counts = (uint_at(pt, &["wins"]), uint_at(pt, &["losses"]), uint_at(pt, &["ties"]));
         let p = n(pt, &["p_value"]);
-        if (sign_test_p(w, l) - p).abs() > 1e-9 {
-            out.push(issue("paired-pvalue", "gate/paired/p_value", "does not match the exact sign test on wins and losses"));
-        } else if passed && p > n(pt, &["alpha"]) {
-            out.push(issue("paired-gate", "gate/passed", "the gate says passed but the paired test is above alpha"));
-        }
-        if let Some(tasks) = d.at(&["suite", "tasks"]).and_then(|x| x.num()) {
-            if (w + l + t) as f64 > tasks {
-                out.push(issue("paired-count", "gate/paired", "more paired tasks than the suite has"));
+        if let (Some(w), Some(l), Some(t)) = counts {
+            let wl = w.checked_add(l);
+            let supported = wl.is_some_and(|n| n <= MAX_SIGN_TEST_N);
+            if !supported || !p.is_finite() {
+                out.push(issue("paired-pvalue", "gate/paired/p_value", "paired counts or p_value are outside the supported range"));
+            } else {
+                let wl = wl.unwrap_or(0);
+                let pv = sign_test_p(w, l);
+                if !pv.is_finite() || (pv - p).abs() > 1e-9 {
+                    out.push(issue("paired-pvalue", "gate/paired/p_value", "does not match the exact sign test on wins and losses"));
+                } else if passed && p > n(pt, &["alpha"]) {
+                    out.push(issue("paired-gate", "gate/passed", "the gate says passed but the paired test is above alpha"));
+                }
+                if let Some(tasks) = d.at(&["suite", "tasks"]).and_then(|x| x.num()) {
+                    let total = wl.checked_add(t);
+                    if total.is_none() || total.is_some_and(|total| total as f64 > tasks) {
+                        out.push(issue("paired-count", "gate/paired", "more paired tasks than the suite has"));
+                    }
+                }
             }
+        } else {
+            out.push(issue("paired-pvalue", "gate/paired/p_value", "paired counts or p_value are outside the supported range"));
         }
     }
     if let Some(hub) = d.at(&["attestation", "hub"]) {
@@ -567,7 +675,8 @@ fn receipt_rules(d: &Value, out: &mut Vec<Issue>) {
         for (i, r) in arr(hub, &["reproduced"]).iter().enumerate() {
             let (tol, measured, claimed) = (n(r, &["tolerance"]), n(r, &["measured"]), n(r, &["claimed"]));
             let agrees = r.get("agrees").and_then(|a| a.bool()).unwrap_or(false);
-            if !tolerance_ok(tol, measured, n(r, &["n"]) as u64, k) {
+            let n_count = uint_at(r, &["n"]).unwrap_or(0);
+            if !tolerance_ok(tol, measured, n_count, k) {
                 out.push(issue("reproduce-tolerance", &format!("attestation/hub/reproduced/{i}/tolerance"), "is not max(k*sqrt(p(1-p)/n), 1/n)"));
             } else if agrees != ((claimed - measured).abs() <= tol + 1e-12) {
                 out.push(issue("reproduce-tolerance", &format!("attestation/hub/reproduced/{i}/agrees"), "contradicts claimed, measured and tolerance"));

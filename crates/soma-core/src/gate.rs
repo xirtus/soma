@@ -45,29 +45,27 @@ fn check_sandbox(v: Option<&Value>, what: &str, field: &str) -> Result<(), Strin
     need(v.is_some_and(|s| is_str(s.get("kind")) && matches!(s.get("network"), Some(Value::Bool(_)))), what, field)
 }
 
-/// Checks the fields of a `soma.eval_report/0.1` this crate reads.
+/// Checks a `soma.eval_report/0.1` or `/0.2` in full against the contract schema.
 pub fn check_report(doc: &Value) -> Result<(), String> {
-    let what = "eval_report";
-    need(doc.get("schema").and_then(|s| s.str()) == Some("soma.eval_report/0.1"), what, "schema")?;
-    check_suite(doc, what)?;
-    need(is_str(doc.at(&["target", "model"])), what, "target.model")?;
-    need(doc.at(&["target", "base_hash"]).is_none() || is_hash(doc.at(&["target", "base_hash"])), what, "target.base_hash")?;
-    need(doc.at(&["target", "crafts"]).is_none_or(|c| c.arr().is_some_and(|a| a.iter().all(|h| is_hash(Some(h))))), what, "target.crafts")?;
-    need(is_str(doc.at(&["environment", "runner"])), what, "environment.runner")?;
-    check_sandbox(doc.at(&["environment", "sandbox"]), what, "environment.sandbox")?;
-    need(is_metrics(doc.get("metrics")), what, "metrics")?;
-    need(is_str(doc.get("started_at")), what, "started_at")?;
-    need(is_str(doc.get("finished_at")), what, "finished_at")
+    crate::contract::validate(doc, false).map(|_| ())
 }
 
 /// Checks the fields of a `soma.receipt/0.1` this crate reads; a 0.2 receipt
-/// is validated in full first.
+/// is validated in full first. Hub receipts must carry a valid signature.
 pub fn check_receipt(doc: &Value) -> Result<(), String> {
+    check_receipt_fields(doc)?;
+    verify_receipt_signature(doc, None)
+}
+
+fn check_receipt_fields(doc: &Value) -> Result<(), String> {
     let what = "receipt";
     if doc.get("schema").and_then(|s| s.str()) == Some("soma.receipt/0.2") {
         crate::contract::validate(doc, false)?;
     } else {
         need(doc.get("schema").and_then(|s| s.str()) == Some("soma.receipt/0.1"), what, "schema")?;
+    }
+    if doc.get("signature").is_some() {
+        crate::sig::verify_doc(doc, None).map_err(|e| format!("invalid {what}: {e}"))?;
     }
     need(one_of(doc.at(&["subject", "kind"]), &["craft", "epoch", "base"]), what, "subject.kind")?;
     need(is_str(doc.at(&["subject", "name"])), what, "subject.name")?;
@@ -84,9 +82,30 @@ pub fn check_receipt(doc: &Value) -> Result<(), String> {
     need(is_metrics(doc.at(&["results", "baseline"])), what, "results.baseline")?;
     need(is_metrics(doc.at(&["results", "candidate"])), what, "results.candidate")?;
     need(matches!(doc.at(&["gate", "passed"]), Some(Value::Bool(_))), what, "gate.passed")?;
-    need(doc.at(&["gate", "policy", "min_delta"]).and_then(|v| v.num()).is_some(), what, "gate.policy.min_delta")?;
-    need(doc.at(&["gate", "policy", "max_regression"]).and_then(|v| v.num()).is_some_and(|x| x >= 0.0), what, "gate.policy.max_regression")?;
+    need(
+        doc.at(&["gate", "policy", "min_delta"]).and_then(|v| v.num()).is_some_and(|x| x.is_finite() && x >= 0.0),
+        what,
+        "gate.policy.min_delta",
+    )?;
+    need(
+        doc.at(&["gate", "policy", "max_regression"]).and_then(|v| v.num()).is_some_and(|x| x.is_finite() && x >= 0.0),
+        what,
+        "gate.policy.max_regression",
+    )?;
     need(is_str(doc.get("issued_at")), what, "issued_at")
+}
+
+/// Verifies a receipt's signature when present, and requires one for hub receipts.
+/// With `trusted`, the signer must be one of those pinned keys.
+pub(crate) fn verify_receipt_signature(doc: &Value, trusted: Option<&[&str]>) -> Result<(), String> {
+    let hub = doc.at(&["attestation", "level"]).and_then(|l| l.str()) == Some("hub");
+    if doc.get("signature").is_some() {
+        crate::sig::verify_doc(doc, trusted).map(|_| ()).map_err(|e| format!("invalid receipt: {e}"))
+    } else if hub {
+        Err("invalid receipt: hub receipt is not signed".into())
+    } else {
+        Ok(())
+    }
 }
 
 /// A string as Python's `repr` shows it, for messages that match the harness's.
@@ -116,13 +135,22 @@ fn py_repr(s: &str) -> String {
 /// may drop by more than `max_regression` or be missing from the candidate.
 /// Returns whether it passed and, when not, why.
 pub fn evaluate_gate(baseline: &Value, candidate: &Value, primary_metric: &str, min_delta: f64, max_regression: f64) -> (bool, Vec<String>) {
+    if !min_delta.is_finite() || !max_regression.is_finite() {
+        return (false, alloc::vec!["gate policy must be finite numbers".into()]);
+    }
     let num = |m: &Value, k: &str| m.get(k).and_then(|v| v.num());
     let (Some(b), Some(c)) = (num(baseline, primary_metric), num(candidate, primary_metric)) else {
         return (false, alloc::vec![format!("primary metric {} missing from results", py_repr(primary_metric))]);
     };
+    if !b.is_finite() || !c.is_finite() {
+        return (false, alloc::vec![format!("primary metric {} is not a finite number", py_repr(primary_metric))]);
+    }
     let eps = 1e-12;
     let mut reasons = Vec::new();
     let delta = c - b;
+    if !delta.is_finite() {
+        return (false, alloc::vec![format!("primary metric {} gained a non-finite amount", py_repr(primary_metric))]);
+    }
     if delta + eps < min_delta {
         reasons.push(format!("{primary_metric}: gained {delta:+.4}, needs {min_delta:+.4}"));
     }
@@ -130,6 +158,7 @@ pub fn evaluate_gate(baseline: &Value, candidate: &Value, primary_metric: &str, 
     others.sort_by(|a, b| a.0.cmp(b.0));
     for (m, b) in others {
         match (b, num(candidate, m)) {
+            (Some(b), Some(c)) if !b.is_finite() || !c.is_finite() => reasons.push(format!("{m}: not a finite number")),
             (Some(b), Some(c)) if b - c > max_regression + eps => reasons.push(format!("{m}: dropped {:.4}, limit {max_regression:.4}", b - c)),
             (Some(_), Some(_)) => {}
             _ => reasons.push(format!("{m}: missing from candidate")),
@@ -164,6 +193,14 @@ fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
     }
 }
 
+fn opt_same(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (None, None) => true,
+        (Some(a), Some(b)) => same(Some(a), Some(b)),
+        _ => false,
+    }
+}
+
 fn obj(pairs: Vec<(&str, Value)>) -> Value {
     Value::Obj(pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
@@ -175,14 +212,33 @@ pub fn build_receipt(t: &Terms<'_>, baseline_report: &Value, candidate_report: &
     if !same(baseline_report.get("suite"), candidate_report.get("suite")) {
         return Err("baseline and candidate reports are from different suites".into());
     }
+    if !opt_same(baseline_report.at(&["target", "sampling"]), candidate_report.at(&["target", "sampling"])) {
+        return Err("baseline and candidate reports used different sampling settings".into());
+    }
+    let base_hash = t.base.get("hash").and_then(|h| h.str());
+    for (tag, r) in [("baseline", baseline_report), ("candidate", candidate_report)] {
+        if let Some(bh) = r.at(&["target", "base_hash"]).and_then(|h| h.str()) {
+            if Some(bh) != base_hash {
+                return Err(format!("{tag} report was measured on a different base"));
+            }
+        }
+    }
+    if !t.min_delta.is_finite() || !t.max_regression.is_finite() || t.min_delta < 0.0 || t.max_regression < 0.0 {
+        return Err("gate policy must be finite and non-negative".into());
+    }
     let (b, c) = (baseline_report.get("metrics").ok_or("metrics")?, candidate_report.get("metrics").ok_or("metrics")?);
     let (passed, reasons) = evaluate_gate(b, c, t.primary_metric, t.min_delta, t.max_regression);
     let mut gate = alloc::vec![("passed", Value::Bool(passed)), ("policy", obj(alloc::vec![("min_delta", Value::Float(t.min_delta)), ("max_regression", Value::Float(t.max_regression))]))];
     if !reasons.is_empty() {
         gate.push(("reasons", Value::Arr(reasons.into_iter().map(Value::Str).collect())));
     }
+    let v02 = baseline_report.get("schema").and_then(|s| s.str()) == Some("soma.eval_report/0.2")
+        || candidate_report.get("schema").and_then(|s| s.str()) == Some("soma.eval_report/0.2")
+        || t.base.get("family").is_some()
+        || ["tier", "shard", "budget"].iter().any(|k| candidate_report.at(&["suite", k]).is_some());
+    let schema = if v02 { "soma.receipt/0.2" } else { "soma.receipt/0.1" };
     let mut receipt = alloc::vec![
-        ("schema", Value::Str("soma.receipt/0.1".into())),
+        ("schema", Value::Str(schema.into())),
         ("subject", t.subject.clone()),
         ("base", t.base.clone()),
         ("suite", candidate_report.get("suite").cloned().ok_or("suite")?),
@@ -207,19 +263,35 @@ pub fn build_receipt(t: &Terms<'_>, baseline_report: &Value, candidate_report: &
         receipt.push(("reproduce", r.clone()));
     }
     let receipt = obj(receipt);
-    check_receipt(&receipt)?;
+    check_receipt_fields(&receipt)?;
     Ok(receipt)
 }
 
 /// A receipt only counts for the exact subject and base it names, and a gate
 /// it says passed must pass on its own numbers.
 pub fn check_receipt_matches(receipt: &Value, subject_hash: &str, base_hash: &str) -> Result<(), String> {
+    check_receipt_matches_trusted(receipt, subject_hash, base_hash, &[])
+}
+
+/// Like [`check_receipt_matches`], also requiring the signer (if any) to be in
+/// `trusted` when that list is non-empty. Hub receipts must carry a signature.
+pub fn check_receipt_matches_trusted(receipt: &Value, subject_hash: &str, base_hash: &str, trusted: &[&str]) -> Result<(), String> {
     check_receipt(receipt)?;
+    let tr = if trusted.is_empty() { None } else { Some(trusted) };
+    verify_receipt_signature(receipt, tr)?;
     if receipt.at(&["subject", "hash"]).and_then(|v| v.str()) != Some(subject_hash) {
         return Err("receipt is for a different subject".into());
     }
     if receipt.at(&["base", "hash"]).and_then(|v| v.str()) != Some(base_hash) {
         return Err("receipt was measured on a different base".into());
+    }
+    let min_delta = receipt.at(&["gate", "policy", "min_delta"]).and_then(|v| v.num()).unwrap_or(f64::NAN);
+    let max_regression = receipt.at(&["gate", "policy", "max_regression"]).and_then(|v| v.num()).unwrap_or(f64::NAN);
+    if !min_delta.is_finite() || min_delta < 0.0 {
+        return Err("receipt gate policy min_delta must be finite and non-negative".into());
+    }
+    if !max_regression.is_finite() || max_regression < 0.0 {
+        return Err("receipt gate policy max_regression must be finite and non-negative".into());
     }
     if receipt.at(&["gate", "passed"]).and_then(|v| v.bool()) == Some(true) && !holds(receipt.get("results"), receipt.at(&["gate", "policy"])) {
         return Err("receipt says the gate passed but its own numbers do not satisfy its policy".into());
@@ -232,6 +304,9 @@ pub(crate) fn holds(results: Option<&Value>, policy: Option<&Value>) -> bool {
     let (Some(r), Some(p)) = (results, policy) else { return false };
     let (Some(b), Some(c), Some(primary)) = (r.get("baseline"), r.get("candidate"), r.get("primary_metric").and_then(|v| v.str())) else { return false };
     let (Some(min_delta), Some(max_regression)) = (p.get("min_delta").and_then(|v| v.num()), p.get("max_regression").and_then(|v| v.num())) else { return false };
+    if !min_delta.is_finite() || !max_regression.is_finite() || min_delta < 0.0 || max_regression < 0.0 {
+        return false;
+    }
     evaluate_gate(b, c, primary, min_delta, max_regression).0
 }
 
@@ -269,6 +344,9 @@ pub fn run_gate(verifier: &dyn Verifier, run: &Run<'_>) -> Result<(Value, Value,
         None => verifier.run(run.baseline_endpoint, run.model, run.seed)?,
     };
     let mut c = verifier.run(run.candidate_endpoint, run.model, run.seed)?;
+    if !opt_same(b.at(&["target", "sampling"]), c.at(&["target", "sampling"])) {
+        return Err("baseline and candidate reports used different sampling settings".into());
+    }
     let hash = Value::Str(base_hash.into());
     let b_target = b.get_mut("target").ok_or("baseline report has no target")?;
     if b_target.get("base_hash").is_none() {

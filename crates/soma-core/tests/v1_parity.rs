@@ -2,6 +2,8 @@
 //! Cross-language v1.0 parity tests against the Python-generated golden fixture
 //! (`packages/soma-contract/vectors/v1_golden.json`).
 
+use soma_core::blake3::hash;
+use soma_core::bundle::hash_string;
 use soma_core::lineage::{compute_merkle_root, content_hash_v1, validate_lineage};
 use soma_core::value::{parse_json, Value};
 use std::path::PathBuf;
@@ -84,6 +86,52 @@ fn valid_lineage_validates_and_matches_merkle_root() {
         actual_root, expected_root,
         "merkle_root mismatch for valid.lineage"
     );
+}
+
+#[test]
+fn deep_lineage_chain_and_schema_constraints() {
+    let golden = load_v1_golden();
+    let base = golden.at(&["valid", "lineage", "doc"]).unwrap().clone();
+    let mut crafts = Vec::new();
+    let mut previous: Option<String> = None;
+    for i in 0..10_000u32 {
+        let h = hash_string(&hash(format!("craft-{i}").as_bytes()));
+        let parents = previous.iter().cloned().map(Value::Str).collect::<Vec<_>>();
+        crafts.push(Value::Obj(vec![
+            ("name".into(), Value::Str(format!("craft-{i}"))),
+            ("version".into(), Value::Str("0.1.0".into())),
+            ("hash".into(), Value::Str(h.clone())),
+            ("parents".into(), Value::Arr(parents)),
+        ]));
+        previous = Some(h);
+    }
+    let mut doc = base.clone();
+    doc.set("crafts", Value::Arr(crafts));
+    let root = compute_merkle_root(&doc).unwrap();
+    doc.set("merkle_root", Value::Str(root));
+    validate_lineage(&doc).unwrap();
+
+    let mut unknown = base.clone();
+    unknown.set("surprise", Value::Bool(true));
+    assert!(validate_lineage(&unknown).is_err());
+
+    let mut bad_version = base.clone();
+    if let Some(Value::Arr(crafts)) = bad_version.get_mut("crafts") {
+        crafts[0].set("version", Value::Str("1.2".into()));
+    }
+    assert!(validate_lineage(&bad_version).is_err());
+
+    let mut bad_time = base.clone();
+    bad_time.set("created_at", Value::Str("yesterday".into()));
+    assert!(validate_lineage(&bad_time).is_err());
+
+    let mut bad_ext = base.clone();
+    bad_ext.set("ext", Value::Arr(Vec::new()));
+    assert!(validate_lineage(&bad_ext).is_err());
+
+    let mut bad_sig = base;
+    bad_sig.set("signature", Value::Obj(vec![("alg".into(), Value::Str("ed25519".into()))]));
+    assert!(validate_lineage(&bad_sig).is_err());
 }
 
 #[test]

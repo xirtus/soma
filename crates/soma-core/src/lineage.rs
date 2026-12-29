@@ -72,26 +72,90 @@ fn is_identifier(s: &str) -> bool {
             .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'_' | b'-'))
 }
 
-fn dfs_craft<'a>(
-    node: &'a str,
-    craft_parents: &BTreeMap<&'a str, Vec<&'a str>>,
-    color: &mut BTreeMap<&'a str, u8>,
-) -> Result<(), String> {
-    color.insert(node, 1);
-    if let Some(parents) = craft_parents.get(node) {
-        for &parent_h in parents {
-            let state = color.get(parent_h).copied().unwrap_or(0);
-            if state == 1 {
-                return Err(format!(
-                    "invalid lineage: cycle detected in craft ancestry involving {parent_h}"
-                ));
-            }
-            if state == 0 && craft_parents.contains_key(parent_h) {
-                dfs_craft(parent_h, craft_parents, color)?;
-            }
+fn semver(s: &str) -> bool {
+    let (core, pre) = match s.split_once('-') {
+        Some((c, p)) => (c, Some(p)),
+        None => (s, None),
+    };
+    let parts: Vec<&str> = core.split('.').collect();
+    parts.len() == 3
+        && parts.iter().all(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()))
+        && pre.is_none_or(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'.' || c == b'-'))
+}
+
+fn rfc3339_pattern(s: &str) -> bool {
+    let b = s.as_bytes();
+    let digits = |r: core::ops::Range<usize>| b.get(r).is_some_and(|x| x.iter().all(|c| c.is_ascii_digit()));
+    if b.len() < 20
+        || !digits(0..4)
+        || b[4] != b'-'
+        || !digits(5..7)
+        || b[7] != b'-'
+        || !digits(8..10)
+        || b[10] != b'T'
+        || !digits(11..13)
+        || b[13] != b':'
+        || !digits(14..16)
+        || b[16] != b':'
+        || !digits(17..19)
+    {
+        return false;
+    }
+    let mut i = 19;
+    if b.get(i) == Some(&b'.') {
+        i += 1;
+        let start = i;
+        while b.get(i).is_some_and(|c| c.is_ascii_digit()) {
+            i += 1;
+        }
+        if i == start {
+            return false;
         }
     }
-    color.insert(node, 2);
+    match b.get(i) {
+        Some(b'Z') => i + 1 == b.len(),
+        Some(b'+') | Some(b'-') => {
+            i < b.len()
+                && b.len() == i + 6
+                && b.get(i + 1..i + 3).is_some_and(|x| x.iter().all(|c| c.is_ascii_digit()))
+                && b.get(i + 3) == Some(&b':')
+                && b.get(i + 4..i + 6).is_some_and(|x| x.iter().all(|c| c.is_ascii_digit()))
+        }
+        _ => false,
+    }
+}
+
+fn lower_hex(s: &str, len: usize) -> bool {
+    s.len() == len && s.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+fn check_keys(obj: &Value, allowed: &[&str], what: &str) -> Result<(), String> {
+    if let Some(o) = obj.obj() {
+        for (k, _) in o {
+            if !allowed.contains(&k.as_str()) {
+                return Err(format!("invalid lineage: {what} has unknown key {k:?}"));
+            }
+        }
+        Ok(())
+    } else {
+        Err(format!("invalid lineage: {what} must be an object"))
+    }
+}
+
+fn check_signature(doc: &Value) -> Result<(), String> {
+    let Some(sig) = doc.get("signature") else { return Ok(()) };
+    check_keys(sig, &["alg", "public_key", "value"], "signature")?;
+    if sig.get("alg").and_then(Value::str) != Some("ed25519") {
+        return Err(String::from("invalid lineage: signature.alg must be ed25519"));
+    }
+    let pub_key = sig.get("public_key").and_then(Value::str).ok_or_else(|| String::from("invalid lineage: signature.public_key must be a string"))?;
+    let value = sig.get("value").and_then(Value::str).ok_or_else(|| String::from("invalid lineage: signature.value must be a string"))?;
+    if !pub_key.strip_prefix("ed25519:").is_some_and(|h| lower_hex(h, 64)) {
+        return Err(String::from("invalid lineage: signature.public_key must be ed25519:<64 lowercase hex>"));
+    }
+    if !lower_hex(value, 128) {
+        return Err(String::from("invalid lineage: signature.value must be 128 lowercase hex digits"));
+    }
     Ok(())
 }
 
@@ -109,6 +173,22 @@ pub fn validate_lineage(doc: &Value) -> Result<(), String> {
     if doc.obj().is_none() {
         return Err("invalid lineage: document must be a JSON object".into());
     }
+    check_keys(
+        doc,
+        &[
+            "schema",
+            "bundle",
+            "spine_hash",
+            "active_epoch",
+            "epochs",
+            "crafts",
+            "merkle_root",
+            "created_at",
+            "signature",
+            "ext",
+        ],
+        "document",
+    )?;
 
     // 1. Schema version
     match doc.get("schema").and_then(Value::str) {
@@ -168,12 +248,26 @@ pub fn validate_lineage(doc: &Value) -> Result<(), String> {
         ));
     }
 
+    if let Some(created_at) = doc.get("created_at") {
+        match created_at.str() {
+            Some(s) if rfc3339_pattern(s) => {}
+            _ => return Err(String::from("invalid lineage: created_at must be an RFC 3339 timestamp")),
+        }
+    }
+    if let Some(ext) = doc.get("ext") {
+        if ext.obj().is_none() {
+            return Err(String::from("invalid lineage: ext must be an object"));
+        }
+    }
+    check_signature(doc)?;
+
     // 3. Parse epochs and check uniqueness
     let mut epoch_by_num: BTreeMap<i64, EpochEntry<'_>> = BTreeMap::new();
     for (idx, entry) in epochs.iter().enumerate() {
         if entry.obj().is_none() {
             return Err(format!("invalid lineage: epochs[{idx}] must be an object"));
         }
+        check_keys(entry, &["epoch", "hash", "parent", "parent_hash"], &format!("epochs[{idx}]"))?;
         let num = entry
             .get("epoch")
             .and_then(Value::int)
@@ -264,6 +358,7 @@ pub fn validate_lineage(doc: &Value) -> Result<(), String> {
         if craft.obj().is_none() {
             return Err(format!("invalid lineage: crafts[{idx}] must be an object"));
         }
+        check_keys(craft, &["name", "version", "hash", "parents"], &format!("crafts[{idx}]"))?;
         let name = craft
             .get("name")
             .and_then(Value::str)
@@ -275,8 +370,8 @@ pub fn validate_lineage(doc: &Value) -> Result<(), String> {
             .get("version")
             .and_then(Value::str)
             .ok_or_else(|| format!("invalid lineage: crafts[{idx}].version must be a string"))?;
-        if version.is_empty() {
-            return Err(format!("invalid lineage: crafts[{idx}].version must not be empty"));
+        if !semver(version) {
+            return Err(format!("invalid lineage: crafts[{idx}].version is not a semantic version"));
         }
         let hash = craft
             .get("hash")
@@ -305,9 +400,35 @@ pub fn validate_lineage(doc: &Value) -> Result<(), String> {
     }
 
     let mut color: BTreeMap<&str, u8> = BTreeMap::new();
-    for &ch in craft_parents.keys() {
-        if color.get(ch).copied().unwrap_or(0) == 0 {
-            dfs_craft(ch, &craft_parents, &mut color)?;
+    for &start in craft_parents.keys() {
+        if color.get(start).copied().unwrap_or(0) != 0 {
+            continue;
+        }
+        color.insert(start, 1);
+        let mut stack: Vec<(&str, usize)> = vec![(start, 0)];
+        while let Some(&(node, idx)) = stack.last() {
+            let parents: &[&str] = craft_parents.get(node).map(|v| v.as_slice()).unwrap_or(&[]);
+            if idx < parents.len() {
+                let parent_h = parents[idx];
+                if let Some(slot) = stack.last_mut() {
+                    slot.1 += 1;
+                }
+                match color.get(parent_h).copied().unwrap_or(0) {
+                    1 => {
+                        return Err(format!(
+                            "invalid lineage: cycle detected in craft ancestry involving {parent_h}"
+                        ));
+                    }
+                    0 if craft_parents.contains_key(parent_h) => {
+                        color.insert(parent_h, 1);
+                        stack.push((parent_h, 0));
+                    }
+                    _ => {}
+                }
+            } else {
+                stack.pop();
+                color.insert(node, 2);
+            }
         }
     }
 

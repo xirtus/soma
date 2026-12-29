@@ -516,9 +516,11 @@ def promote_cases() -> dict:
 
     def receipt(craft: str, *, passing=True, base=BASE, level="self") -> dict:
         r = ref(craft)
-        b, c = report({"pass_rate": 0.5, "general": 0.8}, crafts=[]), report({"pass_rate": 0.75 if passing else 0.5, "general": 0.8}, crafts=[r["hash"]])
-        return sc.build_receipt(subject={"kind": "craft", "name": r["name"], "version": r["version"], "hash": r["hash"]}, base=base, baseline_report=b, candidate_report=c,
-                                primary_metric="pass_rate", min_delta=0.02, max_regression=0.01, verifier_id="rig", level=level, issued_at=NOW)
+        b = report({"pass_rate": 0.5, "general": 0.8}, crafts=[], base_hash=base["hash"])
+        c = report({"pass_rate": 0.75 if passing else 0.5, "general": 0.8}, crafts=[r["hash"]], base_hash=base["hash"])
+        rec = sc.build_receipt(subject={"kind": "craft", "name": r["name"], "version": r["version"], "hash": r["hash"]}, base=base, baseline_report=b, candidate_report=c,
+                               primary_metric="pass_rate", min_delta=0.02, max_regression=0.01, verifier_id="rig", level=level, issued_at=NOW)
+        return sc.sign(rec, key) if level == "hub" else rec
 
     scenarios = []
 

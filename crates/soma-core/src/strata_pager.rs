@@ -29,14 +29,22 @@ pub const fn align_down_4k(offset: u64) -> u64 {
     offset & !(PAGE_BYTES - 1)
 }
 
-/// Align `offset` up to the nearest 4 KiB boundary (saturating on `u64` overflow).
+/// Align `offset` up to the nearest 4 KiB boundary. Values whose rounded-up
+/// result would overflow `u64` clamp to the largest 4 KiB-aligned value so the
+/// alignment invariant always holds; callers that must cover the original
+/// extent should check for overflow themselves.
 #[inline]
 pub const fn align_up_4k(offset: u64) -> u64 {
     let rem = offset & (PAGE_BYTES - 1);
     if rem == 0 {
         offset
     } else {
-        offset.saturating_add(PAGE_BYTES - rem)
+        let add = PAGE_BYTES - rem;
+        if offset > u64::MAX - add {
+            !(PAGE_BYTES - 1)
+        } else {
+            offset + add
+        }
     }
 }
 
@@ -70,9 +78,20 @@ pub fn plan_coalesced_reads(
         if req.len_bytes == 0 {
             continue;
         }
+        let Some(raw_end) = req.offset_bytes.checked_add(req.len_bytes) else {
+            continue;
+        };
         let start = align_down_4k(req.offset_bytes);
-        let end = align_up_4k(req.offset_bytes.saturating_add(req.len_bytes));
-        if end > start {
+        let rem = raw_end & (PAGE_BYTES - 1);
+        let end = if rem == 0 {
+            raw_end
+        } else {
+            match raw_end.checked_add(PAGE_BYTES - rem) {
+                Some(end) => end,
+                None => continue,
+            }
+        };
+        if end > start && end % PAGE_BYTES == 0 {
             normalized.push((start, end, req.expert_id));
         }
     }
@@ -158,7 +177,14 @@ impl CountMinSketch {
     ];
 
     fn new(capacity: usize) -> Self {
-        let width = capacity.saturating_mul(8).max(64).next_power_of_two();
+        // The sketch is bounded so extreme capacities cannot overflow
+        // `next_power_of_two` or demand gigabytes of memory.
+        const MAX_SKETCH_WIDTH: usize = 1 << 16;
+        let wanted = capacity.saturating_mul(8).max(64);
+        let width = wanted
+            .checked_next_power_of_two()
+            .unwrap_or(MAX_SKETCH_WIDTH)
+            .clamp(64, MAX_SKETCH_WIDTH);
         let reset_threshold = width.saturating_mul(4);
         Self {
             width_mask: width - 1,
@@ -190,7 +216,7 @@ impl CountMinSketch {
                 *cell += 1;
             }
         }
-        self.total_increments += 1;
+        self.total_increments = self.total_increments.saturating_add(1);
         if self.total_increments >= self.reset_threshold {
             self.halve();
         }
@@ -256,16 +282,19 @@ impl TinyLfuExpertCache {
     pub fn with_window(capacity: usize, window_cap: usize) -> Self {
         let window_cap = window_cap.min(capacity);
         let main_cap = capacity - window_cap;
-        let protected_cap = (main_cap * 4) / 5;
+        // Same floor(main_cap * 4 / 5) as before, without overflowing main_cap * 4.
+        let protected_cap = (main_cap / 5) * 4 + (main_cap % 5) * 4 / 5;
         let probation_cap = main_cap - protected_cap;
+        // Avoid eagerly allocating absurd capacities; the queues grow on demand.
+        const MAX_PREALLOC: usize = 1 << 16;
         Self {
             capacity,
             window_cap,
             probation_cap,
             protected_cap,
-            window: VecDeque::with_capacity(window_cap),
-            probation: VecDeque::with_capacity(probation_cap),
-            protected: VecDeque::with_capacity(protected_cap),
+            window: VecDeque::with_capacity(window_cap.min(MAX_PREALLOC)),
+            probation: VecDeque::with_capacity(probation_cap.min(MAX_PREALLOC)),
+            protected: VecDeque::with_capacity(protected_cap.min(MAX_PREALLOC)),
             sketch: CountMinSketch::new(capacity),
             requests: 0,
             hits: 0,
@@ -751,6 +780,29 @@ mod tests {
             assert_eq!(read.len_bytes % PAGE_BYTES, 0);
             assert!(read.len_bytes > 0);
         }
+    }
+
+    #[test]
+    fn boundary_inputs_stay_aligned_and_do_not_panic() {
+        assert_eq!(align_up_4k(u64::MAX) % PAGE_BYTES, 0);
+
+        let requests = [
+            ExpertBlockRequest { offset_bytes: 4096, len_bytes: 10, expert_id: 1 },
+            ExpertBlockRequest { offset_bytes: u64::MAX - 100, len_bytes: 500, expert_id: 2 },
+            ExpertBlockRequest { offset_bytes: !(PAGE_BYTES - 1), len_bytes: 1, expert_id: 3 },
+        ];
+        let plan = plan_coalesced_reads(&requests, DEFAULT_MAX_GAP_BYTES);
+        assert!(!plan.is_empty());
+        for read in &plan {
+            assert_eq!(read.offset_bytes % PAGE_BYTES, 0);
+            assert_eq!(read.len_bytes % PAGE_BYTES, 0);
+            assert!(read.len_bytes > 0);
+        }
+
+        let huge = TinyLfuExpertCache::new(usize::MAX);
+        assert_eq!(huge.capacity(), usize::MAX);
+        let huge_window = TinyLfuExpertCache::with_window(usize::MAX, usize::MAX);
+        assert_eq!(huge_window.capacity(), usize::MAX);
     }
 
     #[test]

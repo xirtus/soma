@@ -96,7 +96,6 @@ fn receipts_beside_a_craft_are_read_and_checked() {
     std::fs::write(s.0.join(CRAFT).join("receipts/peer-other-base.json"), text.replace("blake3:187caec5", "blake3:000caec5")).unwrap();
     std::fs::write(s.0.join(CRAFT).join("receipts/peer-lying.json"), text.replace("\"pass_rate\": 0.625", "\"pass_rate\": 0.5")).unwrap();
     std::fs::write(s.0.join(CRAFT).join("receipts/junk.json"), "{}").unwrap();
-    std::fs::write(s.0.join(CRAFT).join("receipts/notes.txt"), "not a receipt").unwrap();
     let b = open(&s.fs()).unwrap();
     let by = |n: &str| b.crafts[0].receipts.iter().find(|r| r.path.ends_with(n)).unwrap().verified.clone();
     assert_eq!(b.crafts[0].receipts.len(), 4);
@@ -104,6 +103,10 @@ fn receipts_beside_a_craft_are_read_and_checked() {
     assert!(by("peer-lying.json").unwrap_err().contains("own numbers"));
     assert!(by("junk.json").unwrap_err().contains("schema"));
     assert_eq!(by("self.json"), Ok(()));
+
+    // Non-.json entries in receipts/ are rejected by craft verification.
+    std::fs::write(s.0.join(CRAFT).join("receipts/notes.txt"), "not a receipt").unwrap();
+    assert!(open(&s.fs()).unwrap_err().contains("top-level .json"));
 }
 
 #[test]
@@ -130,6 +133,14 @@ fn rollback_and_forward_again() {
     assert!(activate(&fs, 0, "yesterday", "").unwrap_err().contains("RFC 3339"));
     assert!(activate(&fs, 7, T, "").unwrap_err().contains("epoch_0007.toml"));
     assert!(!s.0.join(".manifest.toml.tmp").exists());
+}
+
+#[test]
+fn zero_padded_epoch_names_do_not_alias() {
+    let s = Scratch::new("epoch-padding");
+    std::fs::copy(s.0.join("epochs/epoch_0001.toml"), s.0.join("epochs/epoch_00001.toml")).unwrap();
+    let h = history(&s.fs()).unwrap();
+    assert_eq!(h.epochs.iter().map(|e| e.n).collect::<Vec<_>>(), [0, 1]);
 }
 
 #[test]
@@ -175,6 +186,8 @@ fn experience_log_round_trip() {
     assert_eq!(pairs, [(turn.clone(), verdict)]);
     assert!(experience::verified_turns(&fs, Some(false), "").unwrap().is_empty());
     assert!(experience::append(&fs, &Record { kind: "gossip".into(), ..turn.clone() }).unwrap_err().contains("unknown"));
+    assert!(experience::append(&fs, &Record { ts: "2026-12-05T19:00:00Zjunk".into(), ..turn.clone() }).unwrap_err().contains("RFC 3339"));
+    assert!(experience::append(&fs, &Record { ts: "2026-13-05T19:00:00Z".into(), ..turn.clone() }).unwrap_err().contains("RFC 3339"));
     let n = now();
     assert!(n.len() == 20 && n.starts_with("20") && n.ends_with('Z'), "{n}");
 }

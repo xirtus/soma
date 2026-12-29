@@ -15,6 +15,55 @@ impl Dir {
     pub fn new(root: impl AsRef<Path>) -> Dir {
         Dir(root.as_ref().to_path_buf())
     }
+
+    fn check_root(&self) -> Result<(), String> {
+        let meta = std::fs::symlink_metadata(&self.0).map_err(|e| format!("{}: {e}", self.0.display()))?;
+        if meta.file_type().is_symlink() {
+            return Err(format!("{}: symbolic links are not allowed in a bundle", self.0.display()));
+        }
+        if !meta.is_dir() {
+            return Err(format!("{}: not a folder", self.0.display()));
+        }
+        Ok(())
+    }
+
+    /// Resolves a bundle-relative path component by component, rejecting
+    /// absolute paths, `.`/`..`/empty segments, and symlinks anywhere in the
+    /// chain. Missing trailing components are allowed for create/rename.
+    fn checked_path(&self, path: &str, allow_dot: bool) -> Result<PathBuf, String> {
+        if allow_dot && path == "." {
+            self.check_root()?;
+            return Ok(self.0.clone());
+        }
+        // Stores rooted at "." pass "./name" paths; normalize the leading marker.
+        let mut path = path;
+        while let Some(rest) = path.strip_prefix("./") {
+            path = rest;
+        }
+        if path.is_empty() || path.starts_with('/') || path.contains('\\') {
+            return Err(format!("{path}: not a path inside the bundle"));
+        }
+        let parts: Vec<&str> = path.split('/').collect();
+        for part in &parts {
+            if part.is_empty() || *part == "." || *part == ".." {
+                return Err(format!("{path}: not a path inside the bundle"));
+            }
+        }
+        self.check_root()?;
+        let mut cur = self.0.clone();
+        for part in parts {
+            cur.push(part);
+            match std::fs::symlink_metadata(&cur) {
+                Ok(meta) if meta.file_type().is_symlink() => {
+                    return Err(format!("{path}: symbolic links are not allowed in a bundle"));
+                }
+                Ok(_) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(format!("{path}: {e}")),
+            }
+        }
+        Ok(cur)
+    }
 }
 
 fn walk(dir: &Path, prefix: &str, out: &mut Vec<String>) -> Result<(), String> {
@@ -37,26 +86,36 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<String>) -> Result<(), String> {
 
 impl Fs for Dir {
     fn read(&self, path: &str) -> Result<Vec<u8>, String> {
-        std::fs::read(self.0.join(path)).map_err(|e| format!("{path}: {e}"))
+        let target = self.checked_path(path, false)?;
+        std::fs::read(target).map_err(|e| format!("{path}: {e}"))
     }
 
     fn files(&self, dir: &str) -> Result<Vec<String>, String> {
+        let start = self.checked_path(dir, true)?;
         let mut out = Vec::new();
-        walk(&self.0.join(dir), "", &mut out)?;
+        walk(&start, "", &mut out)?;
         Ok(out)
     }
 
-    fn digest(&self, path: &str) -> Result<(u64, [u8; 32]), String> {
-        let mut f = std::fs::File::open(self.0.join(path)).map_err(|e| format!("{path}: {e}"))?;
-        let (mut h, mut size, mut buf) = (Hasher::new(), 0u64, vec![0u8; 1 << 16]);
+    fn read_chunks(&self, path: &str, sink: &mut dyn FnMut(&[u8])) -> Result<u64, String> {
+        let target = self.checked_path(path, false)?;
+        let mut f = std::fs::File::open(&target).map_err(|e| format!("{path}: {e}"))?;
+        let mut buf = vec![0u8; 1 << 16];
+        let mut size = 0u64;
         loop {
             let n = f.read(&mut buf).map_err(|e| format!("{path}: {e}"))?;
             if n == 0 {
-                return Ok((size, h.finalize()));
+                return Ok(size);
             }
-            h.update(&buf[..n]);
-            size += n as u64;
+            sink(&buf[..n]);
+            size = size.saturating_add(n as u64);
         }
+    }
+
+    fn digest(&self, path: &str) -> Result<(u64, [u8; 32]), String> {
+        let mut h = Hasher::new();
+        let size = self.read_chunks(path, &mut |chunk| h.update(chunk))?;
+        Ok((size, h.finalize()))
     }
 }
 
@@ -74,10 +133,10 @@ fn sync_dir(dir: &Path) -> Result<(), String> {
 
 impl FsMut for Dir {
     fn replace(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
-        let to = self.0.join(path);
-        let dir = to.parent().ok_or_else(|| format!("{path}: no folder"))?;
+        let to = self.checked_path(path, false)?;
+        let dir = to.parent().ok_or_else(|| format!("{path}: no folder"))?.to_path_buf();
         let name = to.file_name().and_then(|n| n.to_str()).ok_or_else(|| format!("{path}: no file name"))?;
-        let tmp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
+        let tmp = dir.join(format!(".{name}.{}.tmp", new_id()));
         let res = (|| {
             let mut f = std::fs::File::create(&tmp)?;
             f.write_all(bytes)?;
@@ -88,11 +147,12 @@ impl FsMut for Dir {
             let _ = std::fs::remove_file(&tmp);
             return Err(format!("{path}: {e}"));
         }
-        sync_dir(dir)
+        sync_dir(&dir)
     }
 
     fn append(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
-        let mut f = std::fs::OpenOptions::new().create(true).append(true).open(self.0.join(path)).map_err(|e| format!("{path}: {e}"))?;
+        let target = self.checked_path(path, false)?;
+        let mut f = std::fs::OpenOptions::new().create(true).append(true).open(target).map_err(|e| format!("{path}: {e}"))?;
         // Platforms without file locks (some SexOS targets) append unlocked: one
         // short write of a whole line in append mode.
         if let Err(e) = f.lock() {
@@ -104,39 +164,42 @@ impl FsMut for Dir {
     }
 
     fn create(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
-        let to = self.0.join(path);
-        let dir = to.parent().ok_or_else(|| format!("{path}: no folder"))?;
-        std::fs::create_dir_all(dir).map_err(|e| format!("{path}: {e}"))?;
+        let to = self.checked_path(path, false)?;
+        let dir = to.parent().ok_or_else(|| format!("{path}: no folder"))?.to_path_buf();
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{path}: {e}"))?;
         let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&to).map_err(|e| format!("{path}: {e}"))?;
         f.write_all(bytes).and_then(|_| f.sync_all()).map_err(|e| format!("{path}: {e}"))?;
-        sync_dir(dir)
+        sync_dir(&dir)
     }
 
     fn rename(&self, from: &str, to: &str) -> Result<(), String> {
-        let dest = self.0.join(to);
+        let src = self.checked_path(from, false)?;
+        let dest = self.checked_path(to, false)?;
         if dest.exists() {
             return Err(format!("{to}: already exists"));
         }
         if let Some(dir) = dest.parent() {
             std::fs::create_dir_all(dir).map_err(|e| format!("{to}: {e}"))?;
         }
-        std::fs::rename(self.0.join(from), &dest).map_err(|e| format!("{from}: {e}"))
+        std::fs::rename(&src, &dest).map_err(|e| format!("{from}: {e}"))
     }
 
     fn remove_dir(&self, dir: &str) -> Result<(), String> {
-        match std::fs::remove_dir_all(self.0.join(dir)) {
+        let target = self.checked_path(dir, false)?;
+        match std::fs::remove_dir_all(&target) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("{dir}: {e}")),
             _ => Ok(()),
         }
     }
 
     fn exists(&self, path: &str) -> bool {
-        self.0.join(path).exists()
+        self.checked_path(path, false).map(|p| p.exists()).unwrap_or(false)
     }
 
     fn locked(&self, f: &mut dyn FnMut() -> Result<(), String>) -> Result<(), String> {
         // flock(2) on Unix, as the Python harness's fcntl.flock: the two exclude each other.
-        let lock = std::fs::OpenOptions::new().create(true).append(true).open(self.0.join(".lock")).map_err(|e| format!(".lock: {e}"))?;
+        let lock_path = self.checked_path(".lock", false)?;
+        let lock = std::fs::OpenOptions::new().create(true).append(true).open(lock_path).map_err(|e| format!(".lock: {e}"))?;
         match lock.lock() {
             Ok(()) => {
                 let out = f();

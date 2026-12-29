@@ -8,7 +8,7 @@
 //! [`ApprovalTier::StageAndNotify`], or [`ApprovalTier::RequireHumanSignoff`].
 
 use crate::blake3::hash;
-use crate::bundle::hash_string;
+use crate::bundle::{hash_string, is_hash};
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -136,6 +136,14 @@ pub struct PolicyDecision {
     pub reason: String,
 }
 
+/// Subject binding for a simulation verdict: it may only be consumed for the
+/// exact ticket and candidate capsule it was produced for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SimBinding<'a> {
+    pub ticket_id: &'a str,
+    pub capsule_hash: &'a str,
+}
+
 /// Fail-closed policy gate governing curiosity-driven promotions.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PolicyGate {
@@ -209,11 +217,14 @@ impl PolicyGate {
         if ticket.ticket_id != expected_id {
             return signoff("ticket_id mismatch against canonical BLAKE3 digest");
         }
-
-        if !candidate.capsule_hash.starts_with("blake3:")
-            || candidate.capsule_hash.len() <= "blake3:".len()
-        {
-            return signoff("candidate capsule_hash must carry a non-empty blake3: digest");
+        if !is_hash(&ticket.subgraph_hash) {
+            return signoff("ticket subgraph_hash must be a blake3:<64 lowercase hex> digest");
+        }
+        if !is_hash(&candidate.capsule_hash) {
+            return signoff("candidate capsule_hash must be a blake3:<64 lowercase hex> digest");
+        }
+        if candidate.verifier_kind != ticket.verifier_kind {
+            return signoff("candidate verifier_kind does not match the ticket");
         }
 
         if !candidate.sanitization_clean {
@@ -288,6 +299,21 @@ impl PolicyGate {
                 signoff("restricted mutation scope requires human signoff")
             }
         }
+    }
+
+    /// Evaluates a simulation verdict only when it is bound to the ticket and
+    /// candidate capsule; an unbound or mismatched verdict requires signoff.
+    pub fn evaluate_bound(
+        &self,
+        ticket: &CuriosityTicket,
+        candidate: &CapsuleMetadata,
+        sim_report: &SimVerdict,
+        binding: &SimBinding<'_>,
+    ) -> PolicyDecision {
+        if binding.ticket_id != ticket.ticket_id || binding.capsule_hash != candidate.capsule_hash {
+            return signoff("simulation verdict is not bound to this ticket and capsule");
+        }
+        self.evaluate(ticket, candidate, sim_report)
     }
 }
 
@@ -504,6 +530,44 @@ mod tests {
         bad_hash.capsule_hash = String::from("sha256:1234");
         assert_eq!(
             gate.evaluate(&ticket, &bad_hash, &sim).tier,
+            ApprovalTier::RequireHumanSignoff
+        );
+
+        // Short blake3 digest is rejected too.
+        let mut short_hash = sample_candidate();
+        short_hash.capsule_hash = String::from("blake3:abcd");
+        assert_eq!(
+            gate.evaluate(&ticket, &short_hash, &sim).tier,
+            ApprovalTier::RequireHumanSignoff
+        );
+    }
+
+    #[test]
+    fn verifier_kind_must_match_and_bound_verdicts_are_enforced() {
+        let gate = PolicyGate::default();
+        let ticket = sample_ticket();
+        let candidate = sample_candidate();
+        let sim = sample_sim_ok();
+
+        let mut wrong_verifier = sample_candidate();
+        wrong_verifier.verifier_kind = VerifierKind::FormalInvariant;
+        assert_eq!(
+            gate.evaluate(&ticket, &wrong_verifier, &sim).tier,
+            ApprovalTier::RequireHumanSignoff
+        );
+
+        let binding = SimBinding { ticket_id: &ticket.ticket_id, capsule_hash: &candidate.capsule_hash };
+        assert_eq!(gate.evaluate_bound(&ticket, &candidate, &sim, &binding).tier, ApprovalTier::AutoPromote);
+
+        let wrong_ticket = SimBinding { ticket_id: "another-ticket", capsule_hash: &candidate.capsule_hash };
+        assert_eq!(
+            gate.evaluate_bound(&ticket, &candidate, &sim, &wrong_ticket).tier,
+            ApprovalTier::RequireHumanSignoff
+        );
+
+        let wrong_capsule = SimBinding { ticket_id: &ticket.ticket_id, capsule_hash: "blake3:0000000000000000000000000000000000000000000000000000000000000000" };
+        assert_eq!(
+            gate.evaluate_bound(&ticket, &candidate, &sim, &wrong_capsule).tier,
             ApprovalTier::RequireHumanSignoff
         );
     }

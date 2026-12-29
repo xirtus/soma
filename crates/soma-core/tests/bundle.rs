@@ -92,7 +92,7 @@ fn tampering_is_caught() {
         ("schema-version", &|s| s.edit("manifest.toml", "soma.manifest/0.1", "soma.manifest/9.0"), "this reader wants"),
         ("no-epoch-file", &|s| std::fs::remove_file(s.0.join("epochs/epoch_0001.toml")).unwrap(), "epoch_0001.toml"),
         ("datetime", &|s| s.edit("manifest.toml", "updated_at = \"2026-12-05T17:06:01Z\"", "updated_at = 2026-12-05T17:06:01Z"), "dates and times"),
-        ("bad-hash", &|s| s.edit("manifest.toml", "blake3:6ff3", "sha256:6ff3"), "not a blake3 hash"),
+        ("bad-hash", &|s| s.edit("manifest.toml", "blake3:6ff3", "sha256:6ff3"), "invalid manifest"),
     ];
     for (name, f, want) in cases {
         let s = Scratch::new(name);
@@ -100,11 +100,42 @@ fn tampering_is_caught() {
         let e = s.error();
         assert!(e.contains(want), "{name}: {e:?}");
     }
-    // Receipts and dotfiles are outside the craft's hash: adding them is fine.
+    // Valid top-level .json receipts are still accepted beside a craft.
     let s = Scratch::new("receipt-added");
     std::fs::write(s.0.join(CRAFT).join("receipts/hub.json"), "{}").unwrap();
-    std::fs::write(s.0.join(CRAFT).join(".DS_Store"), "x").unwrap();
     assert_eq!(s.error(), "");
+
+    // Dotfiles and non-receipt entries in receipts/ are rejected.
+    let s = Scratch::new("dotfile");
+    std::fs::write(s.0.join(CRAFT).join(".DS_Store"), "x").unwrap();
+    assert!(s.error().contains("dotfiles are not allowed"), "{}", s.error());
+
+    let s = Scratch::new("bad-receipt-name");
+    std::fs::write(s.0.join(CRAFT).join("receipts/notes.txt"), "x").unwrap();
+    assert!(s.error().contains("top-level .json"), "{}", s.error());
+}
+
+#[test]
+fn signed_manifest_verifies_and_tampering_is_rejected() {
+    let s = Scratch::new("signed-manifest");
+    let path = s.0.join("manifest.toml");
+    let doc = soma_core::toml::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let signed = soma_core::sig::sign_doc(&doc, &"11".repeat(32)).unwrap();
+    std::fs::write(&path, soma_core::toml::write(&signed).unwrap()).unwrap();
+    assert_eq!(s.error(), "");
+    let text = std::fs::read_to_string(&path).unwrap().replace("2026-12-05T17:06:01Z", "2026-12-05T17:06:02Z");
+    std::fs::write(&path, text).unwrap();
+    assert!(s.error().contains("bad signature"), "{}", s.error());
+
+    let s = Scratch::new("signed-epoch");
+    let epath = s.0.join("epochs/epoch_0001.toml");
+    let doc = soma_core::toml::parse(&std::fs::read_to_string(&epath).unwrap()).unwrap();
+    let signed = soma_core::sig::sign_doc(&doc, &"22".repeat(32)).unwrap();
+    std::fs::write(&epath, soma_core::toml::write(&signed).unwrap()).unwrap();
+    assert_eq!(s.error(), "");
+    let text = std::fs::read_to_string(&epath).unwrap().replace("mount rust-nostd 0.1.0", "mount rust-nostd 0.1.0 ");
+    std::fs::write(&epath, text).unwrap();
+    assert!(s.error().contains("bad signature"), "{}", s.error());
 }
 
 #[cfg(unix)]

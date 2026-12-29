@@ -77,7 +77,7 @@ fn canonical_json_matches_python() {
     let want = "{\"a\":\"q\\\"\\\\\\n\\u0001é\",\"aa\":{\"y\":0,\"z\":1e+21},\"b\":[1,2.5,true,null],\"€\":1,\"😀\":2}";
     assert_eq!(doc.canonical().unwrap(), want);
     assert_eq!(hash_bytes(want.as_bytes()), "blake3:cc8b4fa0db1d1a2b22b28a781bece217c1ea2094d598c5fec381b2ffb0cfc3ff");
-    for bad in ["{\"a\":1,\"a\":2}", "[1,]", "{\"a\":1} x", "\"\\q\"", "01x", "[1 2]"] {
+    for bad in ["{\"a\":1,\"a\":2}", "[1,]", "{\"a\":1} x", "\"\\q\"", "01x", "[1 2]", "1e400", "-1e400", "{\"x\":1e400}"] {
         assert!(parse_json(bad).is_err(), "{bad}");
     }
 }
@@ -138,6 +138,13 @@ name = "two"
         ("a = 1 2", "after the value"),
         ("a 1", "expected ="),
         ("a = 1\n[a]", "not a table"),
+        ("a = +", "cannot read"),
+        ("a = -", "cannot read"),
+        ("a = -0xff", "may not carry a sign"),
+        ("a = +0xff", "may not carry a sign"),
+        ("a = 1e400", "not finite"),
+        ("a = { x = 1, }", "trailing comma"),
+        ("[[a]]\n[a]", "twice"),
     ] {
         let e = soma_core::toml::parse(bad).unwrap_err();
         assert!(e.contains(why), "{bad}: {e}");

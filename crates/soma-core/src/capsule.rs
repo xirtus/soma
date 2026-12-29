@@ -8,10 +8,11 @@
 //! framing.
 
 use crate::blake3::hash;
-use crate::bundle::hash_string;
+use crate::bundle::{hash_string, is_hash};
+use crate::sig;
 use alloc::collections::BTreeSet;
 use alloc::format;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 /// Schema identifier for `soma.capsule/0.1` documents.
@@ -73,9 +74,15 @@ impl VerifiedKnowledgeCapsule {
         hash_string(&digest)
     }
 
-    /// Fail-closed validation of capsule schema, identifier, EGM digest prefix,
-    /// and passing trace proof requirement.
+    /// Fail-closed validation of capsule schema, identifier, digests, trace
+    /// proofs, publisher key, and Ed25519 signature.
     pub fn validate(&self) -> Result<(), String> {
+        self.validate_with_trusted(&[])
+    }
+
+    /// Like [`Self::validate`], also requiring `publisher_key` to be one of
+    /// `trusted_keys` when that list is non-empty.
+    pub fn validate_with_trusted(&self, trusted_keys: &[&str]) -> Result<(), String> {
         if self.schema != CAPSULE_SCHEMA {
             return Err(format!(
                 "invalid capsule: schema {:?} does not match expected {CAPSULE_SCHEMA:?}",
@@ -85,22 +92,57 @@ impl VerifiedKnowledgeCapsule {
         if self.capsule_id.trim().is_empty() {
             return Err("invalid capsule: capsule_id must be non-empty".into());
         }
-        let Some(digest_body) = self.egm_16kb_hash.strip_prefix("blake3:") else {
+        if !is_hash(&self.egm_16kb_hash) {
             return Err(format!(
-                "invalid capsule: egm_16kb_hash {:?} must carry a \"blake3:\" prefix",
+                "invalid capsule: egm_16kb_hash {:?} must be a blake3:<64 lowercase hex> digest",
                 self.egm_16kb_hash
             ));
-        };
-        if digest_body.is_empty() || digest_body.bytes().any(|b| b.is_ascii_whitespace()) {
-            return Err(format!(
-                "invalid capsule: egm_16kb_hash {:?} has an empty or malformed digest body",
-                self.egm_16kb_hash
-            ));
+        }
+        if self.verified_traces.is_empty() {
+            return Err("invalid capsule: at least one passing TraceProof is required".into());
+        }
+        for (i, trace) in self.verified_traces.iter().enumerate() {
+            if !is_hash(&trace.input_hash) {
+                return Err(format!("invalid capsule: verified_traces[{i}].input_hash must be a blake3:<64 lowercase hex> digest"));
+            }
+            if !is_hash(&trace.trace_hash) {
+                return Err(format!("invalid capsule: verified_traces[{i}].trace_hash must be a blake3:<64 lowercase hex> digest"));
+            }
+            if trace.suite_id.trim().is_empty() {
+                return Err(format!("invalid capsule: verified_traces[{i}].suite_id must be non-empty"));
+            }
         }
         if !self.verified_traces.iter().any(|t| t.verdict_passed) {
             return Err("invalid capsule: at least one passing TraceProof is required".into());
         }
+        let key = parse_public_key(&self.publisher_key)
+            .ok_or_else(|| "invalid capsule: publisher_key must be ed25519:<64 lowercase hex>".to_string())?;
+        if !trusted_keys.is_empty() {
+            let canonical = format!("ed25519:{}", sig::hex(&key));
+            if !trusted_keys.iter().any(|t| *t == self.publisher_key || *t == canonical) {
+                return Err(format!("invalid capsule: publisher {} is not trusted", self.publisher_key));
+            }
+        }
+        let signature: [u8; 64] = sig::unhex_lower(&self.signature_hex)
+            .ok_or_else(|| "invalid capsule: signature_hex must be 128 lowercase hex digits".to_string())?;
+        let content_hash = self.content_hash();
+        let digest_hex = content_hash.strip_prefix("blake3:");
+        let raw_digest = digest_hex.and_then(sig::unhex_lower::<32>);
+        let valid = sig::verify(&key, content_hash.as_bytes(), &signature)
+            || digest_hex.is_some_and(|hex| sig::verify(&key, hex.as_bytes(), &signature))
+            || raw_digest.is_some_and(|digest| sig::verify(&key, &digest, &signature));
+        if !valid {
+            return Err("invalid capsule: signature does not verify".into());
+        }
         Ok(())
+    }
+}
+
+fn parse_public_key(key: &str) -> Option<[u8; 32]> {
+    if let Some(hex) = key.strip_prefix("ed25519:") {
+        sig::unhex_lower::<32>(hex)
+    } else {
+        sig::unhex_lower::<32>(key)
     }
 }
 
@@ -185,9 +227,9 @@ impl ReplayWitness {
 }
 
 /// Evaluates the [`PromotionStage`] of `capsule_hash` from independent replay
-/// witnesses by counting **distinct** non-empty `auditor_id`s whose
-/// `capsule_hash` matches and `reproduced_pass_bps` is within `0..=10000` and
-/// at least `min_pass_bps`:
+/// witnesses by counting **distinct** trusted Ed25519 auditor keys whose
+/// `capsule_hash` matches, signature verifies over `witness_hash()`, and
+/// `reproduced_pass_bps` is within `0..=10000` and at least `min_pass_bps`:
 /// - `0` distinct auditors -> [`PromotionStage::Canary`]
 /// - `1..=2` distinct auditors -> [`PromotionStage::Beta`]
 /// - `>= 3` distinct auditors -> [`PromotionStage::Stable`]
@@ -196,14 +238,47 @@ pub fn evaluate_quorum_stage(
     capsule_hash: &str,
     min_pass_bps: u32,
 ) -> PromotionStage {
-    let mut distinct_auditors: BTreeSet<&str> = BTreeSet::new();
+    evaluate_quorum_stage_trusted(witnesses, capsule_hash, min_pass_bps, &[])
+}
+
+/// Like [`evaluate_quorum_stage`], also requiring each auditor key to appear in
+/// `trusted_auditors` when that list is non-empty.
+pub fn evaluate_quorum_stage_trusted(
+    witnesses: &[ReplayWitness],
+    capsule_hash: &str,
+    min_pass_bps: u32,
+    trusted_auditors: &[&str],
+) -> PromotionStage {
+    if !is_hash(capsule_hash) {
+        return PromotionStage::Canary;
+    }
+    let trusted: Vec<[u8; 32]> = trusted_auditors.iter().filter_map(|k| parse_public_key(k)).collect();
+    let mut distinct_auditors: BTreeSet<[u8; 32]> = BTreeSet::new();
     for witness in witnesses {
-        if witness.capsule_hash == capsule_hash
-            && !witness.auditor_id.trim().is_empty()
-            && witness.reproduced_pass_bps <= 10_000
-            && witness.reproduced_pass_bps >= min_pass_bps
+        if witness.capsule_hash != capsule_hash
+            || witness.reproduced_pass_bps > 10_000
+            || witness.reproduced_pass_bps < min_pass_bps
+            || !is_hash(&witness.receipt_hash)
         {
-            distinct_auditors.insert(witness.auditor_id.as_str());
+            continue;
+        }
+        let Some(key) = parse_public_key(&witness.auditor_id) else {
+            continue;
+        };
+        if !trusted_auditors.is_empty() && !trusted.contains(&key) {
+            continue;
+        }
+        let Some(signature) = sig::unhex_lower::<64>(&witness.signature_hex) else {
+            continue;
+        };
+        let hash = witness.witness_hash();
+        let digest_hex = hash.strip_prefix("blake3:");
+        let raw_digest = digest_hex.and_then(sig::unhex_lower::<32>);
+        let valid = sig::verify(&key, hash.as_bytes(), &signature)
+            || digest_hex.is_some_and(|hex| sig::verify(&key, hex.as_bytes(), &signature))
+            || raw_digest.is_some_and(|digest| sig::verify(&key, &digest, &signature));
+        if valid {
+            distinct_auditors.insert(key);
         }
     }
 
@@ -283,6 +358,27 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "sign")]
+    fn signed_witness(capsule_hash: &str, label: &str, pass_bps: u32) -> ReplayWitness {
+        use crate::sig;
+        let seed = crate::blake3::hash(label.as_bytes());
+        let mut private = [0u8; 32];
+        private.copy_from_slice(&seed);
+        let public = sig::public_key(&private);
+        let mut witness = ReplayWitness {
+            capsule_hash: capsule_hash.into(),
+            auditor_id: format!("ed25519:{}", sig::hex(&public)),
+            hardware_profile: "nvidia-rtx-2080-8gb".into(),
+            sandbox_kind: "wasm".into(),
+            reproduced_pass_bps: pass_bps,
+            receipt_hash: sample_digest(label.as_bytes()),
+            signature_hex: String::new(),
+        };
+        let message = witness.witness_hash();
+        witness.signature_hex = sig::hex(&sig::sign(&private, message.as_bytes()));
+        witness
+    }
+
     #[test]
     fn capsule_content_hash_is_deterministic_and_excludes_signature() {
         let mut a = sample_capsule();
@@ -307,8 +403,8 @@ mod tests {
 
     #[test]
     fn capsule_validate_fail_closed_checks() {
-        let valid = sample_capsule();
-        assert!(valid.validate().is_ok());
+        // The sample has a placeholder signature, so it must fail closed.
+        assert!(sample_capsule().validate().is_err());
 
         let mut bad_schema = sample_capsule();
         bad_schema.schema = "soma.capsule/0.2".into();
@@ -333,6 +429,37 @@ mod tests {
         let mut only_failing_trace = sample_capsule();
         only_failing_trace.verified_traces[0].verdict_passed = false;
         assert!(only_failing_trace.validate().is_err());
+
+        let mut malformed_digest = sample_capsule();
+        malformed_digest.egm_16kb_hash = "blake3:nothex".into();
+        assert!(malformed_digest.validate().is_err());
+
+        let mut bad_trace_digest = sample_capsule();
+        bad_trace_digest.verified_traces[0].trace_hash = "blake3:short".into();
+        assert!(bad_trace_digest.validate().is_err());
+    }
+
+    #[cfg(feature = "sign")]
+    #[test]
+    fn capsule_validate_accepts_signed_capsule_and_enforces_trust() {
+        use crate::sig;
+        let mut capsule = sample_capsule();
+        let private = [7u8; 32];
+        let public = sig::public_key(&private);
+        capsule.publisher_key = format!("ed25519:{}", sig::hex(&public));
+        let message = capsule.content_hash();
+        capsule.signature_hex = sig::hex(&sig::sign(&private, message.as_bytes()));
+        assert!(capsule.validate().is_ok());
+        assert!(capsule.validate_with_trusted(&[capsule.publisher_key.as_str()]).is_ok());
+        assert!(capsule.validate_with_trusted(&["ed25519:0000000000000000000000000000000000000000000000000000000000000000"]).is_err());
+
+        let mut tampered = capsule.clone();
+        tampered.source_arch = "other-arch".into();
+        assert!(tampered.validate().is_err());
+
+        let mut bad_signature = capsule.clone();
+        bad_signature.signature_hex = "00".repeat(64);
+        assert!(bad_signature.validate().is_err());
     }
 
     #[test]
@@ -376,6 +503,18 @@ mod tests {
     }
 
     #[test]
+    fn quorum_rejects_unsigned_or_unverifiable_witnesses() {
+        let cap_hash = sample_capsule().content_hash();
+        let witnesses = vec![
+            sample_witness(&cap_hash, "auditor-1", 9500),
+            sample_witness(&cap_hash, "auditor-2", 9600),
+            sample_witness(&cap_hash, "auditor-3", 9700),
+        ];
+        assert_eq!(evaluate_quorum_stage(&witnesses, &cap_hash, 9000), PromotionStage::Canary);
+    }
+
+    #[cfg(feature = "sign")]
+    #[test]
     fn quorum_stage_requires_three_distinct_auditors_and_rejects_sybil_spam() {
         let cap_hash = sample_capsule().content_hash();
         let other_hash = sample_digest(b"different-capsule");
@@ -383,13 +522,13 @@ mod tests {
         // 0 qualifying witnesses -> Canary.
         assert_eq!(evaluate_quorum_stage(&[], &cap_hash, 9000), PromotionStage::Canary);
 
-        // Sybil spam: 5 witnesses from the exact same auditor_id -> still only 1 distinct -> Beta.
+        // Sybil spam: 5 signed witnesses from the exact same auditor_id -> still only 1 distinct -> Beta.
         let sybil_spam = vec![
-            sample_witness(&cap_hash, "sybil-node", 9500),
-            sample_witness(&cap_hash, "sybil-node", 9600),
-            sample_witness(&cap_hash, "sybil-node", 9700),
-            sample_witness(&cap_hash, "sybil-node", 9800),
-            sample_witness(&cap_hash, "sybil-node", 10000),
+            signed_witness(&cap_hash, "sybil-node", 9500),
+            signed_witness(&cap_hash, "sybil-node", 9600),
+            signed_witness(&cap_hash, "sybil-node", 9700),
+            signed_witness(&cap_hash, "sybil-node", 9800),
+            signed_witness(&cap_hash, "sybil-node", 10000),
         ];
         assert_eq!(
             evaluate_quorum_stage(&sybil_spam, &cap_hash, 9000),
@@ -398,11 +537,11 @@ mod tests {
 
         // 2 distinct passing auditors + 1 below threshold + 1 mismatched capsule + 1 out-of-range -> Beta.
         let two_auditors = vec![
-            sample_witness(&cap_hash, "auditor-1", 9000),
-            sample_witness(&cap_hash, "auditor-2", 9500),
-            sample_witness(&cap_hash, "auditor-3-low", 8999),
-            sample_witness(&other_hash, "auditor-4-wrong-cap", 10000),
-            sample_witness(&cap_hash, "auditor-5-overflow", 10001),
+            signed_witness(&cap_hash, "auditor-1", 9000),
+            signed_witness(&cap_hash, "auditor-2", 9500),
+            signed_witness(&cap_hash, "auditor-3-low", 8999),
+            signed_witness(&other_hash, "auditor-4-wrong-cap", 10000),
+            signed_witness(&cap_hash, "auditor-5-overflow", 10001),
         ];
         assert_eq!(
             evaluate_quorum_stage(&two_auditors, &cap_hash, 9000),
@@ -411,10 +550,17 @@ mod tests {
 
         // 3 distinct passing auditors -> Stable.
         let mut three_auditors = two_auditors;
-        three_auditors.push(sample_witness(&cap_hash, "auditor-3", 9200));
+        three_auditors.push(signed_witness(&cap_hash, "auditor-3", 9200));
         assert_eq!(
             evaluate_quorum_stage(&three_auditors, &cap_hash, 9000),
             PromotionStage::Stable
+        );
+
+        // Trusted auditor pinning: only listed keys count.
+        let trusted = [three_auditors[0].auditor_id.as_str(), three_auditors[1].auditor_id.as_str()];
+        assert_eq!(
+            evaluate_quorum_stage_trusted(&three_auditors, &cap_hash, 9000, &trusted),
+            PromotionStage::Beta
         );
     }
 }
