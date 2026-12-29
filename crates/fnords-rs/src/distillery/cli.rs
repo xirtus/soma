@@ -147,6 +147,29 @@ fn teacher_spec(teachers: &Path, name: &str) -> Result<TeacherSpec> {
 
 fn cmd_handbook(a: HandbookArgs) -> Result<u8> {
     let spec = teacher_spec(&a.teachers, &a.teacher)?;
+    let ask_rows: Vec<(String, String)> = match &a.ask {
+        Some(ask) => {
+            let text = std::fs::read_to_string(ask).with_context(|| format!("reading {}", ask.display()))?;
+            let mut rows = Vec::new();
+            let normalized = py::universal_newlines(&text);
+            for (i, line) in py::splitlines(&normalized).into_iter().enumerate() {
+                if py::strip(line).is_empty() || line.starts_with('#') {
+                    continue;
+                }
+                let (key, question) = line.split_once('\t').ok_or_else(|| anyhow!("{}:{}: expected `key<TAB>question`, got {line:?}", ask.display(), i + 1))?;
+                let key = py::strip(key);
+                if !hb::valid_key(key) {
+                    bail!("{}:{}: invalid key {key:?}; keys must match ^[a-z0-9_]+(\\.[a-z0-9_]+)*$", ask.display(), i + 1);
+                }
+                rows.push((key.to_string(), py::strip(question).to_string()));
+            }
+            rows
+        }
+        None => Vec::new(),
+    };
+    if !ask_rows.is_empty() && a.samples == 0 {
+        bail!("--samples must be > 0");
+    }
     let mut teacher = connect(&spec)?;
     let (mut entries, mut sources) = (Vec::new(), Vec::new());
     for f in source_files(&a.source)? {
@@ -158,14 +181,8 @@ fn cmd_handbook(a: HandbookArgs) -> Result<u8> {
         }
         entries.extend(hb::extract_from_source(teacher.as_mut(), &path, &text, 2000)?);
     }
-    if let Some(ask) = &a.ask {
-        let text = std::fs::read_to_string(ask).with_context(|| format!("reading {}", ask.display()))?;
-        for line in py::splitlines(&py::universal_newlines(&text)) {
-            if !py::strip(line).is_empty() && !line.starts_with('#') {
-                let (key, question) = line.split_once('\t').ok_or_else(|| anyhow!("{}: expected `key<TAB>question`, got {line:?}", ask.display()))?;
-                entries.push(hb::propose_from_teacher(teacher.as_mut(), py::strip(key), py::strip(question), a.samples, 0.8)?);
-            }
-        }
+    for (key, question) in ask_rows {
+        entries.push(hb::propose_from_teacher(teacher.as_mut(), &key, &question, a.samples, 0.8)?);
     }
     if let Some(cmd) = &a.check_entry {
         for e in &mut entries {

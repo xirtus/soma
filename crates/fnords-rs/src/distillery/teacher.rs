@@ -60,6 +60,9 @@ pub struct TeacherSpec {
     pub terms: String,
     /// Can it return log-probabilities for text we supply (needed for on-policy scoring)? Local: yes.
     pub scores_tokens: bool,
+    /// Cached local snapshot resolved from `hf_repo` during validation, when it has a tokenizer.
+    #[serde(skip)]
+    pub resolved_tokenizer: String,
 }
 
 impl TeacherSpec {
@@ -74,6 +77,13 @@ impl TeacherSpec {
         if self.base_url.is_empty() {
             self.scores_tokens = true;
         }
+        if self.local_path.is_empty() {
+            if let Ok(dir) = crate::stage::resolve_model_path(&self.hf_repo) {
+                if dir.join("tokenizer.json").is_file() {
+                    self.resolved_tokenizer = dir.to_string_lossy().into_owned();
+                }
+            }
+        }
         Ok(self)
     }
 
@@ -83,7 +93,11 @@ impl TeacherSpec {
 
     /// Where the teacher's tokenizer is on disk, if anywhere.
     pub fn tokenizer(&self) -> &str {
-        &self.local_path
+        if self.local_path.is_empty() {
+            &self.resolved_tokenizer
+        } else {
+            &self.local_path
+        }
     }
 
     /// May this teacher's outputs become training data?

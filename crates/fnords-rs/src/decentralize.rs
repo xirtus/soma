@@ -107,6 +107,28 @@ impl Default for DecentralizeConfig {
     }
 }
 
+impl DecentralizeConfig {
+    pub fn check(&self) -> Result<()> {
+        if let Some(rank) = self.svd_rank {
+            if rank == 0 {
+                bail!("svd_rank must be > 0");
+            }
+        }
+        if !matches!(self.svd_residual_bits, 4 | 8 | 16) {
+            bail!("svd_residual_bits must be 4 (Q4_GROUP64), 8 (Q8_ROW) or 16 (F32)");
+        }
+        if !self.offload_dense_mlp_ratio.is_finite() || !(0.0..=1.0).contains(&self.offload_dense_mlp_ratio) {
+            bail!("offload_dense_mlp_ratio must be a finite number in [0, 1]");
+        }
+        for (layer, scores) in &self.expert_saliency {
+            if scores.iter().any(|s| !s.is_finite()) {
+                bail!("expert_saliency layer {layer} contains a non-finite score");
+            }
+        }
+        Ok(())
+    }
+}
+
 /// Summary of one tensor discovered in the source checkpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TensorInfo {
@@ -420,6 +442,7 @@ pub fn plan_decentralization(
     model_dir: &Path,
     cfg: &DecentralizeConfig,
 ) -> Result<DecentralizePlan> {
+    cfg.check()?;
     let infos = inspect_checkpoint(model_dir)?;
     let total_bytes: u64 = infos.iter().map(|t| t.byte_len).sum();
 
@@ -808,7 +831,8 @@ pub fn decentralize_model(
     out_dir: &Path,
     cfg: &DecentralizeConfig,
 ) -> Result<(DecentralizePlan, DecentralizedManifest)> {
-    let plan = plan_decentralization(model_dir, cfg)?;
+    cfg.check()?;
+    let mut plan = plan_decentralization(model_dir, cfg)?;
     let shards = open_shards(model_dir)?;
 
     // Deserialize all shard headers zero-copy.
@@ -843,6 +867,7 @@ pub fn decentralize_model(
     // 1. Collect Tier-0 VRAM Spine tensors (either zero-copy borrowed or sliced owned buffers).
     let mut vram_owned: Vec<(String, Dtype, Vec<usize>, Vec<u8>)> = Vec::new();
     let mut vram_borrowed: Vec<(String, Dtype, Vec<usize>, &[u8])> = Vec::new();
+    let mut vram_payload_bytes: u64 = 0;
 
     // 2. Prepare Tier-1 Host RAM 4 KiB-aligned backing file.
     let ram_bin_path = ram_dir.join("ram_tables.bin");
@@ -851,7 +876,20 @@ pub fn decentralize_model(
     let mut ram_entries: Vec<OffloadBlockEntry> = Vec::new();
 
     // 3. Group Tier-2 NVMe assignments by layer (so each layer becomes a clean `.lobe` cartridge).
-    let mut nvme_by_group: BTreeMap<String, (Option<usize>, Vec<&TierAssignment>)> =
+    // SVD residuals assigned to NVMe are owned buffers instead of slices of a source tensor.
+    enum PendingNvme {
+        Assign(TierAssignment),
+        Owned {
+            name: String,
+            dtype: String,
+            shape: Vec<usize>,
+            data: Vec<u8>,
+            role: TensorRole,
+            layer_index: Option<usize>,
+            expert_id: Option<usize>,
+        },
+    }
+    let mut nvme_by_group: BTreeMap<String, (Option<usize>, Vec<PendingNvme>)> =
         BTreeMap::new();
 
     for assign in &plan.assignments {
@@ -863,80 +901,78 @@ pub fn decentralize_model(
         let shape = view.shape().to_vec();
         let data = view.data();
 
-        match assign.tier {
-            MemoryTier::VramSpine => {
-                if assign.role == TensorRole::MoeExpertStacked {
-                    let idxs = assign.expert_indices.as_deref().unwrap_or(&[]);
-                    let (new_shape, buf) = slice_axis0(data, &shape, idxs)?;
-                    vram_owned.push((assign.tensor_name.clone(), dtype, new_shape, buf));
-                } else if assign.role == TensorRole::DenseMlp
-                    && cfg.svd_rank.is_some()
-                    && shape.len() == 2
-                    && matches!(dtype, Dtype::F32 | Dtype::F16 | Dtype::BF16)
-                {
-                    // Randomized SVD split: keep low-rank structural core (A, B) in Tier-0 VRAM,
-                    // offload high-rank factual residual R = W - A*B (optionally Q8) to Tier-1 RAM!
-                    let rank = cfg.svd_rank.unwrap();
-                    let w_f32 = crate::svd_split::decode_to_f32(data, dtype)?;
-                    let split = crate::svd_split::svd_split_matrix(
-                        &w_f32,
-                        shape[0],
-                        shape[1],
-                        rank,
-                        4,
-                        1,
-                        assign.layer_index.unwrap_or(0) as u64 + 77,
-                    )?;
-                    let stem = assign
-                        .tensor_name
-                        .strip_suffix(".weight")
-                        .unwrap_or(&assign.tensor_name);
-                    let a_bytes = crate::svd_split::encode_from_f32(&split.factor_a, dtype)?;
-                    let b_bytes = crate::svd_split::encode_from_f32(&split.factor_b, dtype)?;
-                    vram_owned.push((
-                        format!("{stem}.svd_a"),
-                        dtype,
-                        vec![split.rows, split.rank],
-                        a_bytes,
-                    ));
-                    vram_owned.push((
-                        format!("{stem}.svd_b"),
-                        dtype,
-                        vec![split.rank, split.cols],
-                        b_bytes,
-                    ));
+        if assign.role == TensorRole::DenseMlp
+            && cfg.svd_rank.is_some()
+            && shape.len() == 2
+            && matches!(dtype, Dtype::F32 | Dtype::F16 | Dtype::BF16)
+        {
+            // Randomized SVD split: low-rank structural core (A, B) stays in Tier-0 VRAM,
+            // residual R = W - A*B goes to the tier the dense MLP was assigned to.
+            let rank = cfg.svd_rank.unwrap();
+            let w_f32 = crate::svd_split::decode_to_f32(data, dtype)?;
+            let split = crate::svd_split::svd_split_matrix(
+                &w_f32,
+                shape[0],
+                shape[1],
+                rank,
+                4,
+                1,
+                assign.layer_index.unwrap_or(0) as u64 + 77,
+            )?;
+            let stem = assign
+                .tensor_name
+                .strip_suffix(".weight")
+                .unwrap_or(&assign.tensor_name);
+            let a_bytes = crate::svd_split::encode_from_f32(&split.factor_a, dtype)?;
+            let b_bytes = crate::svd_split::encode_from_f32(&split.factor_b, dtype)?;
+            vram_payload_bytes += (a_bytes.len() + b_bytes.len()) as u64;
+            vram_owned.push((
+                format!("{stem}.svd_a"),
+                dtype,
+                vec![split.rows, split.rank],
+                a_bytes,
+            ));
+            vram_owned.push((
+                format!("{stem}.svd_b"),
+                dtype,
+                vec![split.rank, split.cols],
+                b_bytes,
+            ));
 
-                    let (res_name, res_dtype, res_bytes) = match cfg.svd_residual_bits {
-                        4 => {
-                            let q4 = crate::svd_split::Q4Residual::quantize(
-                                &split.residual,
-                                split.rows,
-                                split.cols,
-                            );
-                            (
-                                format!("{stem}.svd_residual_q4"),
-                                "Q4_GROUP64".to_string(),
-                                q4.to_bytes(),
-                            )
-                        }
-                        8 => {
-                            let q8 = crate::svd_split::Q8Residual::quantize(
-                                &split.residual,
-                                split.rows,
-                                split.cols,
-                            );
-                            (
-                                format!("{stem}.svd_residual_q8"),
-                                "Q8_ROW".to_string(),
-                                q8.to_bytes(),
-                            )
-                        }
-                        _ => (
-                            format!("{stem}.svd_residual"),
-                            dtype_name(dtype),
-                            crate::svd_split::encode_from_f32(&split.residual, dtype)?,
-                        ),
-                    };
+            let (res_name, res_dtype, res_bytes) = match cfg.svd_residual_bits {
+                4 => {
+                    let q4 = crate::svd_split::Q4Residual::quantize(&split.residual, split.rows, split.cols);
+                    (format!("{stem}.svd_residual_q4"), "Q4_GROUP64".to_string(), q4.to_bytes())
+                }
+                8 => {
+                    let q8 = crate::svd_split::Q8Residual::quantize(&split.residual, split.rows, split.cols);
+                    (format!("{stem}.svd_residual_q8"), "Q8_ROW".to_string(), q8.to_bytes())
+                }
+                16 => (
+                    format!("{stem}.svd_residual"),
+                    "F32".to_string(),
+                    crate::svd_split::encode_from_f32(&split.residual, Dtype::F32)?,
+                ),
+                other => bail!("unsupported svd_residual_bits {other}"),
+            };
+            match assign.tier {
+                MemoryTier::NvmeLobe => {
+                    let group_name = assign.layer_index.map(|l| format!("layer_{l:03}")).unwrap_or_else(|| "global".to_string());
+                    nvme_by_group
+                        .entry(group_name)
+                        .or_insert_with(|| (assign.layer_index, Vec::new()))
+                        .1
+                        .push(PendingNvme::Owned {
+                            name: res_name,
+                            dtype: res_dtype,
+                            shape: vec![split.rows, split.cols],
+                            data: res_bytes,
+                            role: assign.role,
+                            layer_index: assign.layer_index,
+                            expert_id: None,
+                        });
+                }
+                _ => {
                     let entry = append_aligned_block(
                         &mut ram_file,
                         &mut ram_cursor,
@@ -949,7 +985,20 @@ pub fn decentralize_model(
                         &res_bytes,
                     )?;
                     ram_entries.push(entry);
+                }
+            }
+            continue;
+        }
+
+        match assign.tier {
+            MemoryTier::VramSpine => {
+                if assign.role == TensorRole::MoeExpertStacked {
+                    let idxs = assign.expert_indices.as_deref().unwrap_or(&[]);
+                    let (new_shape, buf) = slice_axis0(data, &shape, idxs)?;
+                    vram_payload_bytes += buf.len() as u64;
+                    vram_owned.push((assign.tensor_name.clone(), dtype, new_shape, buf));
                 } else {
+                    vram_payload_bytes += data.len() as u64;
                     vram_borrowed.push((assign.tensor_name.clone(), dtype, shape, data));
                 }
             }
@@ -1004,7 +1053,7 @@ pub fn decentralize_model(
                     .entry(group_name)
                     .or_insert_with(|| (assign.layer_index, Vec::new()))
                     .1
-                    .push(assign);
+                    .push(PendingNvme::Assign(assign.clone()));
             }
         }
     }
@@ -1032,12 +1081,13 @@ pub fn decentralize_model(
     ram_file.flush()?;
     drop(ram_file);
 
+    let ram_payload_bytes: u64 = ram_entries.iter().map(|e| e.len_bytes).sum();
     let (ram_index_file, ram_backing_file, ram_backing_blake3) = if ram_entries.is_empty() {
         let _ = fs::remove_file(&ram_bin_path);
         (None, None, None)
     } else {
         let backing_hash = hash_file_blake3(&ram_bin_path)?;
-        let total_payload: u64 = ram_entries.iter().map(|e| e.len_bytes).sum();
+        let total_payload = ram_payload_bytes;
         let ram_idx = OffloadShardIndex {
             schema: DECENTRALIZED_SCHEMA.to_string(),
             tier: MemoryTier::RamOffload,
@@ -1069,50 +1119,68 @@ pub fn decentralize_model(
         let mut cursor: u64 = 0;
         let mut entries: Vec<OffloadBlockEntry> = Vec::new();
 
-        for assign in group_assigns {
-            let shard_idx = tensor_to_shard[&assign.tensor_name];
-            let view = parsed_shards[shard_idx].tensor(&assign.tensor_name)?;
-            let dtype = view.dtype();
-            let shape = view.shape().to_vec();
-            let data = view.data();
+        for pending in group_assigns {
+            match pending {
+                PendingNvme::Assign(assign) => {
+                    let shard_idx = tensor_to_shard[&assign.tensor_name];
+                    let view = parsed_shards[shard_idx].tensor(&assign.tensor_name)?;
+                    let dtype = view.dtype();
+                    let shape = view.shape().to_vec();
+                    let data = view.data();
 
-            if assign.role == TensorRole::MoeExpertStacked {
-                let idxs = assign.expert_indices.as_deref().unwrap_or(&[]);
-                let n0 = shape[0];
-                let slice_bytes = data.len() / n0;
-                let mut single_shape = shape.clone();
-                single_shape[0] = 1;
-                for &eid in idxs {
-                    let start = eid * slice_bytes;
-                    let slice = &data[start..start + slice_bytes];
-                    let block_name = format!("{}#expert_{eid}", assign.tensor_name);
+                    if assign.role == TensorRole::MoeExpertStacked {
+                        let idxs = assign.expert_indices.as_deref().unwrap_or(&[]);
+                        let n0 = shape[0];
+                        let slice_bytes = data.len() / n0;
+                        let mut single_shape = shape.clone();
+                        single_shape[0] = 1;
+                        for &eid in idxs {
+                            let start = eid * slice_bytes;
+                            let slice = &data[start..start + slice_bytes];
+                            let block_name = format!("{}#expert_{eid}", assign.tensor_name);
+                            let entry = append_aligned_block(
+                                &mut blocks_file,
+                                &mut cursor,
+                                block_name,
+                                assign.role,
+                                assign.layer_index,
+                                Some(eid),
+                                dtype_name(dtype),
+                                single_shape.clone(),
+                                slice,
+                            )?;
+                            entries.push(entry);
+                        }
+                    } else {
+                        let eid = parse_expert_index(&assign.tensor_name);
+                        let entry = append_aligned_block(
+                            &mut blocks_file,
+                            &mut cursor,
+                            assign.tensor_name.clone(),
+                            assign.role,
+                            assign.layer_index,
+                            eid,
+                            dtype_name(dtype),
+                            shape,
+                            data,
+                        )?;
+                        entries.push(entry);
+                    }
+                }
+                PendingNvme::Owned { name, dtype, shape, data, role, layer_index, expert_id } => {
                     let entry = append_aligned_block(
                         &mut blocks_file,
                         &mut cursor,
-                        block_name,
-                        assign.role,
-                        assign.layer_index,
-                        Some(eid),
-                        dtype_name(dtype),
-                        single_shape.clone(),
-                        slice,
+                        name,
+                        role,
+                        layer_index,
+                        expert_id,
+                        dtype,
+                        shape,
+                        &data,
                     )?;
                     entries.push(entry);
                 }
-            } else {
-                let eid = parse_expert_index(&assign.tensor_name);
-                let entry = append_aligned_block(
-                    &mut blocks_file,
-                    &mut cursor,
-                    assign.tensor_name.clone(),
-                    assign.role,
-                    assign.layer_index,
-                    eid,
-                    dtype_name(dtype),
-                    shape,
-                    data,
-                )?;
-                entries.push(entry);
             }
         }
 
@@ -1167,13 +1235,23 @@ pub fn decentralize_model(
         });
     }
 
+    let nvme_payload_bytes: u64 = nvme_lobes.iter().map(|l| l.payload_bytes).sum();
+    let total_written = vram_payload_bytes + ram_payload_bytes + nvme_payload_bytes;
+    let denom = total_written.max(1) as f64;
+    plan.breakdown.total_bytes = total_written;
+    plan.breakdown.vram_spine_bytes = vram_payload_bytes;
+    plan.breakdown.ram_offload_bytes = ram_payload_bytes;
+    plan.breakdown.nvme_lobe_bytes = nvme_payload_bytes;
+    plan.breakdown.vram_fraction = vram_payload_bytes as f64 / denom;
+    plan.breakdown.ram_fraction = ram_payload_bytes as f64 / denom;
+    plan.breakdown.nvme_fraction = nvme_payload_bytes as f64 / denom;
     let manifest = DecentralizedManifest {
         schema: DECENTRALIZED_SCHEMA.to_string(),
         source_model: model_dir.display().to_string(),
-        total_bytes: plan.breakdown.total_bytes,
-        vram_spine_bytes: plan.breakdown.vram_spine_bytes,
-        ram_offload_bytes: plan.breakdown.ram_offload_bytes,
-        nvme_lobe_bytes: plan.breakdown.nvme_lobe_bytes,
+        total_bytes: total_written,
+        vram_spine_bytes: vram_payload_bytes,
+        ram_offload_bytes: ram_payload_bytes,
+        nvme_lobe_bytes: nvme_payload_bytes,
         vram_spine_file: "vram_spine/spine.safetensors".to_string(),
         vram_spine_blake3,
         ram_index_file,
@@ -1309,11 +1387,23 @@ pub fn patch_lobe_mask_expert(
     fs::rename(&tmp_bin, &backing_path)?;
 
     idx.backing_blake3 = new_backing_hash.clone();
+    let lobe_json_path = bundle_dir.join(&lobe_ref.lobe_dir).join("lobe.json");
+    let mut lobe_meta: OffloadLobeMetadata =
+        serde_json::from_slice(&fs::read(&lobe_json_path)?)?;
+    lobe_meta.backing_blake3 = new_backing_hash.clone();
+    lobe_meta.block_count = idx.entries.len();
+    lobe_meta.payload_bytes = idx.entries.iter().map(|e| e.len_bytes).sum();
+    lobe_meta.aligned_bytes = idx.total_file_bytes;
     let tmp_off = offsets_path.with_extension("json.tmp");
     fs::write(&tmp_off, serde_json::to_vec_pretty(&idx)?)?;
     fs::rename(&tmp_off, &offsets_path)?;
+    let tmp_lobe = lobe_json_path.with_extension("json.tmp");
+    fs::write(&tmp_lobe, serde_json::to_vec_pretty(&lobe_meta)?)?;
+    fs::rename(&tmp_lobe, &lobe_json_path)?;
 
     lobe_ref.backing_blake3 = new_backing_hash;
+    lobe_ref.payload_bytes = lobe_meta.payload_bytes;
+    lobe_ref.block_count = lobe_meta.block_count;
     let tmp_man = manifest_path.with_extension("toml.tmp");
     fs::write(&tmp_man, toml::to_string_pretty(&manifest)?)?;
     fs::rename(&tmp_man, &manifest_path)?;
@@ -1525,5 +1615,99 @@ mod tests {
         assert_eq!(manifest.ram_offload_bytes, 256 + 2 * 256); // embed + layers 2,3 MLP
         assert_eq!(manifest.nvme_lobe_bytes, 0);
         assert!(format_plan_summary(&plan).contains("Tier 0 VRAM"));
+    }
+
+    #[test]
+    fn decentralize_svd_splits_offloaded_dense_mlp_for_ram_and_nvme() {
+        let src_dir = tempdir().unwrap();
+        let weight: Vec<f32> = (0..64).map(|i| (i as f32) * 0.03 - 1.0).collect();
+        let bytes = crate::svd_split::encode_from_f32(&weight, Dtype::F32).unwrap();
+        write_test_safetensors(
+            &src_dir.path().join("model.safetensors"),
+            vec![("model.layers.0.mlp.down_proj.weight", Dtype::F32, vec![8, 8], bytes)],
+        );
+
+        for (ram_mb, expect_lobe) in [(None::<u64>, false), (Some(0u64), true)] {
+            let out_dir = tempdir().unwrap();
+            let cfg = DecentralizeConfig {
+                ram_budget_mb: ram_mb,
+                offload_dense_mlp_ratio: 1.0,
+                svd_rank: Some(2),
+                svd_residual_bits: 16,
+                ..Default::default()
+            };
+            let (plan, manifest) = decentralize_model(src_dir.path(), out_dir.path(), &cfg).unwrap();
+            // A [8,2] and B [2,8] as F32; residual [8,8] as F32.
+            assert_eq!(manifest.vram_spine_bytes, 8 * 2 * 4 + 2 * 8 * 4);
+            if expect_lobe {
+                assert_eq!(manifest.ram_offload_bytes, 0);
+                assert_eq!(manifest.nvme_lobe_bytes, 8 * 8 * 4);
+                let lobe = &manifest.nvme_lobes[0];
+                let idx: OffloadShardIndex = serde_json::from_slice(&fs::read(out_dir.path().join(&lobe.offsets_file)).unwrap()).unwrap();
+                assert_eq!(idx.entries.len(), 1);
+                assert_eq!(idx.entries[0].dtype, "F32");
+                assert_eq!(idx.entries[0].shape, vec![8, 8]);
+                assert!(idx.entries[0].name.ends_with(".svd_residual"));
+            } else {
+                assert_eq!(manifest.ram_offload_bytes, 8 * 8 * 4);
+                assert_eq!(manifest.nvme_lobe_bytes, 0);
+                let ram: OffloadShardIndex = serde_json::from_slice(&fs::read(out_dir.path().join(manifest.ram_index_file.as_ref().unwrap())).unwrap()).unwrap();
+                assert_eq!(ram.entries.len(), 1);
+                assert_eq!(ram.entries[0].dtype, "F32");
+                assert!(ram.entries[0].name.ends_with(".svd_residual"));
+            }
+            assert_eq!(
+                manifest.vram_spine_bytes + manifest.ram_offload_bytes + manifest.nvme_lobe_bytes,
+                manifest.total_bytes
+            );
+            assert_eq!(plan.breakdown.vram_spine_bytes, manifest.vram_spine_bytes);
+            let spine_bytes = fs::read(out_dir.path().join(&manifest.vram_spine_file)).unwrap();
+            let spine = SafeTensors::deserialize(&spine_bytes).unwrap();
+            assert_eq!(spine.tensor("model.layers.0.mlp.down_proj.svd_a").unwrap().shape(), &[8, 2]);
+            assert_eq!(spine.tensor("model.layers.0.mlp.down_proj.svd_b").unwrap().shape(), &[2, 8]);
+        }
+    }
+
+    #[test]
+    fn patch_lobe_updates_lobe_json_atomically() {
+        let src_dir = tempdir().unwrap();
+        let mut experts = Vec::new();
+        for e in 0..4u8 {
+            experts.extend(vec![e + 1; 16]);
+        }
+        write_test_safetensors(
+            &src_dir.path().join("model.safetensors"),
+            vec![(
+                "model.layers.0.block_sparse_moe.switch_mlp.up_proj.weight",
+                Dtype::U8,
+                vec![4, 2, 8],
+                experts,
+            )],
+        );
+        let out_dir = tempdir().unwrap();
+        let cfg = DecentralizeConfig {
+            hot_experts_per_layer: Some(1),
+            warm_experts_per_layer: Some(1),
+            ..Default::default()
+        };
+        let (_, manifest) = decentralize_model(src_dir.path(), out_dir.path(), &cfg).unwrap();
+        let lobe = &manifest.nvme_lobes[0];
+        let offsets_path = out_dir.path().join(&lobe.offsets_file);
+        let lobe_json_path = out_dir.path().join(&lobe.lobe_dir).join("lobe.json");
+        let before_idx: OffloadShardIndex = serde_json::from_slice(&fs::read(&offsets_path).unwrap()).unwrap();
+        let before_meta: OffloadLobeMetadata = serde_json::from_slice(&fs::read(&lobe_json_path).unwrap()).unwrap();
+        let expert = before_idx.entries[0].expert_id.unwrap();
+
+        let masked = patch_lobe_mask_expert(out_dir.path(), 0, expert).unwrap();
+        assert_eq!(masked, 1);
+        let after_idx: OffloadShardIndex = serde_json::from_slice(&fs::read(&offsets_path).unwrap()).unwrap();
+        let after_meta: OffloadLobeMetadata = serde_json::from_slice(&fs::read(&lobe_json_path).unwrap()).unwrap();
+        let backing = fs::read(out_dir.path().join(&lobe.backing_file)).unwrap();
+        let actual_hash = blake3_prefixed(&backing);
+        assert_eq!(after_idx.backing_blake3, actual_hash);
+        assert_eq!(after_meta.backing_blake3, actual_hash);
+        assert_ne!(before_meta.backing_blake3, actual_hash);
+        let manifest_after: DecentralizedManifest = toml::from_str(&fs::read_to_string(out_dir.path().join("decentralize.toml")).unwrap()).unwrap();
+        assert_eq!(manifest_after.nvme_lobes[0].backing_blake3, actual_hash);
     }
 }

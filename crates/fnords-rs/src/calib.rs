@@ -202,6 +202,15 @@ fn write(rows: &[Py], out: &Path) -> Result<String> {
 /// Python `build`: repo text, plus `{"messages": ...}` rows from `chat` if given.
 #[allow(clippy::too_many_arguments)]
 pub fn build(sources: &[String], out: &Path, max_rows: usize, chunk_chars: usize, seed: u64, chat: Option<&Path>, chat_share: f64, skip: &[String]) -> Result<Value> {
+    if max_rows == 0 {
+        bail!("calib: max_rows must be > 0");
+    }
+    if chunk_chars == 0 {
+        bail!("calib: chunk_chars must be > 0");
+    }
+    if !chat_share.is_finite() || !(0.0..=1.0).contains(&chat_share) {
+        bail!("calib: chat_share must be a finite number in [0, 1]");
+    }
     let mut kinds = BTreeMap::new();
     let mut per_file = chunk_docs(&repo_docs(sources, MAX_FILE_BYTES, skip)?, chunk_chars, &mut HashSet::new(), &mut kinds);
     let mut rng = PyRandom::new(seed);
@@ -258,6 +267,19 @@ pub fn read_docs(path: &Path) -> Result<Vec<Doc>> {
 /// Python `build_code`. Groups that run short leave their rows to the others (synth, task, repo).
 #[allow(clippy::too_many_arguments)]
 pub fn build_code(out: &Path, docs: &[Doc], repos: &[String], mix: &BTreeMap<String, f64>, max_rows: usize, chunk_chars: usize, seed: u64, skip: &[String]) -> Result<Value> {
+    if max_rows == 0 {
+        bail!("calib: max_rows must be > 0");
+    }
+    if chunk_chars == 0 {
+        bail!("calib: chunk_chars must be > 0");
+    }
+    if mix.keys().any(|k| !GROUPS.contains(&k.as_str())) || mix.values().any(|v| !v.is_finite() || *v < 0.0) {
+        bail!("calib: mix takes finite non-negative shares for synth, task, repo");
+    }
+    let total_share: f64 = mix.values().sum();
+    if !total_share.is_finite() || total_share <= 0.0 {
+        bail!("calib: mix shares must sum to a positive number");
+    }
     let share = |g: &str| mix.get(g).copied().unwrap_or(0.0);
     let mut seen = HashSet::new();
     let mut kinds = BTreeMap::new();

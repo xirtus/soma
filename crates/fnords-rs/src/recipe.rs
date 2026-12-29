@@ -7,7 +7,9 @@ use anyhow::{bail, Context as _, Result};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::path::Path;
+use std::sync::{LazyLock, Mutex};
 
 fn d_hf_split() -> String { "train".into() }
 fn d_1024() -> u32 { 1024 }
@@ -122,6 +124,19 @@ impl CalibConfig {
         if self.kind == "code" && self.mix.get("repo").is_some_and(|v| *v != 0.0) && self.repos.is_empty() {
             bail!("data.calib: a repo share needs `repos`");
         }
+        if self.max_rows == 0 {
+            bail!("data.calib: max_rows must be > 0");
+        }
+        if self.chunk_chars == 0 {
+            bail!("data.calib: chunk_chars must be > 0");
+        }
+        if self.mix.values().any(|v| !v.is_finite() || *v < 0.0) {
+            bail!("data.calib: mix takes finite non-negative shares for synth, task, repo");
+        }
+        let sum: f64 = self.mix.values().sum();
+        if !sum.is_finite() || sum <= 0.0 {
+            bail!("data.calib: mix shares must sum to a positive number");
+        }
         Ok(())
     }
 }
@@ -157,10 +172,25 @@ pub fn fnmatch_regex(pat: &str) -> String {
                 if j >= cs.len() {
                     re.push_str("\\[");
                 } else {
-                    let mut body: String = cs[i + 1..j].iter().collect();
-                    if let Some(rest) = body.strip_prefix('!') { body = format!("^{rest}"); }
+                    let mut body_chars: Vec<char> = cs[i + 1..j].to_vec();
+                    let negated = body_chars.first() == Some(&'!');
+                    if negated {
+                        body_chars.remove(0);
+                    }
                     re.push('[');
-                    re.push_str(&body.replace('\\', "\\\\"));
+                    if negated {
+                        re.push('^');
+                    }
+                    for (k, ch) in body_chars.iter().enumerate() {
+                        match ch {
+                            '\\' => re.push_str("\\\\"),
+                            ']' => re.push_str("\\]"),
+                            '[' => re.push_str("\\["),
+                            '^' if k == 0 && !negated => re.push_str("\\^"),
+                            '-' if k == 0 || k + 1 == body_chars.len() => re.push_str("\\-"),
+                            c => re.push(*c),
+                        }
+                    }
                     re.push(']');
                     i = j;
                 }
@@ -173,22 +203,43 @@ pub fn fnmatch_regex(pat: &str) -> String {
     re
 }
 
+fn compiled_regex(pattern: &str) -> Option<Regex> {
+    static CACHE: LazyLock<Mutex<HashMap<String, Option<Regex>>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+    if let Ok(guard) = CACHE.lock() {
+        if let Some(hit) = guard.get(pattern) {
+            return hit.clone();
+        }
+    }
+    let compiled = Regex::new(pattern).ok();
+    if let Ok(mut guard) = CACHE.lock() {
+        if guard.len() < 1024 {
+            guard.insert(pattern.to_string(), compiled.clone());
+        }
+    }
+    compiled
+}
+
 impl BitRule {
     pub fn matches(&self, path: &str) -> bool {
         let re = match self.pattern.strip_prefix("re:") {
             Some(r) => r.to_string(),
             None => fnmatch_regex(&self.pattern),
         };
-        Regex::new(&re).map(|r| r.is_match(path)).unwrap_or(false)
+        compiled_regex(&re).is_some_and(|r| r.is_match(path))
     }
 
-    fn check(&self) -> Result<()> {
+    pub fn check(&self) -> Result<()> {
         if !self.skip && self.bits.is_none() {
             bail!("rule {:?}: set `bits` or `skip: true`", self.pattern);
         }
         if let Some(b) = self.bits {
             if ![2, 3, 4, 5, 6, 8].contains(&b) {
                 bail!("rule {:?}: unsupported bits {b}", self.pattern);
+            }
+        }
+        if let Some(g) = self.group_size {
+            if g == 0 {
+                bail!("rule {:?}: group_size must be > 0", self.pattern);
             }
         }
         if let Some(r) = self.pattern.strip_prefix("re:") {
@@ -226,6 +277,17 @@ pub struct QuantizeMixed {
 }
 
 impl QuantizeMixed {
+    pub fn check(&self) -> Result<()> {
+        if !crate::mlxq::affine::BITS.contains(&self.default_bits) {
+            bail!("quantize_mixed: default_bits {} is not one of {:?}", self.default_bits, crate::mlxq::affine::BITS);
+        }
+        if self.group_size == 0 {
+            bail!("quantize_mixed: group_size must be > 0");
+        }
+        self.rules.iter().try_for_each(|r| r.check())?;
+        Ok(())
+    }
+
     /// Quantization params for a module path, or None to leave it in float.
     pub fn resolve(&self, path: &str) -> Option<QuantParams> {
         for r in &self.rules {
@@ -233,7 +295,8 @@ impl QuantizeMixed {
                 if r.skip {
                     return None;
                 }
-                return Some(QuantParams { bits: r.bits.unwrap(), group_size: r.group_size.unwrap_or(self.group_size), mode: "affine" });
+                let Some(bits) = r.bits else { continue };
+                return Some(QuantParams { bits, group_size: r.group_size.unwrap_or(self.group_size), mode: "affine" });
             }
         }
         Some(QuantParams { bits: self.default_bits, group_size: self.group_size, mode: "affine" })
@@ -263,6 +326,30 @@ pub struct PlanBits {
     pub num_batches: u32,
     #[serde(default)]
     pub pinned: Vec<BitRule>,
+}
+
+impl PlanBits {
+    pub fn check(&self) -> Result<()> {
+        if self.num_batches == 0 {
+            bail!("plan_bits: num_batches must be > 0");
+        }
+        for (name, b) in [("low_bits", self.low_bits), ("high_bits", self.high_bits)] {
+            if !crate::mlxq::affine::BITS.contains(&b) {
+                bail!("plan_bits: {name} {b} is not one of {:?}", crate::mlxq::affine::BITS);
+            }
+        }
+        if self.low_bits > self.high_bits {
+            bail!("plan_bits: low_bits must be <= high_bits");
+        }
+        if self.low_group_size == 0 || self.high_group_size == 0 {
+            bail!("plan_bits: group sizes must be > 0");
+        }
+        if !self.target_bpw.is_finite() || self.target_bpw <= 0.0 {
+            bail!("plan_bits: target_bpw must be a finite positive number");
+        }
+        self.pinned.iter().try_for_each(|r| r.check())?;
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -401,12 +488,47 @@ impl Default for Server {
 }
 
 impl SuiteConfig {
-    fn check(&self, id: &str) -> Result<()> {
+    pub fn check(&self, id: &str) -> Result<()> {
         if self.cmd.is_some() == self.evals.is_some() {
             bail!("stage {id:?}: suite: set exactly one of `cmd` or `evals`");
         }
         if self.cmd.as_ref().is_some_and(|c| c.is_empty()) {
             bail!("stage {id:?}: suite: `cmd` is empty");
+        }
+        if self.cmd.as_ref().is_some_and(|c| c.iter().any(|a| a.is_empty())) {
+            bail!("stage {id:?}: suite: `cmd` has an empty argument");
+        }
+        if self.port == 0 || self.port > 65535 {
+            bail!("stage {id:?}: suite.port must be in 1..=65535");
+        }
+        if self.max_tokens == 0 {
+            bail!("stage {id:?}: suite.max_tokens must be > 0");
+        }
+        if self.jobs == 0 {
+            bail!("stage {id:?}: suite.jobs must be > 0");
+        }
+        if self.startup_seconds == 0 {
+            bail!("stage {id:?}: suite.startup_seconds must be > 0");
+        }
+        for (name, v) in [
+            ("min_score", self.min_score),
+            ("min_delta", Some(self.min_delta)),
+            ("max_regression", Some(self.max_regression)),
+            ("max_code_nll_ratio", self.max_code_nll_ratio),
+        ] {
+            if let Some(x) = v {
+                if !x.is_finite() {
+                    bail!("stage {id:?}: suite.{name} must be a finite number");
+                }
+            }
+        }
+        if self.max_regression < 0.0 {
+            bail!("stage {id:?}: suite.max_regression must be >= 0");
+        }
+        if let Some(x) = self.max_code_nll_ratio {
+            if x <= 0.0 {
+                bail!("stage {id:?}: suite.max_code_nll_ratio must be > 0");
+            }
         }
         if let Some(e) = &self.evals {
             if !["smoke", "full"].contains(&e.as_str()) {
@@ -601,6 +723,12 @@ impl Recipe {
             }
             c.check()?;
         }
+        if self.data.batch_size == 0 {
+            bail!("data: batch_size must be > 0");
+        }
+        if self.data.max_seq_length < 2 {
+            bail!("data: max_seq_length must be >= 2");
+        }
         let mut seen: Vec<String> = Vec::new();
         let name_re = Regex::new(r"^[a-z0-9][a-z0-9._-]{0,63}$").unwrap();
         for s in &mut self.stages {
@@ -625,24 +753,79 @@ impl Recipe {
                     if !["stop", "warn"].contains(&g.on_fail.as_str()) {
                         bail!("stage {id:?}: on_fail must be stop or warn");
                     }
+                    for (name, v) in [
+                        ("max_kl", g.max_kl),
+                        ("min_top1_agreement", g.min_top1_agreement),
+                        ("max_ppl", g.max_ppl),
+                        ("max_ppl_ratio", g.max_ppl_ratio),
+                    ] {
+                        if let Some(x) = v {
+                            if !x.is_finite() {
+                                bail!("stage {id:?}: {name} must be a finite number");
+                            }
+                        }
+                    }
                     if let Some(suite) = &g.suite {
                         suite.check(&id)?;
                     }
                 }
-                StageConfig::QuantizeMixed(q) => q.rules.iter().try_for_each(|r| r.check())?,
-                StageConfig::PlanBits(p) => p.pinned.iter().try_for_each(|r| r.check())?,
-                StageConfig::ReapPrune(r) if !(r.prune_ratio > 0.0 && r.prune_ratio < 1.0) => {
-                    bail!("stage {id:?}: prune_ratio must be in (0, 1)")
+                StageConfig::QuantizeMixed(q) => q.check()?,
+                StageConfig::PlanBits(p) => p.check()?,
+                StageConfig::ReapPrune(r) => {
+                    if !(r.prune_ratio.is_finite() && r.prune_ratio > 0.0 && r.prune_ratio < 1.0) {
+                        bail!("stage {id:?}: prune_ratio must be in (0, 1)");
+                    }
+                    if r.num_batches == Some(0) {
+                        bail!("stage {id:?}: num_batches must be > 0");
+                    }
                 }
-                StageConfig::TeacherDump(t) if !["float16", "float32"].contains(&t.dtype.as_str()) => {
-                    bail!("stage {id:?}: dtype must be float16 or float32")
+                StageConfig::TeacherDump(t) => {
+                    if !["float16", "float32"].contains(&t.dtype.as_str()) {
+                        bail!("stage {id:?}: dtype must be float16 or float32");
+                    }
+                    if t.top_k == 0 {
+                        bail!("stage {id:?}: top_k must be > 0");
+                    }
+                }
+                StageConfig::RecoverDwq(r) => {
+                    if !r.learning_rate.is_finite() || r.learning_rate <= 0.0 {
+                        bail!("stage {id:?}: learning_rate must be a finite positive number");
+                    }
+                    if !r.temperature.is_finite() || r.temperature <= 0.0 {
+                        bail!("stage {id:?}: temperature must be a finite positive number");
+                    }
+                }
+                StageConfig::RecoverLora(r) => {
+                    if r.rank == 0 {
+                        bail!("stage {id:?}: rank must be > 0");
+                    }
+                    if r.max_bits == 0 || r.max_bits > 32 {
+                        bail!("stage {id:?}: max_bits must be in 1..=32");
+                    }
+                    if !r.temperature.is_finite() || r.temperature <= 0.0 {
+                        bail!("stage {id:?}: temperature must be a finite positive number");
+                    }
+                    if !r.learning_rate.is_finite() || r.learning_rate <= 0.0 {
+                        bail!("stage {id:?}: learning_rate must be a finite positive number");
+                    }
+                    if r.epochs == 0 {
+                        bail!("stage {id:?}: epochs must be > 0");
+                    }
+                    if !r.dropout.is_finite() || r.dropout < 0.0 || r.dropout >= 1.0 {
+                        bail!("stage {id:?}: dropout must be in [0, 1)");
+                    }
+                    if !r.scale.is_finite() || r.scale <= 0.0 {
+                        bail!("stage {id:?}: scale must be a finite positive number");
+                    }
+                    if !r.ce_weight.is_finite() || r.ce_weight < 0.0 {
+                        bail!("stage {id:?}: ce_weight must be finite and >= 0");
+                    }
                 }
                 StageConfig::Package(p) => {
                     if !name_re.is_match(&p.name) {
                         bail!("stage {id:?}: package name {:?} must match ^[a-z0-9][a-z0-9._-]{{0,63}}$", p.name);
                     }
                 }
-                _ => {}
             }
             seen.push(id);
         }
@@ -660,5 +843,56 @@ impl Recipe {
 
     pub fn stage(&self, id: &str) -> Option<&StageConfig> {
         self.stages.iter().find(|s| s.id() == id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn yaml(stage: &str) -> String {
+        format!("name: t\nbase: org/model\ndata: {{path: calib.jsonl}}\nstages:\n  - {stage}\n")
+    }
+
+    fn ok(stage: &str) -> bool {
+        Recipe::from_yaml(&yaml(stage)).is_ok()
+    }
+
+    #[test]
+    fn rejects_invalid_numeric_recipe_parameters() {
+        assert!(!ok("{stage: plan_bits, num_batches: 0}"));
+        assert!(!ok("{stage: quantize_mixed, group_size: 0}"));
+        assert!(!ok("{stage: quantize_mixed, default_bits: 7}"));
+        assert!(!ok("{stage: quantize_mixed, rules: [{match: '*', bits: 4, group_size: 0}]}"));
+        assert!(!ok("{stage: recover_lora, rank: 0}"));
+        assert!(!ok("{stage: recover_lora, temperature: 0}"));
+        assert!(!ok("{stage: recover_dwq, temperature: 0}"));
+        assert!(!ok("{stage: teacher_dump, top_k: 0}"));
+        assert!(!ok("{stage: reap_prune, prune_ratio: 0.5, num_batches: 0}"));
+        assert!(!ok("{stage: validate_gate, suite: {evals: smoke, min_score: .nan}}"));
+        assert!(!ok("{stage: validate_gate, suite: {cmd: [x], port: 0}}"));
+        assert!(!ok("{stage: validate_gate, suite: {cmd: [x], port: 70000}}"));
+        assert!(ok("{stage: plan_bits, num_batches: 2}"));
+        assert!(ok("{stage: quantize_mixed, default_bits: 4, group_size: 32}"));
+    }
+
+    #[test]
+    fn rejects_invalid_data_and_calib_bounds() {
+        let base = "name: t\nbase: b\ndata: {path: c.jsonl}\nstages: []\n";
+        assert!(Recipe::from_yaml(base).is_ok());
+        assert!(Recipe::from_yaml(&base.replace("path: c.jsonl", "path: c.jsonl, batch_size: 0")).is_err());
+        assert!(Recipe::from_yaml(&base.replace("path: c.jsonl", "path: c.jsonl, max_seq_length: 1")).is_err());
+        assert!(Recipe::from_yaml("name: t\nbase: b\ndata: {path: c.jsonl, calib: {kind: repos, repos: [src], chunk_chars: 0}}\nstages: []\n").is_err());
+        assert!(Recipe::from_yaml("name: t\nbase: b\ndata: {path: c.jsonl, calib: {kind: code, mix: {synth: .nan, task: 1.0}}}\nstages: []\n").is_err());
+    }
+
+    #[test]
+    fn fnmatch_leading_closing_bracket_and_regex_cache() {
+        let rule = BitRule { pattern: "[]a]".into(), bits: Some(4), group_size: None, skip: false };
+        assert!(rule.matches("]"));
+        assert!(rule.matches("a"));
+        assert!(!rule.matches("b"));
+        assert!(BitRule { pattern: "[!a]".into(), bits: Some(4), group_size: None, skip: false }.matches("b"));
+        assert!(fnmatch_regex("[]a]").contains("\\]"));
     }
 }

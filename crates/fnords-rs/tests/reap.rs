@@ -72,3 +72,11 @@ fn prunes_router_and_experts_on_the_expert_axis() {
     let (_, m) = SafeTensors::read_metadata(&bytes).unwrap();
     assert_eq!(m.metadata().as_ref().unwrap()["format"], "mlx");
 }
+
+#[test]
+fn keep_count_rounds_only_exact_half_to_even() {
+    assert_eq!(keep_count(7, 0, 0.5).unwrap(), 3); // 3.5 -> 4 removed
+    assert_eq!(keep_count(10, 0, 0.34999999999995).unwrap(), 7); // 3.4999999999995 -> 3 removed
+    assert!(keep_count(8, 2, f64::NAN).is_err());
+    assert!(keep_count(8, 2, -0.1).is_err());
+}

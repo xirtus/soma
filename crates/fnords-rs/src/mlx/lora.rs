@@ -16,14 +16,20 @@ use std::rc::Rc;
 /// `select_targets`: quantized modules at or below `max_bits` whose path matches a glob.
 pub fn select_targets(model: &Model, max_bits: i32, globs: &[String]) -> Result<Vec<String>> {
     let res: Vec<regex::Regex> = globs.iter().map(|g| regex::Regex::new(&crate::recipe::fnmatch_regex(g))).collect::<Result<_, _>>()?;
-    let mut out: Vec<String> = model
+    let mut out: Vec<String> = Vec::new();
+    for p in model
         .weights
         .keys()
         .filter_map(|k| k.strip_suffix(".scales"))
         .filter(|p| model.cfg.quant(p).is_some_and(|q| q.bits <= max_bits))
         .filter(|p| res.iter().any(|r| r.is_match(p)))
-        .map(String::from)
-        .collect();
+    {
+        let w = model.weights.get(&format!("{p}.weight")).ok_or_else(|| anyhow!("missing {p}.weight"))?;
+        if w.shape().len() != 2 {
+            bail!("recover_lora: MoE/3D target {p} (shape {:?}) is not supported by fnords-rs LoRA; exclude switch_mlp with `match` or use the Python backend", w.shape());
+        }
+        out.push(p.to_string());
+    }
     out.sort();
     Ok(out)
 }
@@ -54,6 +60,9 @@ pub struct LoraResult {
 /// Shapes of a quantized or float linear: (input dims, output dims).
 fn dims(model: &Model, path: &str) -> Result<(i32, i32)> {
     let w = model.weights.get(&format!("{path}.weight")).ok_or_else(|| anyhow!("missing {path}.weight"))?;
+    if w.shape().len() != 2 {
+        bail!("{path}: LoRA expects a 2D linear weight, got shape {:?} (MoE switch_mlp is not supported)", w.shape());
+    }
     let out = w.shape()[0];
     let inp = match model.cfg.quant(path) {
         Some(q) if model.weights.contains_key(&format!("{path}.scales")) => w.shape()[1] * 32 / q.bits,
@@ -64,6 +73,9 @@ fn dims(model: &Model, path: &str) -> Result<(i32, i32)> {
 
 /// Initial adapters as mlx-lm makes them: `a ~ U(-1/sqrt(in), 1/sqrt(in))` of shape (in, r), `b = 0`.
 pub fn init_params(model: &Model, targets: &[String], rank: i32, seed: u64) -> Result<Vec<(String, Array)>> {
+    if rank <= 0 {
+        bail!("LoRA rank must be > 0");
+    }
     mlx_rs::random::seed(seed)?;
     let mut out = Vec::new();
     for t in targets {

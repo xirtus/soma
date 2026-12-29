@@ -203,9 +203,13 @@ pub fn parse_value(text: &str) -> Py {
 /// This is what stops a teacher from citing a real file for a number it made up. It proves where
 /// the value came from, not that the key describes it: a careless teacher can still attach a real
 /// quote to a misleading key. Use `--check-entry` where a wrong label would matter.
+fn is_blank_value(v: &Py) -> bool {
+    matches!(v, Py::Str(s) if py::strip(s).is_empty())
+}
+
 pub fn check_source_match(entry: &mut Entry, source_text: &str) -> bool {
     let (quote, value) = (norm_quote(&entry.quote), norm(&entry.value.py_str()));
-    let ok = !quote.is_empty() && norm(source_text).contains(&quote) && quote.contains(&value);
+    let ok = !quote.is_empty() && !value.is_empty() && norm(source_text).contains(&quote) && quote.contains(&value);
     entry.add_check("source_match", ok, if ok { "" } else { "quote not found in source, or value not in quote" });
     ok
 }
@@ -277,6 +281,9 @@ pub fn check_command(entry: &mut Entry, command: &str, timeout: Duration) -> Res
 
 /// Ask the teacher to structure a source file. Every candidate is then checked against that file.
 pub fn extract_from_source(teacher: &mut dyn Teacher, path: &str, text: &str, chunk_chars: usize) -> Result<Vec<Entry>> {
+    if chunk_chars == 0 {
+        bail!("chunk_chars must be > 0");
+    }
     let mut entries = Vec::new();
     let bounds: Vec<usize> = text.char_indices().map(|(i, _)| i).step_by(chunk_chars).chain([text.len()]).collect();
     for w in bounds.windows(2) {
@@ -288,6 +295,7 @@ pub fn extract_from_source(teacher: &mut dyn Teacher, path: &str, text: &str, ch
             }
             let value = match row.get("value") {
                 None | Some(Py::Null | Py::List(_) | Py::Dict(_)) => continue,
+                Some(v) if is_blank_value(v) => continue,
                 Some(v) => v.clone(),
             };
             let quote = row.get("quote").map(Py::py_str).unwrap_or_default();
@@ -303,10 +311,13 @@ pub fn extract_from_source(teacher: &mut dyn Teacher, path: &str, text: &str, ch
 
 /// Mine the teacher's own knowledge: ask the same question several times and keep a stable answer.
 pub fn propose_from_teacher(teacher: &mut dyn Teacher, key: &str, question: &str, samples: usize, min_agree: f64) -> Result<Entry> {
+    if samples == 0 {
+        bail!("samples must be > 0");
+    }
     let mut answers = Vec::new();
     for i in 0..samples {
         let value = parse_value(&teacher.ask(question, Ask { system: PROPOSE_SYSTEM, temperature: 0.8, seed: Some(i as u64) })?);
-        if value != Py::Null && !value.is_container() {
+        if value != Py::Null && !value.is_container() && !is_blank_value(&value) {
             answers.push(value);
         }
     }
@@ -383,6 +394,7 @@ fn nest(flat: &[(&str, &Py)]) -> Result<Py, SealRefused> {
 
 /// (sealed, rejected). One entry per key: the best-supported wins; equally supported disagreement rejects both.
 pub fn resolve(entries: Vec<Entry>, min_level: Level) -> (Vec<Entry>, Vec<Entry>) {
+    let (entries, mut rejected): (Vec<Entry>, Vec<Entry>) = entries.into_iter().partition(|e| !is_blank_value(&e.value));
     let mut by_key: Vec<(String, Vec<Entry>)> = Vec::new();
     for e in entries {
         match by_key.iter_mut().find(|(k, _)| *k == e.key) {
@@ -390,7 +402,7 @@ pub fn resolve(entries: Vec<Entry>, min_level: Level) -> (Vec<Entry>, Vec<Entry>
             None => by_key.push((e.key.clone(), vec![e])),
         }
     }
-    let (mut sealed, mut rejected) = (Vec::new(), Vec::new());
+    let mut sealed = Vec::new();
     for (_, mut group) in by_key {
         group.sort_by(|a, b| b.level.cmp(&a.level)); // stable
         let top = group[0].level;
@@ -458,16 +470,9 @@ pub fn seal(s: Seal) -> Result<Py> {
     if sealed.is_empty() {
         return Err(SealRefused(format!("no entries reached level '{}'; nothing to seal", s.min_level.as_str())).into());
     }
-    if out.exists() {
-        std::fs::remove_dir_all(out).with_context(|| format!("removing {}", out.display()))?;
-    }
-    std::fs::create_dir_all(out)?;
     let sorted = Dumps { indent: Some(1), sort_keys: true, unicode: false };
     let flat: Vec<(&str, &Py)> = sealed.iter().map(|e| (e.key.as_str(), &e.value)).collect();
-    std::fs::write(out.join("facts.json"), py::dumps(&nest(&flat)?, sorted))?;
-    let evidence = Py::dict(sealed.iter().map(|e| (e.key.clone(), e.to_py(true))));
-    std::fs::write(out.join("evidence.json"), py::dumps(&evidence, sorted))?;
-
+    let nested = nest(&flat)?;
     let mut levels: Vec<(String, Py)> = Vec::new();
     for e in &sealed {
         match levels.iter_mut().find(|(k, _)| k == e.level.as_str()) {
@@ -476,51 +481,84 @@ pub fn seal(s: Seal) -> Result<Py> {
         }
     }
     let levels = Py::Dict(levels);
-    let mut sources = s.sources;
+    let mut sources = s.sources.clone();
     sources.sort();
-    let meta = Py::dict([
-        ("schema", Py::str("fnords.handbook/0.1")),
-        ("name", Py::str(s.name)),
-        ("version", Py::str(s.version)),
-        ("license", Py::str(s.license)),
-        ("created_at", Py::str(s.created_at.unwrap_or_else(crate::contract::now_utc))),
-        ("min_level", Py::str(s.min_level.as_str())),
-        ("entries", Py::int(sealed.len())),
-        ("levels", levels.clone()),
-        ("teacher", s.teacher.unwrap_or(Py::Dict(Vec::new()))),
-        ("tool", Py::str("fnords distillery")),
-        ("sources", Py::List(sources.into_iter().map(|(p, h)| Py::dict([("path", Py::str(p)), ("hash", Py::str(h))])).collect())),
-    ]);
-    std::fs::write(out.join("handbook.toml"), py::toml_dumps(&meta)?)?;
+    let parent = out.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let name = out.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "handbook".into());
+    let tmp = parent.join(format!(".{name}.seal-{}", soma_core::host::new_id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).with_context(|| format!("creating staging handbook {}", tmp.display()))?;
 
-    if let Some(verify) = s.verify {
-        let argv: Vec<String> = py::shlex_split(verify)?.iter().map(|a| a.replace("{handbook}", &py::path_str(out))).collect();
-        let refused = match argv.is_empty() {
-            true => Some("handbook verify command is empty".to_string()),
-            false => match run_command(&argv, None) {
-                Ok(Some(p)) if p.code == Some(0) => None,
-                Ok(Some(p)) => {
-                    let text = if p.stderr.is_empty() { &p.stdout } else { &p.stderr };
-                    let code = p.code.map_or("signal".to_string(), |c| c.to_string());
-                    Some(format!("handbook verify command failed ({code}): {}", py::tail_chars(text, 400)))
-                }
-                Ok(None) => unreachable!("no timeout was set"),
-                // Python lets this escape and leaves the directory; here a verifier that cannot run seals nothing.
-                Err(e) => Some(format!("handbook verify command failed (could not run {:?}): {e}", argv[0])),
-            },
-        };
-        if let Some(why) = refused {
-            std::fs::remove_dir_all(out)?;
-            return Err(SealRefused(why).into());
+    let staged = (|| -> Result<()> {
+        std::fs::write(tmp.join("facts.json"), py::dumps(&nested, sorted))?;
+        let evidence = Py::dict(sealed.iter().map(|e| (e.key.clone(), e.to_py(true))));
+        std::fs::write(tmp.join("evidence.json"), py::dumps(&evidence, sorted))?;
+        let meta = Py::dict([
+            ("schema", Py::str("fnords.handbook/0.1")),
+            ("name", Py::str(s.name)),
+            ("version", Py::str(s.version)),
+            ("license", Py::str(s.license)),
+            ("created_at", Py::str(s.created_at.clone().unwrap_or_else(crate::contract::now_utc))),
+            ("min_level", Py::str(s.min_level.as_str())),
+            ("entries", Py::int(sealed.len())),
+            ("levels", levels.clone()),
+            ("teacher", s.teacher.clone().unwrap_or(Py::Dict(Vec::new()))),
+            ("tool", Py::str("fnords distillery")),
+            ("sources", Py::List(sources.clone().into_iter().map(|(p, h)| Py::dict([("path", Py::str(p)), ("hash", Py::str(h))])).collect())),
+        ]);
+        std::fs::write(tmp.join("handbook.toml"), py::toml_dumps(&meta)?)?;
+        if let Some(verify) = s.verify {
+            let argv: Vec<String> = py::shlex_split(verify)?.iter().map(|a| a.replace("{handbook}", &py::path_str(&tmp))).collect();
+            let refused = match argv.is_empty() {
+                true => Some("handbook verify command is empty".to_string()),
+                false => match run_command(&argv, None) {
+                    Ok(Some(p)) if p.code == Some(0) => None,
+                    Ok(Some(p)) => {
+                        let text = if p.stderr.is_empty() { &p.stdout } else { &p.stderr };
+                        let code = p.code.map_or("signal".to_string(), |c| c.to_string());
+                        Some(format!("handbook verify command failed ({code}): {}", py::tail_chars(text, 400)))
+                    }
+                    Ok(None) => unreachable!("no timeout was set"),
+                    Err(e) => Some(format!("handbook verify command failed (could not run {:?}): {e}", argv[0])),
+                },
+            };
+            if let Some(why) = refused {
+                return Err(SealRefused(why).into());
+            }
         }
+        Ok(())
+    })();
+    if let Err(e) = staged {
+        let _ = std::fs::remove_dir_all(&tmp);
+        return Err(e);
+    }
+
+    // Swap the verified staging directory into place, keeping any previous handbook if the swap fails.
+    let backup = parent.join(format!(".{name}.old-{}", soma_core::host::new_id()));
+    let had_old = out.exists();
+    if had_old {
+        if let Err(e) = std::fs::rename(&out, &backup) {
+            let _ = std::fs::remove_dir_all(&tmp);
+            return Err(anyhow::anyhow!("{}: keeping old handbook: {e}", out.display()));
+        }
+    }
+    if let Err(e) = std::fs::rename(&tmp, &out) {
+        if had_old {
+            let _ = std::fs::rename(&backup, &out);
+        }
+        let _ = std::fs::remove_dir_all(&tmp);
+        return Err(anyhow::anyhow!("{}: {e}", out.display()));
+    }
+    if had_old {
+        let _ = std::fs::remove_dir_all(&backup);
     }
 
     // Rejected candidates live outside the handbook directory, so they are never hashed or mounted.
-    let side = rejected_path(out);
+    let side = rejected_path(&out);
     std::fs::write(&side, py::dumps_indent(&Py::List(rejected.iter().map(|e| e.to_py(false)).collect())))?;
     Ok(Py::dict([
-        ("handbook", Py::str(py::path_str(out))),
-        ("hash", Py::str(crate::contract::tree_hash(out)?)),
+        ("handbook", Py::str(py::path_str(&out))),
+        ("hash", Py::str(crate::contract::tree_hash(&out)?)),
         ("sealed", Py::int(sealed.len())),
         ("levels", levels),
         ("rejected", Py::int(rejected.len())),

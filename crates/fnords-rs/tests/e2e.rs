@@ -53,7 +53,10 @@ json.dump(report, open(out, "w"))
 "#;
 
 fn python() -> Option<String> {
-    let ok = Command::new("python3").args(["-c", "import soma_contract"]).output().ok()?.status.success();
+    let ok = Command::new("python3").args(["-c", "import soma_contract"]).output().is_ok_and(|o| o.status.success());
+    if !ok && std::env::var_os("CI").is_some() {
+        panic!("python3 with soma_contract is required in CI (install ./packages/soma-contract)");
+    }
     ok.then(|| "python3".to_string())
 }
 

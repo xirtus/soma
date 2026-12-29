@@ -86,3 +86,27 @@ fn changed_calibration_file_drops_earlier_stages() {
     runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
     assert!(state["stages"].as_object().unwrap().is_empty());
 }
+
+#[test]
+fn changed_heldout_file_drops_earlier_stages() {
+    use fnords::{runner, Recipe};
+    let tmp = tempfile::tempdir().unwrap();
+    let calib = tmp.path().join("calib.jsonl");
+    let heldout = tmp.path().join("heldout.jsonl");
+    std::fs::write(&calib, "{\"text\": \"one\"}\n").unwrap();
+    std::fs::write(&heldout, "{\"text\": \"held one\"}\n").unwrap();
+    let r = Recipe::from_yaml(&format!(
+        "name: t\nbase: b\ndata:\n  path: {}\n  heldout: {}\nstages:\n  - {{stage: teacher_dump}}\n",
+        calib.display(),
+        heldout.display()
+    ))
+    .unwrap();
+    let mut state = serde_json::json!({"stages": {}});
+    runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
+    state["stages"]["teacher_dump"] = serde_json::json!({"status": "done"});
+    runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
+    assert_eq!(state["stages"]["teacher_dump"]["status"], "done");
+    std::fs::write(&heldout, "{\"text\": \"held two\"}\n").unwrap();
+    runner::ensure_calibration(&r, &mut state, &|_| {}).unwrap();
+    assert!(state["stages"].as_object().unwrap().is_empty());
+}

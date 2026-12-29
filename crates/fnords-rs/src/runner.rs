@@ -4,7 +4,7 @@
 use crate::pyjson::digest;
 use crate::recipe::Recipe;
 use crate::stage::{Context, GateFailed, Plan, Registry};
-use anyhow::{anyhow, bail, Result};
+use anyhow::{anyhow, bail, Context as _, Result};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -138,18 +138,39 @@ pub fn ensure_calibration(recipe: &Recipe, state: &mut Value, log: &dyn Fn(&str)
     if f.exists() {
         use sha2::Digest;
         let sha = format!("{:x}", sha2::Sha256::digest(std::fs::read(f)?));
+        let heldout = match &d.heldout {
+            Some(h) => {
+                let bytes = std::fs::read(h).with_context(|| format!("data.heldout {h}"))?;
+                Some(json!({"path": h, "sha256": format!("{:x}", sha2::Sha256::digest(&bytes))}))
+            }
+            None => None,
+        };
         if !state["calib"].is_object() {
             state["calib"] = json!({});
         }
-        // Stage digests cover the recipe, not the bytes of the calibration file. Different rows
-        // make every earlier result stale, so none of it may be skipped or read as done.
+        // Stage digests cover the recipe, not the bytes of the calibration or held-out files.
+        // Different rows make every earlier result stale, so none of it may be skipped or read as done.
         let before = state["calib"]["sha256"].as_str().map(str::to_owned);
+        let before_heldout = state["calib"].get("heldout").cloned();
         let has_stages = state["stages"].as_object().is_some_and(|m| !m.is_empty());
-        if before.is_some_and(|b| b != sha) && has_stages {
-            log(&format!("[calib] {path} changed since the last run: all stages run again"));
+        let calib_changed = before.is_some_and(|b| b != sha);
+        let heldout_changed = match before_heldout {
+            Some(v) => Some(&v) != heldout.as_ref(),
+            None => heldout.is_some(),
+        };
+        if (calib_changed || heldout_changed) && has_stages {
+            log(&format!("[calib] {path} or data.heldout changed since the last run: all stages run again"));
             state["stages"] = json!({});
         }
         state["calib"]["sha256"] = json!(sha);
+        match &heldout {
+            Some(v) => state["calib"]["heldout"] = v.clone(),
+            None => {
+                if let Some(obj) = state["calib"].as_object_mut() {
+                    obj.remove("heldout");
+                }
+            }
+        }
     }
     Ok(())
 }

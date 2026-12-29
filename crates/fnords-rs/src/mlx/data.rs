@@ -31,6 +31,12 @@ pub fn load_tokenizer(model: &Path) -> Result<tokenizers::Tokenizer> {
 /// `load_calibration`: same rows, same shuffle, same split sizes.
 pub fn load_calibration(cfg: &DataConfig, tok: &tokenizers::Tokenizer, seed: i64) -> Result<Splits> {
     let path = cfg.path.as_ref().ok_or_else(|| anyhow!("data.hf is not supported in Rust yet; run `fnords calib` and set data.path"))?;
+    if cfg.batch_size == 0 {
+        bail!("data.batch_size must be > 0");
+    }
+    if cfg.max_seq_length < 2 {
+        bail!("data.max_seq_length must be >= 2");
+    }
     let want = (cfg.num_samples + cfg.num_valid + cfg.num_test) as usize;
     let max_len = cfg.max_seq_length as usize;
     let mut rows: Vec<Row> = Vec::new();
@@ -75,6 +81,12 @@ pub fn load_calibration(cfg: &DataConfig, tok: &tokenizers::Tokenizer, seed: i64
 /// `load_heldout`: the first `num_test` usable rows of `data.heldout` (whole batches), in file order.
 pub fn load_heldout(cfg: &DataConfig, tok: &tokenizers::Tokenizer) -> Result<Vec<Row>> {
     let Some(path) = &cfg.heldout else { return Ok(vec![]) };
+    if cfg.batch_size == 0 {
+        bail!("data.batch_size must be > 0");
+    }
+    if cfg.max_seq_length < 2 {
+        bail!("data.max_seq_length must be >= 2");
+    }
     let mut rows: Vec<Row> = Vec::new();
     let f = std::io::BufReader::new(std::fs::File::open(path).with_context(|| format!("data.heldout {path}"))?);
     for line in f.lines() {
@@ -161,6 +173,12 @@ impl Batch {
 
 /// `iterate_batches(data, batch_size, max_seq_length, seed=seed)` (one pass, no loop).
 pub fn batches(data: &[Row], batch_size: usize, max_seq_length: usize, seed: i64) -> Result<Vec<Batch>> {
+    if batch_size == 0 {
+        bail!("batch_size must be > 0");
+    }
+    if max_seq_length < 2 {
+        bail!("max_seq_length must be >= 2");
+    }
     if data.len() < batch_size {
         bail!("dataset must have at least batch_size={batch_size} examples but only has {}", data.len());
     }

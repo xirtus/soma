@@ -516,8 +516,26 @@ pub fn svd_split_matrix(
     if w.len() != rows * cols {
         bail!("matrix length {} != rows*cols ({})", w.len(), rows * cols);
     }
+    for (i, &x) in w.iter().enumerate() {
+        if !x.is_finite() {
+            bail!("SVD-split matrix has a non-finite value at index {i}");
+        }
+    }
     let min_dim = rows.min(cols);
     let r = target_rank.clamp(1, min_dim);
+    if w.iter().all(|&x| x == 0.0) {
+        return Ok(SvdSplitResult {
+            rows,
+            cols,
+            rank: r,
+            factor_a: vec![0.0; rows * r],
+            factor_b: vec![0.0; r * cols],
+            singular_values: vec![0.0; r],
+            residual: vec![0.0; rows * cols],
+            explained_energy: 1.0,
+            relative_residual_norm: 0.0,
+        });
+    }
     let k = (r + oversample).min(min_dim);
 
     // 1. Sketch Y = W * Omega  ([rows, k])
@@ -548,6 +566,19 @@ pub fn svd_split_matrix(
     }
 
     let q = compact_cols(&y, rows, k, q_cols); // [rows, q_cols]
+    if q_cols == 0 {
+        return Ok(SvdSplitResult {
+            rows,
+            cols,
+            rank: r,
+            factor_a: vec![0.0; rows * r],
+            factor_b: vec![0.0; r * cols],
+            singular_values: vec![0.0; r],
+            residual: w.to_vec(),
+            explained_energy: 0.0,
+            relative_residual_norm: 1.0,
+        });
+    }
     let eff_r = r.min(q_cols);
 
     // 3. Project B_small = Q^T * W  ([q_cols, cols])
@@ -824,6 +855,12 @@ pub fn extract_delta_lobe(
     min_delta_norm: f64,
 ) -> Result<DeltaExtractReport> {
     use memmap2::Mmap;
+    if rank == 0 {
+        bail!("SVD rank must be > 0");
+    }
+    if !min_delta_norm.is_finite() || min_delta_norm < 0.0 {
+        bail!("min_delta_norm must be finite and >= 0");
+    }
     use safetensors::tensor::TensorView;
     use safetensors::SafeTensors;
     use std::collections::HashMap;
@@ -1098,5 +1135,20 @@ mod tests {
                 sum_y[j]
             );
         }
+    }
+
+    #[test]
+    fn zero_and_non_finite_matrices_are_handled_safely() {
+        let split = svd_split_matrix(&vec![0.0f32; 12], 3, 4, 2, 4, 1, 7).unwrap();
+        assert_eq!(split.rank, 2);
+        assert_eq!(split.factor_a.len(), 3 * 2);
+        assert_eq!(split.factor_b.len(), 2 * 4);
+        assert!(split.factor_a.iter().all(|x| *x == 0.0));
+        assert!(split.factor_b.iter().all(|x| *x == 0.0));
+        assert!(split.residual.iter().all(|x| *x == 0.0));
+        assert_eq!(split.explained_energy, 1.0);
+        let mut bad = vec![0.0f32; 12];
+        bad[5] = f32::NAN;
+        assert!(svd_split_matrix(&bad, 3, 4, 2, 4, 1, 7).is_err());
     }
 }

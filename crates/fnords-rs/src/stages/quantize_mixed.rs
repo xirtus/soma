@@ -19,6 +19,7 @@ pub fn read_bit_plan(path: &Path) -> Result<BTreeMap<String, Params>> {
 
 /// Quantize `src` into `dst` (an MLX model dir). Returns the stage result.
 pub fn quantize_dir(cfg: &QuantizeMixed, src: &Path, dst: &Path, bit_plan: Option<BTreeMap<String, Params>>) -> Result<Value> {
+    cfg.check()?;
     // `with_bit_plan`: explicit rules win, then the measured plan, then the default.
     let resolve = |p: &str| -> Option<Params> {
         if let Some(bp) = &bit_plan {
