@@ -72,7 +72,10 @@ pub fn append(fs: &dyn FsMut, rec: &Record) -> Result<(), String> {
     if !KINDS.contains(&rec.kind.as_str()) {
         return Err(format!("unknown experience kind {:?}", rec.kind));
     }
-    let day = rec.ts.get(..10).filter(|d| d.len() == 10 && d.bytes().enumerate().all(|(i, c)| if i == 4 || i == 7 { c == b'-' } else { c.is_ascii_digit() })).ok_or_else(|| format!("{}: not an RFC 3339 time", rec.ts))?;
+    if !crate::epoch::is_time(&rec.ts) {
+        return Err(format!("{}: not an RFC 3339 time", rec.ts));
+    }
+    let day = rec.ts.get(..10).ok_or_else(|| format!("{}: not an RFC 3339 time", rec.ts))?;
     if rec.id.is_empty() {
         return Err("a record needs an id".into());
     }

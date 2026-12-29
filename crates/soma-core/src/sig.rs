@@ -374,9 +374,27 @@ pub fn sign(private_key: &[u8; 32], message: &[u8]) -> [u8; 64] {
     ed25519_dalek::SigningKey::from_bytes(private_key).sign(message).to_bytes()
 }
 
+/// True when the 32-byte encoding is the canonical encoding of its point
+/// (y < p, and the sign bit names the x parity).
+fn canonical_point_encoding(b: &[u8; 32]) -> bool {
+    let mut canon = fe_bytes(&fe_from(b));
+    canon[31] |= b[31] & 0x80;
+    canon == *b
+}
+
+fn is_identity(p: &Point) -> bool {
+    fe_eq(&p.x, &ZERO) && fe_eq(&p.y, &p.z) && !fe_eq(&p.z, &ZERO)
+}
+
+fn is_small_order(c: &Curve, p: &Point) -> bool {
+    let mut eight = [0u8; 32];
+    eight[0] = 8;
+    is_identity(&c.mul(&eight, p))
+}
+
 /// Whether `signature` is `public_key`'s signature of `message`: S must be
-/// below the group order, the key must name a point, and `[S]B - [k]A` must
-/// encode to exactly R.
+/// below the group order, the key and R must be canonical non-small-order
+/// points, and `[S]B - [k]A` must encode to exactly R.
 pub fn verify(public_key: &[u8; 32], message: &[u8], signature: &[u8; 64]) -> bool {
     let (mut r, mut s) = ([0u8; 32], [0u8; 32]);
     r.copy_from_slice(&signature[..32]);
@@ -384,8 +402,15 @@ pub fn verify(public_key: &[u8; 32], message: &[u8], signature: &[u8; 64]) -> bo
     if sub_l(&limbs::<4>(&s)).1 == 0 {
         return false;
     }
+    if !canonical_point_encoding(&r) || !canonical_point_encoding(public_key) {
+        return false;
+    }
     let c = Curve::new();
     let Some(a) = decompress(public_key, &d()) else { return false };
+    let Some(r_point) = decompress(&r, &d()) else { return false };
+    if is_small_order(&c, &a) || is_small_order(&c, &r_point) {
+        return false;
+    }
     let minus_a = Point { x: sub(&ZERO, &a.x), y: a.y, z: a.z, t: sub(&ZERO, &a.t) };
     let k = scalar_bytes(&scalar_from_hash(&sha512(&[&r, public_key, message])));
     compress_point(&c.add(&c.mul(&s, &c.base), &c.mul(&k, &minus_a))) == r
@@ -398,6 +423,15 @@ const DOMAIN: &[u8] = b"soma-sig-v0.1:";
 /// Lowercase hex.
 pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Exactly `N` bytes from lowercase hex digits.
+pub(crate) fn unhex_lower<const N: usize>(s: &str) -> Option<[u8; N]> {
+    let b = s.as_bytes();
+    if b.len() != N * 2 || !b.iter().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
+        return None;
+    }
+    unhex(s)
 }
 
 /// Exactly `N` bytes from hex digits of either case.
@@ -463,8 +497,8 @@ pub fn verify_doc(doc: &Value, trusted: Option<&[&str]>) -> Result<String, Strin
         if sig.get("alg").and_then(|v| v.str()) != Some("ed25519") {
             return None;
         }
-        let key: [u8; 32] = unhex(signer.strip_prefix("ed25519:")?)?;
-        let value: [u8; 64] = unhex(sig.get("value")?.str()?)?;
+        let key: [u8; 32] = unhex_lower(signer.strip_prefix("ed25519:")?)?;
+        let value: [u8; 64] = unhex_lower(sig.get("value")?.str()?)?;
         Some(verify(&key, &message(doc).ok()?, &value))
     })();
     if ok == Some(true) { Ok(signer.into()) } else { Err("bad signature".into()) }

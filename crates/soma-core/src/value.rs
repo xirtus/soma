@@ -306,7 +306,11 @@ impl P<'_> {
                 if t.bytes().all(|b| b == b'-' || b.is_ascii_digit()) {
                     t.parse::<i64>().map(Value::Int).map_err(|_| self.err("whole number out of range"))
                 } else {
-                    t.parse::<f64>().map(Value::Float).map_err(|_| self.err("bad number"))
+                    let f = t.parse::<f64>().map_err(|_| self.err("bad number"))?;
+                    if !f.is_finite() {
+                        return Err(self.err("number is not finite (inf and nan are not allowed)"));
+                    }
+                    Ok(Value::Float(f))
                 }
             }
             _ => Err(self.err("unexpected character")),

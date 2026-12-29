@@ -17,6 +17,8 @@ pub fn parse(text: &str) -> Result<Value, String> {
     let mut at: Vec<String> = Vec::new();
     // Tables written as `[name]`, which may appear once.
     let mut headers: Vec<Vec<String>> = Vec::new();
+    // Arrays of tables written as `[[name]]`.
+    let mut arrays: Vec<Vec<String>> = Vec::new();
     loop {
         p.skip_lines();
         match p.peek() {
@@ -34,6 +36,9 @@ pub fn parse(text: &str) -> Result<Value, String> {
                 }
                 p.end_of_line()?;
                 if many {
+                    if headers.contains(&path) {
+                        return Err(p.err("table conflicts with an array of tables"));
+                    }
                     let (last, parents) = path.split_last().unwrap();
                     let t = descend(&mut root, parents).map_err(|e| p.err(&e))?;
                     match entry(t, last) {
@@ -41,10 +46,13 @@ pub fn parse(text: &str) -> Result<Value, String> {
                         Value::Arr(a) if a.iter().all(|v| matches!(v, Value::Obj(_))) => a.push(Value::Obj(Vec::new())),
                         _ => return Err(p.err("this name already holds something else")),
                     }
+                    if !arrays.contains(&path) {
+                        arrays.push(path.clone());
+                    }
                     // Sub-tables of the new element may be given again.
                     headers.retain(|h| !h.starts_with(&path));
                 } else {
-                    if headers.contains(&path) {
+                    if headers.contains(&path) || arrays.contains(&path) {
                         return Err(p.err("table given twice"));
                     }
                     headers.push(path.clone());
@@ -223,16 +231,14 @@ impl P<'_> {
             Some(b'{') => {
                 self.i += 1;
                 let mut t = Value::Obj(Vec::new());
-                let mut first = true;
                 loop {
                     self.space();
                     if self.eat("}") {
                         break;
                     }
-                    if !first && !self.eat(",") {
-                        return Err(self.err("expected , or }"));
+                    if self.peek() == Some(b',') {
+                        return Err(self.err("expected a key in an inline table"));
                     }
-                    first = false;
                     let path = self.key_path()?;
                     self.space();
                     if !self.eat("=") {
@@ -247,6 +253,17 @@ impl P<'_> {
                         return Err(self.err("key given twice"));
                     }
                     *slot = v;
+                    self.space();
+                    if self.eat("}") {
+                        break;
+                    }
+                    if !self.eat(",") {
+                        return Err(self.err("expected , or }"));
+                    }
+                    self.space();
+                    if self.peek() == Some(b'}') {
+                        return Err(self.err("trailing comma in an inline table"));
+                    }
                 }
                 Ok(t)
             }
@@ -276,12 +293,19 @@ impl P<'_> {
             return Err(self.err("bad number"));
         }
         let t: String = raw.chars().filter(|c| *c != '_').collect();
+        let signed = t.starts_with('-') || t.starts_with('+');
         let (neg, body) = match t.strip_prefix('-') {
             Some(r) => (true, r),
             None => (false, t.strip_prefix('+').unwrap_or(&t)),
         };
         for (prefix, radix) in [("0x", 16), ("0o", 8), ("0b", 2)] {
             if let Some(d) = body.strip_prefix(prefix) {
+                if signed {
+                    return Err(self.err("a radix number may not carry a sign"));
+                }
+                if d.is_empty() {
+                    return Err(self.err("bad number"));
+                }
                 return i64::from_str_radix(d, radix).map(Value::Int).map_err(|_| self.err("bad number"));
             }
         }
@@ -291,8 +315,14 @@ impl P<'_> {
             }
             return t.trim_start_matches('+').parse::<i64>().map(Value::Int).map_err(|_| self.err("whole number out of range"));
         }
-        if body.bytes().all(|c| c.is_ascii_digit() || matches!(c, b'.' | b'e' | b'E' | b'+' | b'-')) && body.as_bytes()[0].is_ascii_digit() {
+        if !body.is_empty()
+            && body.bytes().all(|c| c.is_ascii_digit() || matches!(c, b'.' | b'e' | b'E' | b'+' | b'-'))
+            && body.as_bytes()[0].is_ascii_digit()
+        {
             let f: f64 = body.parse().map_err(|_| self.err("bad number"))?;
+            if !f.is_finite() {
+                return Err(self.err("number is not finite (inf and nan are not allowed)"));
+            }
             return Ok(Value::Float(if neg { -f } else { f }));
         }
         Err(self.err(&format!("cannot read the value {raw} (inf and nan are not allowed)")))

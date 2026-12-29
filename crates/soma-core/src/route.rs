@@ -8,9 +8,10 @@
 //! scores first, ties by name; within an exclusive group only the first is
 //! kept; at most `max_on_demand` on-demand crafts.
 
-use crate::bundle::Craft;
+use crate::bundle::{Craft, Fs};
+use crate::value::parse_json;
 use alloc::format;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 /// What the Python harness uses.
@@ -34,8 +35,48 @@ fn words(prompt: &str) -> Vec<String> {
     prompt.split(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '#' | '+' | '.' | ':' | '-'))).filter(|w| !w.is_empty()).map(|w| w.to_lowercase()).collect()
 }
 
-/// A craft's score for a prompt and what it hit.
-pub fn score(craft: &Craft, prompt: &str, domains: &[&str]) -> (f64, Vec<String>) {
+/// Square root without std (Newton iteration); returns 0 for non-positive or non-finite inputs.
+fn sqrt(x: f64) -> f64 {
+    if x <= 0.0 || !x.is_finite() {
+        return 0.0;
+    }
+    let mut g = if x > 1.0 { x / 2.0 } else { (x + 1.0) / 2.0 };
+    for _ in 0..64 {
+        let next = 0.5 * (g + x / g);
+        if (next - g).abs() <= f64::EPSILON * next.max(1.0) {
+            return next;
+        }
+        g = next;
+    }
+    g
+}
+
+/// Cosine similarity, matching the Python harness's `_cosine_similarity`.
+pub fn cosine_similarity(a: &[f64], b: &[f64]) -> f64 {
+    let (mut dot, mut na, mut nb) = (0.0, 0.0, 0.0);
+    for (x, y) in a.iter().zip(b.iter()) {
+        dot += x * y;
+        na += x * x;
+        nb += y * y;
+    }
+    if !dot.is_finite() || !na.is_finite() || !nb.is_finite() {
+        return 0.0;
+    }
+    let (na, nb) = (sqrt(na), sqrt(nb));
+    if na <= 0.0 || nb <= 0.0 {
+        return 0.0;
+    }
+    dot / (na * nb)
+}
+
+/// A craft's score for a prompt, including optional trigger-vector cosine similarity.
+pub fn score_with_vectors(
+    craft: &Craft,
+    prompt: &str,
+    domains: &[&str],
+    prompt_vec: Option<&[f64]>,
+    trigger_vec: Option<&[f64]>,
+) -> (f64, Vec<String>) {
     let text = prompt.to_lowercase();
     let ws = words(prompt);
     let doms: Vec<String> = domains.iter().map(|d| d.to_lowercase()).collect();
@@ -54,18 +95,38 @@ pub fn score(craft: &Craft, prompt: &str, domains: &[&str]) -> (f64, Vec<String>
             hits.push(format!("domain {d:?}"));
         }
     }
+    if let (Some(pv), Some(tv)) = (prompt_vec, trigger_vec) {
+        if pv.len() == tv.len() && !pv.is_empty() {
+            let cos = cosine_similarity(pv, tv);
+            if cos > 0.0 {
+                s += cos * 2.0;
+                hits.push("trigger_vec".into());
+            }
+        }
+    }
     (s, hits)
 }
 
-/// The crafts to mount for `prompt`; `domains` are ones the caller already
-/// knows (the chat's project, say). A dry run: nothing is mounted.
-pub fn route(crafts: &[Craft], prompt: &str, domains: &[&str], max_on_demand: usize) -> Vec<Pick> {
+/// A craft's score for a prompt and what it hit.
+pub fn score(craft: &Craft, prompt: &str, domains: &[&str]) -> (f64, Vec<String>) {
+    score_with_vectors(craft, prompt, domains, None, None)
+}
+
+fn route_internal(
+    crafts: &[Craft],
+    prompt: &str,
+    domains: &[&str],
+    max_on_demand: usize,
+    prompt_vec: Option<&[f64]>,
+    trigger_vectors: &[Option<Vec<f64>>],
+) -> Vec<Pick> {
     let mut scored: Vec<(f64, &Craft, String)> = Vec::new();
-    for c in crafts {
+    for (idx, c) in crafts.iter().enumerate() {
         if c.mount == "always" {
             scored.push((f64::INFINITY, c, "always".into()));
         } else {
-            let (s, hits) = score(c, prompt, domains);
+            let tv = trigger_vectors.get(idx).and_then(|t| t.as_deref());
+            let (s, hits) = score_with_vectors(c, prompt, domains, prompt_vec, tv);
             if s > 0.0 {
                 scored.push((s, c, hits.join(", ")));
             }
@@ -90,4 +151,70 @@ pub fn route(crafts: &[Craft], prompt: &str, domains: &[&str], max_on_demand: us
         picked.push(Pick { name: c.name.clone(), hash: c.hash.clone(), scale: 1.0, why, score: s });
     }
     picked
+}
+
+/// The crafts to mount for `prompt`; `domains` are ones the caller already
+/// knows (the chat's project, say). A dry run: nothing is mounted.
+pub fn route(crafts: &[Craft], prompt: &str, domains: &[&str], max_on_demand: usize) -> Vec<Pick> {
+    route_internal(crafts, prompt, domains, max_on_demand, None, &[])
+}
+
+/// Reads a craft's `router.trigger_vec` JSON float array through `fs`.
+pub fn trigger_vec(fs: &dyn Fs, craft: &Craft) -> Option<Vec<f64>> {
+    let rel = craft.doc.at(&["router", "trigger_vec"]).and_then(|v| v.str())?;
+    if !crate::bundle::safe(rel) {
+        return None;
+    }
+    let path = if craft.dir.is_empty() || craft.dir == "." { rel.to_string() } else { format!("{}/{}", craft.dir, rel) };
+    let bytes = fs.read(&path).ok()?;
+    let text = core::str::from_utf8(&bytes).ok()?;
+    let doc = parse_json(text).ok()?;
+    let arr = doc.arr()?;
+    if arr.is_empty() {
+        return None;
+    }
+    let mut out = Vec::with_capacity(arr.len());
+    for item in arr {
+        let value = item.num()?;
+        if !value.is_finite() {
+            return None;
+        }
+        out.push(value);
+    }
+    Some(out)
+}
+
+/// Like [`route`], also scoring positive cosine similarity against each craft's
+/// `router.trigger_vec` when `prompt_vec` is supplied.
+pub fn route_with_fs(
+    fs: &dyn Fs,
+    crafts: &[Craft],
+    prompt: &str,
+    domains: &[&str],
+    max_on_demand: usize,
+    prompt_vec: Option<&[f64]>,
+) -> Vec<Pick> {
+    let triggers: Vec<Option<Vec<f64>>> = if prompt_vec.is_some() {
+        crafts.iter().map(|c| trigger_vec(fs, c)).collect()
+    } else {
+        Vec::new()
+    };
+    route_internal(crafts, prompt, domains, max_on_demand, prompt_vec, &triggers)
+}
+
+/// Like [`route`], using trigger vectors supplied by the caller keyed by craft
+/// name or hash.
+pub fn route_with_vectors(
+    crafts: &[Craft],
+    prompt: &str,
+    domains: &[&str],
+    max_on_demand: usize,
+    prompt_vec: Option<&[f64]>,
+    trigger_vectors: &[(&str, Vec<f64>)],
+) -> Vec<Pick> {
+    let triggers: Vec<Option<Vec<f64>>> = crafts
+        .iter()
+        .map(|c| trigger_vectors.iter().find(|(k, _)| *k == c.name.as_str() || *k == c.hash.as_str()).map(|(_, v)| v.clone()))
+        .collect();
+    route_internal(crafts, prompt, domains, max_on_demand, prompt_vec, &triggers)
 }

@@ -86,10 +86,15 @@ fn refs(v: Option<&Value>) -> Vec<CraftRef> {
     v.and_then(|v| v.arr()).unwrap_or(&[]).iter().map(|r| CraftRef { name: s(r, "name"), version: s(r, "version"), hash: s(r, "hash") }).collect()
 }
 
-/// `epoch_NNNN.toml` -> N.
+/// `epoch_NNNN.toml` -> N. Zero-padded names are canonical: 4 digits, or more
+/// than 4 without a leading zero, so `epoch_00001.toml` cannot alias epoch 1.
 pub(crate) fn number(file: &str) -> Option<u64> {
     let d = file.strip_prefix("epoch_")?.strip_suffix(".toml")?;
-    if d.len() >= 4 && d.bytes().all(|c| c.is_ascii_digit()) { d.parse().ok() } else { None }
+    if d.len() >= 4 && d.bytes().all(|c| c.is_ascii_digit()) && (d.len() == 4 || !d.starts_with('0')) {
+        d.parse().ok()
+    } else {
+        None
+    }
 }
 
 /// Reads every `epochs/epoch_NNNN.toml`. Cheap: no craft is hashed.
@@ -172,19 +177,23 @@ pub fn activate(fs: &dyn FsMut, n: u64, now: &str, reason: &str) -> Result<Bundl
     }
     let mut out = None;
     fs.locked(&mut || {
-        let m = load(fs, "manifest.toml", "manifest")?;
-        let cur = m.get("active_epoch").and_then(|v| v.int()).filter(|n| *n >= 0).ok_or("manifest.toml: active_epoch is missing")? as u64;
-        if cur == n {
-            return Err(format!("epoch {n} is already live"));
-        }
-        let b = verify_epoch(fs, n)?;
-        // As the harness does: with no reason given, the journal carries the target epoch's own.
-        let why = if reason.is_empty() { b.doc.get("reason").and_then(|r| r.str()).unwrap_or("") } else { reason };
-        flip(fs, &b.name, n, &b.epoch_hash, cur, now, "rollback", why)?;
-        out = Some(Bundle { previous_epoch: Some(cur), ..b });
+        out = Some(activate_locked(fs, n, now, reason)?);
         Ok(())
     })?;
     out.ok_or_else(|| "nothing was written".into())
+}
+
+fn activate_locked(fs: &dyn FsMut, n: u64, now: &str, reason: &str) -> Result<Bundle, String> {
+    let m = load(fs, "manifest.toml", "manifest")?;
+    let cur = m.get("active_epoch").and_then(|v| v.int()).filter(|n| *n >= 0).ok_or("manifest.toml: active_epoch is missing")? as u64;
+    if cur == n {
+        return Err(format!("epoch {n} is already live"));
+    }
+    let b = verify_epoch(fs, n)?;
+    // As the harness does: with no reason given, the journal carries the target epoch's own.
+    let why = if reason.is_empty() { b.doc.get("reason").and_then(|r| r.str()).unwrap_or("") } else { reason };
+    flip(fs, &b.name, n, &b.epoch_hash, cur, now, "rollback", why)?;
+    Ok(Bundle { previous_epoch: Some(cur), ..b })
 }
 
 /// Points manifest.toml at epoch `n` and adds a journal line. The caller holds
@@ -209,19 +218,28 @@ pub(crate) fn flip(fs: &dyn FsMut, bundle: &str, n: u64, hash: &str, previous: u
     fs.append("epochs/journal.jsonl", line.as_bytes())
 }
 
-/// Goes back to the epoch that was live before the last flip (or, when the
-/// manifest does not say, the live epoch's parent).
+/// Goes back to the live epoch's parent (or, at genesis where it has none,
+/// the epoch that was live before the last flip). Target selection happens
+/// under the writer lock.
 pub fn rollback(fs: &dyn FsMut, now: &str, reason: &str) -> Result<Bundle, String> {
-    let h = history(fs)?;
-    let to = h.previous.or_else(|| h.epochs.iter().find(|e| e.n == h.live).and_then(|e| e.parent)).ok_or("nothing to roll back to")?;
-    activate(fs, to, now, reason)
+    if !is_time(now) {
+        return Err(format!("{now}: not an RFC 3339 UTC time like 2026-12-05T19:00:00Z"));
+    }
+    let mut out = None;
+    fs.locked(&mut || {
+        let h = history(fs)?;
+        let to = h.epochs.iter().find(|e| e.n == h.live).and_then(|e| e.parent).or(h.previous).ok_or("nothing to roll back to")?;
+        out = Some(activate_locked(fs, to, now, reason)?);
+        Ok(())
+    })?;
+    out.ok_or_else(|| "nothing was written".into())
 }
 
 /// `YYYY-MM-DDTHH:MM:SSZ`, optionally with fractional seconds.
 pub(crate) fn is_time(s: &str) -> bool {
     let b = s.as_bytes();
     let d = |r: core::ops::Range<usize>| b.get(r).is_some_and(|x| x.iter().all(|c| c.is_ascii_digit()));
-    b.len() >= 20
+    if !(b.len() >= 20
         && d(0..4)
         && b[4] == b'-'
         && d(5..7)
@@ -232,8 +250,20 @@ pub(crate) fn is_time(s: &str) -> bool {
         && b[13] == b':'
         && d(14..16)
         && b[16] == b':'
-        && d(17..19)
-        && b[b.len() - 1] == b'Z'
-        && (b.len() == 20 || (b[19] == b'.' && d(20..b.len() - 1) && b.len() > 21))
+        && d(17..19))
+    {
+        return false;
+    }
+    let num = |r: core::ops::Range<usize>| -> u32 {
+        b[r].iter().fold(0u32, |acc, c| acc * 10 + (*c - b'0') as u32)
+    };
+    let (month, day, hour, minute, second) = (num(5..7), num(8..10), num(11..13), num(14..16), num(17..19));
+    if !(1..=12).contains(&month) || !(1..=31).contains(&day) || hour > 23 || minute > 59 || second > 60 {
+        return false;
+    }
+    if b.len() == 20 {
+        return b[19] == b'Z';
+    }
+    b[19] == b'.' && b.len() > 21 && b[b.len() - 1] == b'Z' && d(20..b.len() - 1)
 }
 

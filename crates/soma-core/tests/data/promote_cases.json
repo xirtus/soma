@@ -852,8 +852,8 @@
          "pass_rate": 0.75,
          "general": 0.8
         },
-        "baseline_report": "blake3:093f9d7e5636bbd69408135516fc6bf04af99ce084ec9fd1e0707c4372a218e5",
-        "candidate_report": "blake3:f63023ffec467f5ceba0720ed5f456c73e57c8b5761e419e46428bb442b7251c"
+        "baseline_report": "blake3:8866542dc144d43b3feb389d473a47d652feb06aca757d1a3d54d5da583ca32f",
+        "candidate_report": "blake3:44d49ab7e66ab5217d1d77d1c7fa2f6028da04fd34ad8949b73ec147091d6e5b"
        },
        "gate": {
         "passed": true,
@@ -1524,7 +1524,12 @@
          "max_regression": 0.01
         }
        },
-       "issued_at": "2026-12-06T09:00:00Z"
+       "issued_at": "2026-12-06T09:00:00Z",
+       "signature": {
+        "alg": "ed25519",
+        "public_key": "ed25519:b9e1e3fa6dfb8970c6725f0c4ddeb417acdd427a30aaad1dabd3ee9aac16faf4",
+        "value": "e495df9a76dec66b0f2d333e0e6a8c60aa8bc1df6b7b99b1da4f9b1e7a8139a883a7df6d3a745432393c34a0f7a24dedca270118a8b38528bbf7c534652b5209"
+       }
       }
      ],
      "staged": [
@@ -2878,10 +2883,10 @@
     },
     {
      "op": "rollback",
-     "to": 2,
+     "to": 0,
      "after": {
-      "active_epoch": 2,
-      "active_epoch_hash": "blake3:5d50731846ab461a2bd983ccd414a330231bcf758a2ee40f1a186ce156364ed0",
+      "active_epoch": 0,
+      "active_epoch_hash": "blake3:2b93554c05377dd8c96d9950998f8245a6dfd8517cde225f7ee5fe858e0604c9",
       "previous_epoch": 1,
       "updated_at": "2026-12-06T09:00:00Z",
       "files": [
@@ -2902,9 +2907,9 @@
       "journal": {
        "ts": "2026-12-06T09:00:00Z",
        "action": "rollback",
-       "to": 2,
+       "to": 0,
        "from": 1,
-       "reason": "craft python-typing 0.1.0: pass_rate 0.5000 -> 0.7500"
+       "reason": "genesis: base only"
       }
      }
     },
@@ -2914,7 +2919,7 @@
      "after": {
       "active_epoch": 1,
       "active_epoch_hash": "blake3:6ff32cace856460503f3802e3668f9de359da7820d8c876783a522bb2f8b8eb2",
-      "previous_epoch": 2,
+      "previous_epoch": 0,
       "updated_at": "2026-12-06T09:00:00Z",
       "files": [
        "crafts/python-typing@0.1.0.craft/adapters/adapter_config.json",
@@ -2935,7 +2940,7 @@
        "ts": "2026-12-06T09:00:00Z",
        "action": "rollback",
        "to": 1,
-       "from": 2,
+       "from": 0,
        "reason": "mount rust-nostd 0.1.0"
       }
      }
@@ -2948,7 +2953,7 @@
      "after": {
       "active_epoch": 1,
       "active_epoch_hash": "blake3:6ff32cace856460503f3802e3668f9de359da7820d8c876783a522bb2f8b8eb2",
-      "previous_epoch": 2,
+      "previous_epoch": 0,
       "updated_at": "2026-12-06T09:00:00Z",
       "files": [
        "crafts/python-typing@0.1.0.craft/adapters/adapter_config.json",
@@ -2972,7 +2977,7 @@
        "ts": "2026-12-06T09:00:00Z",
        "action": "rollback",
        "to": 1,
-       "from": 2,
+       "from": 0,
        "reason": "mount rust-nostd 0.1.0"
       }
      }
@@ -3019,7 +3024,7 @@
      "after": {
       "active_epoch": 1,
       "active_epoch_hash": "blake3:6ff32cace856460503f3802e3668f9de359da7820d8c876783a522bb2f8b8eb2",
-      "previous_epoch": 2,
+      "previous_epoch": 0,
       "updated_at": "2026-12-06T09:00:00Z",
       "files": [
        "crafts/python-typing@0.1.0.craft/adapters/adapter_config.json",
@@ -3043,7 +3048,7 @@
        "ts": "2026-12-06T09:00:00Z",
        "action": "rollback",
        "to": 1,
-       "from": 2,
+       "from": 0,
        "reason": "mount rust-nostd 0.1.0"
       }
      }
@@ -3655,25 +3660,13 @@
     },
     {
      "op": "promote",
-     "epoch": {
-      "schema": "soma.epoch/0.1",
-      "epoch": 2,
-      "parent": 1,
-      "parent_hash": "blake3:6ff32cace856460503f3802e3668f9de359da7820d8c876783a522bb2f8b8eb2",
-      "created_at": "2026-12-06T09:00:00Z",
-      "spine": {
-       "model_id": "example/base-model-mlx-4bit",
-       "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
-       "quantization": "mlx-4bit"
-      },
-      "reason": "drop rust-nostd"
-     },
-     "epoch_hash": "blake3:c2159eb21dbdc738a1a03af5213419548e5940b712648f11e274fd6c18b9cc9d",
+     "error": "removing crafts ['rust-nostd'] is ungated; pass a passing receipt or allow_ungated=True to permit",
+     "error_kind": "BundleError",
      "after": {
-      "active_epoch": 2,
-      "active_epoch_hash": "blake3:c2159eb21dbdc738a1a03af5213419548e5940b712648f11e274fd6c18b9cc9d",
-      "previous_epoch": 1,
-      "updated_at": "2026-12-06T09:00:00Z",
+      "active_epoch": 1,
+      "active_epoch_hash": "blake3:6ff32cace856460503f3802e3668f9de359da7820d8c876783a522bb2f8b8eb2",
+      "previous_epoch": 0,
+      "updated_at": "2026-12-05T17:06:01Z",
       "files": [
        "crafts/rust-nostd.craft/adapters/adapter_config.json",
        "crafts/rust-nostd.craft/adapters/adapters.safetensors",
@@ -3681,17 +3674,9 @@
        "crafts/rust-nostd.craft/receipts/self.json",
        "epochs/epoch_0000.toml",
        "epochs/epoch_0001.toml",
-       "epochs/epoch_0002.toml",
-       "epochs/journal.jsonl",
        "manifest.toml"
       ],
-      "journal": {
-       "ts": "2026-12-06T09:00:00Z",
-       "action": "promote",
-       "to": 2,
-       "from": 1,
-       "reason": "drop rust-nostd"
-      }
+      "journal": null
      }
     }
    ]
@@ -4460,17 +4445,16 @@
       "previous_epoch": 0,
       "updated_at": "2026-12-05T17:06:01Z",
       "files": [
-       "crafts/python-typing@0.1.0.craft/adapters/adapter_config.json",
-       "crafts/python-typing@0.1.0.craft/adapters/adapters.safetensors",
-       "crafts/python-typing@0.1.0.craft/craft.toml",
-       "crafts/python-typing@0.1.0.craft/receipts/self-9b0189c15ddb.json",
        "crafts/rust-nostd.craft/adapters/adapter_config.json",
        "crafts/rust-nostd.craft/adapters/adapters.safetensors",
        "crafts/rust-nostd.craft/craft.toml",
        "crafts/rust-nostd.craft/receipts/self.json",
        "epochs/epoch_0000.toml",
        "epochs/epoch_0001.toml",
-       "manifest.toml"
+       "manifest.toml",
+       "staging/python-typing@0.1.0.craft/adapters/adapter_config.json",
+       "staging/python-typing@0.1.0.craft/adapters/adapters.safetensors",
+       "staging/python-typing@0.1.0.craft/craft.toml"
       ],
       "journal": null
      }
@@ -4675,23 +4659,12 @@
     },
     {
      "op": "promote",
-     "epoch": {
-      "schema": "soma.epoch/0.1",
-      "epoch": 3,
-      "parent": 2,
-      "parent_hash": "blake3:8a2016f3b102defda6de1f33345e2d467294e415fec7ff6dae9a64f692c366d2",
-      "created_at": "2026-12-06T09:00:00Z",
-      "spine": {
-       "model_id": "example/base-model-mlx-4bit",
-       "hash": "blake3:187caec50138ffb1062206e0a5e2e9d64de0e580a76b49fdba63e8924b793ed2",
-       "quantization": "mlx-4bit"
-      }
-     },
-     "epoch_hash": "blake3:69ac874800d0334c4a0eb7eebe66a202ae782450a3ecb650c9b25564f185cc2f",
+     "error": "removing crafts ['rust-nostd'] is ungated; pass a passing receipt or allow_ungated=True to permit",
+     "error_kind": "BundleError",
      "after": {
-      "active_epoch": 3,
-      "active_epoch_hash": "blake3:69ac874800d0334c4a0eb7eebe66a202ae782450a3ecb650c9b25564f185cc2f",
-      "previous_epoch": 2,
+      "active_epoch": 2,
+      "active_epoch_hash": "blake3:8a2016f3b102defda6de1f33345e2d467294e415fec7ff6dae9a64f692c366d2",
+      "previous_epoch": 1,
       "updated_at": "2026-12-06T09:00:00Z",
       "files": [
        "crafts/rust-nostd.craft/adapters/adapter_config.json",
@@ -4701,7 +4674,6 @@
        "epochs/epoch_0000.toml",
        "epochs/epoch_0001.toml",
        "epochs/epoch_0002.toml",
-       "epochs/epoch_0003.toml",
        "epochs/journal.jsonl",
        "handbooks/sysv-abi.handbook/facts.json",
        "manifest.toml"
@@ -4709,8 +4681,9 @@
       "journal": {
        "ts": "2026-12-06T09:00:00Z",
        "action": "promote",
-       "to": 3,
-       "from": 2
+       "to": 2,
+       "from": 1,
+       "reason": "add sysv-abi"
       }
      }
     }

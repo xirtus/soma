@@ -14,6 +14,7 @@ use crate::bundle::{content_hash, epoch_path, is_hash, load, safe, tree_hash, ve
 use crate::epoch::{flip, is_time, number, FsMut};
 use crate::gate::{check_receipt, check_receipt_matches, run_gate, Run, Terms, Verifier};
 use crate::value::Value;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -24,6 +25,20 @@ fn text<'v>(v: &'v Value, keys: &[&str]) -> &'v str {
 
 fn items<'v>(doc: &'v Value, key: &str) -> &'v [Value] {
     doc.get(key).and_then(|v| v.arr()).unwrap_or(&[])
+}
+
+fn py_list(names: &[&str]) -> String {
+    let mut out = String::from("[");
+    for (i, name) in names.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        out.push('\'');
+        out.push_str(name);
+        out.push('\'');
+    }
+    out.push(']');
+    out
 }
 
 /// The live epoch's document, checked against the manifest's hash (its crafts
@@ -39,7 +54,13 @@ pub fn active(fs: &dyn Fs) -> Result<Value, String> {
 }
 
 fn next_epoch(fs: &dyn Fs) -> Result<u64, String> {
-    fs.files("epochs")?.iter().filter(|p| !p.contains('/')).filter_map(|p| number(p)).max().map(|n| n + 1).ok_or_else(|| "no epochs".into())
+    fs.files("epochs")?
+        .iter()
+        .filter(|p| !p.contains('/'))
+        .filter_map(|p| number(p))
+        .max()
+        .and_then(|n| n.checked_add(1))
+        .ok_or_else(|| "no epochs".into())
 }
 
 fn is_name(s: &str) -> bool {
@@ -58,16 +79,23 @@ fn is_version(s: &str) -> bool {
 }
 
 fn check_refs(doc: &Value, key: &str) -> Result<(), String> {
+    let mut seen: BTreeSet<&str> = BTreeSet::new();
     for r in items(doc, key) {
         let name = text(r, &["name"]);
         if !is_name(name) {
             return Err(format!("invalid epoch: {key}: {name:?} is not a name"));
+        }
+        if !seen.insert(name) {
+            return Err(format!("invalid epoch: {key}: {name:?} is listed twice"));
         }
         if !is_version(text(r, &["version"])) {
             return Err(format!("invalid epoch: {key}: {name}: {:?} is not a version", text(r, &["version"])));
         }
         if !is_hash(text(r, &["hash"])) {
             return Err(format!("invalid epoch: {key}: {name}: hash"));
+        }
+        if r.get("receipt").is_some_and(|h| !h.str().is_some_and(is_hash)) {
+            return Err(format!("invalid epoch: {key}: {name}: receipt"));
         }
         if r.get("mount").is_some_and(|m| !matches!(m.str(), Some("always" | "on_demand"))) {
             return Err(format!("invalid epoch: {key}: {name}: mount"));
@@ -79,11 +107,13 @@ fn check_refs(doc: &Value, key: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Checks the fields of a `soma.epoch/0.1` this crate writes.
+/// Checks the fields of a `soma.epoch/0.1` or `/0.2` this crate writes.
 pub fn check_epoch(doc: &Value) -> Result<(), String> {
-    if text(doc, &["schema"]) != "soma.epoch/0.1" {
+    let schema = text(doc, &["schema"]);
+    if schema != "soma.epoch/0.1" && schema != "soma.epoch/0.2" {
         return Err("invalid epoch: schema".into());
     }
+    crate::contract::validate(doc, false).map_err(|e| format!("invalid epoch: {e}"))?;
     if doc.get("epoch").and_then(|v| v.int()).is_none_or(|n| n < 0) {
         return Err("invalid epoch: epoch".into());
     }
@@ -126,7 +156,15 @@ pub fn stage_craft(fs: &dyn FsMut, src: &dyn Fs, src_dir: &str) -> Result<(Value
     }
     let dst = staged_dir(name, version);
     fs.remove_dir(&dst)?;
+    let declared: BTreeSet<&str> = doc.get("files").and_then(|f| f.arr()).unwrap_or(&[]).iter().filter_map(|f| f.get("path").and_then(|p| p.str())).collect();
     for p in src.files(src_dir)? {
+        let allowed = p == "craft.toml"
+            || declared.contains(p.as_str())
+            || p.strip_prefix("receipts/")
+                .is_some_and(|rest| !rest.is_empty() && !rest.contains('/') && !rest.starts_with('.') && rest.ends_with(".json"));
+        if !allowed {
+            continue;
+        }
         fs.create(&format!("{dst}/{p}"), &src.read(&format!("{src_dir}/{p}"))?)?;
     }
     verify_craft(fs, &dst, &hash, base_hash)?;
@@ -160,8 +198,13 @@ pub struct Change<'a> {
 /// RFC 3339 UTC time.
 pub fn propose(fs: &dyn Fs, change: &Change<'_>, now: &str) -> Result<Value, String> {
     let cur = active(fs)?;
+    let cur_v02 = cur.get("schema").and_then(|s| s.str()) == Some("soma.epoch/0.2");
+    let cur_has_compat = cur.at(&["spine", "family"]).is_some()
+        || items(&cur, "crafts").iter().any(|r| r.get("receipt").is_some());
+    let has_v02 = cur_v02 || cur_has_compat || change.add_crafts.iter().any(|r| r.get("receipt").is_some());
+    let schema = if has_v02 { "soma.epoch/0.2" } else { "soma.epoch/0.1" };
     let mut cand = alloc::vec![
-        ("schema".to_string(), Value::Str("soma.epoch/0.1".into())),
+        ("schema".to_string(), Value::Str(schema.into())),
         ("epoch".into(), Value::Int(next_epoch(fs)? as i64)),
         ("parent".into(), cur.get("epoch").cloned().ok_or("epoch")?),
         ("parent_hash".into(), Value::Str(content_hash(&cur)?)),
@@ -174,13 +217,39 @@ pub fn propose(fs: &dyn Fs, change: &Change<'_>, now: &str) -> Result<Value, Str
     if let Some(w) = cur.get("world_model") {
         cand.push(("world_model".into(), w.clone()));
     }
+    if cur_v02 || cur_has_compat {
+        if let Some(r) = cur.get("receipts") {
+            cand.push(("receipts".into(), r.clone()));
+        }
+    }
+    let mut added_compat_receipts: Vec<Value> = Vec::new();
     for (key, add, remove) in [("crafts", change.add_crafts, change.remove_crafts), ("handbooks", change.add_handbooks, change.remove_handbooks)] {
         let gone = |name: &str| remove.contains(&name) || add.iter().any(|r| text(r, &["name"]) == name);
         let mut refs: Vec<Value> = items(&cur, key).iter().filter(|r| !gone(text(r, &["name"]))).cloned().collect();
         refs.extend(add.iter().cloned());
+        if key == "crafts" {
+            let known: BTreeSet<&str> = cand.iter().filter(|(k, _)| k.as_str() == "receipts").flat_map(|(_, v)| v.arr().unwrap_or(&[])).map(|r| text(r, &["hash"])).collect();
+            let mut seen = BTreeSet::new();
+            for r in &refs {
+                if let Some(h) = r.get("receipt").and_then(|h| h.str()) {
+                    if !known.contains(h) && seen.insert(h) {
+                        added_compat_receipts.push(Value::Obj(alloc::vec![("hash".to_string(), Value::Str(h.into()))]));
+                    }
+                }
+            }
+        }
         if !refs.is_empty() {
             refs.sort_by(|a, b| text(a, &["name"]).cmp(text(b, &["name"])));
             cand.push((key.into(), Value::Arr(refs)));
+        }
+    }
+    if !added_compat_receipts.is_empty() {
+        if let Some((_, v)) = cand.iter_mut().find(|(k, _)| k.as_str() == "receipts") {
+            let mut all = v.arr().unwrap_or(&[]).to_vec();
+            all.extend(added_compat_receipts);
+            *v = Value::Arr(all);
+        } else {
+            cand.push(("receipts".into(), Value::Arr(added_compat_receipts)));
         }
     }
     let cand = Value::Obj(cand);
@@ -244,13 +313,65 @@ fn promote_locked(fs: &dyn FsMut, candidate: &Value, with: &Promotion<'_>, now: 
         return Err("changing the base model needs require_receipt=False (not gated in v0.1)".into());
     }
     let old: Vec<&str> = items(&cur, "crafts").iter().map(|r| text(r, &["hash"])).collect();
+    let cur_crafts: BTreeMap<&str, &Value> = items(&cur, "crafts").iter().map(|r| (text(r, &["name"]), r)).collect();
+    let cand_crafts: BTreeMap<&str, &Value> = items(&cand, "crafts").iter().map(|r| (text(r, &["name"]), r)).collect();
+    let cur_hb: BTreeMap<&str, &Value> = items(&cur, "handbooks").iter().map(|r| (text(r, &["name"]), r)).collect();
+    let cand_hb: BTreeMap<&str, &Value> = items(&cand, "handbooks").iter().map(|r| (text(r, &["name"]), r)).collect();
+    let removed_crafts: Vec<&str> = cur_crafts.keys().copied().filter(|n| !cand_crafts.contains_key(n)).collect();
+    let handbook_removals: Vec<&str> = cur_hb.keys().copied().filter(|n| !cand_hb.contains_key(n)).collect();
+    let handbook_replacements: Vec<&str> = cur_hb
+        .iter()
+        .filter(|(n, r)| cand_hb.get(*n).is_some_and(|c| text(c, &["version"]) != text(r, &["version"]) || text(c, &["hash"]) != text(r, &["hash"])))
+        .map(|(n, _)| *n)
+        .collect();
+    let mount_escalations: Vec<&str> = cand_crafts
+        .iter()
+        .filter(|(n, c)| {
+            cur_crafts.get(*n).is_some_and(|cur_ref| {
+                text(cur_ref, &["hash"]) == text(c, &["hash"])
+                    && cur_ref.get("mount").and_then(|m| m.str()).unwrap_or("on_demand") == "on_demand"
+                    && c.get("mount").and_then(|m| m.str()).unwrap_or("on_demand") == "always"
+            })
+        })
+        .map(|(n, _)| *n)
+        .collect();
 
+    // Validate every supplied receipt before any disk mutation. Only passing
+    // receipts measured on this base may be written or listed.
     let mut passing: Vec<&str> = Vec::new();
+    let mut valid_receipts: Vec<&Value> = Vec::new();
     for r in with.receipts {
         check_receipt(r)?;
-        if r.at(&["gate", "passed"]).and_then(|p| p.bool()) == Some(true) && text(r, &["base", "hash"]) == base_hash {
+        if text(r, &["subject", "kind"]) != "craft" {
+            return Err("promotion receipt subject is not a craft".into());
+        }
+        if text(r, &["attestation", "level"]) == "hub" {
+            crate::gate::verify_receipt_signature(r, None).map_err(|e| format!("promote: {e}"))?;
+        }
+        let passed_here = r.at(&["gate", "passed"]).and_then(|p| p.bool()) == Some(true) && text(r, &["base", "hash"]) == base_hash;
+        if passed_here {
             check_receipt_matches(r, text(r, &["subject", "hash"]), &base_hash)?;
             passing.push(text(r, &["subject", "hash"]));
+            valid_receipts.push(r);
+        }
+    }
+    let receipt_matches = |r: &Value, c: &Value| {
+        text(r, &["subject", "kind"]) == "craft"
+            && text(r, &["subject", "hash"]) == text(c, &["hash"])
+            && text(r, &["subject", "name"]) == text(c, &["name"])
+            && text(r, &["subject", "version"]) == text(c, &["version"])
+    };
+    let has_passing_gate = valid_receipts.iter().any(|r| items(&cand, "crafts").iter().any(|c| receipt_matches(r, c)));
+    if with.require_receipt && !has_passing_gate {
+        if !removed_crafts.is_empty() {
+            return Err(format!("removing crafts {} is ungated; pass a passing receipt or allow_ungated=True to permit", py_list(&removed_crafts)));
+        }
+        if !handbook_removals.is_empty() || !handbook_replacements.is_empty() {
+            let names = if handbook_removals.is_empty() { &handbook_replacements } else { &handbook_removals };
+            return Err(format!("handbook removals/replacements {} is ungated; pass a passing receipt or allow_ungated=True to permit", py_list(names)));
+        }
+        if !mount_escalations.is_empty() {
+            return Err(format!("mount escalation to 'always' for {} is ungated; pass a passing receipt or allow_ungated=True to permit", py_list(&mount_escalations)));
         }
     }
     if with.require_receipt {
@@ -258,43 +379,131 @@ fn promote_locked(fs: &dyn FsMut, candidate: &Value, with: &Promotion<'_>, now: 
             if !passing.contains(&text(r, &["hash"])) {
                 return Err(format!("craft {} {} has no passing receipt on this base", text(r, &["name"]), text(r, &["version"])));
             }
+            if !valid_receipts.iter().any(|x| receipt_matches(x, r)) {
+                return Err(format!("receipt for {} {} has mismatched subject name/version/kind", text(r, &["name"]), text(r, &["version"])));
+            }
         }
     }
     check_refs(&cand, "crafts")?;
     check_refs(&cand, "handbooks")?;
+    let base_receipts: Vec<Value> = cand.get("receipts").and_then(|r| r.arr()).map(|a| a.to_vec()).unwrap_or_default();
 
-    // Move staged crafts into place. Versions sit side by side so older epochs stay loadable.
+    // Validate staged paths and read their craft hashes.
     let mut staged: Vec<(String, &str)> = Vec::new();
     for p in with.staged {
+        let valid_staging = safe(p) && p.strip_prefix("staging/").is_some_and(|name| !name.is_empty() && !name.contains('/'));
+        if !valid_staging {
+            return Err("not a staging path".into());
+        }
         staged.push((content_hash(&load(fs, &format!("{p}/craft.toml"), "craft")?)?, p));
     }
+
+    // Validate every craft, receipt write, and handbook before mutating anything.
     let mut refs = Vec::new();
+    let mut moves: Vec<(&str, String)> = Vec::new();
+    let mut removes: Vec<&str> = Vec::new();
+    let mut receipt_writes: Vec<(String, Vec<u8>)> = Vec::new();
     for r in items(&cand, "crafts") {
         let mut r = r.clone();
+        let name = text(&r, &["name"]).to_string();
+        let version = text(&r, &["version"]).to_string();
         let hash = text(&r, &["hash"]).to_string();
-        if let Some((_, from)) = staged.iter().find(|(h, _)| *h == hash) {
-            let rel = format!("crafts/{}@{}.craft", text(&r, &["name"]), text(&r, &["version"]));
+        let dir = craft_dir(&r);
+        if !safe(&dir) {
+            return Err(format!("craft {name}: {dir} is not a path inside the bundle"));
+        }
+        let from_opt = staged.iter().find(|(h, _)| *h == hash).map(|(_, p)| *p);
+        let rel = format!("crafts/{name}@{version}.craft");
+        let source_dir = if from_opt.is_some() { from_opt.unwrap_or("") } else { dir.as_str() };
+        let (doc_d, built_for) = crate::bundle::verify_craft_files(fs, source_dir, &hash, false)?;
+        let doc_path = format!("{source_dir}/craft.toml");
+        if text(&doc_d, &["name"]) != name.as_str() {
+            return Err(format!("{doc_path}: is not the craft {name}"));
+        }
+        if text(&doc_d, &["version"]) != version.as_str() {
+            return Err(format!("{doc_path}: version does not match epoch reference {name} {version}"));
+        }
+        if built_for != base_hash {
+            let receipt_hash = r
+                .get("receipt")
+                .and_then(|h| h.str())
+                .filter(|h| is_hash(h))
+                .ok_or_else(|| format!("{doc_path}: built for base {built_for}, not {base_hash}"))?;
+            let compatible = doc_d
+                .get("compatible")
+                .and_then(|c| c.arr())
+                .is_some_and(|a| a.iter().any(|c| c.get("hash").and_then(|h| h.str()) == Some(base_hash.as_str())));
+            if !compatible {
+                return Err(format!("{doc_path}: built for base {built_for}, not {base_hash}"));
+            }
+            if let Some(rcpt) = valid_receipts.iter().find(|x| content_hash(x).ok().as_deref() == Some(receipt_hash)) {
+                if text(rcpt, &["subject", "hash"]) != hash.as_str() {
+                    return Err(format!("{doc_path}: compatibility receipt is for a different craft"));
+                }
+            } else {
+                let entry = base_receipts
+                    .iter()
+                    .find(|r| r.get("hash").and_then(|h| h.str()) == Some(receipt_hash))
+                    .ok_or_else(|| format!("{doc_path}: compatibility receipt {receipt_hash} was not supplied"))?;
+                let (rpath, rcpt) = if let Some(rpath) = entry.get("path").and_then(|p| p.str()) {
+                    if !safe(rpath) {
+                        return Err(format!("{doc_path}: compatibility receipt path is not inside the bundle"));
+                    }
+                    (rpath.to_string(), load(fs, rpath, "receipt")?)
+                } else {
+                    let folder = format!("{source_dir}/receipts");
+                    let mut matched = None;
+                    for name in fs.files(&folder).unwrap_or_default() {
+                        if name.contains('/') || name.starts_with('.') || !name.ends_with(".json") {
+                            continue;
+                        }
+                        let p = format!("{folder}/{name}");
+                        if let Ok(d) = load(fs, &p, "receipt") {
+                            if content_hash(&d).ok().as_deref() == Some(receipt_hash) {
+                                matched = Some((p, d));
+                                break;
+                            }
+                        }
+                    }
+                    matched.ok_or_else(|| format!("{doc_path}: compatibility receipt {receipt_hash} is not on disk"))?
+                };
+                if content_hash(&rcpt)? != receipt_hash {
+                    return Err(format!("{rpath}: receipt hash does not match {receipt_hash}"));
+                }
+                check_receipt(&rcpt)?;
+                if rcpt.at(&["subject", "kind"]).and_then(|k| k.str()) != Some("craft") {
+                    return Err(format!("{rpath}: compatibility receipt is not for a craft"));
+                }
+                check_receipt_matches(&rcpt, &hash, &base_hash)?;
+                if rcpt.at(&["gate", "passed"]).and_then(|p| p.bool()) != Some(true) {
+                    return Err(format!("{rpath}: compatibility receipt did not pass its gate"));
+                }
+            }
+        }
+        let mut staged_source: Option<&str> = None;
+        let final_dir = if let Some(from) = from_opt {
             if fs.exists(&rel) {
                 if content_hash(&load(fs, &format!("{rel}/craft.toml"), "craft")?)? != hash {
                     return Err(format!("{rel} already exists with different contents; bump the version"));
                 }
-                fs.remove_dir(from)?;
+                crate::bundle::verify_craft_files(fs, &rel, &hash, false)?;
+                removes.push(from);
             } else {
-                fs.rename(from, &rel)?;
+                moves.push((from, rel.clone()));
+                staged_source = Some(from);
             }
-            for receipt in with.receipts.iter().filter(|x| text(x, &["subject", "hash"]) == hash) {
-                let name = format!("{rel}/receipts/{}-{}.json", text(receipt, &["attestation", "level"]), &content_hash(receipt)?[7..19]);
-                if !fs.exists(&name) {
-                    fs.create(&name, receipt.pretty()?.as_bytes())?;
-                }
+            r.set("path", Value::Str(rel.clone()));
+            rel
+        } else {
+            dir
+        };
+        let write_base = staged_source.unwrap_or(final_dir.as_str());
+        for receipt in valid_receipts.iter().filter(|x| text(x, &["subject", "hash"]) == hash.as_str()) {
+            let rpath = format!("{write_base}/receipts/{}-{}.json", text(receipt, &["attestation", "level"]), &content_hash(receipt)?[7..19]);
+            if !receipt_writes.iter().any(|(p, _)| p == &rpath) {
+                receipt_writes.push((rpath, receipt.pretty()?.into_bytes()));
             }
-            r.set("path", Value::Str(rel));
         }
-        let dir = craft_dir(&r);
-        if !safe(&dir) {
-            return Err(format!("craft {}: {dir} is not a path inside the bundle", text(&r, &["name"])));
-        }
-        verify_craft(fs, &dir, &hash, &base_hash)?;
         refs.push(r);
     }
     if !refs.is_empty() {
@@ -306,19 +515,28 @@ fn promote_locked(fs: &dyn FsMut, candidate: &Value, with: &Promotion<'_>, now: 
             Some(p) => p.to_string(),
             None => format!("handbooks/{name}.handbook"),
         };
-        if !safe(&dir) || tree_hash(fs, &dir).ok().as_deref() != Some(text(r, &["hash"])) {
+        if !safe(&dir) {
+            return Err(format!("handbook {name}: {dir} is not a path inside the bundle"));
+        }
+        let got = tree_hash(fs, &dir)?;
+        if got != text(r, &["hash"]) {
             return Err(format!("handbook {name} does not match its hash"));
         }
     }
-    if !with.receipts.is_empty() {
-        let list = with.receipts.iter().map(|r| {
-            Ok(Value::Obj(alloc::vec![
-                ("hash".to_string(), Value::Str(content_hash(r)?)),
+    if !valid_receipts.is_empty() {
+        let mut merged = base_receipts.clone();
+        for r in &valid_receipts {
+            let hash = content_hash(r)?;
+            if merged.iter().any(|e| e.get("hash").and_then(|h| h.str()) == Some(hash.as_str())) {
+                continue;
+            }
+            merged.push(Value::Obj(alloc::vec![
+                ("hash".to_string(), Value::Str(hash)),
                 ("suite".into(), Value::Str(format!("{}@{}", text(r, &["suite", "id"]), text(r, &["suite", "version"])))),
                 ("level".into(), Value::Str(text(r, &["attestation", "level"]).into())),
-            ]))
-        });
-        cand.set("receipts", Value::Arr(list.collect::<Result<Vec<Value>, String>>()?));
+            ]));
+        }
+        cand.set("receipts", Value::Arr(merged));
     }
     if let Some(s) = with.scores.filter(|s| s.obj().is_some_and(|o| !o.is_empty())) {
         cand.set("scores", s.clone());
@@ -326,10 +544,43 @@ fn promote_locked(fs: &dyn FsMut, candidate: &Value, with: &Promotion<'_>, now: 
     let n = next_epoch(fs)?;
     cand.set("epoch", Value::Int(n as i64));
     check_epoch(&cand)?;
-    fs.create(&epoch_path(n), crate::toml::write(&cand)?.as_bytes())?;
+    let epoch_toml = crate::toml::write(&cand)?;
+    let epoch_hash = content_hash(&cand)?;
     let m = load(fs, "manifest.toml", "manifest")?;
     let previous = cur.get("epoch").and_then(|v| v.int()).unwrap_or(0) as u64;
-    flip(fs, text(&m, &["bundle"]), n, &content_hash(&cand)?, previous, now, "promote", text(&cand, &["reason"]))?;
+
+    // All fallible checks are done; now perform disk mutations, rolling back
+    // staged renames if a later step fails.
+    for (path, bytes) in &receipt_writes {
+        if !fs.exists(path) {
+            fs.create(path, bytes)?;
+        }
+    }
+    let mut moved: Vec<(&str, String)> = Vec::new();
+    for (from, to) in &moves {
+        if let Err(e) = fs.rename(from, to) {
+            for (done_from, done_to) in moved.iter().rev() {
+                let _ = fs.rename(done_to.as_str(), done_from);
+            }
+            return Err(e);
+        }
+        moved.push((*from, to.clone()));
+    }
+    if let Err(e) = fs.create(&epoch_path(n), epoch_toml.as_bytes()) {
+        for (from, to) in moved.iter().rev() {
+            let _ = fs.rename(to.as_str(), from);
+        }
+        return Err(e);
+    }
+    if let Err(e) = flip(fs, text(&m, &["bundle"]), n, &epoch_hash, previous, now, "promote", text(&cand, &["reason"])) {
+        for (from, to) in moved.iter().rev() {
+            let _ = fs.rename(to.as_str(), from);
+        }
+        return Err(e);
+    }
+    for from in removes {
+        fs.remove_dir(from)?;
+    }
     Ok(cand)
 }
 

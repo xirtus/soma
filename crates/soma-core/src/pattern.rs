@@ -9,6 +9,7 @@
 //! here than in Python without a test failing.
 
 use alloc::boxed::Box;
+use alloc::collections::BTreeSet;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -89,6 +90,9 @@ impl Parser<'_> {
                 };
                 if self.peek() != Some('}') {
                     return Err("unclosed {".into());
+                }
+                if max.is_some_and(|m| min > m) {
+                    return Err("repetition minimum is above its maximum".into());
                 }
                 (min, max)
             }
@@ -208,39 +212,106 @@ impl Pattern {
     /// True if the pattern matches anywhere in `text` (Python's `re.search`).
     pub fn search(&self, text: &str) -> bool {
         let s: Vec<char> = text.chars().collect();
-        (0..=s.len()).any(|start| alt(&self.0, &s, start, &|_| true))
+        // Every branch anchored at `^` can only match at the start.
+        let anchored = self.0.iter().all(|q| matches!(q.first(), Some(Node::Start)));
+        if anchored {
+            return !alt_ends(&self.0, &s, 0).is_empty();
+        }
+        (0..=s.len()).any(|start| !alt_ends(&self.0, &s, start).is_empty())
     }
 }
 
-fn alt(a: &[Vec<Node>], s: &[char], pos: usize, k: &dyn Fn(usize) -> bool) -> bool {
-    a.iter().any(|q| seq(q, s, pos, k))
-}
-
-fn seq(q: &[Node], s: &[char], pos: usize, k: &dyn Fn(usize) -> bool) -> bool {
-    match q.split_first() {
-        None => k(pos),
-        Some((n, rest)) => node(n, s, pos, &|p| seq(rest, s, p, k)),
+// The matcher computes the set of positions a node or sequence can end at,
+// iteratively. Repeat never recurses per matched character, so long inputs do
+// not overflow the stack.
+fn alt_ends(a: &[Vec<Node>], s: &[char], pos: usize) -> Vec<usize> {
+    let mut out = BTreeSet::new();
+    for q in a {
+        for e in seq_ends(q, s, pos) {
+            out.insert(e);
+        }
     }
+    out.into_iter().collect()
 }
 
-fn node(n: &Node, s: &[char], pos: usize, k: &dyn Fn(usize) -> bool) -> bool {
+fn seq_ends(q: &[Node], s: &[char], start: usize) -> Vec<usize> {
+    let mut positions = alloc::vec![start];
+    for n in q {
+        let mut next = BTreeSet::new();
+        for &p in &positions {
+            for e in node_ends(n, s, p) {
+                next.insert(e);
+            }
+        }
+        positions = next.into_iter().collect();
+        if positions.is_empty() {
+            break;
+        }
+    }
+    positions
+}
+
+fn node_ends(n: &Node, s: &[char], pos: usize) -> Vec<usize> {
     match n {
-        Node::Char(c) => s.get(pos) == Some(c) && k(pos + 1),
-        Node::Any => s.get(pos).is_some_and(|c| *c != '\n') && k(pos + 1),
-        Node::Class(r, neg) => s.get(pos).is_some_and(|c| r.iter().any(|(lo, hi)| lo <= c && c <= hi) != *neg) && k(pos + 1),
-        Node::Start => pos == 0 && k(pos),
-        Node::End => (pos == s.len() || (pos + 1 == s.len() && s[pos] == '\n')) && k(pos),
-        Node::Group(a) => alt(a, s, pos, k),
-        Node::Look(neg, a) => alt(a, s, pos, &|_| true) != *neg && k(pos),
-        Node::Repeat(inner, min, max) => repeat(inner, *min, *max, 0, s, pos, k),
+        Node::Char(c) => if s.get(pos) == Some(c) { alloc::vec![pos + 1] } else { Vec::new() },
+        Node::Any => if s.get(pos).is_some_and(|c| *c != '\n') { alloc::vec![pos + 1] } else { Vec::new() },
+        Node::Class(r, neg) => {
+            if s.get(pos).is_some_and(|c| r.iter().any(|(lo, hi)| lo <= c && c <= hi) != *neg) {
+                alloc::vec![pos + 1]
+            } else {
+                Vec::new()
+            }
+        }
+        Node::Start => if pos == 0 { alloc::vec![pos] } else { Vec::new() },
+        Node::End => {
+            if pos == s.len() || (pos + 1 == s.len() && s[pos] == '\n') {
+                alloc::vec![pos]
+            } else {
+                Vec::new()
+            }
+        }
+        Node::Group(a) => alt_ends(a, s, pos),
+        Node::Look(neg, a) => {
+            let hit = !alt_ends(a, s, pos).is_empty();
+            if hit != *neg { alloc::vec![pos] } else { Vec::new() }
+        }
+        Node::Repeat(inner, min, max) => repeat_ends(inner, *min, *max, s, pos),
     }
 }
 
-fn repeat(n: &Node, min: usize, max: Option<usize>, count: usize, s: &[char], pos: usize, k: &dyn Fn(usize) -> bool) -> bool {
-    if max.is_none_or(|m| count < m) && node(n, s, pos, &|p| (p != pos || count < min) && repeat(n, min, max, count + 1, s, p, k)) {
-        return true;
+fn repeat_ends(n: &Node, min: usize, max: Option<usize>, s: &[char], pos: usize) -> Vec<usize> {
+    let mut out = BTreeSet::new();
+    if min == 0 {
+        out.insert(pos);
     }
-    count >= min && k(pos)
+    let mut frontier: BTreeSet<usize> = BTreeSet::new();
+    frontier.insert(pos);
+    let mut count = 0usize;
+    while max.is_none_or(|m| count < m) {
+        let mut next = BTreeSet::new();
+        for &p in &frontier {
+            for e in node_ends(n, s, p) {
+                next.insert(e);
+            }
+        }
+        if next.is_empty() {
+            break;
+        }
+        count += 1;
+        if count >= min {
+            out.extend(next.iter().copied());
+        }
+        if next == frontier {
+            // Repeating the same frontier is a fixed point; every further
+            // repetition stays inside it.
+            if count < min && max.is_none_or(|m| m >= min) {
+                out.extend(next.iter().copied());
+            }
+            break;
+        }
+        frontier = next;
+    }
+    out.into_iter().collect()
 }
 
 #[cfg(test)]
@@ -272,5 +343,14 @@ mod tests {
         assert!(m("^[^/]+$", "x") && !m("^[^/]+$", "a/b"));
         assert!(m("^\\d{4}-\\w+\\s?$", "2026-ab_ "));
         assert!(Pattern::new("a+?").is_err() && Pattern::new("\\p{L}").is_err() && Pattern::new("(?<n>a)").is_err() && Pattern::new("a)").is_err());
+    }
+
+    #[test]
+    fn long_inputs_do_not_overflow_the_stack() {
+        let text = "a".repeat(120_000);
+        assert!(m("^a*$", &text));
+        assert!(!m("^a*$", &alloc::format!("{text}b")));
+        assert!(m("a+", &text));
+        assert!(m("^[a]{120000}$", &text));
     }
 }

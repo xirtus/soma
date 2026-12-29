@@ -4,7 +4,7 @@
 //! the same ones for the same reason (`schema`, `version` or a v0.2 rule id).
 
 use soma_core::bundle::{content_hash, verify_craft, verify_craft_opts};
-use soma_core::contract::{self, check, sign_test_p, validate};
+use soma_core::contract::{self, check, sign_test_p, tolerance_ok, validate, MAX_SIGN_TEST_N};
 use soma_core::host::Dir;
 use soma_core::value::{parse_json, Value};
 use std::path::{Path, PathBuf};
@@ -112,6 +112,34 @@ fn existing_crafts_still_verify() {
     let demo = pkg().join("examples/demo.soma");
     let b = soma_core::bundle::open(&Dir::new(&demo)).unwrap();
     assert!(!b.crafts.is_empty());
+}
+
+#[test]
+fn overflow_guards_in_tolerance_and_sign_test() {
+    assert!(tolerance_ok(0.3423265984407288, 0.625, 8, 2.0));
+    assert!(!tolerance_ok(1.0, 0.625, 8, 1e200));
+    assert!(!tolerance_ok(1.0, 0.5, 8, 1e160));
+    assert!(!tolerance_ok(f64::INFINITY, 0.5, 8, 2.0));
+    assert!(!tolerance_ok(1.0, 0.5, 0, 2.0));
+    assert!(!tolerance_ok(1.0, f64::NAN, 8, 2.0));
+    assert!(sign_test_p(u64::MAX, 1).is_nan());
+    assert!(sign_test_p(MAX_SIGN_TEST_N + 1, 0).is_nan());
+    // 2^63 rounds up from i64::MAX in f64 and must not be accepted as an integer.
+    let receipt = parse_json(r#"{"schema":"soma.receipt/0.2","subject":{"kind":"craft","name":"a","version":"0.1.0","hash":"blake3:0000000000000000000000000000000000000000000000000000000000000000"},"base":{"model_id":"m","hash":"blake3:0000000000000000000000000000000000000000000000000000000000000000"},"suite":{"id":"s","version":"1","tasks":1},"results":{"primary_metric":"acc","baseline":{"acc":0.5},"candidate":{"acc":0.6}},"gate":{"passed":true,"policy":{"min_delta":0.05,"max_regression":0.01},"paired":{"wins":9223372036854775808.0,"losses":0,"ties":0,"p_value":0.0,"alpha":0.05}},"issued_at":"2026-12-06T09:00:00Z"}"#).unwrap();
+    let (_, issues) = check(&receipt, false).unwrap();
+    assert!(issues.iter().any(|i| i.rule == "paired-pvalue" || i.rule == "schema"), "{issues:?}");
+}
+
+#[test]
+fn duplicate_craft_file_paths_violate_files_unique() {
+    let all = vectors();
+    let (_, v) = all.iter().find(|(n, _)| n == "v02-craft-organ").expect("v02-craft-organ vector");
+    let mut doc = v.get("doc").unwrap().clone();
+    let mut files = doc.get("files").and_then(|f| f.arr()).unwrap().to_vec();
+    files.push(files[0].clone());
+    doc.set("files", Value::Arr(files));
+    let (_, issues) = check(&doc, false).unwrap();
+    assert!(issues.iter().any(|i| i.rule == "files-unique"), "{issues:?}");
 }
 
 #[test]
