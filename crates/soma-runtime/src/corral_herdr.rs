@@ -413,15 +413,30 @@ fn classify_pending_priority(
 }
 
 fn resolve_pending_dir(pending_root: &Path, capsule_hash: &str) -> Option<PathBuf> {
+    let trimmed = capsule_hash.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    // Match only the exact sanitized binding directory produced by ReviewQueue:
+    // a substring/prefix collision must never resolve to another staged capsule.
+    let expected: String = trimmed.replace(':', "_");
+    if expected.len() > 128
+        || expected.starts_with('.')
+        || expected.contains("..")
+        || expected.contains('/')
+        || expected.contains('\\')
+        || expected.contains('\0')
+        || !expected
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+    {
+        return None;
+    }
     let entries = fs::read_dir(pending_root).ok()?;
-    let short = capsule_hash
-        .strip_prefix("blake3:")
-        .unwrap_or(capsule_hash);
-    let prefix: String = short.chars().take(16).collect();
     for entry in entries.flatten() {
-        let name = entry.file_name();
-        let name_str = name.to_string_lossy();
-        if !prefix.is_empty() && name_str.contains(&prefix) {
+        if entry.file_type().map(|t| t.is_dir()).unwrap_or(false)
+            && entry.file_name().to_str() == Some(expected.as_str())
+        {
             return Some(entry.path());
         }
     }
@@ -501,66 +516,74 @@ impl EpochFileLock {
         let lock_path = bundle_root.join("manifest.lock");
         let stale_ms = u64::try_from(stale_after.as_millis()).unwrap_or(u64::MAX);
 
-        for attempt in 0..2 {
-            let pid = std::process::id();
-            let seq = LOCK_TOKEN_SEQ.fetch_add(1, Ordering::Relaxed);
-            let record = LockRecord {
-                pid,
-                acquired_at_ms: now_ms,
-                token: format!("{pid}-{now_ms}-{seq}"),
-                holder: holder.clone(),
-            };
+        // Serialize all manifest.lock state transitions under the same bundle
+        // `.lock` writer lock used by ReviewQueue / CraftPager. This closes the
+        // TOCTOU window where two processes could both observe a stale lock and
+        // one could unlink the other's freshly created lockfile.
+        with_bundle_guard_lock(bundle_root, || {
+            for attempt in 0..2 {
+                let pid = std::process::id();
+                let seq = LOCK_TOKEN_SEQ.fetch_add(1, Ordering::Relaxed);
+                let record = LockRecord {
+                    pid,
+                    acquired_at_ms: now_ms,
+                    token: format!("{pid}-{now_ms}-{seq}"),
+                    holder: holder.clone(),
+                };
 
-            match OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&lock_path)
-            {
-                Ok(mut file) => {
-                    let payload = serde_json::to_string(&record)
-                        .context("failed to serialize manifest.lock metadata")?;
-                    if let Err(err) = file.write_all(payload.as_bytes()).and_then(|_| file.sync_all()) {
-                        let _ = fs::remove_file(&lock_path);
-                        return Err(err).with_context(|| {
-                            format!("failed to write lock metadata to {}", lock_path.display())
-                        });
+                match OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&lock_path)
+                {
+                    Ok(mut file) => {
+                        let payload = serde_json::to_string(&record)
+                            .context("failed to serialize manifest.lock metadata")?;
+                        if let Err(err) =
+                            file.write_all(payload.as_bytes()).and_then(|_| file.sync_all())
+                        {
+                            let _ = fs::remove_file(&lock_path);
+                            return Err(err).with_context(|| {
+                                format!("failed to write lock metadata to {}", lock_path.display())
+                            });
+                        }
+                        return Ok(Self { lock_path, record });
                     }
-                    return Ok(Self { lock_path, record });
-                }
-                Err(err) if err.kind() == ErrorKind::AlreadyExists => {
-                    if attempt == 0 && is_lock_stale(&lock_path, stale_ms, now_ms)? {
-                        match fs::remove_file(&lock_path) {
-                            Ok(()) => continue,
-                            Err(rem_err) if rem_err.kind() == ErrorKind::NotFound => continue,
-                            Err(rem_err) => {
-                                return Err(rem_err).with_context(|| {
-                                    format!(
-                                        "failed to reclaim stale lockfile {}",
-                                        lock_path.display()
-                                    )
-                                });
+                    Err(err) if err.kind() == ErrorKind::AlreadyExists => {
+                        if attempt == 0 && is_lock_stale(&lock_path, stale_ms, now_ms)? {
+                            match fs::remove_file(&lock_path) {
+                                Ok(()) => continue,
+                                Err(rem_err) if rem_err.kind() == ErrorKind::NotFound => continue,
+                                Err(rem_err) => {
+                                    return Err(rem_err).with_context(|| {
+                                        format!(
+                                            "failed to reclaim stale lockfile {}",
+                                            lock_path.display()
+                                        )
+                                    });
+                                }
                             }
                         }
+                        let held_info = read_lock_description(&lock_path);
+                        bail!(
+                            "manifest.lock at {} is held by another live agent ({})",
+                            lock_path.display(),
+                            held_info
+                        );
                     }
-                    let held_info = read_lock_description(&lock_path);
-                    bail!(
-                        "manifest.lock at {} is held by another live agent ({})",
-                        lock_path.display(),
-                        held_info
-                    );
-                }
-                Err(err) => {
-                    return Err(err).with_context(|| {
-                        format!("failed to acquire lockfile {}", lock_path.display())
-                    });
+                    Err(err) => {
+                        return Err(err).with_context(|| {
+                            format!("failed to acquire lockfile {}", lock_path.display())
+                        });
+                    }
                 }
             }
-        }
 
-        bail!(
-            "manifest.lock at {} could not be acquired after stale-lock check",
-            lock_path.display()
-        )
+            bail!(
+                "manifest.lock at {} could not be acquired after stale-lock check",
+                lock_path.display()
+            )
+        })
     }
 
     /// Path to the underlying `manifest.lock` file.
@@ -586,13 +609,40 @@ impl EpochFileLock {
 
 impl Drop for EpochFileLock {
     fn drop(&mut self) {
-        if let Ok(raw) = fs::read_to_string(&self.lock_path) {
-            if let Ok(existing) = serde_json::from_str::<LockRecord>(&raw) {
-                if existing.token == self.record.token {
-                    let _ = fs::remove_file(&self.lock_path);
+        let Some(root) = self.lock_path.parent() else {
+            return;
+        };
+        let _ = with_bundle_guard_lock(root, || {
+            if let Ok(raw) = fs::read_to_string(&self.lock_path) {
+                if let Ok(existing) = serde_json::from_str::<LockRecord>(&raw) {
+                    if existing.token == self.record.token {
+                        let _ = fs::remove_file(&self.lock_path);
+                    }
                 }
             }
+            Ok(())
+        });
+    }
+}
+
+/// Run `f` while holding the advisory bundle writer lock (`<root>/.lock`), matching
+/// `ReviewQueue::with_bundle_lock`. Falls back to unlocked execution on filesystems
+/// that do not support advisory locks.
+fn with_bundle_guard_lock<T>(bundle_root: &Path, f: impl FnOnce() -> Result<T>) -> Result<T> {
+    let lock_path = bundle_root.join(".lock");
+    let guard = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&lock_path)
+        .with_context(|| format!("failed to open bundle lock {}", lock_path.display()))?;
+    match guard.lock() {
+        Ok(()) => {
+            let res = f();
+            let _ = guard.unlock();
+            res
         }
+        Err(err) if err.kind() == ErrorKind::Unsupported => f(),
+        Err(err) => Err(err).context("failed to acquire bundle .lock"),
     }
 }
 

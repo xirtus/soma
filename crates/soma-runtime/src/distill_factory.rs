@@ -39,7 +39,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use soma_core::blake3;
 use soma_core::bundle::hash_string;
-use soma_core::capsule::CAPSULE_SCHEMA;
+use soma_core::capsule::{TraceProof, VerifiedKnowledgeCapsule, CAPSULE_SCHEMA};
 
 use crate::corral_herdr::EpochFileLock;
 use crate::distill_harvester::{
@@ -1062,11 +1062,19 @@ impl System2ToSystem1Distiller {
         let distill_jsonl_blake3 = hash_string(&blake3::hash(jsonl_buf.as_bytes()));
 
         // 3. Emit spine-agnostic capsule.json (soma.capsule/0.1)
+        let mut knowledge_traces: Vec<TraceProof> = Vec::with_capacity(collected.len());
         let verified_traces: Vec<Value> = collected
             .iter()
             .map(|rec| {
                 let input_hash = hash_string(&blake3::hash(rec.prompt.as_bytes()));
                 let trace_hash = hash_string(&blake3::hash(rec.verified_fix.as_bytes()));
+                let suite_id = format!("distill:{}", clean_organ);
+                knowledge_traces.push(TraceProof {
+                    input_hash: input_hash.clone(),
+                    trace_hash: trace_hash.clone(),
+                    verdict_passed: true,
+                    suite_id: suite_id.clone(),
+                });
                 serde_json::json!({
                     "task_id": rec.task_id,
                     "source_kind": rec.source_kind,
@@ -1074,7 +1082,7 @@ impl System2ToSystem1Distiller {
                     "input_hash": input_hash,
                     "trace_hash": trace_hash,
                     "verdict_passed": true,
-                    "suite_id": format!("distill:{}", clean_organ),
+                    "suite_id": suite_id,
                     "failed_attempt_count": rec.failed_attempts.len(),
                     "verifier_log": rec.verifier_log,
                 })
@@ -1087,6 +1095,12 @@ impl System2ToSystem1Distiller {
             .unwrap_or("organ.egm.safetensors")
             .to_string();
 
+        let signing_key = distill_publisher_signing_key()?;
+        let publisher_key = format!(
+            "ed25519:{}",
+            soma_core::sig::hex(&soma_core::sig::public_key(&signing_key))
+        );
+        let publisher_key_signed = publisher_key.clone();
         let capsule_core = serde_json::json!({
             "schema": CAPSULE_SCHEMA,
             "capsule_id": format!("distill-{clean_organ}"),
@@ -1103,6 +1117,7 @@ impl System2ToSystem1Distiller {
             "handbook_rules": all_invariants,
             "verified_traces": verified_traces,
             "distill_row_count": distill_row_count,
+            "publisher_key": publisher_key,
             "artifacts": {
                 "egm_16kb": {
                     "path": egm_file_name,
@@ -1119,11 +1134,39 @@ impl System2ToSystem1Distiller {
         });
         let capsule_canonical = serde_json::to_vec(&capsule_core)?;
         let capsule_content_hash = hash_string(&blake3::hash(&capsule_canonical));
+        // Sign the soma-core canonical capsule content hash so the emitted
+        // capsule verifies via `VerifiedKnowledgeCapsule::validate()` /
+        // `validate_with_trusted()`.
+        let knowledge_capsule = VerifiedKnowledgeCapsule {
+            schema: CAPSULE_SCHEMA.to_string(),
+            capsule_id: format!("distill-{clean_organ}"),
+            source_arch: "spine-agnostic".to_string(),
+            egm_16kb_hash: egm_blake3_hash.clone(),
+            handbook_rules: all_invariants.clone(),
+            verified_traces: knowledge_traces,
+            publisher_key: publisher_key_signed.clone(),
+            signature_hex: String::new(),
+        };
+        let knowledge_content_hash = knowledge_capsule.content_hash();
+        let signature = soma_core::sig::sign(&signing_key, knowledge_content_hash.as_bytes());
+        let signature_hex = soma_core::sig::hex(&signature);
         let mut capsule_manifest = capsule_core;
         if let Some(map) = capsule_manifest.as_object_mut() {
             map.insert(
                 "content_hash".to_string(),
                 Value::String(capsule_content_hash.clone()),
+            );
+            map.insert(
+                "knowledge_content_hash".to_string(),
+                Value::String(knowledge_content_hash),
+            );
+            map.insert(
+                "signature_alg".to_string(),
+                Value::String("ed25519".to_string()),
+            );
+            map.insert(
+                "signature_hex".to_string(),
+                Value::String(signature_hex),
             );
         }
         let mut capsule_pretty = serde_json::to_string_pretty(&capsule_manifest)?;
@@ -1247,7 +1290,23 @@ pub fn run_distill_campaign(
         }
 
         let (skeleton, _) = skeletonize_trace(&cand.code);
-        let verification = registry.verify(verifier_name, &cand.code, verify_spec)?;
+        let skeleton_candidate = if skeleton.trim().is_empty() {
+            cand.code.clone()
+        } else {
+            skeleton
+        };
+        // Verify the exact artifact that will be persisted. If skeletonization
+        // broke verification, fall back to the original candidate only when that
+        // original artifact itself passes reality verification.
+        let mut clean_fix = skeleton_candidate;
+        let mut verification = registry.verify(verifier_name, &clean_fix, verify_spec)?;
+        if !verification.passed && clean_fix != cand.code {
+            let original_verification = registry.verify(verifier_name, &cand.code, verify_spec)?;
+            if original_verification.passed {
+                clean_fix = cand.code.clone();
+                verification = original_verification;
+            }
+        }
         if !verification.passed {
             rejected_reasons.push(RejectedCandidate {
                 task_id: cand.task_id,
@@ -1259,12 +1318,6 @@ pub fn run_distill_campaign(
             });
             continue;
         }
-
-        let clean_fix = if skeleton.trim().is_empty() {
-            cand.code
-        } else {
-            skeleton
-        };
         let domain = if cand.domain.trim().is_empty() {
             verifier_name.to_string()
         } else {
@@ -1861,6 +1914,27 @@ fn build_mdlm_repair_payload(
         "masked_line_indices": indices_vec,
         "masked_repair_canvas": masked_canvas.join("\n"),
     })
+}
+
+/// Resolve the publisher Ed25519 private key from `SOMA_PUBLISHER_KEY` (32-byte
+/// hex, optional `ed25519:` prefix). Falls back to a deterministic built-in dev
+/// key only when the env var is unset; rejects malformed configured keys loudly.
+fn distill_publisher_signing_key() -> Result<[u8; 32]> {
+    match std::env::var("SOMA_PUBLISHER_KEY") {
+        Ok(raw) => {
+            let trimmed = raw.trim();
+            let hex = trimmed.strip_prefix("ed25519:").unwrap_or(trimmed);
+            soma_core::sig::unhex::<32>(hex).ok_or_else(|| {
+                anyhow::anyhow!(
+                    "SOMA_PUBLISHER_KEY must be 64 hex chars (optional `ed25519:` prefix)"
+                )
+            })
+        }
+        Err(std::env::VarError::NotPresent) => {
+            Ok(blake3::hash(b"soma.distill.publisher.dev.v1"))
+        }
+        Err(err) => Err(anyhow::anyhow!("failed to read SOMA_PUBLISHER_KEY: {err}")),
+    }
 }
 
 fn sanitize_organ_name(raw: &str) -> String {

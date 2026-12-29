@@ -24,10 +24,14 @@ use soma_core::strata_pager::{
     plan_coalesced_reads, schedule_expert_centric_prefill, ExpertBlockRequest, ExpertKey,
     ExpertPrefillGroup, TinyLfuExpertCache, TokenExpertRoute, DEFAULT_MAX_GAP_BYTES, PAGE_BYTES,
 };
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+
+use crate::pager::{
+    blake3_file_prefixed, normalize_blake3_hash, resolve_bundle_rel_path,
+};
 
 /// Expected schema version for `decentralize.toml`.
 pub const DECENTRALIZED_SCHEMA: &str = "soma.decentralized/0.1";
@@ -161,12 +165,17 @@ impl TieredWeightStore {
             );
         }
 
-        // 1. Mount Tier 0 VRAM Spine zero-copy.
-        let spine_path = bundle_dir.join(&manifest.vram_spine_file);
+        // 1. Mount Tier 0 VRAM Spine zero-copy (path contained + BLAKE3 verified).
+        let spine_path = resolve_bundle_rel_path(bundle_dir, &manifest.vram_spine_file)?;
         let spine_file = File::open(&spine_path)
             .with_context(|| format!("open spine {}", spine_path.display()))?;
         let spine_mmap = unsafe { Mmap::map(&spine_file) }
             .with_context(|| format!("mmap spine {}", spine_path.display()))?;
+        verify_slice_blake3(
+            &spine_mmap[..],
+            &manifest.vram_spine_blake3,
+            "VRAM spine",
+        )?;
         let st = SafeTensors::deserialize(&spine_mmap)
             .with_context(|| format!("invalid safetensors in {}", spine_path.display()))?;
         let mut spine_tensor_names: Vec<String> = st.names().into_iter().cloned().collect();
@@ -180,8 +189,8 @@ impl TieredWeightStore {
         if let (Some(idx_rel), Some(bin_rel)) =
             (&manifest.ram_index_file, &manifest.ram_backing_file)
         {
-            let idx_path = bundle_dir.join(idx_rel);
-            let bin_path = bundle_dir.join(bin_rel);
+            let idx_path = resolve_bundle_rel_path(bundle_dir, idx_rel)?;
+            let bin_path = resolve_bundle_rel_path(bundle_dir, bin_rel)?;
             let idx: OffloadShardIndex = serde_json::from_slice(
                 &fs::read(&idx_path)
                     .with_context(|| format!("read ram index {}", idx_path.display()))?,
@@ -190,6 +199,12 @@ impl TieredWeightStore {
                 File::open(&bin_path).with_context(|| format!("open {}", bin_path.display()))?;
             let mmap = unsafe { Mmap::map(&bin_file) }
                 .with_context(|| format!("mmap {}", bin_path.display()))?;
+            if !idx.backing_blake3.trim().is_empty() {
+                verify_slice_blake3(&mmap[..], &idx.backing_blake3, "RAM index backing")?;
+            }
+            if let Some(want) = manifest.ram_backing_blake3.as_deref() {
+                verify_slice_blake3(&mmap[..], want, "RAM manifest backing")?;
+            }
 
             for entry in idx.entries {
                 if entry.offset_bytes % PAGE_BYTES != 0 {
@@ -199,6 +214,28 @@ impl TieredWeightStore {
                         entry.offset_bytes
                     );
                 }
+                let end = entry
+                    .offset_bytes
+                    .checked_add(entry.len_bytes)
+                    .ok_or_else(|| anyhow!("RAM offload block {} offset overflow", entry.name))?;
+                if end > mmap.len() as u64 {
+                    bail!(
+                        "RAM offload block {} slice {}..{} exceeds backing length {}",
+                        entry.name,
+                        entry.offset_bytes,
+                        end,
+                        mmap.len()
+                    );
+                }
+                let start_usize = usize::try_from(entry.offset_bytes)
+                    .map_err(|_| anyhow!("RAM offload block {} offset overflow", entry.name))?;
+                let end_usize = usize::try_from(end)
+                    .map_err(|_| anyhow!("RAM offload block {} end overflow", entry.name))?;
+                verify_slice_blake3(
+                    &mmap[start_usize..end_usize],
+                    &entry.blake3,
+                    &format!("RAM block {}", entry.name),
+                )?;
                 if let (Some(l), Some(e)) = (entry.layer_index, entry.expert_id) {
                     ram_by_layer_expert
                         .entry((l as u16, e as u32))
@@ -213,13 +250,40 @@ impl TieredWeightStore {
         // 3. Index Tier 2 NVMe .lobe cartridges (lazy disk I/O — cold weights stay on SSD!).
         let mut nvme_lobes_by_layer: HashMap<u16, NvmeLobeHandle> = HashMap::new();
         for lobe_ref in &manifest.nvme_lobes {
-            let offsets_path = bundle_dir.join(&lobe_ref.offsets_file);
-            let backing_path = bundle_dir.join(&lobe_ref.backing_file);
+            let offsets_path = resolve_bundle_rel_path(bundle_dir, &lobe_ref.offsets_file)?;
+            let backing_path = resolve_bundle_rel_path(bundle_dir, &lobe_ref.backing_file)?;
             let idx: OffloadShardIndex = serde_json::from_slice(
                 &fs::read(&offsets_path)
                     .with_context(|| format!("read lobe offsets {}", offsets_path.display()))?,
             )?;
+            let backing_len = fs::metadata(&backing_path)
+                .with_context(|| format!("stat lobe backing {}", backing_path.display()))?
+                .len();
+            let actual_hash = blake3_file_prefixed(&backing_path)?;
+            let expected_hash = normalize_blake3_hash(&lobe_ref.backing_blake3)?;
+            if actual_hash != expected_hash {
+                bail!(
+                    "BLAKE3 mismatch on NVMe lobe {}: expected {}, got {}",
+                    backing_path.display(),
+                    expected_hash,
+                    actual_hash
+                );
+            }
+            if !idx.backing_blake3.trim().is_empty() {
+                let expected_idx_hash = normalize_blake3_hash(&idx.backing_blake3)?;
+                if actual_hash != expected_idx_hash {
+                    bail!(
+                        "BLAKE3 mismatch on NVMe index {} vs {}: expected {}, got {}",
+                        offsets_path.display(),
+                        backing_path.display(),
+                        expected_idx_hash,
+                        actual_hash
+                    );
+                }
+            }
 
+            let mut backing_file = File::open(&backing_path)
+                .with_context(|| format!("open lobe backing {}", backing_path.display()))?;
             let mut entries_by_expert: HashMap<u32, Vec<OffloadBlockEntry>> = HashMap::new();
             for entry in idx.entries {
                 if entry.offset_bytes % PAGE_BYTES != 0 {
@@ -229,6 +293,26 @@ impl TieredWeightStore {
                         entry.offset_bytes
                     );
                 }
+                let end = entry
+                    .offset_bytes
+                    .checked_add(entry.len_bytes)
+                    .ok_or_else(|| anyhow!("NVMe .lobe block {} offset overflow", entry.name))?;
+                if end > backing_len {
+                    bail!(
+                        "NVMe .lobe block {} slice {}..{} exceeds backing length {}",
+                        entry.name,
+                        entry.offset_bytes,
+                        end,
+                        backing_len
+                    );
+                }
+                backing_file.seek(SeekFrom::Start(entry.offset_bytes))?;
+                verify_stream_blake3(
+                    &mut backing_file,
+                    entry.len_bytes,
+                    &entry.blake3,
+                    &format!("NVMe block {}", entry.name),
+                )?;
                 let eid = entry.expert_id.unwrap_or(0) as u32;
                 entries_by_expert.entry(eid).or_default().push(entry);
             }
@@ -356,16 +440,17 @@ impl TieredWeightStore {
     /// - Cold experts in Tier-2 NVMe `.lobe` cartridges are checked in the
     ///   W-TinyLFU cache; misses are coalesced into minimal 4 KiB-aligned
     ///   sequential DMA bursts via `plan_coalesced_reads`, read from disk,
-    ///   verified against BLAKE3 (when `verify_blake3 == true`), and admitted
-    ///   into the bounded W-TinyLFU cache.
+    ///   verified against BLAKE3 (always fail-closed), and admitted into the
+    ///   bounded W-TinyLFU cache.
     pub fn fetch_experts_for_layer(
         &mut self,
         layer: u16,
         expert_ids: &[u32],
-        verify_blake3: bool,
+        _verify_blake3: bool,
     ) -> Result<Vec<PagedExpertBundle>> {
         let mut results: HashMap<u32, PagedExpertBundle> = HashMap::new();
         let mut nvme_misses: Vec<u32> = Vec::new();
+        let mut nvme_miss_set: HashSet<u32> = HashSet::new();
 
         for &eid in expert_ids {
             if results.contains_key(&eid) {
@@ -378,15 +463,28 @@ impl TieredWeightStore {
             ) {
                 let mut tensors = Vec::with_capacity(entries.len());
                 for e in entries {
-                    let start = e.offset_bytes as usize;
-                    let end = start + e.len_bytes as usize;
-                    let slice = &mmap[start..end];
-                    if verify_blake3 {
-                        let got = blake3_prefixed(slice);
-                        if got != e.blake3 {
-                            bail!("BLAKE3 mismatch on RAM block {}: expected {}, got {got}", e.name, e.blake3);
-                        }
+                    let start = usize::try_from(e.offset_bytes)
+                        .map_err(|_| anyhow!("RAM block {} offset overflow", e.name))?;
+                    let len = usize::try_from(e.len_bytes)
+                        .map_err(|_| anyhow!("RAM block {} length overflow", e.name))?;
+                    let end = start
+                        .checked_add(len)
+                        .ok_or_else(|| anyhow!("RAM block {} range overflow", e.name))?;
+                    if end > mmap.len() {
+                        bail!(
+                            "RAM block {} slice {}..{} exceeds mmap length {}",
+                            e.name,
+                            start,
+                            end,
+                            mmap.len()
+                        );
                     }
+                    let slice = &mmap[start..end];
+                    verify_slice_blake3(
+                        slice,
+                        &e.blake3,
+                        &format!("RAM block {}", e.name),
+                    )?;
                     tensors.push((e.name.clone(), slice.to_vec()));
                 }
                 self.telemetry.ram_lookup_hits += 1;
@@ -421,7 +519,7 @@ impl TieredWeightStore {
             }
 
             // 3. Queue Tier-2 NVMe miss for coalesced 4 KiB DMA read.
-            if !nvme_misses.contains(&eid) {
+            if nvme_miss_set.insert(eid) {
                 nvme_misses.push(eid);
             }
         }
@@ -453,7 +551,13 @@ impl TieredWeightStore {
             // Read each coalesced 4 KiB-aligned burst in a single sequential I/O.
             let mut fetched_by_expert: HashMap<u32, Vec<(String, Vec<u8>)>> = HashMap::new();
             for burst in &coalesced {
-                let mut buf = vec![0u8; burst.len_bytes as usize];
+                let burst_len = usize::try_from(burst.len_bytes)
+                    .map_err(|_| anyhow!("NVMe burst length overflow"))?;
+                let burst_end = burst
+                    .offset_bytes
+                    .checked_add(burst.len_bytes)
+                    .ok_or_else(|| anyhow!("NVMe burst range overflow"))?;
+                let mut buf = vec![0u8; burst_len];
                 file.seek(SeekFrom::Start(burst.offset_bytes))?;
                 file.read_exact(&mut buf)?;
                 self.telemetry.coalesced_dma_bursts += 1;
@@ -462,22 +566,30 @@ impl TieredWeightStore {
                 for &eid in &burst.expert_ids {
                     if let Some(entries) = lobe.entries_by_expert.get(&eid) {
                         for e in entries {
-                            if e.offset_bytes >= burst.offset_bytes
-                                && e.offset_bytes + e.len_bytes
-                                    <= burst.offset_bytes + burst.len_bytes
-                            {
-                                let rel = (e.offset_bytes - burst.offset_bytes) as usize;
-                                let slice = &buf[rel..rel + e.len_bytes as usize];
-                                if verify_blake3 {
-                                    let got = blake3_prefixed(slice);
-                                    if got != e.blake3 {
-                                        bail!(
-                                            "BLAKE3 mismatch on NVMe block {}: expected {}, got {got}",
-                                            e.name,
-                                            e.blake3
-                                        );
-                                    }
-                                }
+                            let e_end = e
+                                .offset_bytes
+                                .checked_add(e.len_bytes)
+                                .ok_or_else(|| anyhow!("NVMe block {} range overflow", e.name))?;
+                            if e.offset_bytes >= burst.offset_bytes && e_end <= burst_end {
+                                let rel = usize::try_from(e.offset_bytes - burst.offset_bytes)
+                                    .map_err(|_| anyhow!("NVMe block {} offset overflow", e.name))?;
+                                let len = usize::try_from(e.len_bytes)
+                                    .map_err(|_| anyhow!("NVMe block {} len overflow", e.name))?;
+                                let end = rel.checked_add(len).ok_or_else(|| {
+                                    anyhow!("NVMe block {} slice overflow", e.name)
+                                })?;
+                                let slice = buf.get(rel..end).ok_or_else(|| {
+                                    anyhow!(
+                                        "NVMe block {} slice {rel}..{end} outside burst of {}",
+                                        e.name,
+                                        buf.len()
+                                    )
+                                })?;
+                                verify_slice_blake3(
+                                    slice,
+                                    &e.blake3,
+                                    &format!("NVMe block {}", e.name),
+                                )?;
                                 fetched_by_expert
                                     .entry(eid)
                                     .or_default()
@@ -511,11 +623,13 @@ impl TieredWeightStore {
             }
         }
 
-        // Return in caller's requested order.
+        // Return in caller's requested order without an extra clone of each bundle.
         let mut out = Vec::with_capacity(expert_ids.len());
         for &eid in expert_ids {
-            if let Some(b) = results.get(&eid) {
-                out.push(b.clone());
+            if let Some(bundle) = results.remove(&eid) {
+                out.push(bundle);
+            } else if let Some(existing) = out.iter().find(|b| b.expert_id == eid) {
+                out.push(existing.clone());
             }
         }
         Ok(out)
@@ -541,19 +655,35 @@ impl TieredWeightStore {
             .ok_or_else(|| anyhow!("offloaded SVD residual {residual_name:?} not found"))?
             .clone();
 
+        let mmap = self
+            .ram_mmap
+            .as_ref()
+            .ok_or_else(|| anyhow!("Tier-1 RAM backing file not mounted"))?;
+        let start = usize::try_from(entry.offset_bytes)
+            .map_err(|_| anyhow!("SVD residual {residual_name:?} offset overflow"))?;
+        let len = usize::try_from(entry.len_bytes)
+            .map_err(|_| anyhow!("SVD residual {residual_name:?} length overflow"))?;
+        let end = start
+            .checked_add(len)
+            .ok_or_else(|| anyhow!("SVD residual {residual_name:?} range overflow"))?;
+        if end > mmap.len() {
+            bail!(
+                "SVD residual {residual_name:?} slice {start}..{end} exceeds mmap length {}",
+                mmap.len()
+            );
+        }
+        let raw = &mmap[start..end];
+        verify_slice_blake3(
+            raw,
+            &entry.blake3,
+            &format!("RAM residual {residual_name}"),
+        )?;
+
         if logit_lens_surprise < surprise_threshold {
             self.telemetry.fast_spine_skips += 1;
             self.telemetry.bandwidth_saved_bytes += entry.len_bytes;
             return Ok(None);
         }
-
-        let mmap = self
-            .ram_mmap
-            .as_ref()
-            .ok_or_else(|| anyhow!("Tier-1 RAM backing file not mounted"))?;
-        let start = entry.offset_bytes as usize;
-        let end = start + entry.len_bytes as usize;
-        let raw = &mmap[start..end];
 
         self.telemetry.residual_escalations += 1;
         self.telemetry.ram_lookup_hits += 1;
@@ -564,12 +694,19 @@ impl TieredWeightStore {
             }
             let rows = entry.shape[0];
             let cols = entry.shape[1];
-            let total = rows * cols;
+            let total = rows
+                .checked_mul(cols)
+                .ok_or_else(|| anyhow!("Q4_GROUP64 residual shape overflow"))?;
             let group_size = 64usize;
             let num_groups = (total + group_size - 1) / group_size;
-            let scales_bytes = num_groups * 2;
+            let scales_bytes = num_groups
+                .checked_mul(2)
+                .ok_or_else(|| anyhow!("Q4_GROUP64 scales overflow"))?;
             let packed_len = (total + 1) / 2;
-            if raw.len() != scales_bytes + packed_len {
+            let expected_len = scales_bytes
+                .checked_add(packed_len)
+                .ok_or_else(|| anyhow!("Q4_GROUP64 total length overflow"))?;
+            if raw.len() != expected_len {
                 bail!(
                     "corrupt Q4_GROUP64 residual length {} for [{rows}, {cols}]",
                     raw.len()
@@ -594,11 +731,19 @@ impl TieredWeightStore {
             }
             let rows = entry.shape[0];
             let cols = entry.shape[1];
-            let scales_bytes = rows * 4;
-            if raw.len() != scales_bytes + rows * cols {
+            let total = rows
+                .checked_mul(cols)
+                .ok_or_else(|| anyhow!("Q8_ROW residual shape overflow"))?;
+            let scales_bytes = rows
+                .checked_mul(4)
+                .ok_or_else(|| anyhow!("Q8_ROW scales overflow"))?;
+            let expected_len = scales_bytes
+                .checked_add(total)
+                .ok_or_else(|| anyhow!("Q8_ROW total length overflow"))?;
+            if raw.len() != expected_len {
                 bail!("corrupt Q8_ROW residual length {} for [{rows}, {cols}]", raw.len());
             }
-            let mut out = vec![0.0f32; rows * cols];
+            let mut out = vec![0.0f32; total];
             for r in 0..rows {
                 let s = f32::from_le_bytes(raw[r * 4..(r + 1) * 4].try_into().unwrap());
                 let q_row = &raw[scales_bytes + r * cols..scales_bytes + (r + 1) * cols];
@@ -801,6 +946,51 @@ impl VirtualExpertRouter {
     }
 }
 
+fn verify_stream_blake3(
+    reader: &mut impl Read,
+    len_bytes: u64,
+    expected: &str,
+    label: &str,
+) -> Result<()> {
+    let want = normalize_blake3_hash(expected)
+        .with_context(|| format!("invalid BLAKE3 hash for {label}"))?;
+    let mut hasher = blake3::Hasher::new();
+    let mut remaining = len_bytes;
+    let mut buf = [0u8; 64 * 1024];
+    while remaining > 0 {
+        let take = (remaining.min(buf.len() as u64)) as usize;
+        let n = reader
+            .read(&mut buf[..take])
+            .with_context(|| format!("failed to read {label}"))?;
+        if n == 0 {
+            bail!("unexpected EOF while hashing {label} ({remaining} bytes remaining)");
+        }
+        hasher.update(&buf[..n]);
+        remaining -= n as u64;
+    }
+    let digest = hasher.finalize();
+    let mut got = String::with_capacity(7 + 64);
+    got.push_str("blake3:");
+    for b in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut got, "{b:02x}");
+    }
+    if got != want {
+        bail!("BLAKE3 mismatch on {label}: expected {want}, got {got}");
+    }
+    Ok(())
+}
+
+fn verify_slice_blake3(slice: &[u8], expected: &str, label: &str) -> Result<()> {
+    let want = normalize_blake3_hash(expected)
+        .with_context(|| format!("invalid BLAKE3 hash for {label}"))?;
+    let got = blake3_prefixed(slice);
+    if got != want {
+        bail!("BLAKE3 mismatch on {label}: expected {want}, got {got}");
+    }
+    Ok(())
+}
+
 fn blake3_prefixed(bytes: &[u8]) -> String {
     use std::fmt::Write as _;
     let digest = blake3::hash(bytes);
@@ -866,6 +1056,7 @@ mod tests {
             &spine_path,
         )
         .unwrap();
+        let spine_hash = blake3_prefixed(&fs::read(&spine_path).unwrap());
 
         // Tier 1 Host RAM: 8-row Qwen4 PLE n-gram table (each row = 4 bytes) + warm expert 0
         let mut ram_file = File::create(root.join("ram_offload/ram_tables.bin")).unwrap();
@@ -878,6 +1069,8 @@ mod tests {
         let warm_exp0 = vec![77u8; 16];
         let (w0_off, w0_al, w0_hash) = write_aligned(&mut ram_file, &mut ram_cur, &warm_exp0);
         drop(ram_file);
+        let ram_backing_hash =
+            blake3_prefixed(&fs::read(root.join("ram_offload/ram_tables.bin")).unwrap());
 
         let ram_idx = OffloadShardIndex {
             schema: DECENTRALIZED_SCHEMA.to_string(),
@@ -886,7 +1079,7 @@ mod tests {
             page_bytes: PAGE_BYTES,
             total_payload_bytes: (ple_bytes.len() + warm_exp0.len()) as u64,
             total_file_bytes: ram_cur,
-            backing_blake3: "blake3:0".to_string(),
+            backing_blake3: ram_backing_hash.clone(),
             entries: vec![
                 OffloadBlockEntry {
                     name: "model.layers.0.per_layer_embed.ngram.weight".to_string(),
@@ -927,6 +1120,8 @@ mod tests {
         let (c1_off, c1_al, c1_hash) = write_aligned(&mut nvme_file, &mut nvme_cur, &cold1);
         let (c2_off, c2_al, c2_hash) = write_aligned(&mut nvme_file, &mut nvme_cur, &cold2);
         drop(nvme_file);
+        let nvme_backing_hash =
+            blake3_prefixed(&fs::read(root.join("nvme_lobes/layer_000.lobe/blocks.bin")).unwrap());
 
         let nvme_idx = OffloadShardIndex {
             schema: DECENTRALIZED_SCHEMA.to_string(),
@@ -935,7 +1130,7 @@ mod tests {
             page_bytes: PAGE_BYTES,
             total_payload_bytes: 64,
             total_file_bytes: nvme_cur,
-            backing_blake3: "blake3:0".to_string(),
+            backing_blake3: nvme_backing_hash.clone(),
             entries: vec![
                 OffloadBlockEntry {
                     name: "model.layers.0.switch_mlp.up_proj.weight#expert_1".to_string(),
@@ -975,17 +1170,17 @@ mod tests {
             ram_offload_bytes: 48,
             nvme_lobe_bytes: 64,
             vram_spine_file: "vram_spine/spine.safetensors".to_string(),
-            vram_spine_blake3: "blake3:0".to_string(),
+            vram_spine_blake3: spine_hash,
             ram_index_file: Some("ram_offload/ram_index.json".to_string()),
             ram_backing_file: Some("ram_offload/ram_tables.bin".to_string()),
-            ram_backing_blake3: Some("blake3:0".to_string()),
+            ram_backing_blake3: Some(ram_backing_hash),
             nvme_lobes: vec![LobeRef {
                 name: "layer_000".to_string(),
                 layer_index: Some(0),
                 lobe_dir: "nvme_lobes/layer_000.lobe".to_string(),
                 offsets_file: "nvme_lobes/layer_000.lobe/offsets.json".to_string(),
                 backing_file: "nvme_lobes/layer_000.lobe/blocks.bin".to_string(),
-                backing_blake3: "blake3:0".to_string(),
+                backing_blake3: nvme_backing_hash,
                 payload_bytes: 64,
                 block_count: 2,
             }],
@@ -1025,6 +1220,69 @@ mod tests {
         let tel2 = store.telemetry();
         assert_eq!(tel2.nvme_cache_hits, 2);
         assert_eq!(tel2.coalesced_dma_bursts, 1);
+    }
+
+    #[test]
+    fn tiered_store_rejects_path_traversal_and_hash_mismatch() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+
+        let base_manifest = |spine_file: &str, spine_hash: &str| DecentralizedManifest {
+            schema: DECENTRALIZED_SCHEMA.to_string(),
+            source_model: "test".to_string(),
+            total_bytes: 0,
+            vram_spine_bytes: 0,
+            ram_offload_bytes: 0,
+            nvme_lobe_bytes: 0,
+            vram_spine_file: spine_file.to_string(),
+            vram_spine_blake3: spine_hash.to_string(),
+            ram_index_file: Some("ram_index.json".to_string()),
+            ram_backing_file: Some("ram.bin".to_string()),
+            ram_backing_blake3: Some(spine_hash.to_string()),
+            nvme_lobes: Vec::new(),
+        };
+
+        // Traversal path must fail closed before reading any host file.
+        fs::write(
+            root.join("decentralize.toml"),
+            toml::to_string_pretty(&base_manifest(
+                "../escape.safetensors",
+                &format!("blake3:{}", "0".repeat(64)),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+        let err = match TieredWeightStore::open(root, 1) {
+            Ok(_) => panic!("traversal manifest must be rejected"),
+            Err(err) => format!("{err:#}"),
+        };
+        assert!(err.contains("escapes bundle root"), "unexpected error: {err}");
+
+        // Valid path but mismatched manifest BLAKE3 digest must fail closed.
+        let spine_path = root.join("spine.safetensors");
+        safetensors::serialize_to_file(
+            vec![(
+                "w".to_string(),
+                TensorView::new(Dtype::U8, vec![4], &[1u8, 2, 3, 4]).unwrap(),
+            )],
+            &None,
+            &spine_path,
+        )
+        .unwrap();
+        fs::write(
+            root.join("decentralize.toml"),
+            toml::to_string_pretty(&base_manifest(
+                "spine.safetensors",
+                &format!("blake3:{}", "0".repeat(64)),
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+        let err = match TieredWeightStore::open(root, 1) {
+            Ok(_) => panic!("hash mismatch must be rejected"),
+            Err(err) => format!("{err:#}"),
+        };
+        assert!(err.to_lowercase().contains("mismatch"), "unexpected error: {err}");
     }
 
     #[test]

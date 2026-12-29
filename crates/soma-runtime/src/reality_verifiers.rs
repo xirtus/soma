@@ -20,11 +20,12 @@
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::env;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Result};
 use serde::{Deserialize, Serialize};
@@ -483,6 +484,101 @@ impl RustCargoVerifier {
     }
 }
 
+const RUSTC_COMPILE_TIMEOUT: Duration = Duration::from_secs(10);
+const VERIFIER_OUTPUT_CAP: usize = 64 * 1024;
+
+struct CommandOutcome {
+    code: Option<i32>,
+    success: bool,
+    timed_out: bool,
+    stdout: Vec<u8>,
+    stderr: Vec<u8>,
+}
+
+fn read_capped(mut reader: impl Read, cap: usize) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut buf = [0u8; 8 * 1024];
+    loop {
+        match reader.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => {
+                if out.len() < cap {
+                    let take = (cap - out.len()).min(n);
+                    out.extend_from_slice(&buf[..take]);
+                }
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+    out
+}
+
+/// Run a bounded compilation command with piped, capped output and a hard timeout.
+fn run_command_with_timeout(
+    cmd: &mut Command,
+    timeout: Duration,
+) -> std::io::Result<CommandOutcome> {
+    let mut child = cmd
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let stdout_handle = child.stdout.take().map(|s| {
+        std::thread::spawn(move || read_capped(s, VERIFIER_OUTPUT_CAP))
+    });
+    let stderr_handle = child.stderr.take().map(|s| {
+        std::thread::spawn(move || read_capped(s, VERIFIER_OUTPUT_CAP))
+    });
+
+    let start = Instant::now();
+    let mut timed_out = false;
+    let status = loop {
+        match child.try_wait()? {
+            Some(status) => break Some(status),
+            None => {
+                if start.elapsed() >= timeout {
+                    timed_out = true;
+                    let _ = child.kill();
+                    break child.wait().ok();
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+    };
+    let stdout = stdout_handle
+        .and_then(|h| h.join().ok())
+        .unwrap_or_default();
+    let stderr = stderr_handle
+        .and_then(|h| h.join().ok())
+        .unwrap_or_default();
+    Ok(CommandOutcome {
+        code: status.and_then(|s| s.code()),
+        success: status.is_some_and(|s| s.success()) && !timed_out,
+        timed_out,
+        stdout,
+        stderr,
+    })
+}
+
+/// Fail-closed compile-time sandbox: reject directives that make `rustc` read
+/// host files outside the temporary compile directory or load proc-macro code.
+fn forbidden_rust_sandbox_directive(code: &str) -> Option<&'static str> {
+    let lower = code.to_ascii_lowercase();
+    for (needle, label) in [
+        ("include_str!", "include_str!"),
+        ("include_bytes!", "include_bytes!"),
+        ("include!", "include!"),
+        ("#[path", "#[path] attribute"),
+        ("proc_macro", "proc_macro crate/attribute"),
+        ("__attribute__", "compiler attribute"),
+    ] {
+        if lower.contains(needle) {
+            return Some(label);
+        }
+    }
+    None
+}
+
 impl RealityVerifier for RustCargoVerifier {
     fn name(&self) -> &str {
         "cargo"
@@ -626,52 +722,87 @@ impl RealityVerifier for RustCargoVerifier {
         let mut compiler_returncode: Option<i32> = None;
 
         if use_compiler {
-            if let Some(ref rustc_exe) = rustc_bin {
+            if let Some(rustc_exe) = rustc_bin.as_deref() {
                 total_checks += 1;
-                compiler_invoked = true;
                 match TempDirGuard::new("soma_cargo_verify") {
                     Ok(tmp_dir) => {
-                        let src_path = tmp_dir.path().join("lib.rs");
-                        let meta_path = tmp_dir.path().join("libverify.rmeta");
-                        if let Err(err) = fs::write(&src_path, artifact) {
+                        if let Some(directive) = forbidden_rust_sandbox_directive(&stripped_code) {
                             compiler_passed = Some(false);
-                            errors.push(format!("Failed to stage isolated Rust snippet: {err}"));
+                            errors.push(format!(
+                                "rustc sandbox rejected forbidden compile-time directive `{directive}` (host file/proc-macro access is not permitted)"
+                            ));
                         } else {
-                            let output = Command::new(rustc_exe)
-                                .arg("--crate-type")
-                                .arg("lib")
-                                .arg("--emit=metadata")
-                                .arg("--edition")
-                                .arg(&edition)
-                                .arg(&src_path)
-                                .arg("-o")
-                                .arg(&meta_path)
-                                .current_dir(tmp_dir.path())
-                                .output();
-                            match output {
-                                Ok(out) => {
-                                    compiler_returncode = out.status.code();
-                                    if out.status.success() {
-                                        compiler_passed = Some(true);
-                                        checks_passed += 1;
-                                    } else {
-                                        compiler_passed = Some(false);
-                                        let stderr =
-                                            String::from_utf8_lossy(&out.stderr).trim().to_string();
-                                        let fallback =
-                                            String::from_utf8_lossy(&out.stdout).trim().to_string();
-                                        let diag = if stderr.is_empty() { fallback } else { stderr };
-                                        let code_str = compiler_returncode
-                                            .map(|c| c.to_string())
-                                            .unwrap_or_else(|| "signal".to_string());
-                                        errors.push(format!(
-                                            "rustc exited with code {code_str}:\n{diag}"
-                                        ));
+                            let src_path = tmp_dir.path().join("lib.rs");
+                            let meta_path = tmp_dir.path().join("libverify.rmeta");
+                            if let Err(err) = fs::write(&src_path, artifact) {
+                                compiler_passed = Some(false);
+                                errors.push(format!("Failed to stage isolated Rust snippet: {err}"));
+                            } else {
+                                let mut cmd = Command::new(rustc_exe);
+                                cmd.arg("--crate-type")
+                                    .arg("lib")
+                                    .arg("--emit=metadata")
+                                    .arg("--edition")
+                                    .arg(&edition)
+                                    .arg(&src_path)
+                                    .arg("-o")
+                                    .arg(&meta_path)
+                                    .current_dir(tmp_dir.path())
+                                    // Strip host environment variables that could leak secrets/paths,
+                                    // preserving only the minimal toolchain/platform allowlist.
+                                    .env_clear();
+                                for key in [
+                                    "PATH",
+                                    "HOME",
+                                    "TMPDIR",
+                                    "TEMP",
+                                    "TMP",
+                                    "RUSTUP_HOME",
+                                    "RUSTUP_TOOLCHAIN",
+                                    "CARGO_HOME",
+                                    "SDKROOT",
+                                    "DEVELOPER_DIR",
+                                    "SYSTEMROOT",
+                                    "WINDIR",
+                                    "USER",
+                                ] {
+                                    if let Some(value) = env::var_os(key) {
+                                        cmd.env(key, value);
                                     }
                                 }
-                                Err(err) => {
-                                    compiler_passed = Some(false);
-                                    errors.push(format!("Failed to invoke rustc: {err}"));
+                                compiler_invoked = true;
+                                match run_command_with_timeout(&mut cmd, RUSTC_COMPILE_TIMEOUT) {
+                                    Ok(out) => {
+                                        compiler_returncode = out.code;
+                                        if out.timed_out {
+                                            compiler_passed = Some(false);
+                                            errors.push(format!(
+                                                "rustc compilation timed out after {}s",
+                                                RUSTC_COMPILE_TIMEOUT.as_secs()
+                                            ));
+                                        } else if out.success {
+                                            compiler_passed = Some(true);
+                                            checks_passed += 1;
+                                        } else {
+                                            compiler_passed = Some(false);
+                                            let stderr =
+                                                String::from_utf8_lossy(&out.stderr).trim().to_string();
+                                            let fallback =
+                                                String::from_utf8_lossy(&out.stdout).trim().to_string();
+                                            let diag =
+                                                if stderr.is_empty() { fallback } else { stderr };
+                                            let code_str = compiler_returncode
+                                                .map(|c| c.to_string())
+                                                .unwrap_or_else(|| "signal".to_string());
+                                            errors.push(format!(
+                                                "rustc exited with code {code_str}:\n{diag}"
+                                            ));
+                                        }
+                                    }
+                                    Err(err) => {
+                                        compiler_passed = Some(false);
+                                        errors.push(format!("Failed to invoke rustc: {err}"));
+                                    }
                                 }
                             }
                         }
@@ -721,6 +852,7 @@ impl RealityVerifier for RustCargoVerifier {
 // ---------------------------------------------------------------------------
 
 const BLOCKED_BLENDER_MODULES: &[&str] = &[
+    "os",
     "subprocess",
     "socket",
     "ctypes",
@@ -740,7 +872,20 @@ const BLOCKED_OS_ATTRS: &[&str] = &[
     "fork", "forkpty", "remove", "unlink", "rmdir",
 ];
 
-const BLOCKED_BUILTINS: &[&str] = &["eval", "exec", "compile", "__import__"];
+const BLOCKED_BUILTINS: &[&str] = &[
+    "eval",
+    "exec",
+    "compile",
+    "__import__",
+    "getattr",
+    "setattr",
+    "delattr",
+    "globals",
+    "locals",
+    "vars",
+    "open",
+    "breakpoint",
+];
 
 #[derive(Debug, Clone, PartialEq)]
 enum PyTokKind {
@@ -1409,7 +1554,7 @@ impl RealityVerifier for BlenderBmeshVerifier {
                     PyTokKind::Punct(')' | ']' | '}') => {
                         paren_depth = paren_depth.saturating_sub(1);
                     }
-                    PyTokKind::Newline if paren_depth == 0 => break,
+                    PyTokKind::Newline | PyTokKind::Punct(';') if paren_depth == 0 => break,
                     _ => {}
                 }
                 stmt_end += 1;
@@ -1542,6 +1687,14 @@ impl RealityVerifier for BlenderBmeshVerifier {
         // Token-level scan for calls & dotted attribute access (`os.system`, `subprocess.run`, `eval(`, `from_pydata`, primitives)
         let mut i = 0usize;
         while i < toks.len() {
+            if let PyTokKind::Ident(ident) = &toks[i].kind {
+                if ident == "__builtins__" || ident == "__loader__" || ident == "__spec__" {
+                    screen_violations.push(format!(
+                        "Blocked reflective builtin '{ident}' at line {}",
+                        toks[i].line
+                    ));
+                }
+            }
             if matches!(toks[i].kind, PyTokKind::Ident(_)) {
                 // Check dotted attribute access `os.<blocked>` even without call parens
                 if i + 2 < toks.len()
@@ -2199,13 +2352,21 @@ impl RealityVerifier for GameLoopVerifier {
 
             if let Some(Value::Array(sys_list)) = systems {
                 if !sys_list.is_empty() {
-                    let ticks = json_usize(
+                    const MAX_GAME_SIMULATED_TICKS: usize = 10_000;
+                    let raw_ticks = json_usize(
                         game_obj
                             .get("ticks")
                             .or_else(|| ecs_cfg.and_then(|c| c.get("ticks"))),
                         60,
-                    )
-                    .max(1);
+                    );
+                    let ticks = if raw_ticks > MAX_GAME_SIMULATED_TICKS {
+                        errors.push(format!(
+                            "Game ticks {raw_ticks} exceeds maximum of {MAX_GAME_SIMULATED_TICKS}."
+                        ));
+                        MAX_GAME_SIMULATED_TICKS
+                    } else {
+                        raw_ticks.max(1)
+                    };
                     let default_entities = game_obj
                         .get("entities")
                         .or_else(|| ecs_cfg.and_then(|c| c.get("entities")))
@@ -2979,5 +3140,55 @@ bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32)
         assert!(res_spike.error_trace.contains("Frame-time spike"));
         assert!(res_spike.error_trace.to_lowercase().contains("economy ratio"));
         assert_eq!(res_spike.metrics["deadlock_states"], json!(["stuck_cutscene"]));
+    }
+
+    #[test]
+    fn cargo_verifier_rejects_host_file_include_directives() {
+        let verifier = RustCargoVerifier::new();
+        let res = verifier.verify(
+            "pub fn leak() -> &'static str { include_str!(\"/etc/hosts\") }",
+            None,
+        );
+        assert!(!res.passed);
+        assert!(
+            res.error_trace.contains("sandbox rejected"),
+            "unexpected error: {}",
+            res.error_trace
+        );
+        assert_eq!(res.metrics["compiler_invoked"], json!(false));
+    }
+
+    #[test]
+    fn blender_screener_blocks_semicolon_import_os_and_reflection_escapes() {
+        let verifier = BlenderBmeshVerifier::new();
+        let script = "\
+import bpy
+import bmesh
+import bpy; import os
+x = globals()
+y = getattr(bpy, \"data\")
+";
+        let res = verifier.verify(script, Some(&json!({"require_blender_imports": true})));
+        assert!(!res.passed);
+        assert!(res.error_trace.contains("Blocked import 'os'"), "{}", res.error_trace);
+        assert!(res.error_trace.contains("Blocked builtin 'globals()'"), "{}", res.error_trace);
+        assert!(res.error_trace.contains("Blocked builtin 'getattr()'"), "{}", res.error_trace);
+    }
+
+    #[test]
+    fn game_loop_verifier_caps_simulated_ticks() {
+        let verifier = GameLoopVerifier::default();
+        let mut spec = balanced_game_spec();
+        spec["ecs"] = json!({
+            "systems": [{"base_ms": 1.0}],
+            "ticks": 1_000_000u64
+        });
+        let res = verifier.verify(&serde_json::to_string(&spec).unwrap(), None);
+        assert!(!res.passed);
+        assert!(
+            res.error_trace.contains("exceeds maximum"),
+            "expected tick cap error, got: {}",
+            res.error_trace
+        );
     }
 }

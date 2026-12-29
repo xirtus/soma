@@ -242,10 +242,18 @@ pub struct OrganismEngine {
     pub continuum_memory: ContinuumMemorySystem,
     pub engram_bank: EngramBank,
     pub span_archive: Option<SpanArchive>,
+    /// Per-agent loop detectors keyed by `agent_id` so concurrent batch
+    /// agents never contaminate each other's trajectory windows.
+    agent_loop_detectors: HashMap<String, LoopDetector>,
+    /// Per-agent circuit breakers keyed by `agent_id`.
+    agent_loop_breakers: HashMap<String, LoopBreakerController>,
     total_requests: u64,
     total_batches: u64,
     total_sgmv_spine_reads: u64,
     total_sgmv_agents_batched: u64,
+    total_sgmv_queue_stall_units: u64,
+    total_loop_steps_observed: u64,
+    total_loop_wasted_steps: u64,
     total_radix_tokens_seen: u64,
     total_radix_tokens_reused: u64,
     session_count: u64,
@@ -317,10 +325,15 @@ impl OrganismEngine {
             continuum_memory,
             engram_bank: EngramBank::new(),
             span_archive: None,
+            agent_loop_detectors: HashMap::new(),
+            agent_loop_breakers: HashMap::new(),
             total_requests: 0,
             total_batches: 0,
             total_sgmv_spine_reads: 0,
             total_sgmv_agents_batched: 0,
+            total_sgmv_queue_stall_units: 0,
+            total_loop_steps_observed: 0,
+            total_loop_wasted_steps: 0,
             total_radix_tokens_seen: 0,
             total_radix_tokens_reused: 0,
             session_count: 1,
@@ -450,8 +463,8 @@ impl OrganismEngine {
                     reused_radix_tokens: 0,
                     radix_reuse_ratio: 0.0,
                     hallucinations_prevented: 0,
-                    loops_detected: self.loop_breaker.loops_detected(),
-                    loops_broken: self.loop_breaker.loops_broken(),
+                    loops_detected: self.total_loops_detected(),
+                    loops_broken: self.total_loops_broken(),
                     active_lobes: self.lobe_index_by_id.len(),
                 },
             };
@@ -523,6 +536,9 @@ impl OrganismEngine {
         self.total_sgmv_agents_batched = self
             .total_sgmv_agents_batched
             .saturating_add(batch_size as u64);
+        self.total_sgmv_queue_stall_units = self
+            .total_sgmv_queue_stall_units
+            .saturating_add(sgmv_stats.spine_weight_reads.saturating_sub(1) as u64);
 
         // Phase 3: Per-agent Fork-Only Variance Collapse -> GroundedCoDecoder ->
         // LoopBreaker -> ContinuumMemory update.
@@ -546,6 +562,19 @@ impl OrganismEngine {
 
             self.total_requests = self.total_requests.saturating_add(1);
 
+            // Lazily create isolated per-agent loop state.
+            let agent_key = req.identity.agent_id.clone();
+            let detector_cfg = self.loop_detector.config;
+            let breaker_cfg = self.loop_breaker.config;
+            let _ = self
+                .agent_loop_detectors
+                .entry(agent_key.clone())
+                .or_insert_with(|| LoopDetector::new(detector_cfg));
+            let _ = self
+                .agent_loop_breakers
+                .entry(agent_key.clone())
+                .or_insert_with(|| LoopBreakerController::new(breaker_cfg, "organism"));
+
             // Critic prediction & fork-only adaptive compute classification.
             let pred = self.critic.predict(h_mid);
             let uncertainty = StepUncertainty {
@@ -568,10 +597,14 @@ impl OrganismEngine {
                     };
                     let dim = self.config.hidden_dim;
                     let base_surprise = uncertainty.logit_lens_surprise;
+                    let agent_breaker = self
+                        .agent_loop_breakers
+                        .get(&agent_key)
+                        .expect("per-agent loop breaker initialized");
                     let collapsed = self.variance_collapser.expand_and_collapse_fork(
                         k,
                         &self.critic,
-                        &self.loop_breaker,
+                        agent_breaker,
                         |branch_idx| {
                             let text = generate_fn(&req.prompt, branch_idx);
                             let h_cand = blend_embed_with_hidden(&text, h_mid, dim);
@@ -611,24 +644,39 @@ impl OrganismEngine {
                     grounded_spans.push(span_res);
                 }
             }
-            batch_hallucinations_prevented =
-                batch_hallucinations_prevented.saturating_add(req_hallucinations_prevented);
-
-            // Live trajectory loop detection + escalating circuit-breaker.
+            // Live trajectory loop detection + escalating circuit-breaker, using
+            // per-agent detector/breaker state isolated by `agent_id`.
             let action_hash = hash_text(&candidate_text);
-            let ngrams = text_ngram_hashes(&candidate_text, self.loop_detector.config.ngram_size);
-            let loop_diagnosis = self.loop_detector.observe_step(TrajectoryStep {
-                action_hash: Some(action_hash),
-                ngram_hashes: Some(&ngrams),
-                edit_state_hash: None,
-                h_mid: Some(h_mid),
-                pass_prob: Some(pred.pass_prob),
-            });
-            let loop_action = self.loop_breaker.decide_action(
-                &loop_diagnosis,
-                action_hash,
-                Some(&mut self.engram_bank),
-            );
+            let ngram_size = self.loop_detector.config.ngram_size;
+            let ngrams = text_ngram_hashes(&candidate_text, ngram_size);
+            let loop_diagnosis = self
+                .agent_loop_detectors
+                .get_mut(&agent_key)
+                .expect("per-agent loop detector initialized")
+                .observe_step(TrajectoryStep {
+                    action_hash: Some(action_hash),
+                    ngram_hashes: Some(&ngrams),
+                    edit_state_hash: None,
+                    h_mid: Some(h_mid),
+                    pass_prob: Some(pred.pass_prob),
+                });
+            self.total_loop_steps_observed = self.total_loop_steps_observed.saturating_add(1);
+            if loop_diagnosis.is_looping {
+                self.total_loop_wasted_steps = self
+                    .total_loop_wasted_steps
+                    .saturating_add(loop_diagnosis.wasted_steps.max(1) as u64);
+            }
+            let loop_action = {
+                let breaker = self
+                    .agent_loop_breakers
+                    .get_mut(&agent_key)
+                    .expect("per-agent loop breaker initialized");
+                breaker.decide_action(
+                    &loop_diagnosis,
+                    action_hash,
+                    Some(&mut self.engram_bank),
+                )
+            };
 
             match &loop_action {
                 LoopBreakerAction::Continue => {}
@@ -657,6 +705,33 @@ impl OrganismEngine {
                     }
                 }
             }
+
+            // Loop-breaker retries regenerate candidate text AFTER initial
+            // grounding; re-verify the regenerated text against every requested
+            // factual query key so retries cannot bypass span/handbook grounding.
+            if !req.query_keys.is_empty() && hash_text(&candidate_text) != action_hash {
+                req_hallucinations_prevented = 0;
+                grounding_decisions.clear();
+                grounded_spans.clear();
+                for qkey in &req.query_keys {
+                    let span_res = self.co_decoder.verify_and_ground_span(
+                        qkey,
+                        &candidate_text,
+                        uncertainty.logit_lens_surprise,
+                    );
+                    if span_res.hallucination_prevented {
+                        req_hallucinations_prevented =
+                            req_hallucinations_prevented.saturating_add(1);
+                    }
+                    if span_res.was_corrected {
+                        candidate_text = span_res.grounded_text.clone();
+                    }
+                    grounding_decisions.push(span_res.decision.clone());
+                    grounded_spans.push(span_res);
+                }
+            }
+            batch_hallucinations_prevented =
+                batch_hallucinations_prevented.saturating_add(req_hallucinations_prevented);
 
             // Inline Symbolic Reflex: resolve explicit <calc>/<egm>/<handbook> tags
             // and intercept implicit mental-math/layout/ungrounded guesses in microseconds.
@@ -736,18 +811,54 @@ impl OrganismEngine {
                 reused_radix_tokens: batch_reused_radix_tokens,
                 radix_reuse_ratio,
                 hallucinations_prevented: batch_hallucinations_prevented,
-                loops_detected: self.loop_breaker.loops_detected(),
-                loops_broken: self.loop_breaker.loops_broken(),
+                loops_detected: self.total_loops_detected(),
+                loops_broken: self.total_loops_broken(),
                 active_lobes: self.lobe_index_by_id.len(),
             },
         }
+    }
+
+    fn total_loops_detected(&self) -> usize {
+        self.loop_breaker.loops_detected()
+            + self
+                .agent_loop_breakers
+                .values()
+                .map(|breaker| breaker.loops_detected())
+                .sum::<usize>()
+    }
+
+    fn total_loops_broken(&self) -> usize {
+        self.loop_breaker.loops_broken()
+            + self
+                .agent_loop_breakers
+                .values()
+                .map(|breaker| breaker.loops_broken())
+                .sum::<usize>()
+    }
+
+    fn total_tokens_saved_estimate(&self) -> usize {
+        self.loop_breaker.tokens_saved_estimate()
+            + self
+                .agent_loop_breakers
+                .values()
+                .map(|breaker| breaker.tokens_saved_estimate())
+                .sum::<usize>()
     }
 
     /// Export a live [`OrganismTelemetry`] snapshot across all fused subsystems.
     pub fn telemetry(&self) -> OrganismTelemetry {
         let grounded_metrics = *self.co_decoder.metrics();
         let symbolic_metrics = *self.symbolic_reflex.metrics();
-        let loop_breaker_metrics = self.variance_collapser.export_metrics(&self.loop_breaker);
+        let mut loop_breaker_metrics = self.variance_collapser.export_metrics(&self.loop_breaker);
+        loop_breaker_metrics.loops_detected = self.total_loops_detected();
+        loop_breaker_metrics.loops_broken = self.total_loops_broken();
+        loop_breaker_metrics.tokens_saved_estimate = self.total_tokens_saved_estimate();
+        loop_breaker_metrics.loop_tax_ratio = if self.total_loop_steps_observed == 0 {
+            0.0
+        } else {
+            (self.total_loop_wasted_steps as f32 / self.total_loop_steps_observed as f32)
+                .clamp(0.0, 1.0)
+        };
         let radix_kv_stats = self.radix_kv.stats();
         let radix_kv_hit_rate = if self.total_radix_tokens_seen == 0 {
             0.0
@@ -760,8 +871,9 @@ impl OrganismEngine {
         let sgmv_queue_stall_pct = if self.total_sgmv_agents_batched == 0 {
             0.0
         } else {
-            // Each batch executes in 1 Spine read -> 0% queue stall.
-            0.0
+            (self.total_sgmv_queue_stall_units as f32
+                / self.total_sgmv_agents_batched as f32)
+                * 100.0
         };
 
         OrganismTelemetry {

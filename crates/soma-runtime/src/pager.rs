@@ -7,10 +7,11 @@ use anyhow::{anyhow, bail, Context, Result};
 use memmap2::Mmap;
 use safetensors::SafeTensors;
 use soma_core::blake3;
-use soma_core::bundle::{epoch_path, hash_string};
+use soma_core::bundle::{content_hash, epoch_path, hash_bytes, hash_string};
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::fs::{self, File};
-use std::path::{Path, PathBuf};
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -278,6 +279,10 @@ impl CraftPager {
                 .history
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if hist.len() >= MAX_EPOCH_HISTORY {
+                let excess = hist.len() + 1 - MAX_EPOCH_HISTORY;
+                hist.drain(0..excess);
+            }
             hist.push(old_state);
         }
 
@@ -286,29 +291,108 @@ impl CraftPager {
         Ok(true)
     }
 
-    /// Pop the previous [`Arc<LiveEpochState>`] from `history` and atomically
-    /// swap it in as the active epoch in `< 1 ms`.
+    /// Pop the previous [`Arc<LiveEpochState>`] from `history`, persist the
+    /// rollback into `manifest.toml` atomically under the bundle `.lock`, and
+    /// swap it in as the active epoch. The persisted pointer survives both
+    /// subsequent `reload_if_changed()` calls and process restarts.
     pub fn rollback_epoch(&self) -> Result<Arc<LiveEpochState>> {
-        let prev = {
-            let mut hist = self
-                .history
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            hist.pop()
-                .ok_or_else(|| anyhow!("no previous epoch available in rollback history"))?
-        };
+        self.with_bundle_lock(|| {
+            // Peek before disk IO so a failed manifest update never discards
+            // the rollback target from history.
+            let prev = {
+                let hist = self
+                    .history
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                hist.last()
+                    .cloned()
+                    .ok_or_else(|| anyhow!("no previous epoch available in rollback history"))?
+            };
 
-        {
-            let mut guard = self
-                .live_epoch
-                .write()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            *guard = Arc::clone(&prev);
+            let manifest_path = self.bundle_root.join("manifest.toml");
+            let manifest_bytes = fs::read(&manifest_path)
+                .with_context(|| format!("failed to read {}", manifest_path.display()))?;
+            let manifest_str = std::str::from_utf8(&manifest_bytes)
+                .context("manifest.toml is not valid UTF-8")?;
+            let mut manifest_doc: TomlValue =
+                toml::from_str(manifest_str).context("failed to parse manifest.toml")?;
+            set_manifest_active_epoch(&mut manifest_doc, &prev.epoch_id)?;
+
+            // Keep manifest `active_epoch_hash` consistent with the rolled-back
+            // epoch document when the manifest carries one.
+            let has_active_epoch_hash = manifest_doc
+                .as_table()
+                .is_some_and(|t| t.contains_key("active_epoch_hash"));
+            if has_active_epoch_hash {
+                let (_, epoch_file) = resolve_epoch_file(&self.bundle_root, &manifest_doc)?;
+                let epoch_bytes = fs::read(&epoch_file).with_context(|| {
+                    format!("failed to read rolled-back epoch {}", epoch_file.display())
+                })?;
+                let epoch_str = std::str::from_utf8(&epoch_bytes)
+                    .with_context(|| format!("{} is not valid UTF-8", epoch_file.display()))?;
+                let epoch_hash = compute_epoch_doc_hash(epoch_str);
+                if let Some(table) = manifest_doc.as_table_mut() {
+                    table.insert(
+                        "active_epoch_hash".into(),
+                        TomlValue::String(epoch_hash),
+                    );
+                }
+            }
+
+            let new_manifest_toml = toml::to_string_pretty(&manifest_doc)
+                .context("failed to serialize manifest.toml")?;
+            atomic_write_replace(&manifest_path, new_manifest_toml.as_bytes())?;
+            let new_manifest_hash = hash_string(&blake3::hash(new_manifest_toml.as_bytes()));
+
+            {
+                let mut hist = self
+                    .history
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                let _ = hist.pop();
+            }
+
+            let mut updated_state = (*prev).clone();
+            updated_state.manifest_hash = new_manifest_hash;
+            updated_state.loaded_at_ns = now_ns();
+            let updated = Arc::new(updated_state);
+
+            {
+                let mut guard = self
+                    .live_epoch
+                    .write()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                *guard = Arc::clone(&updated);
+            }
+
+            self.flip_count.fetch_add(1, Ordering::Relaxed);
+            self.last_flip_us.store(now_us(), Ordering::Relaxed);
+            Ok(updated)
+        })
+    }
+
+    fn with_bundle_lock<T>(&self, f: impl FnOnce() -> Result<T>) -> Result<T> {
+        fs::create_dir_all(&self.bundle_root).with_context(|| {
+            format!(
+                "failed to create bundle root {}",
+                self.bundle_root.display()
+            )
+        })?;
+        let lock_path = self.bundle_root.join(".lock");
+        let lock_file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&lock_path)
+            .with_context(|| format!("failed to open bundle lock {}", lock_path.display()))?;
+        match lock_file.lock() {
+            Ok(()) => {
+                let res = f();
+                let _ = lock_file.unlock();
+                res
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Unsupported => f(),
+            Err(e) => Err(e).context("failed to acquire bundle .lock"),
         }
-
-        self.flip_count.fetch_add(1, Ordering::Relaxed);
-        self.last_flip_us.store(now_us(), Ordering::Relaxed);
-        Ok(prev)
     }
 }
 
@@ -335,6 +419,25 @@ fn parse_epoch_state(
         .with_context(|| format!("failed to read epoch file {}", epoch_file.display()))?;
     let epoch_str = std::str::from_utf8(&epoch_bytes)
         .with_context(|| format!("{} is not valid UTF-8", epoch_file.display()))?;
+
+    // Fail-closed: when the manifest pins `active_epoch_hash`, the epoch
+    // document must hash to exactly that value.
+    if let Some(pinned) = manifest_doc.get("active_epoch_hash") {
+        let want = pinned
+            .as_str()
+            .ok_or_else(|| anyhow!("manifest active_epoch_hash must be a string"))?;
+        if want.trim().is_empty() {
+            bail!("manifest active_epoch_hash is empty");
+        }
+        let got = compute_epoch_doc_hash(epoch_str);
+        if got != want.trim() {
+            bail!(
+                "active_epoch_hash mismatch for {}: manifest says {want}, computed {got}",
+                epoch_file.display()
+            );
+        }
+    }
+
     let epoch_doc: TomlValue = toml::from_str(epoch_str)
         .with_context(|| format!("failed to parse {}", epoch_file.display()))?;
 
@@ -345,6 +448,20 @@ fn parse_epoch_state(
         .or_else(|| epoch_doc.get("spine_hash").and_then(|v| v.as_str()))
         .unwrap_or("")
         .to_string();
+
+    // If the epoch pins a spine weights file, resolve it strictly inside the
+    // bundle and verify its BLAKE3 digest against `spine.hash`.
+    let spine_path = epoch_doc
+        .get("spine")
+        .and_then(|s| s.get("path").or_else(|| s.get("file")))
+        .and_then(|v| v.as_str())
+        .or_else(|| epoch_doc.get("spine_path").and_then(|v| v.as_str()));
+    if let Some(rel_spine) = spine_path {
+        let resolved = resolve_bundle_rel_path(bundle_root, rel_spine)?;
+        if !spine_hash.is_empty() {
+            verify_file_blake3_if_present(&resolved, &spine_hash)?;
+        }
+    }
 
     let mut crafts = Vec::new();
     if let Some(lobe_entries) = epoch_doc.get("lobes").and_then(|c| c.as_array()) {
@@ -403,12 +520,14 @@ fn epoch_ref_to_path(bundle_root: &Path, val: &TomlValue) -> Result<(String, Pat
         if trimmed.is_empty() {
             bail!("manifest epoch identifier is empty");
         }
+        validate_safe_component(trimmed, "epoch identifier")?;
         let file_name = if trimmed.ends_with(".toml") {
             trimmed.to_string()
         } else {
             format!("{trimmed}.toml")
         };
-        let direct = bundle_root.join("epochs").join(&file_name);
+        validate_safe_component(&file_name, "epoch file name")?;
+        let direct = resolve_bundle_rel_path(bundle_root, &format!("epochs/{file_name}"))?;
         if direct.exists() {
             let id = trimmed.strip_suffix(".toml").unwrap_or(trimmed).to_string();
             return Ok((id, direct));
@@ -426,22 +545,24 @@ fn epoch_ref_to_path(bundle_root: &Path, val: &TomlValue) -> Result<(String, Pat
     bail!("manifest epoch value must be an integer or string")
 }
 
-fn resolve_lobe_or_craft_dir(bundle_root: &Path, name: &str) -> PathBuf {
+fn resolve_lobe_or_craft_dir(bundle_root: &Path, name: &str) -> Result<PathBuf> {
+    validate_safe_component(name, "lobe/craft name")?;
     let candidates = [
-        bundle_root.join(format!("lobes/{name}.lobe")),
-        bundle_root.join(format!("crafts/{name}.lobe")),
-        bundle_root.join(format!("{name}.lobe")),
-        bundle_root.join(format!("crafts/{name}.craft")),
-        bundle_root.join(format!("lobes/{name}.craft")),
-        bundle_root.join(format!("{name}.craft")),
+        format!("lobes/{name}.lobe"),
+        format!("crafts/{name}.lobe"),
+        format!("{name}.lobe"),
+        format!("crafts/{name}.craft"),
+        format!("lobes/{name}.craft"),
+        format!("{name}.craft"),
     ];
-    for cand in candidates {
+    for rel in candidates {
+        let cand = resolve_bundle_rel_path(bundle_root, &rel)?;
         if cand.is_dir() {
-            return cand;
+            return Ok(cand);
         }
     }
     // Default to `.lobe` as primary extension when neither directory exists yet.
-    bundle_root.join(format!("lobes/{name}.lobe"))
+    resolve_bundle_rel_path(bundle_root, &format!("lobes/{name}.lobe"))
 }
 
 fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<CraftDescriptor> {
@@ -452,9 +573,9 @@ fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<Craft
         .to_string();
 
     let craft_dir = if let Some(rel_dir) = entry.get("path").and_then(|v| v.as_str()) {
-        bundle_root.join(rel_dir)
+        resolve_bundle_rel_path(bundle_root, rel_dir)?
     } else {
-        resolve_lobe_or_craft_dir(bundle_root, &name)
+        resolve_lobe_or_craft_dir(bundle_root, &name)?
     };
 
     let lobe_toml_path = craft_dir.join("lobe.toml");
@@ -468,10 +589,23 @@ fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<Craft
     let craft_doc: Option<TomlValue> = if meta_toml_path.is_file() {
         let raw = fs::read_to_string(&meta_toml_path)
             .with_context(|| format!("failed to read {}", meta_toml_path.display()))?;
-        Some(
-            toml::from_str(&raw)
-                .with_context(|| format!("failed to parse {}", meta_toml_path.display()))?,
-        )
+        let doc: TomlValue = toml::from_str(&raw)
+            .with_context(|| format!("failed to parse {}", meta_toml_path.display()))?;
+        if doc.get("signature").is_some() {
+            let core_doc = soma_core::toml::parse(&raw).map_err(|e| {
+                anyhow!(
+                    "failed to parse signed craft document {}: {e}",
+                    meta_toml_path.display()
+                )
+            })?;
+            soma_core::sig::verify_doc(&core_doc, None).map_err(|e| {
+                anyhow!(
+                    "Ed25519 signature verification failed for {}: {e}",
+                    meta_toml_path.display()
+                )
+            })?;
+        }
+        Some(doc)
     } else {
         None
     };
@@ -487,6 +621,19 @@ fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<Craft
     } else {
         None
     };
+
+    // Verify the lobe's declared EGM ciphertext hash when both metadata and file exist.
+    if let Some(declared) = lobe_json
+        .as_ref()
+        .and_then(|j| j.get("egm_blake3"))
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.trim().is_empty())
+    {
+        let egm_path = resolve_bundle_rel_path(&craft_dir, "egm.safetensors")?;
+        if egm_path.is_file() {
+            verify_file_blake3_if_present(&egm_path, declared)?;
+        }
+    }
 
     let version = entry
         .get("version")
@@ -506,31 +653,84 @@ fn parse_craft_descriptor(bundle_root: &Path, entry: &TomlValue) -> Result<Craft
         .unwrap_or("0.0.0")
         .to_string();
 
-    let craft_hash = entry
+    let explicit_hash = entry
         .get("hash")
         .or_else(|| entry.get("lobe_hash"))
         .or_else(|| entry.get("craft_hash"))
         .and_then(|v| v.as_str())
-        .map(|s| s.to_string())
-        .unwrap_or_else(|| {
-            if let Ok(bytes) = fs::read(&meta_toml_path) {
-                hash_string(&blake3::hash(&bytes))
-            } else if let Some(egm_b3) = lobe_json
+        .map(|s| s.to_string());
+    let craft_hash = explicit_hash.clone().unwrap_or_else(|| {
+        if let Ok(bytes) = fs::read(&meta_toml_path) {
+            hash_string(&blake3::hash(&bytes))
+        } else if let Some(egm_b3) = lobe_json
+            .as_ref()
+            .and_then(|j| j.get("egm_blake3"))
+            .and_then(|v| v.as_str())
+        {
+            if egm_b3.starts_with("blake3:") {
+                egm_b3.to_string()
+            } else {
+                format!("blake3:{egm_b3}")
+            }
+        } else if let Ok(bytes) = fs::read(&lobe_json_path) {
+            hash_string(&blake3::hash(&bytes))
+        } else {
+            hash_string(&blake3::hash(format!("{name}@{version}").as_bytes()))
+        }
+    });
+
+    // When the epoch pins an explicit hash and craft/lobe metadata exists,
+    // verify the digest fail-closed instead of trusting the manifest blindly.
+    if let Some(expected_raw) = explicit_hash.as_deref() {
+        let mut matched = false;
+        if craft_doc.is_some() {
+            let want = normalize_blake3_hash(expected_raw)?;
+            let raw_bytes = fs::read(&meta_toml_path).with_context(|| {
+                format!("failed to read {}", meta_toml_path.display())
+            })?;
+            if hash_string(&blake3::hash(&raw_bytes)) == want {
+                matched = true;
+            } else if let Ok(text) = std::str::from_utf8(&raw_bytes) {
+                if let Ok(core_doc) = soma_core::toml::parse(text) {
+                    if content_hash(&core_doc).ok().as_deref() == Some(want.as_str()) {
+                        matched = true;
+                    }
+                }
+            }
+            if !matched {
+                bail!(
+                    "craft hash mismatch for {}: epoch pins {want}",
+                    craft_dir.display()
+                );
+            }
+        } else if lobe_json.is_some() {
+            let want = normalize_blake3_hash(expected_raw)?;
+            if let Some(egm_b3) = lobe_json
                 .as_ref()
                 .and_then(|j| j.get("egm_blake3"))
                 .and_then(|v| v.as_str())
             {
-                if egm_b3.starts_with("blake3:") {
-                    egm_b3.to_string()
-                } else {
-                    format!("blake3:{egm_b3}")
+                if let Ok(egm_norm) = normalize_blake3_hash(egm_b3) {
+                    if egm_norm == want {
+                        matched = true;
+                    }
                 }
-            } else if let Ok(bytes) = fs::read(&lobe_json_path) {
-                hash_string(&blake3::hash(&bytes))
-            } else {
-                hash_string(&blake3::hash(format!("{name}@{version}").as_bytes()))
             }
-        });
+            if !matched {
+                if let Ok(raw_bytes) = fs::read(&lobe_json_path) {
+                    if hash_string(&blake3::hash(&raw_bytes)) == want {
+                        matched = true;
+                    }
+                }
+            }
+            if !matched {
+                bail!(
+                    "lobe hash mismatch for {}: epoch pins {want}",
+                    craft_dir.display()
+                );
+            }
+        }
+    }
 
     let trigger_vec = load_trigger_vec(&craft_dir)?;
     let adapter_files = discover_adapter_files(&craft_dir, craft_doc.as_ref())?;
@@ -594,8 +794,18 @@ fn discover_adapter_files(
             for f in entries {
                 let role = f.get("role").and_then(|r| r.as_str()).unwrap_or("");
                 if let Some(rel) = f.get("path").and_then(|p| p.as_str()) {
+                    let full = resolve_bundle_rel_path(craft_dir, rel)?;
+                    let declared_hash = f
+                        .get("hash")
+                        .or_else(|| f.get("blake3"))
+                        .and_then(|h| h.as_str());
+                    if let Some(hash) = declared_hash {
+                        verify_file_blake3_if_present(&full, hash)?;
+                    }
                     if role == "weights" || rel.ends_with(".safetensors") {
-                        let full = craft_dir.join(rel);
+                        if !full.is_file() {
+                            bail!("declared craft file {} is missing", full.display());
+                        }
                         if seen.insert(full.clone()) {
                             files.push(full);
                         }
@@ -618,6 +828,7 @@ fn discover_adapter_files(
                 .collect();
             dir_entries.sort();
             for p in dir_entries {
+                ensure_within_root(craft_dir, &p)?;
                 if seen.insert(p.clone()) {
                     files.push(p);
                 }
@@ -626,6 +837,242 @@ fn discover_adapter_files(
     }
 
     Ok(files)
+}
+
+const MAX_EPOCH_HISTORY: usize = 32;
+
+/// Validate a single path component (epoch id, lobe/craft name) with no separators
+/// or traversal segments.
+fn validate_safe_component(value: &str, what: &str) -> Result<()> {
+    if value.is_empty()
+        || value.len() > 255
+        || value == "."
+        || value == ".."
+        || value.contains("..")
+        || value.contains('/')
+        || value.contains('\\')
+        || value.contains('\0')
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+    {
+        bail!("invalid {what}: {value:?}");
+    }
+    Ok(())
+}
+
+/// Validate a bundle-relative path and reject absolute paths, `..`, and NUL bytes.
+pub(crate) fn validate_relative_path(rel: &str) -> Result<PathBuf> {
+    if rel.is_empty() || rel.len() > 4096 || rel.contains('\0') || rel.contains('\\') {
+        bail!("invalid relative path: {rel:?}");
+    }
+    let path = Path::new(rel);
+    if path.is_absolute() {
+        bail!("absolute path is not allowed inside the bundle: {rel:?}");
+    }
+    let mut cleaned = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::Normal(part) => cleaned.push(part),
+            Component::CurDir => {}
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => {
+                bail!("path escapes bundle root: {rel:?}");
+            }
+        }
+    }
+    if cleaned.as_os_str().is_empty() {
+        bail!("empty relative path");
+    }
+    Ok(cleaned)
+}
+
+/// Resolve `rel` inside `root`, rejecting traversal and symlinks pointing outside `root`.
+pub(crate) fn resolve_bundle_rel_path(root: &Path, rel: &str) -> Result<PathBuf> {
+    let cleaned = validate_relative_path(rel)?;
+    let candidate = root.join(cleaned);
+    ensure_within_root(root, &candidate)?;
+    Ok(candidate)
+}
+
+/// Verify that `candidate` (or its nearest existing ancestor when creating a new
+/// path) canonicalizes to a location inside `root`.
+pub(crate) fn ensure_within_root(root: &Path, candidate: &Path) -> Result<()> {
+    let root_canon = fs::canonicalize(root)
+        .with_context(|| format!("failed to canonicalize bundle root {}", root.display()))?;
+    let mut probe: PathBuf = candidate.to_path_buf();
+    loop {
+        match fs::canonicalize(&probe) {
+            Ok(canon) => {
+                if !canon.starts_with(&root_canon) {
+                    bail!(
+                        "path {} escapes bundle root {} via symlink",
+                        candidate.display(),
+                        root.display()
+                    );
+                }
+                return Ok(());
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                match probe.parent() {
+                    Some(parent) if parent != probe => {
+                        probe = parent.to_path_buf();
+                    }
+                    _ => break,
+                }
+            }
+            Err(err) => {
+                return Err(err).with_context(|| {
+                    format!("failed to canonicalize {}", probe.display())
+                });
+            }
+        }
+    }
+    if candidate.starts_with(root) {
+        Ok(())
+    } else {
+        bail!(
+            "path {} escapes bundle root {}",
+            candidate.display(),
+            root.display()
+        )
+    }
+}
+
+/// Compute the canonical content hash of an epoch TOML document (matching
+/// `ReviewQueue::compute_epoch_doc_hash`), falling back to raw bytes.
+fn compute_epoch_doc_hash(raw_toml: &str) -> String {
+    if let Ok(val) = soma_core::toml::parse(raw_toml) {
+        if let Ok(h) = content_hash(&val) {
+            return h;
+        }
+    }
+    hash_bytes(raw_toml.as_bytes())
+}
+
+pub(crate) fn normalize_blake3_hash(raw: &str) -> Result<String> {
+    let trimmed = raw.trim();
+    let body = trimmed.strip_prefix("blake3:").unwrap_or(trimmed);
+    if body.len() != 64 || !body.bytes().all(|b| b.is_ascii_hexdigit()) {
+        bail!("malformed blake3 hash: {raw:?}");
+    }
+    Ok(format!("blake3:{}", body.to_ascii_lowercase()))
+}
+
+pub(crate) fn blake3_file_prefixed(path: &Path) -> Result<String> {
+    let mut file =
+        File::open(path).with_context(|| format!("failed to open {}", path.display()))?;
+    let mut hasher = blake3::Hasher::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = file
+            .read(&mut buf)
+            .with_context(|| format!("failed to read {}", path.display()))?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(hash_string(&hasher.finalize()))
+}
+
+pub(crate) fn verify_file_blake3_if_present(path: &Path, expected: &str) -> Result<()> {
+    let trimmed = expected.trim();
+    if trimmed.is_empty() {
+        return Ok(());
+    }
+    let want = normalize_blake3_hash(trimmed)?;
+    if !path.is_file() {
+        bail!("cannot verify missing file {}", path.display());
+    }
+    let got = blake3_file_prefixed(path)?;
+    if got != want {
+        bail!(
+            "BLAKE3 mismatch for {}: expected {want}, got {got}",
+            path.display()
+        );
+    }
+    Ok(())
+}
+
+fn set_manifest_active_epoch(doc: &mut TomlValue, epoch_id: &str) -> Result<()> {
+    let epoch_num = epoch_id
+        .strip_prefix("epoch_")
+        .unwrap_or(epoch_id)
+        .parse::<u64>()
+        .ok();
+    if let Some(table) = doc.as_table_mut() {
+        if let Some(active) = table.get_mut("active").and_then(|v| v.as_table_mut()) {
+            if let Some(epoch_val) = active.get_mut("epoch") {
+                match epoch_val {
+                    TomlValue::Integer(_) => {
+                        let n = epoch_num.ok_or_else(|| {
+                            anyhow!("cannot persist non-numeric epoch id {epoch_id:?} as integer")
+                        })?;
+                        *epoch_val = TomlValue::Integer(n as i64);
+                        return Ok(());
+                    }
+                    TomlValue::String(_) => {
+                        *epoch_val = TomlValue::String(epoch_id.to_string());
+                        return Ok(());
+                    }
+                    _ => bail!("manifest [active].epoch has unsupported type"),
+                }
+            }
+        }
+        if let Some(active_val) = table.get_mut("active_epoch") {
+            match active_val {
+                TomlValue::Integer(_) => {
+                    let n = epoch_num.ok_or_else(|| {
+                        anyhow!("cannot persist non-numeric epoch id {epoch_id:?} as integer")
+                    })?;
+                    *active_val = TomlValue::Integer(n as i64);
+                    return Ok(());
+                }
+                TomlValue::String(_) => {
+                    *active_val = TomlValue::String(epoch_id.to_string());
+                    return Ok(());
+                }
+                _ => bail!("manifest active_epoch has unsupported type"),
+            }
+        }
+    }
+    bail!("manifest.toml has no active epoch pointer to roll back")
+}
+
+fn atomic_write_replace(path: &Path, bytes: &[u8]) -> Result<()> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| anyhow!("path {} has no parent directory", path.display()))?;
+    fs::create_dir_all(parent)
+        .with_context(|| format!("failed to create {}", parent.display()))?;
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| anyhow!("path {} has invalid file name", path.display()))?;
+    let tmp = parent.join(format!(".{name}.{}.tmp", soma_core::host::new_id()));
+    let write_res = (|| -> Result<()> {
+        {
+            let mut f = File::create(&tmp)
+                .with_context(|| format!("failed to create {}", tmp.display()))?;
+            f.write_all(bytes)
+                .with_context(|| format!("failed to write {}", tmp.display()))?;
+            f.sync_all()
+                .with_context(|| format!("failed to sync {}", tmp.display()))?;
+        }
+        fs::rename(&tmp, path).with_context(|| {
+            format!(
+                "failed to atomically rename {} -> {}",
+                tmp.display(),
+                path.display()
+            )
+        })?;
+        Ok(())
+    })();
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp);
+        return Err(err);
+    }
+    Ok(())
 }
 
 #[inline]
@@ -865,10 +1312,16 @@ hash = "blake3:cccc"
         assert_eq!(pager.flip_count(), 2);
         assert_eq!(pager.history_len(), 0);
         assert!(
-            rollback_elapsed.as_micros() < 1_000,
-            "rollback_epoch took {:?} (expected < 1 ms)",
+            rollback_elapsed.as_millis() < 100,
+            "persisted rollback_epoch took {:?}",
             rollback_elapsed
         );
+
+        // Rollback must persist across reload_if_changed() and process restarts.
+        assert!(!pager.reload_if_changed().unwrap());
+        assert_eq!(pager.active_epoch().epoch_id, "v1");
+        let reopened = CraftPager::open(root, 4).unwrap();
+        assert_eq!(reopened.active_epoch().epoch_id, "v1");
 
         assert!(pager.rollback_epoch().is_err());
     }

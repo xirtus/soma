@@ -5,9 +5,9 @@
 //! live inference loop runs in deterministic Rust with zero Python GIL overhead.
 
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -30,6 +30,21 @@ const DEFAULT_EMBED_DIM: usize = 64;
 const KEEP_ALIVE_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 const SOCKET_POLL_TIMEOUT: Duration = Duration::from_millis(200);
 const SSE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(15);
+const MAX_REQUEST_LINE_BYTES: usize = 8 * 1024;
+const MAX_HEADER_LINE_BYTES: usize = 8 * 1024;
+const MAX_HEADER_BYTES: usize = 64 * 1024;
+const MAX_HEADER_COUNT: usize = 128;
+const HTTP_REQUEST_READ_TIMEOUT: Duration = Duration::from_secs(5);
+const REQUEST_READ_POLL_TIMEOUT: Duration = Duration::from_millis(250);
+const MAX_CONCURRENT_CONNECTIONS: usize = 64;
+const MAX_TRACE_ID_BYTES: usize = 128;
+const MAX_BATCH_REQUESTS: usize = 64;
+const MAX_PREFIX_TOKENS: usize = 4096;
+const MAX_LOBE_IDS_PER_REQUEST: usize = 16;
+const MAX_QUERY_KEYS_PER_REQUEST: usize = 64;
+const MAX_PROMPT_BYTES: usize = 256 * 1024;
+const MAX_IDENTIFIER_BYTES: usize = 256;
+const MAX_VERDICT_LR: f32 = 1.0;
 
 /// Pluggable local inference callback invoked during candidate generation.
 pub type GenerateFn = Arc<dyn Fn(&str, usize) -> String + Send + Sync>;
@@ -191,10 +206,12 @@ pub struct ServerHandle {
     pub addr: SocketAddr,
     shutdown: Arc<AtomicBool>,
     accept_thread: Mutex<Option<thread::JoinHandle<()>>>,
+    server: Arc<SomaRuntimeServer>,
 }
 
 impl ServerHandle {
-    /// Signal the server loop to stop, wake the listener, and wait for the accept thread to exit.
+    /// Signal the server loop to stop, wake the listener, wait for the accept thread,
+    /// and join every tracked connection/SSE worker so shutdown is bounded.
     pub fn stop(&self) {
         self.shutdown.store(true, Ordering::SeqCst);
         let wake_addr = if self.addr.ip().is_unspecified() {
@@ -213,6 +230,17 @@ impl ServerHandle {
             .unwrap_or_else(|p| p.into_inner())
             .take()
         {
+            let _ = handle.join();
+        }
+        let handles: Vec<thread::JoinHandle<()>> = {
+            let mut guard = self
+                .server
+                .connection_handles
+                .lock()
+                .unwrap_or_else(|p| p.into_inner());
+            guard.drain(..).collect()
+        };
+        for handle in handles {
             let _ = handle.join();
         }
     }
@@ -239,8 +267,20 @@ pub struct SomaRuntimeServer {
     pub generate_batch_fn: Option<GenerateBatchFn>,
     pub stream_result_fn: Option<StreamResultFn>,
     pub shutdown: Arc<AtomicBool>,
+    auth_token: Option<String>,
+    cors_allow_origin: Option<String>,
+    active_connections: Arc<AtomicUsize>,
+    connection_handles: Mutex<Vec<thread::JoinHandle<()>>>,
     next_seq: AtomicU64,
     trace_write_lock: Mutex<()>,
+}
+
+struct ActiveConnectionGuard(Arc<AtomicUsize>);
+
+impl Drop for ActiveConnectionGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 impl SomaRuntimeServer {
@@ -254,6 +294,14 @@ impl SomaRuntimeServer {
         router: BestOfAutoRouter,
         generate_fn: GenerateFn,
     ) -> Self {
+        let env_auth_token = env_token(&[
+            "SOMA_RUNTIME_AUTH_TOKEN",
+            "SOMA_AUTH_TOKEN",
+            "SOMA_BEARER_TOKEN",
+            "SOMA_SERVER_TOKEN",
+        ]);
+        let env_cors_origin = env_token(&["SOMA_RUNTIME_CORS_ORIGIN", "SOMA_CORS_ORIGIN"])
+            .filter(|origin| origin.as_str() != "*");
         Self {
             pager,
             clamper,
@@ -267,6 +315,10 @@ impl SomaRuntimeServer {
             generate_batch_fn: None,
             stream_result_fn: None,
             shutdown: Arc::new(AtomicBool::new(false)),
+            auth_token: env_auth_token,
+            cors_allow_origin: env_cors_origin,
+            active_connections: Arc::new(AtomicUsize::new(0)),
+            connection_handles: Mutex::new(Vec::new()),
             next_seq: AtomicU64::new(1),
             trace_write_lock: Mutex::new(()),
         }
@@ -275,6 +327,35 @@ impl SomaRuntimeServer {
     /// Replace the server's [`OrganismEngine`] instance before starting.
     pub fn with_organism_engine(mut self, organism: Arc<Mutex<OrganismEngine>>) -> Self {
         self.organism = organism;
+        self
+    }
+
+    /// Alias for [`SomaRuntimeServer::with_auth_token`].
+    pub fn with_bearer_token(self, token: impl Into<String>) -> Self {
+        self.with_auth_token(token)
+    }
+
+    /// Require `Authorization: Bearer <token>` on every non-health HTTP/SSE route.
+    pub fn with_auth_token(mut self, token: impl Into<String>) -> Self {
+        let token = token.into();
+        self.auth_token = if token.is_empty() { None } else { Some(token) };
+        self
+    }
+
+    /// Alias for [`SomaRuntimeServer::with_cors_allow_origin`].
+    pub fn with_cors_origin(self, origin: impl Into<String>) -> Self {
+        self.with_cors_allow_origin(origin)
+    }
+
+    /// Restrict browser CORS to a single allowlisted origin instead of wildcard `*`.
+    pub fn with_cors_allow_origin(mut self, origin: impl Into<String>) -> Self {
+        let origin = origin.into();
+        let trimmed = origin.trim().to_string();
+        self.cors_allow_origin = if trimmed.is_empty() || trimmed == "*" {
+            None
+        } else {
+            Some(trimmed)
+        };
         self
     }
 
@@ -305,6 +386,7 @@ impl SomaRuntimeServer {
             .local_addr()
             .context("failed to inspect bound local address")?;
 
+        let server_for_handle = Arc::clone(&self);
         let srv = Arc::clone(&self);
         let shutdown = Arc::clone(&self.shutdown);
         let accept_thread = thread::Builder::new()
@@ -316,20 +398,75 @@ impl SomaRuntimeServer {
             addr,
             shutdown,
             accept_thread: Mutex::new(Some(accept_thread)),
+            server: server_for_handle,
         })
+    }
+
+    fn try_acquire_connection_slot(&self) -> bool {
+        let mut current = self.active_connections.load(Ordering::Relaxed);
+        loop {
+            if current >= MAX_CONCURRENT_CONNECTIONS {
+                return false;
+            }
+            match self.active_connections.compare_exchange_weak(
+                current,
+                current + 1,
+                Ordering::SeqCst,
+                Ordering::Relaxed,
+            ) {
+                Ok(_) => return true,
+                Err(actual) => current = actual,
+            }
+        }
     }
 
     fn accept_loop(self: Arc<Self>, listener: TcpListener) {
         while !self.shutdown.load(Ordering::SeqCst) {
             match listener.accept() {
-                Ok((stream, _peer)) => {
+                Ok((mut stream, _peer)) => {
                     if self.shutdown.load(Ordering::SeqCst) {
                         break;
                     }
+                    if !self.try_acquire_connection_slot() {
+                        let payload = json!({
+                            "error": {
+                                "message": "too many concurrent connections",
+                                "type": "overloaded_error"
+                            }
+                        });
+                        let cors = self.cors_headers();
+                        let _ = write_json_response(
+                            &mut stream,
+                            503,
+                            "Service Unavailable",
+                            &payload,
+                            &[],
+                            true,
+                            &cors,
+                        );
+                        continue;
+                    }
                     let srv = Arc::clone(&self);
-                    let _ = thread::Builder::new()
+                    let slot_counter = Arc::clone(&self.active_connections);
+                    let spawn_result = thread::Builder::new()
                         .name("soma-runtime-http-conn".to_string())
-                        .spawn(move || srv.handle_connection(stream));
+                        .spawn(move || {
+                            let _slot = ActiveConnectionGuard(slot_counter);
+                            srv.handle_connection(stream);
+                        });
+                    match spawn_result {
+                        Ok(handle) => {
+                            let mut handles = self
+                                .connection_handles
+                                .lock()
+                                .unwrap_or_else(|p| p.into_inner());
+                            handles.retain(|h| !h.is_finished());
+                            handles.push(handle);
+                        }
+                        Err(_) => {
+                            self.active_connections.fetch_sub(1, Ordering::SeqCst);
+                        }
+                    }
                 }
                 Err(err) => {
                     if self.shutdown.load(Ordering::SeqCst) {
@@ -344,15 +481,53 @@ impl SomaRuntimeServer {
         }
     }
 
+    fn cors_headers(&self) -> String {
+        match self.cors_allow_origin.as_deref() {
+            Some(origin) => {
+                let clean: String = origin
+                    .chars()
+                    .filter(|&c| c != '\r' && c != '\n')
+                    .collect();
+                let clean = clean.trim();
+                if clean.is_empty() || clean == "*" {
+                    String::new()
+                } else {
+                    format!(
+                        "Access-Control-Allow-Origin: {clean}\r\nVary: Origin\r\nAccess-Control-Allow-Headers: Content-Type, Authorization, X-Trace-Id\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+                    )
+                }
+            }
+            None => String::new(),
+        }
+    }
+
+    fn is_authorized(&self, headers: &HashMap<String, String>) -> bool {
+        let Some(expected) = self.auth_token.as_deref() else {
+            return true;
+        };
+        let Some(raw) = headers.get("authorization") else {
+            return false;
+        };
+        let trimmed = raw.trim();
+        let token = trimmed
+            .split_once(' ')
+            .filter(|(scheme, _)| scheme.eq_ignore_ascii_case("bearer"))
+            .map(|(_, token)| token.trim())
+            .unwrap_or("");
+        !token.is_empty() && constant_time_eq(token.as_bytes(), expected.as_bytes())
+    }
+
     fn handle_connection(self: Arc<Self>, stream: TcpStream) {
         let _ = stream.set_nodelay(true);
         let _ = stream.set_read_timeout(Some(SOCKET_POLL_TIMEOUT));
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
         let mut writer = match stream.try_clone() {
             Ok(s) => s,
             Err(_) => return,
         };
         let mut reader = BufReader::new(stream);
         let mut idle_since = Instant::now();
+        let cors = self.cors_headers();
 
         loop {
             if self.shutdown.load(Ordering::Acquire) {
@@ -377,7 +552,14 @@ impl SomaRuntimeServer {
                 Err(_) => break,
             }
 
-            let req = match read_http_request(&mut reader) {
+            // Use a shorter poll timeout during active request reads so shutdown
+            // stays responsive while total request time remains bounded.
+            let _ = reader
+                .get_ref()
+                .set_read_timeout(Some(REQUEST_READ_POLL_TIMEOUT));
+            let req_result = read_http_request(&mut reader, &self.shutdown);
+            let _ = reader.get_ref().set_read_timeout(Some(SOCKET_POLL_TIMEOUT));
+            let req = match req_result {
                 Ok(Some(req)) => req,
                 Ok(None) => break,
                 Err(err) => {
@@ -387,7 +569,15 @@ impl SomaRuntimeServer {
                             "type": "invalid_request_error"
                         }
                     });
-                    let _ = write_json_response(&mut writer, 400, "Bad Request", &body, &[], true);
+                    let _ = write_json_response(
+                        &mut writer,
+                        400,
+                        "Bad Request",
+                        &body,
+                        &[],
+                        true,
+                        &cors,
+                    );
                     break;
                 }
             };
@@ -411,6 +601,7 @@ impl SomaRuntimeServer {
                     b"",
                     &[],
                     client_wants_close,
+                    &cors,
                 );
                 if client_wants_close {
                     break;
@@ -420,9 +611,32 @@ impl SomaRuntimeServer {
 
             let (path, query_str) = split_target(&req.target);
 
+            // `/health` stays public for load-balancer probes; every stateful,
+            // mutating, telemetry, streaming, and SSE route requires bearer auth when configured.
+            let is_public_route = req.method == "GET" && path == "/health";
+            if !is_public_route && !self.is_authorized(&req.headers) {
+                let payload = json!({
+                    "error": {
+                        "message": "unauthorized: missing or invalid bearer token",
+                        "type": "authentication_error"
+                    }
+                });
+                let extra = [("WWW-Authenticate", "Bearer".to_string())];
+                let _ = write_json_response(
+                    &mut writer,
+                    401,
+                    "Unauthorized",
+                    &payload,
+                    &extra,
+                    true,
+                    &cors,
+                );
+                break;
+            }
+
             if req.method == "GET" && path == "/v1/soma/events" {
                 let query = parse_query(query_str);
-                self.handle_sse_events(&mut writer, &query);
+                self.handle_sse_events(&mut writer, &query, &req.headers);
                 break;
             }
 
@@ -436,6 +650,7 @@ impl SomaRuntimeServer {
                             &req.body,
                             stream_fn,
                             close,
+                            &cors,
                         );
                         if should_close {
                             break;
@@ -455,6 +670,7 @@ impl SomaRuntimeServer {
                         &resp.payload,
                         &resp.extra_headers,
                         close,
+                        &cors,
                     )
                     .is_err()
                     {
@@ -465,8 +681,16 @@ impl SomaRuntimeServer {
                     let payload = json!({
                         "error": { "message": msg, "type": "invalid_request_error" }
                     });
-                    if write_json_response(&mut writer, 400, "Bad Request", &payload, &[], close)
-                        .is_err()
+                    if write_json_response(
+                        &mut writer,
+                        400,
+                        "Bad Request",
+                        &payload,
+                        &[],
+                        close,
+                        &cors,
+                    )
+                    .is_err()
                     {
                         break;
                     }
@@ -475,8 +699,16 @@ impl SomaRuntimeServer {
                     let payload = json!({
                         "error": { "message": msg, "type": "not_found" }
                     });
-                    if write_json_response(&mut writer, 404, "Not Found", &payload, &[], close)
-                        .is_err()
+                    if write_json_response(
+                        &mut writer,
+                        404,
+                        "Not Found",
+                        &payload,
+                        &[],
+                        close,
+                        &cors,
+                    )
+                    .is_err()
                     {
                         break;
                     }
@@ -492,6 +724,7 @@ impl SomaRuntimeServer {
                         &payload,
                         &[],
                         close,
+                        &cors,
                     )
                     .is_err()
                     {
@@ -509,6 +742,7 @@ impl SomaRuntimeServer {
                         &payload,
                         &[],
                         close,
+                        &cors,
                     )
                     .is_err()
                     {
@@ -555,7 +789,7 @@ impl SomaRuntimeServer {
                 if trimmed.is_empty() {
                     None
                 } else {
-                    Some(trimmed.to_string())
+                    Some(validate_trace_id(trimmed)?)
                 }
             }
             Some(_) => {
@@ -574,7 +808,7 @@ impl SomaRuntimeServer {
             .map(|s| s.trim())
             .filter(|s| !s.is_empty())
         {
-            return Ok(tid.to_string());
+            return validate_trace_id(tid);
         }
 
         let seq = self.next_seq.fetch_add(1, Ordering::SeqCst);
@@ -600,13 +834,15 @@ impl SomaRuntimeServer {
     }
 
     fn emit_event(&self, event_type: &str, payload: JsonValue) -> RuntimeEvent {
+        // Allocate sequence ids while holding the events mutex so concurrent
+        // emitters always append in strictly increasing seq order (no SSE gaps).
+        let mut events = self.events.lock().unwrap_or_else(|p| p.into_inner());
         let seq = self.next_seq.fetch_add(1, Ordering::SeqCst);
         let event = RuntimeEvent {
             seq,
             event_type: event_type.to_string(),
             payload,
         };
-        let mut events = self.events.lock().unwrap_or_else(|p| p.into_inner());
         if events.len() >= MAX_EVENT_HISTORY {
             let excess = events.len() + 1 - MAX_EVENT_HISTORY;
             events.drain(0..excess);
@@ -725,6 +961,37 @@ impl SomaRuntimeServer {
         let payload: BatchPayload = serde_json::from_slice(body)
             .map_err(|e| HttpError::BadRequest(format!("malformed batch JSON body: {e}")))?;
 
+        if payload.requests.len() > MAX_BATCH_REQUESTS {
+            return Err(HttpError::BadRequest(format!(
+                "batch requests exceed maximum of {MAX_BATCH_REQUESTS}"
+            )));
+        }
+        for (idx, req) in payload.requests.iter().enumerate() {
+            if req.prefix_tokens.len() > MAX_PREFIX_TOKENS {
+                return Err(HttpError::BadRequest(format!(
+                    "requests[{idx}].prefix_tokens exceeds maximum of {MAX_PREFIX_TOKENS}"
+                )));
+            }
+            if req.identity.lobe_ids.len() > MAX_LOBE_IDS_PER_REQUEST {
+                return Err(HttpError::BadRequest(format!(
+                    "requests[{idx}].lobe_ids exceeds maximum of {MAX_LOBE_IDS_PER_REQUEST}"
+                )));
+            }
+            if req.query_keys.len() > MAX_QUERY_KEYS_PER_REQUEST {
+                return Err(HttpError::BadRequest(format!(
+                    "requests[{idx}].query_keys exceeds maximum of {MAX_QUERY_KEYS_PER_REQUEST}"
+                )));
+            }
+            if req.identity.agent_id.len() > MAX_IDENTIFIER_BYTES
+                || req.identity.soul_tag.len() > MAX_IDENTIFIER_BYTES
+                || req.prompt.len() > MAX_PROMPT_BYTES
+            {
+                return Err(HttpError::BadRequest(format!(
+                    "requests[{idx}] exceeds identifier/prompt size limits"
+                )));
+            }
+        }
+
         let gen_ref = self.generate_fn.as_ref();
         let batch_resp = {
             let mut engine = self.organism.lock().unwrap_or_else(|p| p.into_inner());
@@ -766,6 +1033,7 @@ impl SomaRuntimeServer {
         body: &[u8],
         stream_fn: &StreamResultFn,
         close_on_error: bool,
+        cors_headers: &str,
     ) -> bool {
         let write_err = |writer: &mut TcpStream, err: HttpError| -> bool {
             let (status, reason, err_type, msg) = match err {
@@ -775,7 +1043,16 @@ impl SomaRuntimeServer {
                 HttpError::Internal(m) => (500, "Internal Server Error", "server_error", m),
             };
             let payload = json!({ "error": { "message": msg, "type": err_type } });
-            write_json_response(writer, status, reason, &payload, &[], close_on_error).is_err()
+            write_json_response(
+                writer,
+                status,
+                reason,
+                &payload,
+                &[],
+                close_on_error,
+                cors_headers,
+            )
+            .is_err()
                 || close_on_error
         };
 
@@ -863,7 +1140,21 @@ impl SomaRuntimeServer {
         let prompt_vec = deterministic_embed(&prompt, dim);
         let routed = self.pager.route_prompt(&prompt_vec, 4);
         let routed_hashes: Vec<String> = routed.iter().map(|(c, _)| c.craft_hash.clone()).collect();
-        let routed_crafts: Vec<String> = routed.into_iter().map(|(c, _)| c.name).collect();
+        let routed_crafts: Vec<String> = routed.iter().map(|(c, _)| c.name.clone()).collect();
+        // Load every routed adapter fail-closed before starting upstream stream.
+        for (craft, _sim) in &routed {
+            for adapter_path in &craft.adapter_files {
+                if let Err(e) = self.pager.load_adapter(&craft.craft_hash, adapter_path) {
+                    return write_err(
+                        writer,
+                        HttpError::Internal(format!(
+                            "failed to load routed adapter {}: {e}",
+                            adapter_path.display()
+                        )),
+                    );
+                }
+            }
+        }
 
         let proxy_req = ProxyChatRequest {
             messages: raw_messages,
@@ -887,7 +1178,7 @@ impl SomaRuntimeServer {
                      Content-Type: text/event-stream\r\n\
                      Cache-Control: no-cache\r\n\
                      Connection: close\r\n\
-                     Access-Control-Allow-Origin: *\r\n\
+                     {cors_headers}\
                      X-Trace-Id: {clean_trace}\r\n\r\n"
                 );
                 let mut w = writer_cell.borrow_mut();
@@ -978,7 +1269,21 @@ impl SomaRuntimeServer {
         let prompt_vec = deterministic_embed(&prompt, dim);
         let routed = self.pager.route_prompt(&prompt_vec, 4);
         let routed_hashes: Vec<String> = routed.iter().map(|(c, _)| c.craft_hash.clone()).collect();
-        let routed_crafts: Vec<String> = routed.into_iter().map(|(c, _)| c.name).collect();
+        let routed_crafts: Vec<String> = routed.iter().map(|(c, _)| c.name.clone()).collect();
+        // Load every routed adapter fail-closed so corrupt/missing payloads are
+        // caught before candidate generation rather than silently skipped.
+        for (craft, _sim) in &routed {
+            for adapter_path in &craft.adapter_files {
+                self.pager
+                    .load_adapter(&craft.craft_hash, adapter_path)
+                    .map_err(|e| {
+                        HttpError::Internal(format!(
+                            "failed to load routed adapter {}: {e}",
+                            adapter_path.display()
+                        ))
+                    })?;
+            }
+        }
 
         let tap_signal = {
             let mut tap = self.tap.lock().unwrap_or_else(|p| p.into_inner());
@@ -1223,6 +1528,7 @@ impl SomaRuntimeServer {
             .and_then(|v| v.as_f64())
             .map(|v| v as f32)
             .filter(|v| v.is_finite() && *v > 0.0)
+            .map(|v| v.min(MAX_VERDICT_LR))
             .unwrap_or(0.2);
 
         let prompt_hash = hash_bytes(prompt.as_bytes());
@@ -1239,8 +1545,17 @@ impl SomaRuntimeServer {
 
             let target: Vec<f32> = if passed {
                 h_mid.clone()
+            } else if h_mid.len() > 1 {
+                // Bounded corrective target: damped cyclic rotation preserves
+                // representation norm and never drives h_mid + M @ h_mid to zero.
+                let half = 0.5_f32;
+                let mut corrected = vec![0.0_f32; h_mid.len()];
+                for i in 0..h_mid.len() {
+                    corrected[i] = half * h_mid[(i + 1) % h_mid.len()];
+                }
+                corrected
             } else {
-                h_mid.iter().map(|&x| -x).collect()
+                h_mid.iter().map(|&x| 0.5 * x).collect()
             };
             let updated = tap.cortex.update_from_surprise(&h_mid, &target, surprise);
             (
@@ -1318,7 +1633,12 @@ impl SomaRuntimeServer {
         ))
     }
 
-    fn handle_sse_events(&self, writer: &mut TcpStream, query: &HashMap<String, String>) {
+    fn handle_sse_events(
+        &self,
+        writer: &mut TcpStream,
+        query: &HashMap<String, String>,
+        req_headers: &HashMap<String, String>,
+    ) {
         let replay_limit = query
             .get("replay")
             .and_then(|v| v.parse::<usize>().ok());
@@ -1326,38 +1646,42 @@ impl SomaRuntimeServer {
             .get("max_events")
             .and_then(|v| v.parse::<usize>().ok())
             .filter(|&n| n > 0);
+        let last_event_id = req_headers
+            .get("last-event-id")
+            .and_then(|v| v.trim().parse::<u64>().ok());
 
-        let headers = concat!(
-            "HTTP/1.1 200 OK\r\n",
-            "Content-Type: text/event-stream\r\n",
-            "Cache-Control: no-cache\r\n",
-            "Connection: close\r\n",
-            "Access-Control-Allow-Origin: *\r\n",
-            "\r\n"
+        let mut headers = String::from(
+            "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: close\r\n",
         );
+        headers.push_str(&self.cors_headers());
+        headers.push_str("\r\n");
         if writer.write_all(headers.as_bytes()).is_err() || writer.flush().is_err() {
             return;
         }
 
-        let initial_events: Vec<RuntimeEvent> = {
+        // Capture the replay window and its sequence watermark atomically so an
+        // event emitted between two locks can never be skipped permanently.
+        let (initial_events, mut last_seq_sent) = {
             let guard = self.events.lock().unwrap_or_else(|p| p.into_inner());
-            match replay_limit {
+            let mut events = match replay_limit {
                 Some(0) => Vec::new(),
                 Some(n) => {
                     let start = guard.len().saturating_sub(n);
                     guard[start..].to_vec()
                 }
                 None => guard.clone(),
+            };
+            if let Some(lid) = last_event_id {
+                events.retain(|ev| ev.seq > lid);
             }
-        };
-
-        let mut last_seq_sent = {
-            let guard = self.events.lock().unwrap_or_else(|p| p.into_inner());
-            if replay_limit == Some(0) {
-                guard.last().map(|e| e.seq).unwrap_or(0)
-            } else {
-                0
+            let mut last_seq = match replay_limit {
+                Some(0) => guard.last().map(|e| e.seq).unwrap_or(0),
+                Some(_) | None => events.last().map(|e| e.seq).unwrap_or(0),
+            };
+            if let Some(lid) = last_event_id {
+                last_seq = last_seq.max(lid);
             }
+            (events, last_seq)
         };
 
         let mut sent = 0usize;
@@ -1367,7 +1691,7 @@ impl SomaRuntimeServer {
             if write_sse_frame(writer, &ev).is_err() {
                 return;
             }
-            last_seq_sent = ev.seq;
+            last_seq_sent = last_seq_sent.max(ev.seq);
             sent += 1;
             last_write = Instant::now();
             if max_events.is_some_and(|limit| sent >= limit) {
@@ -1457,101 +1781,203 @@ struct HttpRequest {
     body: Vec<u8>,
 }
 
-const MAX_REQUEST_LINE_BYTES: usize = 16 * 1024;
-const MAX_REQUEST_HEADERS: usize = 256;
+fn trim_http_line(mut line: &[u8]) -> &[u8] {
+    while line
+        .last()
+        .is_some_and(|&b| b == b'\r' || b == b'\n')
+    {
+        line = &line[..line.len() - 1];
+    }
+    line
+}
 
-fn read_bounded_request_line<R: BufRead>(reader: &mut R, max_len: usize) -> Result<Vec<u8>> {
-    let mut line = Vec::new();
+fn read_http_line(
+    reader: &mut BufReader<TcpStream>,
+    max_bytes: usize,
+    deadline: Instant,
+    shutdown: &AtomicBool,
+) -> Result<Option<Vec<u8>>> {
+    let mut out = Vec::new();
     loop {
-        let available = reader.fill_buf()?;
-        if available.is_empty() {
-            return Ok(line);
-        }
-        if let Some(pos) = available.iter().position(|&b| b == b'\n') {
-            let take = pos + 1;
-            if line.len().saturating_add(take) > max_len {
-                return Err(anyhow!("HTTP request line exceeds {max_len} bytes"));
+        let consume_n;
+        let line_done;
+        match reader.fill_buf() {
+            Ok([]) => {
+                if out.is_empty() {
+                    return Ok(None);
+                }
+                return Err(anyhow!("unexpected EOF inside HTTP request line/header"));
             }
-            line.extend_from_slice(&available[..take]);
-            reader.consume(take);
-            return Ok(line);
+            Ok(buf) => {
+                if let Some(pos) = buf.iter().position(|&b| b == b'\n') {
+                    let take = pos + 1;
+                    if out.len().saturating_add(take) > max_bytes {
+                        return Err(anyhow!(
+                            "HTTP request line/header exceeds {max_bytes} bytes"
+                        ));
+                    }
+                    out.extend_from_slice(&buf[..take]);
+                    consume_n = take;
+                    line_done = true;
+                } else {
+                    let take = buf.len();
+                    if out.len().saturating_add(take) > max_bytes {
+                        return Err(anyhow!(
+                            "HTTP request line/header exceeds {max_bytes} bytes"
+                        ));
+                    }
+                    out.extend_from_slice(buf);
+                    consume_n = take;
+                    line_done = false;
+                }
+            }
+            Err(err)
+                if err.kind() == std::io::ErrorKind::WouldBlock
+                    || err.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                if shutdown.load(Ordering::Acquire) {
+                    return Err(anyhow!("server shutting down"));
+                }
+                if Instant::now() >= deadline {
+                    return Err(anyhow!("HTTP request read timed out"));
+                }
+                continue;
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(err) => return Err(err.into()),
         }
-        let len = available.len();
-        if line.len().saturating_add(len) > max_len {
-            return Err(anyhow!("HTTP request line exceeds {max_len} bytes"));
+        if consume_n > 0 {
+            reader.consume(consume_n);
         }
-        line.extend_from_slice(available);
-        reader.consume(len);
+        if line_done {
+            return Ok(Some(out));
+        }
     }
 }
 
-fn read_http_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> {
-    let request_bytes = read_bounded_request_line(reader, MAX_REQUEST_LINE_BYTES)?;
-    if request_bytes.is_empty() {
-        return Ok(None);
+fn read_exact_with_deadline(
+    reader: &mut BufReader<TcpStream>,
+    buf: &mut [u8],
+    deadline: Instant,
+    shutdown: &AtomicBool,
+) -> Result<()> {
+    let mut filled = 0usize;
+    while filled < buf.len() {
+        match reader.read(&mut buf[filled..]) {
+            Ok(0) => return Err(anyhow!("unexpected EOF while reading request body")),
+            Ok(n) => filled += n,
+            Err(err)
+                if err.kind() == std::io::ErrorKind::WouldBlock
+                    || err.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                if shutdown.load(Ordering::Acquire) {
+                    return Err(anyhow!("server shutting down"));
+                }
+                if Instant::now() >= deadline {
+                    return Err(anyhow!("HTTP request body read timed out"));
+                }
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(err) => return Err(err.into()),
+        }
     }
-    let request_line = String::from_utf8_lossy(&request_bytes);
-    let trimmed = request_line.trim_end_matches(['\r', '\n']);
+    Ok(())
+}
+
+fn read_http_request(
+    reader: &mut BufReader<TcpStream>,
+    shutdown: &AtomicBool,
+) -> Result<Option<HttpRequest>> {
+    let deadline = Instant::now() + HTTP_REQUEST_READ_TIMEOUT;
+    let Some(request_line) =
+        read_http_line(reader, MAX_REQUEST_LINE_BYTES, deadline, shutdown)?
+    else {
+        return Ok(None);
+    };
+    let trimmed = trim_http_line(&request_line);
     if trimmed.is_empty() {
         return Err(anyhow!("empty HTTP request line"));
     }
+    let line_str =
+        std::str::from_utf8(trimmed).map_err(|_| anyhow!("HTTP request line is not UTF-8"))?;
+    let parts: Vec<&str> = line_str.split_whitespace().collect();
+    if parts.len() != 3 {
+        return Err(anyhow!("malformed HTTP request line"));
+    }
+    let method = parts[0].to_ascii_uppercase();
+    let target = parts[1].to_string();
+    let version = parts[2].to_string();
+    if !version.starts_with("HTTP/1.") {
+        return Err(anyhow!("unsupported HTTP version {version:?}"));
+    }
 
-    let mut parts = trimmed.split_whitespace();
-    let method = parts
-        .next()
-        .ok_or_else(|| anyhow!("missing HTTP method"))?
-        .to_ascii_uppercase();
-    let target = parts
-        .next()
-        .ok_or_else(|| anyhow!("missing HTTP target"))?
-        .to_string();
-    let version = parts.next().unwrap_or("HTTP/1.1").to_string();
-
-    let mut headers = HashMap::new();
+    let mut headers: HashMap<String, String> = HashMap::new();
+    let mut content_len: Option<usize> = None;
+    let mut total_header_bytes = 0usize;
     let mut header_count = 0usize;
-    let mut content_len_seen = false;
     loop {
-        let line_bytes = read_bounded_request_line(reader, MAX_REQUEST_LINE_BYTES)?;
-        if line_bytes.is_empty() {
-            break;
+        let line = read_http_line(reader, MAX_HEADER_LINE_BYTES, deadline, shutdown)?
+            .ok_or_else(|| anyhow!("unexpected EOF inside HTTP headers"))?;
+        total_header_bytes = total_header_bytes.saturating_add(line.len());
+        if total_header_bytes > MAX_HEADER_BYTES {
+            return Err(anyhow!(
+                "HTTP headers exceed maximum of {MAX_HEADER_BYTES} bytes"
+            ));
         }
-        let line = String::from_utf8_lossy(&line_bytes);
-        let line = line.trim_end_matches(['\r', '\n']);
-        if line.is_empty() {
+        let trimmed = trim_http_line(&line);
+        if trimmed.is_empty() {
             break;
         }
         header_count += 1;
-        if header_count > MAX_REQUEST_HEADERS {
-            return Err(anyhow!("HTTP request exceeds {MAX_REQUEST_HEADERS} headers"));
+        if header_count > MAX_HEADER_COUNT {
+            return Err(anyhow!(
+                "HTTP headers exceed maximum of {MAX_HEADER_COUNT} lines"
+            ));
         }
-        if let Some((name, val)) = line.split_once(':') {
-            let name_lc = name.trim().to_ascii_lowercase();
-            let val_str = val.trim().to_string();
-            if name_lc == "content-length" {
-                if content_len_seen {
-                    return Err(anyhow!("duplicate Content-Length header"));
-                }
-                content_len_seen = true;
-            } else if name_lc == "transfer-encoding" {
-                return Err(anyhow!("Transfer-Encoding is not supported on inbound requests"));
+        let line_str = std::str::from_utf8(trimmed)
+            .map_err(|_| anyhow!("HTTP header line is not UTF-8"))?;
+        let (raw_name, raw_val) = line_str
+            .split_once(':')
+            .ok_or_else(|| anyhow!("malformed HTTP header line"))?;
+        let name = raw_name.trim().to_ascii_lowercase();
+        if name.is_empty()
+            || name
+                .bytes()
+                .any(|b| b <= 0x20 || b == b':' || b == 0x7f)
+        {
+            return Err(anyhow!("malformed HTTP header name"));
+        }
+        let val = raw_val.trim().to_string();
+        if name == "transfer-encoding" {
+            return Err(anyhow!(
+                "unsupported Transfer-Encoding header (chunked framing is rejected)"
+            ));
+        }
+        if name == "content-length" {
+            if content_len.is_some() || headers.contains_key("content-length") {
+                return Err(anyhow!("duplicate Content-Length header"));
             }
-            headers.insert(name_lc, val_str);
+            let parsed = val
+                .parse::<usize>()
+                .map_err(|_| anyhow!("invalid Content-Length header"))?;
+            content_len = Some(parsed);
+            headers.insert(name, val);
+        } else if headers.insert(name.clone(), val).is_some() {
+            return Err(anyhow!("duplicate HTTP header {name:?}"));
         }
     }
 
-    let content_len = match headers.get("content-length") {
-        Some(raw) => raw
-            .parse::<usize>()
-            .map_err(|_| anyhow!("invalid Content-Length header"))?,
-        None => 0,
-    };
+    if headers.contains_key("transfer-encoding") {
+        return Err(anyhow!("unsupported Transfer-Encoding header"));
+    }
+    let content_len = content_len.unwrap_or(0);
     if content_len > MAX_BODY_BYTES {
         return Err(anyhow!("request body exceeds maximum allowed size"));
     }
 
     let mut body = vec![0u8; content_len];
     if content_len > 0 {
-        reader.read_exact(&mut body)?;
+        read_exact_with_deadline(reader, &mut body, deadline, shutdown)?;
     }
 
     Ok(Some(HttpRequest {
@@ -1561,6 +1987,49 @@ fn read_http_request<R: BufRead>(reader: &mut R) -> Result<Option<HttpRequest>> 
         headers,
         body,
     }))
+}
+
+fn env_token(names: &[&str]) -> Option<String> {
+    for name in names {
+        if let Ok(raw) = std::env::var(name) {
+            let trimmed = raw.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
+            }
+        }
+    }
+    None
+}
+
+fn validate_trace_id(raw: &str) -> std::result::Result<String, HttpError> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err(HttpError::BadRequest(
+            "`trace_id` must be non-empty if provided".into(),
+        ));
+    }
+    if trimmed.len() > MAX_TRACE_ID_BYTES {
+        return Err(HttpError::BadRequest(format!(
+            "`trace_id` exceeds maximum of {MAX_TRACE_ID_BYTES} bytes"
+        )));
+    }
+    if trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) {
+        return Err(HttpError::BadRequest(
+            "`trace_id` must not contain control characters".into(),
+        ));
+    }
+    Ok(trimmed.to_string())
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
 }
 
 fn request_wants_stream(body: &[u8]) -> bool {
@@ -1602,6 +2071,7 @@ fn write_json_response(
     payload: &JsonValue,
     extra_headers: &[(&str, String)],
     close: bool,
+    cors_headers: &str,
 ) -> std::io::Result<()> {
     let body = serde_json::to_vec(payload).unwrap_or_else(|_| b"{}".to_vec());
     write_bytes_response(
@@ -1612,6 +2082,7 @@ fn write_json_response(
         &body,
         extra_headers,
         close,
+        cors_headers,
     )
 }
 
@@ -1623,12 +2094,14 @@ fn write_bytes_response(
     body: &[u8],
     extra_headers: &[(&str, String)],
     close: bool,
+    cors_headers: &str,
 ) -> std::io::Result<()> {
     let conn = if close { "close" } else { "keep-alive" };
     let mut head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: {conn}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Content-Type, Authorization, X-Trace-Id\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\n",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: {conn}\r\n",
         body.len()
     );
+    head.push_str(cors_headers);
     for (name, value) in extra_headers {
         // Strip CR/LF to keep HTTP header framing bounded and valid.
         let clean_val: String = value.chars().filter(|&c| c != '\r' && c != '\n').collect();
@@ -1912,6 +2385,180 @@ mod tests {
             .expect("parse http status");
         let json: JsonValue = serde_json::from_str(body_str).expect("parse response json");
         (status, json)
+    }
+
+    fn send_http_raw(addr: SocketAddr, request: &str) -> String {
+        let mut stream = TcpStream::connect(addr).expect("connect to server");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .expect("set timeout");
+        stream
+            .write_all(request.as_bytes())
+            .expect("write request bytes");
+        stream.flush().expect("flush request");
+        let mut raw = String::new();
+        stream.read_to_string(&mut raw).expect("read raw response");
+        raw
+    }
+
+    #[test]
+    fn auth_cors_and_input_bounds_are_enforced() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("epochs")).expect("epochs dir");
+        std::fs::create_dir_all(root.join("crafts/core.craft")).expect("craft dir");
+        std::fs::write(
+            root.join("epochs/epoch_0001.toml"),
+            "schema = \"soma.epoch/0.1\"\nepoch = 1\n\n[spine]\nmodel_id = \"soma/test-spine\"\nhash = \"blake3:0000000000000000000000000000000000000000000000000000000000000001\"\n\n[[crafts]]\nname = \"core\"\nversion = \"0.1.1\"\nhash = \"blake3:0000000000000000000000000000000000000000000000000000000000000002\"\n",
+        )
+        .expect("write epoch");
+        std::fs::write(
+            root.join("manifest.toml"),
+            "schema = \"soma.manifest/0.1\"\nbundle = \"server-test\"\nactive_epoch = 1\n",
+        )
+        .expect("write manifest");
+
+        let pager = Arc::new(CraftPager::open(root, 4).expect("open pager"));
+        let clamper = Arc::new(Mutex::new(HandbookClamper::from_rules(
+            vec![99],
+            vec![(1, 1.5)],
+            b"server.test",
+        )));
+        let tap = Arc::new(Mutex::new(LiveResidualTap::new(
+            8,
+            crate::plasticity::TitansFastWeightCortex::new(DEFAULT_EMBED_DIM),
+            crate::critic::WorldModelCritic::new(DEFAULT_EMBED_DIM),
+        )));
+        let graph = Arc::new(Mutex::new(RelationalGraph::new()));
+        let router = BestOfAutoRouter::default();
+        let gen: GenerateFn = Arc::new(|prompt, idx| format!("resp:{prompt}:{idx}"));
+        let stream_fn: StreamResultFn = Arc::new(|_req, on_start, on_chunk| {
+            on_start()?;
+            on_chunk(b"data: [DONE]\n\n")?;
+            Ok(())
+        });
+        let server = Arc::new(
+            SomaRuntimeServer::new(pager, clamper, tap, graph, router, gen)
+                .with_streaming_generator(stream_fn)
+                .with_auth_token("test-token")
+                .with_cors_allow_origin("https://app.example"),
+        );
+        let handle = server.start("127.0.0.1:0").expect("start server");
+
+        // Unauthenticated mutating route -> 401, no wildcard CORS.
+        let chat_body = json!({
+            "messages": [{"role": "user", "content": "hi"}],
+            "best_of": 1
+        })
+        .to_string();
+        let unauth_req = format!(
+            "POST /v1/chat/completions HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            chat_body.len(),
+            chat_body
+        );
+        let raw_unauth = send_http_raw(handle.addr, &unauth_req);
+        assert!(raw_unauth.starts_with("HTTP/1.1 401"), "raw={raw_unauth}");
+        assert!(
+            !raw_unauth
+                .to_ascii_lowercase()
+                .contains("access-control-allow-origin: *"),
+            "wildcard CORS must not be emitted: {raw_unauth}"
+        );
+
+        // Streaming route requires bearer auth and emits only configured CORS origin.
+        let stream_body = json!({
+            "messages": [{"role": "user", "content": "hi"}],
+            "stream": true
+        })
+        .to_string();
+        let unauth_stream_req = format!(
+            "POST /v1/chat/completions HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            stream_body.len(),
+            stream_body
+        );
+        let raw_unauth_stream = send_http_raw(handle.addr, &unauth_stream_req);
+        assert!(
+            raw_unauth_stream.starts_with("HTTP/1.1 401"),
+            "unauthenticated stream must be rejected: {raw_unauth_stream}"
+        );
+        let auth_stream_req = format!(
+            "POST /v1/chat/completions HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer test-token\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            stream_body.len(),
+            stream_body
+        );
+        let raw_auth_stream = send_http_raw(handle.addr, &auth_stream_req);
+        assert!(
+            raw_auth_stream.starts_with("HTTP/1.1 200"),
+            "authorized stream failed: {raw_auth_stream}"
+        );
+        assert!(
+            raw_auth_stream.contains("Access-Control-Allow-Origin: https://app.example"),
+            "configured CORS origin missing from stream: {raw_auth_stream}"
+        );
+        assert!(
+            !raw_auth_stream
+                .to_ascii_lowercase()
+                .contains("access-control-allow-origin: *"),
+            "wildcard CORS leaked on stream: {raw_auth_stream}"
+        );
+
+        // Health remains public.
+        let health_req =
+            "GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+        let raw_health = send_http_raw(handle.addr, health_req);
+        assert!(raw_health.starts_with("HTTP/1.1 200"), "raw={raw_health}");
+
+        // Oversized trace_id rejected with 400.
+        let long_trace = "x".repeat(MAX_TRACE_ID_BYTES + 8);
+        let long_body = json!({
+            "messages": [{"role": "user", "content": "hi"}],
+            "best_of": 1,
+            "trace_id": long_trace
+        })
+        .to_string();
+        let long_req = format!(
+            "POST /v1/chat/completions HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer test-token\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            long_body.len(),
+            long_body
+        );
+        let raw_long = send_http_raw(handle.addr, &long_req);
+        assert!(
+            raw_long.starts_with("HTTP/1.1 400"),
+            "oversized trace_id must be rejected: {raw_long}"
+        );
+
+        // Over-large batch rejected with 400 before touching engine state.
+        let one_req = json!({
+            "agent_id": "a",
+            "soul_tag": "s",
+            "lobe_ids": ["l"],
+            "prefix_tokens": [1, 2, 3],
+            "prompt": "p",
+            "max_steps": 1,
+            "seed": 0
+        });
+        let oversized_requests = vec![one_req; MAX_BATCH_REQUESTS + 1];
+        let big_body = json!({ "requests": oversized_requests }).to_string();
+        let big_req = format!(
+            "POST /v1/soma/batch HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer test-token\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            big_body.len(),
+            big_body
+        );
+        let raw_big = send_http_raw(handle.addr, &big_req);
+        assert!(
+            raw_big.starts_with("HTTP/1.1 400"),
+            "oversized batch must be rejected: {raw_big}"
+        );
+
+        // Chunked Transfer-Encoding is rejected (no request-smuggling desync).
+        let chunked_req = "POST /v1/soma/verdict HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer test-token\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n0\r\n\r\n";
+        let raw_chunked = send_http_raw(handle.addr, chunked_req);
+        assert!(
+            raw_chunked.starts_with("HTTP/1.1 400"),
+            "Transfer-Encoding must be rejected: {raw_chunked}"
+        );
+
+        handle.stop();
     }
 
     #[test]

@@ -12,7 +12,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde_json::{json, Value as JsonValue};
-use soma_core::bundle::hash_bytes;
+use soma_core::bundle::content_hash;
 use soma_runtime::clamp::HandbookClamper;
 use soma_runtime::critic::{BestOfAutoRouter, LiveResidualTap};
 use soma_runtime::pager::CraftPager;
@@ -37,7 +37,8 @@ reason = \"init\"
 id = \"local/test\"
 hash = \"blake3:0000000000000000000000000000000000000000000000000000000000000000\"
 ";
-    let epoch_hash = hash_bytes(epoch_toml.as_bytes());
+    let epoch_doc = soma_core::toml::parse(epoch_toml).expect("parse epoch");
+    let epoch_hash = content_hash(&epoch_doc).expect("hash epoch");
     fs::write(epochs_dir.join("epoch_0000.toml"), epoch_toml).expect("write epoch");
     let manifest = format!(
         "schema = \"soma.manifest/0.1\"\nactive_epoch = \"epoch_0000\"\nactive_epoch_hash = \"{epoch_hash}\"\n"

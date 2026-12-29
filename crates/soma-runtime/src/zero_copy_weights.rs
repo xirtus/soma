@@ -22,7 +22,10 @@ use serde::{Deserialize, Serialize};
 use std::arch::aarch64::*;
 use std::collections::HashMap;
 use std::fs::File;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Condvar, LazyLock, Mutex};
 
 /// Per-layer MLX affine quantization parameters from `config.json`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -99,32 +102,342 @@ pub fn f16_to_f32(bits: u16) -> f32 {
 
 #[inline(always)]
 fn read_le_u32(bytes: &[u8], word_idx: usize) -> u32 {
-    let off = word_idx * 4;
-    u32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]])
+    let Some(off) = word_idx.checked_mul(4) else {
+        return 0;
+    };
+    match bytes.get(off..off + 4) {
+        Some(slice) => u32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]]),
+        None => 0,
+    }
+}
+
+#[inline(always)]
+fn scalar_elem_bytes(dtype: Dtype) -> Result<usize> {
+    match dtype {
+        Dtype::F32 => Ok(4),
+        Dtype::BF16 | Dtype::F16 => Ok(2),
+        other => bail!("unsupported scale/bias dtype {:?}", other),
+    }
 }
 
 #[inline(always)]
 fn read_scalar_f32(bytes: &[u8], dtype: Dtype, idx: usize) -> Result<f32> {
+    let width = scalar_elem_bytes(dtype)?;
+    let off = idx
+        .checked_mul(width)
+        .ok_or_else(|| anyhow!("scalar index {idx} overflow"))?;
+    let slice = bytes
+        .get(off..off + width)
+        .ok_or_else(|| anyhow!("scalar index {idx} out of bounds ({} bytes)", bytes.len()))?;
     match dtype {
-        Dtype::F32 => {
-            let off = idx * 4;
-            Ok(f32::from_le_bytes([
-                bytes[off],
-                bytes[off + 1],
-                bytes[off + 2],
-                bytes[off + 3],
-            ]))
-        }
-        Dtype::BF16 => {
-            let off = idx * 2;
-            Ok(bf16_to_f32(u16::from_le_bytes([bytes[off], bytes[off + 1]])))
-        }
-        Dtype::F16 => {
-            let off = idx * 2;
-            Ok(f16_to_f32(u16::from_le_bytes([bytes[off], bytes[off + 1]])))
-        }
+        Dtype::F32 => Ok(f32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]])),
+        Dtype::BF16 => Ok(bf16_to_f32(u16::from_le_bytes([slice[0], slice[1]]))),
+        Dtype::F16 => Ok(f16_to_f32(u16::from_le_bytes([slice[0], slice[1]]))),
         other => bail!("unsupported scale/bias dtype {:?}", other),
     }
+}
+
+/// Validate MLX affine tensor geometry and byte lengths before any unchecked indexing.
+pub(crate) fn validate_affine_inputs(
+    packed_bytes: &[u8],
+    scales_bytes: &[u8],
+    biases_bytes: &[u8],
+    param_dtype: Dtype,
+    rows: usize,
+    cols: usize,
+    spec: AffineQuantSpec,
+) -> Result<(usize, usize)> {
+    if spec.bits == 0 || spec.bits > 8 {
+        bail!("unsupported MLX affine bit width {}", spec.bits);
+    }
+    if spec.group_size == 0 || cols % spec.group_size != 0 {
+        bail!(
+            "invalid MLX affine geometry: cols={} bits={} group_size={}",
+            cols,
+            spec.bits,
+            spec.group_size
+        );
+    }
+    let row_bits = cols
+        .checked_mul(spec.bits as usize)
+        .ok_or_else(|| anyhow!("MLX affine column bit width overflow"))?;
+    if row_bits % 32 != 0 {
+        bail!(
+            "invalid MLX affine geometry: cols={} bits={} group_size={}",
+            cols,
+            spec.bits,
+            spec.group_size
+        );
+    }
+    let words_per_row = row_bits / 32;
+    let groups_per_row = cols / spec.group_size;
+    let packed_words = rows
+        .checked_mul(words_per_row)
+        .ok_or_else(|| anyhow!("MLX affine packed word count overflow"))?;
+    let packed_needed = packed_words
+        .checked_mul(4)
+        .ok_or_else(|| anyhow!("MLX affine packed byte length overflow"))?;
+    if packed_bytes.len() < packed_needed {
+        bail!(
+            "packed weight bytes truncated: got {}, need {}",
+            packed_bytes.len(),
+            packed_needed
+        );
+    }
+    let elem_bytes = scalar_elem_bytes(param_dtype)?;
+    let total_groups = rows
+        .checked_mul(groups_per_row)
+        .ok_or_else(|| anyhow!("MLX affine group count overflow"))?;
+    let scalar_needed = total_groups
+        .checked_mul(elem_bytes)
+        .ok_or_else(|| anyhow!("MLX affine scale/bias byte length overflow"))?;
+    if scales_bytes.len() < scalar_needed {
+        bail!(
+            "scales bytes truncated: got {}, need {}",
+            scales_bytes.len(),
+            scalar_needed
+        );
+    }
+    if biases_bytes.len() < scalar_needed {
+        bail!(
+            "biases bytes truncated: got {}, need {}",
+            biases_bytes.len(),
+            scalar_needed
+        );
+    }
+    Ok((words_per_row, groups_per_row))
+}
+
+// ============================================================================
+// Persistent worker pool for row-parallel GEMV (no per-call OS thread spawn)
+// ============================================================================
+
+struct Dispatch<F> {
+    func: *const F,
+    next: AtomicUsize,
+}
+
+#[derive(Clone, Copy)]
+struct RawJob {
+    dispatch: *const (),
+    next: *const AtomicUsize,
+    call: unsafe fn(*const (), usize),
+    chunks: usize,
+}
+
+// SAFETY: the job only points at stack-resident `Dispatch`/`AtomicUsize` values
+// that remain alive until every pool worker reports completion.
+unsafe impl Send for RawJob {}
+
+struct PoolState {
+    generation: u64,
+    job: Option<RawJob>,
+    finished: usize,
+}
+
+pub(crate) struct ThreadPool {
+    state: Mutex<PoolState>,
+    work_cv: Condvar,
+    done_cv: Condvar,
+    dispatch_lock: Mutex<()>,
+    panic_slot: Mutex<Option<Box<dyn std::any::Any + Send>>>,
+    worker_count: AtomicUsize,
+}
+
+unsafe fn call_dispatch<F: Fn(usize) + Sync>(ctx: *const (), idx: usize) {
+    // SAFETY: `dispatch_parallel` constructs `RawJob` with `ctx` pointing to a
+    // live stack-resident `Dispatch<F>`, and joins all workers before returning.
+    let dispatch = &*(ctx as *const Dispatch<F>);
+    let func = &*dispatch.func;
+    func(idx);
+}
+
+fn spawn_worker(pool: Arc<ThreadPool>) -> bool {
+    let pool_for_worker = Arc::clone(&pool);
+    std::thread::Builder::new()
+        .name("soma-gemv".to_string())
+        .spawn(move || {
+            let pool = pool_for_worker;
+            let mut last_gen = 0u64;
+            loop {
+                let (job, gen) = {
+                    let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+                    loop {
+                        if st.generation != last_gen {
+                            if let Some(job) = st.job {
+                                let gen = st.generation;
+                                break (job, gen);
+                            }
+                            last_gen = st.generation;
+                        }
+                        st = pool.work_cv.wait(st).unwrap_or_else(|e| e.into_inner());
+                    }
+                };
+                last_gen = gen;
+                // SAFETY: `dispatch_lock` serializes dispatches and the caller waits
+                // until every worker increments `finished` before `dispatch` drops.
+                let result = catch_unwind(AssertUnwindSafe(|| unsafe {
+                    loop {
+                        let idx = (*job.next).fetch_add(1, Ordering::Relaxed);
+                        if idx >= job.chunks {
+                            break;
+                        }
+                        (job.call)(job.dispatch, idx);
+                    }
+                }));
+                if let Err(payload) = result {
+                    pool.panic_slot
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .replace(payload);
+                }
+                let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+                if st.generation == gen {
+                    st.finished += 1;
+                    if st.finished == pool.worker_count.load(Ordering::Relaxed) {
+                        pool.done_cv.notify_all();
+                    }
+                }
+            }
+        })
+        .is_ok()
+}
+
+fn global_thread_pool() -> &'static Arc<ThreadPool> {
+    static POOL: LazyLock<Arc<ThreadPool>> = LazyLock::new(|| {
+        let total = std::thread::available_parallelism()
+            .map(|n| n.get().min(8))
+            .unwrap_or(1);
+        let desired_workers = total.saturating_sub(1);
+        let pool = Arc::new(ThreadPool {
+            state: Mutex::new(PoolState {
+                generation: 0,
+                job: None,
+                finished: 0,
+            }),
+            work_cv: Condvar::new(),
+            done_cv: Condvar::new(),
+            dispatch_lock: Mutex::new(()),
+            panic_slot: Mutex::new(None),
+            worker_count: AtomicUsize::new(0),
+        });
+        let mut spawned = 0usize;
+        for _ in 0..desired_workers {
+            if spawn_worker(Arc::clone(&pool)) {
+                spawned += 1;
+            }
+        }
+        pool.worker_count.store(spawned, Ordering::Relaxed);
+        pool
+    });
+    &*POOL
+}
+
+fn dispatch_parallel<F: Fn(usize) + Sync>(pool: &ThreadPool, chunks: usize, f: &F) {
+    let worker_count = pool.worker_count.load(Ordering::Relaxed);
+    if chunks <= 1 || worker_count == 0 {
+        for idx in 0..chunks {
+            f(idx);
+        }
+        return;
+    }
+    let dispatch = Dispatch {
+        func: f as *const F,
+        next: AtomicUsize::new(0),
+    };
+    let job = RawJob {
+        dispatch: (&dispatch as *const Dispatch<F>) as *const (),
+        next: &dispatch.next as *const AtomicUsize,
+        call: call_dispatch::<F>,
+        chunks,
+    };
+    {
+        let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        *pool.panic_slot.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        st.job = Some(job);
+        st.finished = 0;
+        st.generation = st.generation.wrapping_add(1);
+        pool.work_cv.notify_all();
+    }
+    let main_result = catch_unwind(AssertUnwindSafe(|| {
+        loop {
+            let idx = dispatch.next.fetch_add(1, Ordering::Relaxed);
+            if idx >= chunks {
+                break;
+            }
+            f(idx);
+        }
+    }));
+    let worker_panic = {
+        let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        while st.finished < worker_count {
+            st = pool.done_cv.wait(st).unwrap_or_else(|e| e.into_inner());
+        }
+        st.job = None;
+        pool.panic_slot
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+    };
+    if let Some(payload) = worker_panic {
+        std::panic::resume_unwind(payload);
+    }
+    if let Err(payload) = main_result {
+        std::panic::resume_unwind(payload);
+    }
+}
+
+/// Provenance-preserving mutable slice pointer wrapper for disjoint parallel fills.
+#[derive(Clone, Copy)]
+struct SendMutPtr(*mut f32);
+
+// SAFETY: `parallel_fill` partitions `0..out.len()` into strictly disjoint index
+// ranges and joins every worker before returning, preventing aliasing or races.
+unsafe impl Send for SendMutPtr {}
+unsafe impl Sync for SendMutPtr {}
+
+/// Fill `out[i] = compute(i)` in parallel using the persistent worker pool when
+/// `out.len() >= min_parallel_len`. Falls back to sequential execution if the
+/// pool is unavailable or another dispatch is already in flight.
+pub(crate) fn parallel_fill<F>(out: &mut [f32], min_parallel_len: usize, compute: F)
+where
+    F: Fn(usize) -> f32 + Sync,
+{
+    let len = out.len();
+    if len == 0 {
+        return;
+    }
+    let pool = global_thread_pool();
+    let worker_count = pool.worker_count.load(Ordering::Relaxed);
+    if len < min_parallel_len || worker_count == 0 {
+        for (i, slot) in out.iter_mut().enumerate() {
+            *slot = compute(i);
+        }
+        return;
+    }
+    let Ok(_dispatch_guard) = pool.dispatch_lock.try_lock() else {
+        for (i, slot) in out.iter_mut().enumerate() {
+            *slot = compute(i);
+        }
+        return;
+    };
+    let total_threads = worker_count + 1;
+    let chunks = total_threads.min(len);
+    let chunk = (len + chunks - 1) / chunks;
+    let out_ptr = SendMutPtr(out.as_mut_ptr());
+    dispatch_parallel(pool, chunks, &|chunk_idx| {
+        let start = chunk_idx * chunk;
+        let end = (start + chunk).min(len);
+        for i in start..end {
+            let value = compute(i);
+            // SAFETY: `out_ptr` remains valid for the duration of `dispatch_parallel`,
+            // chunks cover disjoint index ranges, and all workers join before return.
+            unsafe {
+                let p = out_ptr;
+                *p.0.add(i) = value;
+            }
+        }
+    });
 }
 
 /// Zero-copy MLX mixed-bit affine GEMV: `y = dequant(W_packed, scales, biases) @ x`.
@@ -155,17 +468,15 @@ pub fn affine_gemv_zero_copy(
             out.len()
         );
     }
-    if cols % spec.group_size != 0 || (cols * spec.bits as usize) % 32 != 0 {
-        bail!(
-            "invalid MLX affine geometry: cols={} bits={} group_size={}",
-            cols,
-            spec.bits,
-            spec.group_size
-        );
-    }
-
-    let words_per_row = cols * spec.bits as usize / 32;
-    let groups_per_row = cols / spec.group_size;
+    let (words_per_row, groups_per_row) = validate_affine_inputs(
+        packed_bytes,
+        scales_bytes,
+        biases_bytes,
+        param_dtype,
+        rows,
+        cols,
+        spec,
+    )?;
     let mask = (1u64 << spec.bits) - 1;
     let bits = spec.bits as usize;
     let gs = spec.group_size;
@@ -176,127 +487,77 @@ pub fn affine_gemv_zero_copy(
     };
 
     // Fast path for 4-bit group-64 (most common Fnords/MLX layout) with 16-entry LUT + NEON FMA
-    // + zero-dependency std::thread::scope row parallelism when rows >= 256.
+    // + persistent-pool row parallelism when rows >= 256.
     if bits == 4 && gs == 64 {
-        let eval_range = |row_start: usize, out_slice: &mut [f32]| -> Result<()> {
-            for (local_r, dst) in out_slice.iter_mut().enumerate() {
-                let r = row_start + local_r;
-                let row_word_base = r * words_per_row;
-                let row_grp_base = r * groups_per_row;
-                let mut acc = 0.0f32;
-                for g in 0..groups_per_row {
-                    let scale = read_scalar_f32(scales_bytes, param_dtype, row_grp_base + g)?;
-                    let bias = read_scalar_f32(biases_bytes, param_dtype, row_grp_base + g)?;
-                    let col_start = g * 64;
-                    let w_start = row_word_base + g * 8;
-                    let mut lut = [0.0f32; 16];
-                    for q in 0..16 {
-                        lut[q] = round_fn(round_fn(scale * (q as f32)) + bias);
-                    }
-                    let mut w_buf = [0.0f32; 64];
-                    for wi in 0..8 {
-                        let word = read_le_u32(packed_bytes, w_start + wi);
-                        let base = wi * 8;
-                        w_buf[base] = lut[(word & 0xF) as usize];
-                        w_buf[base + 1] = lut[((word >> 4) & 0xF) as usize];
-                        w_buf[base + 2] = lut[((word >> 8) & 0xF) as usize];
-                        w_buf[base + 3] = lut[((word >> 12) & 0xF) as usize];
-                        w_buf[base + 4] = lut[((word >> 16) & 0xF) as usize];
-                        w_buf[base + 5] = lut[((word >> 20) & 0xF) as usize];
-                        w_buf[base + 6] = lut[((word >> 24) & 0xF) as usize];
-                        w_buf[base + 7] = lut[((word >> 28) & 0xF) as usize];
-                    }
-                    acc += dot_f32_simd(&w_buf, &x[col_start..col_start + 64]);
+        let compute_row = |r: usize| -> f32 {
+            let row_word_base = r * words_per_row;
+            let row_grp_base = r * groups_per_row;
+            let mut acc = 0.0f32;
+            for g in 0..groups_per_row {
+                let scale = read_scalar_f32(scales_bytes, param_dtype, row_grp_base + g)
+                    .expect("validated by validate_affine_inputs");
+                let bias = read_scalar_f32(biases_bytes, param_dtype, row_grp_base + g)
+                    .expect("validated by validate_affine_inputs");
+                let col_start = g * 64;
+                let w_start = row_word_base + g * 8;
+                let mut lut = [0.0f32; 16];
+                for q in 0..16 {
+                    lut[q] = round_fn(round_fn(scale * (q as f32)) + bias);
                 }
-                *dst = acc;
+                let mut w_buf = [0.0f32; 64];
+                for wi in 0..8 {
+                    let word = read_le_u32(packed_bytes, w_start + wi);
+                    let base = wi * 8;
+                    w_buf[base] = lut[(word & 0xF) as usize];
+                    w_buf[base + 1] = lut[((word >> 4) & 0xF) as usize];
+                    w_buf[base + 2] = lut[((word >> 8) & 0xF) as usize];
+                    w_buf[base + 3] = lut[((word >> 12) & 0xF) as usize];
+                    w_buf[base + 4] = lut[((word >> 16) & 0xF) as usize];
+                    w_buf[base + 5] = lut[((word >> 20) & 0xF) as usize];
+                    w_buf[base + 6] = lut[((word >> 24) & 0xF) as usize];
+                    w_buf[base + 7] = lut[((word >> 28) & 0xF) as usize];
+                }
+                acc += dot_f32_simd(&w_buf, &x[col_start..col_start + 64]);
             }
-            Ok(())
+            acc
         };
-
-        let n_threads = if rows >= 256 {
-            std::thread::available_parallelism()
-                .map(|n| n.get().min(8))
-                .unwrap_or(1)
-        } else {
-            1
-        };
-        if n_threads <= 1 {
-            eval_range(0, out)?;
-        } else {
-            let chunk = (rows + n_threads - 1) / n_threads;
-            std::thread::scope(|s| -> Result<()> {
-                let mut handles = Vec::with_capacity(n_threads);
-                for (ti, out_chunk) in out.chunks_mut(chunk).enumerate() {
-                    let row_start = ti * chunk;
-                    handles.push(s.spawn(move || eval_range(row_start, out_chunk)));
-                }
-                for h in handles {
-                    h.join().map_err(|_| anyhow!("GEMV worker panicked"))??;
-                }
-                Ok(())
-            })?;
-        }
+        parallel_fill(out, 256, compute_row);
         return Ok(());
     }
 
     // Fast path for P9B winning 3-bit group-64 layout (8-entry LUT + NEON FMA + row parallelism).
     if bits == 3 && gs == 64 {
-        let eval_range = |row_start: usize, out_slice: &mut [f32]| -> Result<()> {
-            for (local_r, dst) in out_slice.iter_mut().enumerate() {
-                let r = row_start + local_r;
-                let row_word_base = r * words_per_row;
-                let row_grp_base = r * groups_per_row;
-                let mut acc = 0.0f32;
-                for g in 0..groups_per_row {
-                    let scale = read_scalar_f32(scales_bytes, param_dtype, row_grp_base + g)?;
-                    let bias = read_scalar_f32(biases_bytes, param_dtype, row_grp_base + g)?;
-                    let col_start = g * 64;
-                    let mut lut = [0.0f32; 8];
-                    for q in 0..8 {
-                        lut[q] = round_fn(round_fn(scale * (q as f32)) + bias);
-                    }
-                    let mut w_buf = [0.0f32; 64];
-                    let w_base = row_word_base + g * 6;
-                    for j in 0..64 {
-                        let bp = j * 3;
-                        let wi = w_base + bp / 32;
-                        let off = bp % 32;
-                        let mut raw = (read_le_u32(packed_bytes, wi) as u64) >> off;
-                        if off > 29 {
-                            raw |= (read_le_u32(packed_bytes, wi + 1) as u64) << (32 - off);
-                        }
-                        w_buf[j] = lut[(raw & 0x7) as usize];
-                    }
-                    acc += dot_f32_simd(&w_buf, &x[col_start..col_start + 64]);
+        let compute_row = |r: usize| -> f32 {
+            let row_word_base = r * words_per_row;
+            let row_grp_base = r * groups_per_row;
+            let mut acc = 0.0f32;
+            for g in 0..groups_per_row {
+                let scale = read_scalar_f32(scales_bytes, param_dtype, row_grp_base + g)
+                    .expect("validated by validate_affine_inputs");
+                let bias = read_scalar_f32(biases_bytes, param_dtype, row_grp_base + g)
+                    .expect("validated by validate_affine_inputs");
+                let col_start = g * 64;
+                let mut lut = [0.0f32; 8];
+                for q in 0..8 {
+                    lut[q] = round_fn(round_fn(scale * (q as f32)) + bias);
                 }
-                *dst = acc;
+                let mut w_buf = [0.0f32; 64];
+                let w_base = row_word_base + g * 6;
+                for j in 0..64 {
+                    let bp = j * 3;
+                    let wi = w_base + bp / 32;
+                    let off = bp % 32;
+                    let mut raw = (read_le_u32(packed_bytes, wi) as u64) >> off;
+                    if off > 29 {
+                        raw |= (read_le_u32(packed_bytes, wi + 1) as u64) << (32 - off);
+                    }
+                    w_buf[j] = lut[(raw & 0x7) as usize];
+                }
+                acc += dot_f32_simd(&w_buf, &x[col_start..col_start + 64]);
             }
-            Ok(())
+            acc
         };
-
-        let n_threads = if rows >= 256 {
-            std::thread::available_parallelism()
-                .map(|n| n.get().min(8))
-                .unwrap_or(1)
-        } else {
-            1
-        };
-        if n_threads <= 1 {
-            eval_range(0, out)?;
-        } else {
-            let chunk = (rows + n_threads - 1) / n_threads;
-            std::thread::scope(|s| -> Result<()> {
-                let mut handles = Vec::with_capacity(n_threads);
-                for (ti, out_chunk) in out.chunks_mut(chunk).enumerate() {
-                    let row_start = ti * chunk;
-                    handles.push(s.spawn(move || eval_range(row_start, out_chunk)));
-                }
-                for h in handles {
-                    h.join().map_err(|_| anyhow!("GEMV worker panicked"))??;
-                }
-                Ok(())
-            })?;
-        }
+        parallel_fill(out, 256, compute_row);
         return Ok(());
     }
 
@@ -399,8 +660,18 @@ pub fn affine_gemv_reference_dequant(
     spec: AffineQuantSpec,
     x: &[f32],
 ) -> Result<Vec<f32>> {
-    let words_per_row = cols * spec.bits as usize / 32;
-    let groups_per_row = cols / spec.group_size;
+    if x.len() != cols {
+        bail!("dimension mismatch: W=[{}, {}], x={}", rows, cols, x.len());
+    }
+    let (words_per_row, groups_per_row) = validate_affine_inputs(
+        packed_bytes,
+        scales_bytes,
+        biases_bytes,
+        param_dtype,
+        rows,
+        cols,
+        spec,
+    )?;
     let mask = (1u64 << spec.bits) - 1;
     let bits = spec.bits as usize;
     let round_fn: fn(f32) -> f32 = match param_dtype {
@@ -925,6 +1196,13 @@ impl MmapModelDir {
         let spec = self
             .quant_spec(layer_prefix)
             .ok_or_else(|| anyhow!("no quantization spec for `{layer_prefix}`"))?;
+        if spec.bits == 0 || spec.bits > 8 {
+            bail!(
+                "invalid quantization spec for `{layer_prefix}`: bits={} group_size={}",
+                spec.bits,
+                spec.group_size
+            );
+        }
         let w_name = format!("{layer_prefix}.weight");
         let s_name = format!("{layer_prefix}.scales");
         let b_name = format!("{layer_prefix}.biases");
@@ -937,7 +1215,16 @@ impl MmapModelDir {
             }
             let rows = w_shape[0];
             let words = w_shape[1];
-            let cols = words * 32 / spec.bits as usize;
+            let row_bits = words
+                .checked_mul(32)
+                .ok_or_else(|| anyhow!("packed weight word count overflow for `{w_name}`"))?;
+            if row_bits % spec.bits as usize != 0 {
+                bail!(
+                    "packed weight word count {words} incompatible with bits={} for `{w_name}`",
+                    spec.bits
+                );
+            }
+            let cols = row_bits / spec.bits as usize;
             self.with_tensor(&s_name, |s_dt, _s_shape, s_data| {
                 self.with_tensor(&b_name, |b_dt, _b_shape, b_data| {
                     if s_dt != b_dt {
@@ -968,7 +1255,7 @@ impl CsrMatrix {
     pub(crate) fn from_triplets(rows: usize, cols: usize, triplets: &[(usize, usize, f32)]) -> Self {
         let mut by_row: Vec<Vec<(usize, f32)>> = vec![Vec::new(); rows];
         for &(r, c, v) in triplets {
-            if v != 0.0 {
+            if v != 0.0 && r < rows && c < cols {
                 by_row[r].push((c, v));
             }
         }
@@ -993,7 +1280,25 @@ impl CsrMatrix {
         }
     }
 
-    fn from_f32_bytes(data: &[u8], rows: usize, cols: usize) -> Result<Self> {
+    fn from_f32_bytes(data: &[u8], dtype: Dtype, rows: usize, cols: usize) -> Result<Self> {
+        if rows == 0 || cols == 0 {
+            bail!("CSR matrix dimensions must be nonzero, got [{rows}, {cols}]");
+        }
+        let cells = rows
+            .checked_mul(cols)
+            .ok_or_else(|| anyhow!("CSR matrix shape [{rows}, {cols}] overflow"))?;
+        let elem_bytes = scalar_elem_bytes(dtype)?;
+        let needed = cells
+            .checked_mul(elem_bytes)
+            .ok_or_else(|| anyhow!("CSR matrix byte length overflow"))?;
+        if data.len() < needed {
+            bail!(
+                "CSR matrix tensor truncated: got {} bytes, need {} for [{rows}, {cols}] {:?}",
+                data.len(),
+                needed,
+                dtype
+            );
+        }
         let mut row_ptr = Vec::with_capacity(rows + 1);
         let mut col_idx = Vec::new();
         let mut values = Vec::new();
@@ -1001,7 +1306,7 @@ impl CsrMatrix {
         for r in 0..rows {
             let base = r * cols;
             for c in 0..cols {
-                let v = read_scalar_f32(data, Dtype::F32, base + c)?;
+                let v = read_scalar_f32(data, dtype, base + c)?;
                 if v != 0.0 {
                     col_idx.push(c);
                     values.push(v);
@@ -1018,17 +1323,48 @@ impl CsrMatrix {
         })
     }
 
-    #[inline(always)]
-    fn spmv_add_bias(&self, x: &[f32], bias: &[f32], out: &mut [f32]) {
+    #[inline]
+    fn spmv_add_bias(&self, x: &[f32], bias: &[f32], out: &mut [f32]) -> Result<()> {
+        if out.len() < self.rows {
+            bail!("CSR spmv output len {} < rows {}", out.len(), self.rows);
+        }
+        if bias.len() < self.rows {
+            bail!("CSR spmv bias len {} < rows {}", bias.len(), self.rows);
+        }
+        if x.len() < self.cols {
+            bail!("CSR spmv input len {} < cols {}", x.len(), self.cols);
+        }
+        if self.row_ptr.len() != self.rows + 1 {
+            bail!(
+                "CSR row_ptr len {} != rows + 1 ({})",
+                self.row_ptr.len(),
+                self.rows + 1
+            );
+        }
+        if self.col_idx.len() != self.values.len() {
+            bail!(
+                "CSR col_idx len {} != values len {}",
+                self.col_idx.len(),
+                self.values.len()
+            );
+        }
         for r in 0..self.rows {
             let mut acc = bias[r];
             let start = self.row_ptr[r];
             let end = self.row_ptr[r + 1];
+            if start > end || end > self.col_idx.len() {
+                bail!("CSR row_ptr out of range at row {r}: {start}..{end}");
+            }
             for idx in start..end {
-                acc += self.values[idx] * x[self.col_idx[idx]];
+                let col = self.col_idx[idx];
+                let xv = *x
+                    .get(col)
+                    .ok_or_else(|| anyhow!("CSR column index {col} out of bounds"))?;
+                acc += self.values[idx] * xv;
             }
             out[r] = acc;
         }
+        Ok(())
     }
 }
 
@@ -1106,30 +1442,80 @@ impl MmapAnalyticalOrgan {
         let st = SafeTensors::deserialize(&mmap)?;
         let read_vec = |name: &str| -> Result<Vec<f32>> {
             let t = st.tensor(name)?;
+            let is_vector = t.shape().len() == 1
+                || (t.shape().len() == 2 && t.shape()[1] == 1);
+            if !is_vector {
+                bail!("tensor `{name}` expected vector shape, got {:?}", t.shape());
+            }
             let n = t.shape()[0];
+            let dtype = t.dtype();
+            let elem_bytes = scalar_elem_bytes(dtype)?;
+            let needed = n
+                .checked_mul(elem_bytes)
+                .ok_or_else(|| anyhow!("tensor `{name}` byte length overflow"))?;
+            if t.data().len() < needed {
+                bail!(
+                    "tensor `{name}` truncated: got {} bytes, need {}",
+                    t.data().len(),
+                    needed
+                );
+            }
             let mut v = Vec::with_capacity(n);
             for i in 0..n {
-                v.push(read_scalar_f32(t.data(), Dtype::F32, i)?);
+                v.push(read_scalar_f32(t.data(), dtype, i)?);
             }
             Ok(v)
+        };
+        let read_matrix = |name: &str| -> Result<CsrMatrix> {
+            let t = st.tensor(name)?;
+            if t.shape().len() != 2 {
+                bail!("tensor `{name}` expected rank 2, got shape {:?}", t.shape());
+            }
+            let dtype = t.dtype();
+            if dtype != Dtype::F32 && dtype != Dtype::BF16 && dtype != Dtype::F16 {
+                bail!("tensor `{name}` unsupported dtype {:?}", dtype);
+            }
+            CsrMatrix::from_f32_bytes(t.data(), dtype, t.shape()[0], t.shape()[1])
         };
         let mut layers = Vec::with_capacity(4);
         let mut nonzero_weights = 0usize;
         for prefix in ["l0", "l1", "l2", "l3"] {
-            let wg = st.tensor(&format!("{prefix}.w_gate"))?;
-            let wu = st.tensor(&format!("{prefix}.w_up"))?;
-            let wd = st.tensor(&format!("{prefix}.w_down"))?;
-            let w_gate = CsrMatrix::from_f32_bytes(wg.data(), wg.shape()[0], wg.shape()[1])?;
-            let w_up = CsrMatrix::from_f32_bytes(wu.data(), wu.shape()[0], wu.shape()[1])?;
-            let w_down = CsrMatrix::from_f32_bytes(wd.data(), wd.shape()[0], wd.shape()[1])?;
+            let w_gate = read_matrix(&format!("{prefix}.w_gate"))?;
+            let w_up = read_matrix(&format!("{prefix}.w_up"))?;
+            let w_down = read_matrix(&format!("{prefix}.w_down"))?;
+            let b_gate = read_vec(&format!("{prefix}.b_gate"))?;
+            let b_up = read_vec(&format!("{prefix}.b_up"))?;
+            let b_down = read_vec(&format!("{prefix}.b_down"))?;
+            if w_gate.rows != w_up.rows || w_gate.cols != w_up.cols {
+                bail!(
+                    "{prefix}: w_gate shape [{},{}] != w_up shape [{},{}]",
+                    w_gate.rows, w_gate.cols, w_up.rows, w_up.cols
+                );
+            }
+            if w_down.cols != w_gate.rows {
+                bail!(
+                    "{prefix}: w_down cols {} != w_gate rows {}",
+                    w_down.cols, w_gate.rows
+                );
+            }
+            if b_gate.len() != w_gate.rows
+                || b_up.len() != w_up.rows
+                || b_down.len() != w_down.rows
+            {
+                bail!(
+                    "{prefix}: bias lengths [{}, {}, {}] != rows [{}, {}, {}]",
+                    b_gate.len(), b_up.len(), b_down.len(),
+                    w_gate.rows, w_up.rows, w_down.rows
+                );
+            }
             nonzero_weights += w_gate.values.len() + w_up.values.len() + w_down.values.len();
             layers.push(SparseRegluLayer {
                 w_gate,
-                b_gate: read_vec(&format!("{prefix}.b_gate"))?,
+                b_gate,
                 w_up,
-                b_up: read_vec(&format!("{prefix}.b_up"))?,
+                b_up,
                 w_down,
-                b_down: read_vec(&format!("{prefix}.b_down"))?,
+                b_down,
             });
         }
         Ok(Self {
@@ -1154,13 +1540,15 @@ impl MmapAnalyticalOrgan {
             let hidden = layer.w_gate.rows;
             gate.resize(hidden, 0.0);
             up.resize(hidden, 0.0);
-            layer.w_gate.spmv_add_bias(&h, &layer.b_gate, &mut gate);
-            layer.w_up.spmv_add_bias(&h, &layer.b_up, &mut up);
+            layer.w_gate.spmv_add_bias(&h, &layer.b_gate, &mut gate)?;
+            layer.w_up.spmv_add_bias(&h, &layer.b_up, &mut up)?;
             for i in 0..hidden {
                 gate[i] = gate[i].max(0.0) * up[i];
             }
             next.resize(layer.w_down.rows, 0.0);
-            layer.w_down.spmv_add_bias(&gate, &layer.b_down, &mut next);
+            layer
+                .w_down
+                .spmv_add_bias(&gate, &layer.b_down, &mut next)?;
             std::mem::swap(&mut h, &mut next);
         }
         Ok(h)

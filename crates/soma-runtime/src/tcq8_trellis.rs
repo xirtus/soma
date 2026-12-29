@@ -15,7 +15,7 @@
 //! 4-weight 16-entry signed) activation sum table once per input vector `x`, then evaluates
 //! all `rows` with **ZERO floating-point multiplications** in the inner loop!
 
-use crate::zero_copy_weights::{dot_f32_simd, fwht128_inplace, round_bf16};
+use crate::zero_copy_weights::{dot_f32_simd, fwht128_inplace, parallel_fill, round_bf16};
 use anyhow::{bail, Result};
 
 /// Standard Normal `N(0, 1)` 8-level Lloyd-Max (`NF3`) centroids, partitioned into 4 Ungerboeck
@@ -888,19 +888,13 @@ impl PackedTcq8Layer {
     /// (4 weights decoded per single table lookup!) + Apple Silicon NEON FMA + `std::thread::scope`
     /// row parallelism when `rows >= 256`.
     pub fn gemv_had128(&self, x: &[f32], out: &mut [f32]) -> Result<()> {
-        let scales_bytes: &[u8] = unsafe {
-            std::slice::from_raw_parts(
-                self.scales_bf16.as_ptr() as *const u8,
-                self.scales_bf16.len() * 2,
-            )
-        };
         tcq8_gemv_had128_raw(
             self.rows,
             self.cols,
             &self.centroids,
             &self.packed_symbols,
             &self.init_states,
-            scales_bytes,
+            ScalesSource::U16(&self.scales_bf16),
             x,
             out,
         )
@@ -948,6 +942,98 @@ impl PackedTcq8Layer {
     }
 }
 
+/// Endian-safe view over BF16 scale bits for TCQ8 GEMV.
+#[derive(Clone, Copy)]
+enum ScalesSource<'a> {
+    /// Native `u16` BF16 bit patterns from an in-memory [`PackedTcq8Layer`].
+    U16(&'a [u16]),
+    /// Little-endian BF16 bytes from a `mmap`'d `.tcq8.safetensors` tensor.
+    LeBytes(&'a [u8]),
+}
+
+impl<'a> ScalesSource<'a> {
+    fn ensure_groups(&self, total_groups: usize) -> Result<()> {
+        match self {
+            ScalesSource::U16(values) => {
+                if values.len() < total_groups {
+                    bail!(
+                        "TCQ8 scales truncated: {} u16 values < {} groups",
+                        values.len(),
+                        total_groups
+                    );
+                }
+            }
+            ScalesSource::LeBytes(bytes) => {
+                let need = total_groups
+                    .checked_mul(2)
+                    .ok_or_else(|| anyhow::anyhow!("TCQ8 scale byte length overflow"))?;
+                if bytes.len() < need {
+                    bail!(
+                        "TCQ8 scales truncated: {} bytes < {} needed",
+                        bytes.len(),
+                        need
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[inline(always)]
+    fn bits(&self, group_idx: usize) -> u16 {
+        match self {
+            ScalesSource::U16(values) => values.get(group_idx).copied().unwrap_or(0),
+            ScalesSource::LeBytes(bytes) => {
+                let off = group_idx * 2;
+                match bytes.get(off..off + 2) {
+                    Some(slice) => u16::from_le_bytes([slice[0], slice[1]]),
+                    None => 0,
+                }
+            }
+        }
+    }
+}
+
+fn validate_tcq8_buffers(
+    rows: usize,
+    cols: usize,
+    packed_symbols: &[u8],
+    init_states: &[u8],
+    scales: ScalesSource<'_>,
+) -> Result<usize> {
+    if cols % 128 != 0 {
+        bail!("TCQ8 GEMV requires cols divisible by 128, got {cols}");
+    }
+    let groups_per_row = cols / 64;
+    let total_groups = rows
+        .checked_mul(groups_per_row)
+        .ok_or_else(|| anyhow::anyhow!("TCQ8 group count overflow"))?;
+    let sym_needed = total_groups
+        .checked_mul(16)
+        .ok_or_else(|| anyhow::anyhow!("TCQ8 symbol byte length overflow"))?;
+    if packed_symbols.len() < sym_needed {
+        bail!(
+            "TCQ8 packed_symbols truncated: {} bytes < {} needed",
+            packed_symbols.len(),
+            sym_needed
+        );
+    }
+    if init_states.len() < total_groups {
+        bail!(
+            "TCQ8 init_states truncated: {} bytes < {} groups",
+            init_states.len(),
+            total_groups
+        );
+    }
+    scales.ensure_groups(total_groups)?;
+    for (gi, &state) in init_states[..total_groups].iter().enumerate() {
+        if state >= 8 {
+            bail!("TCQ8 init_states[{gi}]={state} out of range 0..8");
+        }
+    }
+    Ok(groups_per_row)
+}
+
 /// Shared zero-copy `Had128` + `TCQ8` Super-LUT GEMV over raw byte slices (works identically
 /// for in-memory `PackedTcq8Layer` and `mmap`'d `MmapTcq8Layer`!).
 #[allow(clippy::too_many_arguments)]
@@ -957,12 +1043,16 @@ fn tcq8_gemv_had128_raw(
     centroids: &[f32; 8],
     packed_symbols: &[u8],
     init_states: &[u8],
-    scales_bf16_le: &[u8],
+    scales: ScalesSource<'_>,
     x: &[f32],
     out: &mut [f32],
 ) -> Result<()> {
     if x.len() != cols || out.len() != rows {
         bail!("TCQ8 GEMV dimension mismatch");
+    }
+    let groups_per_row = validate_tcq8_buffers(rows, cols, packed_symbols, init_states, scales)?;
+    if rows == 0 {
+        return Ok(());
     }
     static DEFAULT_LUT: std::sync::OnceLock<Vec<Tcq8SuperEntry>> = std::sync::OnceLock::new();
     let custom_lut;
@@ -976,58 +1066,33 @@ fn tcq8_gemv_had128_raw(
     let mut x_rot = x.to_vec();
     fwht128_inplace(&mut x_rot)?;
     let x_ref = &x_rot;
-    let groups_per_row = cols / 64;
 
-    let eval_rows = |row_start: usize, out_slice: &mut [f32]| {
-        for (local_r, dst) in out_slice.iter_mut().enumerate() {
-            let r = row_start + local_r;
-            let mut acc = 0.0f32;
-            let grp_base = r * groups_per_row;
-            for g in 0..groups_per_row {
-                let gi = grp_base + g;
-                let sc_bits = u16::from_le_bytes([
-                    scales_bf16_le[gi * 2],
-                    scales_bf16_le[gi * 2 + 1],
-                ]);
-                let scale = f32::from_bits((sc_bits as u32) << 16);
-                let mut state = init_states[gi] as usize;
-                let sym_base = gi * 16;
+    let compute_row = |r: usize| -> f32 {
+        let mut acc = 0.0f32;
+        let grp_base = r * groups_per_row;
+        for g in 0..groups_per_row {
+            let gi = grp_base + g;
+            let sc_bits = scales.bits(gi);
+            let scale = f32::from_bits((sc_bits as u32) << 16);
+            let mut state = init_states[gi] as usize;
+            let sym_base = gi * 16;
 
-                let mut w_buf = [0.0f32; 64];
-                for bi in 0..16 {
-                    let byte = packed_symbols[sym_base + bi] as usize;
-                    let entry = lut[state * 256 + byte];
-                    let base = bi * 4;
-                    w_buf[base] = entry.w[0];
-                    w_buf[base + 1] = entry.w[1];
-                    w_buf[base + 2] = entry.w[2];
-                    w_buf[base + 3] = entry.w[3];
-                    state = entry.next_state as usize;
-                }
-                acc += dot_f32_simd(&w_buf, &x_ref[g * 64..(g + 1) * 64]) * scale;
+            let mut w_buf = [0.0f32; 64];
+            for bi in 0..16 {
+                let byte = packed_symbols[sym_base + bi] as usize;
+                let entry = lut[state * 256 + byte];
+                let base = bi * 4;
+                w_buf[base] = entry.w[0];
+                w_buf[base + 1] = entry.w[1];
+                w_buf[base + 2] = entry.w[2];
+                w_buf[base + 3] = entry.w[3];
+                state = entry.next_state as usize;
             }
-            *dst = acc;
+            acc += dot_f32_simd(&w_buf, &x_ref[g * 64..(g + 1) * 64]) * scale;
         }
+        acc
     };
-
-    let n_threads = if rows >= 256 {
-        std::thread::available_parallelism()
-            .map(|n| n.get().min(8))
-            .unwrap_or(1)
-    } else {
-        1
-    };
-    if n_threads <= 1 {
-        eval_rows(0, out);
-    } else {
-        let chunk = (rows + n_threads - 1) / n_threads;
-        std::thread::scope(|s| {
-            for (ti, out_chunk) in out.chunks_mut(chunk).enumerate() {
-                let row_start = ti * chunk;
-                s.spawn(move || eval_rows(row_start, out_chunk));
-            }
-        });
-    }
+    parallel_fill(out, 256, compute_row);
     Ok(())
 }
 
@@ -1076,10 +1141,54 @@ impl MmapTcq8Layer {
             let start = (data.as_ptr() as usize) - base_ptr;
             Ok(start..start + data.len())
         };
+        if cols % 128 != 0 {
+            bail!("TCQ8 layer cols {cols} must be divisible by 128");
+        }
+        let groups_per_row = cols / 64;
+        let total_groups = rows
+            .checked_mul(groups_per_row)
+            .ok_or_else(|| anyhow::anyhow!("TCQ8 metadata group count overflow"))?;
+        let sym_needed = total_groups
+            .checked_mul(16)
+            .ok_or_else(|| anyhow::anyhow!("TCQ8 metadata symbol length overflow"))?;
+        let scales_needed = total_groups
+            .checked_mul(2)
+            .ok_or_else(|| anyhow::anyhow!("TCQ8 metadata scale length overflow"))?;
+        let sym_tv = st.tensor("packed_symbols")?;
+        let init_tv = st.tensor("init_states")?;
+        let scales_tv = st.tensor("scales_bf16")?;
+        if sym_tv.dtype() != safetensors::Dtype::U8
+            || init_tv.dtype() != safetensors::Dtype::U8
+            || scales_tv.dtype() != safetensors::Dtype::BF16
+        {
+            bail!(
+                "TCQ8 layer tensor dtype mismatch: symbols={:?} init={:?} scales={:?}",
+                sym_tv.dtype(),
+                init_tv.dtype(),
+                scales_tv.dtype()
+            );
+        }
         let sym_range = range_of("packed_symbols")?;
         let init_range = range_of("init_states")?;
         let scales_range = range_of("scales_bf16")?;
+        if sym_range.len() < sym_needed
+            || init_range.len() < total_groups
+            || scales_range.len() < scales_needed
+        {
+            bail!(
+                "TCQ8 layer buffers truncated: symbols={} (need {}), init={} (need {}), scales={} (need {})",
+                sym_range.len(),
+                sym_needed,
+                init_range.len(),
+                total_groups,
+                scales_range.len(),
+                scales_needed
+            );
+        }
         let cent_tv = st.tensor("centroids")?;
+        if cent_tv.dtype() != safetensors::Dtype::F32 {
+            bail!("TCQ8 centroids must be F32, got {:?}", cent_tv.dtype());
+        }
         let cent_bytes = cent_tv.data();
         if cent_bytes.len() != 32 {
             bail!("invalid centroids tensor size {}", cent_bytes.len());
@@ -1112,7 +1221,7 @@ impl MmapTcq8Layer {
             &self.centroids,
             &self.mmap[self.sym_range.clone()],
             &self.mmap[self.init_range.clone()],
-            &self.mmap[self.scales_range.clone()],
+            ScalesSource::LeBytes(&self.mmap[self.scales_range.clone()]),
             x,
             out,
         )
@@ -1420,7 +1529,17 @@ impl MmapTcq8Archive {
             let sym_range = range_of(&format!("{name}.packed_symbols"))?;
             let init_range = range_of(&format!("{name}.init_states"))?;
             let scales_range = range_of(&format!("{name}.scales_bf16"))?;
-            let cent_bytes = st.tensor(&format!("{name}.centroids"))?.data();
+            let cent_tv = st.tensor(&format!("{name}.centroids"))?;
+            if cent_tv.dtype() != safetensors::Dtype::F32 {
+                bail!("layer {name} centroids must be F32, got {:?}", cent_tv.dtype());
+            }
+            let cent_bytes = cent_tv.data();
+            if cent_bytes.len() < 32 {
+                bail!(
+                    "layer {name} centroids truncated: {} bytes < 32",
+                    cent_bytes.len()
+                );
+            }
             let mut centroids = [0.0f32; 8];
             for i in 0..8 {
                 centroids[i] = f32::from_le_bytes(cent_bytes[i * 4..(i + 1) * 4].try_into().unwrap());
@@ -1458,7 +1577,7 @@ impl MmapTcq8Archive {
             &ent.centroids,
             &self.mmap[ent.sym_range.clone()],
             &self.mmap[ent.init_range.clone()],
-            &self.mmap[ent.scales_range.clone()],
+            ScalesSource::LeBytes(&self.mmap[ent.scales_range.clone()]),
             x,
             out,
         )
@@ -1482,6 +1601,23 @@ impl MmapTcq8Archive {
         if x.len() != ent.cols || out_active.len() != active_rows.len() {
             bail!("TCQ8 sparse active_rows GEMV dimension mismatch");
         }
+        let packed_symbols = &self.mmap[ent.sym_range.clone()];
+        let init_states = &self.mmap[ent.init_range.clone()];
+        let scales_bf16_le = &self.mmap[ent.scales_range.clone()];
+        let scales = ScalesSource::LeBytes(scales_bf16_le);
+        let groups_per_row =
+            validate_tcq8_buffers(ent.rows, ent.cols, packed_symbols, init_states, scales)?;
+        for (idx, &r) in active_rows.iter().enumerate() {
+            if r >= ent.rows {
+                bail!(
+                    "TCQ8 active_rows[{idx}]={r} out of range (layer has {} rows)",
+                    ent.rows
+                );
+            }
+        }
+        if active_rows.is_empty() {
+            return Ok(());
+        }
         static DEFAULT_LUT: std::sync::OnceLock<Vec<Tcq8SuperEntry>> = std::sync::OnceLock::new();
         let custom_lut;
         let lut: &[Tcq8SuperEntry] = if ent.centroids == NF3_CENTROIDS {
@@ -1494,59 +1630,34 @@ impl MmapTcq8Archive {
         let mut x_rot = x.to_vec();
         fwht128_inplace(&mut x_rot)?;
         let x_ref = &x_rot;
-        let groups_per_row = ent.cols / 64;
-        let packed_symbols = &self.mmap[ent.sym_range.clone()];
-        let init_states = &self.mmap[ent.init_range.clone()];
-        let scales_bf16_le = &self.mmap[ent.scales_range.clone()];
 
-        let eval_slice = |rows_chunk: &[usize], out_chunk: &mut [f32]| {
-            for (&r, dst) in rows_chunk.iter().zip(out_chunk.iter_mut()) {
-                let mut acc = 0.0f32;
-                let grp_base = r * groups_per_row;
-                for g in 0..groups_per_row {
-                    let gi = grp_base + g;
-                    let sc_bits = u16::from_le_bytes([
-                        scales_bf16_le[gi * 2],
-                        scales_bf16_le[gi * 2 + 1],
-                    ]);
-                    let scale = f32::from_bits((sc_bits as u32) << 16);
-                    let mut state = init_states[gi] as usize;
-                    let sym_base = gi * 16;
+        let compute_active = |pos: usize| -> f32 {
+            let r = active_rows[pos];
+            let mut acc = 0.0f32;
+            let grp_base = r * groups_per_row;
+            for g in 0..groups_per_row {
+                let gi = grp_base + g;
+                let sc_bits = scales.bits(gi);
+                let scale = f32::from_bits((sc_bits as u32) << 16);
+                let mut state = init_states[gi] as usize;
+                let sym_base = gi * 16;
 
-                    let mut w_buf = [0.0f32; 64];
-                    for bi in 0..16 {
-                        let byte = packed_symbols[sym_base + bi] as usize;
-                        let entry = lut[state * 256 + byte];
-                        let base = bi * 4;
-                        w_buf[base] = entry.w[0];
-                        w_buf[base + 1] = entry.w[1];
-                        w_buf[base + 2] = entry.w[2];
-                        w_buf[base + 3] = entry.w[3];
-                        state = entry.next_state as usize;
-                    }
-                    acc += dot_f32_simd(&w_buf, &x_ref[g * 64..(g + 1) * 64]) * scale;
+                let mut w_buf = [0.0f32; 64];
+                for bi in 0..16 {
+                    let byte = packed_symbols[sym_base + bi] as usize;
+                    let entry = lut[state * 256 + byte];
+                    let base = bi * 4;
+                    w_buf[base] = entry.w[0];
+                    w_buf[base + 1] = entry.w[1];
+                    w_buf[base + 2] = entry.w[2];
+                    w_buf[base + 3] = entry.w[3];
+                    state = entry.next_state as usize;
                 }
-                *dst = acc;
+                acc += dot_f32_simd(&w_buf, &x_ref[g * 64..(g + 1) * 64]) * scale;
             }
+            acc
         };
-
-        let n_threads = if active_rows.len() >= 256 {
-            std::thread::available_parallelism()
-                .map(|n| n.get().min(8))
-                .unwrap_or(1)
-        } else {
-            1
-        };
-        if n_threads <= 1 {
-            eval_slice(active_rows, out_active);
-        } else {
-            let chunk = (active_rows.len() + n_threads - 1) / n_threads;
-            std::thread::scope(|s| {
-                for (r_chunk, o_chunk) in active_rows.chunks(chunk).zip(out_active.chunks_mut(chunk)) {
-                    s.spawn(move || eval_slice(r_chunk, o_chunk));
-                }
-            });
-        }
+        parallel_fill(out_active, 256, compute_active);
         Ok(())
     }
 }

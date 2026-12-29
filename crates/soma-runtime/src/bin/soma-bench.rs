@@ -30,6 +30,9 @@ use soma_runtime::tiered_store::FastSpineSpeculator;
 
 #[derive(Debug, Serialize)]
 struct BenchReport {
+    simulation_only: bool,
+    hardware_measured: bool,
+    measurement_note: String,
     sgmv_multi_agent: SgmvBenchResult,
     orthogonal_lobe_stack: OrthogonalBenchResult,
     radix_q8_kv: RadixKvBenchResult,
@@ -41,6 +44,10 @@ struct BenchReport {
 
 #[derive(Debug, Serialize)]
 struct Qwen4MitigationBenchResult {
+    /// Synthetic-logit simulation (not hardware/end-to-end model inference).
+    simulation_only: bool,
+    hardware_measured: bool,
+    logits_source: String,
     hallucinations_blocked_pct: f64,
     grounded_false_abstentions: usize,
     loop_guard_ns_per_token: f64,
@@ -417,6 +424,9 @@ fn bench_qwen4_mitigation_suite() -> Qwen4MitigationBenchResult {
     let coalesced_loads = grouped.len();
 
     Qwen4MitigationBenchResult {
+        simulation_only: true,
+        hardware_measured: false,
+        logits_source: "hardcoded_synthetic_logits".to_string(),
         hallucinations_blocked_pct: (blocked as f64 / unknown_total as f64) * 100.0,
         grounded_false_abstentions,
         loop_guard_ns_per_token,
@@ -439,6 +449,9 @@ fn main() {
     let qwen4_mitigation_suite = bench_qwen4_mitigation_suite();
 
     let report = BenchReport {
+        simulation_only: true,
+        hardware_measured: false,
+        measurement_note: "Pure-CPU deterministic simulation on synthetic inputs/logits; kernel outputs are lowered source text only (never compiled or launched on CUDA/GPU hardware) and are not hardware/end-to-end measurements.".to_string(),
         sgmv_multi_agent,
         orthogonal_lobe_stack,
         radix_q8_kv,
@@ -457,6 +470,10 @@ fn main() {
     }
 
     println!("=== Soma + Zebra Post-Monolith Benchmark (Megawave XXVIII) ===");
+    println!(
+        "NOTE: simulation_only={} hardware_measured={} — {}",
+        report.simulation_only, report.hardware_measured, report.measurement_note
+    );
     println!(
         "[1] Multi-Agent SGMV (N={} agents, {} .lobes): {}x Spine BW reduction ({} read vs {} naive) | {:.1} us vs {:.1} us | max_diff={:.2e}",
         report.sgmv_multi_agent.agents,
@@ -493,7 +510,7 @@ fn main() {
         report.speculative_fast_forward.speculative_accepted_tokens,
     );
     println!(
-        "[5] Fused SGMV+EGM+Q8KV IR Lowering: SRAM={} B (fits_32KB={}) | MSL={} B | PTX_sm75={} B | WGSL={} B | BLAKE3={}..",
+        "[5] Fused SGMV+EGM+Q8KV IR Lowering (source text only; not GPU-executed): SRAM={} B (fits_32KB={}) | MSL={} B | PTX_sm75={} B | WGSL={} B | BLAKE3={}..",
         report.kernel_lowering.metal_sram_bytes,
         report.kernel_lowering.fits_apple_32kb_sram,
         report.kernel_lowering.metal_msl_bytes,
@@ -506,7 +523,7 @@ fn main() {
         report.proactive_sleep_gate_us,
     );
     println!(
-        "[7] Qwen4 Mitigation Suite: {:.1}% ungrounded hallucinations blocked ({} false abstentions) | Anti-Loop {:.0} ns/tok | Fast-Spine {:.1}% offload BW saved | Prefill {:.1}x fewer expert loads ({} vs {})",
+        "[7] Qwen4 Mitigation Suite [SYNTHETIC-LOGIT SIMULATION, not hardware/end-to-end]: {:.1}% ungrounded hallucinations blocked ({} false abstentions) | Anti-Loop {:.0} ns/tok | Fast-Spine {:.1}% offload BW saved | Prefill {:.1}x fewer expert loads ({} vs {})",
         report.qwen4_mitigation_suite.hallucinations_blocked_pct,
         report.qwen4_mitigation_suite.grounded_false_abstentions,
         report.qwen4_mitigation_suite.loop_guard_ns_per_token,

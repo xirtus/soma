@@ -103,6 +103,10 @@ impl McpFlightRecorder {
             self.calls.clear();
             return Ok(None);
         }
+        if self.calls.is_empty() {
+            // Fail-closed: never persist an empty `verified_fix` trace.
+            return Ok(None);
+        }
 
         let mut raw_lines = Vec::with_capacity(self.calls.len());
         for call in &self.calls {
@@ -378,6 +382,23 @@ impl GitDiffInvariantMiner {
 
             let diff_text = String::from_utf8_lossy(&show_out.stdout);
             let mut pair = Self::parse_diff_text_to_pair(sha, subject, &diff_text);
+            // Prefer whole-file post-fix contents over raw `+` diff hunks: a
+            // partial hunk is not a compilable artifact for reality verification.
+            if let Some(full_files) = reconstruct_whole_changed_files(repo_path, sha, &diff_text) {
+                pair.verified_fix = full_files;
+                let (skeleton_fix, compression_ratio) =
+                    skeletonize_trace(&pair.verified_fix);
+                pair.skeleton_fix = skeleton_fix;
+                pair.compression_ratio = compression_ratio;
+                pair.digest = compute_pair_digest(
+                    &pair.source_kind,
+                    &pair.domain,
+                    &pair.broken_state,
+                    &pair.error_trace,
+                    &pair.verified_fix,
+                    &pair.skeleton_fix,
+                );
+            }
             if pair.broken_state.is_empty() && pair.verified_fix.is_empty() {
                 continue;
             }
@@ -386,6 +407,69 @@ impl GitDiffInvariantMiner {
         }
 
         Ok(pairs)
+    }
+}
+
+/// Reconstruct whole post-fix files for every `+++ b/<path>` entry in a commit
+/// diff via read-only `git show <sha>:<path>`. Returns `None` when no readable
+/// non-binary file can be reconstructed.
+fn reconstruct_whole_changed_files(repo_path: &Path, sha: &str, diff_text: &str) -> Option<String> {
+    let mut paths: Vec<String> = Vec::new();
+    for line in diff_text.lines() {
+        let Some(rest) = line.strip_prefix("+++ ") else {
+            continue;
+        };
+        let raw_path = rest.split('\t').next().unwrap_or(rest).trim();
+        let Some(path) = raw_path.strip_prefix("b/") else {
+            continue;
+        };
+        if path.is_empty()
+            || path.contains("..")
+            || path.starts_with('/')
+            || path.contains('\\')
+            || path.contains('\0')
+        {
+            continue;
+        }
+        if !paths.iter().any(|p| p == path) {
+            paths.push(path.to_string());
+        }
+        if paths.len() >= 16 {
+            break;
+        }
+    }
+    if paths.is_empty() {
+        return None;
+    }
+
+    let mut combined = String::new();
+    let mut any_read = false;
+    for path in paths {
+        let out = Command::new("git")
+            .arg("-C")
+            .arg(repo_path)
+            .args(["show", &format!("{sha}:{path}")])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            continue;
+        }
+        if out.stdout.contains(&0u8) {
+            continue; // skip binary blobs
+        }
+        let text = String::from_utf8_lossy(&out.stdout);
+        if !text.trim().is_empty() {
+            if !combined.is_empty() && !combined.ends_with('\n') {
+                combined.push('\n');
+            }
+            combined.push_str(&text);
+            any_read = true;
+        }
+    }
+    if any_read {
+        Some(combined)
+    } else {
+        None
     }
 }
 
