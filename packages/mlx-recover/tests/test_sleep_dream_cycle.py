@@ -248,10 +248,25 @@ def test_sleep_stage_orchestrator_e2e_and_regression_rollback(tmp_path: Path) ->
         ],
     )
 
+    def _tok(text):
+        raw = str(text).encode("utf-8")
+        return [((b % 125) + 1) for b in raw][:32] or [1, 2]
+
+    def _verifier(dream):
+        return bool(dream.prompt.strip())
+
+    # Missing real verifier/tokenizer must fail closed.
+    with pytest.raises(ValueError, match="tokenizer_fn and verifier_fn"):
+        orchestrator.run_sleep_cycle(
+            "rust_nostd", batch_path, regression_eval_fn=lambda m, s: 1.0
+        )
+
     # Happy path: Stage 1 + Stage 2 passes held-out regression gate, saves slot, wipes hook.
     res_1 = orchestrator.run_sleep_cycle(
         "rust_nostd",
         batch_path,
+        tokenizer_fn=_tok,
+        verifier_fn=_verifier,
         regression_eval_fn=lambda m, s: 1.0,
         max_regression=0.05,
         stage1_steps=6,
@@ -277,6 +292,8 @@ def test_sleep_stage_orchestrator_e2e_and_regression_rollback(tmp_path: Path) ->
     res_2 = orchestrator.run_sleep_cycle(
         "sql_planner",
         batch_path,
+        tokenizer_fn=_tok,
+        verifier_fn=_verifier,
         regression_eval_fn=_failing_regression_eval,
         max_regression=0.05,
         stage1_steps=6,

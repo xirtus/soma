@@ -1,4 +1,4 @@
-# The smoke recipe, gated on the coding eval suite (evals/, --smoke: 13 tasks that fit a small model).
+# The smoke recipe, gated on the coding eval suite (evals/, --smoke: 21 tasks that fit a small model).
 # Each suite gate serves the model with mlx_lm.server (one model process at a time), runs
 #   evals/soma-eval run --smoke --jobs 1 --max-tokens 2048 ...
 # and records the report's content hash; `package` writes a self receipt naming both reports.

@@ -220,7 +220,7 @@ def test_joint_llm_jepa_trainer_8_steps_and_craft_export(tmp_path: Path):
     total_ema_shift = float(mx.mean(mx.abs(ema_final_fc1 - ema_init_fc1)).item())
     assert 0.0 < total_ema_shift < 0.1
 
-    # Export Tier 1 predictor craft bundle and verify soma.craft/0.3 contract.
+    # Export Tier 1 predictor craft bundle and verify soma.craft/0.2 contract.
     spine_hash = "sha256:" + "a" * 64
     craft_dir = trainer.export_tier1_predictor_craft(
         tmp_path / "tier1-world.craft",
@@ -230,24 +230,39 @@ def test_joint_llm_jepa_trainer_8_steps_and_craft_export(tmp_path: Path):
     assert (craft_dir / "craft.toml").is_file()
 
     raw_toml = tomllib.loads((craft_dir / "craft.toml").read_text(encoding="utf-8"))
-    assert raw_toml["format"] == "soma.craft/0.3"
-    assert raw_toml["kind"] == "predictor"
-    assert raw_toml["spine_hash"] == spine_hash
-    expected_sha = "sha256:" + hashlib.sha256(
-        (craft_dir / "predictor.safetensors").read_bytes()
-    ).hexdigest()
-    assert raw_toml["predictor_sha256"] == expected_sha
+    assert raw_toml["schema"] == "soma.craft/0.2"
+    assert raw_toml["kind"] == "other"
+    assert raw_toml["license"] == "Apache-2.0"
+    assert raw_toml["base"]["hash"].startswith("blake3:")
+    assert raw_toml["ext"]["jepa"]["spine_hash"] == spine_hash
+    expected_hash = raw_toml["files"][0]["hash"]
+    assert expected_hash.startswith("blake3:")
+    assert raw_toml["ext"]["jepa"]["predictor_blake3"] == expected_hash
 
     doc, weights = verify_tier1_predictor_craft(craft_dir, expected_spine_hash=spine_hash)
-    assert doc["train_steps"] == 8
+    assert doc["ext"]["jepa"]["train_steps"] == 8
     assert any(k.startswith("predictor.") for k in weights)
     assert any(k.startswith("online_encoder.") for k in weights)
     assert any(k.startswith("ema_target_encoder.") for k in weights)
 
-    # Tampering with predictor.safetensors triggers SHA-256 verification error.
+    # Tampering with predictor.safetensors triggers BLAKE3 verification error.
     (craft_dir / "predictor.safetensors").write_bytes(b"corrupted")
-    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+    with pytest.raises(ValueError, match="BLAKE3 mismatch"):
         verify_tier1_predictor_craft(craft_dir, expected_spine_hash=spine_hash)
+
+
+def test_blake3_helpers_fail_closed_without_blake3_package(monkeypatch):
+    from mlx_recover import engram_distill, jepa_world_trainer, organ_foundry
+
+    monkeypatch.setattr(jepa_world_trainer, "_blake3", None)
+    monkeypatch.setattr(organ_foundry, "_blake3", None)
+    monkeypatch.setattr(engram_distill, "_blake3", None)
+    with pytest.raises(RuntimeError, match="blake3"):
+        jepa_world_trainer._blake3_digest(b"data")
+    with pytest.raises(RuntimeError, match="blake3"):
+        organ_foundry.blake3_bytes(b"data")
+    with pytest.raises(RuntimeError, match="blake3"):
+        engram_distill._compute_digests(b"data")
 
 
 def test_domain_validation_and_optional_ar_weight():

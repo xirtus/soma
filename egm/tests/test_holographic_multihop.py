@@ -32,6 +32,22 @@ def test_3hop_compositional_recall_200_chains_600_triples() -> None:
     assert metrics["chains_per_sec"] > 0.0
     assert metrics["hops_per_sec"] > 0.0
 
+    # Report pure additive HRR vs supervised refinement, raw vs settled, and
+    # sequential multi-batch retention.
+    assert metrics["refine_true"]["refine"] is True
+    assert metrics["refine_false"]["refine"] is False
+    assert metrics["refine_true"]["end_to_end_recall"] == metrics["recall_3hop"]
+    assert metrics["refine_false"]["end_to_end_recall"] < metrics["recall_3hop"]
+    assert 0.0 <= metrics["refine_false"]["raw_end_to_end_recall"] <= 1.0
+    assert metrics["settled_delta"] == pytest.approx(
+        metrics["recall_3hop"] - metrics["raw_recall_3hop"]
+    )
+    retention = metrics["multi_batch_retention"]
+    assert retention["refine"] is True
+    assert retention["batch1_recall"] >= 0.95
+    assert retention["batch2_recall"] >= 0.95
+    assert retention["combined_recall"] >= 0.95
+
     # Verify single query_path API contract matches stored chains
     single = reasoner.query_path(
         "chain_0000_e0", ["hop_rel_00", "hop_rel_01", "hop_rel_02"]

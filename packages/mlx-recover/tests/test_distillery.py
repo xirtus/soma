@@ -142,13 +142,62 @@ def test_conflicts_and_failed_verify_seal_nothing(tmp_path):
         hb.seal(out, "h", "0.1.0", "MIT", [hb.Entry("k", 1, "source")])
 
 
-def test_handbook_mounts_in_the_harness_reader(tmp_path):
+def test_empty_source_and_proposed_values_are_rejected(tmp_path):
+    empty_reply = [{"key": "x.y", "value": "   ", "quote": "GCTL offset 0x08, 4 bytes"}]
+    entries = hb.extract_from_source(Scripted([empty_reply]), "spec.md", SOURCE)
+    assert entries == []
+    e = hb.Entry("hda.gctl.offset", "   ", "source", "GCTL   offset 0x08, 4 bytes")
+    assert not hb.check_source_match(e, SOURCE)
+    proposal = hb.propose_from_teacher(Scripted([{"value": "  "}]), "k", "?")
+    assert proposal.level == "unverified" and proposal.value is None
+
+    # Failed verification preserves an existing handbook on disk.
+    sc = pytest.importorskip("soma_contract")
+    out = tmp_path / "existing.handbook"
+    good = hb.Entry("hda.gctl.offset", "0x08", "source", "GCTL   offset 0x08", "spec.md")
+    assert hb.check_source_match(good, SOURCE)
+    good.level = "verified"
+    s = hb.seal(out, "h", "0.1.0", "MIT", [good])
+    before_hash = sc.tree_hash(out)
+    assert s["hash"] == before_hash
+    with pytest.raises(ValueError, match="verify command failed"):
+        hb.seal(
+            out, "h", "0.2.0", "MIT",
+            [hb.Entry("hda.gctl.offset", "0x08", "source", level="verified")],
+            verify=f"{sys.executable} -c 'raise SystemExit(1)'",
+        )
+    assert out.is_dir() and sc.tree_hash(out) == before_hash
+
+
+def test_hf_teacher_tokenizer_uses_cached_snapshot(tmp_path, monkeypatch):
+    snap = tmp_path / "snapshot"
+    snap.mkdir()
+    (snap / "tokenizer.json").write_text("{}")
+    monkeypatch.setattr(
+        "mlx_recover.distillery.teacher.resolve_cached_tokenizer_path",
+        lambda hf_repo, revision="": str(snap),
+    )
+    spec = TeacherSpec(name="cached", hf_repo="org/model", license="MIT")
+    assert spec.tokenizer == str(snap)
+    mode, _ = craft.choose_mode(spec.tokenizer, str(snap), True)
+    assert mode == "on_policy"
+
+
+def test_handbook_seal_emits_contract_readable_files(tmp_path):
+    import tomllib
+
     pytest.importorskip("soma_contract")
-    soma_handbook = pytest.importorskip("soma.handbook")
     out = tmp_path / "h.handbook"
     s = hb.seal(out, "h", "0.1.0", "MIT", [hb.Entry("hda.gctl.offset", "0x08", "source", level="verified")])
-    book = soma_handbook.Handbook("h", out, expect_hash=s["hash"])
-    assert book.get("facts.hda.gctl.offset") == "0x08"
+    assert sorted(p.name for p in out.iterdir()) == ["evidence.json", "facts.json", "handbook.toml"]
+    facts = json.loads((out / "facts.json").read_text(encoding="utf-8"))
+    meta = tomllib.loads((out / "handbook.toml").read_text(encoding="utf-8"))
+    evidence = json.loads((out / "evidence.json").read_text(encoding="utf-8"))
+    assert facts["hda"]["gctl"]["offset"] == "0x08"
+    assert meta["schema"] == "fnords.handbook/0.1"
+    assert meta["entries"] == 1 and meta["levels"] == {"verified": 1}
+    assert evidence["hda.gctl.offset"]["level"] == "verified"
+    assert s["hash"].startswith("blake3:")
 
 
 def test_teachers_must_be_open_weight_with_a_recorded_licence(tmp_path):

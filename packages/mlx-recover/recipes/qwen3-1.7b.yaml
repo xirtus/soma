@@ -26,7 +26,7 @@ stages:
   - {stage: validate_gate, id: gate_quant, baseline: gate_base, on_fail: warn}
   - {stage: recover_dwq, learning_rate: 1.0e-6}
   - {stage: validate_gate, id: gate_dwq, baseline: gate_base, on_fail: warn}
-  - {stage: recover_lora, max_bits: 3, rank: 16, learning_rate: 1.0e-4}
+  - {stage: recover_lora, max_bits: 3, rank: 16, scale: 2.0, learning_rate: 2.0e-5}
 
   - stage: validate_gate
     id: gate_final

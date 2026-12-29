@@ -105,6 +105,50 @@ def _atomic_write_text(path: Path, text: str) -> None:
     _atomic_write_bytes(path, text.encode("utf-8"))
 
 
+def _validate_control_tokens(control_tokens: Any) -> list[str]:
+    if not isinstance(control_tokens, (list, tuple)):
+        raise ValueError("tokenizer control_tokens must be a list of non-empty strings")
+    out: list[str] = []
+    for token in control_tokens:
+        if not isinstance(token, str) or not token.strip():
+            raise ValueError("tokenizer control_tokens must be non-empty strings")
+        if token not in out:
+            out.append(token)
+    return out
+
+
+def _validate_vocab(vocab: Any, *, label: str = "tokenizer") -> dict[str, int]:
+    if not isinstance(vocab, dict) or not vocab:
+        raise ValueError(f"{label} vocab must be a non-empty mapping of token -> id")
+    clean: dict[str, int] = {}
+    seen_ids: set[int] = set()
+    for token, idx in vocab.items():
+        if not isinstance(token, str) or not token:
+            raise ValueError(f"{label} vocab contains an invalid token key")
+        if isinstance(idx, bool) or not isinstance(idx, int) or idx < 0:
+            raise ValueError(f"{label} vocab id for {token!r} must be a non-negative integer")
+        if idx in seen_ids:
+            raise ValueError(f"{label} vocab has duplicate id {idx}")
+        seen_ids.add(idx)
+        clean[token] = idx
+    return clean
+
+
+def _validate_merges(merges: Any, *, label: str = "tokenizer") -> list[tuple[str, str]]:
+    if not isinstance(merges, (list, tuple)):
+        raise ValueError(f"{label} merges must be a list of token pairs")
+    out: list[tuple[str, str]] = []
+    for item in merges:
+        if (
+            not isinstance(item, (list, tuple))
+            or len(item) != 2
+            or not all(isinstance(part, str) and part for part in item)
+        ):
+            raise ValueError(f"{label} merges entries must be pairs of non-empty strings")
+        out.append((item[0], item[1]))
+    return out
+
+
 class _PurePythonByteBpe:
     """Zero-dependency pure-Python Byte-Level BPE trainer and codec."""
 
@@ -114,11 +158,11 @@ class _PurePythonByteBpe:
         merges: list[tuple[str, str]],
         control_tokens: Sequence[str],
     ) -> None:
-        self.vocab: dict[str, int] = dict(vocab)
+        self.vocab: dict[str, int] = _validate_vocab(vocab, label="python_bpe")
         self.id_to_token_map: dict[int, str] = {idx: tok for tok, idx in self.vocab.items()}
-        self.merges: list[tuple[str, str]] = [tuple(m) for m in merges]
+        self.merges: list[tuple[str, str]] = _validate_merges(merges, label="python_bpe")
         self.bpe_ranks: dict[tuple[str, str], int] = {pair: i for i, pair in enumerate(self.merges)}
-        self.control_tokens: list[str] = list(control_tokens)
+        self.control_tokens: list[str] = _validate_control_tokens(control_tokens)
         self._control_set: set[str] = set(self.control_tokens)
         self._control_re = _build_control_regex(self.control_tokens)
         self._bpe_cache: dict[str, tuple[str, ...]] = {}
@@ -130,7 +174,7 @@ class _PurePythonByteBpe:
         vocab_size: int = 512,
         control_tokens: Sequence[str] = SOMA_CONTROL_TOKENS,
     ) -> _PurePythonByteBpe:
-        ctrl_list = list(dict.fromkeys(control_tokens))
+        ctrl_list = _validate_control_tokens(control_tokens)
         ctrl_re = _build_control_regex(ctrl_list)
 
         vocab: dict[str, int] = {}
@@ -360,7 +404,9 @@ class SomaBpeTokenizer:
         backend: str | None = None,
     ) -> SomaBpeTokenizer:
         """Train a Byte-Level BPE tokenizer from an iterable of texts."""
-        ctrl_list = list(dict.fromkeys(control_tokens))
+        if isinstance(vocab_size, bool) or not isinstance(vocab_size, int) or vocab_size < 1:
+            raise ValueError(f"vocab_size must be a positive integer, got {vocab_size!r}")
+        ctrl_list = _validate_control_tokens(control_tokens)
         min_vocab = 256 + len(ctrl_list)
         effective_vocab_size = max(int(vocab_size), min_vocab)
 
@@ -441,6 +487,8 @@ class SomaBpeTokenizer:
         target_dir = Path(out_dir)
         target_dir.mkdir(parents=True, exist_ok=True)
         eos_id = self.token_to_id("<|eos|>") if append_eos else None
+        if append_eos and eos_id is None:
+            raise ValueError("append_eos requires a tokenizer with the '<|eos|>' control token")
 
         buffer: list[int] = []
         shards: list[dict[str, Any]] = []
@@ -518,32 +566,87 @@ class SomaBpeTokenizer:
         """Load a tokenizer saved by ``SomaBpeTokenizer.save``."""
         source = Path(path)
         payload = json.loads(source.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("Tokenizer payload must be a JSON object")
         if payload.get("format") != "soma_bpe_v1":
             raise ValueError(f"Unsupported tokenizer format: {payload.get('format')!r}")
 
-        ctrl_tokens = list(payload.get("control_tokens", SOMA_CONTROL_TOKENS))
+        ctrl_tokens = _validate_control_tokens(
+            payload.get("control_tokens", SOMA_CONTROL_TOKENS)
+        )
         backend = payload.get("backend")
+        if not isinstance(backend, str):
+            raise ValueError("Tokenizer payload is missing a string backend")
+        declared_vocab = payload.get("vocab_size")
+        if declared_vocab is not None and (
+            isinstance(declared_vocab, bool)
+            or not isinstance(declared_vocab, int)
+            or declared_vocab < 1
+        ):
+            raise ValueError("Tokenizer payload has an invalid vocab_size")
 
-        if backend == "hf_tokenizers" and "hf_tokenizer" in payload:
+        if backend == "hf_tokenizers":
+            hf_payload = payload.get("hf_tokenizer")
+            if not isinstance(hf_payload, dict):
+                raise ValueError("Tokenizer payload is missing hf_tokenizer data")
             if _has_hf_tokenizers():
                 from tokenizers import Tokenizer
 
-                hf_tok = Tokenizer.from_str(json.dumps(payload["hf_tokenizer"]))
-                return cls(backend="hf_tokenizers", control_tokens=ctrl_tokens, hf_tokenizer=hf_tok)
+                hf_tok = Tokenizer.from_str(json.dumps(hf_payload))
+                loaded = cls(backend="hf_tokenizers", control_tokens=ctrl_tokens, hf_tokenizer=hf_tok)
+                if declared_vocab is not None and loaded.vocab_size != declared_vocab:
+                    raise ValueError(
+                        f"Tokenizer vocab_size {declared_vocab} does not match hf tokenizer {loaded.vocab_size}"
+                    )
+                if any(loaded.token_to_id(tok) is None for tok in ctrl_tokens):
+                    raise ValueError("Tokenizer is missing declared control tokens")
+                return loaded
             # Portable fallback when loading an HF artifact in a zero-dep environment.
-            model = payload["hf_tokenizer"].get("model", {})
+            model = hf_payload.get("model")
+            if not isinstance(model, dict):
+                raise ValueError("hf_tokenizer payload is missing model data")
             raw_merges = model.get("merges", [])
-            merges = [tuple(m.split(" ", 1)) if isinstance(m, str) else tuple(m) for m in raw_merges]
-            py_tok = _PurePythonByteBpe(vocab=model.get("vocab", {}), merges=merges, control_tokens=ctrl_tokens)
-            return cls(backend="python_bpe", control_tokens=ctrl_tokens, py_tokenizer=py_tok)
+            if not isinstance(raw_merges, list):
+                raise ValueError("hf_tokenizer model.merges must be a list")
+            merges = []
+            for m in raw_merges:
+                if isinstance(m, str):
+                    parts = m.split(" ", 1)
+                    if len(parts) != 2 or not all(parts):
+                        raise ValueError(f"Invalid hf_tokenizer merge entry: {m!r}")
+                    merges.append(tuple(parts))
+                elif isinstance(m, (list, tuple)) and len(m) == 2:
+                    merges.append(tuple(m))
+                else:
+                    raise ValueError(f"Invalid hf_tokenizer merge entry: {m!r}")
+            vocab = _validate_vocab(model.get("vocab"), label="hf_tokenizer")
+            if any(tok not in vocab for tok in ctrl_tokens):
+                raise ValueError("Tokenizer is missing declared control tokens")
+            py_tok = _PurePythonByteBpe(vocab=vocab, merges=merges, control_tokens=ctrl_tokens)
+            loaded = cls(backend="python_bpe", control_tokens=ctrl_tokens, py_tokenizer=py_tok)
+            if declared_vocab is not None and loaded.vocab_size != declared_vocab:
+                raise ValueError(
+                    f"Tokenizer vocab_size {declared_vocab} does not match payload vocab {loaded.vocab_size}"
+                )
+            return loaded
 
-        if backend == "python_bpe" and "python_bpe" in payload:
-            py_data = payload["python_bpe"]
+        if backend == "python_bpe":
+            py_data = payload.get("python_bpe")
+            if not isinstance(py_data, dict):
+                raise ValueError("Tokenizer payload is missing python_bpe data")
+            vocab = _validate_vocab(py_data.get("vocab"), label="python_bpe")
+            if any(tok not in vocab for tok in ctrl_tokens):
+                raise ValueError("Tokenizer is missing declared control tokens")
             py_tok = _PurePythonByteBpe(
-                vocab=py_data["vocab"],
-                merges=[tuple(m) for m in py_data["merges"]],
+                vocab=vocab,
+                merges=py_data.get("merges", []),
                 control_tokens=ctrl_tokens,
             )
-            return cls(backend="python_bpe", control_tokens=ctrl_tokens, py_tokenizer=py_tok)
+            loaded = cls(backend="python_bpe", control_tokens=ctrl_tokens, py_tokenizer=py_tok)
+            if declared_vocab is not None and loaded.vocab_size != declared_vocab:
+                raise ValueError(
+                    f"Tokenizer vocab_size {declared_vocab} does not match payload vocab {loaded.vocab_size}"
+                )
+            return loaded
 
         raise ValueError(f"Cannot load tokenizer payload for backend {backend!r}")

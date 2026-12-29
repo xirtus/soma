@@ -334,6 +334,12 @@ def test_compositional_dreamer_rejects_unverified_and_exports_lobe(tmp_path: Pat
         teacher_anchor=anchor, feature_dim=64, rank=8, beta=1.0, lr=5e-2, seed=3
     )
 
+    def candidate_fn(_prompt, sampled):
+        return (
+            "Verified compositional plan: "
+            + " AND ".join(f"{e.cue_key}: {e.winning_action}" for e in sampled)
+        )
+
     # 1) Failing verifier must reject and NOT write any .lobe directory.
     out_rejected = tmp_path / "rejected_out"
     res_fail = dreamer.dream_and_export(
@@ -341,6 +347,7 @@ def test_compositional_dreamer_rejects_unverified_and_exports_lobe(tmp_path: Pat
         engrams,
         out_rejected,
         verifier_fn=lambda _prompt, _cand: False,
+        candidate_fn=candidate_fn,
         k=2,
         dpo_steps=8,
     )
@@ -356,6 +363,7 @@ def test_compositional_dreamer_rejects_unverified_and_exports_lobe(tmp_path: Pat
         engrams,
         out_verified,
         verifier_fn=lambda prompt, cand: "alloc_zeroed" in prompt and "Verified compositional plan" in cand,
+        candidate_fn=candidate_fn,
         k=3,
         dpo_steps=12,
     )
@@ -384,6 +392,9 @@ def test_compositional_dreamer_rejects_unverified_and_exports_lobe(tmp_path: Pat
     dreamed_slot = DynamicQlolaSlotManager(out_verified).load_slot("rust_nostd")
     assert dreamed_slot.hidden_size == 64
     assert dreamed_slot.rank == 8
+
+    with pytest.raises(ValueError, match="candidate_fn"):
+        dreamer.generate_candidate("prompt", engrams[:2])
 
 
 def test_dynamic_qlola_slot_manager_lobe_and_legacy_craft_compat(tmp_path: Path) -> None:
@@ -464,6 +475,8 @@ def test_dynamic_qlola_slot_manager_lobe_and_legacy_craft_compat(tmp_path: Path)
     sleep_res = orchestrator.run_sleep_cycle(
         "sql_lobe",
         batch_path,
+        tokenizer_fn=lambda text: [((b % 125) + 1) for b in str(text).encode("utf-8")][:32] or [1, 2],
+        verifier_fn=lambda dream: bool(dream.prompt.strip()),
         regression_eval_fn=lambda _m, _s: 1.0,
         stage1_steps=4,
         stage2_steps=2,

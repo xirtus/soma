@@ -1033,6 +1033,11 @@ class SleepStageOrchestrator:
             )
         if stage1_steps < 1 or stage2_steps < 1:
             raise ValueError("stage1_steps and stage2_steps must be >= 1")
+        if tokenizer_fn is None or verifier_fn is None:
+            raise ValueError(
+                "run_sleep_cycle requires explicit tokenizer_fn and verifier_fn; "
+                "refusing to verify dreams with placeholder defaults"
+            )
 
         # Verify all previously consolidated slots and Tier-0 hook integrity up front.
         self.allocator.verify_older_slots_frozen()
@@ -1111,12 +1116,8 @@ class SleepStageOrchestrator:
         dreams = self.dream_filter.synthesize_cross_domain_dreams(
             active_items, hist_list, max_dreams=max_dreams
         )
-        effective_verifier = verifier_fn or (
-            lambda d: bool(d.prompt.strip() or d.query_tokens)
-        )
-        effective_tokenizer = tokenizer_fn or (
-            lambda text: _default_byte_tokenize(str(text), vocab_size)
-        )
+        effective_verifier = verifier_fn
+        effective_tokenizer = tokenizer_fn
         verified_dreams = self.dream_filter.filter_verified_dreams(
             dreams,
             model=self.model,

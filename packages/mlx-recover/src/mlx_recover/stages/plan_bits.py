@@ -32,18 +32,36 @@ def _cost(bits: int, group_size: int) -> float:
     return bits + 32.0 / group_size
 
 
-def allocate(layers: list[dict], cfg) -> tuple[dict[str, dict], float]:
+def allocate(
+    layers: list[dict],
+    cfg,
+    fixed_layers: list[dict] | None = None,
+) -> tuple[dict[str, dict], float]:
     """Greedy: everything low, then upgrade the most sensitive layers while the budget allows.
 
-    `layers` rows are {path, size, sensitivity}. Returns ({path: {bits, group_size}}, achieved bpw).
+    `layers` rows are {path, size, sensitivity}. `fixed_layers` rows are
+    {path, size, bits_per_weight} for pinned/quantized layers that are outside the
+    upgrade choice but still consume the model's bit budget. Returns
+    ({path: {bits, group_size}}, achieved bpw).
     """
     low, high = _cost(cfg.low_bits, cfg.low_group_size), _cost(cfg.high_bits, cfg.high_group_size)
-    total = sum(l["size"] for l in layers)
-    budget = cfg.target_bpw * total - low * total
+    fixed = list(fixed_layers or [])
+    total = sum(l["size"] for l in layers) + sum(f["size"] for f in fixed)
+    if total <= 0:
+        return {}, 0.0
+    low_total = low * sum(l["size"] for l in layers)
+    fixed_total = sum(float(f["bits_per_weight"]) * f["size"] for f in fixed)
+    budget = cfg.target_bpw * total - low_total - fixed_total
     plan = {l["path"]: {"bits": cfg.low_bits, "group_size": cfg.low_group_size} for l in layers}
-    for l in sorted(layers, key=lambda l: -l["sensitivity"]):
+    extra_bits_per_weight = max(high - low, 1e-9)
+
+    def upgrade_priority(row: dict) -> float:
+        # Benefit per extra bit spent (handles layers with differing high-low costs).
+        return float(row["sensitivity"]) / extra_bits_per_weight
+
+    for l in sorted(layers, key=upgrade_priority, reverse=True):
         extra = (high - low) * l["size"]
-        if l["sensitivity"] > 0 and extra <= budget:
+        if l["sensitivity"] > 0 and extra <= budget + 1e-9:
             plan[l["path"]] = {"bits": cfg.high_bits, "group_size": cfg.high_group_size}
             budget -= extra
     spent = cfg.target_bpw * total - budget
@@ -60,16 +78,41 @@ def run(ctx, plan) -> dict:
     teacher = ops.Teacher(ctx.result(plan.teacher)["targets"])
     teacher.check(fingerprint(train, valid, data_cfg, seed))
 
-    def pinned(path):
-        return any(r.matches(path) for r in cfg.pinned)
+    def pinned_rule(path):
+        for rule in cfg.pinned:
+            if rule.matches(path):
+                return rule
+        return None
 
-    layers = {
+    def pinned(path):
+        return pinned_rule(path) is not None
+
+    quantizable = {
         k: m
         for k, m in model.named_modules()
         if hasattr(m, "to_quantized")
-        and not pinned(k)
+    }
+    layers = {
+        k: m
+        for k, m in quantizable.items()
+        if not pinned(k)
         and m.weight.shape[-1] % max(cfg.low_group_size, cfg.high_group_size) == 0
     }
+    fixed_layers: list[dict] = []
+    for path, m in quantizable.items():
+        rule = pinned_rule(path)
+        if rule is None or rule.skip:
+            # `skip` leaves the layer in float: it is not part of the quantized bit budget.
+            continue
+        bits = int(rule.bits) if rule.bits is not None else cfg.low_bits
+        group_size = int(rule.group_size or cfg.low_group_size)
+        fixed_layers.append(
+            {
+                "path": path,
+                "size": int(m.weight.size),
+                "bits_per_weight": _cost(bits, group_size),
+            }
+        )
     model.freeze()
     for m in layers.values():
         m.weight = _qdq(m.weight, cfg.low_bits, cfg.low_group_size)
@@ -104,9 +147,19 @@ def run(ctx, plan) -> dict:
         rows.append({"path": path, "size": int(m.weight.size), "sensitivity": float(s.item())})
         del w_high
 
-    bits, bpw = allocate(rows, cfg)
+    bits, bpw = allocate(rows, cfg, fixed_layers=fixed_layers)
     out = ctx.stage_dir(plan.id) / "bit_plan.json"
-    out.write_text(json.dumps({"layers": bits, "sensitivity": rows, "planned_bpw": bpw}, indent=1))
+    out.write_text(
+        json.dumps(
+            {
+                "layers": bits,
+                "sensitivity": rows,
+                "fixed_layers": fixed_layers,
+                "planned_bpw": bpw,
+            },
+            indent=1,
+        )
+    )
     n_high = sum(v["bits"] == cfg.high_bits for v in bits.values())
     return {
         "plan": str(out),

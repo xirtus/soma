@@ -40,7 +40,8 @@ stages:
   - stage: recover_lora                        # 3-bit expert layers only; never fused
     max_bits: 3
     rank: 16
-    learning_rate: 1.0e-4
+    scale: 2.0
+    learning_rate: 2.0e-5
 
   - stage: validate_gate
     id: gate_final

@@ -24,14 +24,21 @@ def dequantize_where_rules_differ(model, resolve) -> list[str]:
     for path, m in model.named_modules():
         cls = next((f for q, f in FLOAT_OF if isinstance(m, q)), None)
         want = resolve(path)
-        if cls is None or want is None:
+        if cls is None:
             continue
-        if (want["bits"], want["group_size"]) == (m.bits, m.group_size) and m.mode == "affine":
-            continue
+        if want is not None:
+            if (want["bits"], want["group_size"]) == (m.bits, m.group_size) and m.mode == "affine":
+                continue
+        # `want is None` on requantize means a `skip: true` rule: restore the
+        # already-quantized layer to float instead of silently leaving it quantized.
         weight = mx.dequantize(m.weight, m.scales, m.get("biases"), m.group_size, m.bits, m.mode)
         bias = "bias" in m
-        new = cls(*weight.shape[::-1]) if cls is nn.Embedding else cls(*weight.shape[::-1], bias=bias)
-        new.weight = weight.astype(mx.bfloat16)
+        if cls is nn.Embedding:
+            # Dequantized weight shape is already (num_embeddings, dims).
+            new = cls(*weight.shape)
+        else:
+            new = cls(*weight.shape[::-1], bias=bias)
+        new.weight = weight.astype(m.scales.dtype)
         if bias:
             new.bias = m.bias
         swaps.append((path, new))
@@ -80,6 +87,13 @@ def run(ctx, plan) -> dict:
     model, config = quantize_model(
         model, config, cfg.group_size, cfg.default_bits, mode="affine", quant_predicate=predicate
     )
+    # Explicitly mark layers restored to float via `skip: true` so mlx_lm.load()
+    # does not rebuild them as quantized modules from the top-level default.
+    skipped = [p for p in requantized if resolve(p) is None]
+    if skipped and "quantization" in config:
+        for path in skipped:
+            config["quantization"][path] = False
+        config["quantization_config"] = config["quantization"]
     qmap = ops.quant_map(model)
     bpw = ops.compute_bits_per_weight(model)
     out = ctx.stage_dir(plan.id)

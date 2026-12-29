@@ -14,6 +14,9 @@ from mlx_recover.blender_sandbox import (
     HeadlessBlenderSandbox,
     SceneGraphSnapshot,
     SceneObject,
+    compute_bbox_reward,
+    compute_scene_graph_reward,
+    compute_visual_diff_reward,
     discover_blender_binary,
     screen_bpy_script,
 )
@@ -69,6 +72,14 @@ bpy.ops.mesh.primitive_cube_add(size=2.0, location=(0.0, 0.0, 0.0))
         "exec('x = 1')",
         "import shutil\nshutil.rmtree('/tmp/nope')",
         "def broken(:\n  pass",
+        "globals()",
+        "getattr((), '__class__')",
+        "vars()",
+        "x.__class__",
+        "().__class__.__bases__",
+        "getattr((), '__cl' + 'ass__')",
+        "'{0.__class__}'.format(1)",
+        "().__getattribute__('__class__')",
     ],
 )
 def test_screen_bpy_script_blocks_escapes_and_syntax_errors(bad_script: str) -> None:
@@ -190,12 +201,14 @@ bpy.ops.mesh.primitive_cube_add(size=2.0, location=(2.0, 0.0, 1.0))
 bpy.ops.object.camera_add(location=(5.0, -5.0, 3.0))
 bpy.ops.object.light_add(type="SUN", location=(2.0, 2.0, 6.0))
 """
+    target_bounds = ((1.0, -5.0, 0.0), (5.0, 2.0, 6.0))
     record = sandbox.generate_synthetic_pair(
         prompt="Move the cube to (2, 0, 1) and add a camera and sun light.",
         start_script=start_script,
         goal_script=goal_script,
         out_dir=tmp_path,
         target_objects=["Cube", "Camera", "LIGHT"],
+        target_bbox_bounds=target_bounds,
         force_dry_run=True,
     )
 
@@ -224,6 +237,7 @@ bpy.ops.object.light_add(type="SUN", location=(2.0, 2.0, 6.0))
     passing_eval = sandbox.evaluate_script(
         goal_script,
         target_objects=["Cube", "Camera", "LIGHT"],
+        target_bbox_bounds=target_bounds,
         force_dry_run=True,
     )
     failing_eval = BlenderEvalResult(
@@ -265,3 +279,39 @@ bpy.ops.object.light_add(type="SUN", location=(2.0, 2.0, 6.0))
         ]
     )
     assert SceneGraphSnapshot.from_dict(snap.to_dict()) == snap
+
+
+def test_rewards_are_not_vacuous_without_targets_or_reference() -> None:
+    snap = SceneGraphSnapshot(
+        objects=[
+            SceneObject(
+                name="Cube",
+                obj_type="MESH",
+                location=(0.0, 0.0, 0.0),
+                bbox_min=(-1.0, -1.0, -1.0),
+                bbox_max=(1.0, 1.0, 1.0),
+            )
+        ]
+    )
+    assert compute_scene_graph_reward(snap, []) == 0.0
+    assert compute_scene_graph_reward(snap, ["Cube"]) == 1.0
+    assert compute_bbox_reward(snap, None) == 0.0
+    assert compute_bbox_reward(snap, {}) == 0.0
+
+    render = Path("/tmp/soma_render_does_not_exist.png")
+    assert compute_visual_diff_reward(snap, None) == (0.0, False)
+    snap_with_missing_render = SceneGraphSnapshot(objects=snap.objects, render_path=render)
+    assert compute_visual_diff_reward(snap_with_missing_render, render) == (0.0, False)
+
+    # Existing reference render without a target reference is still inactive, not 1.0.
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        cur = Path(td) / "cur.png"
+        cur.write_bytes(b"not-a-real-png")
+        snap_cur = SceneGraphSnapshot(objects=snap.objects, render_path=cur)
+        assert compute_visual_diff_reward(snap_cur, None) == (0.0, False)
+        ref = Path(td) / "ref.png"
+        ref.write_bytes(b"different-bytes")
+        score, active = compute_visual_diff_reward(snap_cur, ref)
+        assert score == 0.0 and active is False  # undecodable images are inactive

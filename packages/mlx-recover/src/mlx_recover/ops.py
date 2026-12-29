@@ -61,8 +61,10 @@ def token_mask(n: int, lengths: mx.array) -> mx.array:
 
 def distill_sum(logits, targets, ids, mask, temperature: float = 1.0):
     """Sum over real tokens of KL(teacher || student), over the teacher's top-k token ids."""
+    if temperature <= 0:
+        raise ValueError(f"temperature must be > 0, got {temperature}")
     logits = mx.take_along_axis(logits, ids, axis=-1)
-    s = 1.0 / temperature
+    s = 1.0 / float(temperature)
     kl = kl_div_loss(s * logits.astype(mx.float32), s * targets.astype(mx.float32))
     return (kl * mask).sum()
 

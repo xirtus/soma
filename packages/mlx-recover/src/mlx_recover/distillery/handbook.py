@@ -110,8 +110,10 @@ def check_source_match(entry: Entry, source_text: str) -> bool:
     the value came from, not that the key describes it: a careless teacher can still attach a real
     quote to a misleading key. Use `--check-entry` where a wrong label would matter.
     """
-    quote, value = _norm_quote(entry.quote), _norm(str(entry.value))
-    ok = bool(quote) and quote in _norm(source_text) and value in quote
+    quote = _norm_quote(entry.quote)
+    raw_value = "" if entry.value is None else str(entry.value)
+    value = _norm(raw_value)
+    ok = bool(quote) and bool(value) and quote in _norm(source_text) and value in quote
     entry.add_check("source_match", ok, "" if ok else "quote not found in source, or value not in quote")
     return ok
 
@@ -140,9 +142,12 @@ def extract_from_source(teacher, path: str, text: str, chunk_chars: int = 2000) 
             key = slug_key(row.get("key", ""))
             if not KEY_RE.match(key):
                 continue
-            if isinstance(row.get("value"), (dict, list)) or row.get("value") is None:
+            value = row.get("value")
+            if isinstance(value, (dict, list)) or value is None:
                 continue
-            e = Entry(key=key, value=row["value"], origin="source", quote=str(row.get("quote", "")), source=path)
+            if isinstance(value, str) and not value.strip():
+                continue
+            e = Entry(key=key, value=value, origin="source", quote=str(row.get("quote", "")), source=path)
             if check_source_match(e, text):
                 e.level = "verified"
             entries.append(e)
@@ -154,8 +159,11 @@ def propose_from_teacher(teacher, key: str, question: str, samples: int = 5, min
     answers = []
     for i in range(samples):
         value = parse_value(teacher.ask(question, system=PROPOSE_SYSTEM, temperature=0.8, seed=i))
-        if value is not None and not isinstance(value, (dict, list)):
-            answers.append(value)
+        if value is None or isinstance(value, (dict, list)):
+            continue
+        if isinstance(value, str) and not value.strip():
+            continue
+        answers.append(value)
     e = Entry(key=key, value=None, origin="teacher_proposed", quote=question)
     if not answers:
         e.add_check("consistency", False, "teacher declined or gave no parseable answer")
@@ -224,9 +232,11 @@ def seal(
     """Write `<out>` as a handbook directory the Soma harness can mount, and return its summary.
 
     `sources` maps source path -> content hash. `verify` is a whole-handbook command (`{handbook}`
-    is the directory); if it exits non-zero nothing is left on disk.
+    is the directory); output is staged first so a nesting or verification failure preserves any
+    existing handbook at `<out>`.
     """
     import shutil
+    import tempfile
 
     import soma_contract as sc
     import tomli_w
@@ -235,11 +245,8 @@ def seal(
     sealed, rejected = resolve(entries, min_level)
     if not sealed:
         raise ValueError(f"no entries reached level {min_level!r}; nothing to seal")
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
-    (out / "facts.json").write_text(json.dumps(_nest({e.key: e.value for e in sealed}), indent=1, sort_keys=True))
+    nested_facts = _nest({e.key: e.value for e in sealed})
     evidence = {e.key: {k: v for k, v in asdict(e).items() if k not in ("key", "value")} for e in sealed}
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True))
     levels = Counter(e.level for e in sealed)
     meta = {
         "schema": "fnords.handbook/0.1",
@@ -254,14 +261,29 @@ def seal(
         "tool": "fnords distillery",
         "sources": [{"path": p, "hash": h} for p, h in sorted((sources or {}).items())],
     }
-    (out / "handbook.toml").write_text(tomli_w.dumps(meta))
 
-    if verify:
-        argv = [a.replace("{handbook}", str(out)) for a in shlex.split(verify)]
-        proc = subprocess.run(argv, capture_output=True, text=True)
-        if proc.returncode != 0:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.", suffix=".tmp", dir=str(out.parent)))
+    try:
+        (staging / "facts.json").write_text(json.dumps(nested_facts, indent=1, sort_keys=True))
+        (staging / "evidence.json").write_text(json.dumps(evidence, indent=1, sort_keys=True))
+        (staging / "handbook.toml").write_text(tomli_w.dumps(meta))
+
+        if verify:
+            argv = [a.replace("{handbook}", str(staging)) for a in shlex.split(verify)]
+            proc = subprocess.run(argv, capture_output=True, text=True)
+            if proc.returncode != 0:
+                raise ValueError(
+                    f"handbook verify command failed ({proc.returncode}): "
+                    f"{(proc.stderr or proc.stdout)[-400:]}"
+                )
+
+        if out.exists():
             shutil.rmtree(out)
-            raise ValueError(f"handbook verify command failed ({proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
+        staging.replace(out)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
 
     # Rejected candidates live outside the handbook directory, so they are never hashed or mounted.
     side = out.with_name(out.name + ".rejected.json")

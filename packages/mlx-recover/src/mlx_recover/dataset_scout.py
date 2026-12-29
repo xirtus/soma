@@ -155,7 +155,7 @@ DOMAIN_PROFILES: dict[str, dict[str, Any]] = {
             {
                 "source": "huggingface",
                 "dataset_id": "bigcode/the-stack-v2-dedup",
-                "license": "permissive",
+                "license": "gated",
                 "downloads": 420000,
                 "modality": "code",
                 "tags": ["code", "rust", "c", "systems", "dedup"],
@@ -165,7 +165,7 @@ DOMAIN_PROFILES: dict[str, dict[str, Any]] = {
             {
                 "source": "huggingface",
                 "dataset_id": "bigcode/starcoderdata",
-                "license": "permissive",
+                "license": "mixed",
                 "downloads": 290000,
                 "modality": "code",
                 "tags": ["code", "rust", "c", "python"],
@@ -257,7 +257,6 @@ _OPEN_LICENSES = {
     "bsd-3-clause",
     "isc",
     "unlicense",
-    "permissive",
 }
 _ATTRIBUTION_LICENSES = {
     "cc-by",
@@ -279,6 +278,7 @@ _RESTRICTED_LICENSES = {
     "non-commercial",
     "proprietary",
     "gated",
+    "mixed",
 }
 
 _MINHASH_PRIME = (1 << 61) - 1

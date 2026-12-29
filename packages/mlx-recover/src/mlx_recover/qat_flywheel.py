@@ -69,11 +69,12 @@ def _atomic_write_text(path: Path, text: str) -> None:
 
 
 def ste_group_quantize_4bit(w: mx.array, group_size: int = 64) -> mx.array:
-    """Symmetric per-group 4-bit fake quantization with Straight-Through Estimator.
+    """Affine per-group 4-bit fake quantization with Straight-Through Estimator.
 
-    Quantizes along the last axis in groups of ``group_size`` using symmetric
-    signed 4-bit integer levels ``[-7, 7]``:
-    ``q = round(clip(w / scale, -7, 7)) * scale``.
+    Matches MLX ``mx.quantize(..., bits=4, mode="affine")`` semantics: each
+    group maps into unsigned levels ``[0, 15]`` via
+    ``q = round(clip((w - lo) / scale, 0, 15))`` and
+    ``w_q = q * scale + lo`` where ``scale = (hi - lo) / 15``.
 
     Forward outputs match exact 4-bit quantized levels, while backward gradients
     flow directly into ``w`` via ``w + mx.stop_gradient(w_q - w)``.
@@ -96,19 +97,28 @@ def ste_group_quantize_4bit(w: mx.array, group_size: int = 64) -> mx.array:
         pad = group_size - rem
         pad_width = [(0, 0)] * (w_f32.ndim - 1) + [(0, pad)]
         w_padded = mx.pad(w_f32, pad_width)
+        mask_padded = mx.pad(mx.ones(w_f32.shape, dtype=mx.float32), pad_width)
         padded_dim = last_dim + pad
     else:
         w_padded = w_f32
+        mask_padded = mx.ones(w_f32.shape, dtype=mx.float32)
         padded_dim = last_dim
 
     leading_shape = w_f32.shape[:-1]
     num_groups = padded_dim // group_size
     grouped = w_padded.reshape(*leading_shape, num_groups, group_size)
+    group_mask = (
+        mask_padded.reshape(*leading_shape, num_groups, group_size) > 0.5
+    )
 
-    max_abs = mx.max(mx.abs(grouped), axis=-1, keepdims=True)
-    scale = mx.where(max_abs > 1e-30, max_abs / 7.0, 1.0)
-    q_int = mx.round(mx.clip(grouped / scale, -7.0, 7.0))
-    w_q_grouped = q_int * scale
+    pos_inf = mx.array(float("inf"), dtype=mx.float32)
+    neg_inf = mx.array(float("-inf"), dtype=mx.float32)
+    lo = mx.min(mx.where(group_mask, grouped, pos_inf), axis=-1, keepdims=True)
+    hi = mx.max(mx.where(group_mask, grouped, neg_inf), axis=-1, keepdims=True)
+    span = hi - lo
+    scale = mx.where(span > 1e-30, span / 15.0, mx.array(1.0, dtype=mx.float32))
+    q_int = mx.round(mx.clip((grouped - lo) / scale, 0.0, 15.0))
+    w_q_grouped = q_int * scale + lo
 
     w_q_padded = w_q_grouped.reshape(*leading_shape, padded_dim)
     if rem != 0:
@@ -254,8 +264,13 @@ def run_qat_cooldown_steps(
     group_size: int = 64,
     weight_decay: float = 0.0,
     loss_fn: Callable[[nn.Module, mx.array, mx.array], mx.array] | None = None,
+    eval_batch_fn: Callable[..., tuple[mx.array, mx.array]] | None = None,
 ) -> dict[str, Any]:
-    """Run STE 4-bit QAT WSD decay cooldown steps and return loss/RMSE diagnostics."""
+    """Run STE 4-bit QAT WSD decay cooldown steps and return loss/RMSE diagnostics.
+
+    When ``eval_batch_fn`` is supplied, loss before/after is measured on that
+    held-out batch instead of reusing a training batch.
+    """
     if steps < 1:
         raise ValueError(f"steps must be >= 1, got {steps}")
     if lr <= 0.0:
@@ -272,7 +287,16 @@ def run_qat_cooldown_steps(
     ]
     accepts_step = len(positional_params) >= 1
 
-    eval_x, eval_y = _call_batch_fn(batch_fn, 0, accepts_step)
+    if eval_batch_fn is not None:
+        eval_sig = inspect.signature(eval_batch_fn)
+        eval_positional = [
+            p
+            for p in eval_sig.parameters.values()
+            if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+        ]
+        eval_x, eval_y = _call_batch_fn(eval_batch_fn, 0, len(eval_positional) >= 1)
+    else:
+        eval_x, eval_y = _call_batch_fn(batch_fn, 0, accepts_step)
     loss_before_arr = active_loss_fn(model, eval_x, eval_y)
     mx.eval(loss_before_arr)
     loss_before = float(loss_before_arr.item())
@@ -283,7 +307,7 @@ def run_qat_cooldown_steps(
 
     loss_history: list[float] = []
     for step in range(steps):
-        bx, by = (eval_x, eval_y) if step == 0 else _call_batch_fn(batch_fn, step, accepts_step)
+        bx, by = _call_batch_fn(batch_fn, step, accepts_step)
         progress = step / max(1, steps)
         # Cosine WSD decay annealing from lr down to 0.1 * lr over cooldown steps.
         step_lr = lr * (0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * progress)))
@@ -351,6 +375,26 @@ def _extract_text_from_content(content: Any) -> str:
                 parts.append(block)
         return "\n".join(parts)
     return ""
+
+
+def _extract_usage_tokens(item: dict[str, Any]) -> tuple[int, int] | None:
+    """Extract ``(input_tokens, output_tokens)`` from a batch result when reported."""
+    candidates: list[Any] = []
+    result_obj = item.get("result")
+    if isinstance(result_obj, dict):
+        message = result_obj.get("message")
+        if isinstance(message, dict):
+            candidates.append(message.get("usage"))
+        candidates.append(result_obj.get("usage"))
+    candidates.append(item.get("usage"))
+    for usage in candidates:
+        if not isinstance(usage, dict):
+            continue
+        in_tokens = usage.get("input_tokens", usage.get("prompt_tokens"))
+        out_tokens = usage.get("output_tokens", usage.get("completion_tokens"))
+        if isinstance(in_tokens, (int, float)) and isinstance(out_tokens, (int, float)):
+            return int(in_tokens), int(out_tokens)
+    return None
 
 
 def _extract_batch_candidate(
@@ -474,6 +518,7 @@ class VerifiedBatchFlywheel:
         self.default_max_tokens = int(default_max_tokens)
         self._task_registry: dict[str, FlywheelTask] = {}
         self.skipped_task_ids: list[str] = []
+        self._pending_estimates: dict[str, dict[str, Any]] = {}
 
     @property
     def remaining_budget_usd(self) -> float:
@@ -540,6 +585,10 @@ class VerifiedBatchFlywheel:
 
             self.spent_usd += est_cost
             self._task_registry[task.task_id] = task
+            self._pending_estimates[task.task_id] = {
+                "est_cost": est_cost,
+                "model": active_model,
+            }
 
             params: dict[str, Any] = {
                 "model": active_model,
@@ -581,11 +630,31 @@ class VerifiedBatchFlywheel:
         total = 0
         accepted = 0
         rejected = 0
+        reconciled_batches = 0
+        reconciled_usd = 0.0
         rejection_reasons: dict[str, int] = {}
         verified_records: list[dict[str, Any]] = []
 
         for item in raw_results:
             total += 1
+            # Reconcile the actual billed token usage against the estimate
+            # reserved when the batch request was built.
+            item_task_id = str(item.get("custom_id") or item.get("task_id") or "")
+            usage = _extract_usage_tokens(item)
+            pending = self._pending_estimates.pop(item_task_id, None)
+            if usage is not None and pending is not None:
+                in_tokens, out_tokens = usage
+                in_rate, out_rate = _resolve_model_pricing(str(pending["model"]))
+                actual_cost = (
+                    (in_tokens / 1_000_000.0) * in_rate
+                    + (out_tokens / 1_000_000.0) * out_rate
+                ) * self.batch_discount
+                self.spent_usd = max(
+                    0.0, self.spent_usd + actual_cost - float(pending["est_cost"])
+                )
+                reconciled_batches += 1
+                reconciled_usd += actual_cost
+
             candidate, status_ok, extract_error = _extract_batch_candidate(
                 item,
                 self._task_registry,
@@ -666,6 +735,9 @@ class VerifiedBatchFlywheel:
             "rejection_reasons": rejection_reasons,
             "verified_jsonl_path": str(verified_jsonl_path),
             "shards_manifest": shards_manifest,
+            "reconciled_batches": reconciled_batches,
+            "reconciled_usd": round(reconciled_usd, 6),
+            "spent_usd": round(self.spent_usd, 6),
         }
 
 

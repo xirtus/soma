@@ -221,7 +221,7 @@ def test_incremental_plan_build_caching_only_rebuilds_modified_tier(tmp_path: Pa
 
 
 def test_swap_organ_atomic_flip_and_sub_millisecond_rollback(tmp_path: Path) -> None:
-    foundry = OrganFoundry()
+    foundry = OrganFoundry(allow_placeholders=True)
     bundle_dir = tmp_path / "agent.soma"
     handbook_v1 = tmp_path / "rust_v1.txt"
     handbook_v1.write_text("(Allocator, guards, Arena)\nCONST_MAGIC = 0xCAFE\n", encoding="utf-8")
@@ -477,7 +477,7 @@ def test_orthogonal_lobe_superposition_prevents_interference() -> None:
 
 
 def test_swap_critic_lobe_identity_and_bundle_cache_interoperability(tmp_path: Path) -> None:
-    foundry = OrganFoundry()
+    foundry = OrganFoundry(allow_placeholders=True)
     bundle_dir = tmp_path / "full.soma"
     soul = tmp_path / "SOUL.md"
     soul.write_text("# Identity\nBe concise and verifiable.\n", encoding="utf-8")
@@ -507,11 +507,23 @@ def test_swap_critic_lobe_identity_and_bundle_cache_interoperability(tmp_path: P
     verified = foundry.verify_bundle(bundle_dir)
     assert verified["active_epoch"] == r_id.new_epoch
 
-    # Verify compatibility with soma.bundle.Bundle when soma-harness is on PYTHONPATH
-    try:
-        from soma.bundle import Bundle
-    except ImportError:
-        return
-    b = Bundle(bundle_dir)
-    doc = b.verify()
-    assert doc["epoch"] == r_id.new_epoch
+
+def test_default_foundry_refuses_synthetic_placeholder_artifacts(tmp_path: Path) -> None:
+    foundry = OrganFoundry()
+    bp = OrganismBlueprint(
+        name="strict-agent",
+        spine=SpineSpec(kind="custom_scratch", model_id="soma-nano-64M", scratch_preset="soma-nano-64M"),
+        critic=CriticSpec(kind="custom_jepa", h_mid_layer=4, sigreg_weight=0.05),
+        lobes=[LobeAdapterSpec(name="coder", kind="qlora", rank=16)],
+    )
+    with pytest.raises(SwapVerificationError, match="placeholder|payload_vectors|no adapter weights"):
+        foundry.build(bp, tmp_path / "strict.soma")
+
+
+def test_fit_platos_key_has_no_gpl_harness_import() -> None:
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[1] / "src" / "mlx_recover" / "organ_foundry.py"
+    text = source.read_text(encoding="utf-8")
+    assert ("from " + "soma.") not in text
+    assert ("import " + "soma ") not in text

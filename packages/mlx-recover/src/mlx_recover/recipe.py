@@ -38,6 +38,8 @@ class CalibConfig(_Strict):
     max_rows: int = 1500
     chunk_chars: int = 1500
     seed: int = 0
+    # Opt back in to repo text under evals/tasks/* and data/candidates/*.
+    include_eval_sources: bool = False
 
     @model_validator(mode="after")
     def _check(self):
@@ -115,9 +117,15 @@ class _Stage(_Strict):
 
 class QuantizeMixed(_Stage):
     stage: Literal["quantize_mixed"]
-    default_bits: int = 4
-    group_size: int = 64
+    default_bits: int = Field(4, ge=2, le=8)
+    group_size: int = Field(64, gt=0)
     rules: list[BitRule] = []
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.default_bits not in (2, 3, 4, 5, 6, 8):
+            raise ValueError(f"quantize_mixed: unsupported default_bits {self.default_bits}")
+        return self
     # For a base that is already quantized (many MLX community models exist only as 4-bit):
     # layers whose rule asks for a different precision are dequantized and quantized again.
     # Layers whose rule matches their current precision are left byte-identical.
@@ -148,11 +156,24 @@ class PlanBits(_Stage):
     high_bits: int = 5
     low_group_size: int = 64
     high_group_size: int = 64
-    # Average bits per weight to aim for over the layers being planned (storage overhead included).
-    target_bpw: float = 4.5
-    num_batches: int = 8
-    # Layers given a fixed precision here are left out of the plan (and of the budget).
+    # Average bits per weight to aim for over the quantized layers, including pinned ones.
+    target_bpw: float = Field(4.5, gt=0)
+    num_batches: int = Field(8, ge=1)
+    # Layers given a fixed quantized precision here stay out of the upgrade plan,
+    # but their bit cost is still counted against the budget. `skip` leaves a
+    # layer in float and outside the quantized bit budget.
     pinned: list[BitRule] = []
+
+    @model_validator(mode="after")
+    def _check(self):
+        allowed = (2, 3, 4, 5, 6, 8)
+        if self.low_bits not in allowed or self.high_bits not in allowed:
+            raise ValueError("plan_bits: bits must be one of 2, 3, 4, 5, 6, 8")
+        if self.low_bits > self.high_bits:
+            raise ValueError("plan_bits: low_bits must be <= high_bits")
+        if self.low_group_size < 1 or self.high_group_size < 1:
+            raise ValueError("plan_bits: group sizes must be positive")
+        return self
 
 
 class ReapPrune(_Stage):
@@ -172,8 +193,8 @@ class TeacherDump(_Stage):
 class RecoverDwq(_Stage):
     stage: Literal["recover_dwq"]
     teacher: Optional[str] = None  # id of a teacher_dump stage; default: the latest
-    learning_rate: float = 1e-6
-    temperature: float = 2.0
+    learning_rate: float = Field(1e-6, gt=0)
+    temperature: float = Field(2.0, gt=0)
     grad_checkpoint: bool = False
 
 
@@ -181,15 +202,16 @@ class RecoverLora(_Stage):
     stage: Literal["recover_lora"]
     teacher: Optional[str] = None
     # LoRA goes only on quantized layers at or below this precision.
-    max_bits: int = 3
+    max_bits: int = Field(3, ge=1, le=32)
     match: list[str] = ["*"]  # extra glob filter on module paths
-    rank: int = 16
-    scale: float = 10.0
-    dropout: float = 0.0
-    epochs: int = 1
-    learning_rate: float = 1e-4
-    temperature: float = 2.0
-    ce_weight: float = 0.0  # mix in next-token cross-entropy on the calibration text
+    rank: int = Field(16, gt=0)
+    # Validated default for the recovery runs in this package (was 10.0).
+    scale: float = Field(2.0, gt=0)
+    dropout: float = Field(0.0, ge=0.0, lt=1.0)
+    epochs: int = Field(1, gt=0)
+    learning_rate: float = Field(1e-4, gt=0)
+    temperature: float = Field(2.0, gt=0)
+    ce_weight: float = Field(0.0, ge=0.0)  # mix in next-token cross-entropy on the calibration text
     keep_if_worse: bool = False
 
 

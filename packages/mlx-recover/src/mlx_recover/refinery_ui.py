@@ -7,9 +7,11 @@ planning recipes, monitoring forge runs, and verifying `.craft` bundles.
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import platform
+import secrets
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -369,7 +371,33 @@ def _collect_receipts(craft_dir: Path) -> list[dict[str, Any]]:
     return out
 
 
-def verify_craft(craft_path_str: str) -> dict[str, Any]:
+def _resolve_craft_path(craft_path_str: str, root: Path) -> tuple[Path | None, str | None]:
+    """Resolve a user-supplied craft path strictly inside the configured root."""
+    if not craft_path_str or not isinstance(craft_path_str, str) or "\x00" in craft_path_str:
+        return None, "missing craft directory path"
+    raw = Path(craft_path_str).expanduser()
+    root_resolved = root.resolve()
+    if not raw.is_absolute():
+        if any(part in ("..", ".") for part in raw.parts):
+            return None, "craft path must stay inside the configured root"
+        candidate = root_resolved / raw
+    else:
+        candidate = raw
+    try:
+        resolved = candidate.resolve()
+        resolved.relative_to(root_resolved)
+    except (OSError, ValueError):
+        return None, f"craft path is outside the configured root {root_resolved}"
+    if resolved == root_resolved:
+        return None, "craft path must name a directory below the configured root"
+    return resolved, None
+
+
+def verify_craft(
+    craft_path_str: str,
+    *,
+    root: Path | str | None = None,
+) -> dict[str, Any]:
     empty = {
         "ok": False,
         "path": craft_path_str,
@@ -389,7 +417,12 @@ def verify_craft(craft_path_str: str) -> dict[str, Any]:
         empty["error"] = "missing craft directory path"
         return empty
 
-    craft_dir = Path(craft_path_str).expanduser()
+    craft_dir, path_error = _resolve_craft_path(
+        craft_path_str, Path(root) if root is not None else Path.cwd()
+    )
+    if craft_dir is None:
+        empty["error"] = path_error
+        return empty
     if not craft_dir.is_dir():
         empty["error"] = f"craft directory does not exist: {craft_dir}"
         return empty
@@ -615,7 +648,9 @@ def run_tokenizer_bench(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     }
 
 
-def eval_blender_script(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+def eval_blender_script(
+    body: dict[str, Any], *, allow_live_blender: bool = False
+) -> tuple[int, dict[str, Any]]:
     """Evaluate a bpy script in HeadlessBlenderSandbox (defaulting to isolated dry-run)."""
     from .blender_sandbox import HeadlessBlenderSandbox
 
@@ -634,6 +669,11 @@ def eval_blender_script(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     raw_dry = body.get("force_dry_run", True)
     if not isinstance(raw_dry, bool):
         return HTTPStatus.BAD_REQUEST, {"error": "'force_dry_run' must be a boolean"}
+    if not raw_dry and not allow_live_blender:
+        return HTTPStatus.FORBIDDEN, {
+            "error": "live Blender execution is disabled; use force_dry_run=true "
+            "or start the studio with --allow-live-blender"
+        }
 
     target_bbox_bounds = body.get("target_bbox_bounds")
     sandbox = HeadlessBlenderSandbox()
@@ -867,7 +907,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h2 style="margin:0;">Recipes</h2>
-          <button class="btn-ghost" onclick="loadRecipes()">Refresh</button>
+          <button class="btn-ghost" data-action="load-recipes">Refresh</button>
         </div>
         <div id="recipes-list" class="muted">Loading recipes...</div>
       </div>
@@ -884,7 +924,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <h2 style="margin:0;">Forge Runs</h2>
-          <button class="btn-ghost" onclick="loadRuns()">Refresh</button>
+          <button class="btn-ghost" data-action="load-runs">Refresh</button>
         </div>
         <div id="runs-list" class="muted">Loading runs...</div>
       </div>
@@ -901,7 +941,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
       <h2>Verify .craft Bundle (soma-contract)</h2>
       <div class="row">
         <input type="text" id="craft-path" placeholder="/path/to/my-model.craft" />
-        <button class="btn" onclick="verifyCraft()">Verify Craft</button>
+        <button class="btn" data-action="verify-craft">Verify Craft</button>
       </div>
     </div>
     <div id="craft-result"></div>
@@ -915,7 +955,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <h2 style="margin:0;">Scratch Presets &amp; Muon+AdamW Savings</h2>
           <div id="agency-presets-meta" class="muted mono" style="font-size:12px; margin-top:4px;">Loading scratch presets...</div>
         </div>
-        <button class="btn-ghost" onclick="loadAgencyPresets()">Refresh Presets</button>
+        <button class="btn-ghost" data-action="load-presets">Refresh Presets</button>
       </div>
       <div id="agency-presets-table" class="muted">Loading...</div>
     </div>
@@ -925,7 +965,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
         <h2 style="margin:0;">Domain Dataset Scout</h2>
         <div class="row" style="flex-wrap:wrap;">
           <div id="agency-domain-buttons" class="chips" style="margin-top:0;"></div>
-          <button class="btn-ghost" onclick="loadAgencyDatasets(ACTIVE_AGENCY_DOMAIN)">Refresh</button>
+          <button class="btn-ghost" data-action="load-datasets">Refresh</button>
         </div>
       </div>
       <div id="agency-datasets-view" class="muted">Loading domain dataset profiles...</div>
@@ -946,7 +986,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <textarea id="tok-bpy" rows="2">import bpy
 bpy.ops.mesh.primitive_cube_add(size=2.0, location=(1.0, 2.0, 0.5))</textarea>
         </label>
-        <button class="btn" onclick="runTokenizerBench()">Run Tokenizer Benchmark</button>
+        <button class="btn" data-action="tokenizer-bench">Run Tokenizer Benchmark</button>
         <div id="tok-bench-result" style="margin-top:12px;"></div>
       </div>
 
@@ -967,7 +1007,7 @@ bpy.ops.object.light_add(type="POINT", location=(3.0, 3.0, 5.0))</textarea>
             <input type="checkbox" id="bpy-dry-run" checked />
             Dry-run AST simulator (bounded, isolated)
           </label>
-          <button class="btn" onclick="evalBlenderScript()">Evaluate bpy Script</button>
+          <button class="btn" data-action="eval-blender">Evaluate bpy Script</button>
         </div>
         <div id="bpy-eval-result"></div>
       </div>
@@ -980,6 +1020,16 @@ let SYS = { total_ram_gb: 32, recommended_wired_ceiling_gb: 22.4 };
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const FNORDS_TOKEN = __FNORDS_TOKEN_JSON__;
+
+async function apiPost(url, payload) {
+  return fetch(url, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-Fnords-Token": FNORDS_TOKEN},
+    body: JSON.stringify(payload),
+  });
 }
 
 document.querySelectorAll("nav.tabs button").forEach(btn => {
@@ -1055,12 +1105,15 @@ async function loadRecipes() {
     return;
   }
   el.innerHTML = data.recipes.map(r => `
-    <div class="list-item" onclick="selectRecipe('${esc(r.file)}', this)">
+    <div class="list-item" data-recipe-file="${esc(r.file)}">
       <div class="title"><span>${esc(r.name)}</span><span class="badge">${r.stage_count} stages</span></div>
       <div class="sub">${esc(r.base || r.file)}</div>
       <div class="chips">${r.stage_types.map(t => `<span class="badge">${esc(t)}</span>`).join("")}</div>
     </div>
   `).join("");
+  el.querySelectorAll(".list-item[data-recipe-file]").forEach(node => {
+    node.addEventListener("click", () => selectRecipe(node.dataset.recipeFile, node));
+  });
 }
 
 async function selectRecipe(file, node) {
@@ -1109,11 +1162,14 @@ async function loadRuns() {
     return;
   }
   el.innerHTML = data.runs.map(r => `
-    <div class="list-item" onclick="selectRun('${esc(r.id)}', this)">
+    <div class="list-item" data-run-id="${esc(r.id)}">
       <div class="title"><span>${esc(r.id)}</span><span class="badge ${esc(r.status)}">${esc(r.status)}</span></div>
       <div class="sub">${r.done_count}/${r.stage_count} done · peak ${r.peak_memory_gb ?? "—"} GB · ${r.total_seconds ?? 0}s</div>
     </div>
   `).join("");
+  el.querySelectorAll(".list-item[data-run-id]").forEach(node => {
+    node.addEventListener("click", () => selectRun(node.dataset.runId, node));
+  });
 }
 
 function fmtNum(v, d) { return (v === null || v === undefined) ? "—" : Number(v).toFixed(d); }
@@ -1163,11 +1219,7 @@ async function verifyCraft() {
   const path = document.getElementById("craft-path").value.trim();
   const out = document.getElementById("craft-result");
   out.innerHTML = '<div class="card muted">Verifying craft bundle...</div>';
-  const res = await fetch("/api/verify-craft", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({path}),
-  });
+  const res = await apiPost("/api/verify-craft", {path});
   const d = await res.json();
   if (!d.ok) {
     out.innerHTML = `
@@ -1276,8 +1328,11 @@ function renderAgencyDomain(domain) {
   if (!AGENCY_DATASETS_CACHE) return;
   const btns = document.getElementById("agency-domain-buttons");
   btns.innerHTML = AGENCY_DATASETS_CACHE.domains.map(dom => `
-    <button class="${dom === domain ? "btn" : "btn-ghost"}" style="padding:6px 10px;font-size:12px;" onclick="renderAgencyDomain('${esc(dom)}')">${esc(dom)}</button>
+    <button class="${dom === domain ? "btn" : "btn-ghost"}" style="padding:6px 10px;font-size:12px;" data-domain="${esc(dom)}">${esc(dom)}</button>
   `).join("");
+  btns.querySelectorAll("button[data-domain]").forEach(btn => {
+    btn.addEventListener("click", () => renderAgencyDomain(btn.dataset.domain));
+  });
 
   const prof = (AGENCY_DATASETS_CACHE.profiles || {})[domain] || {};
   const cands = (AGENCY_DATASETS_CACHE.datasets_by_domain || {})[domain] || [];
@@ -1296,7 +1351,7 @@ function renderAgencyDomain(domain) {
         ${cands.map(c => `
           <tr>
             <td class="mono">${esc(c.source)}</td>
-            <td class="mono"><a href="${esc(c.url)}" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none;">${esc(c.dataset_id)}</a></td>
+            <td class="mono">${/^https?:\/\//i.test(String(c.url || "")) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:none;">${esc(c.dataset_id)}</a>` : esc(c.dataset_id)}</td>
             <td class="mono">${esc(c.modality)}</td>
             <td class="mono">${esc(c.license)}</td>
             <td class="mono">${Number(c.downloads || 0).toLocaleString()}</td>
@@ -1330,11 +1385,7 @@ async function runTokenizerBench() {
     math: document.getElementById("tok-math").value,
     blender_bpy: document.getElementById("tok-bpy").value,
   };
-  const res = await fetch("/api/agency/tokenizer/bench", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({samples}),
-  });
+  const res = await apiPost("/api/agency/tokenizer/bench", {samples});
   const d = await res.json();
   if (!res.ok) {
     out.innerHTML = `<div class="badge err">${esc(d.error || "Benchmark failed")}</div>`;
@@ -1361,14 +1412,10 @@ async function evalBlenderScript() {
     .split(",").map(s => s.trim()).filter(Boolean);
   const forceDryRun = document.getElementById("bpy-dry-run").checked;
 
-  const res = await fetch("/api/agency/blender/eval", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      script,
-      target_objects: targetObjects,
-      force_dry_run: forceDryRun,
-    }),
+  const res = await apiPost("/api/agency/blender/eval", {
+    script,
+    target_objects: targetObjects,
+    force_dry_run: forceDryRun,
   });
   const d = await res.json();
   if (!res.ok) {
@@ -1404,6 +1451,20 @@ async function evalBlenderScript() {
   `;
 }
 
+const ACTIONS = {
+  "load-recipes": () => loadRecipes(),
+  "load-runs": () => loadRuns(),
+  "verify-craft": () => verifyCraft(),
+  "load-presets": () => loadAgencyPresets(),
+  "load-datasets": () => loadAgencyDatasets(ACTIVE_AGENCY_DOMAIN),
+  "tokenizer-bench": () => runTokenizerBench(),
+  "eval-blender": () => evalBlenderScript(),
+};
+document.querySelectorAll("[data-action]").forEach(btn => {
+  const fn = ACTIONS[btn.dataset.action];
+  if (fn) btn.addEventListener("click", fn);
+});
+
 loadSystem();
 loadRecipes();
 loadRuns();
@@ -1424,9 +1485,15 @@ class RefineryServer(ThreadingHTTPServer):
         *,
         recipes_dir: Path,
         runs_dir: Path,
+        crafts_dir: Path | None = None,
+        auth_token: str | None = None,
+        allow_live_blender: bool = False,
     ) -> None:
         self.recipes_dir = recipes_dir
         self.runs_dir = runs_dir
+        self.crafts_dir = (crafts_dir if crafts_dir is not None else Path.cwd()).resolve()
+        self.auth_token = auth_token or secrets.token_urlsafe(32)
+        self.allow_live_blender = bool(allow_live_blender)
         super().__init__(server_address, _RefineryHandler)
 
 
@@ -1443,6 +1510,7 @@ class _RefineryHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
 
@@ -1451,15 +1519,53 @@ class _RefineryHandler(BaseHTTPRequestHandler):
         self.send_response(int(status))
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(body)
+
+    def _loopback_hosts(self) -> set[str]:
+        host = str(self.server.server_address[0] or "127.0.0.1")
+        return {h.lower() for h in ("127.0.0.1", "localhost", "::1", host)}
+
+    def _request_authorized(self) -> bool:
+        token = self.headers.get("X-Fnords-Token", "")
+        if not token:
+            auth = self.headers.get("Authorization", "")
+            if auth.lower().startswith("bearer "):
+                token = auth[7:].strip()
+        if not token or not hmac.compare_digest(token, self.server.auth_token):
+            self._send_json(HTTPStatus.UNAUTHORIZED, {"ok": False, "error": "missing or invalid auth token"})
+            return False
+
+        host_header = self.headers.get("Host", "")
+        host_name = host_header.split(":", 1)[0].strip("[]").lower() if host_header else ""
+        if host_name and host_name not in self._loopback_hosts():
+            self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "host is not loopback"})
+            return False
+
+        origin = self.headers.get("Origin")
+        if origin is not None:
+            parsed_origin = urlparse(origin)
+            origin_host = (parsed_origin.hostname or "").lower()
+            if parsed_origin.scheme != "http" or origin_host not in self._loopback_hosts():
+                self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "cross-origin request rejected"})
+                return False
+            if host_header and parsed_origin.netloc.lower() != host_header.lower():
+                self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "origin does not match host"})
+                return False
+        return True
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
 
         if path in ("/", "/index.html"):
-            self._send_html(HTTPStatus.OK, INDEX_HTML)
+            html = INDEX_HTML.replace(
+                "__FNORDS_TOKEN_JSON__", json.dumps(self.server.auth_token)
+            )
+            self._send_html(HTTPStatus.OK, html)
             return
 
         if path == "/api/system":
@@ -1531,6 +1637,8 @@ class _RefineryHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
+        if not self._request_authorized():
+            return
 
         if path == "/api/verify-craft":
             body = self._read_json_body(max_bytes=65536)
@@ -1539,7 +1647,10 @@ class _RefineryHandler(BaseHTTPRequestHandler):
             if not body.get("path"):
                 self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": "missing 'path' field"})
                 return
-            self._send_json(HTTPStatus.OK, verify_craft(str(body["path"])))
+            self._send_json(
+                HTTPStatus.OK,
+                verify_craft(str(body["path"]), root=self.server.crafts_dir),
+            )
             return
 
         if path == "/api/agency/tokenizer/bench":
@@ -1554,7 +1665,9 @@ class _RefineryHandler(BaseHTTPRequestHandler):
             body = self._read_json_body()
             if body is None:
                 return
-            status, payload = eval_blender_script(body)
+            status, payload = eval_blender_script(
+                body, allow_live_blender=self.server.allow_live_blender
+            )
             self._send_json(status, payload)
             return
 
@@ -1567,10 +1680,21 @@ def make_server(
     *,
     recipes_dir: Optional[str | Path] = None,
     runs_dir: Optional[str | Path] = None,
+    crafts_dir: Optional[str | Path] = None,
+    auth_token: str | None = None,
+    allow_live_blender: bool = False,
 ) -> RefineryServer:
     r_dir = Path(recipes_dir) if recipes_dir is not None else _default_recipes_dir()
     u_dir = Path(runs_dir) if runs_dir is not None else _default_runs_dir()
-    return RefineryServer((host, port), recipes_dir=r_dir, runs_dir=u_dir)
+    c_dir = Path(crafts_dir) if crafts_dir is not None else Path.cwd()
+    return RefineryServer(
+        (host, port),
+        recipes_dir=r_dir,
+        runs_dir=u_dir,
+        crafts_dir=c_dir,
+        auth_token=auth_token,
+        allow_live_blender=allow_live_blender,
+    )
 
 
 def serve(
@@ -1579,12 +1703,26 @@ def serve(
     *,
     recipes_dir: Optional[str | Path] = None,
     runs_dir: Optional[str | Path] = None,
+    crafts_dir: Optional[str | Path] = None,
+    auth_token: str | None = None,
+    allow_live_blender: bool = False,
 ) -> int:
-    httpd = make_server(host, port, recipes_dir=recipes_dir, runs_dir=runs_dir)
+    httpd = make_server(
+        host,
+        port,
+        recipes_dir=recipes_dir,
+        runs_dir=runs_dir,
+        crafts_dir=crafts_dir,
+        auth_token=auth_token,
+        allow_live_blender=allow_live_blender,
+    )
     actual_host, actual_port = httpd.server_address[:2]
     print(f"Fnord's Model Refinery Studio listening on http://{actual_host}:{actual_port}")
     print(f"  recipes: {httpd.recipes_dir}")
     print(f"  runs:    {httpd.runs_dir}")
+    print(f"  crafts:  {httpd.crafts_dir}")
+    print(f"  auth token: {httpd.auth_token}")
+    print("  send Authorization: Bearer <token> or X-Fnords-Token: <token> on POST")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

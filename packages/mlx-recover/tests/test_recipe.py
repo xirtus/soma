@@ -104,7 +104,74 @@ def test_shipped_recipes_parse():
     recipes = sorted((Path(__file__).resolve().parents[1] / "recipes").rglob("*.yaml"))
     assert recipes
     for f in recipes:
-        runner.plan(load_recipe(f))
+        recipe = load_recipe(f)
+        runner.plan(recipe)
+        for stage in recipe.stages:
+            if stage.stage == "package":
+                assert stage.allow_failed_gates is False, f"{f.name} allows failed gates"
+    package_dir = Path(__file__).resolve().parents[1]
+    for name in ("qwen3-1.7b.yaml", "qwen3-4b.yaml"):
+        recipe = load_recipe(package_dir / "recipes" / name)
+        lora = next(s for s in recipe.stages if s.stage == "recover_lora")
+        assert lora.scale == 2.0 and lora.learning_rate == 2.0e-5
+    eval_gate_comment = (package_dir / "recipes" / "eval-gate-qwen3-0.6b.yaml").read_text()
+    assert "21 tasks" in eval_gate_comment
+
+
+@pytest.mark.parametrize(
+    "bad_stage",
+    [
+        {"stage": "quantize_mixed", "default_bits": 7},
+        {"stage": "quantize_mixed", "group_size": 0},
+        {"stage": "recover_lora", "scale": 0.0},
+        {"stage": "recover_lora", "learning_rate": -1.0},
+        {"stage": "recover_lora", "rank": 0},
+        {"stage": "plan_bits", "low_bits": 5, "high_bits": 3},
+        {"stage": "plan_bits", "low_bits": 7, "high_bits": 8},
+        {"stage": "plan_bits", "target_bpw": 0.0},
+        {"stage": "recover_dwq", "temperature": 0.0},
+    ],
+)
+def test_recipe_hyperparameter_validation(bad_stage):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        make([bad_stage])
+
+
+def test_export_helpers_use_real_recipe_and_covering_gate():
+    from types import SimpleNamespace
+
+    from mlx_recover.export import _covering_metrics, _measured_bpw, _recipe_repo_path
+
+    package_dir = Path(__file__).resolve().parents[1]
+    recipe_path = package_dir / "recipes" / "qwen3-1.7b.yaml"
+    recipe = load_recipe(recipe_path)
+    repo_rel, run_rel = _recipe_repo_path(recipe, recipe_path)
+    assert repo_rel.endswith("packages/mlx-recover/recipes/qwen3-1.7b.yaml")
+    assert run_rel == "recipes/qwen3-1.7b.yaml"
+    discovered_rel, _ = _recipe_repo_path(recipe)
+    assert discovered_rel.endswith("recipes/qwen3-1.7b.yaml")
+
+    def plan(id_, kind, model="q", adapter=None):
+        return SimpleNamespace(id=id_, stage=SimpleNamespace(stage=kind), model=model, adapter=adapter)
+
+    plans = [
+        plan("q", "quantize_mixed", model="base"),
+        plan("lora", "recover_lora", model="q"),
+        plan("gate_dwq", "validate_gate", model="q", adapter="lora"),
+        plan("gate_final", "validate_gate", model="q", adapter="lora"),
+        plan("package", "package", model="q", adapter="lora"),
+    ]
+    stages = {
+        "q": {"result": {"bits_per_weight": 4.25}},
+        "lora": {"result": {"adapter": "/tmp/adapter"}},
+        "gate_dwq": {"result": {"passed": True, "adapter": "/tmp/adapter", "metrics": {"ppl_ratio": 1.11}}},
+        "gate_final": {"result": {"passed": True, "adapter": "/tmp/adapter", "metrics": {"ppl_ratio": 1.03}}},
+    }
+    pkg = plans[-1]
+    assert _measured_bpw(plans, stages) == pytest.approx(4.25)
+    assert _covering_metrics(plans, stages, pkg)["ppl_ratio"] == pytest.approx(1.03)
 
 
 def test_a_craft_may_only_adapt_the_seven_projections():

@@ -365,18 +365,35 @@ pub fn code_docs(exclude_suite: &str, synth_per_family: u32, data_dir: Option<&s
     Ok((read_docs(&dst)?, summary))
 }
 
+const DEFAULT_SKIP_GLOBS: &[&str] = &["evals/tasks/*", "data/candidates/*"];
+
+fn effective_skip(skip: &[String], include_eval_sources: bool) -> Vec<String> {
+    let mut out = skip.to_vec();
+    if !include_eval_sources {
+        for glob in DEFAULT_SKIP_GLOBS {
+            for pat in [(*glob).to_string(), format!("*/{glob}")] {
+                if !out.contains(&pat) {
+                    out.push(pat);
+                }
+            }
+        }
+    }
+    out
+}
+
 /// Build `out` from a recipe's `data.calib`.
 pub fn build_from_config(cfg: &CalibConfig, out: &Path) -> Result<Value> {
     let seed = u64::try_from(cfg.seed).map_err(|_| anyhow!("data.calib: seed must be >= 0"))?;
     let (rows, chunk) = (cfg.max_rows as usize, cfg.chunk_chars as usize);
+    let skip = effective_skip(&cfg.skip, cfg.include_eval_sources);
     if cfg.kind == "repos" {
-        return build(&cfg.repos, out, rows, chunk, seed, None, 0.25, &cfg.skip);
+        return build(&cfg.repos, out, rows, chunk, seed, None, 0.25, &skip);
     }
     let (docs, summary) = match &cfg.docs {
         Some(d) => (read_docs(Path::new(d))?, json!({"docs": d})),
         None => code_docs(&cfg.exclude_suite, cfg.synth_per_family, cfg.data_dir.as_deref())?,
     };
-    let mut res = build_code(out, &docs, &cfg.repos, &cfg.mix, rows, chunk, seed, &cfg.skip)?;
+    let mut res = build_code(out, &docs, &cfg.repos, &cfg.mix, rows, chunk, seed, &skip)?;
     res["harvester"] = summary;
     Ok(res)
 }

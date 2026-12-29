@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import threading
 from pathlib import Path
 from urllib.error import HTTPError
@@ -14,10 +15,21 @@ import soma_contract
 from mlx_recover.refinery_ui import make_server
 
 
-def _http_request(url: str, *, method: str = "GET", payload: dict | None = None) -> tuple[int, str, dict]:
+def _http_request(
+    url: str,
+    *,
+    method: str = "GET",
+    payload: dict | None = None,
+    token: str | None = "test-token",
+    headers: dict[str, str] | None = None,
+) -> tuple[int, str, dict]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    headers = {"Content-Type": "application/json"} if payload is not None else {}
-    req = Request(url, data=data, headers=headers, method=method)
+    req_headers = dict(headers or {})
+    if payload is not None:
+        req_headers["Content-Type"] = "application/json"
+    if token:
+        req_headers["X-Fnords-Token"] = token
+    req = Request(url, data=data, headers=req_headers, method=method)
     try:
         with urlopen(req, timeout=5) as resp:
             raw = resp.read().decode("utf-8")
@@ -70,7 +82,10 @@ def studio_env(tmp_path: Path):
     }
     (run_a / "state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
 
-    server = make_server("127.0.0.1", 0, recipes_dir=recipes_dir, runs_dir=runs_dir)
+    server = make_server(
+        "127.0.0.1", 0, recipes_dir=recipes_dir, runs_dir=runs_dir,
+        crafts_dir=tmp_path, auth_token="test-token",
+    )
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -91,6 +106,13 @@ def test_index_html(studio_env):
     assert "Recipes &amp; Planner" in body
     assert "Live Forge Runs" in body
     assert "Craft Verifier" in body
+    # Dynamic selections no longer interpolate into inline JS handlers, and
+    # the session token placeholder is substituted.
+    assert 'onclick="selectRecipe' not in body
+    assert 'onclick="selectRun' not in body
+    assert 'data-recipe-file=' in body and 'data-run-id=' in body
+    assert "__FNORDS_TOKEN_JSON__" not in body
+    assert '"test-token"' in body
 
 
 def test_api_system(studio_env):
@@ -191,6 +213,54 @@ def _make_valid_craft(craft_dir: Path) -> Path:
         encoding="utf-8",
     )
     return craft_dir
+
+
+def test_mutating_endpoints_require_token_and_same_origin(studio_env):
+    base_url, tmp_path = studio_env
+    craft_dir = _make_valid_craft(tmp_path / "auth-craft.craft")
+
+    status, _, data = _http_request(
+        f"{base_url}/api/verify-craft", method="POST", payload={"path": str(craft_dir)}, token=""
+    )
+    assert status == 401 and "error" in data
+
+    status, _, data = _http_request(
+        f"{base_url}/api/verify-craft", method="POST", payload={"path": str(craft_dir)}, token="wrong"
+    )
+    assert status == 401
+
+    status, _, data = _http_request(
+        f"{base_url}/api/verify-craft",
+        method="POST",
+        payload={"path": str(craft_dir)},
+        headers={"Origin": "http://evil.example"},
+    )
+    assert status == 403
+
+    status, _, data = _http_request(
+        f"{base_url}/api/agency/blender/eval",
+        method="POST",
+        payload={"script": "import bpy\n", "force_dry_run": False},
+    )
+    assert status == 403 and "disabled" in data["error"]
+
+
+def test_verify_craft_rejects_paths_outside_root(studio_env):
+    base_url, tmp_path = studio_env
+    outside = tmp_path.parent / f"{tmp_path.name}-outside-craft"
+    _make_valid_craft(outside)
+    try:
+        status, _, res = _http_request(
+            f"{base_url}/api/verify-craft",
+            method="POST",
+            payload={"path": str(outside)},
+        )
+        assert status == 200
+        assert res["ok"] is False
+        assert "outside" in res["error"].lower()
+        assert res["receipts"] == []
+    finally:
+        shutil.rmtree(outside, ignore_errors=True)
 
 
 def test_api_verify_craft_valid_tampered_and_missing(studio_env):

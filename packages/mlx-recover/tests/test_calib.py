@@ -63,6 +63,32 @@ def test_code_repo_share_and_skip(tmp_path):
     assert res["rows_by_source"]["repo"] > 0 and "repo line" in text and "SOLUTION" not in text
 
 
+def test_repo_calibration_excludes_eval_sources_by_default(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "evals" / "tasks").mkdir(parents=True)
+    (repo / "data" / "candidates").mkdir(parents=True)
+    (repo / "src").mkdir(parents=True)
+    (repo / "src" / "lib.rs").write_text("".join(f"// repo line {i}\n" for i in range(200)))
+    (repo / "evals" / "tasks" / "solution.rs").write_text(
+        "".join(f"// EVAL_SOLUTION {i}\n" for i in range(200))
+    )
+    (repo / "data" / "candidates" / "cand.py").write_text(
+        "".join(f"# candidate_data = {i}\n" for i in range(200))
+    )
+    out = tmp_path / "c.jsonl"
+    calib.build([str(repo)], str(out), max_rows=20, chunk_chars=200)
+    text = out.read_text()
+    assert "repo line" in text
+    assert "EVAL_SOLUTION" not in text and "candidate_data" not in text
+    # Explicit opt-in restores eval/candidate sources when truly intended.
+    opt_in = tmp_path / "incl.jsonl"
+    calib.build([
+        str(repo)
+    ], str(opt_in), max_rows=50, chunk_chars=200, include_eval_sources=True)
+    incl_text = opt_in.read_text()
+    assert "EVAL_SOLUTION" in incl_text or "candidate_data" in incl_text
+
+
 def test_repos_skip_globs(tmp_path):
     (tmp_path / "a").mkdir()
     (tmp_path / "b").mkdir()

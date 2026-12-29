@@ -1,4 +1,4 @@
-"""Progressive Loop ILSD Distillation & Relativity EGM Proof Benchmarks.
+"""Progressive Loop ILSD Distillation and synthetic Relativity EGM fixtures.
 
 Implements Tier-2 (LT2) progressive loop curriculum distillation in pure MLX:
 - ``ProgressiveLoopCurriculum``: ramps active loop count ``K = 2 -> 4 -> 8``
@@ -10,7 +10,8 @@ Implements Tier-2 (LT2) progressive loop curriculum distillation in pure MLX:
 - ``ProgressiveLoopDistiller``: composes ``MuonAdamWHybrid``, ``WsdScheduler``,
   and ``ProgressiveLoopCurriculum`` for any looped spine exposing
   ``forward_looped(tokens, rel_coords=None, num_loops=K, return_all_loops=True)``.
-- Proof-of-superiority benchmarks:
+- Synthetic sanity fixtures (toy MLPs, NOT architectural superiority evidence
+  about ``SomaLt2EgmModel`` or ``RelativityEgmBlock``):
   - ``run_zero_shot_structural_scaling_benchmark``
   - ``run_bidirectional_repair_benchmark``
 """
@@ -367,7 +368,7 @@ class ProgressiveLoopDistiller:
 
 
 # ---------------------------------------------------------------------------
-# Proof-of-Superiority Relativity Benchmarks
+# Synthetic Relativity Sanity Fixtures (toy MLPs, not model benchmarks)
 # ---------------------------------------------------------------------------
 
 _PRIMITIVE_SPECS: tuple[tuple[int, int], ...] = (
@@ -506,6 +507,13 @@ class _AbsPosOffsetBaseline(nn.Module):
     def __call__(self, type_ids: mx.array, abs_pos: mx.array) -> mx.array:
         clamped_pos = mx.minimum(abs_pos, self.max_train_fields - 1)
         h = self.type_emb(type_ids) + self.pos_emb(clamped_pos)
+        # Causal prefix context so the baseline observes the full preceding field
+        # sequence rather than scoring each field in isolation.
+        seq_len = h.shape[1]
+        idx = mx.arange(seq_len, dtype=mx.float32)
+        lower = (idx[None, :] <= idx[:, None]).astype(h.dtype)
+        context = mx.matmul(lower[None, :, :], h) / (idx + 1.0)[None, :, None]
+        h = h + context
         h = nn.gelu(self.fc1(h))
         return self.fc2(h).squeeze(-1) * self.train_max_bytes
 
@@ -520,8 +528,9 @@ def run_zero_shot_structural_scaling_benchmark(
     1. Relative-coordinate EGM offset predictor on 16..``train_max_bytes`` layouts.
     2. Absolute-position baseline on the exact same 16..``train_max_bytes`` layouts.
 
-    Evaluates zero-shot on 64..``test_max_bytes`` nested C/Rust structs and
-    returns ``rel_egm_acc >= 0.99 > abs_baseline_acc``.
+    This is a synthetic fixture comparing two toy MLPs on a hand-generated
+    layout task. It is not evidence about ``SomaLt2EgmModel`` or
+    ``RelativityEgmBlock`` architecture superiority.
     """
     mx.random.seed(42)
     rng = np.random.default_rng(42)
@@ -649,11 +658,13 @@ def run_zero_shot_structural_scaling_benchmark(
         "num_train_structs": len(train_structs),
         "num_test_structs": len(test_structs),
         "egm_final_energy": float(test_energy),
+        "synthetic_fixture": True,
+        "claims_model_superiority": False,
     }
 
 
 class _CausalRepairBaseline(nn.Module):
-    """Unidirectional causal attention baseline trying to predict masked line 1."""
+    """Unidirectional causal attention baseline predicting the masked final slot."""
 
     def __init__(self, vocab_size: int, num_classes: int, seq_len: int, d_model: int = 32) -> None:
         super().__init__()
@@ -678,11 +689,12 @@ class _CausalRepairBaseline(nn.Module):
         mask = mx.where(causal, mx.array(0.0, dtype=mx.float32), mx.array(-1e9, dtype=mx.float32))
         probs = mx.softmax(scores + mask[None, :, :], axis=-1)
         out = h + self.o_proj(probs @ v)
-        return self.head(out[:, 0, :])
+        # Read the target/masked slot after observing the preceding constraint.
+        return self.head(out[:, -1, :])
 
 
 class _BidirectionalRelativityEgm(nn.Module):
-    """Bidirectional Relativity EGM settling from line ``seq_len`` to line 1 in one pass."""
+    """Toy bidirectional relative-attention fixture (not ``RelativityEgmBlock``)."""
 
     def __init__(self, vocab_size: int, num_classes: int, seq_len: int, d_model: int = 32) -> None:
         super().__init__()
@@ -712,21 +724,21 @@ class _BidirectionalRelativityEgm(nn.Module):
         scores = (q @ k.transpose(0, 2, 1)) * self.scale + bias[None, :, :]
         probs = mx.softmax(scores, axis=-1)
         eq_state = self.o_proj(probs @ v)
-        # Equilibrium energy between line 1 settled state and line seq_len anchor projection.
-        anchor_state = self.o_proj(v[:, -1, :])
-        egm_energy = 0.5 * mx.mean((eq_state[:, 0, :] - anchor_state) ** 2)
-        logits = self.head(h[:, 0, :] + eq_state[:, 0, :])
+        # Equilibrium energy between the masked target slot and the observed constraint.
+        anchor_state = self.o_proj(v[:, 0, :])
+        egm_energy = 0.5 * mx.mean((eq_state[:, -1, :] - anchor_state) ** 2)
+        logits = self.head(h[:, -1, :] + eq_state[:, -1, :])
         return logits, egm_energy
 
 
 def run_bidirectional_repair_benchmark(seq_len: int = 40) -> dict[str, Any]:
-    """Benchmark line-1 constraint repair when ground truth is revealed only on line ``seq_len``.
+    """Synthetic sequence-infill fixture with a constraint and a masked target slot.
 
-    Line 1 (index 0) is masked, lines 2..``seq_len-1`` are neutral bridge tokens,
-    and line ``seq_len`` (index ``seq_len - 1``) reveals one of 4 lock/type
-    constraints. Shows unidirectional causal propagation fails while bidirectional
-    Relativity EGM settles backward from line ``seq_len`` to line 1 in one pass
-    with ``egm_repair_acc == 1.0``.
+    Line 1 (index 0) reveals one of 4 lock/type constraints, lines 2..``seq_len-1``
+    are neutral bridge tokens, and the final line (index ``seq_len - 1``) is
+    masked. Both toy baselines predict at that final target position after
+    observing the full preceding constraint. This is a synthetic unit fixture,
+    not evidence about ``SomaLt2EgmModel`` or bidirectional architecture.
     """
     if seq_len < 4:
         raise ValueError(f"seq_len must be >= 4, got {seq_len}")
@@ -738,9 +750,9 @@ def run_bidirectional_repair_benchmark(seq_len: int = 40) -> dict[str, Any]:
     # Build deterministic dataset covering all 4 lock/type invariants.
     batch_size = 32
     tokens_np = np.ones((batch_size, seq_len), dtype=np.int32)  # NEUTRAL everywhere
-    tokens_np[:, 0] = 0  # Mask line 1
     labels_np = np.arange(batch_size, dtype=np.int32) % num_classes
-    tokens_np[:, -1] = 2 + labels_np  # Reveal lock/type on line seq_len
+    tokens_np[:, 0] = 2 + labels_np  # Reveal lock/type constraint up front
+    tokens_np[:, -1] = 0  # Masked target slot at the final line
 
     tokens = mx.array(tokens_np)
     labels = mx.array(labels_np)
@@ -795,6 +807,8 @@ def run_bidirectional_repair_benchmark(seq_len: int = 40) -> dict[str, Any]:
         "num_classes": int(num_classes),
         "egm_energy": float(egm_energy.item()),
         "passes": 1,
+        "synthetic_fixture": True,
+        "claims_model_superiority": False,
     }
 
 

@@ -217,6 +217,52 @@ def test_dataset_scout_archive_org_metadata_mocked() -> None:
     assert len(meta["download_urls"]) == 4
 
 
+def test_bigcode_datasets_are_not_ranked_as_permissive() -> None:
+    from mlx_recover.dataset_scout import _license_score
+
+    scout = DatasetScout()
+    candidates = {c.dataset_id: c for c in scout.scout_domain("systems_rust_code")}
+    assert candidates["bigcode/the-stack-v2-dedup"].license == "gated"
+    assert candidates["bigcode/starcoderdata"].license == "mixed"
+    assert candidates["bigcode/the-stack-v2-dedup"].score < 0.8
+    assert candidates["bigcode/starcoderdata"].score < 0.8
+    assert _license_score("permissive") < 1.0
+
+
+def test_tokenizer_load_and_train_validation(tmp_path: Path) -> None:
+    tok = SomaBpeTokenizer.train_from_texts(CORPUS_SAMPLES * 2, vocab_size=360, backend="python_bpe")
+    path = tmp_path / "tok.json"
+    tok.save(path)
+    base = json.loads(path.read_text())
+
+    with pytest.raises(ValueError):
+        SomaBpeTokenizer.train_from_texts(CORPUS_SAMPLES, vocab_size=0, backend="python_bpe")
+    with pytest.raises(ValueError):
+        SomaBpeTokenizer.train_from_texts(CORPUS_SAMPLES, vocab_size=360, control_tokens=[""], backend="python_bpe")
+
+    bad = dict(base)
+    bad["format"] = "nope"
+    p = tmp_path / "bad_format.json"
+    p.write_text(json.dumps(bad))
+    with pytest.raises(ValueError, match="Unsupported tokenizer format"):
+        SomaBpeTokenizer.load(p)
+
+    bad = json.loads(json.dumps(base))
+    ids = list(bad["python_bpe"]["vocab"].items())
+    bad["python_bpe"]["vocab"] = {ids[0][0]: 0, ids[1][0]: 0}
+    p = tmp_path / "dup_ids.json"
+    p.write_text(json.dumps(bad))
+    with pytest.raises(ValueError):
+        SomaBpeTokenizer.load(p)
+
+    bad = json.loads(json.dumps(base))
+    bad["control_tokens"] = [""]
+    p = tmp_path / "bad_controls.json"
+    p.write_text(json.dumps(bad))
+    with pytest.raises(ValueError):
+        SomaBpeTokenizer.load(p)
+
+
 def test_scout_domain_profiles_and_live_merge() -> None:
     assert set(DOMAIN_PROFILES) >= {"ancient_historical", "blender_3d", "systems_rust_code", "math_reasoning"}
     scout = DatasetScout()

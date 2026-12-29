@@ -148,7 +148,7 @@ def test_craft_bundle_conforms_to_contract(full_run):
     doc = sc.verify_craft_dir(craft, base_hash=sc.tree_hash(res["recover_dwq"]["model"]))
     assert doc["schema"] == "soma.craft/0.2"
     assert doc["kind"] == "lora" and doc["adapter"]["fused"] is False
-    assert doc["adapter"]["alpha"] == 40.0  # scale 10 * rank 4
+    assert doc["adapter"]["alpha"] == 8.0  # default scale 2 * rank 4
     # Contract v0.2, rule lora-targets: full module paths, each ending in one of the seven projections.
     assert doc["adapter"]["target_modules"] and all(m.startswith("model.layers.") for m in doc["adapter"]["target_modules"])
     sc.validate(doc, "craft")
@@ -294,23 +294,61 @@ def test_requantize_an_already_quantized_base(tiny, tmp_path):
 
     stages = [
         {"stage": "teacher_dump", "top_k": 32},
-        dict(QUANT, rules=[{"match": "*.switch_mlp.*", "bits": 2}], requantize=True),
+        dict(
+            QUANT,
+            rules=[
+                {"match": "*embed_tokens", "skip": True},
+                {"match": "*.switch_mlp.*", "bits": 2},
+            ],
+            requantize=True,
+        ),
         {"stage": "validate_gate"},
     ]
     r = recipe(tiny, stages, num_samples=16, num_valid=8).model_copy(update={"base": q4})
     ctx = runner.run(r, workdir=tmp_path / "b", log=lambda s: None)
     res = ctx.result("quantize_mixed")
-    assert res["requantized_layers"] == 9 and res["layers_by_bits"]["2"] == 9
+    assert res["requantized_layers"] == 10 and res["layers_by_bits"]["2"] == 9
 
     before = mx.load(str(Path(q4) / "model.safetensors"))
     after = mx.load(str(Path(res["model"]) / "model.safetensors"))
     key = "model.layers.0.self_attn.q_proj.weight"
     assert mx.array_equal(before[key], after[key])  # untouched layer is identical
     assert before["model.layers.0.mlp.switch_mlp.up_proj.weight"].shape != after["model.layers.0.mlp.switch_mlp.up_proj.weight"].shape
+    # skip:true restores the already-quantized embedding to float with correct metadata.
+    original = mx.load(str(Path(tiny["model"]) / "model.safetensors"))
+    assert "model.embed_tokens.scales" not in after
+    assert after["model.embed_tokens.weight"].shape == original["model.embed_tokens.weight"].shape
+    assert before["model.embed_tokens.weight"].shape != after["model.embed_tokens.weight"].shape
     assert ctx.result("validate_gate")["metrics"]["kl"] > 0
 
     with pytest.raises(ValueError, match="already quantized"):
         runner.run(r.model_copy(update={"stages": [QuantizeMixedNoRequant]}), workdir=tmp_path / "c", log=lambda s: None)
+
+
+def test_plan_bits_allocate_counts_pinned_fixed_layers():
+    from types import SimpleNamespace
+
+    from mlx_recover.stages.plan_bits import _cost, allocate
+
+    cfg = SimpleNamespace(
+        low_bits=3,
+        high_bits=5,
+        low_group_size=64,
+        high_group_size=64,
+        target_bpw=4.0,
+    )
+    rows = [
+        {"path": "a", "size": 750, "sensitivity": 2.0},
+        {"path": "b", "size": 250, "sensitivity": 1.0},
+    ]
+    fixed = [{"path": "embed", "size": 250, "bits_per_weight": _cost(4, 64)}]
+    plan, bpw = allocate(rows, cfg, fixed_layers=fixed)
+    assert bpw <= cfg.target_bpw + 1e-6
+    # Without fixed accounting the planner would have upgraded b and reported 4.0,
+    # but the pinned 4-bit embedding pushes the real model over target.
+    _, bpw_without_fixed = allocate(rows, cfg)
+    assert bpw_without_fixed == pytest.approx(4.0)
+    assert bpw < 4.0
 
 
 def test_plan_bits_spends_the_budget_on_sensitive_layers(tiny, tmp_path, capsys):
@@ -383,7 +421,7 @@ def test_suite_gate_runs_the_verifier_contract(tiny, tmp_path, monkeypatch):
         "import json,sys\n"
         "endpoint, model, out, seed = sys.argv[1:5]\n"
         "assert endpoint.startswith('http://127.0.0.1:')\n"
-        "score = 0.4 if '/stages/' in model else 0.6\n"
+        "score = 0.6 if 'gate_base' in out else 0.4\n"
         "json.dump({'suite': {'id': 's', 'hash': 'blake3:x'}, 'metrics': {'pass_rate': score, 'pass_rate/compile': 0.9}}, open(out, 'w'))\n"
     )
     suite = {"cmd": [sys.executable, str(script), "{endpoint}", "{model}", "{out}", "{seed}"], "min_score": 0.5}
@@ -454,9 +492,13 @@ def test_heldout_split_reports_kl_against_the_teacher(tiny, tmp_path):
     m0, m1 = ctx.result("g0")["metrics"], ctx.result("g1")["metrics"]
     assert m0["heldout_kl"] < 1e-3 and m0["heldout_top1_agreement"] > 0.99
     assert m1["heldout_kl"] > m0["heldout_kl"] and "heldout_ppl_ratio" in m1 and m1["heldout_tokens"] > 0
-    # A different heldout file is caught instead of scored against the wrong teacher rows.
+    # A different heldout file changes the teacher_dump digest and re-dumps instead of
+    # scoring against stale teacher rows.
+    d_before = {p.id: p.digest for p in runner.plan(r)}
     held.write_text("\n".join(lines[:20]) + "\n")
     r2 = recipe(tiny, [{"stage": "teacher_dump", "top_k": 32}, {"stage": "validate_gate", "id": "g2"}],
                 heldout=str(held), num_samples=32, num_valid=8, num_test=8)
-    with pytest.raises(RuntimeError, match="not dumped on these data.heldout rows"):
-        runner.run(r2, workdir=tmp_path / "w", log=lambda s: None)  # dump skipped (same digest), gate runs
+    d_after = {p.id: p.digest for p in runner.plan(r2)}
+    assert d_after["teacher_dump"] != d_before["teacher_dump"]
+    ctx2 = runner.run(r2, workdir=tmp_path / "w", log=lambda s: None)
+    assert ctx2.result("g2")["metrics"]["heldout_kl"] < 1e-3

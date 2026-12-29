@@ -59,13 +59,15 @@ def _calib(args) -> int:
         mix = dict(zip(("synth", "task", "repo"), args.mix))
         cfg = CalibConfig(kind="code", repos=args.sources, skip=args.skip, exclude_suite=args.exclude_suite,
                           synth_per_family=args.synth_per_family, mix=mix, docs=args.docs,
-                          max_rows=args.max_rows, chunk_chars=args.chunk_chars, seed=args.seed)
+                          max_rows=args.max_rows, chunk_chars=args.chunk_chars, seed=args.seed,
+                          include_eval_sources=args.include_eval_sources)
         print(json.dumps(build_from_config(cfg, args.out), indent=1))
         return 0
     if not args.sources:
         raise SystemExit("calib: give the directories to read")
     print(json.dumps(build(args.sources, args.out, args.max_rows, args.chunk_chars, args.seed,
-                           chat=args.chat, chat_share=args.chat_share, skip=args.skip), indent=1))
+                           chat=args.chat, chat_share=args.chat_share, skip=args.skip,
+                           include_eval_sources=args.include_eval_sources), indent=1))
     return 0
 
 
@@ -106,6 +108,9 @@ def _ui(args) -> int:
         port=args.port,
         recipes_dir=args.recipes_dir,
         runs_dir=args.runs_dir,
+        crafts_dir=args.crafts_dir,
+        auth_token=args.auth_token,
+        allow_live_blender=args.allow_live_blender,
     )
 
 
@@ -114,7 +119,10 @@ def _export(args) -> int:
 
     recipe = load_recipe(args.recipe)
     workdir = Path(args.workdir or recipe.workdir or f"runs/{recipe.name}")
-    print(json.dumps(export(recipe, workdir, Path(args.out), args.repo_id, args.craft_repo_id), indent=1))
+    print(json.dumps(export(
+        recipe, workdir, Path(args.out), args.repo_id, args.craft_repo_id,
+        recipe_path=args.recipe,
+    ), indent=1))
     return 0
 
 
@@ -145,6 +153,8 @@ def main(argv=None) -> int:
     c.add_argument("sources", nargs="*", help="directories to read (kind code: only for a repo share)")
     c.add_argument("--kind", choices=["repos", "code"], default="repos")
     c.add_argument("--skip", action="append", default=[], help="glob on paths relative to a source root (repeatable)")
+    c.add_argument("--include-eval-sources", action="store_true",
+                   help="do not auto-exclude evals/tasks/* and data/candidates/* from repo text")
     c.add_argument("--exclude-suite", choices=["smoke", "full"], default="smoke", help="kind code: eval tier the gate scores")
     c.add_argument("--synth-per-family", type=int, default=100)
     c.add_argument("--mix", type=float, nargs=3, default=[0.5, 0.5, 0.0], metavar=("SYNTH", "TASK", "REPO"))
@@ -161,6 +171,10 @@ def main(argv=None) -> int:
     u.add_argument("--port", type=int, default=7890, help="bind port (default: 7890)")
     u.add_argument("--recipes-dir", help="directory containing recipe *.yaml files")
     u.add_argument("--runs-dir", help="directory containing run workdirs with state.json")
+    u.add_argument("--crafts-dir", help="root directory for craft verification paths (default: cwd)")
+    u.add_argument("--auth-token", help="explicit bearer token for mutating API calls (default: random per session)")
+    u.add_argument("--allow-live-blender", action="store_true",
+                   help="allow force_dry_run=false to execute headless Blender from the local UI")
     u.set_defaults(fn=_ui)
 
     x = sub.add_parser("export", help="write publishable folders: the quantized base with a model card, and its craft re-pinned to it")

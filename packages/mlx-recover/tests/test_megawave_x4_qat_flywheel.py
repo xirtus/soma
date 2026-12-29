@@ -43,7 +43,7 @@ def test_ste_group_quantize_4bit_exact_levels_and_finite_gradients():
     assert w_q.shape == w.shape
     assert w_q.dtype == w.dtype
 
-    # Verify exact symmetric 4-bit per-group levels: q in {-7, ..., 7}.
+    # Verify exact MLX affine 4-bit per-group levels: q in {0, ..., 15}.
     w_np = np.array(w)
     wq_np = np.array(w_q)
     for row in range(4):
@@ -51,12 +51,14 @@ def test_ste_group_quantize_4bit_exact_levels_and_finite_gradients():
             sl = slice(g_idx * group_size, (g_idx + 1) * group_size)
             grp = w_np[row, sl]
             grp_q = wq_np[row, sl]
-            scale = np.max(np.abs(grp)) / 7.0
-            levels = grp_q / scale
+            lo, hi = float(np.min(grp)), float(np.max(grp))
+            scale = (hi - lo) / 15.0
+            assert scale > 0.0
+            levels = (grp_q - lo) / scale
             rounded_levels = np.round(levels)
             assert np.allclose(levels, rounded_levels, atol=1e-5)
-            assert np.all(rounded_levels >= -7.0)
-            assert np.all(rounded_levels <= 7.0)
+            assert np.all(rounded_levels >= -1e-5)
+            assert np.all(rounded_levels <= 15.0 + 1e-5)
 
     # Non-divisible last dimension and zero group stability.
     w_partial = mx.concatenate(
@@ -134,6 +136,25 @@ def test_run_qat_cooldown_steps_decreases_quantized_loss():
     assert math.isfinite(stats["quant_rmse_after"])
     assert stats["quant_rmse_before"] > 0.0
     assert stats["loss_after"] < stats["loss_before"]
+
+    # Held-out evaluation batch is used for before/after loss when supplied.
+    eval_calls = []
+
+    def eval_batch_fn():
+        eval_calls.append(True)
+        return x_fixed, y_fixed
+
+    stats_heldout = run_qat_cooldown_steps(
+        mlp,
+        batch_fn=lambda: (x_fixed, y_fixed),
+        steps=2,
+        lr=5e-2,
+        group_size=32,
+        eval_batch_fn=eval_batch_fn,
+    )
+    assert len(eval_calls) == 1
+    assert math.isfinite(stats_heldout["loss_before"])
+    assert math.isfinite(stats_heldout["loss_after"])
 
 
 def test_verified_batch_flywheel_budget_and_ingest_shards(tmp_path: Path):
@@ -304,3 +325,47 @@ def test_verified_batch_flywheel_budget_and_ingest_shards(tmp_path: Path):
     assert "bpy.ops.mesh.primitive_cube_add" in decoded
     assert "\\boxed{391}" in decoded
     assert "unwrap()" not in decoded
+
+
+def test_verified_batch_flywheel_reconciles_actual_usage(tmp_path: Path) -> None:
+    flywheel = VerifiedBatchFlywheel(monthly_budget_usd=1.0)
+    task = FlywheelTask(
+        task_id="usage_01",
+        domain="math",
+        prompt="Compute 2 + 2 and wrap answer in \\boxed{...}.",
+        verifier_spec={"required_substring": "\\boxed{4}"},
+        max_tokens=2048,
+    )
+    flywheel.build_batch_requests(
+        [task],
+        model="claude-sonnet-4-20250514",
+        out_jsonl_path=tmp_path / "batch.jsonl",
+    )
+    estimated_spend = flywheel.spent_usd
+    assert estimated_spend > 0.0
+
+    results = [
+        {
+            "custom_id": "usage_01",
+            "result": {
+                "type": "succeeded",
+                "message": {
+                    "role": "assistant",
+                    "content": [{"type": "text", "text": "2 + 2 = 4, so \\boxed{4}."}],
+                    "usage": {"input_tokens": 12, "output_tokens": 8},
+                },
+            },
+        }
+    ]
+    summary = flywheel.ingest_and_verify_batch_results(
+        results,
+        verifier_fn=lambda candidate: candidate["verifier_spec"]["required_substring"]
+        in candidate["completion"],
+        out_shards_dir=tmp_path / "shards",
+    )
+    assert summary["accepted"] == 1
+    assert summary["reconciled_batches"] == 1
+    # Actual usage was far below the max_tokens reservation, freeing budget.
+    assert summary["spent_usd"] < round(estimated_spend, 6)
+    assert summary["spent_usd"] == pytest.approx(flywheel.spent_usd, abs=1e-6)
+    assert flywheel.remaining_budget_usd > 1.0 - estimated_spend

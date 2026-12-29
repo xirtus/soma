@@ -280,3 +280,29 @@ def test_soma_lt2_egm_presets_looped_depths_ilsd_and_grad() -> None:
         for g in matched:
             mx.eval(g)
             assert bool(mx.all(mx.isfinite(g)).item())
+
+
+def test_soma_lt2_egm_future_tokens_do_not_leak_into_past_logits() -> None:
+    mx.random.seed(17)
+    model = SomaLt2EgmModel("soma-lt2-tiny")
+    # Activate the EGM bridge so the block contributes to hidden states.
+    model.core_l2.bridge_scale = mx.ones((1,), dtype=mx.float32) * 0.5
+    mx.eval(model.parameters())
+
+    tokens_a = mx.array([[1, 2, 3, 4, 5, 6, 7, 8]], dtype=mx.int32)
+    tokens_b = mx.array([[1, 2, 3, 4, 5, 99, 98, 97]], dtype=mx.int32)
+    out_a = model.forward_looped(tokens_a, num_loops=2, return_all_loops=True)
+    out_b = model.forward_looped(tokens_b, num_loops=2, return_all_loops=True)
+    mx.eval(
+        out_a["logits"],
+        out_b["logits"],
+        out_a["h_mid"],
+        out_b["h_mid"],
+        *out_a["loop_logits"],
+        *out_b["loop_logits"],
+    )
+    # Positions <= 4 must be bit-identical when tokens at positions > 4 change.
+    assert mx.array_equal(out_a["logits"][:, :5, :], out_b["logits"][:, :5, :]).item()
+    assert mx.array_equal(out_a["h_mid"][:, :5, :], out_b["h_mid"][:, :5, :]).item()
+    for la, lb in zip(out_a["loop_logits"], out_b["loop_logits"]):
+        assert mx.array_equal(la[:, :5, :], lb[:, :5, :]).item()
