@@ -57,7 +57,7 @@ pub fn tree_hash(dir: &Path) -> Result<String> {
 pub fn craft_files(dir: &Path) -> Result<Vec<(String, u64, String)>> {
     let fs = Dir::new(dir);
     let mut paths: Vec<String> = fs
-        .files("")
+        .files(".")
         .map_err(|e| anyhow!(e))?
         .into_iter()
         .map(|p| p.trim_start_matches('/').to_string())
