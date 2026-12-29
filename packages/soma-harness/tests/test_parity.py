@@ -139,9 +139,10 @@ def test_rust_promotion_is_read_by_python(tmp_path):
     assert mine == theirs
     assert sorted(p.relative_to(proot).as_posix() for p in (proot / "staging").rglob("*")) == sorted(p.relative_to(root).as_posix() for p in (root / "staging").rglob("*"))
 
-    # The harness carries on from the epoch soma-core wrote, and soma-core from the harness's.
+    # The harness carries on from the epoch soma-core wrote, and soma-core
+    # continues along the epoch ancestry.
     assert b.rollback()["epoch"] == 1
-    assert _cli("rollback", root).split() == ["live", "2"]
+    assert _cli("rollback", root).split() == ["live", "0"]
     assert "live 2 ok true" in _cli("history", proot)
 
     # A gate that fails: nothing changes, the staged copy is gone.
