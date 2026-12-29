@@ -47,6 +47,10 @@ pub fn dump(
 ) -> Result<Value> {
     let dt = parse_dtype(dtype)?;
     let none = Overrides::new();
+    if out.exists() {
+        std::fs::remove_dir_all(out)?;
+    }
+    std::fs::create_dir_all(out)?;
     let mut counts = serde_json::Map::new();
     let mut k_used = k;
     for (split, data) in splits {
@@ -131,6 +135,10 @@ pub fn dump_layerwise(
 ) -> Result<Value> {
     let dt = parse_dtype(dtype)?;
     let none = Overrides::new();
+    if out.exists() {
+        std::fs::remove_dir_all(out)?;
+    }
+    std::fs::create_dir_all(out)?;
     std::fs::create_dir_all(scratch)?;
     let mut files: Vec<(String, usize, PathBuf)> = Vec::new();
     for (split, data) in splits {

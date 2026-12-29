@@ -105,12 +105,22 @@ impl MlxTeacher {
 
     /// Token ids generated for `prompt` (without the end-of-sequence token).
     pub fn generate_ids(&self, prompt: &str, opts: Ask) -> Result<Vec<u32>> {
+        if !opts.temperature.is_finite() || opts.temperature < 0.0 {
+            return Err(anyhow!("teacher temperature must be finite and >= 0"));
+        }
         if let Some(seed) = opts.seed {
             mlx_rs::random::seed(seed)?;
         }
         let (text, special) = self.prompt(prompt, opts.system)?;
         let enc = self.tok.encode(text, special).map_err(|e| anyhow!("tokenizer: {e}"))?;
         let mut seq: Vec<i32> = enc.get_ids().iter().map(|x| *x as i32).collect();
+        if seq.is_empty() {
+            if let Some(id) = self.bos_token.as_deref().and_then(|t| self.tok.token_to_id(t)) {
+                seq.push(id as i32);
+            } else {
+                return Err(anyhow!("teacher prompt tokenized to zero tokens and no BOS token is configured"));
+            }
+        }
         let start = seq.len();
         let mut cache = KvCache::default();
         let mut feed = seq.clone();

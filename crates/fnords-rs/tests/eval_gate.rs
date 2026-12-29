@@ -21,7 +21,10 @@ fn root() -> PathBuf {
 fn python_ok() -> bool {
     let ok = Command::new("python3").args(["-c", "import blake3"]).output().is_ok_and(|o| o.status.success());
     if !ok {
-        eprintln!("python3 with blake3 not found; skipped the eval-suite gate test");
+        if std::env::var_os("CI").is_some() {
+            panic!("python3 with blake3 is required in CI (install ./packages/soma-contract and blake3)");
+        }
+        eprintln!("python3 with blake3 not found; skipped the eval-suite gate test locally");
     }
     ok
 }

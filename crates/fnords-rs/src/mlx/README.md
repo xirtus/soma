@@ -79,4 +79,4 @@ Notes
 
 Drive it until the CLI lands: `cargo run --release --features mlx --example mlx_dwq -- run recipe.yaml`.
 
-[mlx-rs]: https://github.com/oxideai/mlx-rs
+[mlx-rs]: https://github.com/oxiglade/mlx-rs

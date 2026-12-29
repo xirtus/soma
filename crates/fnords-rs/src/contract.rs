@@ -7,23 +7,34 @@ use soma_core::host::Dir;
 use soma_core::value::Value as V;
 use std::path::Path;
 
-pub fn to_soma(v: &J) -> V {
+pub fn to_soma(v: &J) -> Result<V> {
     match v {
-        J::Null => V::Null,
-        J::Bool(b) => V::Bool(*b),
-        J::Number(n) => match n.as_i64() {
-            Some(i) => V::Int(i),
-            None => V::Float(n.as_f64().unwrap()),
-        },
-        J::String(s) => V::Str(s.clone()),
-        J::Array(a) => V::Arr(a.iter().map(to_soma).collect()),
-        J::Object(o) => V::Obj(o.iter().map(|(k, v)| (k.clone(), to_soma(v))).collect()),
+        J::Null => Ok(V::Null),
+        J::Bool(b) => Ok(V::Bool(*b)),
+        J::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                Ok(V::Int(i))
+            } else if let Some(u) = n.as_u64() {
+                let i = i64::try_from(u)
+                    .map_err(|_| anyhow!("integer {u} is outside the signed 64-bit range of contract values"))?;
+                Ok(V::Int(i))
+            } else {
+                let f = n.as_f64().ok_or_else(|| anyhow!("number {n} cannot be represented"))?;
+                if !f.is_finite() {
+                    return Err(anyhow!("non-finite number {n} is not valid contract JSON"));
+                }
+                Ok(V::Float(f))
+            }
+        }
+        J::String(s) => Ok(V::Str(s.clone())),
+        J::Array(a) => Ok(V::Arr(a.iter().map(to_soma).collect::<Result<_>>()?)),
+        J::Object(o) => Ok(V::Obj(o.iter().map(|(k, v)| Ok((k.clone(), to_soma(v)?))).collect::<Result<_>>()?)),
     }
 }
 
 /// RFC 8785 canonical JSON bytes, as the contract hashes them.
 pub fn canonical(v: &J) -> Result<String> {
-    to_soma(v).canonical().map_err(|e| anyhow!(e))
+    to_soma(v)?.canonical().map_err(|e| anyhow!(e))
 }
 
 pub fn hash_bytes(b: &[u8]) -> String {
@@ -32,7 +43,7 @@ pub fn hash_bytes(b: &[u8]) -> String {
 
 /// Content hash of a contract document (without its `signature`).
 pub fn content_hash(doc: &J) -> Result<String> {
-    bundle::content_hash(&to_soma(doc)).map_err(|e| anyhow!(e))
+    bundle::content_hash(&to_soma(doc)?).map_err(|e| anyhow!(e))
 }
 
 fn split(p: &Path) -> (Dir, String) {
@@ -57,7 +68,7 @@ pub fn tree_hash(dir: &Path) -> Result<String> {
 pub fn craft_files(dir: &Path) -> Result<Vec<(String, u64, String)>> {
     let fs = Dir::new(dir);
     let mut paths: Vec<String> = fs
-        .files("")
+        .files(".")
         .map_err(|e| anyhow!(e))?
         .into_iter()
         .map(|p| p.trim_start_matches('/').to_string())
@@ -98,4 +109,21 @@ pub fn now_utc() -> String {
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
     format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn large_unsigned_integers_are_rejected_not_rounded() {
+        let max = json!({"n": i64::MAX});
+        assert!(matches!(to_soma(&max).unwrap(), V::Obj(_)));
+        assert!(canonical(&max).is_ok());
+        let big = json!({"n": u64::MAX});
+        assert!(to_soma(&big).is_err());
+        assert!(canonical(&big).is_err());
+        assert!(content_hash(&big).is_err());
+    }
 }

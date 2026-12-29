@@ -314,6 +314,18 @@ fn real_main() -> Result<u8> {
             Ok(if r["gate"]["passed"] == json!(true) { 0 } else { 2 })
         }
         Cmd::Calib { sources, out, kind, skip, exclude_suite, synth_per_family, mix, docs, chat, chat_share, max_rows, chunk_chars, seed } => {
+            if mix.len() != 3 || mix.iter().any(|m| !m.is_finite() || *m < 0.0) || !mix.iter().sum::<f64>().is_finite() || mix.iter().sum::<f64>() <= 0.0 {
+                bail!("calib: --mix needs three finite non-negative shares with a positive sum");
+            }
+            if !chat_share.is_finite() || !(0.0..=1.0).contains(&chat_share) {
+                bail!("calib: --chat-share must be a finite number in [0, 1]");
+            }
+            if max_rows == 0 {
+                bail!("calib: --max-rows must be > 0");
+            }
+            if chunk_chars == 0 {
+                bail!("calib: --chunk-chars must be > 0");
+            }
             let res = if kind == "code" {
                 let cfg = fnords::recipe::CalibConfig {
                     kind,
@@ -385,6 +397,7 @@ fn real_main() -> Result<u8> {
                 svd_residual_bits,
                 expert_saliency,
             };
+            cfg.check()?;
             if dry_run {
                 let plan = plan_decentralization(&model, &cfg)?;
                 if as_json {
@@ -409,6 +422,12 @@ fn real_main() -> Result<u8> {
             Ok(0)
         }
         Cmd::ExtractDelta { base, target, out, rank, min_delta_norm } => {
+            if rank == 0 {
+                bail!("--rank must be > 0");
+            }
+            if !min_delta_norm.is_finite() || min_delta_norm < 0.0 {
+                bail!("--min-delta-norm must be finite and >= 0");
+            }
             let report = fnords::svd_split::extract_delta_lobe(&base, &target, &out, rank, min_delta_norm)?;
             println!("{}", serde_json::to_string_pretty(&report)?);
             Ok(0)

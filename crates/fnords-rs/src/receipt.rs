@@ -11,10 +11,21 @@ pub fn evaluate_gate(baseline: &Map<String, Value>, candidate: &Map<String, Valu
     let (Some(b), Some(c)) = (f(baseline, primary), f(candidate, primary)) else {
         return (false, vec![format!("primary metric {primary:?} missing from results")]);
     };
+    if !b.is_finite() || !c.is_finite() {
+        return (false, vec![format!("primary metric {primary:?} is not finite")]);
+    }
     let eps = 1e-12;
     let mut reasons = Vec::new();
+    if !min_delta.is_finite() {
+        reasons.push("min_delta is not finite".into());
+    }
+    if !max_regression.is_finite() {
+        reasons.push("max_regression is not finite".into());
+    }
     let delta = c - b;
-    if delta + eps < min_delta {
+    if !delta.is_finite() {
+        reasons.push(format!("{primary}: non-finite change"));
+    } else if delta + eps < min_delta {
         reasons.push(format!("{primary}: gained {delta:+.4}, needs {min_delta:+.4}"));
     }
     let mut keys: Vec<&String> = baseline.keys().collect();
@@ -25,6 +36,7 @@ pub fn evaluate_gate(baseline: &Map<String, Value>, candidate: &Map<String, Valu
         }
         match (f(baseline, m), f(candidate, m)) {
             (_, None) => reasons.push(format!("{m}: missing from candidate")),
+            (Some(b), Some(c)) if !b.is_finite() || !c.is_finite() => reasons.push(format!("{m}: not finite")),
             (Some(b), Some(c)) if b - c > max_regression + eps => reasons.push(format!("{m}: dropped {:.4}, limit {max_regression:.4}", b - c)),
             _ => {}
         }
@@ -51,8 +63,8 @@ pub struct ReceiptInput<'a> {
 /// Compose a receipt from a baseline and a candidate eval report of the same suite.
 pub fn build_receipt(i: ReceiptInput) -> Result<Value> {
     for r in [i.baseline_report, i.candidate_report] {
-        if r["schema"] != json!("soma.eval_report/0.1") {
-            bail!("not a soma.eval_report/0.1 document");
+        if !matches!(r["schema"].as_str(), Some("soma.eval_report/0.1" | "soma.eval_report/0.2")) {
+            bail!("not a soma.eval_report/0.1 or 0.2 document");
         }
     }
     if i.baseline_report["suite"] != i.candidate_report["suite"] {
@@ -86,4 +98,49 @@ pub fn build_receipt(i: ReceiptInput) -> Result<Value> {
         r["reproduce"] = rep;
     }
     Ok(r)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn receipts_accept_eval_report_v02() {
+        let report = |metric: f64| {
+            json!({
+                "schema": "soma.eval_report/0.2",
+                "suite": {"id": "toy", "version": "0.1", "hash": format!("blake3:{}", "ab".repeat(32)), "visibility": "public", "tasks": 4},
+                "metrics": {"pass_rate": metric}
+            })
+        };
+        let (b, c) = (report(0.5), report(0.75));
+        let r = build_receipt(ReceiptInput {
+            subject: json!({"kind": "craft", "name": "toy", "version": "0.1", "hash": format!("blake3:{}", "cd".repeat(32))}),
+            base: json!({"model_id": "toy/base", "hash": format!("blake3:{}", "ef".repeat(32))}),
+            baseline_report: &b,
+            candidate_report: &c,
+            primary_metric: "pass_rate",
+            min_delta: 0.1,
+            max_regression: 0.05,
+            verifier_id: "test",
+            level: "self",
+            issued_at: "2026-12-05T00:00:00Z".into(),
+            reproduce: None,
+        })
+        .unwrap();
+        assert_eq!(r["gate"]["passed"], json!(true));
+        assert_eq!(r["schema"], json!("soma.receipt/0.1"));
+    }
+
+    #[test]
+    fn gate_rejects_missing_and_degenerate_metrics() {
+        let m = |v: Value| -> Map<String, Value> { serde_json::from_value(v).unwrap() };
+        let (ok, why) = evaluate_gate(&m(json!({"pass_rate": 0.5})), &m(json!({"pass_rate": 0.5})), "pass_rate", 0.0, 0.0);
+        assert!(ok, "{why:?}");
+        let (ok, why) = evaluate_gate(&m(json!({"other": 1.0})), &m(json!({"pass_rate": 1.0})), "pass_rate", 0.0, 0.0);
+        assert!(!ok && why[0].contains("missing"), "{why:?}");
+        let (ok, why) = evaluate_gate(&m(json!({"pass_rate": 0.5, "x": 1.0})), &m(json!({"pass_rate": 0.5})), "pass_rate", 0.0, 0.0);
+        assert!(!ok && why.iter().any(|x| x.contains("missing from candidate")), "{why:?}");
+    }
 }

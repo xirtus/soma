@@ -30,11 +30,20 @@ pub fn quantizable(w: &Weights) -> Vec<String> {
 
 /// Quantize then dequantize, in the weight's dtype (`_qdq` in plan_bits).
 pub fn qdq(t: &Tensor, p: Params) -> Result<Vec<f32>> {
+    if !quant::BITS.contains(&p.bits) {
+        bail!("unsupported bits {} (expected one of {:?})", p.bits, quant::BITS);
+    }
+    if p.group_size == 0 {
+        bail!("group_size must be > 0");
+    }
     #[cfg(feature = "mlx")]
     if super::mlxk::enabled() {
         return super::mlxk::qdq(t, p);
     }
-    let cols = *t.shape.last().unwrap();
+    let cols = *t.shape.last().ok_or_else(|| anyhow::anyhow!("cannot quantize a scalar tensor"))?;
+    if cols == 0 || cols % p.group_size != 0 || (cols * p.bits as usize) % 32 != 0 {
+        bail!("cannot quantize {cols} columns with bits {} and group_size {}", p.bits, p.group_size);
+    }
     let (pk, mut s, mut b) = quant::quantize(&t.to_f32()?, cols, p.bits, p.group_size);
     round_to(&mut s, t.dtype);
     round_to(&mut b, t.dtype);
@@ -44,7 +53,22 @@ pub fn qdq(t: &Tensor, p: Params) -> Result<Vec<f32>> {
 /// Replace `<path>.weight` by its codes and add `.scales` / `.biases` in the weight's dtype.
 pub fn quantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
     let key = format!("{path}.weight");
-    let t = w.remove(&key).unwrap();
+    let t = w.remove(&key).ok_or_else(|| anyhow::anyhow!("{path}: missing weight"))?;
+    if !quant::BITS.contains(&p.bits) || p.group_size == 0 {
+        w.insert(key, t);
+        bail!("invalid quantization params for {path}: bits={} group_size={}", p.bits, p.group_size);
+    }
+    let cols = match t.shape.last().copied() {
+        Some(c) => c,
+        None => {
+            w.insert(key, t);
+            bail!("{path}: cannot quantize a scalar tensor");
+        }
+    };
+    if cols == 0 || cols % p.group_size != 0 || (cols * p.bits as usize) % 32 != 0 {
+        w.insert(key, t);
+        bail!("{path}: {cols} columns cannot be quantized with bits {} and group_size {}", p.bits, p.group_size);
+    }
     #[cfg(feature = "mlx")]
     if super::mlxk::enabled() {
         let (q, s, b) = super::mlxk::quantize(&t, p)?;
@@ -53,7 +77,6 @@ pub fn quantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
         w.insert(format!("{path}.biases"), b);
         return Ok(());
     }
-    let cols = *t.shape.last().unwrap();
     let (pk, s, b) = quant::quantize(&t.to_f32()?, cols, p.bits, p.group_size);
     let lead = &t.shape[..t.shape.len() - 1];
     let shape = |last: usize| lead.iter().copied().chain([last]).collect::<Vec<_>>();
@@ -65,8 +88,11 @@ pub fn quantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
 
 /// Dequantize a quantized layer back to a bf16 weight (`dequantize_where_rules_differ`).
 pub fn dequantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
-    let pk = w.remove(&format!("{path}.weight")).unwrap();
-    let s = w.remove(&format!("{path}.scales")).unwrap();
+    if !quant::BITS.contains(&p.bits) || p.group_size == 0 {
+        bail!("invalid quantization params for {path}: bits={} group_size={}", p.bits, p.group_size);
+    }
+    let pk = w.remove(&format!("{path}.weight")).ok_or_else(|| anyhow::anyhow!("{path}: missing weight"))?;
+    let s = w.remove(&format!("{path}.scales")).ok_or_else(|| anyhow::anyhow!("{path}: missing scales"))?;
     let b = w.remove(&format!("{path}.biases"));
     #[cfg(feature = "mlx")]
     if super::mlxk::enabled() {
@@ -74,18 +100,19 @@ pub fn dequantize_layer(w: &mut Weights, path: &str, p: Params) -> Result<()> {
         w.insert(format!("{path}.weight"), t);
         return Ok(());
     }
-    let cols = pk.shape.last().unwrap() * 32 / p.bits as usize;
+    let cols = pk.shape.last().ok_or_else(|| anyhow::anyhow!("{path}: cannot dequantize a scalar tensor"))? * 32 / p.bits as usize;
+    let out_dtype = s.dtype;
     let sv = s.to_f32()?;
     let bv = match b {
         Some(b) => b.to_f32()?,
         None => vec![0.0; sv.len()],
     };
-    // Output is in the scales' dtype, then cast to bf16 like the Python stage.
-    let mut out = quant::dequantize(&pk.to_u32()?, &sv, &bv, cols, p.bits, p.group_size, rounder(s.dtype));
-    round_to(&mut out, Dtype::BF16);
+    // Output keeps the scales' dtype, as the Python stage now does.
+    let mut out = quant::dequantize(&pk.to_u32()?, &sv, &bv, cols, p.bits, p.group_size, rounder(out_dtype));
+    round_to(&mut out, out_dtype);
     let mut shape = pk.shape.clone();
     *shape.last_mut().unwrap() = cols;
-    w.insert(format!("{path}.weight"), Tensor::from_f32(&out, Dtype::BF16, shape)?);
+    w.insert(format!("{path}.weight"), Tensor::from_f32(&out, out_dtype, shape)?);
     Ok(())
 }
 
@@ -114,9 +141,21 @@ pub struct Settings<'a> {
 }
 
 pub fn run(w: &mut Weights, config: &mut Map<String, Value>, cfg: &Settings) -> Result<Report> {
+    if !quant::BITS.contains(&cfg.default_bits) {
+        bail!("default_bits {} is not one of {:?}", cfg.default_bits, quant::BITS);
+    }
+    if cfg.group_size == 0 {
+        bail!("group_size must be > 0");
+    }
+    let had_quantization_config = config.contains_key("quantization_config");
     let mut requantized = vec![];
-    let mut qcfg = match config.get("quantization").and_then(|v| v.as_object()).cloned() {
-        Some(q) => {
+    let existing = config
+        .get("quantization")
+        .and_then(|v| v.as_object())
+        .or_else(|| config.get("quantization_config").and_then(|v| v.as_object()))
+        .cloned();
+    let mut qcfg = match existing {
+        Some(mut q) => {
             if !cfg.requantize {
                 bail!("model is already quantized. Use a float model, or set requantize to re-quantize the layers whose rules ask for a different precision.");
             }
@@ -128,6 +167,12 @@ pub fn run(w: &mut Weights, config: &mut Map<String, Value>, cfg: &Settings) -> 
                 match (cfg.resolve)(&p) {
                     Some(want) if !(want == cur && mode_affine) => {
                         dequantize_layer(w, &p, cur)?;
+                        q.remove(&p);
+                        requantized.push(p);
+                    }
+                    None => {
+                        dequantize_layer(w, &p, cur)?;
+                        q.remove(&p);
                         requantized.push(p);
                     }
                     _ => {}
@@ -148,18 +193,29 @@ pub fn run(w: &mut Weights, config: &mut Map<String, Value>, cfg: &Settings) -> 
     };
 
     for p in quantizable(w) {
-        let cols = *w[&format!("{p}.weight")].shape.last().unwrap();
-        if cols % cfg.group_size != 0 {
+        let Some(params) = (cfg.resolve)(&p) else { continue };
+        if !quant::BITS.contains(&params.bits) {
+            bail!("{p}: unsupported bits {}", params.bits);
+        }
+        if params.group_size == 0 {
+            bail!("{p}: group_size must be > 0");
+        }
+        let Some(cols) = w[&format!("{p}.weight")].shape.last().copied() else {
+            continue;
+        };
+        if cols == 0 || cols % params.group_size != 0 {
             continue;
         }
-        let Some(params) = (cfg.resolve)(&p) else { continue };
-        if cols % params.group_size != 0 {
+        if (cols * params.bits as usize) % 32 != 0 {
             continue;
         }
         quantize_layer(w, &p, params)?;
         qcfg.insert(p.clone(), json!({"bits": params.bits, "group_size": params.group_size, "mode": "affine"}));
     }
     config.insert("quantization".into(), Value::Object(qcfg.clone()));
+    if had_quantization_config || config.contains_key("quantization_config") {
+        config.insert("quantization_config".into(), Value::Object(qcfg.clone()));
+    }
 
     // quant_map + bits per weight, as mlx_lm's compute_bits_per_weight counts them.
     let mut quant_map = BTreeMap::new();
@@ -177,5 +233,6 @@ pub fn run(w: &mut Weights, config: &mut Map<String, Value>, cfg: &Settings) -> 
             None => params += t.numel() as u64,
         }
     }
-    Ok(Report { quant_map, bits_per_weight: bytes as f64 * 8.0 / params as f64, total_parameters: params, requantized })
+    let bits_per_weight = if params > 0 { bytes as f64 * 8.0 / params as f64 } else { 0.0 };
+    Ok(Report { quant_map, bits_per_weight, total_parameters: params, requantized })
 }

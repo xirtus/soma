@@ -20,6 +20,7 @@ use serde_json::{json, Value};
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
+use std::sync::LazyLock;
 
 pub const CONFIG_KEYS: [&str; 2] = ["num_experts", "num_local_experts"];
 
@@ -34,23 +35,28 @@ pub fn choose(saliency: &[f64], n_keep: usize) -> Vec<usize> {
 
 /// Experts kept per layer for a config with `n` experts routed top-`top_k`.
 pub fn keep_count(n: usize, top_k: usize, ratio: f64) -> Result<usize> {
+    if !ratio.is_finite() || !(0.0..=1.0).contains(&ratio) {
+        bail!("reap_prune: prune_ratio must be a finite number in [0, 1]");
+    }
     // Python's round() is round-half-to-even.
-    let x = n as f64 * ratio;
-    let r = if (x - x.floor() - 0.5).abs() < 1e-12 { 2.0 * (x / 2.0).round() } else { x.round() };
-    let keep = n - r as usize;
+    let r = (n as f64 * ratio).round_ties_even();
+    let keep = n.saturating_sub(r as usize);
     if keep < top_k {
         bail!("reap_prune: keeping {keep} experts but the router picks top-{top_k}");
     }
     Ok(keep)
 }
 
+static LAYER_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\.layers\.(\d+)\.").unwrap());
+
 fn layer_index(name: &str) -> i64 {
-    Regex::new(r"\.layers\.(\d+)\.").unwrap().captures(name).and_then(|c| c[1].parse().ok()).unwrap_or(-1)
+    LAYER_RE.captures(name).and_then(|c| c[1].parse().ok()).unwrap_or(-1)
 }
 
 /// MoE blocks found by tensor name, in layer order: (router prefix, expert prefixes).
 pub fn discover(names: &[String]) -> Vec<(String, Vec<String>)> {
-    let re = Regex::new(r"^(.*)\.switch_mlp\.(gate|up|down)_proj\.weight$").unwrap();
+    static DISCOVER_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(.*)\.switch_mlp\.(gate|up|down)_proj\.weight$").unwrap());
+    let re = &*DISCOVER_RE;
     let mut blocks: BTreeMap<(i64, String), Vec<String>> = BTreeMap::new();
     for n in names {
         if let Some(c) = re.captures(n) {
@@ -146,9 +152,15 @@ impl safetensors::View for Lazy<'_> {
 /// Writes a copy of the model in `src` to `dst` keeping only `keep[i]` experts of block `i`.
 /// Returns the new expert count.
 pub fn prune_model(src: &Path, dst: &Path, blocks: &[(String, Vec<String>)], keep: &[Vec<usize>], n: usize) -> Result<usize> {
+    if n == 0 {
+        bail!("reap_prune: expert count must be > 0");
+    }
     let n_keep = keep.first().map(|k| k.len()).ok_or_else(|| anyhow!("no MoE blocks"))?;
     if keep.iter().any(|k| k.len() != n_keep) {
         bail!("every MoE layer must keep the same number of experts");
+    }
+    if keep.iter().any(|k| k.iter().any(|&i| i >= n)) {
+        bail!("reap_prune: kept expert index out of range for {n} experts");
     }
     // Tensor prefix -> experts to keep.
     let mut plan: HashMap<String, &Vec<usize>> = HashMap::new();
@@ -231,6 +243,9 @@ pub struct Reap {
 impl Stage for Reap {
     fn run(&self, ctx: &mut Context, plan: &Plan) -> Result<Value> {
         let StageConfig::ReapPrune(cfg) = &plan.stage else { bail!("not a reap_prune stage") };
+        if cfg.num_batches == Some(0) {
+            bail!("reap_prune: num_batches must be > 0");
+        }
         let src = ctx.local_model_path(&plan.model)?;
         if !src.is_dir() {
             bail!("reap_prune: {} is not a local model folder (download it first)", src.display());

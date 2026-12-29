@@ -38,6 +38,7 @@ fn main() -> Result<()> {
     match a.get(1).map(String::as_str) {
         Some("quantize") => {
             let mut cfg: QuantizeMixed = stage(&a)?;
+            cfg.check()?;
             let bp = match arg(&a, "bit-plan") {
                 Some(p) => {
                     cfg.bit_plan = Some(p.clone());
@@ -49,18 +50,23 @@ fn main() -> Result<()> {
         }
         Some("plan") => {
             let cfg: PlanBits = stage(&a)?;
+            cfg.check()?;
             let model = PathBuf::from(req(&a, "model")?);
             let (w, config) = io::load_model(&model)?;
-            if config.contains_key("quantization") {
+            if config.contains_key("quantization") || config.contains_key("quantization_config") {
                 bail!("plan needs a float model (run it before quantize)");
             }
             let n: usize = req(&a, "batches")?.parse()?;
+            if n == 0 {
+                bail!("--batches must be > 0");
+            }
             let pc = plan_bits::plan_cfg(&cfg);
             let rows = plan::sensitivity(&w, &io::load_dir(Path::new(&req(&a, "grads")?))?, n, &pc)?;
             out(plan_bits::write_plan(Path::new(&req(&a, "out")?), &rows, &pc, n)?);
         }
         Some("allocate") => {
             let cfg: PlanBits = stage(&a)?;
+            cfg.check()?;
             let v: Value = serde_json::from_str(&std::fs::read_to_string(req(&a, "sensitivity")?)?)?;
             let rows: Vec<plan::Row> = serde_json::from_value(v["sensitivity"].clone())?;
             out(plan_bits::write_plan(Path::new(&req(&a, "out")?), &rows, &plan_bits::plan_cfg(&cfg), 0)?);

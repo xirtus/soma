@@ -423,6 +423,33 @@ fn seal_keeps_only_what_earned_its_level() {
 }
 
 #[test]
+fn empty_values_are_not_sealed_facts() {
+    let mut e = Entry::new("empty.value", Py::str("  \t "), "source").quoted("GCTL offset 0x08", "spec.md");
+    assert!(!hb::check_source_match(&mut e, SOURCE));
+    let mut t = Scripted::of(&[r#"[{"key":"empty.value","value":"","quote":"GCTL offset 0x08"}]"#]);
+    let entries = hb::extract_from_source(&mut t, "spec.md", SOURCE, 2000).unwrap();
+    assert!(entries.is_empty(), "{entries:?}");
+    let (sealed, rejected) = hb::resolve(vec![Entry::new("k", Py::str(""), "source").at(Level::Verified)], Level::Verified);
+    assert!(sealed.is_empty());
+    assert_eq!(rejected.len(), 1);
+    assert!(hb::extract_from_source(&mut Scripted::of(&[""]), "spec.md", SOURCE, 0).is_err());
+}
+
+#[test]
+fn failed_verify_preserves_existing_handbook() {
+    let tmp = tempfile::tempdir().unwrap();
+    let out = tmp.path().join("h.handbook");
+    let entry = || vec![Entry::new("k", Py::int(1), "source").at(Level::Verified)];
+    hb::seal(Seal::new(&out, "h", "0.1.0", "MIT", entry())).unwrap();
+    let before = tree(&out);
+    let mut seal = Seal::new(&out, "h", "0.2.0", "MIT", entry());
+    seal.verify = Some("sh -c 'exit 1'");
+    let err = hb::seal(seal).unwrap_err();
+    assert!(err.is::<SealRefused>() && err.to_string().contains("verify command failed"), "{err:#}");
+    assert_eq!(tree(&out), before);
+}
+
+#[test]
 fn failed_verify_seals_nothing() {
     let tmp = tempfile::tempdir().unwrap();
     let out = tmp.path().join("h.handbook");

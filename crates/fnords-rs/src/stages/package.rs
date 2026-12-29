@@ -8,6 +8,7 @@
 use crate::contract::{self, content_hash, hash_bytes};
 use crate::receipt::{build_receipt, ReceiptInput};
 use crate::stage::{Context, Plan, Stage};
+use crate::stages::gate::has_signal;
 use crate::StageConfig;
 use anyhow::{bail, Context as _, Result};
 use serde_json::{json, Map, Value};
@@ -214,9 +215,19 @@ fn self_receipt(ctx: &Context, gate_id: &str, craft: &Value, craft_hash: &str) -
         serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
     };
     let (Some(cand), Some(base_rep)) = (read(gate_id), read(bid)) else { return Ok(None) };
-    // A receipt carries the reports' own metrics; if they are all 0 it attests nothing.
-    let any_signal = [&cand, &base_rep].iter().any(|r| r["metrics"].as_object().is_some_and(|m| m.values().any(|v| v.as_f64().is_some_and(|x| x > 0.0))));
-    if !any_signal {
+    // A receipt carries the reports' own metrics; if every suite metric is 0 it attests nothing.
+    let gate_metrics = |id: &str| ctx.result(id)["metrics"].as_object().cloned();
+    let raw_metrics = |r: &Value| -> Map<String, Value> {
+        r["metrics"].as_object().map(|m| m.iter().map(|(k, v)| (format!("suite/{k}"), v.clone())).collect()).unwrap_or_default()
+    };
+    let signal = match (gate_metrics(gate_id), gate_metrics(bid)) {
+        (Some(c), Some(b)) => has_signal(&c, Some(&b)),
+        _ => {
+            let (c, b) = (raw_metrics(&cand), raw_metrics(&base_rep));
+            has_signal(&c, Some(&b))
+        }
+    };
+    if !signal {
         return Ok(None);
     }
     let r = build_receipt(ReceiptInput {
