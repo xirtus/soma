@@ -304,7 +304,11 @@ mod tests {
     }
 
     fn make_capsule(id: &str) -> VerifiedKnowledgeCapsule {
-        VerifiedKnowledgeCapsule {
+        use soma_core::sig;
+
+        let private = hash(format!("publisher-{id}").as_bytes());
+        let public = sig::public_key(&private);
+        let mut capsule = VerifiedKnowledgeCapsule {
             schema: CAPSULE_SCHEMA.into(),
             capsule_id: id.into(),
             source_arch: "apple-m5-ultra".into(),
@@ -316,21 +320,31 @@ mod tests {
                 verdict_passed: true,
                 suite_id: "mmio_deterministic_v1".into(),
             }],
-            publisher_key: "ed25519:pub_m5_ultra".into(),
-            signature_hex: "aa".repeat(64),
-        }
+            publisher_key: format!("ed25519:{}", sig::hex(&public)),
+            signature_hex: String::new(),
+        };
+        let message = capsule.content_hash();
+        capsule.signature_hex = sig::hex(&sig::sign(&private, message.as_bytes()));
+        capsule
     }
 
     fn make_witness(capsule_hash: &str, auditor_id: &str, pass_bps: u32) -> ReplayWitness {
-        ReplayWitness {
+        use soma_core::sig;
+
+        let private = hash(format!("auditor-{auditor_id}").as_bytes());
+        let public = sig::public_key(&private);
+        let mut witness = ReplayWitness {
             capsule_hash: capsule_hash.into(),
-            auditor_id: auditor_id.into(),
+            auditor_id: format!("ed25519:{}", sig::hex(&public)),
             hardware_profile: "nvidia-rtx-2080-8gb".into(),
             sandbox_kind: "wasm".into(),
             reproduced_pass_bps: pass_bps,
             receipt_hash: digest(format!("receipt-{auditor_id}-{pass_bps}").as_bytes()),
-            signature_hex: "bb".repeat(64),
-        }
+            signature_hex: String::new(),
+        };
+        let message = witness.witness_hash();
+        witness.signature_hex = sig::hex(&sig::sign(&private, message.as_bytes()));
+        witness
     }
 
     #[test]
