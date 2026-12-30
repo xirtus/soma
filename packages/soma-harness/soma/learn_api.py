@@ -28,6 +28,15 @@ from .orchestrator import Soma
 from .sleep import SleepError
 
 MAX_BODY = 16 << 20
+MAX_FILES = 256
+
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"invalid JSON constant: {value}")
+
+
+class BodyTooLarge(ValueError):
+    pass
 
 
 class LearnService:
@@ -45,6 +54,8 @@ class LearnService:
         if not isinstance(text, str) or not isinstance(files, list) or any(
                 not isinstance(f, dict) or not isinstance(f.get("text"), str) for f in files):
             raise ValueError('send {"text": "..."} and/or {"files": [{"name", "text"}]}')
+        if len(files) > MAX_FILES:
+            raise ValueError(f"at most {MAX_FILES} files may be sent")
         if not text.strip() and not any(f["text"].strip() for f in files):
             raise ValueError("nothing to learn from")
         with self.lock:
@@ -62,7 +73,10 @@ class LearnService:
             with tempfile.TemporaryDirectory(prefix="soma-learn-") as tmp:
                 paths = []
                 for i, f in enumerate(files):
-                    p = Path(tmp) / f"{i:03d}" / (Path(str(f.get("name") or "content.txt")).name or "content.txt")
+                    fname = Path(str(f.get("name") or "content.txt")).name
+                    if not fname or fname in (".", ".."):
+                        fname = "content.txt"
+                    p = Path(tmp) / f"{i:03d}" / fname
                     p.parent.mkdir()
                     p.write_text(f["text"], "utf-8")
                     paths.append(p)
@@ -89,7 +103,10 @@ class LearnService:
             if self.busy:
                 raise RuntimeError("a run is going; roll back when it is done")
         to = body.get("to")
-        e = Soma(self.bundle).rollback(int(to) if to is not None else None, "rolled back from the learn service")
+        if to is not None:
+            if isinstance(to, bool) or not isinstance(to, int):
+                raise ValueError("`to` must be an integer epoch")
+        e = Soma(self.bundle).rollback(to, "rolled back from the learn service")
         return {"epoch": e["epoch"], "crafts": e.get("crafts", [])}
 
 
@@ -115,10 +132,21 @@ def make_server(service: LearnService, port: int = 8093, host: str = "127.0.0.1"
             self.wfile.write(out)
 
         def _body(self) -> dict:
-            n = int(self.headers.get("Content-Length") or 0)
+            if self.headers.get("Transfer-Encoding"):
+                raise ValueError("Transfer-Encoding is not supported; send Content-Length")
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("bad Content-Length") from exc
+            if n < 0:
+                raise ValueError("Content-Length must be >= 0")
             if n > MAX_BODY:
-                raise ValueError("the body is too large")
-            doc = json.loads(self.rfile.read(n) or b"{}")
+                raise BodyTooLarge("the body is too large")
+            raw = self.rfile.read(n) if n else b"{}"
+            try:
+                doc = json.loads(raw, parse_constant=_reject_json_constant)
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+                raise ValueError(f"the body is not JSON: {exc}") from exc
             if not isinstance(doc, dict):
                 raise ValueError("the body must be a JSON object")
             return doc
@@ -141,6 +169,8 @@ def make_server(service: LearnService, port: int = 8093, host: str = "127.0.0.1"
                     return self._send(200, service.rollback(self._body()))
             except RuntimeError as e:
                 return self._send(409, {"error": {"message": str(e)}})
+            except BodyTooLarge as e:
+                return self._send(413, {"error": {"message": str(e)}})
             except (ValueError, BundleError) as e:
                 return self._send(400, {"error": {"message": str(e)}})
             self._send(404, {"error": {"message": "no such endpoint"}})

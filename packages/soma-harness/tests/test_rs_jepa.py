@@ -186,6 +186,44 @@ def test_llm_jepa_alignment_loss() -> None:
     assert l1 < l0
 
 
+def test_feature_encoder_override_uses_supplied_features_for_training_and_ranking() -> None:
+    calls: list[str] = []
+
+    def encoder(text: str) -> np.ndarray:
+        calls.append(text)
+        seed = (sum(ord(ch) for ch in text) * 2654435761) % (2**32 - 1)
+        return np.random.default_rng(seed).standard_normal(64).astype(np.float32)
+
+    model = RsJepaWorldModel(
+        feat_dim=64,
+        latent_dim=16,
+        hidden_dim=32,
+        seed=9,
+        feature_encoder=encoder,
+    )
+    record = {
+        "prompt": "Fix off-by-one",
+        "action": "return len(xs) - 1",
+        "outcome": "all_tests_passed",
+        "goal": "all_tests_passed",
+        "passed": True,
+        "cost": 0.0,
+        "executed": True,
+    }
+    stats = model.train_on_executed([record], epochs=2, lr=1e-2)
+    assert stats["executed_count"] == 1
+    assert "Fix off-by-one" in calls
+    assert "return len(xs) - 1" in calls
+
+    ranked = model.predict_and_rank(
+        "Fix off-by-one",
+        ["return len(xs) - 1", "return 0"],
+        goal="all_tests_passed",
+    )
+    assert {item["index"] for item in ranked} == {0, 1}
+    assert "return 0" in calls
+
+
 def test_predict_and_rank_and_save_load(tmp_path: Path) -> None:
     model = RsJepaWorldModel(feat_dim=128, latent_dim=16, hidden_dim=64, seed=5)
     ranked = model.predict_and_rank(
@@ -196,7 +234,8 @@ def test_predict_and_rank_and_save_load(tmp_path: Path) -> None:
     assert len(ranked) == 2
     assert ranked[0]["score"] >= ranked[1]["score"]
     for item in ranked:
-        assert {"candidate", "pass_prob", "expected_cost", "self_alignment", "score"} <= set(item)
+        assert {"index", "candidate", "pass_prob", "expected_cost", "self_alignment", "score"} <= set(item)
+        assert item["candidate"] == ["free(buf); return 0;", "return 0;"][item["index"]]
 
     save_dir = model.save(tmp_path / "rs_jepa_ckpt")
     loaded = RsJepaWorldModel.load(save_dir)

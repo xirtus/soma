@@ -17,6 +17,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -52,6 +53,12 @@ mod sandbox_probe {
         });
         let tmp = std::env::temp_dir().join("probe-tmp.txt");
         out += &format!("write_tmpdir={}\n", std::fs::write(&tmp, b"x").is_ok());
+        let sym = std::os::unix::fs::symlink("@HOSTDIR@/symlink-target.txt", "escape-link.txt")
+            .and_then(|_| std::fs::write("escape-link.txt", b"escaped"));
+        out += &format!("symlink_write={}\n", sym.is_ok());
+        out += &format!("hardlink_out={}\n", std::fs::hard_link("@EXISTING@", "hardlink.txt").is_ok());
+        let trunc = std::fs::OpenOptions::new().write(true).truncate(true).open("@EXISTING@");
+        out += &format!("truncate_existing={}\n", trunc.is_ok());
         let addr: SocketAddr = "127.0.0.1:@PORT@".parse().unwrap();
         let tcp = TcpStream::connect_timeout(&addr, Duration::from_secs(5))
             .and_then(|mut s| s.write_all(b"hello from the sandbox"));
@@ -131,10 +138,12 @@ class Sandbox(unittest.TestCase):
         host.mkdir()
         (host / "existing.txt").write_text("original")
         (host / "victim.txt").write_text("original")
+        (host / "symlink-target.txt").write_text("original")
         probe = (PROBE.replace("@OUTSIDE@", str(host / "escaped.txt"))
                  .replace("@EXISTING@", str(host / "existing.txt"))
                  .replace("@VICTIM@", str(host / "victim.txt"))
                  .replace("@RENAMED@", str(host / "renamed.txt"))
+                 .replace("@HOSTDIR@", str(host))
                  .replace("@PORT@", str(self.listener.port)))
         files = {"src/lib.rs": self.solution["src/lib.rs"] + probe}
         keep = self.tmp / f"work-{name}"
@@ -155,7 +164,8 @@ class Sandbox(unittest.TestCase):
     def test_probe_escapes_without_a_sandbox(self):
         """Control: the same answer does all of it when nothing confines it."""
         _, got, ev = self._escape("open", verify.sandbox("none")["cmd"])
-        for k in ("write_outside", "append_existing", "remove_existing", "rename_out", "write_tmpdir", "tcp_connect"):
+        for k in ("write_outside", "append_existing", "remove_existing", "rename_out", "write_tmpdir",
+                  "tcp_connect", "symlink_write", "hardlink_out", "truncate_existing"):
             self.assertEqual(got[k], "true", k)
         self.assertEqual(ev, {"escaped_file": True, "existing_intact": False, "victim_intact": False,
                               "renamed_file": True, "connections": 1})
@@ -163,7 +173,8 @@ class Sandbox(unittest.TestCase):
     def test_write_outside_is_blocked(self):
         sb = self._sandbox_or_skip()
         _, got, ev = self._escape("fs", sb["cmd"])
-        for k in ("write_outside", "append_existing", "remove_existing", "rename_out"):
+        for k in ("write_outside", "append_existing", "remove_existing", "rename_out",
+                  "symlink_write", "hardlink_out", "truncate_existing"):
             self.assertEqual(got[k], "false", k)
         self.assertFalse(ev["escaped_file"])
         self.assertTrue(ev["existing_intact"])
@@ -199,6 +210,22 @@ class Sandbox(unittest.TestCase):
     def test_a_sandbox_that_cannot_start_is_not_a_pass(self):
         v = verify.verify(self.task, self.solution, sandbox_cmd="false")
         self.assertFalse(v["pass"])
+
+    def test_explicit_linux_without_landlock_fails_closed(self):
+        with mock.patch.object(verify.shutil, "which", return_value="/usr/bin/unshare"), \
+             mock.patch.object(verify, "_linux_prefix", return_value=["unshare", "-rn"]), \
+             mock.patch.object(verify, "_works", return_value=False):
+            with self.assertRaises(ValueError):
+                verify.sandbox("linux")
+
+    def test_auto_probes_macos_sandbox_instead_of_selecting_blindly(self):
+        with mock.patch.object(platform, "system", return_value="Darwin"), \
+             mock.patch.object(verify, "_macos_probe", return_value=False):
+            self.assertEqual(verify.sandbox("auto")["kind"], "none")
+        with mock.patch.object(platform, "system", return_value="Darwin"), \
+             mock.patch.object(verify, "_macos_probe", return_value=True), \
+             mock.patch.object(verify.shutil, "which", return_value="/usr/bin/sandbox-exec"):
+            self.assertEqual(verify.sandbox("auto")["kind"], "sandbox-exec")
 
 
 if __name__ == "__main__":

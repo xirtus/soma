@@ -50,6 +50,26 @@ from .plasticity import PlasticityStore
 from .verify import CommandVerifier, VerifierError
 
 
+class UsageError(Exception):
+    """Command-line usage error: prints a clean message and exits with status 2."""
+
+
+def _parse_gen_spec(spec: str) -> tuple[str, int]:
+    fam, sep, raw_n = spec.partition(":")
+    fam = fam.strip()
+    if not fam:
+        raise UsageError(f"invalid --gen spec {spec!r}: expected FAMILY:N")
+    if not sep:
+        return fam, 1
+    try:
+        n = int(raw_n)
+    except (TypeError, ValueError):
+        raise UsageError(f"invalid --gen spec {spec!r}: N must be an integer >= 1") from None
+    if n < 1:
+        raise UsageError(f"invalid --gen spec {spec!r}: N must be >= 1")
+    return fam, n
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="soma", description="Manage a .soma bundle")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -158,6 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     p_serve = common(sub.add_parser("serve", help="launch the live Soma HTTP server"))
     p_serve.add_argument("--host", default="127.0.0.1", help="bind host (default: 127.0.0.1)")
     p_serve.add_argument("--port", type=int, default=8088, help="bind port (default: 8088)")
+    p_serve.add_argument("--token", default=None, help="optional Bearer API token (default: $SOMA_SERVER_TOKEN)")
 
     p_daemon = common(sub.add_parser("daemon", help="run the background verification and discovery daemon"))
     p_daemon.add_argument("--max-cycles", type=int, default=None, help="maximum cycles to run")
@@ -366,7 +387,20 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if rep["outcome"] == "promoted" else 3
         elif a.cmd == "tune":
             return _tune(b, a)
+    except UsageError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    except ImportError as e:
+        print(
+            f"error: missing optional dependency: {e}. "
+            "Install the package's optional extras or the missing module and retry.",
+            file=sys.stderr,
+        )
+        return 1
     except (TuneError, BundleError, sc.ContractError, ModelError, VerifierError, SleepError, LearnError, PracticeError, OSError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
@@ -572,18 +606,19 @@ def _tune_reward(b: Bundle, tune, a, hp: dict) -> int:
     if bool(a.gen) == bool(a.target):
         raise TuneError("reward needs either TASKS.jsonl with --reward-cmd, or --gen FAMILY:N")
     if a.gen:
+        specs = [_parse_gen_spec(spec) for spec in a.gen]
         from .sleep import Sleep
         sl = Sleep(b)
+        for fam, _n in specs:
+            if fam not in sl.ev.families.FAMILIES:
+                raise UsageError(f"no generator family {fam!r}")
         hold = sl.holdout()
         out = tune.root / "tasks" / f"{a.label or now()[:10]}-{now()[11:].replace(':', '')}"
         out.mkdir(parents=True)
         made = []
-        for spec in a.gen:
-            fam, _, n = spec.partition(":")
-            if fam not in sl.ev.families.FAMILIES:
-                raise TuneError(f"no generator family {fam!r}")
+        for fam, n in specs:
             # Never a gate task, a public eval task, or a task an earlier night trained on.
-            made += sl.fresh_tasks(out, fam, int(n or 1), namespace=f"reward:{a.label or now()[:10]}", hold=hold,
+            made += sl.fresh_tasks(out, fam, n, namespace=f"reward:{a.label or now()[:10]}", hold=hold,
                                    skip_ids={r.get("task") for r in sl.pool()})
         tasks = [{"id": t.id, "messages": sl.ev.prompt.build_messages(t)} for t in made]
         cmd = [sys.executable, "-m", "soma.reward", "--evals-dir", str(sl.ev.dir), "--tasks-dir", str(out),
@@ -618,20 +653,20 @@ def _work(b: Bundle, a) -> int:
     if not a.suite_dir and not a.gen:
         print("error: give --suite-dir DIR or --gen FAMILY:N", file=sys.stderr)
         return 2
+    gen_specs = [_parse_gen_spec(spec) for spec in a.gen]
     sl = Sleep(b)
+    for fam, _n in gen_specs:
+        if fam not in sl.ev.families.FAMILIES:
+            raise UsageError(f"no generator family {fam!r}")
     hold = sl.holdout()
     with contextlib.ExitStack() as stack:
         tasks = []
         if a.suite_dir:
             tasks += [t for t in sl.ev.task.load_suite(Path(a.suite_dir)) if not sl.held_out({"id": t.id, "digest": t.digest()}, hold)]
-        if a.gen:
+        if gen_specs:
             out = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="soma-work-")))
-            for spec in a.gen:
-                fam, _, n = spec.partition(":")
-                if fam not in sl.ev.families.FAMILIES:
-                    print(f"error: no generator family {fam!r}", file=sys.stderr)
-                    return 2
-                tasks += sl.fresh_tasks(out, fam, int(n or 1), namespace=f"work:{a.label or now()[:10]}", hold=hold)
+            for fam, n in gen_specs:
+                tasks += sl.fresh_tasks(out, fam, n, namespace=f"work:{a.label or now()[:10]}", hold=hold)
         models = None
         if a.serve:
             srv = stack.enter_context(Server(sl.cfg, adapter=sl.incumbent_adapter(), log_path=sl.root / "server-work.log"))
@@ -644,15 +679,19 @@ def _work(b: Bundle, a) -> int:
 
 
 def _serve(b: Bundle, a) -> int:
-    from .server import make_living_server
+    from .server_v2 import make_living_server_v2
 
-    srv = make_living_server(b, host=a.host, port=a.port)
+    srv = make_living_server_v2(b, host=a.host, port=a.port, api_token=getattr(a, "token", None))
     print(f"serving  {b.root}  url={srv.base_url}  (Ctrl-C to stop)", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         print("\nshutting down", flush=True)
     finally:
+        try:
+            srv.shutdown()
+        except Exception:
+            pass
         srv.server_close()
     return 0
 

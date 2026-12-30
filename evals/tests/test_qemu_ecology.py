@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Wave 3: Multi-domain QEMU hardware verification tests.
+"""Tests for the mock QEMU serial-verifier harness used by `soma_evals.verify`.
 
-Covers three kernel/hardware probe scenarios via `soma_evals.verify.verify`:
-  1. MMIO BAR0 register probe (`BAR0_OK`, `IRQ_ACK_OK`) -> pass
-  2. PKRU protection-key fault probe (`#GP` / `PKRU_VIOLATION` in `forbid_serial`) -> fail
-  3. DMA ring-buffer smoke test with `build_cmd` + halt-after-pass timeout -> pass
+The `mock-qemu` script below is a Python string printer: it emits fixture lines such as
+`PKRU_VIOLATION` to exercise serial matching, `forbid_serial`, build commands and timeouts.
+It does not run QEMU, a guest kernel, or actual PKRU protection-key enforcement.
 
 Run from evals/:  python3 -m unittest tests.test_qemu_ecology -v
 """
@@ -51,7 +50,7 @@ if scenario == "mmio_bar0":
 elif scenario == "pkru_fault":
     print("SOMA_BOOT: x86_64 pkeys_probe", flush=True)
     print("PKRU_INIT: pkey=3 AD=1 WD=1", flush=True)
-    print("#GP(0) PKRU_VIOLATION at rip=0xffffffff80102400", file=sys.stderr, flush=True)
+    print("#GP(0) PKRU_VIOLATION at rip=0xffffffff80102400", flush=True)
     sys.exit(1)
 elif scenario == "dma_ring_halt":
     print("SOMA_BOOT: x86_64 dma_ring_smoke", flush=True)
@@ -159,6 +158,7 @@ class QemuEcologyVerifier(unittest.TestCase):
                 ],
                 "forbid_serial": ["PANIC", "KERNEL PANIC", "#GP", "DMA_FAULT"],
                 "require_exit_zero": False,
+                "allow_timeout_after_expect": True,
                 "timeout_s": 0.6,
             },
         )

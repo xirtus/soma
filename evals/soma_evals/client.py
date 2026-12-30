@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Minimal OpenAI-compatible /v1/chat/completions client (mlx_lm.server, llama.cpp, LM Studio, vLLM, Ollama)."""
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -22,7 +23,8 @@ def chat(endpoint, model, messages, temperature=0.0, seed=0, max_tokens=4096, ap
             data = json.loads(r.read())
     except urllib.error.HTTPError as e:
         raise EndpointError(f"HTTP {e.code}: {e.read()[:300]!r}") from e
-    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, UnicodeDecodeError,
+            json.JSONDecodeError) as e:
         raise EndpointError(str(e)) from e
     try:
         msg = data["choices"][0]["message"]

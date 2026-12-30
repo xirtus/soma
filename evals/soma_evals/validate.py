@@ -17,7 +17,7 @@ def check_task(task):
     if not after["pass"]:
         return False, f"reference solution fails ({after['failure']}):\n{after['log'][-1500:]}", []
     if task.verify["type"] == "cargo_test" and not task.verify.get("expect_tests"):
-        return False, "verify.expect_tests is empty (run validate --fix-expect)", after["tests_ok"]
+        return False, "verify.expect_tests is empty (fill it from the solution's passing tests)", after["tests_ok"]
     return True, f"fails before ({before['failure']}), passes after, {len(after['tests_ok'])} tests", after["tests_ok"]
 
 

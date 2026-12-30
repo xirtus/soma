@@ -31,6 +31,7 @@ def run_task(task, opts, transcript_dir=None):
     files = {rel: (task.workspace / rel).read_text() for rel in task.editable}
     messages = prompt.build_messages(task)
     samples, pass_count, first_failure, dur, model_name = [], 0, None, 0.0, opts["model"]
+    fatal_failure = None
     for k in range(opts["samples"]):
         rec = {"sample": k, "pass": False, "failure": None}
         try:
@@ -58,12 +59,15 @@ def run_task(task, opts, transcript_dir=None):
         if not rec["pass"] and first_failure is None:
             first_failure = rec["failure"]
         samples.append(rec)
+        if rec["failure"] in ("endpoint_error", "infra_error"):
+            fatal_failure = rec["failure"]
+            break
     if transcript_dir:
         (Path(transcript_dir) / f"{task.id}.json").write_text(json.dumps(samples, indent=1))
     # A task passes only if every sample passes: flaky is failing.
-    ok = pass_count == opts["samples"]
+    ok = pass_count == opts["samples"] and fatal_failure is None
     return {"id": task.id, "digest": task.digest(), "kind": task.kind, "pass": ok,
-            "failure": None if ok else first_failure, "pass_count": pass_count,
+            "failure": fatal_failure or (None if ok else first_failure), "pass_count": pass_count,
             "samples": opts["samples"], "duration_s": round(dur, 3), "model": model_name}
 
 

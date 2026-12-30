@@ -21,20 +21,37 @@ def test_compile_soma_core_exact_recall_and_footprint() -> None:
     mem = HolographicCodebaseMemory()
     stats = mem.compile_repo(SOMA_CORE_SRC, max_files=150, n_buckets=16, sub_dim=512)
 
-    assert set(stats.keys()) == {
+    required = {
         "n_files",
         "n_nodes",
         "n_triples",
         "memory_bytes",
         "compression_ratio",
         "recall_sample",
+        "raw_edges_total",
+        "retained_triples",
+        "dropped_edges",
+        "dropped_edges_by_relation",
+        "retention_rate_by_relation",
+        "raw_edge_recall_sample",
     }
+    assert required.issubset(stats.keys())
     assert stats["n_files"] >= 10
     assert stats["n_nodes"] >= 100
     assert stats["n_triples"] >= 300
     assert stats["memory_bytes"] < 32 * 1024
     assert stats["compression_ratio"] > 10.0
     assert stats["recall_sample"] >= 0.95
+
+    # Edges collapsed by the one-target-per-(src, rel) projection are reported.
+    assert stats["raw_edges_total"] > stats["retained_triples"]
+    assert stats["retained_triples"] == len(mem.triples)
+    assert stats["dropped_edges"] == stats["raw_edges_total"] - stats["retained_triples"]
+    assert stats["dropped_edges_by_relation"]["depends_on"] > 0
+    for rel, rate in stats["retention_rate_by_relation"].items():
+        assert 0.0 <= rate <= 1.0, rel
+    # Unpruned graph recall is lower than the retained-subset recall.
+    assert stats["raw_edge_recall_sample"] < stats["recall_sample"]
 
     # Verify all three relation types are represented in the compiled triples.
     rels = {rel for _, rel, _ in mem.triples}
@@ -88,10 +105,24 @@ def test_export_holographic_codebase_organ_verified(tmp_path: Path) -> None:
     assert meta["egm.holographic.n_buckets"] == 16
     assert meta["egm.holographic.sub_dim"] == 512
     assert meta["egm.holographic.n_triples"] == stats["n_triples"]
-    assert meta["egm.holographic.memory_bytes"] == stats["memory_bytes"]
     assert len(json.loads(meta["egm.holographic.targets"])) > 0
     assert "holographic_H" in tensors
     assert tensors["holographic_H"].shape == (16, 512)
+
+    # GGUF metadata reflects the actual serialized tensor dtype and byte sizes.
+    assert tensors["holographic_H"].dtype == "float32"
+    assert meta["egm.holographic.storage_dtype"] == "float32"
+    assert meta["egm.holographic.source_storage_dtype"] == "float16"
+    assert meta["egm.holographic.memory_bytes"] == tensors["holographic_H"].nbytes
+    assert meta["egm.holographic.memory_bytes"] == 16 * 512 * 4
+    assert meta["egm.holographic.targets_bytes"] == len(
+        meta["egm.holographic.targets"].encode("utf-8")
+    )
+    assert meta["egm.holographic.gguf_bytes"] == gguf_path.stat().st_size
+    assert meta["egm.holographic.raw_edges_total"] == stats["raw_edges_total"]
+    assert meta["egm.holographic.dropped_edges"] == stats["dropped_edges"]
+    assert mem.summary["exported_storage_dtype"] == "float32"
+    assert mem.summary["gguf_bytes"] == gguf_path.stat().st_size
 
 
 def test_query_before_compile_raises() -> None:

@@ -2,7 +2,13 @@
 """Just enough Rust lexing to find and cut `#[cfg(test)] mod NAME { ... }`."""
 import re
 
-_MOD_RE = re.compile(r"#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{")
+_ATTR = r"#\[(?:[^\[\]]|\[[^\[\]]*\])*\]"
+_MOD_RE = re.compile(
+    r"(?:" + _ATTR + r"\s*)*"
+    r"#\[cfg\([^\[\]]*\btest\b[^\[\]]*\)\]\s*"
+    r"(?:" + _ATTR + r"\s*)*"
+    r"(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*(\{|;)"
+)
 
 
 def _skip(src, i):
@@ -22,7 +28,7 @@ def _skip(src, i):
             else:
                 j += 1
         return j
-    m = re.compile(r'b?r(#*)"').match(src, i)
+    m = re.compile(r'(?:[bc]?r)(#*)"').match(src, i)
     if m and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] == "_")):
         end = src.find('"' + m.group(1), m.end())
         return n if end < 0 else end + 1 + len(m.group(1))
@@ -66,7 +72,10 @@ def find_test_mods(src):
         if src[i] == "#":
             m = _MOD_RE.match(src, i)
             if m:
-                end = _match_brace(src, m.end() - 1) + 1
+                if m.group(2) == "{":
+                    end = _match_brace(src, m.end() - 1) + 1
+                else:
+                    end = m.end()
                 out.append((i, end, m.group(1)))
                 i = end
                 continue
@@ -81,6 +90,8 @@ def split_tests(src):
         return src, []
     code, last, tests = [], 0, []
     for s, e, _ in mods:
+        if src[e - 1:e] == ";":
+            continue  # external `mod tests;` refers to a file and cannot be appended as a block
         code.append(src[last:s])
         tests.append(src[s:e])
         last = e

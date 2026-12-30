@@ -11,6 +11,8 @@ from soma.epistemic_stream import (
     AdaptiveComputeGovernor,
     AutoTensionMiner,
     EpistemicLedger,
+    MAX_GRAPH_EDGES,
+    MAX_TENSION_ENTITIES,
 )
 from soma.plasticity import RelationalGraph
 
@@ -37,24 +39,25 @@ def _build_calibrated_critic() -> WorldModelCritic:
 
     examples = []
     for _ in range(12):
-        examples.append(
-            {
-                "prompt": clean_prompt,
-                "candidate": clean_cand,
-                "passed": True,
-                "failure_mode": "clean",
-                "handbook_hits": 2,
-            }
-        )
-        examples.append(
-            {
-                "prompt": clean_prompt,
-                "candidate": broken_cand,
-                "passed": False,
-                "failure_mode": "compile_error",
-                "handbook_hits": 0,
-            }
-        )
+        for handbook_hits in (0, 2):
+            examples.append(
+                {
+                    "prompt": clean_prompt,
+                    "candidate": clean_cand,
+                    "passed": True,
+                    "failure_mode": "clean",
+                    "handbook_hits": handbook_hits,
+                }
+            )
+            examples.append(
+                {
+                    "prompt": clean_prompt,
+                    "candidate": broken_cand,
+                    "passed": False,
+                    "failure_mode": "compile_error",
+                    "handbook_hits": handbook_hits,
+                }
+            )
 
     stats = critic.calibrate(examples, epochs=60, lr=0.08, seed=42)
     assert stats["accuracy"] >= 0.95
@@ -259,6 +262,62 @@ def test_auto_tension_miner_extracts_rust_errors_and_resolves_on_pass() -> None:
     for nid in ("error:E0308", "error:E0599", "error:#GP", "error:PANIC", "struct:PageTable", "fn:map_frame", "register:BAR0", "register:PKRU"):
         assert nid in affected_pass
         assert graph.nodes[nid]["energy"] == 0.0
+
+
+def test_auto_tension_miner_caps_entities_and_edges() -> None:
+    prompt = "\n".join(f"struct Struct{i:04d} {{ x: u64 }}" for i in range(400))
+    error_log = "error[E0308]: mismatched types\n" + "; ".join(f"src/file{i:04d}.rs" for i in range(400))
+    extracted = AutoTensionMiner._extract_entities(prompt, error_log)
+    assert len(extracted) <= MAX_TENSION_ENTITIES
+
+    graph = RelationalGraph()
+    affected = AutoTensionMiner.mine_verdict_into_graph(
+        graph,
+        prompt=prompt,
+        error_log=error_log,
+        passed=False,
+    )
+    assert len(affected) <= MAX_TENSION_ENTITIES
+    assert len(graph.nodes) <= MAX_TENSION_ENTITIES
+    assert len(graph.edges) <= 64 * 64
+
+    # A large pre-existing graph remains bounded by the total edge cap.
+    for i in range(MAX_GRAPH_EDGES + 50):
+        graph.upsert_node(f"struct:Fill{i}", "struct", label=f"Fill{i}", energy=0.1)
+    for i in range(MAX_GRAPH_EDGES + 50):
+        graph.add_edge(f"struct:Fill{i}", f"struct:Fill{(i + 1) % (MAX_GRAPH_EDGES + 50)}", "relates_to")
+    before_edges = len(graph.edges)
+    AutoTensionMiner.mine_verdict_into_graph(
+        graph,
+        prompt="error[E0308]: struct NewType src/new.rs",
+        error_log="",
+        passed=False,
+    )
+    assert len(graph.edges) == before_edges
+
+
+def test_adaptive_governor_rejects_non_finite_thresholds() -> None:
+    with pytest.raises(ValueError):
+        AdaptiveComputeGovernor(pass_threshold=float("nan"))
+    with pytest.raises(ValueError):
+        AdaptiveComputeGovernor(surprise_threshold=float("inf"))
+    critic = _build_calibrated_critic()
+    gov = AdaptiveComputeGovernor()
+    with pytest.raises(ValueError):
+        gov.generate_adaptive(
+            "prompt",
+            generate_fn=lambda p, idx=0: "x",
+            critic=critic,
+            max_n=2,
+            pass_threshold=float("nan"),
+        )
+    with pytest.raises(ValueError):
+        gov.generate_adaptive(
+            "prompt",
+            generate_fn=lambda p, idx=0: "x",
+            critic=critic,
+            max_n=1000,
+        )
 
 
 # ---------------------------------------------------------------------------

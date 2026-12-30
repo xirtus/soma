@@ -2,7 +2,7 @@
 """Protocol family: decode a length-prefixed, checksummed wire frame from a written spec and samples."""
 import random
 
-from .common import cargo_toml, hexdump
+from .common import cargo_toml, hexdump, task_id
 
 
 def _ck(kind, data):
@@ -128,7 +128,7 @@ def generate(seed: int):
         "Keep the `Error` enum and the function signature as they are."
     )
     return {
-        "id": f"frame-{seed & 0xffffffff:08x}", "kind": "implement",
+        "id": task_id("frame", seed), "kind": "implement",
         "title": "Decode a length-prefixed, checksummed wire frame",
         "domains": ["rust", "protocols", "parsing"], "prompt": prompt, "editable": ["src/lib.rs"],
         "verify": {"type": "cargo_test", "timeout_s": 180, "expect_tests": names},

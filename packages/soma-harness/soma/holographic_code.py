@@ -9,15 +9,16 @@ enabling fast batched associative relation recall (`defined_in`, `depends_on`,
 """
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import tempfile
 from typing import Any, Sequence
 
 import numpy as np
 
 from egm.holographic_scale import HierarchicalHolographicEGM
-from egm.organ import export_organ_craft
+from egm.organ import export_organ_craft, write_organ_gguf
 
 from .code_world import CodebaseWorldIndexer
 from .plasticity import RelationalGraph
@@ -53,25 +54,42 @@ class HolographicCodebaseMemory:
         self._alias_to_node: dict[str, str] = {}
 
     @staticmethod
-    def _extract_triples(graph: RelationalGraph) -> list[tuple[str, str, str]]:
-        """Extract canonical ``(src, rel, dst)`` triples from a ``RelationalGraph``.
+    def _canonical_edge(
+        graph: RelationalGraph, edge: dict[str, Any]
+    ) -> tuple[str, str, str, float]:
+        src = str(edge["src"])
+        dst = str(edge["dst"])
+        rel = str(edge["rel"])
+        weight = float(edge.get("weight", 1.0))
+        if rel == "relates_to" and graph.nodes.get(dst, {}).get("kind") == "file":
+            rel = "defined_in"
+        return src, rel, dst, weight
 
-        Reclassifies symbol-to-file containment edges as ``defined_in``, keeps
-        symbol-to-owner edges as ``relates_to``, and selects the highest-weight
-        deterministic target per ``(src, rel)`` key so every relation query has
-        a unique ground-truth target in the holographic superposition.
+    @staticmethod
+    def _extract_triples_with_stats(
+        graph: RelationalGraph,
+    ) -> tuple[
+        list[tuple[str, str, str]],
+        list[tuple[str, str, str]],
+        dict[str, Any],
+    ]:
+        """Extract retained triples plus raw-edge retention statistics.
+
+        The holographic superposition stores one target per ``(src, rel)`` key
+        (highest weight, deterministic tie break). All other graph edges are
+        therefore dropped from the stored projection; they are reported here
+        explicitly instead of being hidden behind a 100% retained-subset recall.
         """
         grouped: dict[tuple[str, str], list[tuple[float, str]]] = defaultdict(list)
+        raw_edges: list[tuple[str, str, str]] = []
+        raw_counts: Counter[str] = Counter()
 
         for edge in graph.edges:
-            src = str(edge["src"])
-            dst = str(edge["dst"])
-            rel = str(edge["rel"])
-            weight = float(edge.get("weight", 1.0))
-
-            if rel == "relates_to" and graph.nodes.get(dst, {}).get("kind") == "file":
-                rel = "defined_in"
-
+            src, rel, dst, weight = HolographicCodebaseMemory._canonical_edge(
+                graph, edge
+            )
+            raw_edges.append((src, rel, dst))
+            raw_counts[rel] += 1
             if rel not in SUPPORTED_RELATIONS:
                 continue
             grouped[(src, rel)].append((weight, dst))
@@ -80,6 +98,51 @@ class HolographicCodebaseMemory:
         for (src, rel), candidates in sorted(grouped.items()):
             candidates.sort(key=lambda item: (-item[0], item[1]))
             triples.append((src, rel, candidates[0][1]))
+
+        retained_counts: Counter[str] = Counter(rel for _, rel, _ in triples)
+        all_rels = sorted(set(raw_counts) | set(retained_counts))
+        dropped_by_relation = {
+            rel: int(raw_counts.get(rel, 0) - retained_counts.get(rel, 0))
+            for rel in all_rels
+        }
+        retention_rate_by_relation = {
+            rel: float(
+                retained_counts.get(rel, 0) / raw_counts[rel]
+            )
+            if raw_counts.get(rel, 0) > 0
+            else 0.0
+            for rel in all_rels
+        }
+        stats = {
+            "raw_edges_total": int(len(raw_edges)),
+            "retained_triples": int(len(triples)),
+            "dropped_edges": int(len(raw_edges) - len(triples)),
+            "raw_edges_by_relation": {
+                rel: int(raw_counts.get(rel, 0)) for rel in all_rels
+            },
+            "retained_by_relation": {
+                rel: int(retained_counts.get(rel, 0)) for rel in all_rels
+            },
+            "dropped_edges_by_relation": dropped_by_relation,
+            "retention_rate_by_relation": retention_rate_by_relation,
+            "retention_rate": float(
+                len(triples) / len(raw_edges)
+            )
+            if raw_edges
+            else 0.0,
+        }
+        return triples, raw_edges, stats
+
+    @staticmethod
+    def _extract_triples(graph: RelationalGraph) -> list[tuple[str, str, str]]:
+        """Extract canonical ``(src, rel, dst)`` triples from a ``RelationalGraph``.
+
+        Reclassifies symbol-to-file containment edges as ``defined_in``, keeps
+        symbol-to-owner edges as ``relates_to``, and selects the highest-weight
+        deterministic target per ``(src, rel)`` key so every relation query has
+        a unique ground-truth target in the holographic superposition.
+        """
+        triples, _, _ = HolographicCodebaseMemory._extract_triples_with_stats(graph)
         return triples
 
     def _build_aliases(self, graph: RelationalGraph) -> None:
@@ -128,7 +191,7 @@ class HolographicCodebaseMemory:
         root = Path(repo_root).resolve()
         indexer = CodebaseWorldIndexer()
         graph = indexer.build_relational_graph(root, max_files=max_files)
-        triples = self._extract_triples(graph)
+        triples, raw_edges, edge_stats = self._extract_triples_with_stats(graph)
 
         mem = HierarchicalHolographicEGM(
             dim=self.dim,
@@ -163,6 +226,23 @@ class HolographicCodebaseMemory:
         else:
             recall_sample = 0.0
 
+        # Honest recall over the full unpruned graph edge set: discarded
+        # multi-target edges cannot be recovered from the one-target projection.
+        n_raw = len(raw_edges)
+        if n_raw > 0:
+            raw_sample_size = min(n_raw, 256)
+            raw_step = max(1, n_raw // raw_sample_size)
+            sampled_raw = raw_edges[::raw_step][:raw_sample_size]
+            raw_preds = self.query_batch([(src, rel) for src, rel, _ in sampled_raw])
+            raw_hits = sum(
+                1
+                for (pred, _, _), (_, _, expected) in zip(raw_preds, sampled_raw)
+                if pred == expected
+            )
+            raw_edge_recall_sample = float(raw_hits / len(sampled_raw))
+        else:
+            raw_edge_recall_sample = 0.0
+
         self.summary = {
             "n_files": int(n_files),
             "n_nodes": int(n_nodes),
@@ -170,6 +250,10 @@ class HolographicCodebaseMemory:
             "memory_bytes": int(report["memory_bytes"]),
             "compression_ratio": float(report["compression_ratio"]),
             "recall_sample": recall_sample,
+            "recall_sample_scope": "retained_triples_one_per_src_rel",
+            "retained_recall_sample": recall_sample,
+            "raw_edge_recall_sample": raw_edge_recall_sample,
+            **edge_stats,
         }
         return dict(self.summary)
 
@@ -230,21 +314,63 @@ class HolographicCodebaseMemory:
         """Export the compiled holographic codebase tensor as a verified ``soma.craft/0.2`` organ."""
         mem = self._require_compiled()
         organ_name = name.replace("-", "_")
+        weights = {"holographic_H": mem.H.astype(np.float32)}
+        tensor = weights["holographic_H"]
+        targets_json = json.dumps(list(mem._target_list))
+        targets_bytes = len(targets_json.encode("utf-8"))
         gguf_metadata: dict[str, Any] = {
             "egm.holographic.dim": int(mem.dim),
             "egm.holographic.n_buckets": int(mem.n_buckets),
             "egm.holographic.sub_dim": int(mem.sub_dim),
-            "egm.holographic.storage_dtype": str(mem.H.dtype),
+            # Actual serialized tensor dtype/precision (float32 in the GGUF payload).
+            "egm.holographic.storage_dtype": str(tensor.dtype),
+            "egm.holographic.source_storage_dtype": str(mem.H.dtype),
             "egm.holographic.n_files": int(self.summary.get("n_files", 0)),
             "egm.holographic.n_nodes": int(self.summary.get("n_nodes", 0)),
             "egm.holographic.n_triples": int(self.summary.get("n_triples", 0)),
-            "egm.holographic.memory_bytes": int(self.summary.get("memory_bytes", mem.H.nbytes)),
-            "egm.holographic.compression_ratio": float(self.summary.get("compression_ratio", 0.0)),
-            "egm.holographic.recall_sample": float(self.summary.get("recall_sample", 0.0)),
-            "egm.holographic.targets": json.dumps(list(mem._target_list)),
+            "egm.holographic.raw_edges_total": int(
+                self.summary.get("raw_edges_total", 0)
+            ),
+            "egm.holographic.retained_triples": int(
+                self.summary.get("retained_triples", len(self.triples))
+            ),
+            "egm.holographic.dropped_edges": int(
+                self.summary.get("dropped_edges", 0)
+            ),
+            # Actual serialized tensor payload bytes, not the in-memory float16 H bytes.
+            "egm.holographic.memory_bytes": int(tensor.nbytes),
+            "egm.holographic.compression_ratio": float(
+                self.summary.get("compression_ratio", 0.0)
+            ),
+            "egm.holographic.recall_sample": float(
+                self.summary.get("recall_sample", 0.0)
+            ),
+            "egm.holographic.recall_sample_scope": "retained_triples_one_per_src_rel",
+            "egm.holographic.raw_edge_recall_sample": float(
+                self.summary.get("raw_edge_recall_sample", 0.0)
+            ),
+            "egm.holographic.targets": targets_json,
+            "egm.holographic.targets_bytes": int(targets_bytes),
+            "egm.holographic.gguf_bytes": 0,
         }
-        return export_organ_craft(
-            {"holographic_H": mem.H.astype(np.float32)},
+
+        # Resolve the self-referential gguf_bytes metadata field to a fixed point.
+        prefix_meta = {"egm.organ_name": organ_name, "egm.verifier": "holographic_codebase"}
+        with tempfile.TemporaryDirectory(prefix="soma_holographic_gguf_") as td:
+            tmp_path = Path(td) / f"{organ_name}.gguf"
+            for _ in range(12):
+                write_organ_gguf(
+                    tmp_path,
+                    weights,
+                    metadata={**prefix_meta, **gguf_metadata},
+                )
+                actual_size = int(tmp_path.stat().st_size)
+                if gguf_metadata["egm.holographic.gguf_bytes"] == actual_size:
+                    break
+                gguf_metadata["egm.holographic.gguf_bytes"] = actual_size
+
+        craft_dir = export_organ_craft(
+            weights,
             Path(out_dir),
             name=name,
             version=version,
@@ -257,3 +383,19 @@ class HolographicCodebaseMemory:
             description=description or f"Holographic codebase memory organ ({name})",
             gguf_metadata=gguf_metadata,
         )
+        exported_path = craft_dir / "organ" / f"{organ_name}.gguf"
+        exported_bytes = int(exported_path.stat().st_size)
+        if gguf_metadata["egm.holographic.gguf_bytes"] != exported_bytes:
+            raise RuntimeError(
+                "GGUF metadata size mismatch: recorded "
+                f"{gguf_metadata['egm.holographic.gguf_bytes']} bytes but wrote {exported_bytes}"
+            )
+        self.summary.update(
+            {
+                "exported_storage_dtype": str(tensor.dtype),
+                "exported_tensor_bytes": int(tensor.nbytes),
+                "targets_bytes": int(targets_bytes),
+                "gguf_bytes": exported_bytes,
+            }
+        )
+        return craft_dir

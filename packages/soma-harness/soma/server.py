@@ -13,13 +13,18 @@ Zero-dependency stdlib ``ThreadingHTTPServer`` exposing:
 from __future__ import annotations
 
 import argparse
+import copy
+import hmac
 import inspect
+import ipaddress
 import json
 import logging
 import math
+import os
 import threading
 import time
 import urllib.parse
+from collections import deque
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -46,6 +51,173 @@ _GEN_PARAM_KEYS = frozenset({
     "presence_penalty",
     "frequency_penalty",
 })
+
+MAX_BODY_BYTES = 16 * 1024 * 1024
+MAX_BEST_OF = 16
+MAX_MESSAGES = 256
+MAX_DOMAINS = 32
+MAX_LIST_ITEMS = 16
+_ALLOWED_ROLES = frozenset({"system", "developer", "user", "assistant", "tool", "function"})
+_NUMERIC_GEN_PARAM_KEYS = ("temperature", "top_p", "presence_penalty", "frequency_penalty")
+_GEN_PARAM_KEY_ORDER = tuple(sorted(_GEN_PARAM_KEYS))
+
+
+class HttpRequestError(ValueError):
+    """Validation error carrying the HTTP status that should be returned."""
+
+    status: int = int(HTTPStatus.BAD_REQUEST)
+
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        super().__init__(message)
+        if status is not None:
+            self.status = int(status)
+
+
+def reject_json_constant(value: str) -> Any:
+    """Reject non-standard JSON constants such as NaN and Infinity."""
+    raise ValueError(f"invalid JSON constant: {value}")
+
+
+def parse_json_strict(raw: bytes | bytearray | str) -> Any:
+    text = raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw
+    return json.loads(text, parse_constant=reject_json_constant)
+
+
+def require_bool(value: Any, name: str) -> bool:
+    if not isinstance(value, bool):
+        raise HttpRequestError(f"`{name}` must be a boolean")
+    return value
+
+
+def parse_bounded_int(
+    value: Any,
+    name: str,
+    *,
+    minimum: int = 1,
+    maximum: int | None = None,
+) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise HttpRequestError(f"`{name}` must be an integer")
+    if value < minimum:
+        raise HttpRequestError(f"`{name}` must be >= {minimum}")
+    if maximum is not None and value > maximum:
+        raise HttpRequestError(f"`{name}` must be <= {maximum}")
+    return value
+
+
+def parse_finite_float(
+    value: Any,
+    name: str,
+    *,
+    minimum: float | None = None,
+    maximum: float | None = None,
+) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise HttpRequestError(f"`{name}` must be a number")
+    out = float(value)
+    if not math.isfinite(out):
+        raise HttpRequestError(f"`{name}` must be finite")
+    if minimum is not None and out < minimum:
+        raise HttpRequestError(f"`{name}` must be >= {minimum}")
+    if maximum is not None and out > maximum:
+        raise HttpRequestError(f"`{name}` must be <= {maximum}")
+    return out
+
+
+def optional_string(body: dict[str, Any], key: str, default: str = "") -> str:
+    value = body.get(key)
+    if value is None:
+        return default
+    if not isinstance(value, str):
+        raise HttpRequestError(f"`{key}` must be a string")
+    return value
+
+
+def extract_gen_params(body: dict[str, Any]) -> dict[str, Any]:
+    """Validate and extract supported generation parameters from a chat request."""
+    params: dict[str, Any] = {}
+    for key in _GEN_PARAM_KEY_ORDER:
+        if key not in body:
+            continue
+        value = body[key]
+        if key in _NUMERIC_GEN_PARAM_KEYS:
+            params[key] = parse_finite_float(value, key)
+        elif key == "max_tokens":
+            params[key] = parse_bounded_int(value, "max_tokens", minimum=1, maximum=1_000_000)
+        elif key == "seed":
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise HttpRequestError("`seed` must be an integer")
+            params[key] = value
+        elif key == "stop":
+            if isinstance(value, str):
+                params[key] = value
+            elif isinstance(value, list) and len(value) <= MAX_LIST_ITEMS and all(isinstance(v, str) for v in value):
+                params[key] = list(value)
+            else:
+                raise HttpRequestError("`stop` must be a string or a short list of strings")
+    return params
+
+
+def validate_stream_flag(body: dict[str, Any]) -> None:
+    """Reject unsupported ``stream=true`` requests explicitly instead of ignoring them."""
+    if "stream" not in body:
+        return
+    stream = body["stream"]
+    if not isinstance(stream, bool):
+        raise HttpRequestError("`stream` must be a boolean")
+    if stream:
+        raise HttpRequestError("`stream=true` is not supported by this server; send `stream=false`")
+
+
+def validate_adaptive_params(body: dict[str, Any]) -> None:
+    """Validate optional adaptive-compute numeric chat parameters for every request path."""
+    if body.get("max_n") is not None:
+        parse_bounded_int(body["max_n"], "max_n", minimum=1, maximum=MAX_BEST_OF)
+    for key, maximum in (
+        ("pass_threshold", 1.0),
+        ("surprise_threshold", None),
+        ("tension_threshold", None),
+    ):
+        if body.get(key) is not None:
+            parse_finite_float(body[key], key, minimum=0.0, maximum=maximum)
+
+
+def validate_chat_messages(messages: Any) -> list[dict[str, Any]]:
+    if not isinstance(messages, list) or not messages:
+        raise HttpRequestError("`messages` must be a non-empty list of message objects")
+    if len(messages) > MAX_MESSAGES:
+        raise HttpRequestError(f"`messages` must contain at most {MAX_MESSAGES} messages")
+    for idx, msg in enumerate(messages):
+        if not isinstance(msg, dict):
+            raise HttpRequestError(f"`messages[{idx}]` must be an object")
+        role = msg.get("role")
+        if not isinstance(role, str) or role not in _ALLOWED_ROLES:
+            raise HttpRequestError(
+                f"`messages[{idx}].role` must be one of: {', '.join(sorted(_ALLOWED_ROLES))}"
+            )
+        content = msg.get("content")
+        if content is not None and not isinstance(content, (str, list)):
+            raise HttpRequestError(f"`messages[{idx}].content` must be a string, list, or null")
+        if isinstance(content, list):
+            for part in content:
+                if not isinstance(part, dict):
+                    raise HttpRequestError(f"`messages[{idx}].content` parts must be objects")
+        tool_calls = msg.get("tool_calls")
+        if tool_calls is not None and not isinstance(tool_calls, list):
+            raise HttpRequestError(f"`messages[{idx}].tool_calls` must be a list")
+    return messages
+
+
+def _is_loopback_host(host: str) -> bool:
+    h = str(host or "").strip().strip("[]").lower()
+    if not h:
+        return False
+    if h == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(h).is_loopback
+    except ValueError:
+        return False
 
 
 def _invoke_generate_fn(
@@ -103,46 +275,72 @@ def _invoke_generate_fn(
     return str(res), {}
 
 
-def _extract_prompt_and_history(
+def _normalize_chat_messages(
     messages: list[dict[str, Any]],
-) -> tuple[str, list[dict[str, str]], list[str]]:
-    """Split OpenAI ``messages`` into ``(prompt, history, caller_system_parts)``."""
+) -> tuple[str, list[dict[str, Any]], list[str], int]:
+    """Normalize OpenAI messages while preserving roles and tool-call metadata.
+
+    Returns ``(prompt, non_system_messages, caller_system_parts, prompt_index)``.
+    ``non_system_messages`` keeps every non-system message (including ``developer``,
+    ``assistant`` tool calls, and trailing ``tool`` results) in its original order.
+    """
     caller_system: list[str] = []
-    non_system: list[dict[str, str]] = []
+    normalized: list[dict[str, Any]] = []
     for msg in messages:
         if not isinstance(msg, dict):
             continue
         role = str(msg.get("role") or "user")
         content = msg.get("content")
         if isinstance(content, list):
-            # Support multimodal-style content arrays by extracting text parts.
-            content = "\n".join(
+            text = "\n".join(
                 str(part.get("text", ""))
                 for part in content
                 if isinstance(part, dict) and part.get("type") == "text"
             )
-        text = "" if content is None else str(content)
-        if role == "system":
-            if text.strip():
-                caller_system.append(text.strip())
+        elif content is None:
+            text = None
         else:
-            non_system.append({"role": role, "content": text})
+            text = str(content)
 
-    if not non_system:
-        return "", [], caller_system
+        if role in ("system", "developer"):
+            if text and text.strip():
+                caller_system.append(text.strip())
+            if role == "system":
+                continue
 
-    last_user_idx = -1
-    for i in range(len(non_system) - 1, -1, -1):
-        if non_system[i]["role"] == "user":
-            last_user_idx = i
+        entry = {k: v for k, v in msg.items() if k != "content"}
+        entry["role"] = role
+        if text is None and role == "assistant" and ("tool_calls" in msg or "function_call" in msg):
+            entry["content"] = None
+        else:
+            entry["content"] = "" if text is None else text
+        normalized.append(entry)
+
+    if not normalized:
+        return "", [], caller_system, -1
+
+    prompt_idx = -1
+    for i in range(len(normalized) - 1, -1, -1):
+        if normalized[i]["role"] == "user":
+            prompt_idx = i
             break
+    if prompt_idx < 0:
+        prompt_idx = len(normalized) - 1
+    prompt = str(normalized[prompt_idx].get("content") or "")
+    return prompt, normalized, caller_system, prompt_idx
 
-    if last_user_idx >= 0:
-        prompt = non_system[last_user_idx]["content"]
-        history = non_system[:last_user_idx]
-    else:
-        prompt = non_system[-1]["content"]
-        history = non_system[:-1]
+
+def _extract_prompt_and_history(
+    messages: list[dict[str, Any]],
+) -> tuple[str, list[dict[str, Any]], list[str]]:
+    """Split OpenAI ``messages`` into ``(prompt, history, caller_system_parts)``.
+
+    Trailing ``assistant``/``tool`` turns are retained in ``history`` along with
+    ``tool_calls``/``tool_call_id``/``name`` metadata; only the final user message
+    is separated out as the current prompt.
+    """
+    prompt, normalized, caller_system, prompt_idx = _normalize_chat_messages(messages)
+    history = [m for i, m in enumerate(normalized) if i != prompt_idx]
     return prompt, history, caller_system
 
 
@@ -174,10 +372,98 @@ def _critic_telemetry(soma: Soma) -> dict[str, Any]:
     }
 
 
+_REPLAY_CACHE: dict[str, dict[str, Any]] = {}
+_REPLAY_CACHE_LOCK = threading.Lock()
+_REPLAY_CACHE_MAX = 16
+
+
+def _empty_replay_summary() -> dict[str, Any]:
+    return {"count": 0, "recent": [], "categories": []}
+
+
+def _replay_summary(soma: Soma) -> dict[str, Any]:
+    """Incrementally parse ``surprise_replay.jsonl`` keyed by file dev/inode/offset.
+
+    Keeps only aggregate counts, per-category surprise sums, and a short recent
+    window so every state poll/verdict does not re-read the whole history.
+    """
+    path = Path(getattr(soma.plasticity, "replay_path", Path(soma.bundle.root) / "plasticity" / "surprise_replay.jsonl"))
+    try:
+        key = str(path.resolve())
+    except OSError:
+        key = str(path)
+    with _REPLAY_CACHE_LOCK:
+        try:
+            st = path.stat()
+        except OSError:
+            _REPLAY_CACHE.pop(key, None)
+            return _empty_replay_summary()
+        entry = _REPLAY_CACHE.get(key)
+        if (
+            entry is None
+            or entry["dev"] != st.st_dev
+            or entry["ino"] != st.st_ino
+            or st.st_size < entry["offset"]
+        ):
+            entry = {
+                "dev": st.st_dev,
+                "ino": st.st_ino,
+                "offset": 0,
+                "count": 0,
+                "recent": deque(maxlen=32),
+                "cat_sum": {},
+            }
+            if len(_REPLAY_CACHE) >= _REPLAY_CACHE_MAX and key not in _REPLAY_CACHE:
+                _REPLAY_CACHE.pop(next(iter(_REPLAY_CACHE)))
+            _REPLAY_CACHE[key] = entry
+        if st.st_size > entry["offset"]:
+            try:
+                with open(path, "rb") as f:
+                    f.seek(entry["offset"])
+                    data = f.read()
+            except OSError:
+                data = b""
+            start = 0
+            consumed = 0
+            while True:
+                idx = data.find(b"\n", start)
+                if idx < 0:
+                    break
+                line = data[start:idx].strip()
+                start = idx + 1
+                consumed = start
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if not isinstance(rec, dict):
+                    continue
+                cat = str(rec.get("category") or "uncategorized")
+                try:
+                    surprise = float(rec.get("surprise", 0.0))
+                except (TypeError, ValueError):
+                    surprise = 0.0
+                if not math.isfinite(surprise) or surprise < 0.0:
+                    continue
+                entry["count"] += 1
+                entry["recent"].append(rec)
+                entry["cat_sum"][cat] = entry["cat_sum"].get(cat, 0.0) + surprise
+            entry["offset"] += consumed
+        categories = sorted(entry["cat_sum"].items(), key=lambda item: (-item[1], item[0]))
+        return {
+            "count": int(entry["count"]),
+            "recent": [copy.deepcopy(r) for r in list(entry["recent"])],
+            "categories": [(cat, float(score)) for cat, score in categories],
+        }
+
+
 def _plasticity_telemetry(soma: Soma) -> dict[str, Any]:
     p = soma.plasticity
     pad = p.scratchpad
-    replay = p.read_surprise_replay()
+    summary = _replay_summary(soma)
+    replay = summary["recent"]
     lessons = [
         {
             "lesson": str(n.get("lesson", "")),
@@ -195,7 +481,7 @@ def _plasticity_telemetry(soma: Soma) -> dict[str, Any]:
         "momentum_norm": float(np.linalg.norm(pad.S)),
         "lesson_count": len(lessons),
         "lessons": lessons[-20:],
-        "replay_count": len(replay),
+        "replay_count": summary["count"],
         "recent_replay": [
             {
                 "id": r.get("id", ""),
@@ -222,8 +508,11 @@ def _relational_graph_telemetry(soma: Soma) -> dict[str, Any]:
 
 
 def _curiosity_telemetry(soma: Soma) -> list[dict[str, Any]]:
-    ranked = soma.plasticity.curiosity_priorities(agg="sum")
-    return [{"category": cat, "surprise_mass": float(score)} for cat, score in ranked]
+    summary = _replay_summary(soma)
+    return [
+        {"category": cat, "surprise_mass": float(score)}
+        for cat, score in summary["categories"]
+    ]
 
 
 def build_soma_state(soma: Soma) -> dict[str, Any]:
@@ -258,7 +547,7 @@ def build_soma_state(soma: Soma) -> dict[str, Any]:
 
     return {
         "bundle": {
-            "name": str(manifest.get("name") or soma.bundle.root.name),
+            "name": str(manifest.get("bundle") or manifest.get("name") or soma.bundle.root.name),
             "root": str(soma.bundle.root),
             "active_epoch_hash": str(manifest.get("active_epoch_hash") or ""),
         },
@@ -482,6 +771,8 @@ _CONSOLE_HTML = r"""<!DOCTYPE html>
 
 <script>
 const $ = id => document.getElementById(id);
+const SOMA_TOKEN = new URLSearchParams(location.search).get("token") || localStorage.getItem("soma_token") || "";
+const somaHeaders = extra => { const h = Object.assign({}, extra || {}); if (SOMA_TOKEN) h.Authorization = "Bearer " + SOMA_TOKEN; return h; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = (v, d=3) => (v === null || v === undefined || Number.isNaN(v)) ? "--" : Number(v).toFixed(d);
 
@@ -552,7 +843,7 @@ function renderState(s) {
 
 async function refreshState() {
   try {
-    const r = await fetch("/v1/soma/state");
+    const r = await fetch("/v1/soma/state", {headers: somaHeaders()});
     const data = await r.json();
     renderState(data);
   } catch (e) {
@@ -568,7 +859,7 @@ async function sendChat() {
   $("chat-reply").textContent = "Generating...";
   const r = await fetch("/v1/chat/completions", {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: somaHeaders({"Content-Type": "application/json"}),
     body: JSON.stringify({messages: [{role: "user", content: prompt}], best_of, domains}),
   });
   const data = await r.json();
@@ -595,7 +886,7 @@ async function sendVerdict(passed) {
   if (nodeId) payload.node_id = nodeId;
   const r = await fetch("/v1/soma/verdict", {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: somaHeaders({"Content-Type": "application/json"}),
     body: JSON.stringify(payload),
   });
   const data = await r.json();
@@ -617,17 +908,37 @@ class SomaLivingServer(ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
 
+    def _configure_access(self, server_address: tuple[str, int], api_token: str | None) -> None:
+        bind_host = str(server_address[0] or "")
+        self.bind_host = bind_host
+        token = api_token
+        if token is None:
+            token = (
+                os.environ.get("SOMA_SERVER_TOKEN")
+                or os.environ.get("SOMA_LIVING_TOKEN")
+                or os.environ.get("SOMA_API_TOKEN")
+                or ""
+            )
+        self.api_token: str | None = str(token).strip() or None
+        if self.api_token is None and not _is_loopback_host(bind_host):
+            raise ValueError(
+                "refusing to bind a non-loopback host without an API token; "
+                "set SOMA_SERVER_TOKEN or pass api_token"
+            )
+
     def __init__(
         self,
         server_address: tuple[str, int],
         soma: Soma,
         *,
         generate_fn: GenerateFn | None = None,
+        api_token: str | None = None,
     ) -> None:
         self.soma = soma
         self.generate_fn = generate_fn
         self.lock = threading.RLock()
         self.started_at = int(time.time())
+        self._configure_access(server_address, api_token)
         super().__init__(server_address, _SomaRequestHandler)
 
     @property
@@ -648,11 +959,83 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        origin = self.headers.get("Origin")
+        if origin and self._origin_allowed(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Soma-Token")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
         self.wfile.write(body)
+
+    def _origin_allowed(self, origin: str) -> bool:
+        try:
+            parsed = urllib.parse.urlsplit(origin)
+        except ValueError:
+            return False
+        if parsed.scheme not in ("http", "https"):
+            return False
+        host = (parsed.hostname or "").lower()
+        if not host:
+            return False
+        bind_host = str(getattr(self.server, "bind_host", "") or "").lower().strip("[]")
+        if not _is_loopback_host(host) and host != bind_host:
+            return False
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        try:
+            server_port = int(self.server.server_address[1])
+        except (IndexError, TypeError, ValueError):
+            return False
+        return port == server_port
+
+    def _authorize_request(self) -> bool:
+        server = self.server
+        api_token = getattr(server, "api_token", None)
+        if api_token:
+            header = self.headers.get("Authorization", "")
+            supplied = ""
+            if header.lower().startswith("bearer "):
+                supplied = header[7:].strip()
+            if not supplied:
+                supplied = self.headers.get("X-Soma-Token", "").strip()
+            if not supplied:
+                query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                supplied = (query.get("token") or [""])[0].strip()
+            if not supplied or not hmac.compare_digest(supplied.encode("utf-8"), api_token.encode("utf-8")):
+                self._send_error_json(
+                    HTTPStatus.UNAUTHORIZED,
+                    "missing or invalid API token",
+                    err_type="authentication_error",
+                )
+                return False
+        else:
+            peer = self.client_address[0] if self.client_address else ""
+            if not _is_loopback_host(peer):
+                self._send_error_json(
+                    HTTPStatus.FORBIDDEN,
+                    "non-loopback clients require an API token",
+                    err_type="permission_error",
+                )
+                return False
+            host_header = self.headers.get("Host", "")
+            host_name = urllib.parse.urlsplit(f"//{host_header}").hostname or ""
+            bind_host = str(getattr(server, "bind_host", "") or "")
+            if host_name and not _is_loopback_host(host_name) and host_name.lower() != bind_host.lower().strip("[]"):
+                self._send_error_json(
+                    HTTPStatus.FORBIDDEN,
+                    "invalid Host header",
+                    err_type="permission_error",
+                )
+                return False
+        origin = self.headers.get("Origin") or self.headers.get("Referer")
+        if origin and not self._origin_allowed(origin):
+            self._send_error_json(
+                HTTPStatus.FORBIDDEN,
+                "cross-origin requests are not allowed",
+                err_type="permission_error",
+            )
+            return False
+        return True
 
     def _send_json(self, status: int, payload: Any) -> None:
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -662,28 +1045,48 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
         self._send_json(status, {"error": {"message": message, "type": err_type}})
 
     def _read_json_body(self) -> dict[str, Any]:
+        if self.headers.get("Transfer-Encoding"):
+            raise HttpRequestError("Transfer-Encoding is not supported; send Content-Length")
+        raw_length = self.headers.get("Content-Length")
+        if raw_length is None:
+            raise HttpRequestError("Content-Length header is required")
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError as exc:
-            raise ValueError("invalid Content-Length header") from exc
-        if length < 0 or length > 16 * 1024 * 1024:
-            raise ValueError("request body size out of range")
+            length = int(raw_length)
+        except (TypeError, ValueError) as exc:
+            raise HttpRequestError("invalid Content-Length header") from exc
+        if length < 0:
+            raise HttpRequestError("Content-Length must be >= 0")
+        if length > MAX_BODY_BYTES:
+            raise HttpRequestError(
+                f"request body exceeds the {MAX_BODY_BYTES // (1024 * 1024)} MiB limit",
+                status=413,
+            )
         raw = self.rfile.read(length) if length > 0 else b"{}"
         try:
-            parsed = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise ValueError(f"malformed JSON body: {exc}") from exc
+            parsed = parse_json_strict(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise HttpRequestError(f"malformed JSON body: {exc}") from exc
         if not isinstance(parsed, dict):
-            raise ValueError("JSON body must be an object")
+            raise HttpRequestError("JSON body must be an object")
         return parsed
 
     # ------------------------------------------------------------ routing
 
     def do_OPTIONS(self) -> None:
+        origin = self.headers.get("Origin")
+        if origin and not self._origin_allowed(origin):
+            self._send_error_json(
+                HTTPStatus.FORBIDDEN,
+                "cross-origin requests are not allowed",
+                err_type="permission_error",
+            )
+            return
         self._send_bytes(HTTPStatus.NO_CONTENT, b"", "text/plain; charset=utf-8")
 
     def do_GET(self) -> None:
         path = urllib.parse.urlsplit(self.path).path
+        if not self._authorize_request():
+            return
         try:
             if path in ("/", "/index.html"):
                 self._send_bytes(HTTPStatus.OK, _CONSOLE_HTML.encode("utf-8"), "text/html; charset=utf-8")
@@ -704,8 +1107,13 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urllib.parse.urlsplit(self.path).path
+        if not self._authorize_request():
+            return
         try:
             body = self._read_json_body()
+        except HttpRequestError as exc:
+            self._send_error_json(exc.status, str(exc))
+            return
         except ValueError as exc:
             self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
             return
@@ -717,6 +1125,8 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
                 self._handle_verdict(body)
             else:
                 self._send_error_json(HTTPStatus.NOT_FOUND, f"unknown route: {path}", err_type="not_found")
+        except HttpRequestError as exc:
+            self._send_error_json(exc.status, str(exc))
         except ValueError as exc:
             self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
         except ModelError as exc:
@@ -733,7 +1143,8 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
             soma.reload()
             manifest = soma.bundle.manifest()
             spine = dict(soma.epoch.get("spine") or {})
-            model_id = str(spine.get("model_id") or manifest.get("name") or "soma")
+            bundle_name = str(manifest.get("bundle") or manifest.get("name") or soma.bundle.root.name)
+            model_id = str(spine.get("model_id") or bundle_name or "soma")
             craft_hashes = [c.hash for c in soma.crafts]
             organ_hashes = [c.hash for c in soma.mounted_organs()]
             payload = {
@@ -744,7 +1155,7 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
                         "object": "model",
                         "created": self.server.started_at,
                         "owned_by": "soma",
-                        "bundle": str(manifest.get("name") or soma.bundle.root.name),
+                        "bundle": bundle_name,
                         "epoch": int(soma.epoch.get("epoch", 0)),
                         "spine": spine,
                         "crafts": craft_hashes,
@@ -760,33 +1171,34 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.OK, state)
 
     def _handle_chat_completions(self, body: dict[str, Any]) -> None:
-        messages = body.get("messages")
-        if not isinstance(messages, list) or not messages:
-            raise ValueError("`messages` must be a non-empty list of message objects")
+        messages = validate_chat_messages(body.get("messages"))
+        validate_stream_flag(body)
+        validate_adaptive_params(body)
 
-        prompt, history, caller_system = _extract_prompt_and_history(messages)
-        if not prompt.strip() and not history:
-            raise ValueError("`messages` must contain at least one non-empty user message")
+        prompt, normalized_messages, caller_system, _ = _normalize_chat_messages(messages)
+        if not prompt.strip() and not any(str(m.get("content") or "").strip() for m in normalized_messages):
+            raise HttpRequestError("`messages` must contain at least one non-empty user message")
 
-        raw_best_of = body.get("best_of", 1)
-        try:
-            best_of = max(1, int(raw_best_of))
-        except (TypeError, ValueError) as exc:
-            raise ValueError("`best_of` must be a positive integer") from exc
+        best_of = parse_bounded_int(body.get("best_of", 1), "best_of", minimum=1, maximum=MAX_BEST_OF)
 
-        raw_domains = body.get("domains") or []
-        if not isinstance(raw_domains, list):
-            raise ValueError("`domains` must be a list of strings")
-        domains = [str(d) for d in raw_domains]
-        role = str(body.get("role") or "chat")
-        session = str(body.get("session") or "")
-        gen_params = {k: body[k] for k in _GEN_PARAM_KEYS if k in body}
+        raw_domains = body.get("domains", [])
+        if raw_domains is None:
+            raw_domains = []
+        if not isinstance(raw_domains, list) or len(raw_domains) > MAX_DOMAINS:
+            raise HttpRequestError("`domains` must be a list of at most 32 strings")
+        if any(not isinstance(d, str) for d in raw_domains):
+            raise HttpRequestError("`domains` must be a list of strings")
+        domains = list(raw_domains)
+        role = optional_string(body, "role", "chat") or "chat"
+        session = optional_string(body, "session")
+        model_override = optional_string(body, "model")
+        gen_params = extract_gen_params(body)
 
         with self.server.lock:
             soma = self.server.soma
             soma.reload()
             spine = dict(soma.epoch.get("spine") or {})
-            model_id = str(body.get("model") or spine.get("model_id") or "soma")
+            model_id = str(model_override or spine.get("model_id") or "soma")
 
             picked = soma.router.select(prompt, domains)
             lora = next((c for c in picked if c.kind == "lora"), None)
@@ -797,10 +1209,9 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
             system_parts = [p for p in [*caller_system, soma_system] if p]
             combined_system = "\n\n".join(system_parts)
 
-            full_messages: list[dict[str, str]] = (
+            full_messages: list[dict[str, Any]] = (
                 ([{"role": "system", "content": combined_system}] if combined_system else [])
-                + history
-                + [{"role": "user", "content": prompt}]
+                + normalized_messages
             )
 
             mounted_hashes: list[str] = []
@@ -868,7 +1279,9 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
                     "model": endpoint_model,
                     "skills": used_skills,
                     "routed": [c.name for c in picked],
-                    "organs": [c.name for c in routed_organs],
+                    "organs": [],
+                    "organs_routed": [c.name for c in routed_organs],
+                    "organs_executed": [],
                     "usage": best_usage,
                     "best_of_n": best_of,
                     "critic": {
@@ -904,6 +1317,8 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
                     "crafts": [c.name for c in picked],
                     "craft_hashes": mounted_hashes,
                     "organs": [c.name for c in routed_organs],
+                    "organs_routed": [c.name for c in routed_organs],
+                    "organs_executed": [],
                     "skills": used_skills,
                     "handbook_hits": handbook_hits,
                     "best_of": best_of,
@@ -919,23 +1334,36 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
 
     def _handle_verdict(self, body: dict[str, Any]) -> None:
         if "passed" not in body:
-            raise ValueError("`passed` (bool) is required")
-        turn_id = str(body.get("turn_id") or "")
-        passed = bool(body["passed"])
-        verifier = str(body.get("verifier") or "")
-        detail = str(body.get("detail") or "")
-        failure_mode = str(body.get("failure_mode") or "")
-        category = str(body.get("category") or "")
-        session = str(body.get("session") or "")
-        prompt = str(body.get("prompt") or "")
-        response = str(body.get("response") or "")
+            raise HttpRequestError("`passed` (bool) is required")
+        passed = require_bool(body["passed"], "passed")
+        turn_id = optional_string(body, "turn_id")
+        verifier = optional_string(body, "verifier")
+        detail = optional_string(body, "detail")
+        failure_mode = optional_string(body, "failure_mode")
+        category = optional_string(body, "category")
+        session = optional_string(body, "session")
+        prompt = optional_string(body, "prompt")
+        response = optional_string(body, "response")
+
+        node_id = optional_string(body, "node_id").strip()
+        node_kind = optional_string(body, "node_kind", "entity") or "entity"
+        if node_kind not in NODE_KINDS:
+            node_kind = "entity"
+        node_label = optional_string(body, "node_label") or node_id
+        node_energy = 0.9
+        if "node_energy" in body and body["node_energy"] is not None:
+            node_energy = parse_finite_float(
+                body["node_energy"], "node_energy", minimum=0.0, maximum=1.0
+            )
+        if node_id and not passed and node_energy <= 0.0:
+            node_energy = 0.9
 
         with self.server.lock:
             soma = self.server.soma
             soma.reload()
 
             before_lessons = len(soma.plasticity.scratchpad.notes)
-            before_replay = len(soma.plasticity.read_surprise_replay())
+            before_replay = _replay_summary(soma)["count"]
             before_obs = int(soma.critic.observations)
 
             verdict_id = soma.record_verdict(
@@ -951,23 +1379,15 @@ class _SomaRequestHandler(BaseHTTPRequestHandler):
             )
 
             graph_touched = False
-            node_id = str(body.get("node_id") or "").strip()
             if node_id:
-                node_kind = str(body.get("node_kind") or "entity")
-                if node_kind not in NODE_KINDS:
-                    node_kind = "entity"
-                node_label = str(body.get("node_label") or node_id)
                 if passed:
                     soma.plasticity.graph.resolve_node(node_id)
                 else:
-                    energy = float(body.get("node_energy", 0.9))
-                    if math.isnan(energy) or energy <= 0.0:
-                        energy = 0.9
                     soma.plasticity.graph.upsert_node(
                         node_id,
                         node_kind,
                         label=node_label,
-                        energy=energy,
+                        energy=node_energy,
                         attrs={"turn_id": turn_id, "failure_mode": failure_mode, "category": category},
                     )
                     soma.plasticity.graph.propagate_tension()
@@ -1009,10 +1429,11 @@ def make_living_server(
     host: str = "127.0.0.1",
     port: int = 8088,
     generate_fn: GenerateFn | None = None,
+    api_token: str | None = None,
 ) -> SomaLivingServer:
     """Create a configured :class:`SomaLivingServer` bound to ``(host, port)``."""
     soma = bundle if isinstance(bundle, Soma) else Soma(bundle)
-    return SomaLivingServer((host, int(port)), soma, generate_fn=generate_fn)
+    return SomaLivingServer((host, int(port)), soma, generate_fn=generate_fn, api_token=api_token)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1020,9 +1441,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("bundle", help="Path to the .soma bundle directory")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8088, help="Bind port (default: 8088)")
+    parser.add_argument("--token", default=None, help="optional Bearer API token (default: $SOMA_SERVER_TOKEN)")
     args = parser.parse_args(argv)
 
-    srv = make_living_server(args.bundle, host=args.host, port=args.port)
+    srv = make_living_server(args.bundle, host=args.host, port=args.port, api_token=args.token)
     print(f"Soma Living Server listening on {srv.base_url} (bundle={args.bundle})")
     try:
         srv.serve_forever()

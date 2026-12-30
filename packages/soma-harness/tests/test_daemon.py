@@ -5,6 +5,8 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import pytest
+
 from soma import Soma
 from soma.daemon import HeartbeatPolicy, HomeostaticDaemon
 from soma.util import read_jsonl
@@ -139,8 +141,23 @@ def test_daemon_autonomous_dual_loop_reaches_homeostasis_and_logs(bundle):
     assert scan_before["target"]["node_id"] == "packet_hdr_abi"
     assert scan_before["target"]["domain"] == "struct-layout"
 
-    # Run autonomous DualLoopVerifierSynthesizer cycles (no probe_fn injected)
-    summary = daemon.run(seed=7)
+    # Built-in synthetic DualLoop probe must not falsely resolve real graph nodes.
+    builtin_cycle = daemon.run_cycle(seed=7)
+    assert builtin_cycle["status"] == "explored"
+    assert builtin_cycle["probe_sandboxed"] is True
+    assert builtin_cycle["target"]["node_id"] == "packet_hdr_abi"
+    assert daemon.soma.plasticity.graph.nodes["packet_hdr_abi"]["energy"] > daemon.policy.tension_threshold
+
+    # Domain-verified external sandboxed probes can still resolve real nodes.
+    def _verified_probe(target):
+        return {
+            "discoveries": [{"description": f"verified {target['domain']} rule", "passed": True}],
+            "verifier_pass_rate": 1.0,
+            "verified": True,
+        }
+
+    _verified_probe.sandboxed = True
+    summary = daemon.run(probe_fn=_verified_probe, seed=7)
 
     assert summary["status"] == "homeostatic"
     assert summary["homeostatic"] is True
@@ -148,7 +165,7 @@ def test_daemon_autonomous_dual_loop_reaches_homeostasis_and_logs(bundle):
     assert 1 <= summary["cycles_run"] <= 2
     assert summary["tension_before"] == 0.92
     assert summary["tension_after"] < daemon.policy.tension_threshold
-    assert summary["total_discoveries"] >= 8
+    assert summary["total_discoveries"] >= summary["cycles_run"]
     assert "packet_hdr_abi" in summary["resolved_targets"]
 
     for c in summary["cycles"]:
@@ -197,6 +214,7 @@ def test_daemon_respects_budget_and_allowed_domains_and_explored_status(bundle):
         max_wall_s=5.0,
         tension_threshold=0.25,
         allowed_domains=["protocol"],
+        sandbox_only=False,
     )
     daemon = HomeostaticDaemon(soma, policy=policy)
 
@@ -231,7 +249,7 @@ def test_daemon_respects_wall_clock_budget(bundle):
     soma.plasticity.graph.upsert_node("n3", "struct", energy=0.7, attrs={"domain": "struct-layout"})
     soma.plasticity.save()
 
-    policy = HeartbeatPolicy(max_cycles=5, max_wall_s=0.05, tension_threshold=0.25)
+    policy = HeartbeatPolicy(max_cycles=5, max_wall_s=0.05, tension_threshold=0.25, sandbox_only=False)
     daemon = HomeostaticDaemon(soma, policy=policy)
 
     def _sleepy_probe(target):
@@ -257,7 +275,7 @@ def test_daemon_wakes_on_open_curiosity_priorities_and_settles(bundle):
     )
     soma.plasticity.save()
 
-    daemon = HomeostaticDaemon(soma, policy=HeartbeatPolicy(max_cycles=3, tension_threshold=0.25))
+    daemon = HomeostaticDaemon(soma, policy=HeartbeatPolicy(max_cycles=3, tension_threshold=0.25, sandbox_only=False))
     scan = daemon.scan_epistemic_tension()
     assert scan["homeostatic"] is False
     assert scan["target"]["kind"] == "curiosity"
@@ -273,3 +291,51 @@ def test_daemon_wakes_on_open_curiosity_priorities_and_settles(bundle):
     assert summary["status"] == "homeostatic"
     assert summary["cycles_run"] == 1
     assert summary["resolved_targets"] == ["struct-layout"]
+
+    # Resolution persists across daemon restarts.
+    restarted = HomeostaticDaemon(
+        soma, policy=HeartbeatPolicy(max_cycles=3, tension_threshold=0.25, sandbox_only=False)
+    )
+    assert restarted.scan_epistemic_tension()["homeostatic"] is True
+
+
+def test_heartbeat_policy_fails_closed_on_malformed_toml_and_empty_domains(tmp_path: Path):
+    bad = tmp_path / "bad_HEARTBEAT.md"
+    bad.write_text("```toml\nmax_cycles = [unterminated\n```\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="malformed HEARTBEAT"):
+        HeartbeatPolicy.from_file(bad)
+
+    bad_num = tmp_path / "bad_num_HEARTBEAT.md"
+    bad_num.write_text("max_cycles: not-a-number\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="max_cycles"):
+        HeartbeatPolicy.from_file(bad_num)
+
+    empty = tmp_path / "empty_HEARTBEAT.md"
+    empty.write_text("allowed_domains: []\n", encoding="utf-8")
+    policy = HeartbeatPolicy.from_file(empty)
+    assert policy.allowed_domains == []
+
+
+def test_daemon_empty_allowlist_blocks_all_and_sandbox_only_refuses_unsandboxed(bundle):
+    soma = Soma(bundle)
+    soma.plasticity.graph.upsert_node("n1", "struct", energy=0.9, attrs={"domain": "struct-layout"})
+    soma.plasticity.save()
+    locked = HomeostaticDaemon(
+        soma,
+        policy=HeartbeatPolicy(tension_threshold=0.25, allowed_domains=[]),
+    )
+    scan = locked.scan_epistemic_tension()
+    assert scan["target"] is None
+
+    policy = HeartbeatPolicy(tension_threshold=0.25, allowed_domains=["struct-layout"], sandbox_only=True)
+    daemon = HomeostaticDaemon(soma, policy=policy)
+    with pytest.raises(PermissionError, match="sandbox_only"):
+        daemon.run_cycle(probe_fn=lambda _target: {"verified": True, "verifier_pass_rate": 1.0})
+
+    wrapped = HomeostaticDaemon(
+        soma,
+        policy=policy,
+        sandbox_runner=lambda fn, target: fn(target),
+    )
+    cycle = wrapped.run_cycle(probe_fn=lambda _target: {"verified": True, "verifier_pass_rate": 1.0})
+    assert cycle["status"] == "resolved"

@@ -46,25 +46,53 @@ class Task:
         return dir_digest(self.dir)
 
 
+def safe_rel(p: str) -> bool:
+    if not isinstance(p, str) or p.strip() in ("", ".", ".."):
+        return False
+    pp = Path(p)
+    return not pp.is_absolute() and ".." not in pp.parts and "." not in pp.parts
+
+
+_safe_rel = safe_rel  # kept for callers that imported the old private name
+
+
+def _inside(base: Path, rel: str) -> bool:
+    try:
+        child = (base / rel).resolve()
+        root = base.resolve()
+        return child == root or root in child.parents
+    except OSError:
+        return False
+
+
 def dir_digest(root: Path) -> str:
     entries = []
-    for p in sorted(x for x in root.rglob("*") if x.is_file()):
-        rel = p.relative_to(root).as_posix()
-        if rel.startswith("workspace/target/") or "__pycache__" in rel:
+    for p in root.rglob("*"):
+        rel_path = p.relative_to(root)
+        if p.is_symlink():
+            raise TaskError(f"{root}: symlink not allowed: {rel_path.as_posix()}")
+        if not p.is_file():
             continue
-        entries.append({"path": rel, "hash": hash_bytes(p.read_bytes())})
-    return hash_json(entries)
-
-
-def _safe_rel(p: str) -> bool:
-    pp = Path(p)
-    return not pp.is_absolute() and ".." not in pp.parts and p != ""
+        parts = rel_path.parts
+        if any(part.startswith(".") for part in parts):
+            continue
+        if "__pycache__" in parts:
+            continue
+        if len(parts) >= 2 and parts[0] == "workspace" and parts[1] == "target":
+            continue
+        entries.append((rel_path.as_posix(), p))
+    entries.sort(key=lambda item: item[0].encode("utf-8"))
+    digest_entries = [{"path": rel, "hash": hash_bytes(p.read_bytes())} for rel, p in entries]
+    return hash_json(digest_entries)
 
 
 def load_task(d: Path) -> Task:
     f = d / "task.toml"
     if not f.is_file():
         raise TaskError(f"{d}: no task.toml")
+    for p in d.rglob("*"):
+        if p.is_symlink():
+            raise TaskError(f"{d}: symlink not allowed: {p.relative_to(d).as_posix()}")
     t = tomllib.loads(f.read_text())
     if t.get("schema") != TASK_SCHEMA:
         raise TaskError(f"{d}: schema must be {TASK_SCHEMA}")
@@ -81,13 +109,22 @@ def load_task(d: Path) -> Task:
     if not t["editable"]:
         raise TaskError(f"{d}: editable is empty")
     for p in list(t["editable"]) + list(t.get("context", [])):
-        if not _safe_rel(p):
+        if not safe_rel(p):
             raise TaskError(f"{d}: unsafe path {p!r}")
         if not (d / "workspace" / p).is_file():
             raise TaskError(f"{d}: workspace/{p} does not exist")
-    for p in (v.get("append") or {}):
-        if p not in t["editable"]:
-            raise TaskError(f"{d}: verify.append target {p} must be editable")
+        if not _inside(d / "workspace", p):
+            raise TaskError(f"{d}: workspace/{p} escapes the workspace")
+    for rel, src in (v.get("append") or {}).items():
+        if rel not in t["editable"]:
+            raise TaskError(f"{d}: verify.append target {rel} must be editable")
+        if not safe_rel(src):
+            raise TaskError(f"{d}: unsafe verify.append source {src!r}")
+        if not (d / "hidden" / src).is_file() or not _inside(d / "hidden", src):
+            raise TaskError(f"{d}: verify.append source hidden/{src} does not exist")
+    image = v.get("image")
+    if image is not None and not safe_rel(image):
+        raise TaskError(f"{d}: unsafe verify.image {image!r}")
     if not (d / "prompt.md").is_file():
         raise TaskError(f"{d}: no prompt.md")
     return Task(d, t["id"], t["kind"], t["title"], list(t["editable"]), list(t.get("context", [])),

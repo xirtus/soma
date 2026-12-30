@@ -41,7 +41,7 @@ def reward_of(ev, task, completion: str, sandbox_cmd) -> tuple[float, str | None
     if v["failure"] != "test_failed":
         return LADDER.get(v["failure"], 0.0), v["failure"]
     expect = list(task.verify.get("expect_tests", []))
-    ok = set(v["tests_ok"]) | set(ev.verify._TEST_OK.findall(v["log"]))
+    ok = set(v.get("tests_ok") or [])
     share = len(ok & set(expect)) / len(expect) if expect else 0.0
     return round(0.6 + 0.3 * share, 4), "test_failed"
 

@@ -432,6 +432,26 @@ class WorldModelCritic:
         diff = Z_joint - self.latent_mean
         self.latent_m2 = np.sum(diff * diff, axis=0).astype(np.float64)
 
+    def _merge_latent_stats_from_batch(self, Z_joint: np.ndarray) -> None:
+        """Combine a calibration batch with existing online Welford latent stats."""
+        n2 = int(Z_joint.shape[0])
+        if n2 == 0:
+            return
+        mean2 = np.mean(Z_joint, axis=0).astype(np.float64)
+        diff2 = Z_joint - mean2
+        m2 = np.sum(diff2 * diff2, axis=0).astype(np.float64)
+        n1 = int(self.latent_count)
+        if n1 <= 0:
+            self.latent_count = n2
+            self.latent_mean = mean2
+            self.latent_m2 = m2
+            return
+        n = n1 + n2
+        delta = mean2 - self.latent_mean
+        self.latent_mean = self.latent_mean + delta * (n2 / n)
+        self.latent_m2 = self.latent_m2 + m2 + delta * delta * (n1 * n2 / n)
+        self.latent_count = n
+
     def _predict_from_ctx(
         self,
         prompt: str,
@@ -583,16 +603,58 @@ class WorldModelCritic:
         fm_weight = 0.4
         weight_decay = 1e-4
         momentum = 0.85
-        batch_size = min(16, n)
+        rng = np.random.default_rng(seed)
+        if n >= 10:
+            target_val = max(1, n // 5)
+            val_parts: list[np.ndarray] = []
+            train_parts: list[np.ndarray] = []
+            for group in (np.where(y_pass >= 0.5)[0], np.where(y_pass < 0.5)[0]):
+                if group.size == 0:
+                    continue
+                perm = group[rng.permutation(group.size)]
+                if group.size <= 1:
+                    # Keep a singleton class in training so the critic can learn it.
+                    take = 0
+                else:
+                    take = int(round(target_val * group.size / n))
+                    take = max(1, min(group.size - 1, take))
+                val_parts.append(perm[:take])
+                train_parts.append(perm[take:])
+            val_idx = (
+                np.sort(np.concatenate(val_parts))
+                if val_parts
+                else np.array([], dtype=np.int64)
+            )
+            train_idx = np.sort(np.concatenate(train_parts))
+            if train_idx.size == 0:
+                train_idx = np.arange(n)
+                val_idx = np.array([], dtype=np.int64)
+        else:
+            train_idx = np.arange(n)
+            val_idx = np.array([], dtype=np.int64)
+        n_train = int(train_idx.shape[0])
+        target_batches = max(1, math.ceil(n / 16))
+        batch_size = max(1, math.ceil(n_train / target_batches))
 
-        def _eval_loss_acc() -> tuple[float, float, np.ndarray]:
-            fwd = self._forward_batch(X_ctx, X_act)
-            bce = float(np.mean(_softplus(fwd["pass_logit"]) - y_pass * fwd["pass_logit"]))
-            ce = float(-np.mean(np.log(fwd["fm_probs"][np.arange(n), y_fm] + 1e-12)))
+        def _eval_arrays(
+            Xc: np.ndarray,
+            Xa: np.ndarray,
+            yp: np.ndarray,
+            yfm: np.ndarray,
+        ) -> tuple[float, float, np.ndarray]:
+            m = int(yp.shape[0])
+            if m == 0:
+                return 0.0, 0.0, np.zeros((0, 2 * self.latent_dim), dtype=np.float64)
+            fwd = self._forward_batch(Xc, Xa)
+            bce = float(np.mean(_softplus(fwd["pass_logit"]) - yp * fwd["pass_logit"]))
+            ce = float(-np.mean(np.log(fwd["fm_probs"][np.arange(m), yfm] + 1e-12)))
             loss = bce + fm_weight * ce
             preds = (fwd["pass_prob"] >= 0.5).astype(np.float64)
-            acc = float(np.mean(preds == y_pass))
+            acc = float(np.mean(preds == yp))
             return loss, acc, fwd["z_in"]
+
+        def _eval_loss_acc() -> tuple[float, float, np.ndarray]:
+            return _eval_arrays(X_ctx, X_act, y_pass, y_fm)
 
         loss_before, _, _ = _eval_loss_acc()
 
@@ -607,13 +669,12 @@ class WorldModelCritic:
         }
         matrix_names = frozenset({"W_ctx", "W_act", "W_p1", "W_p2", "w_pass", "W_fm"})
 
-        rng = np.random.default_rng(seed)
         D = self.latent_dim
 
         for _ in range(max(int(epochs), 0)):
-            perm = rng.permutation(n)
-            for start in range(0, n, batch_size):
-                idx = perm[start:start + batch_size]
+            perm = rng.permutation(n_train)
+            for start in range(0, n_train, batch_size):
+                idx = train_idx[perm[start:start + batch_size]]
                 B = len(idx)
                 xc_b = X_ctx[idx]
                 xa_b = X_act[idx]
@@ -693,7 +754,16 @@ class WorldModelCritic:
                         setattr(self, name, param - lr * v)
 
         loss_after, accuracy, Z_joint = _eval_loss_acc()
-        self._reset_latent_stats_from_batch(Z_joint)
+        train_loss, train_accuracy, _ = _eval_arrays(
+            X_ctx[train_idx], X_act[train_idx], y_pass[train_idx], y_fm[train_idx]
+        )
+        if val_idx.size > 0:
+            val_loss, val_accuracy, _ = _eval_arrays(
+                X_ctx[val_idx], X_act[val_idx], y_pass[val_idx], y_fm[val_idx]
+            )
+        else:
+            val_loss, val_accuracy = loss_after, accuracy
+        self._merge_latent_stats_from_batch(Z_joint)
         self.calibration_samples += n
         self.calibration_runs += 1
 
@@ -701,7 +771,13 @@ class WorldModelCritic:
             "loss_before": float(loss_before),
             "loss_after": float(loss_after),
             "accuracy": float(accuracy),
+            "train_loss": float(train_loss),
+            "train_accuracy": float(train_accuracy),
+            "val_loss": float(val_loss),
+            "val_accuracy": float(val_accuracy),
             "n_samples": int(n),
+            "n_train": int(n_train),
+            "n_val": int(val_idx.size),
         }
 
     # ------------------------------------------------------------ persistence
@@ -763,13 +839,30 @@ class WorldModelCritic:
 
         meta = tomllib.loads(meta_path.read_text("utf-8"))
         weights_file = meta.get("weights_file", "critic.npz")
+        if not isinstance(weights_file, str) or not weights_file:
+            raise ValueError(f"world model metadata has invalid weights_file: {weights_file!r}")
+        if (
+            weights_file.startswith("/")
+            or "\\" in weights_file
+            or any(part in ("", ".", "..") for part in weights_file.split("/"))
+        ):
+            raise ValueError(f"world model weights_file must be a plain relative path: {weights_file!r}")
         npz_path = src_dir / weights_file
+        if npz_path.is_symlink():
+            raise ValueError(f"world model weights_file must not be a symlink: {npz_path}")
+        resolved_weights = npz_path.resolve()
+        resolved_dir = src_dir.resolve()
+        if resolved_weights != resolved_dir and resolved_dir not in resolved_weights.parents:
+            raise ValueError(f"world model weights_file escapes {src_dir}: {weights_file!r}")
         if not npz_path.is_file():
             raise FileNotFoundError(f"world model weights not found: {npz_path}")
 
         npz_bytes = npz_path.read_bytes()
         expected_sha = meta.get("weights_sha256")
-        if expected_sha and hashlib.sha256(npz_bytes).hexdigest() != expected_sha:
+        if not isinstance(expected_sha, str) or not expected_sha.strip():
+            raise ValueError(f"world model metadata is missing mandatory weights_sha256: {meta_path}")
+        actual_sha = hashlib.sha256(npz_bytes).hexdigest()
+        if actual_sha != expected_sha:
             raise ValueError(f"world model weights checksum mismatch for {npz_path}")
 
         critic = cls(
@@ -778,21 +871,49 @@ class WorldModelCritic:
             hidden_dim=int(meta["hidden_dim"]),
             seed=int(meta.get("seed", 0)),
         )
+        expected_shapes: dict[str, tuple[int, ...]] = {
+            "W_ctx": (critic.feat_dim, critic.latent_dim),
+            "b_ctx": (critic.latent_dim,),
+            "W_act": (critic.feat_dim, critic.latent_dim),
+            "b_act": (critic.latent_dim,),
+            "W_p1": (2 * critic.latent_dim, critic.hidden_dim),
+            "b_p1": (critic.hidden_dim,),
+            "W_p2": (critic.hidden_dim, critic.latent_dim),
+            "b_p2": (critic.latent_dim,),
+            "w_pass": (critic.latent_dim,),
+            "b_pass": (),
+            "W_fm": (critic.latent_dim, len(FAILURE_MODES)),
+            "b_fm": (len(FAILURE_MODES),),
+            "latent_mean": (2 * critic.latent_dim,),
+            "latent_m2": (2 * critic.latent_dim,),
+        }
+        loaded: dict[str, np.ndarray] = {}
         with np.load(io.BytesIO(npz_bytes), allow_pickle=False) as data:
-            critic.W_ctx = np.asarray(data["W_ctx"], dtype=np.float64)
-            critic.b_ctx = np.asarray(data["b_ctx"], dtype=np.float64)
-            critic.W_act = np.asarray(data["W_act"], dtype=np.float64)
-            critic.b_act = np.asarray(data["b_act"], dtype=np.float64)
-            critic.W_p1 = np.asarray(data["W_p1"], dtype=np.float64)
-            critic.b_p1 = np.asarray(data["b_p1"], dtype=np.float64)
-            critic.W_p2 = np.asarray(data["W_p2"], dtype=np.float64)
-            critic.b_p2 = np.asarray(data["b_p2"], dtype=np.float64)
-            critic.w_pass = np.asarray(data["w_pass"], dtype=np.float64)
-            critic.b_pass = np.float64(data["b_pass"].item())
-            critic.W_fm = np.asarray(data["W_fm"], dtype=np.float64)
-            critic.b_fm = np.asarray(data["b_fm"], dtype=np.float64)
-            critic.latent_mean = np.asarray(data["latent_mean"], dtype=np.float64)
-            critic.latent_m2 = np.asarray(data["latent_m2"], dtype=np.float64)
+            for key, shape in expected_shapes.items():
+                if key not in data:
+                    raise ValueError(f"world model weights are missing tensor {key!r}")
+                arr = np.asarray(data[key], dtype=np.float64)
+                if arr.shape != shape:
+                    raise ValueError(
+                        f"world model tensor {key!r} has shape {arr.shape}, expected {shape}"
+                    )
+                if not np.all(np.isfinite(arr)):
+                    raise ValueError(f"world model tensor {key!r} contains non-finite values")
+                loaded[key] = arr
+        critic.W_ctx = loaded["W_ctx"]
+        critic.b_ctx = loaded["b_ctx"]
+        critic.W_act = loaded["W_act"]
+        critic.b_act = loaded["b_act"]
+        critic.W_p1 = loaded["W_p1"]
+        critic.b_p1 = loaded["b_p1"]
+        critic.W_p2 = loaded["W_p2"]
+        critic.b_p2 = loaded["b_p2"]
+        critic.w_pass = loaded["w_pass"]
+        critic.b_pass = np.float64(loaded["b_pass"].item())
+        critic.W_fm = loaded["W_fm"]
+        critic.b_fm = loaded["b_fm"]
+        critic.latent_mean = loaded["latent_mean"]
+        critic.latent_m2 = loaded["latent_m2"]
 
         critic.latent_count = int(meta.get("latent_count", 0))
         critic.observations = int(meta.get("observations", 0))

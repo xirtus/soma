@@ -78,7 +78,12 @@ def build_spec(repo, cand, repo_name, license_id):
         elif rel == "Cargo.toml":
             workspace[rel] = standalone_cargo_toml(data.decode(), root)
         elif rel != "Cargo.lock" and rel not in editable:
-            workspace[rel] = data
+            if rel.startswith("src/") and rel.endswith(".rs"):
+                # Inline tests in non-editable files are crate tests, never hidden-verifier
+                # material; strip them so the workspace cannot leak test code.
+                workspace[rel], _ = rustlex.split_tests(data.decode())
+            else:
+                workspace[rel] = data
     n = 0
     for rel in editable:
         code_b, _ = rustlex.split_tests(before[rel].decode())
@@ -119,12 +124,13 @@ def promote_one(repo, cand, out, repo_name, license_id, overwrite=False):
     spec = build_spec(repo, cand, repo_name, license_id)
     if (Path(out) / spec["id"]).exists() and not overwrite:
         return None, "exists"
+    sandbox_cmd = verify.sandbox("auto")["cmd"]
     with tempfile.TemporaryDirectory(prefix="soma-promote-") as tmp:
         task = load_task(write_task(Path(tmp), spec))
-        b = verify.verify(task, None)
+        b = verify.verify(task, None, sandbox_cmd=sandbox_cmd)
         if b["pass"]:
             return None, "parent commit already passes the commit's tests"
-        a = verify.verify(task, verify.solution_files(task))
+        a = verify.verify(task, verify.solution_files(task), sandbox_cmd=sandbox_cmd)
         if not a["pass"]:
             return None, f"reference fix does not pass ({a['failure']}): {a['log'][-300:]}"
         if not a["tests_ok"]:

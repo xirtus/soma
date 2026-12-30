@@ -16,6 +16,20 @@ def test_grand_benchmark_end_to_end(tmp_path: Path) -> None:
     assert report["holographic"]["compression_ratio"] > 50.0
     assert report["multihop"]["recall_3hop"] >= 0.95
 
+    # Pareto archive must contain only the single measured holographic entry,
+    # and curriculum must not report model-free verify_task scoring.
+    assert report["pareto"]["total_inserted"] == 1
+    assert report["pareto"]["front_size"] == 1
+    assert report["pareto"]["budget_pick_id"] == "holographic-egm-organ"
+    assert report["checks"]["dual_loop_no_collapse"] is True
+    assert "verification_rate" not in report["curriculum"]
+    assert "tasks_verified" not in report["curriculum"]
+    assert report["curriculum"]["tasks_generated"] > 0
+    assert (
+        report["curriculum"]["tasks_well_formed"]
+        == report["curriculum"]["tasks_generated"]
+    )
+
     # Verify required top-level keys are present
     for key in (
         "composite_rsi_index",

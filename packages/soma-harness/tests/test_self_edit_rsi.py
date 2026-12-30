@@ -20,6 +20,7 @@ from soma.self_edit_rsi import (
     apply_craft_chain,
     dgm_parent_probabilities,
     dgm_parent_select,
+    fingerprint_candidate,
 )
 from soma.weight_surgeon import (
     ReversibleWeightOverlay,
@@ -271,6 +272,7 @@ def test_non_improving_edits_rollback_without_crystallizing(tmp_path: Path) -> N
         rank=2,
         alpha=0.3,
         min_ufo_score=0.4,
+        allow_unprotected=True,
     )
     result = engine.run(
         weights,
@@ -409,5 +411,72 @@ def test_seal_directive_roundtrip_validation_and_rest_em(tmp_path: Path) -> None
         assert "messages" in row
         roles = [m["role"] for m in row["messages"]]
         assert roles == ["system", "user", "assistant"]
-        parsed = SealDirective.from_json(row["messages"][-1]["content"])
-        assert parsed in (batch[0], batch[2])
+    parsed = SealDirective.from_json(row["messages"][-1]["content"])
+    assert parsed in (batch[0], batch[2])
+
+
+# ---------------------------------------------------------------------------
+# 5. Fail-closed oracle fingerprints, baselines, and collateral protection
+# ---------------------------------------------------------------------------
+
+
+def test_hidden_gate_rejects_forged_fingerprint_and_duplicate_composed_state() -> None:
+    d1 = SurgicalDelta(
+        target_layer=2,
+        target_param="mlp.down_proj",
+        delta_matrix=np.eye(4, dtype=np.float32) * 0.25,
+        alpha=0.25,
+    )
+    oracle = HiddenGateOracle(lambda _x: 0.5)
+    with pytest.raises(ValueError, match="does not match canonical"):
+        oracle.evaluate(d1, fingerprint="blake3:" + "0" * 64)
+    assert oracle.evaluations_used == 0
+
+    # Same delta under a different parent/state context is a different composed state.
+    fp_single = fingerprint_candidate(d1)
+    fp_context = fingerprint_candidate(d1, context="tier0:abc")
+    assert fp_single != fp_context
+    oracle.evaluate(d1, fingerprint=fp_single)
+    assert oracle.has_evaluated(d1)
+    assert not oracle.has_evaluated(d1, context="tier0:abc")
+
+
+def test_engine_rejects_injected_baseline_and_missing_protection() -> None:
+    dim = 8
+    w0 = np.eye(dim, dtype=np.float32)
+    weights = {"mlp.down_proj": w0.copy()}
+    pass_states = np.zeros((4, dim), dtype=np.float32)
+    pass_states[:, 0] = 1.0
+    fail_states = np.zeros((4, dim), dtype=np.float32)
+    fail_states[:, 1] = 1.0
+
+    def gate_eval(w_dict: dict[str, np.ndarray]) -> float:
+        return 1.0 - float(np.linalg.norm(w_dict["mlp.down_proj"] - w0))
+
+    oracle = HiddenGateOracle(gate_eval)
+    engine = RecursiveSelfWriteEngine(
+        layer_idx=0,
+        target_param="mlp.down_proj",
+        rank=2,
+        alpha=0.3,
+        min_ufo_score=0.4,
+    )
+    with pytest.raises(ValueError, match="does not match the hidden gate baseline"):
+        engine.run(
+            weights,
+            oracle,
+            generations=1,
+            pass_states=pass_states,
+            fail_states=fail_states,
+            baseline_score=0.0,
+        )
+
+    oracle2 = HiddenGateOracle(gate_eval)
+    with pytest.raises(ValueError, match="protected_activations or fisher_mask"):
+        engine.run(
+            weights,
+            oracle2,
+            generations=1,
+            pass_states=pass_states,
+            fail_states=fail_states,
+        )

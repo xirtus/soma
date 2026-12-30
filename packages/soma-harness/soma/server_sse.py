@@ -15,7 +15,9 @@ live Server-Sent Events (SSE) telemetry for the Soma Living Server:
 """
 from __future__ import annotations
 
+import copy
 import json
+import math
 import queue
 import threading
 from collections import deque
@@ -27,19 +29,57 @@ from .epistemic_stream import (
     EpistemicLedger,
 )
 from .orchestrator import Soma
+from .plasticity import NODE_KINDS
 from .util import now
+
+_SENSITIVE_EVENT_KEYS = frozenset({"prompt", "response", "error_log"})
+_REDACTED = "[redacted]"
+
+
+class SubscriberLimitError(RuntimeError):
+    """Raised when the maximum number of concurrent SSE subscribers is reached."""
+
+
+def _sanitize_event_payload(value: Any) -> Any:
+    """Recursively redact sensitive prompt/response text from SSE payloads."""
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        for k, v in value.items():
+            if k in _SENSITIVE_EVENT_KEYS and v not in (None, ""):
+                out[k] = _REDACTED
+            else:
+                out[k] = _sanitize_event_payload(v)
+        return out
+    if isinstance(value, list):
+        return [_sanitize_event_payload(v) for v in value]
+    return value
+
+
+def _estimate_tokens(text: str) -> int:
+    if not text:
+        return 0
+    return max(1, (len(text) + 3) // 4)
 
 
 class EpistemicEventBus:
     """Thread-safe pub/sub event bus with bounded ring-buffer history and SSE formatting."""
 
-    def __init__(self, *, max_history: int = 200, max_queue_size: int = 256) -> None:
+    def __init__(
+        self,
+        *,
+        max_history: int = 200,
+        max_queue_size: int = 256,
+        max_subscribers: int = 32,
+    ) -> None:
         if max_history < 1:
             raise ValueError(f"max_history must be >= 1, got {max_history}")
         if max_queue_size < 1:
             raise ValueError(f"max_queue_size must be >= 1, got {max_queue_size}")
+        if max_subscribers < 1:
+            raise ValueError(f"max_subscribers must be >= 1, got {max_subscribers}")
         self.max_history = int(max_history)
         self.max_queue_size = int(max_queue_size)
+        self.max_subscribers = int(max_subscribers)
         self._lock = threading.RLock()
         self._history: deque[dict[str, Any]] = deque(maxlen=self.max_history)
         self._subscribers: set[queue.Queue[dict[str, Any]]] = set()
@@ -51,26 +91,31 @@ class EpistemicEventBus:
             return len(self._subscribers)
 
     def publish(self, event_type: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        """Publish an event to the ring buffer and all active subscribers."""
+        """Publish an event to the ring buffer and all active subscribers.
+
+        Sequence assignment, deep-copy sanitization, history append, and subscriber
+        enqueue all happen under the bus lock so concurrent publishers deliver events
+        in strict id order. Sensitive prompt/response payload fields are redacted
+        before storage or delivery.
+        """
         etype = str(event_type or "").strip()
         if not etype:
             raise ValueError("event_type must be a non-empty string")
 
         with self._lock:
             self._seq += 1
+            raw_payload = copy.deepcopy(payload) if payload is not None else {}
             event: dict[str, Any] = {
                 "id": self._seq,
                 "type": etype,
                 "ts": now(),
-                "payload": dict(payload) if payload is not None else {},
+                "payload": _sanitize_event_payload(raw_payload),
             }
             self._history.append(event)
-            subscribers = list(self._subscribers)
+            for sub_q in list(self._subscribers):
+                self._enqueue_nonblocking(sub_q, copy.deepcopy(event))
 
-        for sub_q in subscribers:
-            self._enqueue_nonblocking(sub_q, dict(event))
-
-        return dict(event)
+        return copy.deepcopy(event)
 
     @staticmethod
     def _enqueue_nonblocking(sub_q: queue.Queue[dict[str, Any]], event: dict[str, Any]) -> None:
@@ -89,13 +134,43 @@ class EpistemicEventBus:
         except queue.Full:
             pass
 
-    def subscribe(self, *, replay: int = 0) -> queue.Queue[dict[str, Any]]:
-        """Register a new subscriber queue, optionally pre-populated with recent events."""
-        q: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=self.max_queue_size)
+    def subscribe(
+        self,
+        *,
+        replay: int = 0,
+        after_id: int | None = None,
+    ) -> queue.Queue[dict[str, Any]]:
+        """Register a new subscriber queue, optionally pre-populated with recent events.
+
+        ``after_id`` implements SSE ``Last-Event-ID`` resume semantics, replaying only
+        buffered events with a strictly greater id. Replay enqueue and subscriber
+        registration happen under the same lock as publish, preserving event order.
+        """
+        replay_count = int(replay)
+        if replay_count < 0:
+            raise ValueError("replay must be >= 0")
         with self._lock:
-            if replay > 0:
-                for ev in list(self._history)[-int(replay) :]:
-                    self._enqueue_nonblocking(q, dict(ev))
+            if len(self._subscribers) >= self.max_subscribers:
+                raise SubscriberLimitError(
+                    f"maximum SSE subscribers ({self.max_subscribers}) reached"
+                )
+            if after_id is not None:
+                events = [
+                    copy.deepcopy(ev)
+                    for ev in self._history
+                    if int(ev.get("id", 0)) > int(after_id)
+                ]
+                if replay_count > 0:
+                    events = events[-replay_count:]
+            elif replay_count > 0:
+                events = [copy.deepcopy(ev) for ev in list(self._history)[-replay_count:]]
+            else:
+                events = []
+            q: queue.Queue[dict[str, Any]] = queue.Queue(
+                maxsize=max(self.max_queue_size, len(events))
+            )
+            for ev in events:
+                self._enqueue_nonblocking(q, ev)
             self._subscribers.add(q)
         return q
 
@@ -110,7 +185,7 @@ class EpistemicEventBus:
         if count <= 0:
             return []
         with self._lock:
-            return [dict(ev) for ev in list(self._history)[-count:]]
+            return [copy.deepcopy(ev) for ev in list(self._history)[-count:]]
 
     @staticmethod
     def format_sse(event: dict[str, Any]) -> bytes:
@@ -119,7 +194,13 @@ class EpistemicEventBus:
         if not etype:
             etype = "message"
         data_json = json.dumps(event, ensure_ascii=False, separators=(",", ":"))
-        return f"event: {etype}\ndata: {data_json}\n\n".encode("utf-8")
+        lines = [f"event: {etype}"]
+        if event.get("id") is not None:
+            event_id = str(event["id"]).replace("\r", " ").replace("\n", " ").strip()
+            if event_id:
+                lines.append(f"id: {event_id}")
+        lines.append(f"data: {data_json}")
+        return ("\n".join(lines) + "\n\n").encode("utf-8")
 
 
 class AdaptiveLivingController:
@@ -169,6 +250,16 @@ class AdaptiveLivingController:
         pass_threshold: float | None = None,
         surprise_threshold: float | None = None,
         tension_threshold: float | None = None,
+        crafts: list[str] | None = None,
+        routed: list[str] | None = None,
+        organs: list[str] | None = None,
+        organs_routed: list[str] | None = None,
+        skills: list[str] | None = None,
+        endpoint: str = "",
+        model: str = "",
+        usage: dict[str, Any] | None = None,
+        usage_by_candidate: dict[str, dict[str, Any]] | None = None,
+        combined_system: str = "",
     ) -> dict[str, Any]:
         """Run adaptive best-of-N generation and publish a ``generation`` SSE event."""
         with self._lock:
@@ -192,14 +283,45 @@ class AdaptiveLivingController:
             early_exited = bool(gen_result["early_exited"])
             escalation_reasons = list(gen_result["escalation_reasons"])
 
+            best_usage = dict(usage or {})
+            if not best_usage and usage_by_candidate:
+                best_usage = dict(usage_by_candidate.get(best_candidate) or {})
+            if not best_usage:
+                p_toks = _estimate_tokens(combined_system) + _estimate_tokens(prompt)
+                c_toks = _estimate_tokens(best_candidate)
+                best_usage = {
+                    "prompt_tokens": p_toks,
+                    "completion_tokens": c_toks,
+                    "total_tokens": p_toks + c_toks,
+                }
+
+            provenance_crafts = list(crafts or [])
+            provenance_routed = list(routed or [])
+            provenance_organs = list(organs or [])
+            provenance_organs_routed = list(
+                organs_routed if organs_routed is not None else organs or []
+            )
+            provenance_skills = list(skills or [])
+            endpoint_field = str(endpoint or "").strip() or "adaptive_controller"
+            model_field = (
+                str(model or "").strip()
+                or str((self.soma.epoch.get("spine") or {}).get("model_id") or "soma")
+            )
+
             turn_id = self.soma.log.append(
                 "turn",
                 {
                     "prompt": prompt,
                     "response": best_candidate,
                     "role": role,
-                    "endpoint": "adaptive_controller",
-                    "model": str((self.soma.epoch.get("spine") or {}).get("model_id") or "soma"),
+                    "endpoint": endpoint_field,
+                    "model": model_field,
+                    "skills": provenance_skills,
+                    "routed": provenance_routed,
+                    "organs": provenance_organs,
+                    "organs_routed": provenance_organs_routed,
+                    "organs_executed": [],
+                    "usage": best_usage,
                     "best_of_n": candidates_generated,
                     "early_exited": early_exited,
                     "escalation_reasons": escalation_reasons,
@@ -212,7 +334,7 @@ class AdaptiveLivingController:
                 },
                 session=session,
                 epoch=int(self.soma.epoch["epoch"]),
-                crafts=[],
+                crafts=provenance_crafts,
             )
 
         event = self.bus.publish(
@@ -261,13 +383,51 @@ class AdaptiveLivingController:
         session: str = "",
         source: str = "verifier",
         default_energy: float = 0.85,
+        node_id: str = "",
+        node_kind: str = "entity",
+        node_label: str = "",
+        node_energy: float | None = None,
     ) -> dict[str, Any]:
         """Ingest a verifier verdict, mine tension into the graph, update ledger, and emit SSE events."""
-        passed_bool = bool(passed)
+        if not isinstance(passed, bool):
+            raise ValueError("passed must be a boolean")
+        passed_bool = passed
         ver = str(verifier or "cargo").strip() or "cargo"
+        if isinstance(default_energy, bool) or not isinstance(default_energy, (int, float)):
+            raise ValueError("default_energy must be a finite number")
+        eff_default_energy = float(default_energy)
+        if not math.isfinite(eff_default_energy) or eff_default_energy < 0.0:
+            raise ValueError("default_energy must be a finite non-negative number")
+        eff_default_energy = min(1.0, eff_default_energy)
+        node_id_norm = str(node_id or "").strip()
+        eff_node_energy: float | None = None
+        if node_id_norm and not passed_bool:
+            if node_energy is None:
+                eff_node_energy = eff_default_energy or 0.85
+            else:
+                if isinstance(node_energy, bool) or not isinstance(node_energy, (int, float)):
+                    raise ValueError("node_energy must be a finite number")
+                eff_node_energy = float(node_energy)
+                if not math.isfinite(eff_node_energy) or eff_node_energy < 0.0 or eff_node_energy > 1.0:
+                    raise ValueError("node_energy must be a finite number between 0 and 1")
+                if eff_node_energy <= 0.0:
+                    eff_node_energy = eff_default_energy or 0.85
 
         with self._lock:
             self.soma.reload()
+            if turn_id and (not prompt or not response or not category):
+                turn = self.soma.log.get(turn_id)
+                if isinstance(turn, dict):
+                    td = turn.get("data") if isinstance(turn.get("data"), dict) else {}
+                    if not prompt:
+                        prompt = str(td.get("prompt") or "")
+                    if not response:
+                        response = str(td.get("response") or "")
+                    if not category:
+                        tag = td.get("task") or {}
+                        if isinstance(tag, dict):
+                            category = str(tag.get("family") or tag.get("kind") or "")
+
             verdict_id = self.soma.record_verdict(
                 turn_id,
                 passed_bool,
@@ -281,19 +441,43 @@ class AdaptiveLivingController:
             )
 
             graph = self.soma.plasticity.graph
-            affected_nodes = self.miner.mine_verdict_into_graph(
-                graph,
-                prompt=prompt,
-                error_log=error_log,
-                passed=passed_bool,
-                default_energy=default_energy,
+            affected_nodes = list(
+                self.miner.mine_verdict_into_graph(
+                    graph,
+                    prompt=prompt,
+                    error_log=error_log,
+                    passed=passed_bool,
+                    default_energy=eff_default_energy,
+                )
             )
+            if node_id_norm:
+                kind = str(node_kind or "entity")
+                if kind not in NODE_KINDS:
+                    kind = "entity"
+                label = str(node_label or "").strip() or node_id_norm
+                if passed_bool:
+                    graph.resolve_node(node_id_norm)
+                else:
+                    graph.upsert_node(
+                        node_id_norm,
+                        kind,
+                        label=label,
+                        energy=float(eff_node_energy if eff_node_energy is not None else eff_default_energy),
+                        attrs={
+                            "turn_id": turn_id,
+                            "failure_mode": failure_mode,
+                            "category": category,
+                        },
+                    )
+                    graph.propagate_tension()
+                if node_id_norm not in affected_nodes and (not passed_bool or node_id_norm in graph.nodes):
+                    affected_nodes.append(node_id_norm)
 
             if not passed_bool:
                 topics = affected_nodes or [f"verdict:{turn_id or verdict_id}"]
                 for nid in topics:
                     node = graph.nodes.get(nid)
-                    energy = float(node["energy"]) if node is not None else float(default_energy)
+                    energy = float(node["energy"]) if node is not None else float(eff_default_energy)
                     self.ledger.record_open(
                         nid,
                         tension=energy,

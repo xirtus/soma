@@ -29,7 +29,11 @@ from urllib.parse import parse_qs, urlparse
 
 from .tune import Tune, TuneError
 
-MAX_BODY = 3 * 2**30
+MAX_BODY = 64 << 20
+
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"invalid JSON constant: {value}")
 
 
 class _Bad(Exception):
@@ -121,18 +125,22 @@ def make_server(tune: Tune, host: str = "127.0.0.1", port: int = 8092, *, api_ke
             self.wfile.write(raw)
 
         def _body(self) -> bytes:
+            if self.headers.get("Transfer-Encoding"):
+                raise _Bad(400, "Transfer-Encoding is not supported; send Content-Length")
             try:
                 n = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 raise _Bad(400, "bad Content-Length") from None
+            if n < 0:
+                raise _Bad(400, "bad Content-Length")
             if n > MAX_BODY:
-                raise _Bad(413, "the body is larger than 3 GB")
+                raise _Bad(413, f"the body is larger than {MAX_BODY // (1024 * 1024)} MB")
             return self.rfile.read(n) if n else b""
 
         def _json(self) -> dict:
             try:
-                doc = json.loads(self._body() or b"{}")
-            except (json.JSONDecodeError, UnicodeDecodeError):
+                doc = json.loads(self._body() or b"{}", parse_constant=_reject_json_constant)
+            except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
                 raise _Bad(400, "the body is not JSON") from None
             if not isinstance(doc, dict):
                 raise _Bad(400, "the body must be a JSON object")

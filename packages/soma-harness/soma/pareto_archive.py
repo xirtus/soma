@@ -110,8 +110,9 @@ def _normalize_objectives(entry: ArchiveEntry) -> tuple[float, float, float, flo
     acc_n = max(0.0, min(1.0, float(entry.accuracy)))
     lat_n = 1.0 / (1.0 + max(0.0, float(entry.latency_ms)) / 100.0)
     ram_n = 1.0 / (1.0 + math.log1p(max(0, int(entry.ram_bytes))) / 20.0)
-    log_comp = math.log1p(max(0.0, float(entry.compression_ratio)))
-    comp_n = (1.0 + log_comp) / (2.0 + log_comp)
+    ratio = max(0.0, float(entry.compression_ratio))
+    log_comp = math.log(ratio) if ratio > 1.0 else 0.0
+    comp_n = log_comp / (1.0 + log_comp) if log_comp > 0.0 else 0.0
     return (acc_n, lat_n, ram_n, comp_n)
 
 

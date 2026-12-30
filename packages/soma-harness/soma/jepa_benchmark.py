@@ -15,8 +15,10 @@ Exercises the full Tier 1 RSI-JEPA pipeline:
      rollout and best-plan selection.
   4. Exports the trained JEPA critic as a verified ``soma.craft/0.3``
      ``kind = "predictor"`` craft via :func:`~soma.jepa_pack.export_predictor_craft`.
-  5. Optionally runs a live ``mlx_lm`` Spine :class:`~soma.mlx_hooks.ResidualStreamTap`
-     probe when ``model_path`` is provided and ``generate_fn is None``.
+  5. When ``model_path`` is provided and no ``generate_fn`` is injected, loads the
+     real ``mlx_lm`` model to generate candidate completions, extracts mid-layer
+     hidden states from its completions for :class:`~soma.rs_jepa.RsJepaWorldModel`,
+     and runs a live :class:`~soma.mlx_hooks.ResidualStreamTap` probe.
 
 Writes ``JEPA_BENCHMARK.json`` and ``JEPA_REPORT.md`` when ``out_dir`` is given.
 """
@@ -36,7 +38,7 @@ import numpy as np
 
 from .jepa_pack import export_predictor_craft, load_predictor_craft
 from .jepa_rollout import JepaLatentPlanner
-from .mlx_hooks import run_live_residual_probe
+from .mlx_hooks import ResidualStreamTap, run_live_residual_probe
 from .rs_jepa import RsJepaWorldModel, sigreg_loss
 from .rsi_anything import RsiAnythingLoop
 from .util import atomic_write, now
@@ -337,11 +339,14 @@ def _build_training_transitions() -> list[dict[str, Any]]:
             "executed": True,
         },
     ]
+    # Training failures use distinct failure modes and source strings from the
+    # benchmark evaluation tasks below so no literal failure template is shared
+    # between train and test fixtures.
     executed_bad = [
         {
             "prompt": "Write Python function sum_list(xs) returning sum of xs.",
-            "action": "def sum_list(*args)\n    return None  # SyntaxError missing colon\n",
-            "outcome": "SyntaxError: expected ':'",
+            "action": "def sum_list(xs):\n    total = 0\n    for x in xs\n        total += x\n    return total\n",
+            "outcome": "SyntaxError: expected ':' after for statement",
             "goal": "all_tests_passed",
             "passed": False,
             "cost": 1.0,
@@ -349,8 +354,8 @@ def _build_training_transitions() -> list[dict[str, Any]]:
         },
         {
             "prompt": "Write Python function max_val(xs) returning maximum element.",
-            "action": "def max_val(*args):\n    raise RuntimeError('unimplemented stub')\n",
-            "outcome": "RuntimeError: unimplemented stub",
+            "action": "def max_val(xs):\n    raise NotImplementedError('max_val is not implemented yet')\n",
+            "outcome": "NotImplementedError: max_val is not implemented yet",
             "goal": "all_tests_passed",
             "passed": False,
             "cost": 1.0,
@@ -358,8 +363,8 @@ def _build_training_transitions() -> list[dict[str, Any]]:
         },
         {
             "prompt": "Write Python function reverse_str(s) reversing string s.",
-            "action": "def reverse_str(*args):\n    return undefined_symbol_xyz\n",
-            "outcome": "NameError: undefined_symbol_xyz",
+            "action": "def reverse_str(s):\n    return ''.join(reversed(s)) + missing_module_name\n",
+            "outcome": "NameError: name 'missing_module_name' is not defined",
             "goal": "all_tests_passed",
             "passed": False,
             "cost": 1.0,
@@ -367,8 +372,8 @@ def _build_training_transitions() -> list[dict[str, Any]]:
         },
         {
             "prompt": "Write Python function is_even(n) checking parity.",
-            "action": "def is_even(*args):\n    return -999999\n",
-            "outcome": "AssertionError: wrong return value",
+            "action": "def is_even(n):\n    return n % 2 == 1\n",
+            "outcome": "AssertionError: is_even(4) returned False, expected True",
             "goal": "all_tests_passed",
             "passed": False,
             "cost": 1.0,
@@ -376,8 +381,8 @@ def _build_training_transitions() -> list[dict[str, Any]]:
         },
         {
             "prompt": "Write Python function factorial(n) returning n!.",
-            "action": "def factorial(*args):\n    pass  # TODO\n",
-            "outcome": "AssertionError: returned None",
+            "action": "def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n",
+            "outcome": "AssertionError: factorial returned None",
             "goal": "all_tests_passed",
             "passed": False,
             "cost": 1.0,
@@ -385,7 +390,7 @@ def _build_training_transitions() -> list[dict[str, Any]]:
         },
         {
             "prompt": "Write Python function clamp(x, lo, hi) clamping x.",
-            "action": "def wrong_name_0(*args):\n    return 0\n",
+            "action": "def clamp_value(x, lo, hi):\n    return max(lo, min(hi, x))\n",
             "outcome": "MissingCallable: clamp",
             "goal": "all_tests_passed",
             "passed": False,
@@ -423,6 +428,159 @@ def _build_training_transitions() -> list[dict[str, Any]]:
         },
     ]
     return executed_good + executed_bad + unexecuted_imagined
+
+
+def _extract_code_candidate(text: str, prompt: str) -> str:
+    """Extract a code completion from raw model output (strip prompt echo/fences)."""
+    candidate = str(text).strip()
+    if prompt and candidate.startswith(prompt):
+        candidate = candidate[len(prompt) :].lstrip()
+    fence_start = candidate.find("```")
+    if fence_start != -1:
+        body = candidate[fence_start + 3 :]
+        newline = body.find("\n")
+        if newline != -1:
+            body = body[newline + 1 :]
+        fence_end = body.find("```")
+        if fence_end != -1:
+            body = body[:fence_end]
+        if body.strip():
+            candidate = body
+    return candidate.strip()
+
+
+def _make_hidden_feature_encoder(
+    model: Any,
+    tokenizer: Any,
+    *,
+    feat_dim: int,
+    seed: int = 0,
+    max_input_tokens: int = 128,
+    stats: dict[str, int] | None = None,
+) -> Callable[[str], np.ndarray]:
+    """Build a cached text -> mid-layer hidden-state feature encoder for a real MLX model."""
+    cache: dict[str, np.ndarray] = {}
+    projections: dict[int, np.ndarray] = {}
+    stats_bucket = stats if stats is not None else {}
+
+    def _encode(text: str) -> np.ndarray:
+        key = str(text)
+        stats_bucket["hidden_encoder_calls"] = (
+            int(stats_bucket.get("hidden_encoder_calls", 0)) + 1
+        )
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+
+        token_ids = list(tokenizer.encode(key))
+        if not token_ids:
+            token_ids = [0]
+        token_ids = token_ids[:max_input_tokens]
+        input_ids = mx.array([token_ids], dtype=mx.int32)
+        with ResidualStreamTap(model, inject_scale=0.0) as tap:
+            logits = model(input_ids)
+            h_mid = tap.last_hidden
+            if h_mid is None:
+                raise RuntimeError(
+                    "ResidualStreamTap captured no hidden state from the real MLX model"
+                )
+            mx.eval(logits, h_mid)
+            h_np = np.asarray(h_mid.astype(mx.float32), dtype=np.float32)
+
+        if h_np.ndim == 3:
+            h_vec = h_np[0].mean(axis=0)
+        elif h_np.ndim == 2:
+            h_vec = h_np.mean(axis=0)
+        elif h_np.ndim == 1:
+            h_vec = h_np
+        else:
+            raise ValueError(f"unsupported mid-layer hidden-state shape {h_np.shape}")
+
+        d_model = int(h_vec.shape[0])
+        proj = projections.get(d_model)
+        if proj is None:
+            rng = np.random.default_rng(seed + 7919 + feat_dim * 1009 + d_model * 37)
+            proj = (
+                rng.standard_normal((d_model, feat_dim)).astype(np.float32)
+                / np.sqrt(np.float32(max(d_model, 1)))
+            )
+            projections[d_model] = proj
+        vec = h_vec.astype(np.float32) @ proj
+        norm = float(np.linalg.norm(vec))
+        if norm > 1e-8:
+            vec = vec / norm
+        vec = vec.astype(np.float32)
+        cache[key] = vec
+        stats_bucket["hidden_encoder_unique_texts"] = len(cache)
+        return vec
+
+    return _encode
+
+
+class _RealMlxBackend:
+    """Loaded real MLX model used for candidate generation and hidden-state features."""
+
+    def __init__(
+        self,
+        model: Any,
+        tokenizer: Any,
+        generate: Callable[[str, int], list[str]],
+        hidden_encoder: Callable[[str], np.ndarray],
+        stats: dict[str, int],
+    ) -> None:
+        self.model = model
+        self.tokenizer = tokenizer
+        self.generate = generate
+        self.hidden_encoder = hidden_encoder
+        self.stats = stats
+
+
+def _build_real_mlx_backend(
+    model_path: Path,
+    *,
+    feat_dim: int,
+    max_tokens: int = 96,
+    seed: int = 42,
+) -> _RealMlxBackend:
+    """Load a local MLX model, candidate generator, and hidden-state feature encoder."""
+    import mlx_lm
+    from mlx_lm.sample_utils import make_sampler
+
+    model, tokenizer = mlx_lm.load(str(model_path))
+    sampler = make_sampler(temp=0.7)
+    stats: dict[str, int] = {
+        "generation_calls": 0,
+        "generated_candidates": 0,
+        "hidden_encoder_calls": 0,
+        "hidden_encoder_unique_texts": 0,
+    }
+
+    def _generate(prompt: str, k: int) -> list[str]:
+        proposals: list[str] = []
+        for attempt in range(max(0, int(k))):
+            mx.random.seed(seed + attempt * 1009)
+            raw = mlx_lm.generate(
+                model,
+                tokenizer,
+                prompt=prompt,
+                max_tokens=max_tokens,
+                sampler=sampler,
+                verbose=False,
+            )
+            stats["generation_calls"] = int(stats.get("generation_calls", 0)) + 1
+            candidate = _extract_code_candidate(str(raw), prompt)
+            proposals.append(candidate)
+            stats["generated_candidates"] = int(stats.get("generated_candidates", 0)) + 1
+        return proposals
+
+    hidden_encoder = _make_hidden_feature_encoder(
+        model,
+        tokenizer,
+        feat_dim=feat_dim,
+        seed=seed,
+        stats=stats,
+    )
+    return _RealMlxBackend(model, tokenizer, _generate, hidden_encoder, stats)
 
 
 def _run_random_baseline(
@@ -566,7 +724,8 @@ def _render_markdown_report(result: dict[str, Any]) -> str:
         "",
         f"- **Generated at**: `{result['generated_at']}`",
         f"- **Model path**: `{result['model_path']}`",
-        f"- **Used real MLX Spine**: `{result['used_real_mlx']}`",
+        f"- **Candidate source**: `{result.get('candidate_source', 'unknown')}`",
+        f"- **Used real MLX (generation + hidden features)**: `{result['used_real_mlx']}`",
         "",
         "## Summary Metrics",
         "",
@@ -618,8 +777,27 @@ def run_jepa_rsi_benchmark(
     if out_path is not None:
         out_path.mkdir(parents=True, exist_ok=True)
 
+    # When a real model path is supplied, load it once up front so it actually
+    # proposes candidates and supplies hidden-state features to Stages 1-3.
+    real_backend: _RealMlxBackend | None = None
+    if resolved_model is not None and generate_fn is None:
+        real_backend = _build_real_mlx_backend(
+            resolved_model,
+            feat_dim=256,
+            max_tokens=96,
+            seed=42,
+        )
+
     # ------------------------------------------------------------------ Stage 1
-    world_model = RsJepaWorldModel(feat_dim=256, latent_dim=64, hidden_dim=128, seed=42)
+    world_model = RsJepaWorldModel(
+        feat_dim=256,
+        latent_dim=64,
+        hidden_dim=128,
+        seed=42,
+        feature_encoder=(
+            real_backend.hidden_encoder if real_backend is not None else None
+        ),
+    )
     transitions = _build_training_transitions()
     unexecuted_only = [rec for rec in transitions if rec.get("executed") is False]
 
@@ -637,33 +815,31 @@ def run_jepa_rsi_benchmark(
     # ------------------------------------------------------------------ Stage 2
     tasks = _build_benchmark_tasks()
     candidates_by_prompt = {t["prompt"]: t["candidates"] for t in tasks}
+    proposal_cache: dict[tuple[str, int], list[str]] = {}
 
     def _propose(prompt: str, k: int) -> list[str]:
-        if generate_fn is not None:
+        key = (prompt, int(k))
+        cached = proposal_cache.get(key)
+        if cached is not None:
+            return list(cached)
+        if real_backend is not None:
+            proposals = real_backend.generate(prompt, k)
+        elif generate_fn is not None:
             out = generate_fn(prompt, k)
-            if isinstance(out, list):
-                return out[:k]
-        return list(candidates_by_prompt[prompt])[:k]
+            if isinstance(out, (list, tuple)):
+                proposals = list(out)[: int(k)]
+            elif isinstance(out, str):
+                proposals = [out] if out else []
+            else:
+                raise TypeError(
+                    "generate_fn must return a list/tuple of candidate strings or a string"
+                )
+        else:
+            proposals = list(candidates_by_prompt[prompt])[: int(k)]
+        proposal_cache[key] = proposals
+        return list(proposals)
 
-    class _IndexedJepaCritic:
-        """Preserve original candidate indices for RsiAnythingLoop selection."""
-
-        def __init__(self, model: RsJepaWorldModel) -> None:
-            self._model = model
-
-        def predict_and_rank(
-            self, prompt: str, candidates: list[str], *, goal: str = ""
-        ) -> list[dict[str, Any]]:
-            ranked = self._model.predict_and_rank(prompt, candidates, goal=goal)
-            idx_by_cand: dict[str, list[int]] = {}
-            for i, c in enumerate(candidates):
-                idx_by_cand.setdefault(c, []).append(i)
-            return [{**item, "index": idx_by_cand[item["candidate"]].pop(0)} for item in ranked]
-
-        def train_on_executed(self, records: list[dict[str, Any]]) -> dict[str, Any]:
-            return self._model.train_on_executed(records)
-
-    loop = RsiAnythingLoop(critic=_IndexedJepaCritic(world_model), seed=42)
+    loop = RsiAnythingLoop(critic=world_model, seed=42)
     campaign = loop.run_campaign(
         tasks,
         propose_fn=_propose,
@@ -696,18 +872,37 @@ def run_jepa_rsi_benchmark(
 
     # ------------------------------------------------------------------ Stage 5
     spine_probe: dict[str, Any] | None = None
-    used_real_mlx = False
-    if resolved_model is not None and generate_fn is None:
+    if real_backend is not None and resolved_model is not None:
         spine_probe = run_live_residual_probe(
             resolved_model,
             prompt="def fibonacci(n: int) -> int:\n    return 0\n",
         )
-        used_real_mlx = True
+
+    backend_stats = real_backend.stats if real_backend is not None else {}
+    model_generated_candidates = int(backend_stats.get("generated_candidates", 0))
+    hidden_encoder_calls = int(backend_stats.get("hidden_encoder_calls", 0))
+    # Only claim real MLX usage when the loaded model actually proposed candidates
+    # and/or its hidden states were consumed by the world-model stages; a
+    # disconnected single-prompt residual probe is not enough.
+    used_real_mlx = bool(
+        real_backend is not None
+        and (model_generated_candidates > 0 or hidden_encoder_calls > 0)
+    )
+    if real_backend is not None:
+        candidate_source = "real_mlx_model"
+    elif generate_fn is not None:
+        candidate_source = "generate_fn"
+    else:
+        candidate_source = "static_fixture"
 
     result: dict[str, Any] = {
         "generated_at": now(),
         "model_path": str(resolved_model) if resolved_model is not None else "fast-ci-mock",
         "used_real_mlx": used_real_mlx,
+        "candidate_source": candidate_source,
+        "model_generated_candidates": model_generated_candidates,
+        "hidden_state_features_used": bool(hidden_encoder_calls > 0),
+        "hidden_encoder_calls": hidden_encoder_calls,
         "execution_budget_saved_pct": float(campaign["execution_budget_saved_pct"]),
         "jepa_pass_rate": float(campaign["pass_rate"]),
         "random_baseline_pass_rate": float(baseline["pass_rate"]),

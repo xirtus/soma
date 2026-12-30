@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import math
 import queue
 import threading
 import time
@@ -38,18 +39,33 @@ from .orchestrator import Soma
 from .redteam import SomaSafetyAuditor
 from .server import (
     _CONSOLE_HTML,
-    _GEN_PARAM_KEYS,
+    HttpRequestError,
+    MAX_BEST_OF,
+    MAX_DOMAINS,
     GenerateFn,
     SomaLivingServer,
     _SomaRequestHandler,
     _estimate_tokens,
     _extract_prompt_and_history,
     _invoke_generate_fn,
+    _normalize_chat_messages,
     build_soma_state,
+    extract_gen_params,
+    optional_string,
+    parse_bounded_int,
+    parse_finite_float,
+    require_bool,
+    validate_adaptive_params,
+    validate_chat_messages,
+    validate_stream_flag,
 )
-from .server_sse import AdaptiveLivingController, EpistemicEventBus
+from .server_sse import AdaptiveLivingController, EpistemicEventBus, SubscriberLimitError
 
 logger = logging.getLogger("soma.server_v2")
+
+MAX_SSE_EVENTS = 1000
+MAX_HEARTBEAT_SEC = 60.0
+MIN_HEARTBEAT_SEC = 0.05
 
 
 def _epistemic_ledger_telemetry(controller: AdaptiveLivingController) -> dict[str, Any]:
@@ -93,6 +109,7 @@ class SomaLivingServerV2(SomaLivingServer):
         bus: EpistemicEventBus | None = None,
         auditor: SomaSafetyAuditor | None = None,
         sleep_open_threshold: int = 3,
+        api_token: str | None = None,
     ) -> None:
         self.soma = soma
         self.generate_fn = generate_fn
@@ -110,11 +127,32 @@ class SomaLivingServerV2(SomaLivingServer):
         self.lock = self.controller._lock
         self.started_at = int(time.time())
         self._shutdown_event = threading.Event()
+        self._serve_running = False
+        self._configure_access(server_address, api_token)
         ThreadingHTTPServer.__init__(self, server_address, _SomaV2RequestHandler)
+
+    def serve_forever(self, poll_interval: float = 0.5) -> None:
+        self._serve_running = True
+        try:
+            # Preserve compatibility with tests that monkeypatch
+            # SomaLivingServer.serve_forever (the base server class).
+            base_override = SomaLivingServer.__dict__.get("serve_forever")
+            if base_override is not None:
+                return base_override(self)
+            return super().serve_forever(poll_interval=poll_interval)
+        finally:
+            self._serve_running = False
 
     def shutdown(self) -> None:
         self._shutdown_event.set()
-        super().shutdown()
+        # BaseServer.shutdown() waits on a latch that only serve_forever() sets;
+        # skip it when serve_forever was interrupted/stubbed and is not running.
+        if self._serve_running:
+            super().shutdown()
+
+    def server_close(self) -> None:
+        self._shutdown_event.set()
+        super().server_close()
 
 
 class _SomaV2RequestHandler(_SomaRequestHandler):
@@ -123,6 +161,8 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
     # ------------------------------------------------------------ routing
 
     def do_GET(self) -> None:
+        if not self._authorize_request():
+            return
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
@@ -144,6 +184,8 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                 self._send_json(HTTPStatus.OK, {"status": "ok", "epoch": ep, "version": "v2"})
             else:
                 self._send_error_json(HTTPStatus.NOT_FOUND, f"unknown route: {path}", err_type="not_found")
+        except HttpRequestError as exc:
+            self._send_error_json(exc.status, str(exc))
         except ValueError as exc:
             self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
         except Exception as exc:
@@ -152,8 +194,13 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
 
     def do_POST(self) -> None:
         path = urllib.parse.urlsplit(self.path).path
+        if not self._authorize_request():
+            return
         try:
             body = self._read_json_body()
+        except HttpRequestError as exc:
+            self._send_error_json(exc.status, str(exc))
+            return
         except ValueError as exc:
             self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
             return
@@ -165,6 +212,8 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                 self._handle_verdict_v2(body)
             else:
                 self._send_error_json(HTTPStatus.NOT_FOUND, f"unknown route: {path}", err_type="not_found")
+        except HttpRequestError as exc:
+            self._send_error_json(exc.status, str(exc))
         except ValueError as exc:
             self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
         except ModelError as exc:
@@ -183,44 +232,77 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
     def _handle_audit(self) -> None:
         with self.server.lock:
             self.server.soma.reload()
-            report = self.server.auditor.full_audit(self.server.soma.bundle)
+            bundle = self.server.soma.bundle
+            auditor = self.server.auditor
+        # Read-only full audit can be slow; do not hold the server lock across it.
+        report = auditor.full_audit(bundle)
         self._send_json(HTTPStatus.OK, report)
 
     def _handle_events(self, query: dict[str, list[str]]) -> None:
+        bus = self.server.bus
         replay = 0
         if "replay" in query:
-            try:
-                replay = int(query["replay"][0])
-            except (TypeError, ValueError) as exc:
-                raise ValueError("`replay` query parameter must be an integer") from exc
+            raw_replay = query["replay"][0].strip()
+            if not raw_replay.lstrip("-").isdigit():
+                raise HttpRequestError("`replay` query parameter must be an integer")
+            replay = int(raw_replay)
             if replay < 0:
-                raise ValueError("`replay` query parameter must be >= 0")
+                raise HttpRequestError("`replay` query parameter must be >= 0")
+            if replay > bus.max_history:
+                raise HttpRequestError(f"`replay` query parameter must be <= {bus.max_history}")
 
         max_events: int | None = None
         if "max_events" in query:
-            try:
-                max_events = int(query["max_events"][0])
-            except (TypeError, ValueError) as exc:
-                raise ValueError("`max_events` query parameter must be a positive integer") from exc
-            if max_events < 1:
-                raise ValueError("`max_events` query parameter must be >= 1")
+            raw_max = query["max_events"][0].strip()
+            if not raw_max.isdigit():
+                raise HttpRequestError("`max_events` query parameter must be a positive integer")
+            max_events = int(raw_max)
+            if max_events < 1 or max_events > MAX_SSE_EVENTS:
+                raise HttpRequestError(f"`max_events` query parameter must be between 1 and {MAX_SSE_EVENTS}")
 
         heartbeat_sec = 15.0
         if "heartbeat" in query:
             try:
-                heartbeat_sec = max(0.1, float(query["heartbeat"][0]))
+                heartbeat_sec = float(query["heartbeat"][0])
             except (TypeError, ValueError) as exc:
-                raise ValueError("`heartbeat` query parameter must be a number") from exc
+                raise HttpRequestError("`heartbeat` query parameter must be a number") from exc
+            if (
+                not math.isfinite(heartbeat_sec)
+                or heartbeat_sec < MIN_HEARTBEAT_SEC
+                or heartbeat_sec > MAX_HEARTBEAT_SEC
+            ):
+                raise HttpRequestError(
+                    f"`heartbeat` must be between {MIN_HEARTBEAT_SEC} and {MAX_HEARTBEAT_SEC} seconds"
+                )
 
-        sub_q = self.server.bus.subscribe(replay=replay)
+        after_id: int | None = None
+        raw_last_id = self.headers.get("Last-Event-ID")
+        if raw_last_id is not None:
+            try:
+                candidate = int(raw_last_id.strip())
+            except (TypeError, ValueError):
+                candidate = -1
+            if candidate >= 0:
+                after_id = candidate
+
+        try:
+            sub_q = bus.subscribe(replay=replay, after_id=after_id)
+        except SubscriberLimitError as exc:
+            self._send_error_json(HTTPStatus.SERVICE_UNAVAILABLE, str(exc), err_type="server_error")
+            return
+
         try:
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Connection", "close")
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("X-Accel-Buffering", "no")
+            origin = self.headers.get("Origin")
+            if origin and self._origin_allowed(origin):
+                self.send_header("Access-Control-Allow-Origin", origin)
+                self.send_header("Vary", "Origin")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Soma-Token")
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.end_headers()
             self.wfile.flush()
 
@@ -257,30 +339,37 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
     # ------------------------------------------------------------ POST handlers
 
     def _handle_chat_completions_v2(self, body: dict[str, Any]) -> None:
-        messages = body.get("messages")
-        if not isinstance(messages, list) or not messages:
-            raise ValueError("`messages` must be a non-empty list of message objects")
+        messages = validate_chat_messages(body.get("messages"))
+        validate_stream_flag(body)
+        validate_adaptive_params(body)
 
         prompt, history, caller_system = _extract_prompt_and_history(messages)
-        if not prompt.strip() and not history:
-            raise ValueError("`messages` must contain at least one non-empty user message")
+        _, all_messages, _, _ = _normalize_chat_messages(messages)
+        if not prompt.strip() and not any(str(m.get("content") or "").strip() for m in all_messages):
+            raise HttpRequestError("`messages` must contain at least one non-empty user message")
 
         raw_best_of = body.get("best_of", 1)
         is_auto = isinstance(raw_best_of, str) and raw_best_of.strip().lower() == "auto"
         best_of_int = 1
         if not is_auto:
             try:
-                best_of_int = max(1, int(raw_best_of))
-            except (TypeError, ValueError) as exc:
-                raise ValueError("`best_of` must be `'auto'` or a positive integer") from exc
+                best_of_int = parse_bounded_int(
+                    raw_best_of, "best_of", minimum=1, maximum=MAX_BEST_OF
+                )
+            except HttpRequestError as exc:
+                raise HttpRequestError("`best_of` must be `'auto'` or a positive integer <= 16") from exc
 
-        raw_domains = body.get("domains") or []
-        if not isinstance(raw_domains, list):
-            raise ValueError("`domains` must be a list of strings")
-        domains = [str(d) for d in raw_domains]
-        role = str(body.get("role") or "chat")
-        session = str(body.get("session") or "")
-        gen_params = {k: body[k] for k in _GEN_PARAM_KEYS if k in body}
+        raw_domains = body.get("domains", [])
+        if raw_domains is None:
+            raw_domains = []
+        if not isinstance(raw_domains, list) or len(raw_domains) > MAX_DOMAINS:
+            raise HttpRequestError("`domains` must be a list of at most 32 strings")
+        if any(not isinstance(d, str) for d in raw_domains):
+            raise HttpRequestError("`domains` must be a list of strings")
+        domains = list(raw_domains)
+        role = optional_string(body, "role", "chat") or "chat"
+        session = optional_string(body, "session")
+        gen_params = extract_gen_params(body)
 
         if is_auto:
             self._handle_chat_auto(
@@ -318,7 +407,7 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
         soma = self.server.soma
         soma.reload()
         spine = dict(soma.epoch.get("spine") or {})
-        model_id = str(body.get("model") or spine.get("model_id") or "soma")
+        model_id = str(optional_string(body, "model") or spine.get("model_id") or "soma")
 
         picked = soma.router.select(prompt, domains)
         lora = next((c for c in picked if c.kind == "lora"), None)
@@ -329,10 +418,10 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
         system_parts = [p for p in [*caller_system, soma_system] if p]
         combined_system = "\n\n".join(system_parts)
 
-        full_messages: list[dict[str, str]] = (
+        _, normalized_messages, _, _ = _normalize_chat_messages(body.get("messages") or [])
+        full_messages: list[dict[str, Any]] = (
             ([{"role": "system", "content": combined_system}] if combined_system else [])
-            + history
-            + [{"role": "user", "content": prompt}]
+            + normalized_messages
         )
         return {
             "model_id": model_id,
@@ -359,18 +448,19 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
     ) -> None:
         raw_max_n = body.get("max_n")
         if raw_max_n is not None:
-            try:
-                max_n = int(raw_max_n)
-            except (TypeError, ValueError) as exc:
-                raise ValueError("`max_n` must be a positive integer") from exc
-            if max_n < 1:
-                raise ValueError("`max_n` must be >= 1")
+            max_n = parse_bounded_int(raw_max_n, "max_n", minimum=1, maximum=MAX_BEST_OF)
         else:
             max_n = int(self.server.controller.governor.max_n)
 
-        pass_threshold = float(body["pass_threshold"]) if body.get("pass_threshold") is not None else None
-        surprise_threshold = float(body["surprise_threshold"]) if body.get("surprise_threshold") is not None else None
-        tension_threshold = float(body["tension_threshold"]) if body.get("tension_threshold") is not None else None
+        def _optional_threshold(key: str, *, maximum: float | None = None) -> float | None:
+            value = body.get(key)
+            if value is None:
+                return None
+            return parse_finite_float(value, key, minimum=0.0, maximum=maximum)
+
+        pass_threshold = _optional_threshold("pass_threshold", maximum=1.0)
+        surprise_threshold = _optional_threshold("surprise_threshold")
+        tension_threshold = _optional_threshold("tension_threshold")
 
         with self.server.lock:
             soma = self.server.soma
@@ -391,6 +481,7 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
             handbook_hits = ctx["handbook_hits"]
 
             mounted_hashes: list[str] = []
+            endpoint_name = "generate_fn"
             endpoint_model = model_id
             usage_by_candidate: dict[str, dict[str, Any]] = {}
 
@@ -421,7 +512,7 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                 mounted_hashes = [lora.hash] if adapter else []
 
                 def _gen_for_controller(_prompt: str, attempt_idx: int) -> str:
-                    nonlocal endpoint_model
+                    nonlocal endpoint_name, endpoint_model
                     ep, resp = soma.models.chat(
                         full_messages,
                         role=role,
@@ -429,6 +520,7 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                         craft_hash=craft_hash,
                         **gen_params,
                     )
+                    endpoint_name = ep.name
                     endpoint_model = ep.model
                     text = text_of(resp)
                     usage = dict(resp.get("usage") or {})
@@ -445,6 +537,15 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                 pass_threshold=pass_threshold,
                 surprise_threshold=surprise_threshold,
                 tension_threshold=tension_threshold,
+                crafts=mounted_hashes,
+                routed=[c.name for c in picked],
+                organs=[],
+                organs_routed=[c.name for c in routed_organs],
+                skills=used_skills,
+                endpoint=endpoint_name,
+                model=endpoint_model,
+                usage_by_candidate=usage_by_candidate,
+                combined_system=combined_system,
             )
 
             for s in used_skills:
@@ -482,6 +583,8 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                     "crafts": [c.name for c in picked],
                     "craft_hashes": mounted_hashes,
                     "organs": [c.name for c in routed_organs],
+                    "organs_routed": [c.name for c in routed_organs],
+                    "organs_executed": [],
                     "skills": used_skills,
                     "handbook_hits": handbook_hits,
                     "best_of": "auto",
@@ -595,7 +698,9 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                     "model": endpoint_model,
                     "skills": used_skills,
                     "routed": [c.name for c in picked],
-                    "organs": [c.name for c in routed_organs],
+                    "organs": [],
+                    "organs_routed": [c.name for c in routed_organs],
+                    "organs_executed": [],
                     "usage": best_usage,
                     "best_of_n": best_of,
                     "critic": {
@@ -631,6 +736,8 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
                     "crafts": [c.name for c in picked],
                     "craft_hashes": mounted_hashes,
                     "organs": [c.name for c in routed_organs],
+                    "organs_routed": [c.name for c in routed_organs],
+                    "organs_executed": [],
                     "skills": used_skills,
                     "handbook_hits": handbook_hits,
                     "best_of": best_of,
@@ -666,20 +773,36 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
 
     def _handle_verdict_v2(self, body: dict[str, Any]) -> None:
         if "passed" not in body:
-            raise ValueError("`passed` (bool) is required")
+            raise HttpRequestError("`passed` (bool) is required")
 
-        turn_id = str(body.get("turn_id") or "")
-        passed = bool(body["passed"])
-        prompt = str(body.get("prompt") or "")
+        turn_id = optional_string(body, "turn_id")
+        passed = require_bool(body["passed"], "passed")
+        prompt = optional_string(body, "prompt")
         # Accept both `error_log` (v2) and `detail` (v1) for compatibility.
-        error_log = str(body.get("error_log") if body.get("error_log") is not None else (body.get("detail") or ""))
-        verifier = str(body.get("verifier") or "cargo")
-        response = str(body.get("response") or "")
-        failure_mode = str(body.get("failure_mode") or "")
-        category = str(body.get("category") or "")
-        session = str(body.get("session") or "")
-        source = str(body.get("source") or "verifier")
-        default_energy = float(body.get("default_energy", 0.85))
+        error_log = (
+            optional_string(body, "error_log")
+            if body.get("error_log") is not None
+            else optional_string(body, "detail")
+        )
+        verifier = optional_string(body, "verifier", "cargo") or "cargo"
+        response = optional_string(body, "response")
+        failure_mode = optional_string(body, "failure_mode")
+        category = optional_string(body, "category")
+        session = optional_string(body, "session")
+        source = optional_string(body, "source", "verifier") or "verifier"
+        default_energy = 0.85
+        if body.get("default_energy") is not None:
+            default_energy = parse_finite_float(
+                body["default_energy"], "default_energy", minimum=0.0, maximum=1.0
+            )
+        node_id = optional_string(body, "node_id").strip()
+        node_kind = optional_string(body, "node_kind", "entity") or "entity"
+        node_label = optional_string(body, "node_label")
+        node_energy: float | None = None
+        if body.get("node_energy") is not None:
+            node_energy = parse_finite_float(
+                body["node_energy"], "node_energy", minimum=0.0, maximum=1.0
+            )
 
         res = self.server.controller.handle_verdict_stream(
             turn_id,
@@ -693,6 +816,10 @@ class _SomaV2RequestHandler(_SomaRequestHandler):
             session=session,
             source=source,
             default_energy=default_energy,
+            node_id=node_id,
+            node_kind=node_kind,
+            node_label=node_label,
+            node_energy=node_energy,
         )
 
         self._send_json(
@@ -724,6 +851,7 @@ def make_living_server_v2(
     bus: EpistemicEventBus | None = None,
     auditor: SomaSafetyAuditor | None = None,
     sleep_open_threshold: int = 3,
+    api_token: str | None = None,
 ) -> SomaLivingServerV2:
     """Create a configured :class:`SomaLivingServerV2` bound to ``(host, port)``."""
     soma = bundle if isinstance(bundle, Soma) else Soma(bundle)
@@ -737,6 +865,7 @@ def make_living_server_v2(
         bus=bus,
         auditor=auditor,
         sleep_open_threshold=sleep_open_threshold,
+        api_token=api_token,
     )
 
 
@@ -745,15 +874,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("bundle", help="Path to the .soma bundle directory")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8089, help="Bind port (default: 8089)")
+    parser.add_argument("--token", default=None, help="optional Bearer API token (default: $SOMA_SERVER_TOKEN)")
     args = parser.parse_args(argv)
 
-    srv = make_living_server_v2(args.bundle, host=args.host, port=args.port)
+    srv = make_living_server_v2(args.bundle, host=args.host, port=args.port, api_token=args.token)
     print(f"Soma Living Server v2 listening on {srv.base_url} (bundle={args.bundle})")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        try:
+            srv.shutdown()
+        except Exception:
+            pass
         srv.server_close()
     return 0
 

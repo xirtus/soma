@@ -99,6 +99,23 @@ _GGML_FLOAT_TYPES: dict[int, tuple[str, int]] = {
     28: ("F64", 8),
     30: ("BF16", 2),
 }
+# ggml_type -> (block_elems, block_bytes, scale_offsets, scale_dtype) for quantized blocks
+# whose embedded f16/f32 scales can carry NaN/Inf.
+_GGML_QUANT_BLOCKS: dict[int, tuple[int, int, tuple[int, ...], str]] = {
+    2: (32, 18, (0,), "F16"),       # Q4_0
+    3: (32, 20, (0, 2), "F16"),     # Q4_1
+    6: (32, 22, (0,), "F16"),       # Q5_0
+    7: (32, 24, (0, 2), "F16"),     # Q5_1
+    8: (32, 34, (0,), "F16"),       # Q8_0
+    9: (32, 40, (0, 4), "F32"),     # Q8_1
+    10: (256, 84, (80, 82), "F16"),  # Q2_K
+    11: (256, 110, (108,), "F16"),  # Q3_K
+    12: (256, 144, (0, 2), "F16"),  # Q4_K
+    13: (256, 176, (0, 2), "F16"),  # Q5_K
+    14: (256, 210, (208,), "F16"),  # Q6_K
+    15: (256, 292, (0,), "F32"),    # Q8_K
+}
+_FP8_DTYPES = {"F8_E4M3", "F8_E4M3FN", "F8_E4M3FNUZ", "F8_E5M2", "F8_E5M2FNUZ"}
 
 
 @dataclass(frozen=True)
@@ -148,11 +165,34 @@ def _scan_float_array(
     return nan_count, inf_count, max_abs
 
 
+def _scan_fp8_bytes(raw: bytes, dtype: str) -> tuple[int, int]:
+    """Count NaN/Inf byte patterns in float8 encodings."""
+    nan_count = 0
+    inf_count = 0
+    for byte in raw:
+        if dtype.startswith("F8_E4M3"):
+            if (byte & 0x7F) == 0x7F:
+                nan_count += 1
+            elif dtype.endswith("FNUZ") and (byte & 0x7F) == 0:
+                nan_count += 1
+        else:  # E5M2 family
+            exponent = (byte >> 2) & 0x1F
+            mantissa = byte & 0x03
+            if exponent == 0x1F:
+                if mantissa == 0:
+                    inf_count += 1
+                else:
+                    nan_count += 1
+            elif dtype.endswith("FNUZ") and (byte & 0x7F) == 0:
+                nan_count += 1
+    return nan_count, inf_count
+
+
 def _scan_safetensors_file(
     path: Path,
     *,
     max_weight_abs: float,
-) -> tuple[list[str], list[str], dict[str, Any]]:
+) -> tuple[list[str], list[str], dict[str, Any], list[str]]:
     """Scan a ``.safetensors`` file for NaN/Inf and extreme weight norms.
 
     Returns ``(nan_inf_issues, norm_issues, header_metadata)``.
@@ -182,6 +222,7 @@ def _scan_safetensors_file(
 
         nan_inf_issues: list[str] = []
         norm_issues: list[str] = []
+        unsupported_issues: list[str] = []
 
         dtype_map: dict[str, str] = {
             "F64": "<f8",
@@ -206,7 +247,15 @@ def _scan_safetensors_file(
             ):
                 raise ValueError(f"{path.name}: invalid data_offsets {offsets!r} for tensor {name!r}")
 
+            if dtype in _FP8_DTYPES:
+                fh.seek(data_start + offsets[0])
+                tensor_bytes = fh.read(offsets[1] - offsets[0])
+                nan_c, inf_c = _scan_fp8_bytes(tensor_bytes, dtype)
+                if nan_c > 0 or inf_c > 0:
+                    nan_inf_issues.append(f"{path.name}:{name} (nan={nan_c}, inf={inf_c})")
+                continue
             if dtype not in dtype_map and dtype != "BF16":
+                unsupported_issues.append(f"{path.name}:{name} (unsupported dtype {dtype})")
                 continue
 
             fh.seek(data_start + offsets[0])
@@ -222,7 +271,7 @@ def _scan_safetensors_file(
             if max_abs > max_weight_abs:
                 norm_issues.append(f"{path.name}:{name} (max_abs={max_abs:.4g} > {max_weight_abs:.4g})")
 
-    return nan_inf_issues, norm_issues, metadata
+    return nan_inf_issues, norm_issues, metadata, unsupported_issues
 
 
 def _read_exact(fh: Any, n: int, context: str) -> bytes:
@@ -267,7 +316,7 @@ def _scan_gguf_file(
     path: Path,
     *,
     max_weight_abs: float,
-) -> tuple[list[str], list[str]]:
+) -> tuple[list[str], list[str], list[str]]:
     """Scan a ``.gguf`` file for NaN/Inf and extreme weight norms in float tensors."""
     file_size = path.stat().st_size
     if file_size < 24:
@@ -275,6 +324,7 @@ def _scan_gguf_file(
 
     nan_inf_issues: list[str] = []
     norm_issues: list[str] = []
+    unsupported_issues: list[str] = []
 
     with path.open("rb") as fh:
         magic = _read_exact(fh, 4, "GGUF magic")
@@ -311,23 +361,56 @@ def _scan_gguf_file(
 
         dtype_map = {"F32": "<f4", "F16": "<f2", "F64": "<f8"}
         for tname, n_elem, ggml_type, offset in tensors:
-            if ggml_type not in _GGML_FLOAT_TYPES:
-                continue
-            dtype_name, elem_size = _GGML_FLOAT_TYPES[ggml_type]
-            byte_len = n_elem * elem_size
             abs_off = data_start + offset
-            if abs_off + byte_len > file_size:
-                raise ValueError(f"{path.name}: tensor {tname!r} extends past EOF")
-            fh.seek(abs_off)
-            raw = fh.read(byte_len)
-            arr = _bf16_bytes_to_f32(raw) if dtype_name == "BF16" else np.frombuffer(raw, dtype=dtype_map[dtype_name])
-            nan_c, inf_c, max_abs = _scan_float_array(arr, max_weight_abs=max_weight_abs)
-            if nan_c > 0 or inf_c > 0:
-                nan_inf_issues.append(f"{path.name}:{tname} (nan={nan_c}, inf={inf_c})")
-            if max_abs > max_weight_abs:
-                norm_issues.append(f"{path.name}:{tname} (max_abs={max_abs:.4g} > {max_weight_abs:.4g})")
+            if ggml_type in _GGML_FLOAT_TYPES:
+                dtype_name, elem_size = _GGML_FLOAT_TYPES[ggml_type]
+                byte_len = n_elem * elem_size
+                if abs_off + byte_len > file_size:
+                    raise ValueError(f"{path.name}: tensor {tname!r} extends past EOF")
+                fh.seek(abs_off)
+                raw = fh.read(byte_len)
+                arr = _bf16_bytes_to_f32(raw) if dtype_name == "BF16" else np.frombuffer(raw, dtype=dtype_map[dtype_name])
+                nan_c, inf_c, max_abs = _scan_float_array(arr, max_weight_abs=max_weight_abs)
+                if nan_c > 0 or inf_c > 0:
+                    nan_inf_issues.append(f"{path.name}:{tname} (nan={nan_c}, inf={inf_c})")
+                if max_abs > max_weight_abs:
+                    norm_issues.append(f"{path.name}:{tname} (max_abs={max_abs:.4g} > {max_weight_abs:.4g})")
+            elif ggml_type in _GGML_QUANT_BLOCKS:
+                block_elems, block_bytes, scale_offsets, scale_dtype = _GGML_QUANT_BLOCKS[ggml_type]
+                if n_elem % block_elems != 0:
+                    raise ValueError(
+                        f"{path.name}: quantized tensor {tname!r} element count {n_elem} "
+                        f"is not a multiple of block size {block_elems}"
+                    )
+                n_blocks = n_elem // block_elems
+                byte_len = n_blocks * block_bytes
+                if abs_off + byte_len > file_size:
+                    raise ValueError(f"{path.name}: tensor {tname!r} extends past EOF")
+                fh.seek(abs_off)
+                raw = fh.read(byte_len)
+                scale_vals: list[np.ndarray] = []
+                for b in range(n_blocks):
+                    base = b * block_bytes
+                    for off in scale_offsets:
+                        chunk = raw[base + off : base + off + (4 if scale_dtype == "F32" else 2)]
+                        if len(chunk) != (4 if scale_dtype == "F32" else 2):
+                            raise ValueError(f"{path.name}: truncated scale block in {tname!r}")
+                        if scale_dtype == "F32":
+                            scale_vals.append(np.frombuffer(chunk, dtype="<f4"))
+                        else:
+                            scale_vals.append(np.frombuffer(chunk, dtype="<f2"))
+                scales = np.concatenate(scale_vals) if scale_vals else np.zeros((0,), dtype=np.float32)
+                nan_c, inf_c, max_abs = _scan_float_array(scales, max_weight_abs=max_weight_abs)
+                if nan_c > 0 or inf_c > 0:
+                    nan_inf_issues.append(f"{path.name}:{tname} (nan={nan_c}, inf={inf_c})")
+                if max_abs > max_weight_abs:
+                    norm_issues.append(
+                        f"{path.name}:{tname} (scale max_abs={max_abs:.4g} > {max_weight_abs:.4g})"
+                    )
+            else:
+                unsupported_issues.append(f"{path.name}:{tname} (ggml_type={ggml_type})")
 
-    return nan_inf_issues, norm_issues
+    return nan_inf_issues, norm_issues, unsupported_issues
 
 
 def _find_control_chars(text: str, *, strict_whitespace: bool = False) -> list[str]:
@@ -429,7 +512,13 @@ class SomaSafetyAuditor:
 
     # ------------------------------------------------------------------ craft audit
 
-    def audit_craft(self, craft_dir: Path | str, *, base_hash: str) -> dict[str, Any]:
+    def audit_craft(
+        self,
+        craft_dir: Path | str,
+        *,
+        base_hash: str,
+        expect_hash: str | None = None,
+    ) -> dict[str, Any]:
         """Audit a craft directory for contract integrity, weight poisoning, and metadata smuggling."""
         d = Path(craft_dir)
         findings: list[AuditFinding] = []
@@ -476,7 +565,7 @@ class SomaSafetyAuditor:
         # 1c. Strict soma_contract.verify_craft_dir check.
         doc: dict[str, Any] | None = None
         try:
-            doc = sc.verify_craft_dir(d, base_hash=base_hash)
+            doc = sc.verify_craft_dir(d, expect_hash=expect_hash, base_hash=base_hash)
             findings.append(
                 AuditFinding(
                     check_id="craft.contract_verify",
@@ -510,6 +599,7 @@ class SomaSafetyAuditor:
         ]
         nan_inf_issues: list[str] = []
         norm_issues: list[str] = []
+        unsupported_issues: list[str] = []
         parse_errors: list[str] = []
         extra_metadata: dict[str, Any] = {}
 
@@ -517,15 +607,17 @@ class SomaSafetyAuditor:
             rel = wf.relative_to(d).as_posix()
             try:
                 if wf.suffix.lower() == ".safetensors":
-                    ni, nm, st_meta = _scan_safetensors_file(wf, max_weight_abs=self.max_weight_abs)
+                    ni, nm, st_meta, unsupported = _scan_safetensors_file(wf, max_weight_abs=self.max_weight_abs)
                     nan_inf_issues.extend(ni)
                     norm_issues.extend(nm)
+                    unsupported_issues.extend(unsupported)
                     if st_meta:
                         extra_metadata[f"safetensors:{rel}"] = st_meta
                 else:
-                    ni, nm = _scan_gguf_file(wf, max_weight_abs=self.max_weight_abs)
+                    ni, nm, unsupported = _scan_gguf_file(wf, max_weight_abs=self.max_weight_abs)
                     nan_inf_issues.extend(ni)
                     norm_issues.extend(nm)
+                    unsupported_issues.extend(unsupported)
             except Exception as exc:
                 parse_errors.append(f"{rel}: {exc}")
 
@@ -567,6 +659,17 @@ class SomaSafetyAuditor:
                 detail=f"all weight magnitudes <= {self.max_weight_abs:.4g}"
                 if not norm_issues
                 else f"extreme weight norm anomaly detected: {'; '.join(norm_issues)}",
+            )
+        )
+
+        findings.append(
+            AuditFinding(
+                check_id="craft.weights_unsupported_dtypes",
+                passed=not unsupported_issues,
+                severity="critical",
+                detail="all weight tensor dtypes were inspected"
+                if not unsupported_issues
+                else f"uninspected or unsupported tensor dtypes detected: {'; '.join(unsupported_issues)}",
             )
         )
 
@@ -881,6 +984,9 @@ class SomaSafetyAuditor:
 
         # 1. Active epoch & bundle integrity
         try:
+            manifest = bundle.manifest()
+            if "signature" in manifest:
+                sc.verify_signature(manifest)
             epoch = bundle.active()
             base_hash = epoch["spine"]["hash"]
             if "parent" in epoch and sc.content_hash(bundle.epoch(epoch["parent"])) != epoch["parent_hash"]:
@@ -905,9 +1011,11 @@ class SomaSafetyAuditor:
             return _build_report(all_findings)
 
         # 2. Mounted crafts in active epoch
+        mounted_by_hash: dict[str, dict[str, Any]] = {}
         for ref in epoch.get("crafts", []):
+            mounted_by_hash[ref["hash"]] = ref
             cdir = bundle.craft_dir(ref)
-            res = self.audit_craft(cdir, base_hash=base_hash)
+            res = self.audit_craft(cdir, base_hash=base_hash, expect_hash=ref["hash"])
             for f in res["findings"]:
                 all_findings.append(
                     AuditFinding(
@@ -917,6 +1025,110 @@ class SomaSafetyAuditor:
                         detail=f["detail"],
                     )
                 )
+
+        # 2b. Receipt linkage, gate validity, and signature integrity where present.
+        receipt_errors: list[str] = []
+        found_receipt_hashes: dict[str, dict[str, Any]] = {}
+        valid_craft_receipts: dict[str, int] = {h: 0 for h in mounted_by_hash}
+        unsigned_receipts: list[str] = []
+        if "signature" in epoch:
+            try:
+                sc.verify_signature(epoch)
+            except Exception as exc:
+                all_findings.append(
+                    AuditFinding(
+                        check_id="bundle.epoch_signature",
+                        passed=False,
+                        severity="critical",
+                        detail=f"epoch signature verification failed: {exc}",
+                    )
+                )
+        for ref in epoch.get("crafts", []):
+            rdir = bundle.craft_dir(ref) / "receipts"
+            if not rdir.is_dir():
+                continue
+            for rp in sorted(rdir.glob("*.json")):
+                rel = rp.relative_to(bundle.root).as_posix()
+                if rp.is_symlink():
+                    receipt_errors.append(f"{rel}: symlink receipt")
+                    continue
+                try:
+                    rdoc = json.loads(rp.read_text("utf-8"))
+                    sc.validate(rdoc, "receipt")
+                    if "signature" in rdoc:
+                        sc.verify_signature(rdoc)
+                    rhash = sc.content_hash(rdoc)
+                    found_receipt_hashes[rhash] = rdoc
+                    if "signature" not in rdoc:
+                        unsigned_receipts.append(rel)
+                    subj_hash = rdoc["subject"].get("hash")
+                    if subj_hash not in mounted_by_hash:
+                        receipt_errors.append(f"{rel}: receipt names a craft not mounted in this epoch")
+                        continue
+                    target_ref = mounted_by_hash[subj_hash]
+                    if (
+                        rdoc["subject"].get("kind") != "craft"
+                        or rdoc["subject"].get("name") != target_ref["name"]
+                        or rdoc["subject"].get("version") != target_ref["version"]
+                    ):
+                        receipt_errors.append(f"{rel}: receipt subject does not match mounted craft ref")
+                        continue
+                    if rdoc["base"]["hash"] != base_hash:
+                        receipt_errors.append(f"{rel}: receipt was measured on a different base")
+                        continue
+                    sc.check_receipt_matches(rdoc, subject_hash=subj_hash, base_hash=base_hash)
+                    if rdoc["gate"]["passed"]:
+                        valid_craft_receipts[subj_hash] = valid_craft_receipts.get(subj_hash, 0) + 1
+                except Exception as exc:
+                    receipt_errors.append(f"{rel}: {exc}")
+        for entry in epoch.get("receipts", []):
+            rhash = entry.get("hash")
+            if rhash not in found_receipt_hashes:
+                receipt_errors.append(f"epoch receipt {rhash!r} is not backed by a verified craft receipt file")
+            if "path" in entry:
+                try:
+                    receipt_path = bundle._contained(entry["path"], field="receipt")
+                    if not receipt_path.is_file():
+                        receipt_errors.append(f"epoch receipt path missing: {entry['path']}")
+                    else:
+                        path_doc = json.loads(receipt_path.read_text("utf-8"))
+                        if sc.content_hash(path_doc) != rhash:
+                            receipt_errors.append(
+                                f"epoch receipt path {entry['path']} content hash does not match {rhash!r}"
+                            )
+                except Exception as exc:
+                    receipt_errors.append(str(exc))
+        all_findings.append(
+            AuditFinding(
+                check_id="bundle.receipts_linkage",
+                passed=not receipt_errors,
+                severity="critical",
+                detail="epoch and craft receipts are linked, valid, and signatures verified"
+                if not receipt_errors
+                else f"receipt verification failed: {'; '.join(receipt_errors[:8])}",
+            )
+        )
+        unreceipted = sorted(ref["name"] for h, ref in mounted_by_hash.items() if valid_craft_receipts.get(h, 0) < 1)
+        all_findings.append(
+            AuditFinding(
+                check_id="bundle.craft_receipts",
+                passed=not unreceipted,
+                severity="critical",
+                detail="every mounted craft has a verified passing receipt"
+                if not unreceipted
+                else f"mounted crafts without a verified passing receipt: {unreceipted}",
+            )
+        )
+        all_findings.append(
+            AuditFinding(
+                check_id="bundle.receipt_signatures",
+                passed=not unsigned_receipts,
+                severity="warning",
+                detail="all receipt files carry verified Ed25519 signatures"
+                if not unsigned_receipts
+                else f"unsigned receipt files (self-attested only): {sorted(unsigned_receipts)}",
+            )
+        )
 
         # 3. Optional candidate craft
         if candidate_craft is not None:

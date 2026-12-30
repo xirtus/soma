@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import urllib.error
 import urllib.request
@@ -13,15 +14,15 @@ import pytest
 from soma.critic import WorldModelCritic
 from soma.handbook import handbook_ref
 from soma.orchestrator import Soma
-from soma.server import SomaLivingServer, make_living_server
+from soma.server import SomaLivingServer, _extract_prompt_and_history, make_living_server
 
 from conftest import BASE, make_craft
 from test_bundle import add
 from test_living_loop import make_organ_craft
 
 
-def _http_get(url: str) -> tuple[int, dict[str, str], bytes]:
-    req = urllib.request.Request(url, method="GET")
+def _http_get(url: str, *, headers: dict[str, str] | None = None) -> tuple[int, dict[str, str], bytes]:
+    req = urllib.request.Request(url, method="GET", headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=10.0) as resp:
             return resp.status, dict(resp.headers.items()), resp.read()
@@ -29,12 +30,18 @@ def _http_get(url: str) -> tuple[int, dict[str, str], bytes]:
         return err.code, dict(err.headers.items()), err.read()
 
 
-def _http_post_json(url: str, payload: dict) -> tuple[int, dict[str, str], dict]:
+def _http_post_json(
+    url: str,
+    payload: dict,
+    *,
+    headers: dict[str, str] | None = None,
+) -> tuple[int, dict[str, str], dict]:
     raw = json.dumps(payload).encode("utf-8")
+    req_headers = {"Content-Type": "application/json", **(headers or {})}
     req = urllib.request.Request(
         url,
         data=raw,
-        headers={"Content-Type": "application/json"},
+        headers=req_headers,
         method="POST",
     )
     try:
@@ -42,6 +49,40 @@ def _http_post_json(url: str, payload: dict) -> tuple[int, dict[str, str], dict]
             return resp.status, dict(resp.headers.items()), json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as err:
         return err.code, dict(err.headers.items()), json.loads(err.read().decode("utf-8"))
+
+
+def _http_post_raw(
+    url: str,
+    raw: bytes,
+    *,
+    headers: dict[str, str] | None = None,
+) -> tuple[int, dict[str, str], dict]:
+    req = urllib.request.Request(
+        url,
+        data=raw,
+        headers={"Content-Type": "application/json", **(headers or {})},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10.0) as resp:
+            return resp.status, dict(resp.headers.items()), json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        return err.code, dict(err.headers.items()), json.loads(err.read().decode("utf-8"))
+
+
+def _raw_http_request(host: str, port: int, request: bytes) -> bytes:
+    with socket.create_connection((host, port), timeout=5.0) as sock:
+        sock.sendall(request)
+        chunks = []
+        while True:
+            try:
+                chunk = sock.recv(4096)
+            except socket.timeout:
+                break
+            if not chunk:
+                break
+            chunks.append(chunk)
+        return b"".join(chunks)
 
 
 def _populate_living_bundle(bundle, tmp_path: Path) -> dict[str, str]:
@@ -204,6 +245,8 @@ def test_models_and_state_telemetry(living_server):
     assert state["critic"]["calibration_samples"] == 24
     assert state["plasticity"]["lesson_count"] == 0
     assert state["relational_graph"]["node_count"] == 0
+    assert state["bundle"]["name"] == "t"
+    assert entry["bundle"] == "t"
 
 
 def test_chat_completions_best_of_3_reranks_clean_candidate(living_server):
@@ -345,3 +388,215 @@ def test_error_responses(living_server):
     st_400_v, _, body_400_v = _http_post_json(f"{srv.base_url}/v1/soma/verdict", {"turn_id": "x"})
     assert st_400_v == 400
     assert "error" in body_400_v
+
+
+def test_auth_cors_and_token_modes(bundle):
+    # Local loopback default allows local clients but never sends wildcard CORS.
+    srv = make_living_server(bundle, host="127.0.0.1", port=0)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        status, headers, _ = _http_get(f"{srv.base_url}/v1/soma/state")
+        assert status == 200
+        assert "Access-Control-Allow-Origin" not in headers
+        status_evil, headers_evil, _ = _http_get(
+            f"{srv.base_url}/v1/soma/state", headers={"Origin": "http://evil.example"}
+        )
+        assert status_evil == 403
+        assert "Access-Control-Allow-Origin" not in headers_evil
+        status_host, _, _ = _http_get(f"{srv.base_url}/v1/soma/state", headers={"Host": "evil.example"})
+        assert status_host == 403
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    # Non-loopback bind without a token is refused at construction.
+    with pytest.raises(ValueError):
+        make_living_server(bundle, host="0.0.0.0", port=0)
+
+    token_srv = make_living_server(bundle, host="127.0.0.1", port=0, api_token="s3cret")
+    thread = threading.Thread(target=token_srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for path in ("/v1/soma/state", "/v1/models", "/v1/soma/audit"):
+            status, headers, _ = _http_get(f"{token_srv.base_url}{path}")
+            assert status == 401
+            assert "Access-Control-Allow-Origin" not in headers
+        status, _, _ = _http_get(
+            f"{token_srv.base_url}/v1/soma/state",
+            headers={"Authorization": "Bearer wrong"},
+        )
+        assert status == 401
+        status, _, _ = _http_get(
+            f"{token_srv.base_url}/v1/soma/state",
+            headers={"Authorization": "Bearer s3cret"},
+        )
+        assert status == 200
+        status, _, _ = _http_post_json(
+            f"{token_srv.base_url}/v1/soma/verdict",
+            {"passed": True},
+        )
+        assert status == 401
+    finally:
+        token_srv.shutdown()
+        token_srv.server_close()
+
+
+def test_strict_json_parameter_and_body_validation(living_server):
+    srv, _, _, _ = living_server
+    base = srv.base_url
+    messages = [{"role": "user", "content": "Implement no_std ringbuf push"}]
+
+    for payload in (
+        {"messages": messages, "best_of": 100},
+        {"messages": messages, "best_of": "3"},
+        {"messages": messages, "best_of": True},
+        {"messages": messages, "stream": True},
+        {"messages": messages, "stream": "yes"},
+        {"messages": [{"role": "user", "content": ""}]},
+        {"messages": [{"role": "invalid", "content": "x"}]},
+        {"messages": messages, "temperature": "hot"},
+        {"messages": messages, "domains": "rust"},
+    ):
+        status, _, body = _http_post_json(f"{base}/v1/chat/completions", payload)
+        assert status == 400, (payload, status, body)
+        assert "error" in body
+
+    # NaN/Infinity JSON constants are rejected rather than persisted.
+    status, _, _ = _http_post_raw(
+        f"{base}/v1/chat/completions",
+        b'{"messages":[{"role":"user","content":"hi"}],"temperature":NaN}',
+    )
+    assert status == 400
+    status, _, _ = _http_post_raw(
+        f"{base}/v1/soma/verdict",
+        b'{"passed":false,"node_id":"n","node_energy":Infinity}',
+    )
+    assert status == 400
+
+    # Boolean verdict coercion is rejected ("false" must not become True).
+    status, _, _ = _http_post_json(
+        f"{base}/v1/soma/verdict",
+        {"turn_id": "t", "passed": "false", "verifier": "v"},
+    )
+    assert status == 400
+    status, _, _ = _http_post_raw(
+        f"{base}/v1/soma/verdict",
+        b'{"passed":false,"node_id":"n","node_energy":1e309}',
+    )
+    assert status == 400
+
+    # Oversized Content-Length is rejected with 413.
+    status, _, _ = _http_post_json(
+        f"{base}/v1/chat/completions",
+        {"messages": messages},
+        headers={"Content-Length": str(17 * 1024 * 1024)},
+    )
+    assert status in (400, 413)
+
+    host, port = srv.server_address
+    resp_chunked = _raw_http_request(
+        host,
+        port,
+        (
+            f"POST /v1/chat/completions HTTP/1.0\r\nHost: {host}:{port}\r\n"
+            "Transfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\n\r\n"
+        ).encode("ascii"),
+    )
+    assert b" 400 " in resp_chunked.split(b"\r\n", 1)[0]
+    resp_negative = _raw_http_request(
+        host,
+        port,
+        (
+            f"POST /v1/soma/verdict HTTP/1.0\r\nHost: {host}:{port}\r\n"
+            "Content-Length: -5\r\n\r\n"
+        ).encode("ascii"),
+    )
+    assert b" 400 " in resp_negative.split(b"\r\n", 1)[0]
+
+
+def test_tool_turns_and_developer_messages_are_preserved(living_server):
+    srv, _, seen_messages, _ = living_server
+    messages = [
+        {"role": "system", "content": "base system instructions"},
+        {"role": "developer", "content": "developer instructions"},
+        {"role": "user", "content": "first question"},
+        {"role": "assistant", "content": "first answer"},
+        {"role": "user", "content": "Implement no_std ringbuf_align push"},
+        {
+            "role": "assistant",
+            "content": None,
+            "tool_calls": [
+                {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {"name": "read_file", "arguments": "{\"path\":\"src/lib.rs\"}"},
+                }
+            ],
+        },
+        {"role": "tool", "tool_call_id": "call_1", "name": "read_file", "content": "file contents"},
+    ]
+    prompt, history, system_parts = _extract_prompt_and_history(messages)
+    assert prompt == "Implement no_std ringbuf_align push"
+    assert "base system instructions" in system_parts
+    assert "developer instructions" in system_parts
+    assert [m["role"] for m in history] == ["developer", "user", "assistant", "assistant", "tool"]
+    assert history[-1]["tool_call_id"] == "call_1" and history[-1]["name"] == "read_file"
+    assert history[-2]["tool_calls"][0]["id"] == "call_1"
+
+    status, _, resp = _http_post_json(
+        f"{srv.base_url}/v1/chat/completions",
+        {"messages": messages, "best_of": 1, "domains": ["rust"]},
+    )
+    assert status == 200
+    sent = seen_messages[-1]
+    assert sent[0]["role"] == "system"
+    assert "base system instructions" in sent[0]["content"]
+    assert "developer instructions" in sent[0]["content"]
+    dev_msgs = [m for m in sent if m["role"] == "developer"]
+    assert dev_msgs and dev_msgs[0]["content"] == "developer instructions"
+    tool_calls_msgs = [m for m in sent if m.get("tool_calls")]
+    assert tool_calls_msgs and tool_calls_msgs[0]["tool_calls"][0]["id"] == "call_1"
+    tool_msgs = [m for m in sent if m["role"] == "tool"]
+    assert tool_msgs and tool_msgs[-1]["tool_call_id"] == "call_1"
+    assert tool_msgs[-1]["name"] == "read_file"
+    # Trailing tool turns remain after the last user turn, in original order.
+    last_user_idx = max(i for i, m in enumerate(sent) if m["role"] == "user")
+    tool_idx = max(i for i, m in enumerate(sent) if m["role"] == "tool")
+    assert tool_idx > last_user_idx
+    assert resp["soma"]["organs_executed"] == []
+    turn = next(r for r in srv.soma.log.read(kind="turn") if r["id"] == resp["soma"]["turn_id"])
+    assert turn["data"]["organs"] == []
+    assert "egm-layout" in turn["data"]["organs_routed"]
+
+
+def test_replay_parsing_cache_avoids_full_rescan(living_server, monkeypatch):
+    srv, _, _, _ = living_server
+
+    def _forbidden(*_args, **_kwargs):
+        raise AssertionError("read_surprise_replay should not be called per request")
+
+    monkeypatch.setattr(srv.soma.plasticity, "read_surprise_replay", _forbidden)
+    status, _, chat = _http_post_json(
+        f"{srv.base_url}/v1/chat/completions",
+        {"messages": [{"role": "user", "content": "Write no_std ringbuf push"}], "best_of": 1},
+    )
+    assert status == 200
+    status, _, verdict = _http_post_json(
+        f"{srv.base_url}/v1/soma/verdict",
+        {
+            "turn_id": chat["soma"]["turn_id"],
+            "passed": False,
+            "verifier": "cargo",
+            "detail": "avoid unwrap",
+            "category": "rust_nostd",
+        },
+    )
+    assert status == 200
+    assert verdict["delta"]["replay_added"] == 1
+    for _ in range(2):
+        status, _, raw = _http_get(f"{srv.base_url}/v1/soma/state")
+        assert status == 200
+        state = json.loads(raw)
+        assert state["plasticity"]["replay_count"] == 1
+        assert state["curiosity_priorities"][0]["category"] == "rust_nostd"

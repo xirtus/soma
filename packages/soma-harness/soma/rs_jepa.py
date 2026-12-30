@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -129,6 +130,7 @@ class RsJepaWorldModel(nn.Module):
         latent_dim: int = 64,
         hidden_dim: int = 128,
         seed: int = 42,
+        feature_encoder: Callable[[str], np.ndarray] | None = None,
     ) -> None:
         super().__init__()
         mx.random.seed(seed)
@@ -136,6 +138,7 @@ class RsJepaWorldModel(nn.Module):
         self.latent_dim = int(latent_dim)
         self.hidden_dim = int(hidden_dim)
         self.seed = int(seed)
+        self._feature_encoder = feature_encoder
 
         self.ctx_enc = _EncoderMLP(self.feat_dim, self.hidden_dim, self.latent_dim)
         self.act_enc = _EncoderMLP(self.feat_dim, self.hidden_dim, self.latent_dim)
@@ -148,14 +151,37 @@ class RsJepaWorldModel(nn.Module):
         self.pass_head = nn.Linear(self.latent_dim, 1)
         self.cost_head = nn.Linear(self.latent_dim, 1)
 
+    def set_feature_encoder(
+        self, encoder: Callable[[str], np.ndarray] | None
+    ) -> None:
+        """Attach or clear an external text feature encoder (e.g. real MLX hidden states)."""
+        self._feature_encoder = encoder
+
+    def _encode_text(self, text: str) -> np.ndarray:
+        if self._feature_encoder is None:
+            return _encode_single_text(str(text), self.feat_dim)
+        vec = np.asarray(self._feature_encoder(str(text)), dtype=np.float32)
+        if vec.ndim == 2 and vec.shape[0] == 1:
+            vec = vec[0]
+        if vec.shape != (self.feat_dim,):
+            raise ValueError(
+                f"feature_encoder must return shape ({self.feat_dim},), got {vec.shape}"
+            )
+        return vec
+
+    def _encode_pair(self, prompt: str, action: str) -> tuple[np.ndarray, np.ndarray]:
+        if self._feature_encoder is None:
+            return _encode_pair_mlx(prompt, action, 0, self.feat_dim)
+        return self._encode_text(prompt), self._encode_text(action)
+
     def encode_context(self, prompt: str) -> mx.array:
-        return self.ctx_enc(_to_mx_f32(_encode_single_text(prompt, self.feat_dim)[None, :]))
+        return self.ctx_enc(_to_mx_f32(self._encode_text(prompt)[None, :]))
 
     def encode_goal(self, goal: str) -> mx.array:
-        return self.goal_enc(_to_mx_f32(_encode_single_text(goal, self.feat_dim)[None, :]))
+        return self.goal_enc(_to_mx_f32(self._encode_text(goal)[None, :]))
 
     def encode_outcome(self, outcome: str) -> mx.array:
-        return self.outcome_enc(_to_mx_f32(_encode_single_text(outcome, self.feat_dim)[None, :]))
+        return self.outcome_enc(_to_mx_f32(self._encode_text(outcome)[None, :]))
 
     def _prepare_batch(
         self,
@@ -199,9 +225,9 @@ class RsJepaWorldModel(nn.Module):
             else:
                 target_goal = orig_goal or outcome
 
-            xc, xa = _encode_pair_mlx(prompt, action, 0, self.feat_dim)
-            xo = _encode_single_text(outcome, self.feat_dim)
-            xg = _encode_single_text(target_goal, self.feat_dim)
+            xc, xa = self._encode_pair(prompt, action)
+            xo = self._encode_text(outcome)
+            xg = self._encode_text(target_goal)
 
             ctx_rows.append(xc)
             act_rows.append(xa)
@@ -325,7 +351,7 @@ class RsJepaWorldModel(nn.Module):
         z_landed = self.self_pred(z_ctx, z_goal)
         z_landed_norm = z_landed / mx.maximum(mx.linalg.norm(z_landed, axis=-1, keepdims=True), 1e-8)
 
-        act_rows = [_encode_pair_mlx(prompt, cand, 0, self.feat_dim)[1] for cand in candidates]
+        act_rows = [self._encode_pair(prompt, cand)[1] for cand in candidates]
         x_act = _to_mx_f32(np.stack(act_rows, axis=0))
         z_act = self.act_enc(x_act)
 
@@ -347,6 +373,7 @@ class RsJepaWorldModel(nn.Module):
             score = p + 0.25 * a - 0.1 * c
             results.append(
                 {
+                    "index": idx,
                     "candidate": cand,
                     "pass_prob": p,
                     "expected_cost": c,

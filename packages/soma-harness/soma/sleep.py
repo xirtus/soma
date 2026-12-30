@@ -16,13 +16,16 @@ Model servers are started and stopped here, one at a time, so a 16 GB machine ne
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import os
 import random
 import secrets
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -30,6 +33,7 @@ import tomllib
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import tomli_w
@@ -62,7 +66,7 @@ port = 8091
 model = "default_model"
 
 [train]   # {{base}} {{data}} {{out}} {{iters}} {{resume}} {{lora_config}} and every key of this table are filled in
-command = "{python} -m mlx_lm lora --train -c {{lora_config}} --model {{base}} --data {{data}} --adapter-path {{out}} --iters {{iters}} --batch-size {{batch_size}} --num-layers {{num_layers}} --learning-rate {{learning_rate}} --max-seq-length {{max_seq_length}} --mask-prompt --steps-per-eval 1000 --val-batches 1 {{resume}}"
+command = "{python} -m mlx_lm lora --train -c {{lora_config}} --model {{base}} --data {{data}} --adapter-path {{out}} --iters {{iters}} --batch-size {{batch_size}} --num-layers {{num_layers}} --learning-rate {{learning_rate}} --max-seq-length {{max_seq_length}} --mask-prompt --steps-per-eval 100 --val-batches 1 {{resume}}"
 resume_args = "--resume-adapter-file {{adapter}}/adapters.safetensors"
 resume = false
 epochs = 3            # passes over tonight's rows; iters = epochs * rows / batch_size, within the bounds below
@@ -128,6 +132,25 @@ def lora_targets(lora_parameters: dict) -> list[str]:
     return list(keys)
 
 
+def _normalize_prompt(text: Any) -> str:
+    return " ".join(str(text or "").split()).lower()
+
+
+def _prompt_matches_holdout(normalized_prompt: str, holdout_prompts: Any) -> bool:
+    if not normalized_prompt:
+        return False
+    for hp in holdout_prompts or ():
+        if not hp:
+            continue
+        if normalized_prompt == hp:
+            return True
+        if len(hp) >= 24 and hp in normalized_prompt:
+            return True
+        if len(normalized_prompt) >= 24 and normalized_prompt in hp:
+            return True
+    return False
+
+
 @dataclass
 class SleepConfig:
     evals_dir: str = ""
@@ -179,6 +202,17 @@ class SleepConfig:
         for sect in ("serve", "train"):
             if not getattr(cfg, sect)["command"]:
                 raise SleepError(f"{p.name}: [{sect}].command is required")
+        try:
+            min_delta = float(cfg.gate["min_delta"])
+            max_regression = float(cfg.gate["max_regression"])
+        except (TypeError, ValueError) as e:
+            raise SleepError(f"{p.name}: [gate].min_delta and max_regression must be numeric") from e
+        if not math.isfinite(min_delta):
+            raise SleepError(f"{p.name}: [gate].min_delta must be finite")
+        if not math.isfinite(max_regression) or max_regression < 0:
+            raise SleepError(f"{p.name}: [gate].max_regression must be finite and >= 0")
+        if not str(cfg.gate.get("metric") or "").strip():
+            raise SleepError(f"{p.name}: [gate].metric must be non-empty")
         return cfg
 
 
@@ -197,16 +231,31 @@ class Server:
 
     def __init__(self, cfg: SleepConfig, *, adapter: str | Path | None = None, log_path: Path | None = None):
         s = cfg.serve
-        self.url = f"http://127.0.0.1:{s['port']}/v1"
+        self.port = int(s["port"])
+        self.url = f"http://127.0.0.1:{self.port}/v1"
         self.model = s["model"]
-        fill = {"base": cfg.base_path, "port": str(s["port"]), "adapter": str(adapter or "")}
+        fill = {"base": cfg.base_path, "port": str(self.port), "adapter": str(adapter or "")}
         self.argv = [a.format(**fill) for a in shlex.split(s["command"])]
         if adapter:
             self.argv += [a.format(**fill) for a in shlex.split(s["adapter_args"])]
         self.ready_timeout, self.request_timeout = s["ready_timeout_s"], s["request_timeout_s"]
         self.log_path, self.proc, self._log = log_path, None, None
 
+    def _ensure_port_free(self) -> None:
+        """Refuse to start on a pre-bound port so a foreign server can never answer the health poll."""
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                # SO_REUSEADDR skips TIME_WAIT leftovers from the previous night's server,
+                # while still failing if a live listener already owns the port.
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                sock.bind(("127.0.0.1", self.port))
+        except OSError as e:
+            raise SleepError(
+                f"port {self.port} is already in use; refusing to score a pre-existing server: {e}"
+            ) from e
+
     def __enter__(self) -> "Server":
+        self._ensure_port_free()
         self._log = open(self.log_path, "ab") if self.log_path else subprocess.DEVNULL
         try:
             self.proc = subprocess.Popen(self.argv, stdout=self._log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -221,6 +270,12 @@ class Server:
             try:
                 with urllib.request.urlopen(self.url + "/models", timeout=5) as r:
                     if r.status == 200:
+                        if self.proc.poll() is not None:
+                            self.__exit__(None, None, None)
+                            raise SleepError(
+                                f"the model server exited with code {self.proc.returncode} while another "
+                                f"server answered on port {self.port}; see {self.log_path}"
+                            )
                         return self
             except (urllib.error.URLError, OSError):
                 time.sleep(0.5)
@@ -299,39 +354,90 @@ class Sleep:
     def gate_suite(self) -> tuple[Path, list]:
         """Tasks nobody trains on: generator instances seeded from a secret that never leaves this bundle."""
         d = self.root / "gate"
-        if not d.is_dir():
-            sp = self.root / "gate.secret"
-            if not sp.is_file():
-                sp.write_text(secrets.token_hex(32) + "\n")
-                sp.chmod(0o600)
+        sp = self.root / "gate.secret"
+        if not sp.is_file():
+            sp.write_text(secrets.token_hex(32) + "\n")
+            sp.chmod(0o600)
+        try:
             secret = bytes.fromhex(sp.read_text().strip())
+        except ValueError as e:
+            raise SleepError(f"{sp} is not valid hex: {e}") from e
+        families = {str(fam): int(n) for fam, n in sorted(self.cfg.gate["families"].items())}
+        for fam, n in families.items():
+            if fam not in self.ev.families.FAMILIES:
+                raise SleepError(f"[gate.families]: no generator family {fam!r}")
+            if n < 0:
+                raise SleepError(f"[gate.families]: negative count for {fam!r}")
+        meta = {
+            "version": 1,
+            "secret_sha256": hashlib.sha256(secret).hexdigest(),
+            "families": families,
+        }
+        meta_path = self.root / "gate.meta.json"
+        cached_meta: dict | None = None
+        if meta_path.is_file():
+            try:
+                cached_meta = json.loads(meta_path.read_text("utf-8"))
+            except json.JSONDecodeError:
+                cached_meta = None
+        if not d.is_dir() or cached_meta != meta:
             tmp = self.root / "gate.tmp"
             shutil.rmtree(tmp, ignore_errors=True)
             tmp.mkdir()
-            for fam, n in sorted(self.cfg.gate["families"].items()):
-                if fam not in self.ev.families.FAMILIES:
-                    raise SleepError(f"[gate.families]: no generator family {fam!r}")
-                for i in range(int(n)):
+            for fam, n in families.items():
+                for i in range(n):
                     seed = self.ev.families.derive_seed(secret, "sleep-gate-v1", fam, i)
                     self.ev.build.write_task(tmp, self.ev.families.FAMILIES[fam](seed))
+            if d.exists():
+                shutil.rmtree(d)
             tmp.rename(d)
+            atomic_write(meta_path, json.dumps(meta, indent=2, sort_keys=True) + "\n")
         tasks = self.ev.task.load_suite(d)
         if not tasks:
             raise SleepError("the gate suite is empty: set [gate.families]")
         return d, tasks
 
+    def _task_prompt_texts(self, task: Any) -> list[str]:
+        texts: list[str] = []
+        try:
+            texts.append(task.prompt_text())
+        except OSError:
+            pass
+        try:
+            for msg in self.ev.prompt.build_messages(task):
+                if msg.get("role") == "user":
+                    texts.append(str(msg.get("content") or ""))
+        except Exception:
+            pass
+        return [t for t in (_normalize_prompt(x) for x in texts) if t]
+
     def holdout(self) -> dict:
-        """Ids, digests and generator seeds that training data must never contain."""
+        """Ids, digests, seeds and normalized prompt text that training data must never contain."""
         _, tasks = self.gate_suite()
         public = self.ev.dir / "tasks" / "public"
         if public.is_dir():
             tasks = tasks + self.ev.task.load_suite(public)
         seeds = {(t.source.get("family"), str(t.source.get("seed"))) for t in tasks if t.source.get("origin") == "generator"}
-        return {"ids": {t.id for t in tasks}, "digests": {t.digest() for t in tasks}, "seeds": seeds}
+        prompts: set[str] = set()
+        for t in tasks:
+            prompts.update(self._task_prompt_texts(t))
+        return {
+            "ids": {t.id for t in tasks},
+            "digests": {t.digest() for t in tasks},
+            "seeds": seeds,
+            "prompts": prompts,
+        }
 
-    def held_out(self, tag: dict, hold: dict) -> bool:
-        return (tag.get("id") in hold["ids"] or tag.get("digest") in hold["digests"]
-                or (tag.get("family"), str(tag.get("seed"))) in hold["seeds"])
+    def held_out(self, tag: dict, hold: dict, *, prompt: str = "") -> bool:
+        tag = tag or {}
+        if (tag.get("id") in hold["ids"] or tag.get("digest") in hold["digests"]
+                or (tag.get("family"), str(tag.get("seed"))) in hold["seeds"]):
+            return True
+        if prompt:
+            norm = _normalize_prompt(prompt)
+            if norm and _prompt_matches_holdout(norm, hold.get("prompts", ())):
+                return True
+        return False
 
     def fresh_tasks(self, out: Path, family: str, n: int, *, namespace: str, hold: dict, skip_ids: set = frozenset()) -> list:
         """Write `n` new generator tasks of `family` that are neither held out nor already used."""
@@ -370,7 +476,7 @@ class Sleep:
         for turn, verdict in last.values():
             d = turn["data"]
             tag = d.get("task") or {}
-            if tag and self.held_out(tag, hold):
+            if self.held_out(tag, hold, prompt=str(d.get("prompt") or "")):
                 skipped["held_out"] += 1
                 continue
             if verdict["data"].get("passed"):
@@ -389,7 +495,7 @@ class Sleep:
     def plan_practice(self, night: Path, failures: dict, hold: dict, night_id: str) -> tuple[list, dict]:
         p = self.cfg.practice
         fams_raw = {c: len(failures[c]) for c in sorted(failures) if c in self.ev.families.FAMILIES}
-        fams = [c for c, _ in curiosity_order_failures(self.bundle.root, fams_raw)]
+        fams = [c for c, _ in curiosity_order_failures(self.bundle.root, fams_raw, holdout=hold)]
         no_generator = {c: len(v) for c, v in failures.items() if c not in fams_raw}
         want = {c: len(failures[c]) * int(p["per_failure"]) for c in fams}
         while sum(want.values()) > int(p["max_tasks"]):  # trim the largest category first
@@ -416,13 +522,13 @@ class Sleep:
                 a = runner.attempt(task, origin="practice", temperature=0.0 if k == 0 else float(p["temperature"]), seed=k)
                 if a.passed:
                     row = _row(a.messages + [{"role": "assistant", "content": a.reply}], source="self", category=cat,
-                               task=task.id, turn=a.turn_id)
+                               task=task.id, turn=a.turn_id, passed=True)
                     break
             if row is None and p["use_reference"]:
                 ref = reference_reply(self.ev, task)
                 if ref:
                     row = _row(self.ev.prompt.build_messages(task) + [{"role": "assistant", "content": ref}],
-                               source="reference", category=cat, task=task.id)
+                               source="reference", category=cat, task=task.id, passed=True)
             if row:
                 rows.append(row)
                 t[row["source"]] += 1
@@ -450,10 +556,14 @@ class Sleep:
         rng.shuffle(fresh)
         n_valid = max(1, len(fresh) // 10) if len(fresh) > 1 else 0
         valid, train = fresh[:n_valid], fresh[n_valid:] + replay
+        if not valid and replay:
+            # Borrow a disjoint replay row rather than copying a training row into validation.
+            valid = [replay.pop()]
+            train = fresh[n_valid:] + replay
         rng.shuffle(train)
         data = night / "data"
         data.mkdir(exist_ok=True)
-        for name, rows in (("train", train), ("valid", valid or train[:1])):
+        for name, rows in (("train", train), ("valid", valid)):
             (data / f"{name}.jsonl").write_text(
                 "".join(json.dumps({"messages": r["messages"]}, ensure_ascii=False) + "\n" for r in rows))
         (night / "rows.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in fresh))
@@ -487,11 +597,21 @@ class Sleep:
 
     # ---- phase 5: gate
 
+    def _cache_config_key(self) -> str:
+        payload = {
+            "base_path": self.cfg.base_path,
+            "evals_dir": str(self.ev.dir),
+            "serve": self.cfg.serve,
+            "gate": self.cfg.gate,
+            "version": _VERSION,
+        }
+        return sc.hash_bytes(sc.canonical_json(payload))[7:23]
+
     def evaluate(self, night: Path, tag: str, adapter: Path | None) -> dict:
         """Run the held-out suite against a freshly started server and return its eval report."""
         g = self.cfg.gate
         suite_dir, _ = self.gate_suite()
-        tmpl = (f"{shlex.quote(sys.executable)} {shlex.quote(str(self.ev.cli))} run --suite-dir {shlex.quote(str(suite_dir))} "
+        tmpl = (f"{shlex.quote(sys.executable)} {shlex.quote(str(self.ev.cli))} run --split hidden --hidden-detail --suite-dir {shlex.quote(str(suite_dir))} "
                 f"--endpoint {{endpoint}} --model {{model}} --seed {{seed}} --out {{out}} --max-tokens {int(g['max_tokens'])} "
                 f"--jobs {int(g['jobs'])} --sandbox {shlex.quote(str(g['sandbox']))} --transcripts {shlex.quote(str(night / ('transcripts-' + tag)))}")
         with Server(self.cfg, adapter=adapter, log_path=night / f"server-{tag}.log") as srv:
@@ -500,9 +620,12 @@ class Sleep:
         return rep
 
     def baseline(self, night: Path) -> dict:
-        """The bare base on the held-out suite. Measured once per base and suite, then reused."""
+        """The bare base on the held-out suite. Measured once per base, suite, and eval config."""
         _, tasks = self.gate_suite()
-        key = f"{self.ev.task.suite_digest(tasks)[-16:]}-{self.bundle.active()['spine']['hash'][-16:]}"
+        key = (
+            f"{self.ev.task.suite_digest(tasks)[-16:]}-"
+            f"{self.bundle.active()['spine']['hash'][-16:]}-{self._cache_config_key()}"
+        )
         p = self.root / "baselines" / f"{key}.json"
         if p.is_file():
             return sc.load(p, "eval_report")
@@ -517,12 +640,25 @@ class Sleep:
         if not inc:
             return None
         p = self.root / "incumbent.json"
+        cache_key = sc.hash_bytes(sc.canonical_json({
+            "craft": inc["hash"],
+            "suite": suite_hash,
+            "config": self._cache_config_key(),
+        }))[7:23]
         if p.is_file():
-            rec = json.loads(p.read_text())
-            if rec["craft"] == inc["hash"] and rec["report"]["suite"]["hash"] == suite_hash:
+            try:
+                rec = json.loads(p.read_text())
+            except json.JSONDecodeError:
+                rec = None
+            if (
+                rec
+                and rec.get("cache_key") == cache_key
+                and rec.get("craft") == inc["hash"]
+                and rec.get("report", {}).get("suite", {}).get("hash") == suite_hash
+            ):
                 return rec["report"]
         rep = self.evaluate(night, "incumbent", self.incumbent_adapter())
-        atomic_write(p, json.dumps({"craft": inc["hash"], "report": rep}, indent=2) + "\n")
+        atomic_write(p, json.dumps({"craft": inc["hash"], "cache_key": cache_key, "report": rep}, indent=2) + "\n")
         return rep
 
     # ---- the whole night
@@ -587,22 +723,22 @@ class Sleep:
         report["dataset"] = ds
         say(f"dataset: {ds['new_rows']} new rows {ds['sources']}, {ds['replay_rows']} replayed")
         if ds["new_rows"] < cfg.min_rows:
-            return done("skipped", f"only {ds['new_rows']} new verified rows; need {cfg.min_rows}")
+            return done("skipped", f"only {ds['new_rows']} new verified rows; need {cfg.min_rows}", advance=False)
+        if ds["valid_rows"] == 0 or ds["train_rows"] == 0:
+            return done(
+                "skipped",
+                "not enough new verified rows to form disjoint train and validation splits",
+                advance=False,
+            )
         if stop_after == "dataset":
             return done("stopped", "after dataset", advance=False)
 
         adapter, tinfo = self.train(night, ds["train_rows"])
         report["train"] = tinfo
         say(f"trained {tinfo['iters']} iterations in {tinfo['seconds']} s")
-        # The rows are verified whatever the gate says about this adapter: keep them for replay.
-        for r in fresh:
-            append_jsonl(self.root / "pool.jsonl", r)
-        critic_metrics = calibrate_critic_from_experience(self.bundle.root, fresh)
-        if critic_metrics["n_samples"] > 0:
-            report["critic"] = critic_metrics
         craft = self.package(night, adapter, f"0.{state['nights'] + 1}.0", ds, tinfo)
         if stop_after == "train":
-            return done("stopped", "after train")
+            return done("stopped", "after train", advance=False)
 
         g = cfg.gate
         metric = g["metric"]
@@ -623,26 +759,95 @@ class Sleep:
             + (f", current {inc_rep['metrics'][metric]:.3f}" if inc_rep else "")
             + f", candidate {cand_rep['metrics'][metric]:.3f}")
         if stop_after == "gate":
-            return done("stopped", "after gate")
+            return done("stopped", "after gate", advance=False)
 
         if inc_rep and cand_rep["metrics"][metric] + 1e-12 < inc_rep["metrics"][metric] + float(g["min_delta"]):
             why = (f"{metric} {cand_rep['metrics'][metric]:.4f} does not beat the current epoch's "
                    f"{inc_rep['metrics'][metric]:.4f} by {g['min_delta']}")
             self.soma().log.append("flip", {"action": "rejected", "craft": cfg.craft_name, "reasons": [why]}, epoch=epoch0)
-            return done("discarded", why)
+            return done("discarded", why, advance=False)
+        if inc_rep:
+            inc_regressions = []
+            eps = 1e-12
+            for name, inc_val in sorted(inc_rep["metrics"].items()):
+                if name == metric:
+                    continue
+                if name not in cand_rep["metrics"]:
+                    inc_regressions.append(f"{name}: missing from candidate")
+                    continue
+                drop = float(inc_val) - float(cand_rep["metrics"][name])
+                if drop > float(g["max_regression"]) + eps:
+                    inc_regressions.append(
+                        f"{name}: dropped {drop:.4f} vs incumbent, limit {g['max_regression']}"
+                    )
+            if inc_regressions:
+                why = "candidate regressed against the current epoch's craft: " + "; ".join(inc_regressions)
+                self.soma().log.append("flip", {"action": "rejected", "craft": cfg.craft_name, "reasons": [why]}, epoch=epoch0)
+                return done("discarded", why, advance=False)
         res = self.soma().try_promote(craft, _Replay(cand_rep), baseline_endpoint="", candidate_endpoint="",
                                       baseline_report=base_rep, primary_metric=metric, min_delta=float(g["min_delta"]),
                                       max_regression=float(g["max_regression"]), verifier_id="soma-sleep", seed=int(g["seed"]))
         report["receipt"] = {"hash": sc.content_hash(res.receipt), "passed": res.promoted}
         if not res.promoted:
-            return done("discarded", "; ".join(res.reasons))
+            return done("discarded", "; ".join(res.reasons), advance=False)
+        # Only a promoted night mutates live pool, critic, and cursor state.
+        for r in fresh:
+            append_jsonl(self.root / "pool.jsonl", r)
+        critic_metrics = calibrate_critic_from_experience(self.bundle.root, fresh, holdout=hold)
+        if critic_metrics["n_samples"] > 0:
+            report["critic"] = critic_metrics
         ref = self.incumbent()
-        atomic_write(self.root / "incumbent.json", json.dumps({"craft": ref["hash"], "report": cand_rep}, indent=2) + "\n")
+        inc_key = sc.hash_bytes(sc.canonical_json({
+            "craft": ref["hash"],
+            "suite": cand_rep["suite"]["hash"],
+            "config": self._cache_config_key(),
+        }))[7:23]
+        atomic_write(
+            self.root / "incumbent.json",
+            json.dumps({"craft": ref["hash"], "cache_key": inc_key, "report": cand_rep}, indent=2) + "\n",
+        )
         return done("promoted", f"{metric} {base_rep['metrics'][metric]:.3f} -> {cand_rep['metrics'][metric]:.3f}, "
                                 f"now at epoch {res.epoch['epoch']}")
 
 
-def calibrate_critic_from_experience(bundle_root: str | Path, rows: list[dict], *, epochs: int = 15) -> dict:
+def _row_passed(row: dict) -> bool:
+    if "passed" in row and row["passed"] is not None:
+        return bool(row["passed"])
+    source = str(row.get("source") or "")
+    return source in ("win", "self", "reference")
+
+
+def _row_prompt_text(row: dict) -> str:
+    if "prompt" in row:
+        return str(row.get("prompt") or "")
+    if "messages" in row:
+        msgs = row.get("messages") or []
+        for m in reversed(msgs):
+            if isinstance(m, dict) and m.get("role") == "user":
+                return str(m.get("content") or "")
+    return ""
+
+
+def _row_in_holdout(row: dict, hold: dict | None) -> bool:
+    if not hold:
+        return False
+    task_id = row.get("task")
+    if task_id and task_id in hold.get("ids", set()):
+        return True
+    digest = row.get("digest")
+    if digest and digest in hold.get("digests", set()):
+        return True
+    norm = _normalize_prompt(_row_prompt_text(row))
+    return bool(norm and _prompt_matches_holdout(norm, hold.get("prompts", ())))
+
+
+def calibrate_critic_from_experience(
+    bundle_root: str | Path,
+    rows: list[dict],
+    *,
+    epochs: int = 15,
+    holdout: dict | None = None,
+) -> dict:
     """Load (or create) the bundle's WorldModelCritic, calibrate on mined rows + surprise replay, and save."""
     root = Path(bundle_root)
     world_dir = root / "world_model"
@@ -651,14 +856,22 @@ def calibrate_critic_from_experience(bundle_root: str | Path, rows: list[dict], 
         if (world_dir / "critic.npz").is_file() and (world_dir / "world.toml").is_file()
         else WorldModelCritic()
     )
+    hold = holdout
+    if hold is None and (root / "sleep.toml").is_file():
+        try:
+            hold = Sleep(root, say=lambda *_: None).holdout()
+        except Exception:
+            hold = None
 
     examples: list[dict] = []
     for r in rows or ():
+        if _row_in_holdout(r, hold):
+            continue
         if "prompt" in r and ("response" in r or "candidate" in r):
             examples.append({
                 "prompt": str(r.get("prompt") or ""),
                 "candidate": str(r.get("candidate") if "candidate" in r else (r.get("response") or "")),
-                "passed": bool(r.get("passed", True)),
+                "passed": _row_passed(r),
                 "failure_mode": str(r.get("failure_mode") or ""),
                 "handbook_hits": int(r.get("handbook_hits", 0) or 0),
             })
@@ -670,13 +883,15 @@ def calibrate_critic_from_experience(bundle_root: str | Path, rows: list[dict], 
                 examples.append({
                     "prompt": str(user_msg),
                     "candidate": str(asst_msg),
-                    "passed": bool(r.get("passed", True)),
+                    "passed": _row_passed(r),
                     "failure_mode": str(r.get("failure_mode") or ""),
                 })
 
     replay_path = root / "plasticity" / "surprise_replay.jsonl"
     if replay_path.is_file():
         for ep in read_jsonl(replay_path):
+            if _row_in_holdout(ep, hold):
+                continue
             examples.append({
                 "prompt": str(ep.get("prompt") or ""),
                 "candidate": str(ep.get("response") or ""),
@@ -692,18 +907,44 @@ def calibrate_critic_from_experience(bundle_root: str | Path, rows: list[dict], 
     return metrics
 
 
-def curiosity_order_failures(bundle_root: str | Path, fail_counts: dict[str, int]) -> list[tuple[str, int]]:
-    """Blend failure counts with PlasticityStore curiosity priorities so highest-surprise blind spots go first."""
+def curiosity_order_failures(
+    bundle_root: str | Path,
+    fail_counts: dict[str, int],
+    *,
+    holdout: dict | None = None,
+    since_ts: str | None = None,
+    window_days: int = 7,
+) -> list[tuple[str, int]]:
+    """Blend failure counts with bounded, recent surprise priorities so blind spots go first."""
     if not fail_counts:
         return []
     root = Path(bundle_root)
-    priorities: dict[str, float] = {}
-    if (root / "plasticity" / "surprise_replay.jsonl").is_file():
-        priorities = dict(PlasticityStore.load(root / "plasticity").curiosity_priorities())
-    ranked = sorted(
-        fail_counts.items(),
-        key=lambda item: (-(float(item[1]) + 2.0 * float(priorities.get(item[0], 0.0))), -item[1], item[0]),
-    )
+    since = since_ts
+    if since is None:
+        since = (datetime.now(timezone.utc) - timedelta(days=max(1, int(window_days)))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    totals: dict[str, float] = {}
+    replay_path = root / "plasticity" / "surprise_replay.jsonl"
+    if replay_path.is_file():
+        for rec in read_jsonl(replay_path):
+            if since and str(rec.get("ts") or "") < since:
+                continue
+            if _row_in_holdout(rec, holdout):
+                continue
+            try:
+                surprise = float(rec.get("surprise", 0.0))
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(surprise):
+                continue
+            cat = str(rec.get("category") or "uncategorized").strip().lower()
+            totals[cat] = min(10.0, totals.get(cat, 0.0) + min(1.0, max(0.0, surprise)))
+
+    def _score(item: tuple[str, int]) -> tuple[float, float, str]:
+        cat, cnt = item
+        pri = totals.get(str(cat).strip().lower(), 0.0)
+        return (-(float(cnt) + 2.0 * pri), -float(cnt), str(cat))
+
+    ranked = sorted(fail_counts.items(), key=_score)
     return [(cat, int(cnt)) for cat, cnt in ranked]
 
 
@@ -715,7 +956,12 @@ def run_trainer(t: dict, base_path: str, work: Path, n_train: int, *, resume_ada
     iters = max(int(t["min_iters"]), min(int(t["max_iters"]), int(t["epochs"]) * n_train // max(1, int(t["batch_size"]))))
     out = work / "adapter"
     inc = resume_adapter
-    resume = t["resume_args"].format(adapter=str(inc)) if inc else ""
+    resume_tokens = (
+        [tok.format(adapter=str(inc)) for tok in shlex.split(t["resume_args"])]
+        if inc and t["resume_args"]
+        else []
+    )
+    resume = " ".join(shlex.quote(tok) for tok in resume_tokens)
     lora_config = work / "lora.yaml"  # JSON is YAML; mlx_lm lora -c reads it
     atomic_write(lora_config, json.dumps({"lora_parameters": {"keys": list(t["lora_keys"]), "rank": int(t["lora_rank"]),
                                                               "scale": float(t["lora_scale"]), "dropout": float(t["lora_dropout"])}}) + "\n")
@@ -725,7 +971,7 @@ def run_trainer(t: dict, base_path: str, work: Path, n_train: int, *, resume_ada
     argv = []
     for a in shlex.split(t["command"]):
         if a == "{resume}":
-            argv += shlex.split(resume)
+            argv += resume_tokens
         else:
             argv.append(a.format(**fill))
     t0 = time.monotonic()
@@ -778,8 +1024,16 @@ def package_lora_craft(out: Path, adapter: Path, *, name: str, version: str, des
     return out
 
 
-def _row(messages: list, *, source: str, category: str, task: str | None = None, turn: str | None = None) -> dict:
-    row = {"id": sc.hash_bytes(sc.canonical_json(messages))[7:31], "source": source, "category": category, "messages": messages}
+def _row(messages: list, *, source: str, category: str, task: str | None = None, turn: str | None = None,
+         passed: bool = True, failure_mode: str = "") -> dict:
+    row = {
+        "id": sc.hash_bytes(sc.canonical_json(messages))[7:31],
+        "source": source,
+        "category": category,
+        "messages": messages,
+        "passed": bool(passed),
+        "failure_mode": failure_mode,
+    }
     if task:
         row["task"] = task
     if turn:

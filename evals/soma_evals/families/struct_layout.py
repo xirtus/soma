@@ -2,7 +2,7 @@
 """RE family: recover a binary record layout (alignment, padding, packing, byte order) and parse it."""
 import random
 
-from .common import cargo_toml, hexdump
+from .common import cargo_toml, hexdump, task_id
 
 _INTS = {"u8": 1, "u16": 2, "u32": 4, "u64": 8, "i8": 1, "i16": 2, "i32": 4, "i64": 8}
 _C = {"u8": "uint8_t", "u16": "uint16_t", "u32": "uint32_t", "u64": "uint64_t",
@@ -108,7 +108,7 @@ def generate(seed: int):
         "Finish `src/lib.rs`: set `SIZE` to the record size in bytes and implement `parse`. "
         "Keep the `Record` struct and the function signature as they are."
     )
-    tid = f"struct-layout-{seed & 0xffffffff:08x}"
+    tid = task_id("struct-layout", seed)
     return {
         "id": tid, "kind": "re", "title": "Parse a binary record from its C struct and a hexdump",
         "domains": ["rust", "reverse-engineering", "binary-layout"], "prompt": prompt,

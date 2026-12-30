@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import threading
+import time
+import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from typing import Any, Iterator
@@ -22,13 +24,36 @@ def _http_json(
     method: str = "GET",
     payload: dict[str, Any] | None = None,
     timeout: float = 10.0,
+    headers: dict[str, str] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    headers = {"Content-Type": "application/json"} if data is not None else {}
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    req_headers = {"Content-Type": "application/json"} if data is not None else {}
+    req_headers.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read().decode("utf-8")
         return int(resp.status), json.loads(raw)
+
+
+def _http_call(
+    url: str,
+    *,
+    method: str = "GET",
+    payload: dict[str, Any] | None = None,
+    raw: bytes | None = None,
+    headers: dict[str, str] | None = None,
+    timeout: float = 10.0,
+) -> tuple[int, dict[str, str], bytes]:
+    if raw is None and payload is not None:
+        raw = json.dumps(payload).encode("utf-8")
+    req_headers = {"Content-Type": "application/json"} if raw is not None else {}
+    req_headers.update(headers or {})
+    req = urllib.request.Request(url, data=raw, headers=req_headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return int(resp.status), dict(resp.headers.items()), resp.read()
+    except urllib.error.HTTPError as err:
+        return int(err.code), dict(err.headers.items()), err.read()
 
 
 def _parse_sse_frames(raw: str) -> list[tuple[str, dict[str, Any]]]:
@@ -310,3 +335,259 @@ def test_server_v2_audit_and_models_on_clean_bundle(bundle: Bundle) -> None:
         assert audit["critical_failures"] == 0
         assert isinstance(audit["findings"], list)
         assert len(audit["findings"]) >= 1
+
+
+def test_server_v2_strict_validation_and_sse_query_caps(bundle: Bundle) -> None:
+    def generate_fn(messages: list[dict[str, Any]], candidate_index: int = 0) -> str:
+        return "fn parse_u32() -> u32 { 0 }"
+
+    with _running_server_v2(bundle, generate_fn=generate_fn) as srv:
+        base = srv.base_url
+        messages = [{"role": "user", "content": "Implement parse_u32"}]
+        for payload in (
+            {"messages": messages, "stream": True},
+            {"messages": messages, "best_of": 100},
+            {"messages": messages, "best_of": "auto", "max_n": 100},
+            {"messages": messages, "best_of": "bogus"},
+            {"messages": messages, "pass_threshold": "high"},
+            {"messages": messages, "domains": "rust"},
+        ):
+            status, _, _ = _http_call(
+                f"{base}/v1/chat/completions", method="POST", payload=payload
+            )
+            assert status == 400, payload
+
+        status, _, _ = _http_call(
+            f"{base}/v1/soma/verdict",
+            method="POST",
+            payload={"turn_id": "t", "passed": "false"},
+        )
+        assert status == 400
+        status, _, _ = _http_call(
+            f"{base}/v1/soma/verdict",
+            method="POST",
+            raw=b'{"passed":false,"default_energy":Infinity}',
+        )
+        assert status == 400
+        status, _, _ = _http_call(
+            f"{base}/v1/chat/completions",
+            method="POST",
+            raw=b'{"messages":[{"role":"user","content":"hi"}],"pass_threshold":1e309}',
+        )
+        assert status == 400
+
+        for query in (
+            "?replay=99999",
+            "?replay=-1",
+            "?replay=abc",
+            "?max_events=99999",
+            "?max_events=0",
+            "?heartbeat=nan",
+            "?heartbeat=0",
+        ):
+            status, _, body = _http_call(f"{base}/v1/soma/events{query}")
+            assert status == 400, (query, status, body)
+
+
+def test_server_v2_sse_ids_last_event_id_redaction_and_shutdown(bundle: Bundle) -> None:
+    def generate_fn(messages: list[dict[str, Any]], candidate_index: int = 0) -> str:
+        return "answer-secret-123"
+
+    srv = make_living_server_v2(bundle, host="127.0.0.1", port=0, generate_fn=generate_fn)
+    thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    thread.start()
+    try:
+        status, chat = _http_json(
+            f"{srv.base_url}/v1/chat/completions",
+            method="POST",
+            payload={
+                "messages": [{"role": "user", "content": "prompt-secret-456"}],
+                "best_of": 1,
+            },
+        )
+        assert status == 200
+        status, verdict = _http_json(
+            f"{srv.base_url}/v1/soma/verdict",
+            method="POST",
+            payload={"turn_id": chat["soma"]["turn_id"], "passed": True, "verifier": "cargo"},
+        )
+        assert status == 200
+
+        status, headers, raw = _http_call(f"{srv.base_url}/v1/soma/events?replay=10&max_events=3")
+        assert status == 200
+        assert headers.get("Content-Type", "").startswith("text/event-stream")
+        assert "Access-Control-Allow-Origin" not in headers
+        text = raw.decode("utf-8")
+        assert "prompt-secret-456" not in text
+        assert "answer-secret-123" not in text
+        blocks = [b for b in text.split("\n\n") if b.strip() and not b.strip().startswith(":")]
+        ids = [
+            int(line[len("id:") :].strip())
+            for block in blocks
+            for line in block.splitlines()
+            if line.startswith("id:")
+        ]
+        assert ids == [1, 2, 3]
+        frames = _parse_sse_frames(text)
+        assert [ev_type for ev_type, _ in frames] == ["generation", "verdict", "tension_update"]
+
+        # Last-Event-ID resumes strictly after the client's last seen event.
+        status, _, raw_resume = _http_call(
+            f"{srv.base_url}/v1/soma/events?max_events=2",
+            headers={"Last-Event-ID": "1"},
+        )
+        assert status == 200
+        resume_text = raw_resume.decode("utf-8")
+        resume_ids = [
+            int(line[len("id:") :].strip())
+            for block in resume_text.split("\n\n")
+            if block.strip() and not block.strip().startswith(":")
+            for line in block.splitlines()
+            if line.startswith("id:")
+        ]
+        assert resume_ids == [2, 3]
+
+        # An open SSE stream terminates cleanly when the server shuts down.
+        stream_done: list[str] = []
+        stream_thread = threading.Thread(
+            target=lambda: stream_done.append(
+                urllib.request.urlopen(
+                    f"{srv.base_url}/v1/soma/events?replay=1", timeout=5.0
+                ).read()
+            ),
+            daemon=True,
+        )
+        stream_thread.start()
+        deadline = time.monotonic() + 3.0
+        while srv.bus.subscriber_count < 1 and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert srv.bus.subscriber_count >= 1
+        srv.shutdown()
+        thread.join(timeout=5.0)
+        stream_thread.join(timeout=3.0)
+        assert not stream_thread.is_alive()
+        assert stream_done
+    finally:
+        try:
+            srv.shutdown()
+        except Exception:
+            pass
+        srv.server_close()
+
+
+def test_server_v2_auth_required_when_token_configured(bundle: Bundle) -> None:
+    srv = make_living_server_v2(
+        bundle, host="127.0.0.1", port=0, generate_fn=lambda *a, **k: "ok", api_token="s3cret"
+    )
+    thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    thread.start()
+    try:
+        for path in (
+            "/v1/soma/state",
+            "/v1/models",
+            "/v1/soma/audit",
+            "/v1/soma/events?max_events=1",
+        ):
+            status, headers, _ = _http_call(f"{srv.base_url}{path}")
+            assert status == 401, path
+            assert "Access-Control-Allow-Origin" not in headers
+        status, _, _ = _http_call(
+            f"{srv.base_url}/v1/chat/completions",
+            method="POST",
+            payload={"messages": [{"role": "user", "content": "hi"}]},
+        )
+        assert status == 401
+        status, _, _ = _http_call(
+            f"{srv.base_url}/v1/soma/verdict", method="POST", payload={"passed": True}
+        )
+        assert status == 401
+
+        status, state = _http_json(
+            f"{srv.base_url}/v1/soma/state",
+            headers={"Authorization": "Bearer s3cret"},
+        )
+        assert status == 200
+        assert state["bundle"]["name"] == "t"
+        status, chat = _http_json(
+            f"{srv.base_url}/v1/chat/completions",
+            method="POST",
+            payload={"messages": [{"role": "user", "content": "hi"}], "best_of": 1},
+            headers={"Authorization": "Bearer s3cret"},
+        )
+        assert status == 200
+        status, _, raw = _http_call(
+            f"{srv.base_url}/v1/soma/events?replay=1&max_events=1",
+            headers={"Authorization": "Bearer s3cret"},
+        )
+        assert status == 200
+        assert b"event: generation" in raw
+    finally:
+        srv.shutdown()
+        thread.join(timeout=5.0)
+        srv.server_close()
+
+
+def test_server_v2_verdict_honors_node_id_and_turn_prompt(bundle: Bundle) -> None:
+    def generate_fn(messages: list[dict[str, Any]], candidate_index: int = 0) -> str:
+        return "fn parser() -> Result<(), ()> { Ok(()) }"
+
+    with _running_server_v2(bundle, generate_fn=generate_fn) as srv:
+        status, chat = _http_json(
+            f"{srv.base_url}/v1/chat/completions",
+            method="POST",
+            payload={
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Fix error[E0308] in src/parser.rs struct Parser",
+                    }
+                ],
+                "best_of": 1,
+            },
+        )
+        assert status == 200
+        turn_id = chat["soma"]["turn_id"]
+
+        # Prompt is omitted on purpose: the server must mine tension from the referenced turn.
+        status, verdict = _http_json(
+            f"{srv.base_url}/v1/soma/verdict",
+            method="POST",
+            payload={
+                "turn_id": turn_id,
+                "passed": False,
+                "verifier": "cargo",
+                "error_log": "",
+                "node_id": "custom:tension",
+                "node_kind": "struct",
+                "node_label": "Custom tension",
+                "node_energy": 0.7,
+            },
+        )
+        assert status == 200
+        affected = set(verdict["affected_nodes"])
+        assert {"custom:tension", "error:E0308", "file:src/parser.rs", "struct:Parser"} <= affected
+
+        status, state = _http_json(f"{srv.base_url}/v1/soma/state")
+        assert status == 200
+        high = {n["id"]: n for n in state["relational_graph"]["high_tension"]["nodes"]}
+        assert high["custom:tension"]["energy"] == pytest.approx(0.7)
+        assert high["custom:tension"]["label"] == "Custom tension"
+        assert "custom:tension" in state["epistemic_ledger"]["open_ignorance"]
+
+        status, resolved = _http_json(
+            f"{srv.base_url}/v1/soma/verdict",
+            method="POST",
+            payload={
+                "turn_id": turn_id,
+                "passed": True,
+                "verifier": "cargo",
+                "node_id": "custom:tension",
+            },
+        )
+        assert status == 200
+        assert "custom:tension" in resolved["affected_nodes"]
+
+        status, state2 = _http_json(f"{srv.base_url}/v1/soma/state")
+        high_ids = {n["id"] for n in state2["relational_graph"]["high_tension"]["nodes"]}
+        assert "custom:tension" not in high_ids
+        assert "custom:tension" in state2["epistemic_ledger"]["resolved_curiosity"]

@@ -5,25 +5,39 @@ import os
 import sys
 from pathlib import Path
 
-from . import RUNNER_VERSION, SUITE_ID, families, prompt, report, runner, validate, verify
+from . import RUNNER_VERSION, SMOKE_CHARS, SUITE_ID, families, prompt, report, runner, validate, verify
 from .build import write_task
 from .task import TaskError, load_suite, suite_digest
 
 HERE = Path(__file__).resolve().parent.parent
 
 
+def _resolve_split(a):
+    split = getattr(a, "split", None)
+    rotation = getattr(a, "rotation", None)
+    suite_dir = getattr(a, "suite_dir", None)
+    if split is None:
+        if rotation:
+            split = "hidden"
+        elif suite_dir:
+            sys.exit("custom --suite-dir requires --split public or --split hidden")
+        else:
+            split = "public"
+    if rotation and split != "hidden":
+        sys.exit("--rotation requires --split hidden")
+    return split
+
+
 def _suite_root(a):
+    split = _resolve_split(a)
     if a.suite_dir:
         return Path(a.suite_dir)
-    if a.split == "hidden":
+    if split == "hidden":
         d = os.environ.get("SOMA_EVALS_HIDDEN_DIR")
         if not d:
             sys.exit("hidden split: pass --suite-dir or set SOMA_EVALS_HIDDEN_DIR (the hub holds these tasks)")
         return Path(d)
-    return HERE / "tasks" / a.split
-
-
-SMOKE_CHARS = 12000  # prompt size (about 3.5k tokens) that fits a small model's context with room to answer
+    return HERE / "tasks" / split
 
 
 def _prompt_chars(t):
@@ -58,21 +72,31 @@ def cmd_run(a):
     tasks = _select(a)
     if not tasks:
         sys.exit("no tasks selected")
+    split = _resolve_split(a)
+    try:
+        sandbox_cfg = verify.sandbox(a.sandbox)
+    except ValueError as e:
+        sys.exit(str(e))
     opts = {"endpoint": a.endpoint, "model": a.model, "temperature": a.temperature, "seed": a.seed,
             "max_tokens": a.max_tokens, "samples": a.samples, "jobs": a.jobs,
             "request_timeout": a.request_timeout, "api_key": os.environ.get(a.api_key_env or "", None),
-            "sandbox": verify.sandbox(a.sandbox)}
+            "sandbox": sandbox_cfg}
     meta = {"id": SUITE_ID + ("-partial" if a.task else "-smoke" if a.smoke else ""), "version": RUNNER_VERSION,
-            "visibility": a.split}
+            "visibility": split}
     if a.rotation:
         meta["rotation"] = a.rotation
-    hide = a.split == "hidden" and not a.hidden_detail
+    hide = split == "hidden" and not a.hidden_detail
     doc, results = runner.run_suite(tasks, opts, meta, transcript_dir=a.transcripts, hide_tasks=hide)
     n_ep = sum(1 for r in results if r["failure"] == "endpoint_error")
-    if n_ep:
+    n_infra = sum(1 for r in results if r["failure"] == "infra_error")
+    if n_ep or n_infra:
         # Contract: non-zero exit means infrastructure error, no report, no decision.
-        sys.exit(f"{n_ep} of {len(results)} tasks got no answer from the endpoint. No report written: "
-                 "a dead server is not a 0% model.")
+        details = []
+        if n_ep:
+            details.append(f"{n_ep} of {len(results)} tasks got no answer from the endpoint")
+        if n_infra:
+            details.append(f"{n_infra} of {len(results)} tasks hit an infrastructure error")
+        sys.exit("; ".join(details) + ". No report written: a dead server or broken harness is not a 0% model.")
     checked = report.validate(doc)
     Path(a.out).write_text(json.dumps(doc, indent=2) + "\n")
     e = doc["ext"]["soma_evals"]
@@ -117,7 +141,8 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def common(sp):
-        sp.add_argument("--split", default="public", choices=["public", "hidden"])
+        sp.add_argument("--split", default=None, choices=["public", "hidden"],
+                        help="task split (default: public; hidden requires --suite-dir or SOMA_EVALS_HIDDEN_DIR)")
         sp.add_argument("--suite-dir", help="directory of task directories (overrides --split's location)")
         sp.add_argument("--task", action="append", help="only tasks whose id contains this (repeatable)")
         sp.add_argument("--smoke", action="store_true",

@@ -17,7 +17,15 @@ import tomli_w
 import soma_contract as sc
 from soma import Bundle
 from soma.cli import main as cli
-from soma.sleep import STANDARD_LORA_KEYS, Sleep, SleepConfig, SleepError, lora_targets, write_default_config
+from soma.sleep import (
+    STANDARD_LORA_KEYS,
+    Server,
+    Sleep,
+    SleepConfig,
+    SleepError,
+    lora_targets,
+    write_default_config,
+)
 
 from conftest import BASE
 
@@ -112,7 +120,9 @@ def test_a_night_that_learns_is_promoted_and_a_wasted_night_is_discarded(home, c
     assert rep2["outcome"] == "discarded" and "does not beat the current epoch" in rep2["why"], rep2
     assert b.active()["epoch"] == 1 and b.epochs() == [0, 1]
     assert not list((b.root / "staging").glob("*.craft"))
-    assert len(sl.pool()) > len(pool)
+    # A discarded night leaves live pool and cursor state untouched.
+    assert len(sl.pool()) == len(pool)
+    assert sl.state()["nights"] == 1
 
     # The flip is reversible like any other.
     assert cli(["rollback", "-C", str(b.root)]) == 0 and b.active()["epoch"] == 0
@@ -157,3 +167,49 @@ def test_default_config_passes_standard_keys(tmp_path):
     p = write_default_config(tmp_path, evals_dir="/e", base_path="/b")
     cfg = SleepConfig.load(p)
     assert cfg.train["lora_keys"] == list(STANDARD_LORA_KEYS) and "-c {lora_config}" in cfg.train["command"]
+    assert "--steps-per-eval 1000" not in cfg.train["command"]
+
+
+def test_build_dataset_never_duplicates_training_row_into_validation(home, tmp_path):
+    sl = Sleep(home, say=lambda *_: None)
+    row = {
+        "id": "row1",
+        "source": "win",
+        "category": "struct-layout",
+        "messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a"}],
+    }
+    ds = sl.build_dataset(tmp_path, [row], "night1")
+    assert ds["new_rows"] == 1
+    assert ds["valid_rows"] == 0
+    assert ds["train_rows"] == 1
+    assert (tmp_path / "data" / "valid.jsonl").read_text() == ""
+    assert "q" in (tmp_path / "data" / "train.jsonl").read_text()
+
+
+def test_gate_cache_and_suite_invalidate_on_config_changes(home):
+    sl = Sleep(home, say=lambda *_: None)
+    key1 = sl._cache_config_key()
+    sl.cfg.gate["max_tokens"] = 2048
+    key2 = sl._cache_config_key()
+    assert key1 != key2
+    sl.cfg.gate["sandbox"] = "none"
+    assert sl._cache_config_key() != key2
+
+    _, tasks6 = sl.gate_suite()
+    assert len(tasks6) == 6
+    sl.cfg.gate["families"] = {"struct-layout": 3}
+    _, tasks3 = sl.gate_suite()
+    assert len(tasks3) == 3
+
+
+def test_server_refuses_prebound_port(home):
+    sl = Sleep(home, say=lambda *_: None)
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        sock.bind(("127.0.0.1", int(sl.cfg.serve["port"])))
+        sock.listen(1)
+        with pytest.raises(SleepError, match="already in use"):
+            with Server(sl.cfg):
+                pass
+    finally:
+        sock.close()

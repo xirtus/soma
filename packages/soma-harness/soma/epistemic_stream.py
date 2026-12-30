@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import inspect
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, Callable
@@ -34,6 +35,14 @@ from .util import atomic_write, now
 LEDGER_SCHEMA = "soma.epistemic_ledger/0.1"
 
 _DAEMON_SOURCES = frozenset({"daemon", "idle", "sleep", "curiosity", "self", "auto"})
+
+MAX_ADAPTIVE_MAX_N = 64
+MAX_TENSION_SCAN_CHARS = 200_000
+MAX_TENSION_ENTITIES = 64
+MAX_TENSION_EDGES = 512
+MAX_TENSION_RESOLVE = 256
+MAX_GRAPH_NODES = 4096
+MAX_GRAPH_EDGES = 8192
 
 # ---------------------------------------------------------------------------
 # Extraction regexes for AutoTensionMiner
@@ -123,12 +132,26 @@ class AdaptiveComputeGovernor:
         surprise_threshold: float = 0.35,
         tension_threshold: float = 0.4,
     ) -> None:
-        if max_n < 1:
-            raise ValueError(f"max_n must be >= 1, got {max_n}")
+        if isinstance(max_n, bool) or not isinstance(max_n, int) or max_n < 1:
+            raise ValueError(f"max_n must be an integer >= 1, got {max_n}")
+        if max_n > MAX_ADAPTIVE_MAX_N:
+            raise ValueError(f"max_n must be <= {MAX_ADAPTIVE_MAX_N}, got {max_n}")
+        thresholds = {
+            "pass_threshold": pass_threshold,
+            "surprise_threshold": surprise_threshold,
+            "tension_threshold": tension_threshold,
+        }
+        for name, value in thresholds.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must be a finite number")
+            fval = float(value)
+            if not math.isfinite(fval) or fval < 0.0:
+                raise ValueError(f"{name} must be a finite non-negative number")
+            thresholds[name] = fval
         self.max_n = int(max_n)
-        self.pass_threshold = float(pass_threshold)
-        self.surprise_threshold = float(surprise_threshold)
-        self.tension_threshold = float(tension_threshold)
+        self.pass_threshold = float(thresholds["pass_threshold"])
+        self.surprise_threshold = float(thresholds["surprise_threshold"])
+        self.tension_threshold = float(thresholds["tension_threshold"])
 
     @staticmethod
     def _find_touched_high_tension_nodes(
@@ -139,7 +162,9 @@ class AdaptiveComputeGovernor:
         if graph is None or not graph.nodes or not prompt:
             return []
         matches: list[tuple[float, str]] = []
-        for nid, node in graph.nodes.items():
+        for scanned, (nid, node) in enumerate(graph.nodes.items()):
+            if scanned >= MAX_GRAPH_NODES:
+                break
             energy = float(node.get("energy", 0.0))
             if energy < tension_threshold:
                 continue
@@ -170,12 +195,35 @@ class AdaptiveComputeGovernor:
         handbook_hits: int = 0,
     ) -> dict[str, Any]:
         """Generate 1 candidate first; early-exit if confident & calm, else escalate to ``max_n``."""
-        eff_max_n = self.max_n if max_n is None else int(max_n)
+        if max_n is None:
+            eff_max_n = self.max_n
+        elif isinstance(max_n, bool) or not isinstance(max_n, int):
+            raise ValueError(f"max_n must be an integer >= 1, got {max_n}")
+        else:
+            eff_max_n = int(max_n)
         if eff_max_n < 1:
             raise ValueError(f"max_n must be >= 1, got {eff_max_n}")
-        eff_pass = self.pass_threshold if pass_threshold is None else float(pass_threshold)
-        eff_surprise = self.surprise_threshold if surprise_threshold is None else float(surprise_threshold)
-        eff_tension = self.tension_threshold if tension_threshold is None else float(tension_threshold)
+        if eff_max_n > MAX_ADAPTIVE_MAX_N:
+            raise ValueError(f"max_n must be <= {MAX_ADAPTIVE_MAX_N}, got {eff_max_n}")
+        for name, value, default in (
+            ("pass_threshold", pass_threshold, self.pass_threshold),
+            ("surprise_threshold", surprise_threshold, self.surprise_threshold),
+            ("tension_threshold", tension_threshold, self.tension_threshold),
+        ):
+            if value is None:
+                fval = float(default)
+            else:
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise ValueError(f"{name} must be a finite number")
+                fval = float(value)
+            if not math.isfinite(fval) or fval < 0.0:
+                raise ValueError(f"{name} must be a finite non-negative number")
+            if name == "pass_threshold":
+                eff_pass = fval
+            elif name == "surprise_threshold":
+                eff_surprise = fval
+            else:
+                eff_tension = fval
 
         cand1 = _call_generate_fn(generate_fn, prompt, 0)
         pred1: CriticPrediction = critic.predict(prompt, cand1, handbook_hits=handbook_hits)
@@ -227,57 +275,77 @@ class AutoTensionMiner:
     @staticmethod
     def _extract_entities(prompt: str, error_log: str) -> list[tuple[str, str, str]]:
         """Extract ordered unique ``(node_id, kind, label)`` tuples from error_log + prompt."""
-        combined = f"{error_log or ''}\n{prompt or ''}"
+        combined = f"{error_log or ''}\n{prompt or ''}"[:MAX_TENSION_SCAN_CHARS]
         seen: set[str] = set()
         out: list[tuple[str, str, str]] = []
 
         def _add(node_id: str, kind: str, label: str) -> None:
+            if len(out) >= MAX_TENSION_ENTITIES:
+                return
             if node_id not in seen:
                 seen.add(node_id)
                 out.append((node_id, kind, label))
 
         # 1. Rust/C compiler error codes, CPU faults, panics
         for m in _RUST_ERR_CODE_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             code = m.group(1)
             _add(f"error:{code}", "invariant", code)
         for m in _CPU_FAULT_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             fault = m.group(1)
             _add(f"error:{fault}", "invariant", fault)
         for m in _PANIC_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             sig = m.group(1)
             _add(f"error:{sig}", "invariant", sig)
-        if _PANICKED_AT_RE.search(combined):
+        if _PANICKED_AT_RE.search(combined) and len(out) < MAX_TENSION_ENTITIES:
             _add("error:PANIC", "invariant", "PANIC")
 
         # 2. Struct / enum / trait identifiers
         for m in _STRUCT_DECL_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             name = m.group(1)
             if name not in _RUST_KEYWORDS:
                 _add(f"struct:{name}", "struct", name)
 
         # 3. Function / method identifiers
         for m in _FN_DECL_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             name = m.group(1)
             if name not in _RUST_KEYWORDS:
                 _add(f"fn:{name}", "entity", name)
         for m in _METHOD_REF_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             name = m.group(1)
             if name not in _RUST_KEYWORDS:
                 _add(f"fn:{name}", "entity", name)
 
         # 4. Hardware registers
         for m in _REGISTER_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             reg = m.group(1)
             _add(f"register:{reg}", "register", reg)
 
         # 5. File references
         for m in _FILE_REF_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             fpath = m.group(1).lstrip("./")
             if fpath:
                 _add(f"file:{fpath}", "file", fpath)
 
         # 6. Qualified symbol paths (e.g. mm::paging::map_page)
         for m in _QUALIFIED_SYM_RE.finditer(combined):
+            if len(out) >= MAX_TENSION_ENTITIES:
+                break
             sym = m.group(1)
             if sym not in _RUST_KEYWORDS:
                 _add(f"symbol:{sym}", "entity", sym)
@@ -298,13 +366,21 @@ class AutoTensionMiner:
         extracted = cls._extract_entities(prompt, error_log)
 
         if not passed:
-            energy = max(0.0, float(default_energy))
+            if isinstance(default_energy, bool) or not isinstance(default_energy, (int, float)):
+                raise ValueError("default_energy must be a finite number")
+            energy = float(default_energy)
+            if not math.isfinite(energy) or energy < 0.0:
+                raise ValueError("default_energy must be a finite non-negative number")
+            energy = min(1.0, energy)
             affected: list[str] = []
             error_ids: list[str] = []
             file_ids: list[str] = []
             symbol_ids: list[str] = []
 
             for node_id, kind, label in extracted:
+                leading_new_node = node_id not in graph.nodes and len(graph.nodes) >= MAX_GRAPH_NODES
+                if leading_new_node:
+                    continue
                 existing = graph.nodes.get(node_id)
                 eff_energy = max(float(existing["energy"]), energy) if existing else energy
                 graph.upsert_node(
@@ -322,38 +398,60 @@ class AutoTensionMiner:
                 else:
                     symbol_ids.append(node_id)
 
+            existing_edges = {(e["src"], e["dst"], e["rel"]) for e in graph.edges}
+            total_edges = len(existing_edges)
+            added_edges = 0
+
+            def _link(src: str, dst: str, rel: str, weight: float) -> None:
+                nonlocal added_edges, total_edges
+                key = (src, dst, rel)
+                if key in existing_edges:
+                    return
+                if added_edges >= MAX_TENSION_EDGES or total_edges >= MAX_GRAPH_EDGES:
+                    return
+                if src not in graph.nodes or dst not in graph.nodes:
+                    return
+                graph.add_edge(src, dst, rel, weight=weight)
+                existing_edges.add(key)
+                added_edges += 1
+                total_edges += 1
+
             # Link symbols and files to violated errors
             for err_id in error_ids:
                 for target_id in symbol_ids + file_ids:
-                    graph.add_edge(target_id, err_id, "violates", weight=0.9)
+                    _link(target_id, err_id, "violates", 0.9)
 
             # Link files to symbols and symbols to the primary symbol
             for f_id in file_ids:
                 for sym_id in symbol_ids:
-                    graph.add_edge(f_id, sym_id, "relates_to", weight=0.7)
+                    _link(f_id, sym_id, "relates_to", 0.7)
             if len(symbol_ids) > 1:
                 anchor = symbol_ids[0]
                 for other in symbol_ids[1:]:
-                    graph.add_edge(anchor, other, "relates_to", weight=0.65)
+                    _link(anchor, other, "relates_to", 0.65)
             elif not symbol_ids and len(file_ids) > 1:
                 anchor = file_ids[0]
                 for other in file_ids[1:]:
-                    graph.add_edge(anchor, other, "relates_to", weight=0.65)
+                    _link(anchor, other, "relates_to", 0.65)
 
             graph.propagate_tension()
             return affected
 
         # Passed: resolve all matching existing nodes
-        combined = f"{error_log or ''}\n{prompt or ''}"
+        combined = f"{error_log or ''}\n{prompt or ''}"[:MAX_TENSION_SCAN_CHARS]
         to_resolve: list[str] = []
         seen_resolve: set[str] = set()
 
         for node_id, _, _ in extracted:
+            if len(to_resolve) >= MAX_TENSION_RESOLVE:
+                break
             if node_id in graph.nodes and node_id not in seen_resolve:
                 seen_resolve.add(node_id)
                 to_resolve.append(node_id)
 
-        for nid, node in graph.nodes.items():
+        for scanned, (nid, node) in enumerate(graph.nodes.items()):
+            if scanned >= MAX_GRAPH_NODES or len(to_resolve) >= MAX_TENSION_RESOLVE:
+                break
             if nid in seen_resolve:
                 continue
             terms = [nid]
