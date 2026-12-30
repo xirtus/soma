@@ -23,7 +23,7 @@ use memmap2::Mmap;
 use safetensors::tensor::TensorView;
 use safetensors::{Dtype, SafeTensors};
 
-use crate::plasticity::TitansFastWeightCortex;
+use crate::plasticity::{CowF32Buffer, TitansFastWeightCortex};
 
 /// Tensor name exported by `lora_to_organ.py` for the rank-`r` steering basis `[rank, dim]`.
 pub const TENSOR_STEERING_BASIS: &str = "steering.basis";
@@ -424,17 +424,21 @@ impl SteeringInjector {
 pub struct FastWeightSnapshot {
     pub skill_id: String,
     pub dim: usize,
-    /// Row-major `dim * dim` frozen associative state matrix `S_skill`.
-    pub state_matrix: Vec<f32>,
+    /// Row-major `dim * dim` frozen associative state matrix `S_skill` (`O(1)` COW swap).
+    pub state_matrix: CowF32Buffer,
 }
 
 impl FastWeightSnapshot {
     /// Construct and validate a [`FastWeightSnapshot`] for hidden dimension `dim`.
-    pub fn new(skill_id: impl Into<String>, dim: usize, state_matrix: Vec<f32>) -> Result<Self> {
+    pub fn new(
+        skill_id: impl Into<String>,
+        dim: usize,
+        state_matrix: impl Into<CowF32Buffer>,
+    ) -> Result<Self> {
         let snapshot = Self {
             skill_id: skill_id.into(),
             dim,
-            state_matrix,
+            state_matrix: state_matrix.into(),
         };
         snapshot.validate()?;
         Ok(snapshot)
@@ -443,7 +447,7 @@ impl FastWeightSnapshot {
     /// Construct a zero-initialized [`FastWeightSnapshot`] for hidden dimension `dim`.
     pub fn zeroed(skill_id: impl Into<String>, dim: usize) -> Result<Self> {
         let len = dim.checked_mul(dim).context("dim * dim overflow")?;
-        Self::new(skill_id, dim, vec![0.0_f32; len])
+        Self::new(skill_id, dim, CowF32Buffer::zeroed_shared(len))
     }
 
     /// Validate `skill_id`, matrix shape (`dim * dim`), and finite entries.
@@ -560,17 +564,11 @@ impl FastWeightSnapshot {
                 cortex.fast_weights.len()
             );
         }
-        if cortex.momentum.len() != expected {
-            cortex.momentum.resize(expected, 0.0_f32);
-        }
-
         let t0 = Instant::now();
-        cortex.fast_weights.copy_from_slice(&self.state_matrix);
-        // Zero `momentum` via write_bytes (IEEE-754 +0.0_f32 is all-zero bits) so debug
-        // builds lower directly to memset in sub-100us latency.
-        unsafe {
-            std::ptr::write_bytes(cortex.momentum.as_mut_ptr(), 0, expected);
-        }
+        // O(1) copy-on-write buffer swap: shares the immutable snapshot weights and a
+        // cached zero momentum matrix without copying 8 MiB on every skill switch.
+        cortex.fast_weights = self.state_matrix.share();
+        cortex.momentum = CowF32Buffer::zeroed_shared(expected);
         cortex.updates_applied = 0;
         Ok(t0.elapsed().as_micros() as u64)
     }

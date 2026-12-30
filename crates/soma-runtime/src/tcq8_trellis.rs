@@ -60,18 +60,20 @@ pub struct PackedTcq8Layer {
     pub avg_bpp: f64,
 }
 
-/// Precomputed `8 × 256` L1-cache Super-LUT for `TCQ8` decoding:
-/// Given `(start_state ∈ 0..8, packed_byte ∈ 0..256)` holding 4 consecutive 2-bit symbols,
-/// returns `(4 decoded NF3 centroids, next_state)` in ONE single L1 lookup (zero bitshift loop!).
-/// Total table size: `8 × 256 × 20 bytes = 40 KB` (fits 100% inside Apple M5's 192 KB L1d cache!).
-#[derive(Clone, Copy)]
-struct Tcq8SuperEntry {
-    w: [f32; 4],
-    next_state: u8,
+/// Split `8 × 256` L1-cache Super-LUT for `TCQ8` decoding:
+/// - `w`: 16-byte-aligned `2048 × [f32; 4]` (`32 KB`, power-of-2 stride for direct NEON `vld1q_f32`)
+/// - `next`: `2048 × u8` (`2 KB`, hot in L1d)
+#[repr(align(16))]
+struct Tcq8SuperLut {
+    w: [[f32; 4]; 2048],
+    next: [u8; 2048],
 }
 
-fn build_tcq8_super_lut_with_centroids(centroids: &[f32; 8]) -> Vec<Tcq8SuperEntry> {
-    let mut table = Vec::with_capacity(8 * 256);
+fn build_tcq8_super_lut_with_centroids(centroids: &[f32; 8]) -> Box<Tcq8SuperLut> {
+    let mut table = Box::new(Tcq8SuperLut {
+        w: [[0.0; 4]; 2048],
+        next: [0; 2048],
+    });
     for init_s in 0..8usize {
         for byte in 0..256usize {
             let mut st = init_s;
@@ -84,17 +86,86 @@ fn build_tcq8_super_lut_with_centroids(centroids: &[f32; 8]) -> Vec<Tcq8SuperEnt
                 w[k] = centroids[coset + (q << 2)];
                 st = ((st << 1) | b) & 7;
             }
-            table.push(Tcq8SuperEntry {
-                w,
-                next_state: st as u8,
-            });
+            let idx = (init_s << 8) | byte;
+            table.w[idx] = w;
+            table.next[idx] = st as u8;
         }
     }
     table
 }
 
-fn build_tcq8_super_lut() -> Vec<Tcq8SuperEntry> {
+fn build_tcq8_super_lut() -> Box<Tcq8SuperLut> {
     build_tcq8_super_lut_with_centroids(&NF3_CENTROIDS)
+}
+
+/// Fused register-accumulated `TCQ8` row dot product using the split aligned Super-LUT.
+///
+/// Eliminates the `w_buf[64]` stack store-forwarding stall and inner-loop bounds checks while
+/// matching `dot_f32_simd`'s even/odd accumulator lanes exactly.
+#[inline(always)]
+fn tcq8_dot_row(
+    r: usize,
+    groups_per_row: usize,
+    lut: &Tcq8SuperLut,
+    packed_symbols: &[u8],
+    init_states: &[u8],
+    scales: ScalesSource<'_>,
+    x_rot: &[f32],
+) -> f32 {
+    let mut acc = 0.0f32;
+    let grp_base = r * groups_per_row;
+    let lut_w = &lut.w;
+    let lut_next = &lut.next;
+    for g in 0..groups_per_row {
+        let gi = grp_base + g;
+        let scale = f32::from_bits((scales.bits(gi) as u32) << 16);
+        let mut state = (init_states[gi] & 7) as usize;
+        let sym_base = gi * 16;
+        let x_grp = &x_rot[g * 64..(g + 1) * 64];
+
+        #[cfg(target_arch = "aarch64")]
+        let group_dot = unsafe {
+            use std::arch::aarch64::*;
+            let x_ptr = x_grp.as_ptr();
+            let sym_ptr = packed_symbols.as_ptr().add(sym_base);
+            let mut g_acc0 = vdupq_n_f32(0.0);
+            let mut g_acc1 = vdupq_n_f32(0.0);
+            for pair in 0..8usize {
+                let b0 = *sym_ptr.add(pair * 2) as usize;
+                let idx0 = (state << 8) | b0;
+                let w0 = vld1q_f32(lut_w.get_unchecked(idx0).as_ptr());
+                g_acc0 = vfmaq_f32(g_acc0, w0, vld1q_f32(x_ptr.add(pair * 8)));
+                state = *lut_next.get_unchecked(idx0) as usize;
+
+                let b1 = *sym_ptr.add(pair * 2 + 1) as usize;
+                let idx1 = (state << 8) | b1;
+                let w1 = vld1q_f32(lut_w.get_unchecked(idx1).as_ptr());
+                g_acc1 = vfmaq_f32(g_acc1, w1, vld1q_f32(x_ptr.add(pair * 8 + 4)));
+                state = *lut_next.get_unchecked(idx1) as usize;
+            }
+            vaddvq_f32(vaddq_f32(g_acc0, g_acc1))
+        };
+
+        #[cfg(not(target_arch = "aarch64"))]
+        let group_dot = {
+            let mut w_buf = [0.0f32; 64];
+            for bi in 0..16 {
+                let byte = packed_symbols[sym_base + bi] as usize;
+                let idx = (state << 8) | byte;
+                let w = lut_w[idx];
+                let base = bi * 4;
+                w_buf[base] = w[0];
+                w_buf[base + 1] = w[1];
+                w_buf[base + 2] = w[2];
+                w_buf[base + 3] = w[3];
+                state = lut_next[idx] as usize;
+            }
+            dot_f32_simd(&w_buf, x_grp)
+        };
+
+        acc += group_dot * scale;
+    }
+    acc
 }
 
 impl PackedTcq8Layer {
@@ -1054,9 +1125,9 @@ fn tcq8_gemv_had128_raw(
     if rows == 0 {
         return Ok(());
     }
-    static DEFAULT_LUT: std::sync::OnceLock<Vec<Tcq8SuperEntry>> = std::sync::OnceLock::new();
+    static DEFAULT_LUT: std::sync::OnceLock<Box<Tcq8SuperLut>> = std::sync::OnceLock::new();
     let custom_lut;
-    let lut: &[Tcq8SuperEntry] = if *centroids == NF3_CENTROIDS {
+    let lut: &Tcq8SuperLut = if *centroids == NF3_CENTROIDS {
         DEFAULT_LUT.get_or_init(build_tcq8_super_lut)
     } else {
         custom_lut = build_tcq8_super_lut_with_centroids(centroids);
@@ -1068,29 +1139,7 @@ fn tcq8_gemv_had128_raw(
     let x_ref = &x_rot;
 
     let compute_row = |r: usize| -> f32 {
-        let mut acc = 0.0f32;
-        let grp_base = r * groups_per_row;
-        for g in 0..groups_per_row {
-            let gi = grp_base + g;
-            let sc_bits = scales.bits(gi);
-            let scale = f32::from_bits((sc_bits as u32) << 16);
-            let mut state = init_states[gi] as usize;
-            let sym_base = gi * 16;
-
-            let mut w_buf = [0.0f32; 64];
-            for bi in 0..16 {
-                let byte = packed_symbols[sym_base + bi] as usize;
-                let entry = lut[state * 256 + byte];
-                let base = bi * 4;
-                w_buf[base] = entry.w[0];
-                w_buf[base + 1] = entry.w[1];
-                w_buf[base + 2] = entry.w[2];
-                w_buf[base + 3] = entry.w[3];
-                state = entry.next_state as usize;
-            }
-            acc += dot_f32_simd(&w_buf, &x_ref[g * 64..(g + 1) * 64]) * scale;
-        }
-        acc
+        tcq8_dot_row(r, groups_per_row, lut, packed_symbols, init_states, scales, x_ref)
     };
     parallel_fill(out, 256, compute_row);
     Ok(())
@@ -1255,9 +1304,9 @@ impl PackedTcq8Layer {
         if delta_w.len() != self.rows * self.cols {
             bail!("delta_w len {} != {}*{}", delta_w.len(), self.rows, self.cols);
         }
-        static DEFAULT_LUT: std::sync::OnceLock<Vec<Tcq8SuperEntry>> = std::sync::OnceLock::new();
+        static DEFAULT_LUT: std::sync::OnceLock<Box<Tcq8SuperLut>> = std::sync::OnceLock::new();
         let custom_lut;
-        let lut: &[Tcq8SuperEntry] = if self.centroids == NF3_CENTROIDS {
+        let lut: &Tcq8SuperLut = if self.centroids == NF3_CENTROIDS {
             DEFAULT_LUT.get_or_init(build_tcq8_super_lut)
         } else {
             custom_lut = build_tcq8_super_lut_with_centroids(&self.centroids);
@@ -1291,13 +1340,14 @@ impl PackedTcq8Layer {
                 let mut merged = [0.0f32; 64];
                 for bi in 0..16 {
                     let byte = self.packed_symbols[sym_base + bi] as usize;
-                    let entry = lut[state * 256 + byte];
+                    let idx = (state << 8) | byte;
+                    let w = lut.w[idx];
                     let base = bi * 4;
-                    merged[base] = entry.w[0] * base_scale + dg[base];
-                    merged[base + 1] = entry.w[1] * base_scale + dg[base + 1];
-                    merged[base + 2] = entry.w[2] * base_scale + dg[base + 2];
-                    merged[base + 3] = entry.w[3] * base_scale + dg[base + 3];
-                    state = entry.next_state as usize;
+                    merged[base] = w[0] * base_scale + dg[base];
+                    merged[base + 1] = w[1] * base_scale + dg[base + 1];
+                    merged[base + 2] = w[2] * base_scale + dg[base + 2];
+                    merged[base + 3] = w[3] * base_scale + dg[base + 3];
+                    state = lut.next[idx] as usize;
                 }
 
                 // 2. Re-quantize this single 64-weight group in-place via 5-point scale-searched
@@ -1618,9 +1668,9 @@ impl MmapTcq8Archive {
         if active_rows.is_empty() {
             return Ok(());
         }
-        static DEFAULT_LUT: std::sync::OnceLock<Vec<Tcq8SuperEntry>> = std::sync::OnceLock::new();
+        static DEFAULT_LUT: std::sync::OnceLock<Box<Tcq8SuperLut>> = std::sync::OnceLock::new();
         let custom_lut;
-        let lut: &[Tcq8SuperEntry] = if ent.centroids == NF3_CENTROIDS {
+        let lut: &Tcq8SuperLut = if ent.centroids == NF3_CENTROIDS {
             DEFAULT_LUT.get_or_init(build_tcq8_super_lut)
         } else {
             custom_lut = build_tcq8_super_lut_with_centroids(&ent.centroids);
@@ -1633,29 +1683,7 @@ impl MmapTcq8Archive {
 
         let compute_active = |pos: usize| -> f32 {
             let r = active_rows[pos];
-            let mut acc = 0.0f32;
-            let grp_base = r * groups_per_row;
-            for g in 0..groups_per_row {
-                let gi = grp_base + g;
-                let sc_bits = scales.bits(gi);
-                let scale = f32::from_bits((sc_bits as u32) << 16);
-                let mut state = init_states[gi] as usize;
-                let sym_base = gi * 16;
-
-                let mut w_buf = [0.0f32; 64];
-                for bi in 0..16 {
-                    let byte = packed_symbols[sym_base + bi] as usize;
-                    let entry = lut[state * 256 + byte];
-                    let base = bi * 4;
-                    w_buf[base] = entry.w[0];
-                    w_buf[base + 1] = entry.w[1];
-                    w_buf[base + 2] = entry.w[2];
-                    w_buf[base + 3] = entry.w[3];
-                    state = entry.next_state as usize;
-                }
-                acc += dot_f32_simd(&w_buf, &x_ref[g * 64..(g + 1) * 64]) * scale;
-            }
-            acc
+            tcq8_dot_row(r, groups_per_row, lut, packed_symbols, init_states, scales, x_ref)
         };
         parallel_fill(out_active, 256, compute_active);
         Ok(())
