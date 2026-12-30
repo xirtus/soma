@@ -15,8 +15,9 @@
 //!   skipping 50% of both `W_up` AND `W_down` rows for a real wall-clock speedup on Apple M5!
 
 use crate::spectral_craft::quantize_absmean_ternary;
-use crate::zero_copy_weights::{dot_f32_simd, validate_affine_inputs, MmapModelDir};
+use crate::zero_copy_weights::{dot_f32_simd, parallel_for_chunks, validate_affine_inputs, MmapModelDir};
 use anyhow::{bail, Result};
+use std::sync::Mutex;
 
 #[cfg(target_arch = "aarch64")]
 use std::arch::aarch64::*;
@@ -55,6 +56,115 @@ fn axpy_f32_simd(out: &mut [f32], col: &[f32], scale: f32) {
             out[i] += col[i] * scale;
         }
     }
+}
+
+/// 4-column fused NEON `out += s0*c0 + s1*c1 + s2*c2 + s3*c3` cutting `out`
+/// read-modify-write store-forwarding traffic by 4x on column-major `W_down^T`.
+#[inline(always)]
+fn axpy_4_f32_simd(
+    out: &mut [f32],
+    c0: &[f32],
+    s0: f32,
+    c1: &[f32],
+    s1: f32,
+    c2: &[f32],
+    s2: f32,
+    c3: &[f32],
+    s3: f32,
+) {
+    let n = out.len();
+    debug_assert_eq!(c0.len(), n);
+    debug_assert_eq!(c1.len(), n);
+    debug_assert_eq!(c2.len(), n);
+    debug_assert_eq!(c3.len(), n);
+    #[cfg(target_arch = "aarch64")]
+    unsafe {
+        let vs0 = vdupq_n_f32(s0);
+        let vs1 = vdupq_n_f32(s1);
+        let vs2 = vdupq_n_f32(s2);
+        let vs3 = vdupq_n_f32(s3);
+        let mut i = 0usize;
+        while i + 4 <= n {
+            let mut o = vld1q_f32(out.as_ptr().add(i));
+            o = vfmaq_f32(o, vld1q_f32(c0.as_ptr().add(i)), vs0);
+            o = vfmaq_f32(o, vld1q_f32(c1.as_ptr().add(i)), vs1);
+            o = vfmaq_f32(o, vld1q_f32(c2.as_ptr().add(i)), vs2);
+            o = vfmaq_f32(o, vld1q_f32(c3.as_ptr().add(i)), vs3);
+            vst1q_f32(out.as_mut_ptr().add(i), o);
+            i += 4;
+        }
+        while i < n {
+            *out.get_unchecked_mut(i) += *c0.get_unchecked(i) * s0
+                + *c1.get_unchecked(i) * s1
+                + *c2.get_unchecked(i) * s2
+                + *c3.get_unchecked(i) * s3;
+            i += 1;
+        }
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        for i in 0..n {
+            out[i] += c0[i] * s0 + c1[i] * s1 + c2[i] * s2 + c3[i] * s3;
+        }
+    }
+}
+
+/// Evaluate exact `sum_{j in active} (gate_act[j] * dot(W_up[j], x)) * W_down[:, j]`
+/// using 4-column fused NEON `axpy` and persistent-pool partial-sum reduction.
+fn eval_active_up_down_parallel(
+    active: &[usize],
+    gate_act: &[f32],
+    w_up: &[f32],
+    w_down_col_major: &[f32],
+    x: &[f32],
+    hidden: usize,
+) -> Vec<f32> {
+    let mut out = vec![0.0f32; hidden];
+    if active.is_empty() || hidden == 0 {
+        return out;
+    }
+    let partials: Mutex<Vec<Vec<f32>>> = Mutex::new(Vec::new());
+    parallel_for_chunks(active.len(), 128, |start, end| {
+        let mut local = vec![0.0f32; hidden];
+        let mut p = start;
+        while p + 4 <= end {
+            let j0 = active[p];
+            let j1 = active[p + 1];
+            let j2 = active[p + 2];
+            let j3 = active[p + 3];
+            let h0 = gate_act[j0] * dot_f32_simd(&w_up[j0 * hidden..(j0 + 1) * hidden], x);
+            let h1 = gate_act[j1] * dot_f32_simd(&w_up[j1 * hidden..(j1 + 1) * hidden], x);
+            let h2 = gate_act[j2] * dot_f32_simd(&w_up[j2 * hidden..(j2 + 1) * hidden], x);
+            let h3 = gate_act[j3] * dot_f32_simd(&w_up[j3 * hidden..(j3 + 1) * hidden], x);
+            axpy_4_f32_simd(
+                &mut local,
+                &w_down_col_major[j0 * hidden..(j0 + 1) * hidden],
+                h0,
+                &w_down_col_major[j1 * hidden..(j1 + 1) * hidden],
+                h1,
+                &w_down_col_major[j2 * hidden..(j2 + 1) * hidden],
+                h2,
+                &w_down_col_major[j3 * hidden..(j3 + 1) * hidden],
+                h3,
+            );
+            p += 4;
+        }
+        while p < end {
+            let j = active[p];
+            let h = gate_act[j] * dot_f32_simd(&w_up[j * hidden..(j + 1) * hidden], x);
+            axpy_f32_simd(
+                &mut local,
+                &w_down_col_major[j * hidden..(j + 1) * hidden],
+                h,
+            );
+            p += 1;
+        }
+        partials.lock().unwrap_or_else(|e| e.into_inner()).push(local);
+    });
+    for partial in partials.into_inner().unwrap_or_else(|e| e.into_inner()) {
+        axpy_f32_simd(&mut out, &partial, 1.0);
+    }
+    out
 }
 
 /// 1.58-Bit Ternary T-MAC Sketch of `W_up` + Static `W_down` Column Norms.
@@ -113,7 +223,6 @@ impl TernarySwiGLUSketch {
         x: &[f32],
         k_keep: usize,
     ) -> (Vec<f32>, Vec<usize>) {
-        let mut out = vec![0.0f32; self.hidden];
         let expected_rows = self.inter.saturating_mul(self.hidden);
         if self.inter == 0
             || self.hidden == 0
@@ -123,7 +232,7 @@ impl TernarySwiGLUSketch {
             || self.down_col_norms.len() < self.inter
             || self.w_down_col_major.len() < expected_rows
         {
-            return (out, Vec::new());
+            return (vec![0.0f32; self.hidden], Vec::new());
         }
         let k_keep = k_keep.min(self.inter);
         let mut idx: Vec<usize> = (0..self.inter).collect();
@@ -137,12 +246,14 @@ impl TernarySwiGLUSketch {
         idx.truncate(k_keep);
         idx.sort_unstable(); // sequential forward DRAM prefetching!
 
-        for &j in &idx {
-            let u = dot_f32_simd(&w_up[j * self.hidden..(j + 1) * self.hidden], x);
-            let h = gate_act[j] * u;
-            let col = &self.w_down_col_major[j * self.hidden..(j + 1) * self.hidden];
-            axpy_f32_simd(&mut out, col, h);
-        }
+        let out = eval_active_up_down_parallel(
+            &idx,
+            gate_act,
+            w_up,
+            &self.w_down_col_major,
+            x,
+            self.hidden,
+        );
         (out, idx)
     }
 
@@ -195,57 +306,64 @@ impl TernarySwiGLUSketch {
             cand_idx.clear();
         }
 
-        // Precompute T-MAC 256-entry LUT ONCE for x, then evaluate ONLY the `pre_k` candidate rows!
+        // Evaluate Stage-2 T-MAC sketch using an 8 KB L1d-resident stack strip (zero
+        // 256 KB heap allocation / L2 thrash).
         let n_quads = self.hidden / 4;
         const VAL: [f32; 4] = [0.0, 1.0, -1.0, 0.0];
-        let mut lut = vec![0.0f32; n_quads * 256];
-        for q in 0..n_quads {
-            let x0 = x[q * 4];
-            let x1 = x[q * 4 + 1];
-            let x2 = x[q * 4 + 2];
-            let x3 = x[q * 4 + 3];
-            let base = q * 256;
-            for byte in 0..256usize {
-                lut[base + byte] = VAL[byte & 3] * x0
-                    + VAL[(byte >> 2) & 3] * x1
-                    + VAL[(byte >> 4) & 3] * x2
-                    + VAL[(byte >> 6) & 3] * x3;
+        const STRIP_QUADS: usize = 8;
+        let mut lut_strip = [[0.0f32; 256]; STRIP_QUADS];
+        let mut u_acc = vec![0.0f32; cand_idx.len()];
+        let mut q0 = 0usize;
+        while q0 < n_quads {
+            let qs = (n_quads - q0).min(STRIP_QUADS);
+            for local_q in 0..qs {
+                let q = q0 + local_q;
+                let x0 = x[q * 4];
+                let x1 = x[q * 4 + 1];
+                let x2 = x[q * 4 + 2];
+                let x3 = x[q * 4 + 3];
+                let tbl = &mut lut_strip[local_q];
+                for byte in 0..256usize {
+                    tbl[byte] = VAL[byte & 3] * x0
+                        + VAL[(byte >> 2) & 3] * x1
+                        + VAL[(byte >> 4) & 3] * x2
+                        + VAL[(byte >> 6) & 3] * x3;
+                }
             }
+            for (ci, &j) in cand_idx.iter().enumerate() {
+                let row_pk = &self.packed_up_ternary[j * n_quads + q0..j * n_quads + q0 + qs];
+                let mut sum = 0.0f32;
+                for local_q in 0..qs {
+                    sum += lut_strip[local_q][row_pk[local_q] as usize];
+                }
+                u_acc[ci] += sum;
+            }
+            q0 += qs;
         }
 
-        let mut scored: Vec<(f32, usize)> = Vec::with_capacity(cand_idx.len());
-        for &j in &cand_idx {
-            let row_pk = &self.packed_up_ternary[j * n_quads..(j + 1) * n_quads];
-            let mut acc0 = 0.0f32;
-            let mut acc1 = 0.0f32;
-            let mut q = 0usize;
-            while q + 1 < n_quads {
-                acc0 += lut[q * 256 + row_pk[q] as usize];
-                acc1 += lut[(q + 1) * 256 + row_pk[q + 1] as usize];
-                q += 2;
-            }
-            // Handle a trailing odd quad instead of silently dropping it.
-            if q < n_quads {
-                acc0 += lut[q * 256 + row_pk[q] as usize];
-            }
-            let u_hat = (acc0 + acc1) * self.up_row_scales[j];
-            let sc = (gate_act[j] * u_hat).abs() * self.down_col_norms[j];
-            scored.push((sc, j));
-        }
+        let mut scored: Vec<(f32, usize)> = cand_idx
+            .iter()
+            .zip(u_acc.iter())
+            .map(|(&j, &raw)| {
+                let u_hat = raw * self.up_row_scales[j];
+                ((gate_act[j] * u_hat).abs() * self.down_col_norms[j], j)
+            })
+            .collect();
         if k_keep > 0 && k_keep < scored.len() {
             scored.select_nth_unstable_by(k_keep, |a, b| b.0.total_cmp(&a.0));
         }
         scored.truncate(k_keep);
 
-        let mut out = vec![0.0f32; self.hidden];
-        let mut active = Vec::with_capacity(k_keep);
-        for &(_, j) in &scored {
-            active.push(j);
-            let u = dot_f32_simd(&w_up[j * self.hidden..(j + 1) * self.hidden], x);
-            let h = gate_act[j] * u;
-            let col = &self.w_down_col_major[j * self.hidden..(j + 1) * self.hidden];
-            axpy_f32_simd(&mut out, col, h);
-        }
+        let mut active: Vec<usize> = scored.iter().map(|&(_, j)| j).collect();
+        active.sort_unstable();
+        let out = eval_active_up_down_parallel(
+            &active,
+            gate_act,
+            w_up,
+            &self.w_down_col_major,
+            x,
+            self.hidden,
+        );
         Ok((out, active))
     }
 }

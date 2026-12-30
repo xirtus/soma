@@ -440,6 +440,37 @@ where
     });
 }
 
+/// Partition `0..len` into contiguous `[start, end)` chunks on the persistent worker pool
+/// when `len >= min_parallel_len`, falling back sequentially otherwise.
+pub(crate) fn parallel_for_chunks<F>(len: usize, min_parallel_len: usize, body: F)
+where
+    F: Fn(usize, usize) + Sync,
+{
+    if len == 0 {
+        return;
+    }
+    let pool = global_thread_pool();
+    let worker_count = pool.worker_count.load(Ordering::Relaxed);
+    if len < min_parallel_len || worker_count == 0 {
+        body(0, len);
+        return;
+    }
+    let Ok(_dispatch_guard) = pool.dispatch_lock.try_lock() else {
+        body(0, len);
+        return;
+    };
+    let total_threads = worker_count + 1;
+    let chunks = total_threads.min(len);
+    let chunk = (len + chunks - 1) / chunks;
+    dispatch_parallel(pool, chunks, &|chunk_idx| {
+        let start = chunk_idx * chunk;
+        let end = (start + chunk).min(len);
+        if start < end {
+            body(start, end);
+        }
+    });
+}
+
 /// Zero-copy MLX mixed-bit affine GEMV: `y = dequant(W_packed, scales, biases) @ x`.
 ///
 /// Reads packed `u32` bitstreams and `BF16`/`F16`/`F32` scales/biases directly from

@@ -5,13 +5,130 @@
 //! Pure Rust implementation designed for deterministic, bounded-latency
 //! mid-session adaptation and post-KV relational tension tracking.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
+use std::ops::{Deref, DerefMut};
 use std::path::Path;
+use std::sync::{Arc, LazyLock, Mutex};
 
 use anyhow::Context;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+const ZERO_CACHE_MAX_LEN: usize = 16 * 1024 * 1024;
+const ZERO_CACHE_MAX_ENTRIES: usize = 8;
+
+/// Copy-on-write shared `f32` matrix buffer (`O(1)` snapshot swap, wire-identical to `Vec<f32>`).
+///
+/// Reading and slice operations stay zero-overhead via `Deref<Target = [f32]>`; any mutation
+/// through `DerefMut` triggers `Arc::make_mut` so cached snapshots and shared zero buffers
+/// remain strictly immutable.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CowF32Buffer(Arc<Vec<f32>>);
+
+impl CowF32Buffer {
+    /// Wrap an owned `Vec<f32>` without copying.
+    #[inline]
+    pub fn from_vec(v: Vec<f32>) -> Self {
+        Self(Arc::new(v))
+    }
+
+    /// Return a zero-initialized shared buffer of length `len` in `O(1)` for cached sizes.
+    pub fn zeroed_shared(len: usize) -> Self {
+        if len == 0 {
+            return Self(Arc::new(Vec::new()));
+        }
+        if len > ZERO_CACHE_MAX_LEN {
+            return Self(Arc::new(vec![0.0_f32; len]));
+        }
+        static ZERO_CACHE: LazyLock<Mutex<HashMap<usize, Arc<Vec<f32>>>>> =
+            LazyLock::new(|| Mutex::new(HashMap::new()));
+        let mut cache = ZERO_CACHE.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(buf) = cache.get(&len) {
+            return Self(Arc::clone(buf));
+        }
+        let buf = Arc::new(vec![0.0_f32; len]);
+        if cache.len() >= ZERO_CACHE_MAX_ENTRIES {
+            if let Some(&evict_key) = cache.keys().next() {
+                cache.remove(&evict_key);
+            }
+        }
+        cache.insert(len, Arc::clone(&buf));
+        Self(buf)
+    }
+
+    /// Share this buffer in `O(1)` via an atomic reference-count increment.
+    #[inline]
+    pub fn share(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl Deref for CowF32Buffer {
+    type Target = [f32];
+    #[inline]
+    fn deref(&self) -> &[f32] {
+        self.0.as_slice()
+    }
+}
+
+impl DerefMut for CowF32Buffer {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut [f32] {
+        Arc::make_mut(&mut self.0).as_mut_slice()
+    }
+}
+
+impl<'a> IntoIterator for &'a CowF32Buffer {
+    type Item = &'a f32;
+    type IntoIter = std::slice::Iter<'a, f32>;
+    #[inline]
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut CowF32Buffer {
+    type Item = &'a mut f32;
+    type IntoIter = std::slice::IterMut<'a, f32>;
+    #[inline]
+    fn into_iter(self) -> Self::IntoIter {
+        Arc::make_mut(&mut self.0).iter_mut()
+    }
+}
+
+impl From<Vec<f32>> for CowF32Buffer {
+    #[inline]
+    fn from(v: Vec<f32>) -> Self {
+        Self::from_vec(v)
+    }
+}
+
+impl PartialEq<Vec<f32>> for CowF32Buffer {
+    #[inline]
+    fn eq(&self, other: &Vec<f32>) -> bool {
+        self.0.as_slice() == other.as_slice()
+    }
+}
+
+impl PartialEq<[f32]> for CowF32Buffer {
+    #[inline]
+    fn eq(&self, other: &[f32]) -> bool {
+        self.0.as_slice() == other
+    }
+}
+
+impl Serialize for CowF32Buffer {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.as_slice().serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for CowF32Buffer {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Vec::<f32>::deserialize(deserializer).map(Self::from_vec)
+    }
+}
 
 /// Default surprise threshold gating Titans fast-weight updates.
 pub const DEFAULT_SURPRISE_THRESHOLD: f32 = 0.35;
@@ -31,8 +148,8 @@ pub const MAX_MOMENTUM_FROB_NORM: f32 = 64.0;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TitansFastWeightCortex {
     pub dim: usize,
-    pub fast_weights: Vec<f32>,
-    pub momentum: Vec<f32>,
+    pub fast_weights: CowF32Buffer,
+    pub momentum: CowF32Buffer,
     pub eta: f32,
     pub theta: f32,
     pub alpha_decay: f32,
@@ -46,8 +163,8 @@ impl TitansFastWeightCortex {
         let len = dim.saturating_mul(dim);
         Self {
             dim,
-            fast_weights: vec![0.0; len],
-            momentum: vec![0.0; len],
+            fast_weights: CowF32Buffer::zeroed_shared(len),
+            momentum: CowF32Buffer::zeroed_shared(len),
             eta: DEFAULT_ETA,
             theta: DEFAULT_THETA,
             alpha_decay: DEFAULT_ALPHA_DECAY,
@@ -124,7 +241,7 @@ impl TitansFastWeightCortex {
         let retain = 1.0_f32 - self.alpha_decay;
         // Atomic update: compute the new momentum/weights into scratch buffers and
         // commit only if every value stays finite (clean rollback on divergence).
-        let mut new_s = self.momentum.clone();
+        let mut new_s = self.momentum.to_vec();
         for (i, &v_i) in value.iter().enumerate() {
             let row_start = i * dim;
             let row_end = row_start + dim;
@@ -192,8 +309,9 @@ impl TitansFastWeightCortex {
 
     /// Reset fast weights, momentum, and update counter for a fresh session.
     pub fn reset(&mut self) {
-        self.fast_weights.fill(0.0);
-        self.momentum.fill(0.0);
+        let len = self.dim.saturating_mul(self.dim);
+        self.fast_weights = CowF32Buffer::zeroed_shared(len);
+        self.momentum = CowF32Buffer::zeroed_shared(len);
         self.updates_applied = 0;
     }
 }

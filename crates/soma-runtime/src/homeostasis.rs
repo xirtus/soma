@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::plasticity::TitansFastWeightCortex;
+use crate::plasticity::{CowF32Buffer, TitansFastWeightCortex};
 
 /// Default maximum per-turn L2 norm of the weight delta (`||W_new - W_prev||_2`).
 pub const DEFAULT_MAX_TURN_L2_DELTA: f32 = 0.5;
@@ -68,7 +68,7 @@ impl HomeostaticTrustRegion {
     /// Wrap an existing [`TitansFastWeightCortex`], capturing its current
     /// `fast_weights` as the Epoch baseline.
     pub fn new(cortex: TitansFastWeightCortex, config: TrustRegionConfig) -> Self {
-        let baseline_weights = cortex.fast_weights.clone();
+        let baseline_weights = cortex.fast_weights.to_vec();
         Self {
             cortex,
             baseline_weights,
@@ -137,7 +137,7 @@ impl HomeostaticTrustRegion {
         for i in 0..len {
             let d = self.cortex.fast_weights[i] - prev_weights[i];
             if !d.is_finite() {
-                self.cortex.fast_weights.copy_from_slice(&prev_weights);
+                self.cortex.fast_weights = prev_weights;
                 return HomeostaticStepReport {
                     applied: false,
                     clipped_by_l2: false,
@@ -249,14 +249,15 @@ impl HomeostaticTrustRegion {
     /// Atomic `< 1 ms` reset of fast weights, momentum, and update counter
     /// back to the Epoch baseline.
     pub fn reset_to_epoch_baseline(&mut self) {
-        if self.cortex.fast_weights.len() == self.baseline_weights.len() {
+        let len = self.baseline_weights.len();
+        if self.cortex.fast_weights.len() == len {
             self.cortex
                 .fast_weights
                 .copy_from_slice(&self.baseline_weights);
         } else {
-            self.cortex.fast_weights = self.baseline_weights.clone();
+            self.cortex.fast_weights = self.baseline_weights.clone().into();
         }
-        self.cortex.momentum.fill(0.0);
+        self.cortex.momentum = CowF32Buffer::zeroed_shared(len);
         self.cortex.updates_applied = 0;
     }
 }
@@ -348,7 +349,7 @@ mod tests {
         let baseline: Vec<f32> = (0..dim * dim)
             .map(|i| ((i % 7) as f32 - 3.0) * 0.02)
             .collect();
-        cortex.fast_weights = baseline.clone();
+        cortex.fast_weights = baseline.clone().into();
 
         let mut governor = HomeostaticTrustRegion::with_baseline(cortex, baseline, config);
 
@@ -380,7 +381,7 @@ mod tests {
         let config = TrustRegionConfig::default();
         let baseline = vec![0.1_f32; dim * dim];
         let mut cortex = TitansFastWeightCortex::new(dim);
-        cortex.fast_weights = baseline.clone();
+        cortex.fast_weights = baseline.clone().into();
 
         let mut governor = HomeostaticTrustRegion::with_baseline(cortex, baseline.clone(), config);
         let key = vec![0.8_f32; dim];
